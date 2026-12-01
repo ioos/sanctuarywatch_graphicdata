@@ -728,6 +728,12 @@ if (previewFigureOrModalElements.length > 0) {
 						document.getElementsByName('figure_path')[0]?.value,
 					figureTitle:
 						document.getElementsByName('figure_title')[0]?.value,
+					figure_title_alignment:
+						document.querySelector('[name="figure_title_alignment"]')?.value,
+					figure_title_bold:
+						document.querySelector('[name="figure_title_bold"]:checked')?.value,
+					figure_title_large:
+						document.querySelector('[name="figure_title_large"]:checked')?.value,
 
 					figure_interactive_arguments: document.getElementsByName(
 						'figure_interactive_arguments'
@@ -790,6 +796,12 @@ if (previewFigureOrModalElements.length > 0) {
 				
 					figureTitle:
 						document.getElementsByName('figure_title')[0]?.value ?? '',
+					figure_title_alignment:
+						document.querySelector('[name="figure_title_alignment"]')?.value,
+					figure_title_bold:
+						document.querySelector('[name="figure_title_bold"]:checked')?.value,
+					figure_title_large:
+						document.querySelector('[name="figure_title_large"]:checked')?.value,
 				
 					figure_interactive_arguments:
 						document.getElementsByName('figure_interactive_arguments')[0]?.value ??

@@ -102,7 +102,7 @@ class Graphic_Data_Admin {
 				'@graphic-data/plotly-timeseries-line',
 				$interactive_base . 'plotly-timeseries-line.js',
 				array( '@graphic-data/plotly-utility' ),
-				GRAPHIC_DATA_PLUGIN_VERSION
+				GRAPHIC_DATA_PLUGIN_VERSION . '.' . filemtime( dirname( __DIR__ ) . '/includes/figures/js/interactive/plotly-timeseries-line.js' )
 			);
 
 			wp_register_script_module(

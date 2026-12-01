@@ -1,3 +1,8 @@
+import {
+    createEvaluationPeriodTrends,
+    mountEvaluationPeriodTrends,
+    placeEvaluationPeriodTrends,
+} from './interactive/evaluation-period-trends.js';
 import { enableFigureImageViewer } from './image-viewer.js';
 import { renderComparisonFigure } from './interactive/image-comparison.js';
 import { renderCarouselFigure } from './interactive/image-carousel.js';
@@ -44,7 +49,8 @@ async function renderSavedFigure(
         savedFigure,
         plotlyDivID,
         targetDocument,
-        postID
+        postID,
+        interactiveArguments
     ) {
         if (!targetElement) {
             throw new Error('Target element was not found.');
@@ -74,12 +80,16 @@ async function renderSavedFigure(
         const PlotlyLibrary = await waitForPlotly();
 
         try {
+            const trends = createEvaluationPeriodTrends(plotDiv.ownerDocument, interactiveArguments, plotlyDivID);
+            if (trends) mountEvaluationPeriodTrends(plotDiv, trends);
+
             await PlotlyLibrary.newPlot(
                 plotlyDivID,
                 savedFigure.data,
                 savedFigure.layout,
                 savedFigure.config
             );
+            placeEvaluationPeriodTrends(plotDiv, trends, PlotlyLibrary);
 
             /*
             * Move the Plotly modebar upward so it does not overlap
@@ -257,6 +267,29 @@ export async function render_interactive_plots(tabContentElement, info_obj, targ
 	}
 
 
+    function refreshPlotWhenTabOpens() {
+        const doc = tabContentElement.ownerDocument;
+        const tab = doc.getElementById(tabContentElement.getAttribute('aria-labelledby'));
+        if (!tab || tab.getAttribute('data-bs-toggle') !== 'tab') return;
+
+        tab.addEventListener('shown.bs.tab', () => {
+            setTimeout(() => {
+                const plot = doc.getElementById(plotlyDivID);
+                const view = doc.defaultView;
+                if (!plot?.clientWidth || !plot.clientHeight || !view?.Plotly) return;
+
+                const useNativeResize = plot.dispatchEvent(new view.Event('graphic-data:refresh-plot-layout', {
+                    cancelable: true,
+                }));
+                if (useNativeResize) {
+                    Promise.resolve(view.Plotly.Plots.resize(plot)).catch((error) => {
+                        if (plot.clientWidth && plot.clientHeight) console.error('Unable to resize chart:', error);
+                    });
+                }
+            }, 150);
+        });
+    }
+
     if ((!window.location.href.includes("post.php") || window.location.href.includes("post-new.php")) && savedFigure != null) {
 
         async function waitForPlotlyDiv(plotlyDivID, retries = 150, interval = 300) {
@@ -276,7 +309,7 @@ export async function render_interactive_plots(tabContentElement, info_obj, targ
         try {
 
             await waitForElementByIdPolling(targetId, 15000);
-            await renderSavedFigure(targetId, savedFigure, plotlyDivID, targetDocument, postID);
+            await renderSavedFigure(targetId, savedFigure, plotlyDivID, targetDocument, postID, interactive_arguments);
             await waitForPlotlyDiv(plotlyDivID);
             adjustPlotlyLayoutForMobile(postID, plotlyDivID);
             // console.log('RIP - PLOT1', postID);
@@ -285,26 +318,14 @@ export async function render_interactive_plots(tabContentElement, info_obj, targ
             const activeTab = document.querySelector('.tab-pane.active');
             if (activeTab && activeTab.id === tabContentElement.id) {
                 if (!document.getElementById(plotlyDivID)) {
-                    await renderSavedFigure(targetId, savedFigure, plotlyDivID, targetDocument, postID);
+                    await renderSavedFigure(targetId, savedFigure, plotlyDivID, targetDocument, postID, interactive_arguments);
                     await waitForPlotlyDiv(plotlyDivID);
                     adjustPlotlyLayoutForMobile(postID, plotlyDivID);
                     // console.log('RIP - PLOT2', postID);
                 }
             }
 
-            document
-                .querySelectorAll('button[data-bs-toggle="tab"]')
-                .forEach((tab) => {
-                    tab.addEventListener('shown.bs.tab', () => {
-                        const plotDiv =
-                            document.getElementById(plotlyDivID);
-                        if (plotDiv) {
-                            setTimeout(() => {
-                                Plotly.Plots.resize(plotDiv);
-                            }, 150);
-                        }
-                    });
-                });
+            refreshPlotWhenTabOpens();
         } catch (err) {
             console.error('Plotly interactive plot error:', err);
         }
@@ -379,19 +400,7 @@ export async function render_interactive_plots(tabContentElement, info_obj, targ
         					}
         				}
 
-        				document
-        					.querySelectorAll('button[data-bs-toggle="tab"]')
-        					.forEach((tab) => {
-        						tab.addEventListener('shown.bs.tab', () => {
-        							const plotDiv =
-        								document.getElementById(plotlyDivID);
-        							if (plotDiv) {
-        								setTimeout(() => {
-        									Plotly.Plots.resize(plotDiv);
-        								}, 150);
-        							}
-        						});
-        					});
+        				refreshPlotWhenTabOpens();
         			} catch (err) {
         				console.error('Plotly interactive plot error:', err);
         			}
@@ -442,19 +451,7 @@ export async function render_interactive_plots(tabContentElement, info_obj, targ
         					}
         				}
 
-        				document
-        					.querySelectorAll('button[data-bs-toggle="tab"]')
-        					.forEach((tab) => {
-        						tab.addEventListener('shown.bs.tab', () => {
-        							const plotDiv =
-        								document.getElementById(plotlyDivID);
-        							if (plotDiv) {
-        								setTimeout(() => {
-        									Plotly.Plots.resize(plotDiv);
-        								}, 150);
-        							}
-        						});
-        					});
+        				refreshPlotWhenTabOpens();
         			} catch (err) {
         				console.error('Plotly interactive plot error:', err);
         			}
@@ -505,19 +502,7 @@ export async function render_interactive_plots(tabContentElement, info_obj, targ
         					}
         				}
 
-        				document
-        					.querySelectorAll('button[data-bs-toggle="tab"]')
-        					.forEach((tab) => {
-        						tab.addEventListener('shown.bs.tab', () => {
-        							const plotDiv =
-        								document.getElementById(plotlyDivID);
-        							if (plotDiv) {
-        								setTimeout(() => {
-        									Plotly.Plots.resize(plotDiv);
-        								}, 150);
-        							}
-        						});
-        					});
+        				refreshPlotWhenTabOpens();
         			} catch (err) {
         				console.error('Plotly interactive plot error:', err);
         			}
@@ -629,7 +614,7 @@ export async function render_tab_info(tabContentElement, tabContentContainer, in
         figureLinkContainer.style.alignItems = 'center';
         figureLinkContainer.style.width = '100%';
         figureLinkContainer.style.gap = '12px';
-        figureLinkContainer.style.marginBottom = '1rem';
+        // figureLinkContainer.style.marginBottom = '1rem';
 
 
         //Add "figure" index
@@ -1119,7 +1104,7 @@ export async function render_tab_info(tabContentElement, tabContentContainer, in
     }
     containerDiv.style.padding = '10px';
     containerDiv.style.marginTop = '15px';
-    containerDiv.style.marginBottom = '40px';
+    containerDiv.style.marginBottom = '15px';
     // containerDiv.style.margin = '0 auto'; 
     containerDiv.style.borderRadius = '6px 6px 6px 6px'; 
     containerDiv.style.borderWidth = '1px'; 
@@ -1177,9 +1162,17 @@ export async function render_tab_info(tabContentElement, tabContentContainer, in
         figureTitle.classList.add('figureTitle');
         figureTitle.innerHTML = FigureTitleInfo;
         figureTitle.style.marginBottom = '2px';
-        figureTitle.style.marginTop = '15px';
-        figureTitle.style.marginBottom = '28px';
-        figureTitle.style.textAlign = 'center';
+        // figureTitle.style.marginTop = '15px';
+        // figureTitle.style.marginBottom = '28px';
+        const alignment = info_obj.figure_title_alignment;
+        figureTitle.style.textAlign = ['left', 'right'].includes(alignment) ? alignment : 'center';
+        if (info_obj.figure_title_bold === 'yes') {
+            figureTitle.classList.add('figure-title-bold');
+            figureTitle.style.fontWeight = '700';
+        }
+        if (info_obj.figure_title_large === 'yes') {
+            figureTitle.style.fontSize = '1.25rem';
+        }
         figureDiv.appendChild(figureTitle);
     } 
 

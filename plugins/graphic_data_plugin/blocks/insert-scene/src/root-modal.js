@@ -185,6 +185,9 @@ export function openSceneModal(child, config) {
 				const info = {
 					postID: figure.id, figure_published: figure.figure_published,
 					figureTitle: figure.figure_title, figureType: figure.figure_path,
+					figure_title_alignment: figure.figure_title_alignment,
+					figure_title_bold: figure.figure_title_bold,
+					figure_title_large: figure.figure_title_large,
 					imageLink: figure.figure_path === 'External' ? figure.figure_external_url : figure.figure_image,
 					externalAlt: figure.figure_external_alt, code: figure.figure_code, iframeCode: figure.figure_iframe_code,
 					shortCaption: figure.figure_caption_short, longCaption: figure.figure_caption_long,

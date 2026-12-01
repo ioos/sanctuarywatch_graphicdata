@@ -18,6 +18,7 @@ moveTitleIntoFormFields('Figure Post Title*', 'What is the post title for the fi
 run_admin_figures();
 
 function run_admin_figures() {
+	groupFigureTitleFormatting();
 	displayCorrectImageField();
 	let jsonColumns;
 	let fieldLabelNumber;
@@ -412,6 +413,30 @@ function run_admin_figures() {
 	// Load the interactive figure settings if an uploaded file exists
 	checkIfFileExistsAndLoadJson();
 
+}
+
+function groupFigureTitleFormatting() {
+	const titleRow = document
+		.querySelector('input[name="figure_title"]')
+		?.closest('.exopite-sof-field');
+	const formattingRows = [
+		'select[name="figure_title_alignment"]',
+		'input[name="figure_title_bold"]',
+		'input[name="figure_title_large"]',
+	].map((selector) =>
+		document.querySelector(selector)?.closest('.exopite-sof-field')
+	);
+
+	if (!titleRow || formattingRows.some((row) => !row)) {
+		return;
+	}
+
+	const details = document.createElement('details');
+	details.className = 'gd-figure-title-formatting';
+	const summary = document.createElement('summary');
+	summary.textContent = 'Figure Title Formatting';
+	details.append(summary, ...formattingRows);
+	titleRow.after(details);
 }
 
 // Ensure that only plain text is pasted into the TinyMCE editors

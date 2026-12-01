@@ -232,6 +232,42 @@
   }
 }
 
+.gd-figure-title-formatting {
+  border-bottom: 1px solid #eee;
+}
+
+.gd-figure-title-formatting > summary {
+  padding: 12px 30px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.gd-figure-title-formatting > .exopite-sof-field {
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+
+.gd-admin-trend-divider {
+  margin: 10px 0;
+  border: 0;
+  border-top: 1px solid #c3c4c7;
+}
+
+.gd-admin-trend-fields {
+  display: grid;
+  row-gap: 10px;
+  text-align: left;
+  color: #000;
+}
+
+.gd-admin-trend-fields label {
+  display: block;
+  margin: 0;
+  padding: 0;
+  text-align: left;
+  color: #000;
+}
+
  /* get rid of preview, and save draft buttons in post edit screens */
  #minor-publishing-actions { display: none !important; }
 

@@ -8,6 +8,14 @@ import {
     fillFormFieldValues,
 	createFullscreenButton,
 } from '@graphic-data/plotly-utility';
+import {
+    createEvaluationPeriodTrends,
+    evaluationPeriodColors,
+    EVALUATION_PERIOD_INDICATORS,
+    EVALUATION_PERIOD_TREND_POSITION,
+    mountEvaluationPeriodTrends,
+    placeEvaluationPeriodTrends,
+} from './evaluation-period-trends.js';
 
 const _lineDataEl = document.getElementById(
     'wp-script-module-data-@graphic-data/plotly-timeseries-line'
@@ -101,11 +109,9 @@ function injectOverlays(plotDiv, layout, mainDataTraces, figureArguments, dataTo
 
     // === Evaluation Period ===
     if (figureArguments['EvaluationPeriod'] === 'on') {
-        let start = figureArguments['EvaluationPeriodStartDate'];
-        let end = figureArguments['EvaluationPeriodEndDate'];
-        const startDate = new Date(start).toLocaleDateString();
-        const endDate = new Date(end).toLocaleDateString();     
-        const fillColor = (figureArguments['EvaluationPeriodFillColor'] || '#999') + '15';
+        const start = figureArguments['EvaluationPeriodStartDate'];
+        const end = figureArguments['EvaluationPeriodEndDate'];
+        const { tint: fillColor } = evaluationPeriodColors(figureArguments);
         const EvalDisplayText = figureArguments['EvaluationPeriodText'];
 
         overlays.push({
@@ -209,7 +215,7 @@ function injectOverlays(plotDiv, layout, mainDataTraces, figureArguments, dataTo
         }
         
     }
-    Plotly.react(plotDiv, [...overlays, ...mainDataTraces], layout);
+    return Plotly.react(plotDiv, [...overlays, ...mainDataTraces], layout);
 
 }
 
@@ -794,11 +800,25 @@ export async function producePlotlyLineFigure(targetFigureElement, interactive_a
 		// Create the plot with all lines
 		// await Plotly.newPlot(plotlyDivID, allLinesPlotly, layout, config);
 
-		await Plotly.newPlot(plotDiv, allLinesPlotly, layout, config).then(() => {
-			// After the plot is created, inject overlays if any, this is here because you can only get overlays that span the entire yaxis after the graph has been rendered.
-			// You need the specific values for the entire yaxis
-			injectOverlays(plotDiv, layout, allLinesPlotly, figureArguments, dataToBePlotted);
-		});
+		const trends = createEvaluationPeriodTrends(plotDiv.ownerDocument, figureArguments, plotlyDivID);
+		if (trends) {
+			const start = figureArguments.EvaluationPeriodStartDate;
+			layout.shapes = [{
+				type: 'line',
+				xref: 'x',
+				yref: 'paper',
+				x0: start,
+				x1: start,
+				y0: 0,
+				y1: 1,
+				layer: 'below',
+				line: { color: evaluationPeriodColors(figureArguments).accent, width: 1 },
+			}];
+		}
+
+		if (trends) mountEvaluationPeriodTrends(plotDiv, trends);
+		await Plotly.newPlot(plotDiv, allLinesPlotly, layout, config);
+		await injectOverlays(plotDiv, layout, allLinesPlotly, figureArguments, dataToBePlotted);
 
 		Plotly.Plots.resize(plotDiv);
 		
@@ -816,6 +836,7 @@ export async function producePlotlyLineFigure(targetFigureElement, interactive_a
 
 		}
 		// Also returned, for building bulk-imported figures on the Content Transfer page.
+		placeEvaluationPeriodTrends(plotDiv, trends, Plotly);
 		return savedFigure;
 
     } catch (error) {
@@ -1534,9 +1555,41 @@ function displayLineFields(numLines, jsonColumns, interactive_arguments) {
 						document.createElement('br'),
 						textLabel,
 						document.createElement('br'),
-						textInput,
-						document.createElement('br')
+						textInput
 					);
+					const trendDivider = document.createElement('hr');
+					trendDivider.className = 'gd-admin-trend-divider';
+					const trendFields = document.createElement('div');
+					trendFields.className = 'gd-admin-trend-fields';
+					trendFields.setAttribute('role', 'group');
+					trendFields.setAttribute('aria-labelledby', 'gd-admin-trend-heading');
+					const trendHeading = document.createElement('div');
+					trendHeading.id = 'gd-admin-trend-heading';
+					trendHeading.textContent = 'Trend indicators';
+					trendFields.append(trendHeading);
+
+					const trendSettings = [...EVALUATION_PERIOD_INDICATORS, EVALUATION_PERIOD_TREND_POSITION];
+					for (const { key, label: labelText, choices } of trendSettings) {
+						const field = document.createElement('div');
+						const label = document.createElement('label');
+						label.htmlFor = key;
+						label.textContent = labelText;
+						const select = document.createElement('select');
+						select.id = key;
+						select.name = 'plotFields';
+						if (key !== EVALUATION_PERIOD_TREND_POSITION.key) {
+							select.add(new Option('Not set', ''));
+						}
+						for (const { value, label: optionLabel } of choices) {
+							select.add(new Option(optionLabel, value));
+						}
+						const saved = fillFormFieldValues(key, interactive_arguments);
+						if (choices.some(({ value }) => value === saved)) select.value = saved;
+						select.addEventListener('change', logFormFieldValues);
+						field.append(label, select);
+						trendFields.append(field);
+					}
+					controls.push(trendDivider, trendFields);
 				}
 
 				if (feature === 'EventMarkers') {

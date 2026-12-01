@@ -238,6 +238,9 @@ class Graphic_Data_Figure_Html_Rebuild {
 			'longCaption'                      => $caption( 'figure_caption_long' ),
 			'figureType'                       => $type,
 			'figureTitle'                      => (string) $meta( 'figure_title' ),
+			'figure_title_alignment'            => (string) $meta( 'figure_title_alignment' ),
+			'figure_title_bold'                 => (string) $meta( 'figure_title_bold' ),
+			'figure_title_large'                => (string) $meta( 'figure_title_large' ),
 			'figure_interactive_arguments'     => (string) $meta( 'figure_interactive_arguments' ),
 			'figure_interactive_args_rendered' => (string) $meta( 'figure_interactive_args_rendered' ),
 		);
