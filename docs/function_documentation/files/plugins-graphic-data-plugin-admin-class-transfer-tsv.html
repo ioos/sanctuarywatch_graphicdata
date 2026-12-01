@@ -95,6 +95,11 @@ tool moves (Graphic_Data_Transfer_Schema::get_meta_keys()). Values are
 cleaned the way the edit screen cleans them, blank cells take the field's
 default, and fixed choices are checked. The template download and its
 README.tsv are generated from the same definitions.</p>
+<p>A row can match an item that is already on this site: the one named by
+its existing_id, otherwise the one with its slug. The import can then
+update that item instead of making a copy. Columns left out of the file
+keep the matched item's values, and a blank figure_upload_file keeps its
+data.</p>
 <p>Cells that point at other content:</p>
 <ul>
 <li>Links to Instances, Scenes and Modals take ref:<name> (the <code class="prettyprint">ref</code> of a

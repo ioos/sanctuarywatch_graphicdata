@@ -98,12 +98,20 @@ undone, automatically when a step fails or later from the Content
 Transfer page. An About post that is overwritten is backed up first.</p>
 <p>Rules (see Graphic_Data_Transfer_Schema for the fields involved):</p>
 <ul>
-<li>Every post is created new and assigned to the importing user. A post
-that already exists here is imported as a copy and held (Status set to
+<li>Every post is created new and assigned to the importing user, unless
+the user chooses to update the post on this site that it matches. A
+match that is not updated is imported as a copy and held (Status set to
 Draft). The About post is the exception: it overwrites the existing one.</li>
+<li>An update changes the fields the package holds and leaves the rest, the
+author and the date alone. The post is backed up first for undo, and a
+revision of it is saved. Data files it used are kept.</li>
+<li>Every post is checked as its edit screen would check it
+(Graphic_Data_Transfer_Validator). A new post with errors is held; an
+update with errors (or without its required parents) is not made.</li>
 <li>Graphic Data post types are always published in WordPress terms; a
 held post has its Graphic Data Status field set to Draft.</li>
-<li>Instance Type terms with the same slug are reused.</li>
+<li>Instance Type terms with the same slug are reused, and updated if the
+user chooses.</li>
 <li>References are remapped to the imported posts. A reference to content
 outside the package goes to the post the user chose. The suggested
 choice is the same post (when this site is the source site), an

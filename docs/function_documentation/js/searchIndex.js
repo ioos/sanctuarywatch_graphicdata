@@ -201,6 +201,11 @@ Search.appendIndex(
             "summary": "Handle\u0020AJAX\u003A\u0020run\u0020the\u0020next\u0020step\u0020of\u0020an\u0020import.\u0020The\u0020first\u0020request\u0020also\ncarries\u0020the\u0020user\u0027s\u0020link\u0020and\u0020tab\u0020choices\u0020as\u0020JSON.",
             "url": "classes/Graphic-Data-Content-Transfer.html#method_ajax_import_run"
         },                {
+            "fqsen": "\\Graphic_Data_Content_Transfer\u003A\u003Aajax_import_links\u0028\u0029",
+            "name": "ajax_import_links",
+            "summary": "Handle\u0020AJAX\u003A\u0020check\u0020whether\u0020some\u0020of\u0020the\u0020web\u0020addresses\u0020in\u0020an\u0020uploaded\npackage\u0020can\u0020be\u0020reached.",
+            "url": "classes/Graphic-Data-Content-Transfer.html#method_ajax_import_links"
+        },                {
             "fqsen": "\\Graphic_Data_Content_Transfer\u003A\u003Aajax_import_cancel\u0028\u0029",
             "name": "ajax_import_cancel",
             "summary": "Handle\u0020AJAX\u003A\u0020abandon\u0020an\u0020import\u0020that\u0020has\u0020not\u0020started.",
@@ -428,13 +433,18 @@ Search.appendIndex(
         },                {
             "fqsen": "\\Graphic_Data_Figure_Html_Rebuild\u003A\u003Aneeds_render\u0028\u0029",
             "name": "needs_render",
-            "summary": "Whether\u0020an\u0020Interactive\u0020figure\u0027s\u0020saved\u0020JSON\u0020is\u0020still\u0020to\u0020be\u0020built\u0020from\nits\u0020settings.",
+            "summary": "Whether\u0020an\u0020Interactive\u0020figure\u0027s\u0020saved\u0020JSON\u0020is\u0020still\u0020to\u0020be\u0020built\u0020from\nits\u0020settings.\u0020An\u0020updated\u0020Figure\u0020keeps\u0020its\u0020earlier\u0020saved\u0020JSON,\u0020which\u0020the\nsite\u0020goes\u0020on\u0020showing,\u0020until\u0020the\u0020new\u0020one\u0020is\u0020built.",
             "url": "classes/Graphic-Data-Figure-Html-Rebuild.html#method_needs_render"
         },                {
             "fqsen": "\\Graphic_Data_Figure_Html_Rebuild\u003A\u003Asave_render\u0028\u0029",
             "name": "save_render",
             "summary": "Save\u0020an\u0020Interactive\u0020figure\u0027s\u0020saved\u0020JSON,\u0020built\u0020in\u0020the\u0020browser\u0020from\u0020its\nsettings,\u0020cleaned\u0020as\u0020the\u0020edit\u0020screen\u0020cleans\u0020the\u0020field\u0020when\u0020it\u0020saves.",
             "url": "classes/Graphic-Data-Figure-Html-Rebuild.html#method_save_render"
+        },                {
+            "fqsen": "\\Graphic_Data_Figure_Html_Rebuild\u003A\u003Aremove_html\u0028\u0029",
+            "name": "remove_html",
+            "summary": "Remove\u0020the\u0020HTML\u0020of\u0020a\u0020Figure\u0020that\u0020no\u0020longer\u0020has\u0020it,\u0020for\u0020example\u0020because\nan\u0020import\u0020set\u0020its\u0020Status\u0020to\u0020Draft,\u0020as\u0020the\u0020edit\u0020screen\u0020does.",
+            "url": "classes/Graphic-Data-Figure-Html-Rebuild.html#method_remove_html"
         },                {
             "fqsen": "\\Graphic_Data_Figure_Html_Rebuild\u003A\u003Aget_buildable_figures\u0028\u0029",
             "name": "get_buildable_figures",
@@ -1386,6 +1396,11 @@ Search.appendIndex(
             "summary": "Validate\u0020the\u0020uploaded\u0020package\u0020and\u0020work\u0020out\u0020what\u0020importing\u0020it\u0020will\u0020do.",
             "url": "classes/Graphic-Data-Transfer-Importer.html#method_check"
         },                {
+            "fqsen": "\\Graphic_Data_Transfer_Importer\u003A\u003Acheck_links\u0028\u0029",
+            "name": "check_links",
+            "summary": "Check\u0020whether\u0020some\u0020of\u0020the\u0020package\u0027s\u0020web\u0020addresses\u0020can\u0020be\u0020reached.\u0020Only\nreads\u0020the\u0020job,\u0020so\u0020it\u0020can\u0020run\u0020while\u0020the\u0020plan\u0020is\u0020being\u0020reviewed.",
+            "url": "classes/Graphic-Data-Transfer-Importer.html#method_check_links"
+        },                {
             "fqsen": "\\Graphic_Data_Transfer_Importer\u003A\u003Arun_step\u0028\u0029",
             "name": "run_step",
             "summary": "Run\u0020the\u0020next\u0020step\u0020of\u0020the\u0020import.",
@@ -1440,6 +1455,51 @@ Search.appendIndex(
             "name": "describe_plan",
             "summary": "Summarise\u0020the\u0020plan\u0020for\u0020the\u0020dry\u002Drun\u0020screen.",
             "url": "classes/Graphic-Data-Transfer-Importer.html#method_describe_plan"
+        },                {
+            "fqsen": "\\Graphic_Data_Transfer_Importer\u003A\u003Aget_lock\u0028\u0029",
+            "name": "get_lock",
+            "summary": "Name\u0020of\u0020the\u0020other\u0020user\u0020who\u0020is\u0020editing\u0020a\u0020post,\u0020if\u0020there\u0020is\u0020one.",
+            "url": "classes/Graphic-Data-Transfer-Importer.html#method_get_lock"
+        },                {
+            "fqsen": "\\Graphic_Data_Transfer_Importer\u003A\u003Avalidate\u0028\u0029",
+            "name": "validate",
+            "summary": "Check\u0020a\u0020package\u0020post\u0020as\u0020its\u0020edit\u0020screen\u0020would\u0020check\u0020it.",
+            "url": "classes/Graphic-Data-Transfer-Importer.html#method_validate"
+        },                {
+            "fqsen": "\\Graphic_Data_Transfer_Importer\u003A\u003Aget_meta_to_check\u0028\u0029",
+            "name": "get_meta_to_check",
+            "summary": "A\u0020package\u0020post\u0027s\u0020fields\u0020with\u0020its\u0020links\u0020as\u0020validation\u0020compares\u0020them\n\u0028see\u0020get_link_token\u0028\u0029\u0029.",
+            "url": "classes/Graphic-Data-Transfer-Importer.html#method_get_meta_to_check"
+        },                {
+            "fqsen": "\\Graphic_Data_Transfer_Importer\u003A\u003Aget_chosen_link\u0028\u0029",
+            "name": "get_chosen_link",
+            "summary": "The\u0020post\u0020on\u0020this\u0020site\u0020chosen\u0020\u0028or,\u0020before\u0020that,\u0020suggested\u0029\u0020for\u0020a\u0020link.",
+            "url": "classes/Graphic-Data-Transfer-Importer.html#method_get_chosen_link"
+        },                {
+            "fqsen": "\\Graphic_Data_Transfer_Importer\u003A\u003Aget_link_token\u0028\u0029",
+            "name": "get_link_token",
+            "summary": "Name\u0020for\u0020a\u0020post\u0020on\u0020this\u0020site\u0020when\u0020comparing\u0020links\u003A\u0020\u0022s\u003A\u003Csource\u0020ID\u003E\u0022\u0020if\u0020a\npackage\u0020post\u0020matches\u0020it,\u0020as\u0020for\u0020links\u0020inside\u0020the\u0020package,\u0020otherwise\nits\u0020ID.",
+            "url": "classes/Graphic-Data-Transfer-Importer.html#method_get_link_token"
+        },                {
+            "fqsen": "\\Graphic_Data_Transfer_Importer\u003A\u003Aread_linked_field\u0028\u0029",
+            "name": "read_linked_field",
+            "summary": "Read\u0020a\u0020field\u0020of\u0020a\u0020linked\u0020post,\u0020for\u0020the\u0020validator.",
+            "url": "classes/Graphic-Data-Transfer-Importer.html#method_read_linked_field"
+        },                {
+            "fqsen": "\\Graphic_Data_Transfer_Importer\u003A\u003Afind_file_to_check\u0028\u0029",
+            "name": "find_file_to_check",
+            "summary": "Find\u0020the\u0020file\u0020behind\u0020an\u0020address,\u0020in\u0020the\u0020package\u0020or\u0020on\u0020this\u0020site,\u0020for\nthe\u0020validator.",
+            "url": "classes/Graphic-Data-Transfer-Importer.html#method_find_file_to_check"
+        },                {
+            "fqsen": "\\Graphic_Data_Transfer_Importer\u003A\u003Ais_icon_claimed\u0028\u0029",
+            "name": "is_icon_claimed",
+            "summary": "Whether\u0020another\u0020Modal\u0020of\u0020the\u0020same\u0020Scene\u0020has\u0020an\u0020icon.",
+            "url": "classes/Graphic-Data-Transfer-Importer.html#method_is_icon_claimed"
+        },                {
+            "fqsen": "\\Graphic_Data_Transfer_Importer\u003A\u003Aset_actions\u0028\u0029",
+            "name": "set_actions",
+            "summary": "Apply\u0020the\u0020user\u0027s\u0020choices\u0020of\u0020what\u0020to\u0020update,\u0020then\u0020check\u0020every\u0020post\u0020with\nall\u0020the\u0020choices\u0020made.",
+            "url": "classes/Graphic-Data-Transfer-Importer.html#method_set_actions"
         },                {
             "fqsen": "\\Graphic_Data_Transfer_Importer\u003A\u003Aget_package_warnings\u0028\u0029",
             "name": "get_package_warnings",
@@ -1496,10 +1556,15 @@ Search.appendIndex(
             "summary": "Whether\u0020a\u0020source\u0020post\u0020ID\u0020is\u0020a\u0020package\u0020post\u0020of\u0020the\u0020given\u0020type.",
             "url": "classes/Graphic-Data-Transfer-Importer.html#method_is_package_post"
         },                {
-            "fqsen": "\\Graphic_Data_Transfer_Importer\u003A\u003Afind_existing_post\u0028\u0029",
-            "name": "find_existing_post",
-            "summary": "Find\u0020a\u0020post\u0020on\u0020this\u0020site\u0020that\u0020is\u0020the\u0020same\u0020as\u0020a\u0020package\u0020post\u003A\u0020the\noriginal\u0020\u0028when\u0020importing\u0020into\u0020the\u0020source\u0020site\u0029,\u0020an\u0020earlier\u0020import\u0020of\nit,\u0020or\u0020a\u0020post\u0020of\u0020the\u0020same\u0020type\u0020with\u0020the\u0020same\u0020slug.",
-            "url": "classes/Graphic-Data-Transfer-Importer.html#method_find_existing_post"
+            "fqsen": "\\Graphic_Data_Transfer_Importer\u003A\u003Aget_named_post\u0028\u0029",
+            "name": "get_named_post",
+            "summary": "The\u0020post\u0020that\u0020a\u0020bulk\u0020import\u0027s\u0020row\u0020matches\u0020\u0028see\nGraphic_Data_Transfer_Tsv\u003A\u003Amatch_row\u0028\u0029\u0029.",
+            "url": "classes/Graphic-Data-Transfer-Importer.html#method_get_named_post"
+        },                {
+            "fqsen": "\\Graphic_Data_Transfer_Importer\u003A\u003Afind_existing_term\u0028\u0029",
+            "name": "find_existing_term",
+            "summary": "The\u0020Instance\u0020Type\u0020on\u0020this\u0020site\u0020that\u0020a\u0020package\u0020term\u0020matches\u003A\u0020the\u0020one\u0020a\nbulk\u0020import\u0027s\u0020row\u0020names,\u0020otherwise\u0020the\u0020one\u0020with\u0020the\u0020same\u0020slug.",
+            "url": "classes/Graphic-Data-Transfer-Importer.html#method_find_existing_term"
         },                {
             "fqsen": "\\Graphic_Data_Transfer_Importer\u003A\u003Afind_post_by_slug\u0028\u0029",
             "name": "find_post_by_slug",
@@ -1508,7 +1573,7 @@ Search.appendIndex(
         },                {
             "fqsen": "\\Graphic_Data_Transfer_Importer\u003A\u003Afind_post_by_source\u0028\u0029",
             "name": "find_post_by_source",
-            "summary": "Find\u0020the\u0020post\u0020on\u0020this\u0020site\u0020that\u0020a\u0020source\u0020post\u0020ID\u0020refers\u0020to\u003A\u0020the\noriginal\u0020itself\u0020when\u0020this\u0020is\u0020the\u0020source\u0020site,\u0020or\u0020an\u0020earlier\u0020import.",
+            "summary": "Find\u0020the\u0020post\u0020on\u0020this\u0020site\u0020that\u0020a\u0020source\u0020post\u0020ID\u0020refers\u0020to\u003A\u0020the\noriginal\u0020itself\u0020when\u0020this\u0020is\u0020the\u0020source\u0020site,\u0020or\u0020an\u0020earlier\u0020import\n\u0028preferring\u0020one\u0020with\u0020the\u0020given\u0020slug\u0020over\u0020a\u0020later\u0020copy\u0020of\u0020it\u0029.",
             "url": "classes/Graphic-Data-Transfer-Importer.html#method_find_post_by_source"
         },                {
             "fqsen": "\\Graphic_Data_Transfer_Importer\u003A\u003Afind_about\u0028\u0029",
@@ -1566,6 +1631,11 @@ Search.appendIndex(
             "summary": "Reuse\u0020or\u0020create\u0020the\u0020package\u0027s\u0020Instance\u0020Type\u0020terms.",
             "url": "classes/Graphic-Data-Transfer-Importer.html#method_import_terms"
         },                {
+            "fqsen": "\\Graphic_Data_Transfer_Importer\u003A\u003Aupdate_term\u0028\u0029",
+            "name": "update_term",
+            "summary": "Update\u0020an\u0020Instance\u0020Type,\u0020after\u0020backing\u0020it\u0020up.",
+            "url": "classes/Graphic-Data-Transfer-Importer.html#method_update_term"
+        },                {
             "fqsen": "\\Graphic_Data_Transfer_Importer\u003A\u003Acreate_post\u0028\u0029",
             "name": "create_post",
             "summary": "Create\u0020a\u0020post\u0020\u0028or\u0020overwrite\u0020the\u0020About\u0020post\u0029\u0020with\u0020its\u0020core\u0020fields.",
@@ -1576,10 +1646,30 @@ Search.appendIndex(
             "summary": "Copy\u0020figure\u0020data\u0020files\u0020into\u0020each\u0020new\u0020figure\u0027s\u0020data\u0020folder.",
             "url": "classes/Graphic-Data-Transfer-Importer.html#method_import_data_files"
         },                {
+            "fqsen": "\\Graphic_Data_Transfer_Importer\u003A\u003Aname_updated_data_files\u0028\u0029",
+            "name": "name_updated_data_files",
+            "summary": "Name\u0020the\u0020data\u0020files\u0020of\u0020updated\u0020Figures.\u0020Files\u0020that\u0020are\u0020already\u0020in\u0020the\nFigure\u0027s\u0020folder\u0020keep\u0020their\u0020name\u003B\u0020otherwise\u0020all\u0020the\u0020Figure\u0027s\u0020new\u0020files\nget\u0020a\u0020name\u0020ending\u0020that\u0020is\u0020free,\u0020because\u0020its\u0020revisions\u0020may\u0020still\u0020use\nthe\u0020earlier\u0020files.",
+            "url": "classes/Graphic-Data-Transfer-Importer.html#method_name_updated_data_files"
+        },                {
             "fqsen": "\\Graphic_Data_Transfer_Importer\u003A\u003Afinish_post\u0028\u0029",
             "name": "finish_post",
             "summary": "Write\u0020a\u0020post\u0027s\u0020meta\u0020and\u0020fix\u0020every\u0020reference,\u0020URL\u0020and\u0020status.",
             "url": "classes/Graphic-Data-Transfer-Importer.html#method_finish_post"
+        },                {
+            "fqsen": "\\Graphic_Data_Transfer_Importer\u003A\u003Adescribe_invalid\u0028\u0029",
+            "name": "describe_invalid",
+            "summary": "Describe\u0020a\u0020post\u0020with\u0020errors,\u0020for\u0020the\u0020report.",
+            "url": "classes/Graphic-Data-Transfer-Importer.html#method_describe_invalid"
+        },                {
+            "fqsen": "\\Graphic_Data_Transfer_Importer\u003A\u003Aprepare_figure_update\u0028\u0029",
+            "name": "prepare_figure_update",
+            "summary": "Adjust\u0020a\u0020Figure\u0027s\u0020fields\u0020for\u0020an\u0020update\u003A\u0020leave\u0020out\u0020a\u0020chart\u0020that\u0020has\u0020not\nchanged,\u0020keep\u0020data\u0020files\u0020the\u0020package\u0020does\u0020not\u0020have,\u0020and\u0020use\u0020the\u0020names\nthe\u0020data\u0020files\u0020were\u0020given.",
+            "url": "classes/Graphic-Data-Transfer-Importer.html#method_prepare_figure_update"
+        },                {
+            "fqsen": "\\Graphic_Data_Transfer_Importer\u003A\u003Aupdate_post\u0028\u0029",
+            "name": "update_post",
+            "summary": "Update\u0020a\u0020post\u0027s\u0020core\u0020fields\u0020with\u0020those\u0020the\u0020package\u0020holds.\u0020Its\u0020author,\ndate\u0020and\u0020WordPress\u0020status\u0020stay\u0020as\u0020they\u0020are.\u0020Saves\u0020the\u0020revision,\u0020so\u0020the\npost\u0027s\u0020meta\u0020must\u0020have\u0020been\u0020written.",
+            "url": "classes/Graphic-Data-Transfer-Importer.html#method_update_post"
         },                {
             "fqsen": "\\Graphic_Data_Transfer_Importer\u003A\u003Awrite_meta\u0028\u0029",
             "name": "write_meta",
@@ -1631,6 +1721,31 @@ Search.appendIndex(
             "summary": "Remember\u0020a\u0020plain\u0020file\u0020written\u0020to\u0020uploads,\u0020so\u0020undo\u0020can\u0020remove\u0020it.",
             "url": "classes/Graphic-Data-Transfer-Importer.html#method_record_batch_file"
         },                {
+            "fqsen": "\\Graphic_Data_Transfer_Importer\u003A\u003Aget_batch\u0028\u0029",
+            "name": "get_batch",
+            "summary": "The\u0020current\u0020batch\u0020record.",
+            "url": "classes/Graphic-Data-Transfer-Importer.html#method_get_batch"
+        },                {
+            "fqsen": "\\Graphic_Data_Transfer_Importer\u003A\u003Aget_backup_keys\u0028\u0029",
+            "name": "get_backup_keys",
+            "summary": "Meta\u0020that\u0020an\u0020update\u0020can\u0020change,\u0020and\u0020so\u0020undo\u0020restores.",
+            "url": "classes/Graphic-Data-Transfer-Importer.html#method_get_backup_keys"
+        },                {
+            "fqsen": "\\Graphic_Data_Transfer_Importer\u003A\u003Abackup_post\u0028\u0029",
+            "name": "backup_post",
+            "summary": "Back\u0020up\u0020a\u0020post\u0020before\u0020it\u0020is\u0020updated.",
+            "url": "classes/Graphic-Data-Transfer-Importer.html#method_backup_post"
+        },                {
+            "fqsen": "\\Graphic_Data_Transfer_Importer\u003A\u003Arestore_post\u0028\u0029",
+            "name": "restore_post",
+            "summary": "Put\u0020an\u0020updated\u0020post\u0020back\u0020as\u0020it\u0020was\u0020before\u0020an\u0020import.",
+            "url": "classes/Graphic-Data-Transfer-Importer.html#method_restore_post"
+        },                {
+            "fqsen": "\\Graphic_Data_Transfer_Importer\u003A\u003Adelete_backups\u0028\u0029",
+            "name": "delete_backups",
+            "summary": "Delete\u0020the\u0020backups\u0020of\u0020the\u0020posts\u0020an\u0020import\u0020updated.",
+            "url": "classes/Graphic-Data-Transfer-Importer.html#method_delete_backups"
+        },                {
             "fqsen": "\\Graphic_Data_Transfer_Importer\u003A\u003Abackup_about\u0028\u0029",
             "name": "backup_about",
             "summary": "Back\u0020up\u0020the\u0020About\u0020post\u0020before\u0020it\u0020is\u0020overwritten.",
@@ -1648,7 +1763,7 @@ Search.appendIndex(
         },                {
             "fqsen": "\\Graphic_Data_Transfer_Importer\u003A\u003Aundo\u0028\u0029",
             "name": "undo",
-            "summary": "Remove\u0020everything\u0020an\u0020import\u0020created\u0020and\u0020restore\u0020the\u0020About\u0020post.",
+            "summary": "Remove\u0020everything\u0020an\u0020import\u0020created\u0020and\u0020restore\u0020what\u0020it\u0020updated\u0020and\nthe\u0020About\u0020post.\u0020An\u0020import\u0020cannot\u0020be\u0020undone\u0020while\u0020a\u0020later\u0020one\u0020that\nupdated\u0020the\u0020same\u0020content\u0020has\u0020not\u0020been.",
             "url": "classes/Graphic-Data-Transfer-Importer.html#method_undo"
         },                {
             "fqsen": "\\Graphic_Data_Transfer_Importer\u003A\u003Aget_progress\u0028\u0029",
@@ -1721,6 +1836,11 @@ Search.appendIndex(
             "summary": "Option\u0020holding\u0020the\u0020record\u0020of\u0020each\u0020import,\u0020keyed\u0020by\u0020batch\u0020ID.",
             "url": "classes/Graphic-Data-Transfer-Importer.html#constant_BATCHES_OPTION"
         },                {
+            "fqsen": "\\Graphic_Data_Transfer_Importer\u003A\u003ABACKUP_OPTION_PREFIX",
+            "name": "BACKUP_OPTION_PREFIX",
+            "summary": "Prefix\u0020of\u0020the\u0020options\u0020backing\u0020up\u0020the\u0020posts\u0020an\u0020import\u0020updates,\u0020followed\nby\u0020the\u0020batch\u0020ID\u0020and\u0020the\u0020post\u0020ID.",
+            "url": "classes/Graphic-Data-Transfer-Importer.html#constant_BACKUP_OPTION_PREFIX"
+        },                {
             "fqsen": "\\Graphic_Data_Transfer_Importer\u003A\u003AWORK_FOLDER",
             "name": "WORK_FOLDER",
             "summary": "Folder\u0020inside\u0020uploads\u0020that\u0020holds\u0020packages\u0020while\u0020they\u0020are\u0020imported.",
@@ -1775,6 +1895,26 @@ Search.appendIndex(
             "name": "term_map",
             "summary": "Source\u0020term\u0020ID\u0020\u003D\u003E\u0020term\u0020ID\u0020on\u0020this\u0020site.",
             "url": "classes/Graphic-Data-Transfer-Importer.html#property_term_map"
+        },                {
+            "fqsen": "\\Graphic_Data_Transfer_Importer\u003A\u003A\u0024data_names",
+            "name": "data_names",
+            "summary": "New\u0020names\u0020of\u0020the\u0020data\u0020files\u0020of\u0020updated\u0020Figures,\u0020by\u0020source\u0020Figure\u0020ID\u0020and\nname\u0020in\u0020the\u0020package.",
+            "url": "classes/Graphic-Data-Transfer-Importer.html#property_data_names"
+        },                {
+            "fqsen": "\\Graphic_Data_Transfer_Importer\u003A\u003A\u0024matched",
+            "name": "matched",
+            "summary": "Package\u0020post\u0020that\u0020matches\u0020each\u0020post\u0020on\u0020this\u0020site.",
+            "url": "classes/Graphic-Data-Transfer-Importer.html#property_matched"
+        },                {
+            "fqsen": "\\Graphic_Data_Transfer_Importer\u003A\u003A\u0024media_by_url",
+            "name": "media_by_url",
+            "summary": "Package\u0020media\u0020by\u0020source\u0020URL.",
+            "url": "classes/Graphic-Data-Transfer-Importer.html#property_media_by_url"
+        },                {
+            "fqsen": "\\Graphic_Data_Transfer_Importer\u003A\u003A\u0024checked_files",
+            "name": "checked_files",
+            "summary": "Media\u0020files\u0020taken\u0020out\u0020of\u0020the\u0020package\u0020to\u0020be\u0020checked,\u0020by\u0020zip\u0020path.",
+            "url": "classes/Graphic-Data-Transfer-Importer.html#property_checked_files"
         },                {
             "fqsen": "\\Graphic_Data_Transfer_Importer\u003A\u003A\u0024report",
             "name": "report",
@@ -2186,6 +2326,51 @@ Search.appendIndex(
             "summary": "Check\u0020every\u0020row\u0027s\u0020ref\u0020and\u0020give\u0020every\u0020row\u0020its\u0020source\u0020ID.",
             "url": "classes/Graphic-Data-Transfer-Tsv.html#method_assign_ids"
         },                {
+            "fqsen": "\\Graphic_Data_Transfer_Tsv\u003A\u003Aget_site_key\u0028\u0029",
+            "name": "get_site_key",
+            "summary": "This\u0020site\u0020as\u0020written\u0020in\u0020existing_id\u0020cells,\u0020for\u0020example\n\u0022example.org\/data\u0022.",
+            "url": "classes/Graphic-Data-Transfer-Tsv.html#method_get_site_key"
+        },                {
+            "fqsen": "\\Graphic_Data_Transfer_Tsv\u003A\u003Amatch_row\u0028\u0029",
+            "name": "match_row",
+            "summary": "Find\u0020the\u0020existing\u0020item\u0020that\u0020a\u0020row\u0020matches,\u0020and\u0020note\u0020it\u0020in\u0020the\u0020row.",
+            "url": "classes/Graphic-Data-Transfer-Tsv.html#method_match_row"
+        },                {
+            "fqsen": "\\Graphic_Data_Transfer_Tsv\u003A\u003Ais_existing\u0028\u0029",
+            "name": "is_existing",
+            "summary": "Whether\u0020an\u0020item\u0020of\u0020a\u0020type\u0020exists\u0020on\u0020this\u0020site.",
+            "url": "classes/Graphic-Data-Transfer-Tsv.html#method_is_existing"
+        },                {
+            "fqsen": "\\Graphic_Data_Transfer_Tsv\u003A\u003Afind_by_slug\u0028\u0029",
+            "name": "find_by_slug",
+            "summary": "Find\u0020an\u0020item\u0020on\u0020this\u0020site\u0020by\u0020slug.",
+            "url": "classes/Graphic-Data-Transfer-Tsv.html#method_find_by_slug"
+        },                {
+            "fqsen": "\\Graphic_Data_Transfer_Tsv\u003A\u003Akeeps\u0028\u0029",
+            "name": "keeps",
+            "summary": "Whether\u0020a\u0020row\u0020takes\u0020a\u0020column\u0020from\u0020the\u0020item\u0020it\u0020matches\u003A\u0020the\u0020column\u0020was\nleft\u0020out\u0020of\u0020the\u0020file.",
+            "url": "classes/Graphic-Data-Transfer-Tsv.html#method_keeps"
+        },                {
+            "fqsen": "\\Graphic_Data_Transfer_Tsv\u003A\u003Ais_unchanged\u0028\u0029",
+            "name": "is_unchanged",
+            "summary": "Whether\u0020a\u0020row\u0020leaves\u0020a\u0020column\u0020of\u0020the\u0020item\u0020it\u0020matches\u0020as\u0020it\u0020is\u003A\u0020the\ncolumn\u0020was\u0020left\u0020out\u0020of\u0020the\u0020file,\u0020or\u0020the\u0020cell\u0020holds\u0020what\u0020the\u0020Spreadsheets\nexport\u0020writes\u0020for\u0020the\u0020item.\u0020The\u0020stored\u0020value\u0020is\u0020then\u0020kept\u0020exactly,\nrather\u0020than\u0020being\u0020cleaned,\u0020given\u0020its\u0020default\u0020or\u0020uploaded\u0020again.",
+            "url": "classes/Graphic-Data-Transfer-Tsv.html#method_is_unchanged"
+        },                {
+            "fqsen": "\\Graphic_Data_Transfer_Tsv\u003A\u003Ais_same_image\u0028\u0029",
+            "name": "is_same_image",
+            "summary": "Whether\u0020an\u0020image\u0020cell\u0020holds\u0020the\u0020image\u0020that\u0020is\u0020stored\u003A\u0020its\u0020address,\u0020or\nthe\u0020exported\u0020file\u0020of\u0020its\u0020attachment\u0020\u0028which\u0020may\u0020be\u0020stored\u0020resized\u0029.",
+            "url": "classes/Graphic-Data-Transfer-Tsv.html#method_is_same_image"
+        },                {
+            "fqsen": "\\Graphic_Data_Transfer_Tsv\u003A\u003Aget_stored_value\u0028\u0029",
+            "name": "get_stored_value",
+            "summary": "A\u0020column\u0027s\u0020value\u0020stored\u0020for\u0020an\u0020existing\u0020item.",
+            "url": "classes/Graphic-Data-Transfer-Tsv.html#method_get_stored_value"
+        },                {
+            "fqsen": "\\Graphic_Data_Transfer_Tsv\u003A\u003Aget_kept_value\u0028\u0029",
+            "name": "get_kept_value",
+            "summary": "A\u0020matched\u0020item\u0027s\u0020value\u0020for\u0020a\u0020column\u0020that\u0020the\u0020row\u0020leaves\u0020as\u0020it\u0020is.",
+            "url": "classes/Graphic-Data-Transfer-Tsv.html#method_get_kept_value"
+        },                {
             "fqsen": "\\Graphic_Data_Transfer_Tsv\u003A\u003Abuild_terms\u0028\u0029",
             "name": "build_terms",
             "summary": "Build\u0020the\u0020package\u0020terms\u0020from\u0020instance_types.tsv.",
@@ -2250,6 +2435,16 @@ Search.appendIndex(
             "name": "add_data_file",
             "summary": "Add\u0020a\u0020figure\u0027s\u0020data\u0020file\u0020to\u0020the\u0020package,\u0020as\u0020the\u0020Figure\u0020edit\u0020screen\u0027s\nupload\u0020does\u003A\u0020a\u0020CSV\u0020file\u0020is\u0020kept\u0020and\u0020converted\u0020to\u0020JSON\u003B\u0020a\u0020JSON\u0020file\nmust\u0020have\u0020the\u0020structure\u0020the\u0020converter\u0020writes\u003B\u0020a\u0020GeoJSON\u0020file\u0020is\u0020the\nfigure\u0027s\u0020data\u0020as\u0020it\u0020is.",
             "url": "classes/Graphic-Data-Transfer-Tsv.html#method_add_data_file"
+        },                {
+            "fqsen": "\\Graphic_Data_Transfer_Tsv\u003A\u003Aadd_existing_data\u0028\u0029",
+            "name": "add_existing_data",
+            "summary": "Add\u0020the\u0020data\u0020files\u0020that\u0020an\u0020existing\u0020Figure\u0020uses,\u0020for\u0020a\u0020row\u0020that\u0020does\nnot\u0020give\u0020new\u0020ones.",
+            "url": "classes/Graphic-Data-Transfer-Tsv.html#method_add_existing_data"
+        },                {
+            "fqsen": "\\Graphic_Data_Transfer_Tsv\u003A\u003Ais_chart_unchanged\u0028\u0029",
+            "name": "is_chart_unchanged",
+            "summary": "Whether\u0020a\u0020row\u0020leaves\u0020the\u0020chart\u0020of\u0020the\u0020Figure\u0020it\u0020matches\u0020as\u0020it\u0020is\u003A\u0020it\nwas\u0020drawn\u0020already,\u0020and\u0020its\u0020settings\u0020and\u0020data\u0020are\u0020the\u0020same.",
+            "url": "classes/Graphic-Data-Transfer-Tsv.html#method_is_chart_unchanged"
         },                {
             "fqsen": "\\Graphic_Data_Transfer_Tsv\u003A\u003Aadd_data_entry\u0028\u0029",
             "name": "add_data_entry",
@@ -2346,6 +2541,11 @@ Search.appendIndex(
             "summary": "Stand\u002Din\u0020address\u0020for\u0020a\u0020media\u0020file\u0020until\u0020it\u0020is\u0020added\u0020to\u0020the\u0020Media\nLibrary\u003B\u0020the\u0020importer\u0020replaces\u0020it\u0020with\u0020the\u0020new\u0020address.",
             "url": "classes/Graphic-Data-Transfer-Tsv.html#constant_MEDIA_PLACEHOLDER"
         },                {
+            "fqsen": "\\Graphic_Data_Transfer_Tsv\u003A\u003AEXISTING_HELP",
+            "name": "EXISTING_HELP",
+            "summary": "Help\u0020text\u0020of\u0020the\u0020existing_id\u0020column.",
+            "url": "classes/Graphic-Data-Transfer-Tsv.html#constant_EXISTING_HELP"
+        },                {
             "fqsen": "\\Graphic_Data_Transfer_Tsv\u003A\u003AMAX_ERRORS",
             "name": "MAX_ERRORS",
             "summary": "Stop\u0020listing\u0020problems\u0020after\u0020this\u0020many.",
@@ -2410,6 +2610,16 @@ Search.appendIndex(
             "name": "refs",
             "summary": "Source\u0020ID\u0020of\u0020each\u0020row,\u0020by\u0020content\u0020type\u0020and\u0020ref.",
             "url": "classes/Graphic-Data-Transfer-Tsv.html#property_refs"
+        },                {
+            "fqsen": "\\Graphic_Data_Transfer_Tsv\u003A\u003A\u0024headers",
+            "name": "headers",
+            "summary": "Column\u0020names\u0020in\u0020each\u0020TSV\u0020file\u0027s\u0020header\u0020row,\u0020by\u0020content\u0020type.",
+            "url": "classes/Graphic-Data-Transfer-Tsv.html#property_headers"
+        },                {
+            "fqsen": "\\Graphic_Data_Transfer_Tsv\u003A\u003A\u0024matches",
+            "name": "matches",
+            "summary": "Source\u0020ID\u0020of\u0020the\u0020row\u0020that\u0020matches\u0020each\u0020existing\u0020item,\u0020by\u0020content\u0020type\nand\u0020the\u0020item\u0027s\u0020ID.",
+            "url": "classes/Graphic-Data-Transfer-Tsv.html#property_matches"
         },                {
             "fqsen": "\\Graphic_Data_Transfer_Tsv\u003A\u003A\u0024next_id",
             "name": "next_id",
@@ -2476,6 +2686,136 @@ Search.appendIndex(
             "summary": "Column\u0020definitions,\u0020by\u0020content\u0020type.",
             "url": "classes/Graphic-Data-Transfer-Tsv.html#property_columns"
         },                {
+            "fqsen": "\\Graphic_Data_Transfer_Validator",
+            "name": "Graphic_Data_Transfer_Validator",
+            "summary": "Class\u0020Graphic_Data_Transfer_Validator.",
+            "url": "classes/Graphic-Data-Transfer-Validator.html"
+        },                {
+            "fqsen": "\\Graphic_Data_Transfer_Validator\u003A\u003A__construct\u0028\u0029",
+            "name": "__construct",
+            "summary": "Constructor.",
+            "url": "classes/Graphic-Data-Transfer-Validator.html#method___construct"
+        },                {
+            "fqsen": "\\Graphic_Data_Transfer_Validator\u003A\u003Avalidate\u0028\u0029",
+            "name": "validate",
+            "summary": "Check\u0020a\u0020post.",
+            "url": "classes/Graphic-Data-Transfer-Validator.html#method_validate"
+        },                {
+            "fqsen": "\\Graphic_Data_Transfer_Validator\u003A\u003Acheck_urls\u0028\u0029",
+            "name": "check_urls",
+            "summary": "Check\u0020whether\u0020web\u0020addresses\u0020can\u0020be\u0020reached,\u0020until\u0020time\u0020runs\u0020out.",
+            "url": "classes/Graphic-Data-Transfer-Validator.html#method_check_urls"
+        },                {
+            "fqsen": "\\Graphic_Data_Transfer_Validator\u003A\u003Areject_unsafe_urls\u0028\u0029",
+            "name": "reject_unsafe_urls",
+            "summary": "Also\u0020refuse\u0020redirects\u0020to\u0020unsafe\u0020addresses.\u0020Filter\u0020callback\u0020for\n\u0060http_request_args\u0060.",
+            "url": "classes/Graphic-Data-Transfer-Validator.html#method_reject_unsafe_urls"
+        },                {
+            "fqsen": "\\Graphic_Data_Transfer_Validator\u003A\u003Avalue\u0028\u0029",
+            "name": "value",
+            "summary": "A\u0020field\u0027s\u0020value,\u0020or\u0020an\u0020item\u0020of\u0020a\u0020fieldset.",
+            "url": "classes/Graphic-Data-Transfer-Validator.html#method_value"
+        },                {
+            "fqsen": "\\Graphic_Data_Transfer_Validator\u003A\u003Aentries\u0028\u0029",
+            "name": "entries",
+            "summary": "A\u0020number\u0020of\u0020entries,\u0020limited\u0020to\u0020the\u0020most\u0020there\u0020can\u0020be.",
+            "url": "classes/Graphic-Data-Transfer-Validator.html#method_entries"
+        },                {
+            "fqsen": "\\Graphic_Data_Transfer_Validator\u003A\u003Acheck_url\u0028\u0029",
+            "name": "check_url",
+            "summary": "Check\u0020a\u0020web\u0020address,\u0020and\u0020note\u0020it\u0020for\u0020check_urls\u0028\u0029.",
+            "url": "classes/Graphic-Data-Transfer-Validator.html#method_check_url"
+        },                {
+            "fqsen": "\\Graphic_Data_Transfer_Validator\u003A\u003Acheck_about\u0028\u0029",
+            "name": "check_about",
+            "summary": "Check\u0020the\u0020About\u0020content.",
+            "url": "classes/Graphic-Data-Transfer-Validator.html#method_check_about"
+        },                {
+            "fqsen": "\\Graphic_Data_Transfer_Validator\u003A\u003Acheck_instance\u0028\u0029",
+            "name": "check_instance",
+            "summary": "Check\u0020an\u0020Instance.",
+            "url": "classes/Graphic-Data-Transfer-Validator.html#method_check_instance"
+        },                {
+            "fqsen": "\\Graphic_Data_Transfer_Validator\u003A\u003Acheck_tile\u0028\u0029",
+            "name": "check_tile",
+            "summary": "Check\u0020an\u0020Instance\u0027s\u0020tile\u0020image.",
+            "url": "classes/Graphic-Data-Transfer-Validator.html#method_check_tile"
+        },                {
+            "fqsen": "\\Graphic_Data_Transfer_Validator\u003A\u003Acheck_scene\u0028\u0029",
+            "name": "check_scene",
+            "summary": "Check\u0020a\u0020Scene.",
+            "url": "classes/Graphic-Data-Transfer-Validator.html#method_check_scene"
+        },                {
+            "fqsen": "\\Graphic_Data_Transfer_Validator\u003A\u003Acheck_modal\u0028\u0029",
+            "name": "check_modal",
+            "summary": "Check\u0020a\u0020Modal.",
+            "url": "classes/Graphic-Data-Transfer-Validator.html#method_check_modal"
+        },                {
+            "fqsen": "\\Graphic_Data_Transfer_Validator\u003A\u003Acheck_figure\u0028\u0029",
+            "name": "check_figure",
+            "summary": "Check\u0020a\u0020Figure.",
+            "url": "classes/Graphic-Data-Transfer-Validator.html#method_check_figure"
+        },                {
+            "fqsen": "\\Graphic_Data_Transfer_Validator\u003A\u003Acheck_links\u0028\u0029",
+            "name": "check_links",
+            "summary": "Check\u0020a\u0020Scene\u0027s\u0020or\u0020Modal\u0027s\u0020info\u0020and\u0020photo\u0020links.",
+            "url": "classes/Graphic-Data-Transfer-Validator.html#method_check_links"
+        },                {
+            "fqsen": "\\Graphic_Data_Transfer_Validator\u003A\u003Alinked\u0028\u0029",
+            "name": "linked",
+            "summary": "Read\u0020a\u0020field\u0020of\u0020a\u0020post\u0020that\u0020this\u0020one\u0020links\u0020to.",
+            "url": "classes/Graphic-Data-Transfer-Validator.html#method_linked"
+        },                {
+            "fqsen": "\\Graphic_Data_Transfer_Validator\u003A\u003Acheck_parent\u0028\u0029",
+            "name": "check_parent",
+            "summary": "Warn\u0020if\u0020a\u0020linked\u0020post\u0027s\u0020own\u0020parent\u0020is\u0020not\u0020this\u0020post\u0027s\u003A\u0020for\u0020example,\u0020a\nModal\u0020whose\u0020Scene\u0020is\u0020in\u0020another\u0020Instance.",
+            "url": "classes/Graphic-Data-Transfer-Validator.html#method_check_parent"
+        },                {
+            "fqsen": "\\Graphic_Data_Transfer_Validator\u003A\u003Alength\u0028\u0029",
+            "name": "length",
+            "summary": "Number\u0020of\u0020characters\u0020in\u0020a\u0020text.",
+            "url": "classes/Graphic-Data-Transfer-Validator.html#method_length"
+        },                {
+            "fqsen": "\\Graphic_Data_Transfer_Validator\u003A\u003AMAX_ENTRIES",
+            "name": "MAX_ENTRIES",
+            "summary": "Most\u0020entries\u0020a\u0020numbered\u0020set\u0020of\u0020fields\u0020\u0028links,\u0020tabs,\u0020sections\u0029\u0020can\u0020have.",
+            "url": "classes/Graphic-Data-Transfer-Validator.html#constant_MAX_ENTRIES"
+        },                {
+            "fqsen": "\\Graphic_Data_Transfer_Validator\u003A\u003A\u0024find_file",
+            "name": "find_file",
+            "summary": "Finds\u0020the\u0020file\u0020behind\u0020an\u0020address\u003A\u0020receives\u0020the\u0020address\u0020and\u0020returns\u0020its\npath\u0020\u0028\u0027\u0027\u0020if\u0020there\u0020is\u0020none\u0029\u0020and,\u0020for\u0020a\u0020resized\u0020image,\u0020its\u0020width\u0020and\nheight\u0020\u0028otherwise\u00200\u0029.",
+            "url": "classes/Graphic-Data-Transfer-Validator.html#property_find_file"
+        },                {
+            "fqsen": "\\Graphic_Data_Transfer_Validator\u003A\u003A\u0024read_linked",
+            "name": "read_linked",
+            "summary": "Reads\u0020a\u0020field\u0020of\u0020a\u0020linked\u0020post\u003A\u0020receives\u0020the\u0020link\u0027s\u0020value,\u0020the\u0020linked\npost\u0020type\u0020and\u0020a\u0020meta\u0020key,\u0020and\u0020returns\u0020the\u0020value,\u0020or\u0020null\u0020if\u0020the\u0020linked\npost\u0020is\u0020not\u0020known.",
+            "url": "classes/Graphic-Data-Transfer-Validator.html#property_read_linked"
+        },                {
+            "fqsen": "\\Graphic_Data_Transfer_Validator\u003A\u003A\u0024form",
+            "name": "form",
+            "summary": "Edit\u0020screen\u0020validation,\u0020for\u0020its\u0020address\u0020checks.",
+            "url": "classes/Graphic-Data-Transfer-Validator.html#property_form"
+        },                {
+            "fqsen": "\\Graphic_Data_Transfer_Validator\u003A\u003A\u0024meta",
+            "name": "meta",
+            "summary": "Fields\u0020of\u0020the\u0020post\u0020being\u0020checked.",
+            "url": "classes/Graphic-Data-Transfer-Validator.html#property_meta"
+        },                {
+            "fqsen": "\\Graphic_Data_Transfer_Validator\u003A\u003A\u0024errors",
+            "name": "errors",
+            "summary": "Problems\u0020that\u0020the\u0020edit\u0020screen\u0020would\u0020refuse\u0020to\u0020save.",
+            "url": "classes/Graphic-Data-Transfer-Validator.html#property_errors"
+        },                {
+            "fqsen": "\\Graphic_Data_Transfer_Validator\u003A\u003A\u0024warnings",
+            "name": "warnings",
+            "summary": "Problems\u0020that\u0020the\u0020edit\u0020screen\u0020only\u0020warns\u0020about.",
+            "url": "classes/Graphic-Data-Transfer-Validator.html#property_warnings"
+        },                {
+            "fqsen": "\\Graphic_Data_Transfer_Validator\u003A\u003A\u0024urls",
+            "name": "urls",
+            "summary": "Valid\u0020web\u0020addresses\u0020found\u003A\u0020label\u0020\u003D\u003E\u0020address.",
+            "url": "classes/Graphic-Data-Transfer-Validator.html#property_urls"
+        },                {
             "fqsen": "\\Graphic_Data_Utility",
             "name": "Graphic_Data_Utility",
             "summary": "Utility\u0020functions\u0020used\u0020across\u0020the\u0020plugin",
@@ -2510,6 +2850,11 @@ Search.appendIndex(
             "name": "get_user_transient_key",
             "summary": "Helper\u0020function\u0020to\u0020create\u0020a\u0020unique\u0020transient\u0020key\u0020for\u0020the\u0020current\u0020user,\u0020based\u0020on\u0020the\u0020user\u0020ID.",
             "url": "classes/Graphic-Data-Utility.html#method_get_user_transient_key"
+        },                {
+            "fqsen": "\\Graphic_Data_Utility\u003A\u003Adelete_post_messages\u0028\u0029",
+            "name": "delete_post_messages",
+            "summary": "Delete\u0020the\u0020messages\u0020\u0028status,\u0020errors\u0020and\u0020warnings\u0029\u0020that\u0020earlier\u0020saves\u0020of\u0020a\npost\u0020left\u0020for\u0020its\u0020edit\u0020screen.",
+            "url": "classes/Graphic-Data-Utility.html#method_delete_post_messages"
         },                {
             "fqsen": "\\Graphic_Data_Utility\u003A\u003Aget_fields_from_transient\u0028\u0029",
             "name": "get_fields_from_transient",
@@ -2655,6 +3000,11 @@ Search.appendIndex(
             "name": "master_validate",
             "summary": "Routes\u0020validation\u0020to\u0020the\u0020appropriate\u0020content\u0020type\u0020validator.",
             "url": "classes/Graphic-Data-Validation.html#method_master_validate"
+        },                {
+            "fqsen": "\\Graphic_Data_Validation\u003A\u003Aget_submitted_post_id\u0028\u0029",
+            "name": "get_submitted_post_id",
+            "summary": "ID\u0020of\u0020the\u0020post\u0020whose\u0020form\u0020was\u0020submitted.",
+            "url": "classes/Graphic-Data-Validation.html#method_get_submitted_post_id"
         },                {
             "fqsen": "\\Graphic_Data_Validation\u003A\u003Avalidate_about\u0028\u0029",
             "name": "validate_about",

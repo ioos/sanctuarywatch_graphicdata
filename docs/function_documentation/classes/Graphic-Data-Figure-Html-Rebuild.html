@@ -228,7 +228,16 @@ are dropped.</dd>
                                 &nbsp;: bool    </span>
 </dt>
 <dd>Whether an Interactive figure&#039;s saved JSON is still to be built from
-its settings.</dd>
+its settings. An updated Figure keeps its earlier saved JSON, which the
+site goes on showing, until the new one is built.</dd>
+
+            <dt class="phpdocumentor-table-of-contents__entry -method -public">
+    <a class="" href="classes/Graphic-Data-Figure-Html-Rebuild.html#method_remove_html">remove_html()</a>
+    <span>
+                                &nbsp;: void    </span>
+</dt>
+<dd>Remove the HTML of a Figure that no longer has it, for example because
+an import set its Status to Draft, as the edit screen does.</dd>
 
             <dt class="phpdocumentor-table-of-contents__entry -method -public">
     <a class="" href="classes/Graphic-Data-Figure-Html-Rebuild.html#method_save">save()</a>
@@ -478,7 +487,7 @@ settings.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-figure-html-rebuild.php"><a href="files/plugins-graphic-data-plugin-admin-class-figure-html-rebuild.html"><abbr title="plugins/graphic_data_plugin/admin/class-figure-html-rebuild.php">class-figure-html-rebuild.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">202</span>
+    <span class="phpdocumentor-element-found-in__line">223</span>
 
     </aside>
 
@@ -534,7 +543,7 @@ settings and <code class="prettyprint">saved_figure</code> is null.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-figure-html-rebuild.php"><a href="files/plugins-graphic-data-plugin-admin-class-figure-html-rebuild.html"><abbr title="plugins/graphic_data_plugin/admin/class-figure-html-rebuild.php">class-figure-html-rebuild.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">174</span>
+    <span class="phpdocumentor-element-found-in__line">195</span>
 
     </aside>
 
@@ -677,12 +686,13 @@ are dropped.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-figure-html-rebuild.php"><a href="files/plugins-graphic-data-plugin-admin-class-figure-html-rebuild.html"><abbr title="plugins/graphic_data_plugin/admin/class-figure-html-rebuild.php">class-figure-html-rebuild.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">133</span>
+    <span class="phpdocumentor-element-found-in__line">134</span>
 
     </aside>
 
         <p class="phpdocumentor-summary">Whether an Interactive figure&#039;s saved JSON is still to be built from
-its settings.</p>
+its settings. An updated Figure keeps its earlier saved JSON, which the
+site goes on showing, until the new one is built.</p>
 
     <code class="phpdocumentor-code phpdocumentor-signature ">
     <span class="phpdocumentor-signature__visibility">public</span>
@@ -721,6 +731,54 @@ its settings.</p>
             -public
                                     -static                    "
 >
+    <h4 class="phpdocumentor-element__name" id="method_remove_html">
+        remove_html()
+        <a href="classes/Graphic-Data-Figure-Html-Rebuild.html#method_remove_html" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-figure-html-rebuild.php"><a href="files/plugins-graphic-data-plugin-admin-class-figure-html-rebuild.html"><abbr title="plugins/graphic_data_plugin/admin/class-figure-html-rebuild.php">class-figure-html-rebuild.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">177</span>
+
+    </aside>
+
+        <p class="phpdocumentor-summary">Remove the HTML of a Figure that no longer has it, for example because
+an import set its Status to Draft, as the edit screen does.</p>
+
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility">public</span>
+            <span class="phpdocumentor-signature__static">static</span>        <span class="phpdocumentor-signature__name">remove_html</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">int&nbsp;</span><span class="phpdocumentor-signature__argument__name">$figure_id</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">void</span></code>
+
+    <div class="phpdocumentor-label-line">
+        </div>
+    
+    
+        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
+    <dl class="phpdocumentor-argument-list">
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$figure_id</span>
+                : <span class="phpdocumentor-argument-list__argument__type">int</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>Figure ID.</p>
+</section>
+
+            </dd>
+            </dl>
+
+    
+
+        
+    
+    
+</article>
+                    <article
+        class="phpdocumentor-element
+            -method
+            -public
+                                    -static                    "
+>
     <h4 class="phpdocumentor-element__name" id="method_save">
         save()
         <a href="classes/Graphic-Data-Figure-Html-Rebuild.html#method_save" class="headerlink"><i class="fas fa-link"></i></a>
@@ -729,7 +787,7 @@ its settings.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-figure-html-rebuild.php"><a href="files/plugins-graphic-data-plugin-admin-class-figure-html-rebuild.html"><abbr title="plugins/graphic_data_plugin/admin/class-figure-html-rebuild.php">class-figure-html-rebuild.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">283</span>
+    <span class="phpdocumentor-element-found-in__line">304</span>
 
     </aside>
 
@@ -884,6 +942,7 @@ settings, cleaned as the edit screen cleans the field when it saves.</p>
                                             <li class=""><a href="classes/Graphic-Data-Figure-Html-Rebuild.html#method_get_queue">get_queue()</a></li>
                                             <li class=""><a href="classes/Graphic-Data-Figure-Html-Rebuild.html#method_is_buildable">is_buildable()</a></li>
                                             <li class=""><a href="classes/Graphic-Data-Figure-Html-Rebuild.html#method_needs_render">needs_render()</a></li>
+                                            <li class=""><a href="classes/Graphic-Data-Figure-Html-Rebuild.html#method_remove_html">remove_html()</a></li>
                                             <li class=""><a href="classes/Graphic-Data-Figure-Html-Rebuild.html#method_save">save()</a></li>
                                             <li class=""><a href="classes/Graphic-Data-Figure-Html-Rebuild.html#method_save_render">save_render()</a></li>
                                     </ul>
