@@ -156,6 +156,8 @@ export function createEvaluationPeriodTrends(doc, settings, chartId) {
 			margin: 0; padding: .35rem .55rem; border: 1px solid currentColor; border-radius: 4px;
 			background: Canvas; color: CanvasText; font-size: .9em;
 		}
+		.gd-evaluation-trends .gd-period-explanation p { margin: 0; }
+		.gd-evaluation-trends .gd-period-explanation p + p { margin-block-start: .5rem; }
 		.gd-evaluation-trends .gd-period-readout:focus-visible .gd-period-explanation { visibility: visible; }
 		@media (hover: hover) {
 			.gd-evaluation-trends .gd-period-readout:hover .gd-period-explanation { visibility: visible; }
@@ -237,10 +239,17 @@ export function createEvaluationPeriodTrends(doc, settings, chartId) {
 			threshold.textContent = choice.threshold;
 			text.append(threshold);
 		}
-		const explanation = doc.createElement('p');
+		const explanation = doc.createElement('div');
 		explanation.className = 'gd-period-explanation';
 		explanation.id = chartId + '-' + key;
-		explanation.textContent = choice.description;
+		const description = doc.createElement('p');
+		description.textContent = choice.description;
+		explanation.append(description);
+		if (key === 'EvaluationPeriodPercentileStatus') {
+			const definition = doc.createElement('p');
+			definition.textContent = "A percentile is a value that shows how a result compares with others in a group: the 90th percentile means the result is higher than about 90% of the group's results.";
+			explanation.append(definition);
+		}
 		explanation.setAttribute('role', 'tooltip');
 		readout.setAttribute('aria-describedby', explanation.id);
 		readout.append(icon, text, explanation);
