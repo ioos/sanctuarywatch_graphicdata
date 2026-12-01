@@ -204,7 +204,7 @@ export function openSceneModal(child, config) {
 					separator.innerHTML = '<hr style="border: 1px solid #a2a2a2">';
 					pane.appendChild(separator);
 				}
-				const target = await render_tab_info(pane, panes, info, index, true, tab, child.title, group.length);
+				const target = await render_tab_info(pane, panes, info, index, true, tab, child.title, group.length, true);
 				configureSceneFigureControls(pane, close);
 				if (controller.signal.aborted) return;
 				await render_interactive_plots(pane, info, doc, target);

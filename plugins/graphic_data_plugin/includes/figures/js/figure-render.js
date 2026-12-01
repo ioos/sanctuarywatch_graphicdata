@@ -14,6 +14,7 @@ import { renderLeafletMapFigure } from './interactive/leaflet-map.js';
 import { loadPlotlyScript, waitForElementById } from '@graphic-data/plotly-utility';
 import { is_mobile } from '@graphic-data/scene-shared';
 
+const FIGURE_CONTROL_COLOR = 'rgba(68, 68, 68, 0.7)';
 
 
 
@@ -83,10 +84,25 @@ async function renderSavedFigure(
             const trends = createEvaluationPeriodTrends(plotDiv.ownerDocument, interactiveArguments, plotlyDivID);
             if (trends) mountEvaluationPeriodTrends(plotDiv, trends);
 
+            const transparent = 'rgba(0, 0, 0, 0)';
+            const layout = target.closest('[data-graphic-data-alternating-background]')
+                ? {
+                    ...savedFigure.layout,
+                    paper_bgcolor: transparent,
+                    plot_bgcolor: transparent,
+                    modebar: {
+                        ...savedFigure.layout.modebar,
+                        bgcolor: transparent,
+                        color: FIGURE_CONTROL_COLOR,
+                        activecolor: '#444444',
+                    },
+                }
+                : savedFigure.layout;
+
             await PlotlyLibrary.newPlot(
                 plotlyDivID,
                 savedFigure.data,
-                savedFigure.layout,
+                layout,
                 savedFigure.config
             );
             placeEvaluationPeriodTrends(plotDiv, trends, PlotlyLibrary);
@@ -527,6 +543,7 @@ export async function render_interactive_plots(tabContentElement, info_obj, targ
  * @param    {HTMLElement} tabContentContainer - The container element that holds the tab content and allows appending the tab content element.
  * @param    {Object}      info_obj            - An object containing information used to populate the tab content.
  * @param                  idx
+ * @param    {boolean}     [isModal=false]      - Whether to apply modal figure background settings.
  * @property {string}      scienceLink         - URL for the "More Science" link.
  * @property {string}      scienceText         - Text displayed for the "More Science" link. This text is prepended with a clipboard icon.
  * @property {string}      dataLink            - URL for the "More Data" link.
@@ -555,7 +572,7 @@ export async function render_interactive_plots(tabContentElement, info_obj, targ
  * Usage:
  * This function is called for each tab, populating one or more figures (and other corresponding info)
  */
-export async function render_tab_info(tabContentElement, tabContentContainer, info_obj, idx, isBlock, tab_id, tab_title, total_published_figures){
+export async function render_tab_info(tabContentElement, tabContentContainer, info_obj, idx, isBlock, tab_id, tab_title, total_published_figures, isModal = false){
 
     // console.log('info_obj', info_obj);
     // console.log('tabContentElement', tabContentElement);
@@ -588,8 +605,9 @@ export async function render_tab_info(tabContentElement, tabContentContainer, in
     //     tableRowDiv.appendChild(separator);
     // }
 
+    let separator;
     if ((!isBlock || isBlock === null) && idx != 0) {
-        const separator = document.createElement('div');
+        separator = document.createElement('div');
         separator.classList.add("separator");
         separator.style.color = 'none';
         separator.innerHTML = '<hr style="border: 1px solid #a2a2a2" >';
@@ -624,7 +642,7 @@ export async function render_tab_info(tabContentElement, tabContentContainer, in
 
         if (!isBlock) {
             figureIndex.textContent = `Figure ${idx + 1} of ${total_published_figures}`;
-            figureIndex.style.color = 'rgba(68, 68, 68, 0.55)';
+            figureIndex.style.color = FIGURE_CONTROL_COLOR;
             figureIndex.style.textDecoration = 'none';
             figureIndex.style.fontSize = '0.8em';
             figureIndex.style.marginRight = '2em';
@@ -678,7 +696,7 @@ export async function render_tab_info(tabContentElement, tabContentContainer, in
         closeLink.href = '#';
         if (!isBlock) {
             closeLink.textContent = '× Close';
-            closeLink.style.color = 'rgba(68, 68, 68, 0.55)';
+            closeLink.style.color = FIGURE_CONTROL_COLOR;
             closeLink.style.textDecoration = 'none';
             closeLink.style.fontSize = '0.8em';
             closeLink.style.marginRight = '0.8em';
@@ -934,7 +952,7 @@ export async function render_tab_info(tabContentElement, tabContentContainer, in
         const shareDropdownButton = document.createElement('summary');
 
         shareDropdownButton.textContent = 'Share';
-        shareDropdownButton.style.color = 'rgba(68, 68, 68, 0.55)';
+        shareDropdownButton.style.color = FIGURE_CONTROL_COLOR;
         shareDropdownButton.style.cursor = 'pointer';
         shareDropdownButton.style.userSelect = 'none';
         shareDropdownButton.style.whiteSpace = 'nowrap';
@@ -1051,7 +1069,7 @@ export async function render_tab_info(tabContentElement, tabContentContainer, in
                     editLink.style.display = 'inline-flex';
                     editLink.style.alignItems = 'center';
                     editLink.style.gap = '4px';
-                    editLink.style.color = 'rgba(68, 68, 68, 0.55)';
+                    editLink.style.color = FIGURE_CONTROL_COLOR;
                     editLink.style.textDecoration = 'none';
                     editLink.style.fontSize = '0.8em';
                     editLink.style.whiteSpace = 'nowrap';
@@ -1376,6 +1394,35 @@ export async function render_tab_info(tabContentElement, tabContentContainer, in
     let embedCode = info_obj['code'];
     figureDiv.setAttribute("style", "width: 100% !important; height: auto; display: block; margin: 0; margin-top: 2%");
 
+    if (isModal) {
+        const modalDocument = tabContentElement.ownerDocument;
+        const modalLocation = modalDocument.location;
+        const isLiveModalPage = /^https?:$/.test(modalLocation?.protocol) && !modalLocation.pathname.includes('/wp-admin/');
+        const isPublishedModalBlock = modalDocument.defaultView?.frameElement?.closest('.graphic-data-frontend-modal[data-modal-id]');
+        if (!isBlock && (isLiveModalPage || isPublishedModalBlock)) {
+            tabContentContainer.style.setProperty('margin-left', '0', 'important');
+            tabContentContainer.style.setProperty('margin-right', '0', 'important');
+            tabContentContainer.style.paddingLeft = '0';
+            tabContentContainer.style.paddingRight = '0';
+            figureDiv.style.boxSizing = 'border-box';
+            figureDiv.style.paddingLeft = '1%';
+            figureDiv.style.paddingRight = '1%';
+        }
+
+        const settingsElement = modalDocument.getElementById('wp-script-module-data-@graphic-data/figure-render');
+        const { modalFigureBackgroundColor } = JSON.parse(settingsElement?.textContent ?? '{}');
+        if (modalFigureBackgroundColor) {
+            figureDiv.style.backgroundColor = idx % 2 === 0 ? '#ffffff' : modalFigureBackgroundColor;
+            figureDiv.dataset.graphicDataAlternatingBackground = 'true';
+            // Keep the caption and details margins inside the painted figure.
+            figureDiv.style.display = 'flow-root';
+            figureDiv.style.paddingBottom = '2%';
+            if (separator) {
+                figureDiv.style.marginTop = '0';
+                separator.firstElementChild.style.marginTop = '0';
+            }
+        }
+    }
   
     //CREATE PARAGRAPH ELEMENT UNDER "myTabContent" > div class="figure"
     const caption = document.createElement('p');
@@ -1393,7 +1440,6 @@ export async function render_tab_info(tabContentElement, tabContentContainer, in
     }
 
     figureDiv.appendChild(caption);
-    tabContentElement.appendChild(figureDiv);
 
 
     // Create the details element
@@ -1415,11 +1461,11 @@ export async function render_tab_info(tabContentElement, tabContentContainer, in
     if (info_obj['longCaption'] != ''){
         details.appendChild(summary);
         details.appendChild(longCaption);
-        tabContentElement.appendChild(details);
+        figureDiv.appendChild(details);
 
     }
     
-    // Add the details element to the tab content element
+    tabContentElement.appendChild(figureDiv);
     tabContentContainer.appendChild(tabContentElement); 
 
     //Google Tags registration for figure science and data links

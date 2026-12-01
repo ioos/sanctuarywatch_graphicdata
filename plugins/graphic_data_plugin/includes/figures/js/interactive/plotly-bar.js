@@ -8,6 +8,11 @@ import {
     fillFormFieldValues,
 	createFullscreenButton,
 } from '@graphic-data/plotly-utility';
+import {
+    createEvaluationPeriodTransparencyField,
+    evaluationPeriodColors,
+    EVALUATION_PERIOD_FILL_TRANSPARENCY,
+} from './evaluation-period-trends.js';
 
 const _barDataEl = document.getElementById(
     'wp-script-module-data-@graphic-data/plotly-bar'
@@ -196,7 +201,7 @@ function injectOverlays(plotDiv, layout, mainDataTraces, figureArguments, dataTo
         let end = figureArguments['EvaluationPeriodEndDate'];
         const startDate = new Date(start).toLocaleDateString();
         const endDate = new Date(end).toLocaleDateString();     
-        const fillColor = (figureArguments['EvaluationPeriodFillColor'] || '#999') + '15';
+        const { tint: fillColor } = evaluationPeriodColors(figureArguments);
         const EvalDisplayText = figureArguments['EvaluationPeriodText'];
 
         overlays.push({
@@ -1628,6 +1633,12 @@ function displayBarFields(numBars, jsonColumns, interactive_arguments, arrangeme
 						createDatefield('End Date', feature + 'EndDate');
 					const { label: labelColor, input: ColorValue } =
 						createColorfield(`Fill Color`, feature + 'FillColor');
+					const { label: transparencyLabel, input: transparencyInput } =
+						createEvaluationPeriodTransparencyField(
+							document,
+							fillFormFieldValues(EVALUATION_PERIOD_FILL_TRANSPARENCY),
+							logFormFieldValues
+						);
 					const { label: textLabel, input: textInput } =
 						createTextfield(`Display Text`, feature + 'Text');
 					controls.push(
@@ -1644,6 +1655,11 @@ function displayBarFields(numBars, jsonColumns, interactive_arguments, arrangeme
 						labelColor,
 						document.createElement('br'),
 						ColorValue,
+						document.createElement('br'),
+						document.createElement('br'),
+						transparencyLabel,
+						document.createElement('br'),
+						transparencyInput,
 						document.createElement('br'),
 						document.createElement('br'),
 						textLabel,

@@ -28,11 +28,43 @@ export const EVALUATION_PERIOD_INDICATORS = [
 	},
 ];
 
+const DEFAULT_FILL_TRANSPARENCY = 91.8;
+export const EVALUATION_PERIOD_FILL_TRANSPARENCY = 'EvaluationPeriodFillTransparency';
+
+function fillTransparency(value) {
+	if (value == null || String(value).trim() === '') return DEFAULT_FILL_TRANSPARENCY;
+	const percent = Number(value);
+	return Number.isFinite(percent) ? Math.min(100, Math.max(0, percent)) : DEFAULT_FILL_TRANSPARENCY;
+}
+
+export function createEvaluationPeriodTransparencyField(doc, savedValue, onChange) {
+	const label = doc.createElement('label');
+	label.htmlFor = EVALUATION_PERIOD_FILL_TRANSPARENCY;
+	label.textContent = 'Fill Transparency (%)';
+
+	const input = doc.createElement('input');
+	input.type = 'number';
+	input.id = EVALUATION_PERIOD_FILL_TRANSPARENCY;
+	input.name = 'plotFields';
+	input.min = '0';
+	input.max = '100';
+	input.step = 'any';
+	input.value = fillTransparency(savedValue);
+	input.addEventListener('change', () => {
+		input.value = fillTransparency(input.value);
+		onChange();
+	});
+
+	return { label, input };
+}
+
 export function evaluationPeriodColors(settings) {
 	const savedColor = settings.EvaluationPeriodFillColor;
 	const accent = /^#(?:[\da-f]{3}|[\da-f]{6})$/i.test(savedColor) ? savedColor : '#999';
 	const hex = accent.length === 4 ? accent.replace(/[\da-f]/gi, (digit) => digit.repeat(2)) : accent;
-	return { accent, tint: hex + '15' };
+	const transparency = fillTransparency(settings[EVALUATION_PERIOD_FILL_TRANSPARENCY]);
+	const alpha = Math.round((100 - transparency) * 255 / 100).toString(16).padStart(2, '0');
+	return { accent, tint: hex + alpha };
 }
 
 function formatPeriodDate(value) {
@@ -111,6 +143,10 @@ export function createEvaluationPeriodTrends(doc, settings, chartId) {
 		.gd-evaluation-trends .gd-period-readout {
 			position: relative; max-width: 100%; display: grid; grid-template-columns: 2rem minmax(0, max-content);
 			justify-content: center; align-items: start; text-align: left; gap: .25rem .5rem; min-height: 44px;
+		}
+		@container gd-period (max-width: 36rem) {
+			.gd-evaluation-trends .gd-period-layout { text-align: left; }
+			.gd-evaluation-trends .gd-period-readout { justify-content: start; }
 		}
 		.gd-evaluation-trends .gd-period-label, .gd-evaluation-trends .gd-period-readout small { display: block; }
 		.gd-evaluation-trends .gd-period-icon { display: grid; align-self: center; place-items: center; height: 2rem; font-size: 1.75rem; line-height: 1; font-weight: 700; }

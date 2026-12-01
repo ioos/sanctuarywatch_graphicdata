@@ -719,7 +719,7 @@ function trapFocus(modalElement) {
                             //await render_tab_info(tabContentElement, tabContentContainer, info_obj, idx, null, tab_id, tab_title);
                             //await new Promise(resolve => setTimeout(resolve, 1000)); // Stagger each render
 
-                            const tabInfoResult = await render_tab_info(  tabContentElement,  tabContentContainer,  info_obj,  idx,  null,  tab_id,  tab_title, total_published_figures);
+                            const tabInfoResult = await render_tab_info(tabContentElement, tabContentContainer, info_obj, idx, null, tab_id, tab_title, total_published_figures, true);
                             await render_interactive_plots(tabContentElement, info_obj, null, tabInfoResult);
                             // initTabButtons();
                         })();

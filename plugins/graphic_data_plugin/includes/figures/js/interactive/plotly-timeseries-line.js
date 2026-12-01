@@ -10,6 +10,8 @@ import {
 } from '@graphic-data/plotly-utility';
 import {
     createEvaluationPeriodTrends,
+    createEvaluationPeriodTransparencyField,
+    EVALUATION_PERIOD_FILL_TRANSPARENCY,
     evaluationPeriodColors,
     EVALUATION_PERIOD_INDICATORS,
     EVALUATION_PERIOD_TREND_POSITION,
@@ -1535,6 +1537,12 @@ function displayLineFields(numLines, jsonColumns, interactive_arguments) {
 						createDatefield('End Date', feature + 'EndDate');
 					const { label: labelColor, input: ColorValue } =
 						createColorfield(`Fill Color`, feature + 'FillColor');
+					const { label: transparencyLabel, input: transparencyInput } =
+						createEvaluationPeriodTransparencyField(
+							document,
+							fillFormFieldValues(EVALUATION_PERIOD_FILL_TRANSPARENCY),
+							logFormFieldValues
+						);
 					const { label: textLabel, input: textInput } =
 						createTextfield(`Display Text`, feature + 'Text');
 					controls.push(
@@ -1551,6 +1559,11 @@ function displayLineFields(numLines, jsonColumns, interactive_arguments) {
 						labelColor,
 						document.createElement('br'),
 						ColorValue,
+						document.createElement('br'),
+						document.createElement('br'),
+						transparencyLabel,
+						document.createElement('br'),
+						transparencyInput,
 						document.createElement('br'),
 						document.createElement('br'),
 						textLabel,

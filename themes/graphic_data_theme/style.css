@@ -888,8 +888,8 @@ input:checked + .slider:before {
 
 /* Universal focus style */
 :focus {
-  outline: 2px solid red;
-  outline-offset: 2px; /* Optional: Adds space between the element and the outline */
+  outline: 1.5px solid red;
+  outline-offset: 1px; /* Optional: Adds space between the element and the outline */
 }
 
 /* Ensure the same focus style for specific elements */
@@ -907,9 +907,13 @@ h1:focus,
 h2:focus,
 h3:focus,
 h4:focus {
-  outline: 2px solid red;
-  outline-offset: 2px; /* Optional: Adds space between the element and the outline */
+  outline: 1.5px solid red;
+  outline-offset: 1px; /* Optional: Adds space between the element and the outline */
 }
+#myTabContent > .tab-pane:focus:not(:focus-visible) {
+  outline: none;
+}
+
 .nav-link:focus-visible {
   outline: 0;
   box-shadow: 0 0 0 0.25rem red;
