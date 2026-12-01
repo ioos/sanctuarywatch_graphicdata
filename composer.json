@@ -17,8 +17,8 @@
     },
     "scripts": {
         "phpstan": "phpstan analyse --memory-limit=2048M",
-        "phpstan:baseline": "phpstan analyse --generate-baseline --allow-empty-baseline",
-        "phpstan:ci": "phpstan analyse --error-format=github --no-progress",
+        "phpstan:baseline": "phpstan analyse --memory-limit=2048M --generate-baseline --allow-empty-baseline",
+        "phpstan:ci": "phpstan analyse --memory-limit=2048M --error-format=github --no-progress",
         "phpcs": "phpcs",
         "phpcbf": "phpcbf",
         "phpcs:check": "phpcs --standard=WordPress plugins/ themes/ --report=full",

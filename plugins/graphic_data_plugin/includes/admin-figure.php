@@ -375,7 +375,7 @@ class Graphic_Data_Figure {
 
 				foreach ( $icons as $icon ) {
 					$selected = $current_icon == $icon->ID ? 'selected="selected"' : '';
-					echo '<option value="' . esc_attr( $icon->ID ) . '" ' . esc_attr( $selected ) . '>' . esc_html( get_the_title( $icon->ID ), ENT_QUOTES, 'UTF-8' ) . '</option>';
+					echo '<option value="' . esc_attr( $icon->ID ) . '" ' . esc_attr( $selected ) . '>' . esc_html( get_the_title( $icon->ID ) ) . '</option>';
 				}
 			}
 			echo '</select>';
@@ -941,7 +941,7 @@ class Graphic_Data_Figure {
 	 * @since    1.0.0
 	 */
 	public function register_figure_rest_fields() {
-		$figure_rest_fields = array( 'figure_published', 'figure_modal', 'figure_tab', 'figure_order', 'figure_science_info', 'figure_data_info', 'figure_path', 'figure_image', 'figure_external_url', 'figure_external_alt', 'figure_code', 'figure_iframe_code', 'figure_upload_file', 'figure_caption_short', 'figure_caption_long', 'figure_interactive_arguments', 'figure_interactive_args_rendered', 'uploaded_path_json', 'figure_title', 'uploaded_html_file', 'uploaded_path_html','figure_internal_url_checkbox','figure_internal_url'); // figure_temp_filepath.
+		$figure_rest_fields = array( 'figure_published', 'location', 'figure_scene', 'figure_modal', 'figure_tab', 'figure_order', 'figure_science_info', 'figure_data_info', 'figure_path', 'figure_image', 'figure_external_url', 'figure_external_alt', 'figure_code', 'figure_iframe_code', 'figure_upload_file', 'figure_caption_short', 'figure_caption_long', 'figure_interactive_arguments', 'figure_interactive_args_rendered', 'uploaded_path_json', 'figure_title', 'uploaded_html_file', 'uploaded_path_html','figure_internal_url_checkbox','figure_internal_url'); // figure_temp_filepath.
 		$function_utilities = new Graphic_Data_Utility();
 		$function_utilities->register_custom_rest_fields( 'figure', $figure_rest_fields );
 	}

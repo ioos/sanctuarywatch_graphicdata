@@ -1,11 +1,10 @@
 import { useState, useEffect, useRef } from '@wordpress/element';
-import { useSelect } from '@wordpress/data';
 import { InspectorControls, useBlockProps } from '@wordpress/block-editor';
-import { mountInlineModal, stripHTML } from './inline-modal';
+import { mountInlineModal } from './inline-modal';
+import PostPicker, { usePosts } from '../../shared/post-picker';
 
 import {
 	SelectControl,
-	Spinner,
 	Notice,
 	PanelBody,
 	TextControl,
@@ -55,17 +54,8 @@ export default function Edit({ attributes, setAttributes, clientId }) {
 	const [isLoading, setIsLoading] = useState(false);
 	const [mobilePreview, setMobilePreview] = useState(false);
 	const [errorMessage, setErrorMessage] = useState('');
-	const modals = useSelect((select) => select('core').getEntityRecords('postType', 'modal', {
-		per_page: -1, status: 'publish', orderby: 'title', order: 'asc',
-	}), []);
+	const modals = usePosts('modal');
 	const modalsAreLoading = modals == null;
-	const modalOptions = [
-		{ label: __('Select a Modal...', 'graphic-data-plugin'), value: 0 },
-		...(Array.isArray(modals) ? modals.map((modal) => ({
-			label: `(id:${modal.id}) - ${stripHTML(modal.title?.rendered || 'Untitled modal')}`,
-			value: modal.id,
-		})) : []),
-	];
 
 	useEffect(() => {
 		if (!instanceId) setAttributes({ instanceId: clientId });
@@ -263,13 +253,13 @@ export default function Edit({ attributes, setAttributes, clientId }) {
 					</Button>
 				</PanelBody>
 			</InspectorControls>
-			<SelectControl
+			<PostPicker
+				postType="modal"
 				label={__('Graphic Data - Modal', 'graphic-data-plugin')}
-				value={Number(modalId)}
-				options={modalOptions}
-				onChange={(value) => setAttributes({ modalId: Number(value) })}
+				posts={modals}
+				value={modalId}
+				onChange={(id) => setAttributes({ modalId: id })}
 			/>
-			{modalsAreLoading && <Spinner />}
 			{Array.isArray(modals) && modals.length === 0 && (
 				<Notice status="warning" isDismissible={false}>
 					{__('No published modals found.', 'graphic-data-plugin')}

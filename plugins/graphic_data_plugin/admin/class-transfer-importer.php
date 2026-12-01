@@ -20,12 +20,20 @@
  * Transfer page. An About post that is overwritten is backed up first.
  *
  * Rules (see Graphic_Data_Transfer_Schema for the fields involved):
- *   - Every post is created new and assigned to the importing user. A post
- *     that already exists here is imported as a copy and held (Status set to
+ *   - Every post is created new and assigned to the importing user, unless
+ *     the user chooses to update the post on this site that it matches. A
+ *     match that is not updated is imported as a copy and held (Status set to
  *     Draft). The About post is the exception: it overwrites the existing one.
+ *   - An update changes the fields the package holds and leaves the rest, the
+ *     author and the date alone. The post is backed up first for undo, and a
+ *     revision of it is saved. Data files it used are kept.
+ *   - Every post is checked as its edit screen would check it
+ *     (Graphic_Data_Transfer_Validator). A new post with errors is held; an
+ *     update with errors (or without its required parents) is not made.
  *   - Graphic Data post types are always published in WordPress terms; a
  *     held post has its Graphic Data Status field set to Draft.
- *   - Instance Type terms with the same slug are reused.
+ *   - Instance Type terms with the same slug are reused, and updated if the
+ *     user chooses.
  *   - References are remapped to the imported posts. A reference to content
  *     outside the package goes to the post the user chose. The suggested
  *     choice is the same post (when this site is the source site), an
@@ -53,6 +61,7 @@ require_once plugin_dir_path( __DIR__ ) . 'admin/class-transfer-schema.php';
 require_once plugin_dir_path( __DIR__ ) . 'admin/class-graphic-data-SVGValidator.php';
 require_once plugin_dir_path( __DIR__ ) . 'admin/class-figure-html-rebuild.php';
 require_once plugin_dir_path( __DIR__ ) . 'admin/class-transfer-tsv.php';
+require_once plugin_dir_path( __DIR__ ) . 'admin/class-transfer-validator.php';
 
 /**
  * Class Graphic_Data_Transfer_Importer.
@@ -75,6 +84,12 @@ class Graphic_Data_Transfer_Importer {
 	 * Option holding the record of each import, keyed by batch ID.
 	 */
 	const BATCHES_OPTION = 'graphic_data_transfer_batches';
+
+	/**
+	 * Prefix of the options backing up the posts an import updates, followed
+	 * by the batch ID and the post ID.
+	 */
+	const BACKUP_OPTION_PREFIX = 'graphic_data_transfer_backup_';
 
 	/**
 	 * Folder inside uploads that holds packages while they are imported.
@@ -144,6 +159,35 @@ class Graphic_Data_Transfer_Importer {
 	 * @var array<int, int>
 	 */
 	private $term_map = array();
+
+	/**
+	 * New names of the data files of updated Figures, by source Figure ID and
+	 * name in the package.
+	 *
+	 * @var array<int, array<string, string>>
+	 */
+	private $data_names = array();
+
+	/**
+	 * Package post that matches each post on this site.
+	 *
+	 * @var array<int, int>|null
+	 */
+	private $matched = null;
+
+	/**
+	 * Package media by source URL.
+	 *
+	 * @var array<string, array{0: array, 1: string}>|null
+	 */
+	private $media_by_url = null;
+
+	/**
+	 * Media files taken out of the package to be checked, by zip path.
+	 *
+	 * @var array<string, string>
+	 */
+	private $checked_files = array();
 
 	/**
 	 * Report of the import being run.
@@ -218,6 +262,8 @@ class Graphic_Data_Transfer_Importer {
 			'plan'        => array(),
 			'links'       => array(),
 			'tabs'        => array(),
+			'terms'       => array(),
+			'urls'        => array(),
 		);
 		update_option( self::JOB_OPTION_PREFIX . $token, $job, false );
 
@@ -312,11 +358,40 @@ class Graphic_Data_Transfer_Importer {
 		if ( is_wp_error( $opened ) ) {
 			return $opened;
 		}
-		$plan               = $this->make_plan();
-		$this->job['plan']  = $plan;
+		$this->job['plan'] = $this->make_plan();
+		$description       = $this->describe_plan( $this->job['plan'] );
+		// Addresses are checked while the plan is reviewed; see check_links().
+		$this->job['urls']   = $description['urls'];
 		$this->job['status'] = 'ready';
 		$this->save_job();
-		return $this->describe_plan( $plan );
+		$description['urls'] = count( $this->job['urls'] );
+		return $description;
+	}
+
+	/**
+	 * Check whether some of the package's web addresses can be reached. Only
+	 * reads the job, so it can run while the plan is being reviewed.
+	 *
+	 * @param int $offset First address to check.
+	 * @return array{next: int, total: int, failed: array[]} Where to
+	 *               continue, and the unreachable addresses with the fields
+	 *               that hold them.
+	 */
+	public function check_links( $offset ) {
+		$urls   = array_keys( $this->job['urls'] );
+		$result = Graphic_Data_Transfer_Validator::check_urls( $urls, $offset, self::TIME_BUDGET );
+		$failed = array();
+		foreach ( $result['failed'] as $url ) {
+			$failed[] = array(
+				'url'  => $url,
+				'uses' => $this->job['urls'][ $url ],
+			);
+		}
+		return array(
+			'next'   => $result['next'],
+			'total'  => count( $urls ),
+			'failed' => $failed,
+		);
 	}
 
 	/**
@@ -324,9 +399,11 @@ class Graphic_Data_Transfer_Importer {
 	 *
 	 * @param array|null $choices Used by the first step only: 'links'
 	 *                            (target key => post ID on this site, 0 to
-	 *                            leave empty) and 'tabs' (source Figure ID =>
-	 *                            Modal tab number). Missing choices take the
-	 *                            dry run's suggestion.
+	 *                            leave empty), 'tabs' (source Figure ID =>
+	 *                            Modal tab number), and 'update' and 'terms'
+	 *                            (source IDs of the posts and Instance Types
+	 *                            that update their match). Missing links and
+	 *                            tabs take the dry run's suggestion.
 	 * @return array|WP_Error Progress: done (bool), progress, total, and the
 	 *                        report when done.
 	 */
@@ -364,7 +441,7 @@ class Graphic_Data_Transfer_Importer {
 
 			$this->import_content();
 		} catch ( Throwable $e ) {
-			$message = 'The import failed and everything it had created was removed. ' . $e->getMessage();
+			$message = 'The import failed. Everything it had created was removed, and everything it had updated was put back. ' . $e->getMessage();
 			self::undo( $this->job['batch_id'], $message );
 			$this->finish();
 			return new WP_Error( 'graphic_data_transfer_failed', $message );
@@ -486,6 +563,8 @@ class Graphic_Data_Transfer_Importer {
 						: 'The package contains an item of an unknown type.'
 				);
 			}
+			// An update only changes what the package holds.
+			$entry['given']                           = array_keys( $entry );
 			$this->posts[ (int) $entry['source_id'] ] = wp_parse_args(
 				$entry,
 				array(
@@ -607,10 +686,10 @@ class Graphic_Data_Transfer_Importer {
 		);
 
 		foreach ( $this->content['terms'] as $term ) {
-			$existing                                     = get_term_by( 'slug', (string) $term['slug'], Graphic_Data_Transfer_Schema::INSTANCE_TYPE_TAXONOMY );
-			$plan['terms'][ (int) $term['source_id'] ] = $existing ? (int) $existing->term_id : 0;
+			$plan['terms'][ (int) $term['source_id'] ] = $this->find_existing_term( $term );
 		}
 
+		$claimed = array();
 		foreach ( $this->content['media'] as $media ) {
 			$plan['media'][ $media['key'] ] = $this->find_existing_media( $media );
 		}
@@ -624,11 +703,24 @@ class Graphic_Data_Transfer_Importer {
 				);
 				continue;
 			}
-			$existing                    = $this->find_existing_post( $entry['post_type'], $source_id, $entry['post_name'] );
+			$existing = $this->get_named_post( $entry );
+			$match    = 'id';
+			if ( ! $existing ) {
+				$existing = $this->find_post_by_source( $entry['post_type'], $source_id, $entry['post_name'] );
+				$match    = $this->is_same_site() && $existing === (int) $source_id ? 'id' : 'import';
+			}
+			if ( ! $existing ) {
+				$existing = $this->find_post_by_slug( $entry['post_type'], $entry['post_name'] );
+				$match    = 'slug';
+			}
 			$plan['posts'][ $source_id ] = array(
 				'action'   => $existing ? 'copy' : 'create',
 				'existing' => $existing,
+				'match'    => $existing ? $match : '',
+				// Two items cannot update the same post.
+				'updates'  => $existing && ! isset( $claimed[ $existing ] ) && current_user_can( 'edit_post', $existing ),
 			);
+			$claimed[ $existing ]        = true;
 		}
 
 		return $plan;
@@ -654,20 +746,58 @@ class Graphic_Data_Transfer_Importer {
 				);
 			}
 			++$counts[ $type ][ $action ];
-			$items[] = array(
-				'type'   => $type,
-				'title'  => $entry['post_title'],
-				'action' => $action,
-			);
 		}
 
 		$targets = $this->get_link_targets();
+		$urls    = array();
+		foreach ( $this->posts as $source_id => $entry ) {
+			$planned = $plan['posts'][ $source_id ];
+			$updates = ! empty( $planned['updates'] );
+			$new     = $this->validate( $source_id, false );
+			$update  = $updates ? $this->validate( $source_id, true ) : $new;
+			foreach ( $new['urls'] as $label => $url ) {
+				$urls[ $url ][] = ucfirst( $entry['post_type'] ) . ' "' . $entry['post_title'] . '": ' . $label;
+			}
+			$items[] = array(
+				'id'       => (int) $source_id,
+				'type'     => $entry['post_type'],
+				'title'    => $entry['post_title'],
+				'where'    => (string) ( $entry['where'] ?? '' ),
+				'action'   => $planned['action'],
+				'updates'  => $updates,
+				'match'    => (string) ( $planned['match'] ?? '' ),
+				'existing' => $planned['existing'] ? array(
+					'title'  => get_the_title( $planned['existing'] ),
+					'edit'   => (string) get_edit_post_link( $planned['existing'], 'raw' ),
+					'locked' => $this->get_lock( $planned['existing'] ),
+				) : null,
+				'new'      => array(
+					'errors'   => $new['errors'],
+					'warnings' => $new['warnings'],
+				),
+				'update'   => array(
+					'errors'   => $update['errors'],
+					'warnings' => $update['warnings'],
+				),
+			);
+		}
+		$terms = array();
+		foreach ( $this->content['terms'] as $term ) {
+			if ( $plan['terms'][ (int) $term['source_id'] ] && empty( $term['link_only'] ) && current_user_can( 'manage_options' ) ) {
+				$terms[] = array(
+					'id'   => (int) $term['source_id'],
+					'name' => (string) $term['name'],
+				);
+			}
+		}
+
 		$required = array();
 		foreach ( $this->required_refs as $source_id => $refs ) {
 			if ( array_filter( wp_list_pluck( $refs, 'key' ) ) ) {
 				$required[] = array(
 					'type'  => $this->posts[ $source_id ]['post_type'],
 					'title' => $this->posts[ $source_id ]['post_title'],
+					'id'    => (int) $source_id,
 					'refs'  => $refs,
 				);
 			}
@@ -683,6 +813,8 @@ class Graphic_Data_Transfer_Importer {
 			),
 			'counts'      => $counts,
 			'items'       => $items,
+			'term_items'  => $terms,
+			'urls'        => $urls,
 			'terms'       => array(
 				'reuse'  => count( array_filter( $plan['terms'] ) ),
 				'create' => count( $plan['terms'] ) - count( array_filter( $plan['terms'] ) ),
@@ -698,6 +830,269 @@ class Graphic_Data_Transfer_Importer {
 			'options'     => $this->get_link_options( array_unique( wp_list_pluck( $targets, 'type' ) ) ),
 			'warnings'    => $this->get_package_warnings(),
 		);
+	}
+
+	/**
+	 * Name of the other user who is editing a post, if there is one.
+	 *
+	 * @param int $post_id Post ID.
+	 * @return string
+	 */
+	private function get_lock( $post_id ) {
+		$user = function_exists( 'wp_check_post_lock' ) ? get_userdata( (int) wp_check_post_lock( $post_id ) ) : false;
+		return $user ? $user->display_name : '';
+	}
+
+	// ---------------------------------------------------------------------
+	// Validation
+	// ---------------------------------------------------------------------
+
+	/**
+	 * Check a package post as its edit screen would check it.
+	 *
+	 * @param int  $source_id Source post ID.
+	 * @param bool $update    Whether it updates the post it matches, whose
+	 *                        fields then stand in for those it does not hold.
+	 * @return array{errors: string[], warnings: string[], urls: array<string, string>}
+	 */
+	private function validate( $source_id, $update ) {
+		$entry     = $this->posts[ $source_id ];
+		$validator = new Graphic_Data_Transfer_Validator( array( $this, 'find_file_to_check' ), array( $this, 'read_linked_field' ) );
+		$meta      = $this->get_meta_to_check( $source_id );
+		if ( $update ) {
+			$existing = $this->job['plan']['posts'][ $source_id ]['existing'];
+			foreach ( Graphic_Data_Transfer_Schema::get_meta_keys( $entry['post_type'] ) as $key ) {
+				if ( ! array_key_exists( $key, $meta ) && metadata_exists( 'post', $existing, $key ) ) {
+					$meta[ $key ] = get_post_meta( $existing, $key, true );
+				}
+			}
+		}
+		$result = $validator->validate( $entry['post_type'], (string) $entry['post_title'], $meta );
+		// A bulk-imported Interactive figure whose chart cannot be built.
+		if ( ! empty( $entry['problem'] ) && ! ( $update && ! empty( $entry['chart_unchanged'] ) ) ) {
+			$result['errors'][] = $entry['problem'];
+		}
+
+		// Icons already used by another Modal of the Scene.
+		$icon  = isset( $meta['modal_icons'] ) && is_scalar( $meta['modal_icons'] ) ? (string) $meta['modal_icons'] : '';
+		$scene = (string) ( $meta['modal_scene'] ?? '' );
+		if ( 'modal' === $entry['post_type'] && '' !== $icon && '' !== $scene && $this->is_icon_claimed( $source_id, $icon, $scene ) ) {
+			$result['warnings'][] = 'This icon has already been claimed by one or more other modals.';
+		}
+		return $result;
+	}
+
+	/**
+	 * A package post's fields with its links as validation compares them
+	 * (see get_link_token()).
+	 *
+	 * @param int $source_id Source post ID.
+	 * @return array
+	 */
+	private function get_meta_to_check( $source_id ) {
+		$type = $this->posts[ $source_id ]['post_type'];
+		$meta = (array) $this->posts[ $source_id ]['meta'];
+		foreach ( Graphic_Data_Transfer_Schema::get_post_references( $type ) as $key => $target_type ) {
+			if ( self::is_id( $meta[ $key ] ?? '' ) ) {
+				$id = (int) $meta[ $key ];
+				if ( $this->is_package_post( $id, $target_type ) ) {
+					$meta[ $key ] = 's:' . $id;
+				} else {
+					$meta[ $key ] = $this->get_link_token( $this->get_chosen_link( $target_type . ':' . $id ) );
+				}
+			}
+		}
+		foreach ( array_keys( Graphic_Data_Transfer_Schema::get_required_references( $type ) ) as $key ) {
+			$chosen = $this->get_chosen_link( 'empty:' . $source_id . ':' . $key );
+			if ( $chosen ) {
+				$meta[ $key ] = $this->get_link_token( $chosen );
+			}
+		}
+		if ( isset( $this->job['tabs'][ $source_id ] ) ) {
+			$meta['figure_tab'] = (string) $this->job['tabs'][ $source_id ];
+		}
+		return $meta;
+	}
+
+	/**
+	 * The post on this site chosen (or, before that, suggested) for a link.
+	 *
+	 * @param string $key Target key.
+	 * @return int Post ID, or 0.
+	 */
+	private function get_chosen_link( $key ) {
+		$targets = $this->get_link_targets();
+		return (int) ( $this->job['links'][ $key ] ?? ( $targets[ $key ]['suggested'] ?? 0 ) );
+	}
+
+	/**
+	 * Name for a post on this site when comparing links: "s:<source ID>" if a
+	 * package post matches it, as for links inside the package, otherwise
+	 * its ID.
+	 *
+	 * @param int $post_id Post ID, or 0.
+	 * @return string
+	 */
+	private function get_link_token( $post_id ) {
+		if ( null === $this->matched ) {
+			$this->matched = array();
+			foreach ( $this->job['plan']['posts'] as $source_id => $planned ) {
+				if ( $planned['existing'] && ! isset( $this->matched[ $planned['existing'] ] ) ) {
+					$this->matched[ $planned['existing'] ] = (int) $source_id;
+				}
+			}
+		}
+		if ( ! $post_id ) {
+			return '';
+		}
+		return isset( $this->matched[ $post_id ] ) ? 's:' . $this->matched[ $post_id ] : (string) $post_id;
+	}
+
+	/**
+	 * Read a field of a linked post, for the validator.
+	 *
+	 * @param string $link Link, from get_link_token().
+	 * @param string $type Post type linked to.
+	 * @param string $key  Meta key.
+	 * @return string|null Null if the linked post is not known.
+	 */
+	public function read_linked_field( $link, $type, $key ) {
+		if ( 0 === strpos( $link, 's:' ) ) {
+			$source_id = (int) substr( $link, 2 );
+			if ( ! $this->is_package_post( $source_id, $type ) ) {
+				return null;
+			}
+			$meta  = $this->get_meta_to_check( $source_id );
+			$value = $meta[ $key ] ?? '';
+			return is_scalar( $value ) ? (string) $value : '';
+		}
+		$post_id = (int) $link;
+		if ( get_post_type( $post_id ) !== $type ) {
+			return null;
+		}
+		$value = get_post_meta( $post_id, $key, true );
+		$value = is_scalar( $value ) ? (string) $value : '';
+		return isset( Graphic_Data_Transfer_Schema::get_post_references( $type )[ $key ] ) && self::is_id( $value ) ? $this->get_link_token( (int) $value ) : $value;
+	}
+
+	/**
+	 * Find the file behind an address, in the package or on this site, for
+	 * the validator.
+	 *
+	 * @param string $url Address.
+	 * @return array{0: string, 1: int, 2: int} Path ('' if there is none),
+	 *               and the width and height of a resized image (or 0).
+	 */
+	public function find_file_to_check( $url ) {
+		if ( null === $this->media_by_url ) {
+			$this->media_by_url = array();
+			foreach ( $this->content['media'] as $media ) {
+				foreach ( $media['source_urls'] as $source_url => $size ) {
+					$this->media_by_url[ $source_url ] = array( $media, (string) $size );
+				}
+			}
+		}
+
+		if ( isset( $this->media_by_url[ $url ] ) ) {
+			list( $media, $size ) = $this->media_by_url[ $url ];
+			$file                 = $media['file'];
+			if ( ! isset( $this->checked_files[ $file ] ) ) {
+				$path = $this->get_work_dir() . '/check-' . count( $this->checked_files ) . '.' . sanitize_key( pathinfo( $file, PATHINFO_EXTENSION ) );
+				$this->extract_to( $file, $path );
+				$this->checked_files[ $file ] = $path;
+			}
+			$resized = 'full' !== $size && preg_match( '/-(\d+)x(\d+)\.\w+$/', $url, $match );
+			return array( $this->checked_files[ $file ], $resized ? (int) $match[1] : 0, $resized ? (int) $match[2] : 0 );
+		}
+
+		$local         = $this->rewrite_urls( $url );
+		$this->url_map = null; // Media addresses are only known once they are imported.
+		$path          = (string) ( new Graphic_Data_Utility() )->site_url_to_filesystem_path( $local );
+		return array( false === strpos( $path, '..' ) ? $path : '', 0, 0 );
+	}
+
+	/**
+	 * Whether another Modal of the same Scene has an icon.
+	 *
+	 * @param int    $source_id Modal being checked.
+	 * @param string $icon      Icon ID.
+	 * @param string $scene     Scene, from get_link_token().
+	 * @return bool
+	 */
+	private function is_icon_claimed( $source_id, $icon, $scene ) {
+		foreach ( $this->posts as $other_id => $entry ) {
+			if ( 'modal' === $entry['post_type'] && (int) $other_id !== (int) $source_id && (string) ( $entry['meta']['modal_icons'] ?? '' ) === $icon ) {
+				if ( (string) ( $this->get_meta_to_check( $other_id )['modal_scene'] ?? '' ) === $scene ) {
+					return true;
+				}
+			}
+		}
+		// The Modals of a Scene that is already on this site, apart from those that the package matches.
+		if ( ! self::is_id( $scene ) ) {
+			return false;
+		}
+		$modals = get_posts(
+			array(
+				'post_type'        => 'modal',
+				'post_status'      => Graphic_Data_Transfer_Schema::get_exportable_statuses(),
+				'posts_per_page'   => -1,
+				'fields'           => 'ids',
+				'suppress_filters' => true,
+				'meta_query'       => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
+					array(
+						'key'   => 'modal_icons',
+						'value' => $icon,
+					),
+					array(
+						'key'   => 'modal_scene',
+						'value' => $scene,
+					),
+				),
+			)
+		);
+		foreach ( $modals as $modal_id ) {
+			if ( 0 !== strpos( $this->get_link_token( (int) $modal_id ), 's:' ) ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * Apply the user's choices of what to update, then check every post with
+	 * all the choices made.
+	 *
+	 * A new post with errors is held, and an update with errors, or without
+	 * a required parent, is not made.
+	 *
+	 * @param array $choices 'update' and 'terms'; see run_step().
+	 * @return void
+	 */
+	private function set_actions( $choices ) {
+		$update             = isset( $choices['update'] ) && is_array( $choices['update'] ) ? array_map( 'absint', $choices['update'] ) : array();
+		$terms              = isset( $choices['terms'] ) && is_array( $choices['terms'] ) ? array_map( 'absint', $choices['terms'] ) : array();
+		$this->job['terms'] = current_user_can( 'manage_options' ) ? $terms : array();
+
+		$this->get_link_targets();
+		foreach ( $this->job['plan']['posts'] as $source_id => &$planned ) {
+			$is_update = 'copy' === $planned['action'] && in_array( (int) $source_id, $update, true ) && ! empty( $planned['updates'] )
+				&& get_post( $planned['existing'] ) && current_user_can( 'edit_post', $planned['existing'] );
+			if ( $is_update ) {
+				$planned['action'] = 'update';
+			}
+			$planned['errors'] = $this->validate( $source_id, $is_update )['errors'];
+			if ( $is_update ) {
+				foreach ( $this->required_refs[ $source_id ] ?? array() as $ref ) {
+					if ( 'none' === $ref['key'] || ( '' !== $ref['key'] && ! $this->get_chosen_link( $ref['key'] ) ) ) {
+						$planned['errors'][] = sprintf( 'The %s field cannot be left blank.', ucfirst( $ref['type'] ) );
+					}
+				}
+			}
+			if ( $planned['errors'] && in_array( $planned['action'], array( 'update', 'overwrite' ), true ) ) {
+				$planned['action'] = 'skip';
+			}
+		}
+		unset( $planned );
 	}
 
 	/**
@@ -1024,6 +1419,7 @@ class Graphic_Data_Transfer_Importer {
 				$this->job['tabs'][ $tab_target['figure'] ] = $tab;
 			}
 		}
+		$this->set_actions( $choices );
 		return true;
 	}
 
@@ -1061,7 +1457,7 @@ class Graphic_Data_Transfer_Importer {
 	 * @return int Post ID, or 0.
 	 */
 	private function suggest_link( $type, $source_id, $slug ) {
-		$found = $this->find_post_by_source( $type, $source_id );
+		$found = $this->find_post_by_source( $type, $source_id, $slug );
 		return $found ? $found : $this->find_post_by_slug( $type, $slug );
 	}
 
@@ -1081,18 +1477,33 @@ class Graphic_Data_Transfer_Importer {
 	// ---------------------------------------------------------------------
 
 	/**
-	 * Find a post on this site that is the same as a package post: the
-	 * original (when importing into the source site), an earlier import of
-	 * it, or a post of the same type with the same slug.
+	 * The post that a bulk import's row matches (see
+	 * Graphic_Data_Transfer_Tsv::match_row()).
 	 *
-	 * @param string $post_type Post type.
-	 * @param int    $source_id Source post ID.
-	 * @param string $slug      Source slug.
+	 * @param array $entry Package post.
 	 * @return int Post ID, or 0.
 	 */
-	private function find_existing_post( $post_type, $source_id, $slug ) {
-		$found = $this->find_post_by_source( $post_type, $source_id );
-		return $found ? $found : $this->find_post_by_slug( $post_type, $slug );
+	private function get_named_post( $entry ) {
+		$post = Graphic_Data_Transfer_Tsv::PACKAGE_TYPE === ( $this->manifest['package_type'] ?? '' ) && ! empty( $entry['existing_id'] ) ? get_post( (int) $entry['existing_id'] ) : null;
+		return $post && $entry['post_type'] === $post->post_type ? (int) $post->ID : 0;
+	}
+
+	/**
+	 * The Instance Type on this site that a package term matches: the one a
+	 * bulk import's row names, otherwise the one with the same slug.
+	 *
+	 * @param array $term Package term.
+	 * @return int Term ID, or 0.
+	 */
+	private function find_existing_term( $term ) {
+		$existing = null;
+		if ( Graphic_Data_Transfer_Tsv::PACKAGE_TYPE === ( $this->manifest['package_type'] ?? '' ) && ! empty( $term['existing_id'] ) ) {
+			$existing = get_term( (int) $term['existing_id'], Graphic_Data_Transfer_Schema::INSTANCE_TYPE_TAXONOMY );
+		}
+		if ( ! $existing instanceof WP_Term ) {
+			$existing = get_term_by( 'slug', (string) $term['slug'], Graphic_Data_Transfer_Schema::INSTANCE_TYPE_TAXONOMY );
+		}
+		return $existing instanceof WP_Term ? (int) $existing->term_id : 0;
 	}
 
 	/**
@@ -1121,13 +1532,15 @@ class Graphic_Data_Transfer_Importer {
 
 	/**
 	 * Find the post on this site that a source post ID refers to: the
-	 * original itself when this is the source site, or an earlier import.
+	 * original itself when this is the source site, or an earlier import
+	 * (preferring one with the given slug over a later copy of it).
 	 *
 	 * @param string $post_type Post type.
 	 * @param int    $source_id Source post ID.
+	 * @param string $slug      Source slug.
 	 * @return int Post ID, or 0.
 	 */
-	private function find_post_by_source( $post_type, $source_id ) {
+	private function find_post_by_source( $post_type, $source_id, $slug = '' ) {
 		if ( $this->is_same_site() ) {
 			$post = get_post( $source_id );
 			if ( $post && $post_type === $post->post_type && in_array( $post->post_status, Graphic_Data_Transfer_Schema::get_exportable_statuses(), true ) ) {
@@ -1140,14 +1553,18 @@ class Graphic_Data_Transfer_Importer {
 				'post_status'      => Graphic_Data_Transfer_Schema::get_exportable_statuses(),
 				'meta_key'         => Graphic_Data_Transfer_Schema::SOURCE_META_KEY, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
 				'meta_value'       => $this->get_source_key( $source_id ), // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value
-				'posts_per_page'   => 1,
-				'fields'           => 'ids',
+				'posts_per_page'   => -1,
 				'orderby'          => 'ID',
 				'order'            => 'DESC',
 				'suppress_filters' => true,
 			)
 		);
-		return $posts ? (int) $posts[0] : 0;
+		foreach ( $posts as $post ) {
+			if ( '' !== (string) $slug && $slug === $post->post_name ) {
+				return (int) $post->ID;
+			}
+		}
+		return $posts ? (int) $posts[0]->ID : 0;
 	}
 
 	/**
@@ -1205,6 +1622,10 @@ class Graphic_Data_Transfer_Importer {
 		$candidates = array();
 		if ( $this->is_same_site() ) {
 			$candidates[] = (int) $media['source_attachment_id'];
+		}
+		// A file exported from this site as part of a spreadsheet.
+		if ( ! empty( $media['local_attachment'] ) ) {
+			$candidates[] = (int) $media['local_attachment'];
 		}
 		$candidates = array_merge(
 			$candidates,
@@ -1434,6 +1855,8 @@ class Graphic_Data_Transfer_Importer {
 		$this->report = array(
 			'batch_id'   => $this->job['batch_id'],
 			'created'    => array(),
+			'updated'    => array(),
+			'invalid'    => array(),
 			'copies'     => array(),
 			'unassigned' => array(),
 			'linked'     => count( array_filter( $this->job['links'] ) ),
@@ -1443,6 +1866,7 @@ class Graphic_Data_Transfer_Importer {
 			'terms'      => array(
 				'reuse'  => 0,
 				'create' => 0,
+				'update' => 0,
 			),
 			'media'      => array(
 				'reuse'  => 0,
@@ -1483,7 +1907,7 @@ class Graphic_Data_Transfer_Importer {
 
 		// Published Figures need their standalone HTML, which is built in the
 		// browser once the import finishes (see Graphic_Data_Figure_Html_Rebuild).
-		$figures = wp_list_pluck( wp_list_filter( $this->report['created'], array( 'type' => 'figure' ) ), 'id' );
+		$figures = wp_list_pluck( wp_list_filter( array_merge( $this->report['created'], $this->report['updated'] ), array( 'type' => 'figure' ) ), 'id' );
 		$this->report['rebuild'] = Graphic_Data_Figure_Html_Rebuild::enqueue( $figures );
 
 		$this->report['warnings'] = array_values( array_unique( $this->report['warnings'] ) );
@@ -1498,10 +1922,14 @@ class Graphic_Data_Transfer_Importer {
 	private function import_terms() {
 		foreach ( $this->content['terms'] as $term ) {
 			$source_id = (int) $term['source_id'];
-			$existing  = get_term_by( 'slug', (string) $term['slug'], Graphic_Data_Transfer_Schema::INSTANCE_TYPE_TAXONOMY );
+			$existing  = $this->find_existing_term( $term );
 			if ( $existing ) {
-				$this->term_map[ $source_id ] = (int) $existing->term_id;
-				++$this->report['terms']['reuse'];
+				$this->term_map[ $source_id ] = $existing;
+				if ( in_array( $source_id, $this->job['terms'], true ) && empty( $term['link_only'] ) ) {
+					$this->update_term( $existing, $term );
+				} else {
+					++$this->report['terms']['reuse'];
+				}
 				continue;
 			}
 
@@ -1530,8 +1958,56 @@ class Graphic_Data_Transfer_Importer {
 	}
 
 	/**
+	 * Update an Instance Type, after backing it up.
+	 *
+	 * @param int   $term_id Term ID.
+	 * @param array $term    Package term.
+	 * @return void
+	 */
+	private function update_term( $term_id, $term ) {
+		$current = get_term( $term_id, Graphic_Data_Transfer_Schema::INSTANCE_TYPE_TAXONOMY );
+		$backup  = array(
+			'name'        => $current->name,
+			'slug'        => $current->slug,
+			'description' => $current->description,
+			'meta'        => array(),
+		);
+		foreach ( Graphic_Data_Transfer_Schema::get_term_meta_keys() as $key ) {
+			if ( metadata_exists( 'term', $term_id, $key ) ) {
+				$backup['meta'][ $key ] = get_term_meta( $term_id, $key, true );
+			}
+		}
+		$backups             = $this->get_batch()['term_backups'] ?? array();
+		$backups[ $term_id ] = $backup;
+		$this->update_batch( array( 'term_backups' => $backups ) );
+
+		$updated = wp_update_term(
+			$term_id,
+			Graphic_Data_Transfer_Schema::INSTANCE_TYPE_TAXONOMY,
+			wp_slash(
+				array(
+					'name'        => (string) $term['name'],
+					'slug'        => (string) $term['slug'],
+					'description' => (string) ( $term['description'] ?? '' ),
+				)
+			)
+		);
+		if ( is_wp_error( $updated ) ) {
+			$this->report['warnings'][] = sprintf( 'Could not update the Instance Type "%s": %s', $term['name'], $updated->get_error_message() );
+			return;
+		}
+		foreach ( Graphic_Data_Transfer_Schema::get_term_meta_keys() as $key ) {
+			if ( isset( $term['meta'][ $key ] ) ) {
+				update_term_meta( $term_id, $key, wp_slash( $term['meta'][ $key ] ) );
+			}
+		}
+		++$this->report['terms']['update'];
+	}
+
+	/**
 	 * Create a post (or overwrite the About post) with its core fields.
-	 * Meta and references are written by finish_post().
+	 * Meta and references are written by finish_post(), and so is all of an
+	 * update, so that one revision holds it.
 	 *
 	 * @param array $entry Package post.
 	 * @param array $plan  Planned action.
@@ -1539,6 +2015,16 @@ class Graphic_Data_Transfer_Importer {
 	 * @throws RuntimeException When the post cannot be saved.
 	 */
 	private function create_post( $entry, $plan ) {
+		if ( 'skip' === $plan['action'] ) {
+			return (int) $plan['existing'];
+		}
+		if ( 'update' === $plan['action'] ) {
+			$this->backup_post( $plan['existing'] );
+			// Make sure the post as it is now is in its revisions.
+			wp_save_post_revision( $plan['existing'] );
+			return (int) $plan['existing'];
+		}
+
 		$postarr = array(
 			'post_type'      => $entry['post_type'],
 			'post_title'     => (string) $entry['post_title'],
@@ -1568,14 +2054,8 @@ class Graphic_Data_Transfer_Importer {
 			$post_id                = wp_insert_post( wp_slash( $postarr ), true );
 		}
 
-		if ( is_wp_error( $post_id ) || ! $post_id ) {
-			self::fail(
-				sprintf(
-					'Could not save "%s": %s',
-					$entry['post_title'],
-					is_wp_error( $post_id ) ? $post_id->get_error_message() : 'unknown error'
-				)
-			);
+		if ( is_wp_error( $post_id ) ) {
+			self::fail( sprintf( 'Could not save "%s": %s', $entry['post_title'], $post_id->get_error_message() ) );
 		}
 
 		if ( 'overwrite' !== $plan['action'] ) {
@@ -1593,6 +2073,7 @@ class Graphic_Data_Transfer_Importer {
 	private function import_data_files() {
 		$paths   = array();
 		$written = array();
+		$this->name_updated_data_files();
 		foreach ( $this->content['data_files'] as $data_file ) {
 			$source_id = (int) $data_file['post'];
 			$key       = (string) $data_file['field'];
@@ -1605,8 +2086,18 @@ class Graphic_Data_Transfer_Importer {
 				continue;
 			}
 
+			$planned = $this->job['plan']['posts'][ $source_id ];
+			if ( 'skip' === $planned['action'] || ( 'update' === $planned['action'] && ! empty( $this->posts[ $source_id ]['chart_unchanged'] ) ) ) {
+				continue;
+			}
+			$basename = $this->data_names[ $source_id ][ $basename ] ?? $basename;
+
 			$dir  = WP_CONTENT_DIR . '/data/figure_' . $this->id_map[ $source_id ];
 			$path = $dir . '/' . $basename;
+			if ( 'update' === $planned['action'] && is_file( $path ) && ! isset( $written[ $path ] ) ) {
+				// The Figure has this file already; see name_updated_data_files().
+				$written[ $path ] = true;
+			}
 			if ( ! isset( $written[ $path ] ) ) {
 				if ( ! wp_mkdir_p( $dir ) ) {
 					self::fail( 'Could not create the figure data folder.' );
@@ -1621,6 +2112,41 @@ class Graphic_Data_Transfer_Importer {
 	}
 
 	/**
+	 * Name the data files of updated Figures. Files that are already in the
+	 * Figure's folder keep their name; otherwise all the Figure's new files
+	 * get a name ending that is free, because its revisions may still use
+	 * the earlier files.
+	 *
+	 * @return void
+	 */
+	private function name_updated_data_files() {
+		$files = array();
+		foreach ( $this->content['data_files'] as $data_file ) {
+			$source_id = (int) $data_file['post'];
+			if ( 'update' === ( $this->job['plan']['posts'][ $source_id ]['action'] ?? '' ) ) {
+				$files[ $source_id ][ wp_basename( (string) $data_file['file'] ) ] = (string) $data_file['file'];
+			}
+		}
+		foreach ( $files as $source_id => $names ) {
+			$dir = WP_CONTENT_DIR . '/data/figure_' . $this->id_map[ $source_id ] . '/';
+			for ( $i = 0; ; $i++ ) {
+				$ending  = $i ? '-' . $i : '';
+				$renamed = array();
+				$fits    = true;
+				foreach ( $names as $name => $file ) {
+					$renamed[ $name ] = pathinfo( $name, PATHINFO_FILENAME ) . $ending . '.' . pathinfo( $name, PATHINFO_EXTENSION );
+					$path             = $dir . $renamed[ $name ];
+					$fits             = $fits && ( ! file_exists( $path ) || ( is_file( $path ) && hash_equals( $this->get_checksum( $file ), (string) hash_file( 'sha256', $path ) ) ) );
+				}
+				if ( $fits ) {
+					break;
+				}
+			}
+			$this->data_names[ $source_id ] = $renamed;
+		}
+	}
+
+	/**
 	 * Write a post's meta and fix every reference, URL and status.
 	 *
 	 * @param int   $source_id  Source post ID.
@@ -1632,7 +2158,12 @@ class Graphic_Data_Transfer_Importer {
 	private function finish_post( $source_id, $entry, $plan, $data_paths ) {
 		$post_id = $this->id_map[ $source_id ];
 		$type    = $entry['post_type'];
-		$meta    = array_intersect_key( (array) $entry['meta'], array_flip( Graphic_Data_Transfer_Schema::get_meta_keys( $type ) ) );
+		$update  = 'update' === $plan['action'];
+		if ( 'skip' === $plan['action'] ) {
+			$this->report['invalid'][] = $this->describe_invalid( $entry, $post_id, $plan );
+			return;
+		}
+		$meta = array_intersect_key( (array) $entry['meta'], array_flip( Graphic_Data_Transfer_Schema::get_meta_keys( $type ) ) );
 
 		// Post references.
 		foreach ( Graphic_Data_Transfer_Schema::get_post_references( $type ) as $key => $target_type ) {
@@ -1671,9 +2202,15 @@ class Graphic_Data_Transfer_Importer {
 			foreach ( Graphic_Data_Transfer_Schema::get_data_path_keys() as $key ) {
 				if ( isset( $meta[ $key ] ) && '' !== $meta[ $key ] ) {
 					$meta[ $key ] = $data_paths[ $key ] ?? '';
+				} elseif ( $update && $data_paths ) {
+					// The Figure's earlier data does not go with the new data.
+					$meta[ $key ] = '';
 				}
 			}
 			$meta = $this->rewrite_figure_id( $meta, (int) $source_id, $post_id );
+			if ( $update ) {
+				$meta = $this->prepare_figure_update( $meta, $entry, $source_id, $post_id, $data_paths );
+			}
 		}
 
 		// Unique values, such as instance_slug.
@@ -1691,8 +2228,8 @@ class Graphic_Data_Transfer_Importer {
 				$missing[] = $target_type;
 			}
 		}
-		if ( 'overwrite' !== $plan['action'] ) {
-			$status     = Graphic_Data_Transfer_Schema::get_import_status( $type, $entry['post_status'], 'copy' === $plan['action'] || $missing );
+		if ( ! $update && 'overwrite' !== $plan['action'] ) {
+			$status     = Graphic_Data_Transfer_Schema::get_import_status( $type, $entry['post_status'], 'copy' === $plan['action'] || $missing || ! empty( $plan['errors'] ) );
 			$status_key = Graphic_Data_Transfer_Schema::get_publication_meta_key( $type );
 			if ( $status_key && '' !== $status['publication_status'] ) {
 				$meta[ $status_key ] = $status['publication_status'];
@@ -1706,8 +2243,12 @@ class Graphic_Data_Transfer_Importer {
 
 		// Bulk-imported Interactive figures come with settings but no saved
 		// figure; it is built in the browser along with their HTML.
-		if ( 'figure' === $type && in_array( (int) $source_id, array_map( 'intval', (array) ( $this->content['render'] ?? array() ) ), true ) ) {
-			update_post_meta( $post_id, Graphic_Data_Figure_Html_Rebuild::RENDER_META_KEY, '1' );
+		if ( 'figure' === $type && ! ( $update && ! empty( $entry['chart_unchanged'] ) ) ) {
+			if ( in_array( (int) $source_id, array_map( 'intval', (array) ( $this->content['render'] ?? array() ) ), true ) ) {
+				update_post_meta( $post_id, Graphic_Data_Figure_Html_Rebuild::RENDER_META_KEY, '1' );
+			} elseif ( $update ) {
+				delete_post_meta( $post_id, Graphic_Data_Figure_Html_Rebuild::RENDER_META_KEY );
+			}
 		}
 
 		// Content: block references and URLs.
@@ -1731,7 +2272,9 @@ class Graphic_Data_Transfer_Importer {
 		}
 		$content = $this->rewrite_urls( $content );
 		$excerpt = $this->rewrite_urls( $entry['post_excerpt'] );
-		if ( $content !== $entry['post_content'] || $excerpt !== $entry['post_excerpt'] ) {
+		if ( $update ) {
+			$this->update_post( $post_id, $entry, $content, $excerpt );
+		} elseif ( $content !== $entry['post_content'] || $excerpt !== $entry['post_excerpt'] ) {
 			wp_update_post(
 				wp_slash(
 					array(
@@ -1760,6 +2303,11 @@ class Graphic_Data_Transfer_Importer {
 		);
 		if ( 'overwrite' === $plan['action'] ) {
 			$this->report['about'] = $item['edit'];
+		} elseif ( $update ) {
+			$this->report['updated'][] = $item;
+			if ( 'figure' === $type && ! Graphic_Data_Figure_Html_Rebuild::is_buildable( $post_id ) ) {
+				Graphic_Data_Figure_Html_Rebuild::remove_html( $post_id );
+			}
 		} else {
 			$this->report['created'][] = $item;
 		}
@@ -1768,6 +2316,101 @@ class Graphic_Data_Transfer_Importer {
 		}
 		if ( $missing ) {
 			$this->report['unassigned'][] = array_merge( $item, array( 'missing' => $missing ) );
+		}
+		if ( ! empty( $plan['errors'] ) ) {
+			$this->report['invalid'][] = $this->describe_invalid( $entry, $post_id, $plan );
+		}
+	}
+
+	/**
+	 * Describe a post with errors, for the report.
+	 *
+	 * @param array $entry   Package post.
+	 * @param int   $post_id Post ID on this site.
+	 * @param array $plan    Planned action.
+	 * @return array
+	 */
+	private function describe_invalid( $entry, $post_id, $plan ) {
+		return array(
+			'type'    => $entry['post_type'],
+			'title'   => $entry['post_title'],
+			'where'   => (string) ( $entry['where'] ?? '' ),
+			'edit'    => get_edit_post_link( $post_id, 'raw' ),
+			'skipped' => 'skip' === $plan['action'],
+			'errors'  => $plan['errors'],
+		);
+	}
+
+	/**
+	 * Adjust a Figure's fields for an update: leave out a chart that has not
+	 * changed, keep data files the package does not have, and use the names
+	 * the data files were given.
+	 *
+	 * @param array $meta       Fields.
+	 * @param array $entry      Package post.
+	 * @param int   $source_id  Source Figure ID.
+	 * @param int   $post_id    Figure being updated.
+	 * @param array $data_paths Meta key => new data file path.
+	 * @return array
+	 */
+	private function prepare_figure_update( $meta, $entry, $source_id, $post_id, $data_paths ) {
+		$keys = Graphic_Data_Transfer_Schema::get_data_path_keys();
+		if ( ! empty( $entry['chart_unchanged'] ) ) {
+			return array_diff_key( $meta, array_flip( array_merge( $keys, array( 'uploaded_file', 'plotFields', 'figure_interactive_arguments', 'figure_interactive_args_rendered' ) ) ) );
+		}
+		if ( ! $data_paths && array_filter( array_intersect_key( (array) $entry['meta'], array_flip( $keys ) ) ) ) {
+			return array_diff_key( $meta, array_flip( array_merge( $keys, array( 'uploaded_file' ) ) ) );
+		}
+
+		$replace = array();
+		foreach ( $this->data_names[ $source_id ] ?? array() as $from => $to ) {
+			foreach ( array( '/', '\\/' ) as $slash ) {
+				$replace[ 'figure_' . $post_id . $slash . $from ] = 'figure_' . $post_id . $slash . $to;
+			}
+			if ( isset( $meta['uploaded_file'] ) && $from === $meta['uploaded_file'] ) {
+				$new_name = $to;
+			}
+		}
+		if ( isset( $new_name ) ) {
+			$meta['uploaded_file'] = $new_name;
+		}
+		if ( $replace && isset( $meta['figure_interactive_args_rendered'] ) && is_string( $meta['figure_interactive_args_rendered'] ) ) {
+			$meta['figure_interactive_args_rendered'] = strtr( $meta['figure_interactive_args_rendered'], $replace );
+		}
+		return $meta;
+	}
+
+	/**
+	 * Update a post's core fields with those the package holds. Its author,
+	 * date and WordPress status stay as they are. Saves the revision, so the
+	 * post's meta must have been written.
+	 *
+	 * @param int    $post_id Post ID.
+	 * @param array  $entry   Package post.
+	 * @param string $content Content for this site.
+	 * @param string $excerpt Excerpt for this site.
+	 * @return void
+	 * @throws RuntimeException When the post cannot be saved.
+	 */
+	private function update_post( $post_id, $entry, $content, $excerpt ) {
+		$fields  = array(
+			'post_title'     => (string) $entry['post_title'],
+			'post_name'      => (string) $entry['post_name'],
+			'post_content'   => $content,
+			'post_excerpt'   => $excerpt,
+			'menu_order'     => (int) $entry['menu_order'],
+			'comment_status' => (string) $entry['comment_status'],
+			'ping_status'    => (string) $entry['ping_status'],
+		);
+		$postarr = array_intersect_key( $fields, array_flip( $entry['given'] ) );
+		if ( isset( $postarr['post_name'] ) && '' === $postarr['post_name'] ) {
+			unset( $postarr['post_name'] );
+		}
+		update_post_meta( $post_id, '_edit_last', get_current_user_id() );
+		$postarr['ID'] = $post_id;
+		$result        = wp_update_post( wp_slash( $postarr ), true );
+		if ( is_wp_error( $result ) ) {
+			self::fail( sprintf( 'Could not update "%s": %s', $entry['post_title'], $result->get_error_message() ) );
 		}
 	}
 
@@ -1996,12 +2639,17 @@ class Graphic_Data_Transfer_Importer {
 			'package_type' => (string) ( $this->manifest['package_type'] ?? '' ),
 			'files'        => array(),
 			'about_backup' => null,
+			'updated'      => array(),
+			'term_backups' => array(),
 			'report'       => null,
 			'message'      => '',
 		);
 
 		// Keep the most recent imports only. Older ones can no longer be undone.
 		if ( count( $batches ) > self::HISTORY_SIZE ) {
+			foreach ( array_slice( $batches, 0, -self::HISTORY_SIZE, true ) as $old_id => $old_batch ) {
+				self::delete_backups( $old_id, $old_batch );
+			}
 			$batches = array_slice( $batches, -self::HISTORY_SIZE, null, true );
 		}
 		update_option( self::BATCHES_OPTION, $batches, false );
@@ -2034,6 +2682,102 @@ class Graphic_Data_Transfer_Importer {
 		$files   = $batches[ $this->job['batch_id'] ]['files'] ?? array();
 		$files[] = $path;
 		$this->update_batch( array( 'files' => $files ) );
+	}
+
+	/**
+	 * The current batch record.
+	 *
+	 * @return array
+	 */
+	private function get_batch() {
+		return get_option( self::BATCHES_OPTION, array() )[ $this->job['batch_id'] ] ?? array();
+	}
+
+	/**
+	 * Meta that an update can change, and so undo restores.
+	 *
+	 * @param string $type Post type.
+	 * @return string[]
+	 */
+	private static function get_backup_keys( $type ) {
+		$keys = array_merge( Graphic_Data_Transfer_Schema::get_meta_keys( $type ), array( '_edit_last' ) );
+		if ( 'figure' === $type ) {
+			$keys = array_merge( $keys, Graphic_Data_Transfer_Schema::get_rebuilt_keys(), array( Graphic_Data_Figure_Html_Rebuild::RENDER_META_KEY ) );
+		} elseif ( 'page' === $type ) {
+			$keys[] = '_wp_page_template';
+		}
+		return $keys;
+	}
+
+	/**
+	 * Back up a post before it is updated.
+	 *
+	 * @param int $post_id Post ID.
+	 * @return void
+	 */
+	private function backup_post( $post_id ) {
+		$post   = get_post( $post_id );
+		$backup = array(
+			'post' => array_intersect_key( $post->to_array(), array_flip( array( 'ID', 'post_title', 'post_name', 'post_content', 'post_excerpt', 'menu_order', 'comment_status', 'ping_status' ) ) ),
+			'meta' => array(),
+		);
+		foreach ( self::get_backup_keys( $post->post_type ) as $key ) {
+			if ( metadata_exists( 'post', $post_id, $key ) ) {
+				$backup['meta'][ $key ] = get_post_meta( $post_id, $key, true );
+			}
+		}
+		$option = self::BACKUP_OPTION_PREFIX . $this->job['batch_id'] . '_' . $post_id;
+		update_option( $option, $backup, false );
+		if ( ! is_array( get_option( $option ) ) ) {
+			self::fail( sprintf( 'Could not back up "%s" before updating it.', $post->post_title ) );
+		}
+		$updated   = $this->get_batch()['updated'] ?? array();
+		$updated[] = (int) $post_id;
+		$this->update_batch( array( 'updated' => $updated ) );
+	}
+
+	/**
+	 * Put an updated post back as it was before an import.
+	 *
+	 * @param string $batch_id Batch ID.
+	 * @param int    $post_id  Post ID.
+	 * @return bool Whether it was restored.
+	 */
+	private static function restore_post( $batch_id, $post_id ) {
+		$backup = get_option( self::BACKUP_OPTION_PREFIX . $batch_id . '_' . $post_id );
+		$post   = get_post( $post_id );
+		if ( ! is_array( $backup ) || ! $post ) {
+			return false;
+		}
+		$imported_files = 'figure' === $post->post_type ? Graphic_Data_Figure::get_data_file_names( $post_id ) : array();
+		foreach ( self::get_backup_keys( $post->post_type ) as $key ) {
+			if ( ! array_key_exists( $key, $backup['meta'] ) ) {
+				delete_post_meta( $post_id, $key );
+			} elseif ( get_post_meta( $post_id, $key, true ) !== $backup['meta'][ $key ] ) {
+				update_post_meta( $post_id, $key, wp_slash( $backup['meta'][ $key ] ) );
+			}
+		}
+		wp_update_post( wp_slash( $backup['post'] ) );
+		if ( 'figure' === $post->post_type ) {
+			Graphic_Data_Figure::remove_unused_data_files( $post_id, $imported_files );
+			if ( ! Graphic_Data_Figure_Html_Rebuild::enqueue( array( $post_id ) ) ) {
+				Graphic_Data_Figure_Html_Rebuild::remove_html( $post_id );
+			}
+		}
+		return true;
+	}
+
+	/**
+	 * Delete the backups of the posts an import updated.
+	 *
+	 * @param string $batch_id Batch ID.
+	 * @param array  $batch    Batch record.
+	 * @return void
+	 */
+	private static function delete_backups( $batch_id, $batch ) {
+		foreach ( $batch['updated'] ?? array() as $post_id ) {
+			delete_option( self::BACKUP_OPTION_PREFIX . $batch_id . '_' . $post_id );
+		}
 	}
 
 	/**
@@ -2089,7 +2833,9 @@ class Graphic_Data_Transfer_Importer {
 	}
 
 	/**
-	 * Remove everything an import created and restore the About post.
+	 * Remove everything an import created and restore what it updated and
+	 * the About post. An import cannot be undone while a later one that
+	 * updated the same content has not been.
 	 *
 	 * @param string $batch_id Batch ID.
 	 * @param string $message  Optional note saved with the batch.
@@ -2102,6 +2848,7 @@ class Graphic_Data_Transfer_Importer {
 		}
 		$batch   = $batches[ $batch_id ];
 		$removed = array(
+			'restored'    => 0,
 			'posts'       => 0,
 			'attachments' => 0,
 			'terms'       => 0,
@@ -2129,6 +2876,29 @@ class Graphic_Data_Transfer_Importer {
 				'suppress_filters' => true,
 			)
 		);
+		$touched = array_merge( $ids, $batch['updated'] ?? array() );
+		$later   = array_slice( $batches, array_search( $batch_id, array_keys( $batches ), true ) + 1, null, true );
+		foreach ( $later as $later_batch ) {
+			if ( 'undone' !== $later_batch['status'] && ( array_intersect( $touched, $later_batch['updated'] ?? array() ) || array_intersect_key( $batch['term_backups'] ?? array(), $later_batch['term_backups'] ?? array() ) ) ) {
+				return new WP_Error( 'graphic_data_transfer_batch', 'A later import updated some of the same content. Undo that import first.' );
+			}
+		}
+
+		foreach ( $batch['updated'] ?? array() as $post_id ) {
+			$removed['restored'] += self::restore_post( $batch_id, $post_id ) ? 1 : 0;
+		}
+		self::delete_backups( $batch_id, $batch );
+		foreach ( $batch['term_backups'] ?? array() as $term_id => $backup ) {
+			wp_update_term( $term_id, Graphic_Data_Transfer_Schema::INSTANCE_TYPE_TAXONOMY, wp_slash( array_diff_key( $backup, array( 'meta' => true ) ) ) );
+			foreach ( Graphic_Data_Transfer_Schema::get_term_meta_keys() as $key ) {
+				if ( array_key_exists( $key, $backup['meta'] ) ) {
+					update_term_meta( $term_id, $key, wp_slash( $backup['meta'][ $key ] ) );
+				} else {
+					delete_term_meta( $term_id, $key );
+				}
+			}
+		}
+
 		foreach ( array_unique( array_merge( $ids, $attachments ) ) as $post_id ) {
 			if ( 'attachment' === get_post_type( $post_id ) ) {
 				wp_delete_attachment( $post_id, true );

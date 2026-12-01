@@ -10,6 +10,8 @@ on:
       - 'composer.json'
       - 'composer.lock'
       - 'phpstan.neon.dist'
+      - 'phpstan-baseline.neon'
+      - 'phpstan-bootstrap.php'
       - 'phpcs.xml.dist'
       - '.github/workflows/phpstan.yml'
   pull_request:
@@ -21,6 +23,8 @@ on:
       - 'composer.json'
       - 'composer.lock'
       - 'phpstan.neon.dist'
+      - 'phpstan-baseline.neon'
+      - 'phpstan-bootstrap.php'
       - 'phpcs.xml.dist'
       - '.github/workflows/phpstan.yml'
   workflow_dispatch:
@@ -53,21 +57,22 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ${{ steps.composer-cache.outputs.dir }}
-          key: ${{ runner.os }}-composer-${{ hashFiles('**/composer.json') }}
+          key: ${{ runner.os }}-composer-${{ hashFiles('**/composer.lock') }}
           restore-keys: |
             ${{ runner.os }}-composer-
 
       - name: Install dependencies
-        run: composer update --prefer-dist --no-progress --no-scripts
+        # The locked versions, which phpstan-baseline.neon was made with
+        run: composer install --prefer-dist --no-progress --no-scripts
 
       - name: Run PHPStan
-        run: vendor/bin/phpstan analyse --error-format=github --no-progress
+        run: vendor/bin/phpstan analyse --memory-limit=2048M --error-format=github --no-progress
 
       - name: Generate PHPStan report
         if: always()
         run: |
           echo "Generating detailed PHPStan report..."
-          vendor/bin/phpstan analyse --error-format=table > phpstan-report.txt 2>&1 || true
+          vendor/bin/phpstan analyse --memory-limit=2048M --error-format=table > phpstan-report.txt 2>&1 || true
           echo "PHPStan analysis completed"
           cat phpstan-report.txt
 

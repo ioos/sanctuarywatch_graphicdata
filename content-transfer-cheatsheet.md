@@ -1,6 +1,6 @@
 # Content Transfer cheatsheet
 
-A reference for working on the Graphic Data plugin's Content Transfer tool, which exports and imports content between sites. It was last updated on 2026-11-23, while the work sat uncommitted on the `content-transfer` branch. Before trusting a detail, check it against the code: class doc comments are the source of truth.
+A reference for working on the Graphic Data plugin's Content Transfer tool, which exports and imports content between sites. It was last updated on 2026-11-30. Before trusting a detail, check it against the code: class doc comments are the source of truth.
 
 Not to be confused with "Figure Reports" (`Graphic_Data_Export_Figures`), which turns Figures into documents and slides.
 
@@ -18,6 +18,7 @@ All paths are under `plugins/graphic_data_plugin/`.
 | `admin/class-transfer-tsv-exporter.php` | `Graphic_Data_Transfer_Tsv_Exporter`. Wraps the package exporter (`get_collected()`) and writes a **spreadsheet** (bulk-import) zip. |
 | `admin/class-transfer-tsv.php` | `Graphic_Data_Transfer_Tsv`. Reads a bulk-import zip and converts it to a package. Also builds the template and README, plus `csv_to_json()`, `to_tsv()` and `parse_settings()`. |
 | `admin/class-transfer-importer.php` | `Graphic_Data_Transfer_Importer`. Runs an import as a job across several requests: chunked upload, dry run, link choices, steps, undo and history. |
+| `admin/class-transfer-validator.php` | `Graphic_Data_Transfer_Validator`. The edit screens' checks (`class-validation.php`), made on package posts. Keep the two in step. |
 | `admin/class-figure-html-rebuild.php` | `Graphic_Data_Figure_Html_Rebuild`. The queue of imported Figures that need standalone HTML, or saved Plotly JSON for bulk imports. |
 | `admin/js/content-transfer.js` | Page JS: export form, preview, chunked upload, link choices, import steps, HTML and render rebuild. |
 | `admin/js/figure-html.js` | `createFigureHtml()`, shared by the Figure edit screen and the transfer page. |
@@ -113,9 +114,9 @@ How cells are written:
 
 What spreadsheets can't carry. The standing notice plus the preview warnings say this:
 - No pages and no About.
-- Re-importing creates **new** content. Rows whose slug matches existing content come in as held (Draft) copies. **Nothing is updated in place.** An update-in-place mode has been raised with the user and not yet decided.
+- Re-importing can update what was exported or make held copies; see "Updating" in section 4.
 - Images inside formatted (html) text aren't included and keep pointing at the source site. The preview warns per item.
-- Images are re-added to the Media Library with alt text and caption only.
+- Images carry alt text and caption only. One already in this site's Media Library (same attachment ID and sha256) is reused.
 - Interactive charts are rebuilt from their settings. Types outside `Graphic_Data_Transfer_Tsv::GRAPH_TYPES` (for example "Plotly map"), Figures with no settings and Figures with missing data import as Draft. The preview warns per Figure.
 - A `slug:` link requires the target site to have that slug. A Modal linking to a page fails unless the page exists on the target.
 - Cells over 32,767 characters (Excel's limit) are listed. The file still holds the full value.
@@ -142,7 +143,7 @@ The importer accepts **both** formats:
 
 ### Rules
 
-- **Every post is created new** and assigned to the importing user. Nothing is merged.
+- **Every post is created new** and assigned to the importing user, unless the user chooses to update its match.
 - **Copies are held:** a post that already exists on the target is imported as a copy and held. "Exists" means found by source key or slug. Re-importing the same bulk zip counts as copies, because the source is recorded as `bulk-import:<zip hash>`.
 - **About is the exception:** it overwrites the existing About post, which is backed up first so undo can restore it.
 - **"Held" never means WordPress draft for Graphic Data types.** The instance, scene, modal, figure and about types always keep `post_status = publish`. A held post has its Graphic Data **Status field** set to draft:
@@ -172,6 +173,22 @@ The importer accepts **both** formats:
 - **URLs** from the source site's uploads and data folders are rewritten to the target's.
 - **Meta is written with `wp_slash()`**, because `update_post_meta` unslashes.
 - Everything created is tagged with `_graphic_data_transfer_batch`. A failed step undoes the batch automatically. The **Import history** (last 20, option `graphic_data_transfer_batches`) offers Undo.
+
+### Updating existing content
+
+- Opt-in on the review screen (all, or per item); the default is copies. Plan actions: `create`, `copy`, `update`, `overwrite` (About), `skip` (an update or overwrite with errors).
+- A match is found by `existing_id` (spreadsheets), the same ID (same-site package), an earlier import, then slug. The user needs `edit_post` on it.
+- `existing_id` is `<ID>@<site>`; another site's ID is ignored, so the slug decides.
+- An update writes only what the import holds. Author, date and WordPress status stay. In spreadsheets, left-out columns and unedited cells keep the stored value exactly (`is_unchanged()`); an emptied cell takes the default; a blank `figure_upload_file` keeps the data.
+- An unchanged chart (`chart_unchanged`) is not redrawn. New data files get a free name; the old ones are kept for revisions. A redrawn Figure shows its old chart until the new one is built.
+- One revision holds the update, and the state before it is also a revision.
+- Undo: backups are options `graphic_data_transfer_backup_<batch>_<post>` (Instance Types: `term_backups` in the batch). Undo is refused while a later import that updated the same content stands. A failed import is put back automatically.
+
+### Validation
+
+- Runs at the review and again after the choices. Errors: new items and copies are held; updates are skipped. Warnings never stop anything.
+- Web addresses are checked in the background during the review (`import_links`), never on private networks.
+- Missing required parents hold new items and skip updates.
 
 ### Bulk import (TSV) specifics (`Graphic_Data_Transfer_Tsv`)
 
@@ -243,15 +260,8 @@ Run these from the plugin and theme dirs:
 
 ```
 vendor/bin/phpcs
-vendor/bin/phpstan analyse --memory-limit=2048M
+# phpstan.neon.dist analyses nothing (its bootstrap file exits without WordPress): exit 0 proves nothing
 npx eslint <files>
 php tests/content-transfer/schema-upgrade.test.php
 cd tests/e2e && npx playwright test specs/content-transfer   # ~4–8 min
 ```
-
-## 9. Open questions
-
-- **Update-in-place for spreadsheet re-imports.** The user wants spreadsheet "bulk updates". Today a re-import only creates held copies. The idea is to match rows to existing posts by ref or slug and overwrite them. It needs decisions on:
-  - which fields get overwritten;
-  - how undo restores the overwritten values;
-  - how to avoid duplicating media.

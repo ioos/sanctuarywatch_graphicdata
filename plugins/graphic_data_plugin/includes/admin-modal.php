@@ -486,6 +486,7 @@ class Graphic_Data_Modal {
 	 */
 	public function register_modal_rest_fields() {
 		$modal_rest_fields = array(
+			'modal_location',
 			'modal_scene',
 			'modal_tagline',
 			'modal_published',

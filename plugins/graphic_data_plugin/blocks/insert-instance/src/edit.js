@@ -1,11 +1,9 @@
-import { useSelect } from '@wordpress/data';
 import { InspectorControls, useBlockProps } from '@wordpress/block-editor';
 import ServerSideRender from '@wordpress/server-side-render';
-import { decodeEntities } from '@wordpress/html-entities';
+import PostPicker, { usePosts, getPostTitle } from '../../shared/post-picker';
 
 import {
 	SelectControl,
-	Spinner,
 	Notice,
 	PanelBody,
 	TextControl,
@@ -34,18 +32,12 @@ export default function Edit({ attributes, setAttributes, name }) {
 	const normalizedMaxWidth = Math.max(Number(instanceMaxWidth) || 0, 0);
 
 	const blockProps = useBlockProps({ className: 'graphic-data-insert-instance-block' });
-	const instances = useSelect((select) => select('core').getEntityRecords('postType', 'instance', {
-		per_page: -1, status: 'publish', orderby: 'title', order: 'asc',
-	}), []);
+	const instances = usePosts('instance');
 	const instancesAreLoading = instances == null;
-	const instanceOptions = [
-		{ label: __('Select an Instance...', 'graphic-data-plugin'), value: 0 },
-		...(Array.isArray(instances) ? instances.map((instance) => {
-			const title = decodeEntities(instance.title?.rendered || '') || __('Untitled instance', 'graphic-data-plugin');
-			const status = STATUS_LABELS[instance.instance_status] || STATUS_LABELS.Draft;
-			return { label: `(id:${instance.id}) - ${title} [${status}]`, value: instance.id };
-		}) : []),
-	];
+	const getInstanceLabel = (instance) => {
+		const status = STATUS_LABELS[instance.instance_status] || STATUS_LABELS.Draft;
+		return `(id:${instance.id}) - ${getPostTitle(instance)} [${status}]`;
+	};
 	const selectedInstance = Array.isArray(instances)
 		? instances.find((instance) => instance.id === Number(instancePostId))
 		: null;
@@ -117,13 +109,14 @@ export default function Edit({ attributes, setAttributes, name }) {
 					</Button>
 				</PanelBody>
 			</InspectorControls>
-			<SelectControl
+			<PostPicker
+				postType="instance"
 				label={__('Graphic Data - Instance', 'graphic-data-plugin')}
-				value={Number(instancePostId)}
-				options={instanceOptions}
-				onChange={(value) => setAttributes({ instancePostId: Number(value) })}
+				posts={instances}
+				value={instancePostId}
+				onChange={(id) => setAttributes({ instancePostId: id })}
+				getLabel={getInstanceLabel}
 			/>
-			{instancesAreLoading && <Spinner />}
 			{Array.isArray(instances) && instances.length === 0 && (
 				<Notice status="warning" isDismissible={false}>
 					{__('No instances found.', 'graphic-data-plugin')}
