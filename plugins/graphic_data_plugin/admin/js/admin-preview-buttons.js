@@ -226,6 +226,19 @@ function waitForPlotlyToFinish(timeoutMs = 10000) {
 // We're going to iterate through all the types of buttons (preview and save) on the admin screen and have different behaviors when a button is clicked
 let postID = document.querySelector('[name="post_id"], [name="post_ID"]').value;
 let postType = document.querySelector('[name="post_type"]').value;
+
+// Reuse the existing preview handlers so toolbar previews include unsaved fields.
+document.addEventListener('click', (event) => {
+	const toolbarLink = event.target.closest('#wp-admin-bar-graphic-data-preview a, #wp-admin-bar-graphic-data-preview-mobile a');
+	if (!toolbarLink) return;
+	event.preventDefault();
+	if (!['scene', 'modal', 'figure'].includes(postType)) return;
+	const suffix = toolbarLink.closest('#wp-admin-bar-graphic-data-preview-mobile') ? '_mobile' : '';
+	const previewButton = document.querySelector(`[data-depend-id="${postType}_preview${suffix}"]`);
+	if (previewButton) {
+		previewButton.click();
+	}
+});
 let previewFigureOrModalElements; 
 
 //Define our post type and the id so we can use it later in the save process for the html
@@ -243,33 +256,37 @@ if (!previewFigureOrModalElements) {
 
 //console.log('previewFigureOrModalElements', previewFigureOrModalElements);
 
+// Preview replacement is synchronous: these preview shells omit Bootstrap's
+// fade transition so hide() finishes restoring scroll/focus before disposal.
+let previewShowTimer;
+function removeExistingPreviews() {
+	clearTimeout(previewShowTimer);
+	['myModal', 'mobileModal', 'sceneModal'].forEach((id) => {
+		const modal = document.getElementById(id);
+		if (!modal) return;
+		const instance = window.bootstrap?.Modal.getInstance(modal);
+		instance?.hide();
+		instance?.dispose();
+		modal.remove();
+	});
+	// Recover orphan backdrops left by older preview instances as well.
+	if (!document.querySelector('.modal.show')) {
+		document.querySelectorAll('.modal-backdrop').forEach((backdrop) => backdrop.remove());
+		document.body.classList.remove('modal-open');
+	}
+}
+
 // If the number of elements in previewFigureOrModalElements list is greater than 0, let's iterate through these options.
 if (previewFigureOrModalElements.length > 0) {
 	previewFigureOrModalElements.forEach((el) => {
 		el.addEventListener('click', async function (event) {
-			window.mobileBool =
-				el.getAttribute('data-depend-id') === 'scene_preview_mobile';
-
-
-			// Prevent duplicate injection, remove existing to make way for new.
-			if (
-				document.getElementById('myModal') ||
-				document.getElementById('mobileModal')
-			) {
-				const modalEl = document.getElementById('myModal');
-				const mobileModal = document.getElementById('mobileModal');
-				if (modalEl) {
-					modalEl.remove();
-				}
-				if (mobileModal) {
-					mobileModal.remove();
-				}
-			}
+			removeExistingPreviews();
+			window.mobileBool = false;
 
 			// --- INJECT MODAL HTML MARKUP to wpcontent---
 			const markup = `
                     <!-- for the mobile image stuff -->
-                    <div class="modal fade" id="mobileModal" tabindex="-1">
+                    <div class="modal" id="mobileModal" tabindex="-1">
                     <div class="modal-dialog modal-lg" style="margin-top: 5%; max-width: 95%;">
                         <div class="modal-content">
                         <div class="modal-header">
@@ -281,7 +298,7 @@ if (previewFigureOrModalElements.length > 0) {
                     </div>
                     </div>
 
-                    <div class="modal fade" id="myModal" tabindex="-1">
+                    <div class="modal" id="myModal" tabindex="-1">
                     <div class="modal-dialog modal-lg" style="margin: 5% auto;">
                         <div class="modal-content" aria-labelledby="modal-title">
                         <div class="modal-header">
@@ -337,10 +354,11 @@ if (previewFigureOrModalElements.length > 0) {
 
 
 			// Wait for DOM update, then show the modal (Bootstrap 5 API)
-			setTimeout(() => {
-				const modalEl = document.getElementById('myModal');
-				if (modalEl && typeof bootstrap !== 'undefined') {
-					const modalInstance = new bootstrap.Modal(modalEl);
+			previewShowTimer = setTimeout(() => {
+				const modalEl = modalEl2;
+				if (!modalEl?.isConnected) return;
+				if (typeof bootstrap !== 'undefined') {
+					const modalInstance = bootstrap.Modal.getOrCreateInstance(modalEl);
 					modalInstance.show();
 				} else {
 					console.warn(
@@ -414,6 +432,7 @@ if (previewFigureOrModalElements.length > 0) {
 					modal_info_entries,
 					modal_photo_entries,
 					modal_tab_number: modalTabNumber,
+					modal_tab_order: document.getElementsByName('modal_tab_order')[0]?.value || '',
 					icon_function: 'Modal',
 					modal_icon_order: '1',
 					icon_toc_section: '1',
@@ -709,6 +728,12 @@ if (previewFigureOrModalElements.length > 0) {
 						document.getElementsByName('figure_path')[0]?.value,
 					figureTitle:
 						document.getElementsByName('figure_title')[0]?.value,
+					figure_title_alignment:
+						document.querySelector('[name="figure_title_alignment"]')?.value,
+					figure_title_bold:
+						document.querySelector('[name="figure_title_bold"]:checked')?.value,
+					figure_title_large:
+						document.querySelector('[name="figure_title_large"]:checked')?.value,
 
 					figure_interactive_arguments: document.getElementsByName(
 						'figure_interactive_arguments'
@@ -771,6 +796,12 @@ if (previewFigureOrModalElements.length > 0) {
 				
 					figureTitle:
 						document.getElementsByName('figure_title')[0]?.value ?? '',
+					figure_title_alignment:
+						document.querySelector('[name="figure_title_alignment"]')?.value,
+					figure_title_bold:
+						document.querySelector('[name="figure_title_bold"]:checked')?.value,
+					figure_title_large:
+						document.querySelector('[name="figure_title_large"]:checked')?.value,
 				
 					figure_interactive_arguments:
 						document.getElementsByName('figure_interactive_arguments')[0]?.value ??
@@ -851,8 +882,6 @@ if (previewFigureOrModalElements.length > 0) {
 if (previewFigureOrModalElements.length > 0) {
 	previewFigureOrModalElements.forEach((el) => {
 		el.addEventListener('click', async function () {
-			window.mobileBool =
-				el.getAttribute('data-depend-id') === 'scene_preview_mobile';
 
 			// Only inject CSS if not already loaded
 			if (
@@ -1045,25 +1074,13 @@ if (!previewSceneElements) {
 if (previewSceneElements.length > 0) {
 	previewSceneElements.forEach((el) => {
 		el.addEventListener('click', async function () {
+			removeExistingPreviews();
 			window.mobileBool =
 				el.getAttribute('data-depend-id') === 'scene_preview_mobile';
 
-			// Remove any previous scene preview modal and clean up Bootstrap state
-			const existingModal = document.getElementById('sceneModal');
-			if (existingModal) {
-				bootstrap.Modal.getInstance(existingModal)?.dispose();
-				existingModal.remove();
-			}
-			document
-				.querySelectorAll('.modal-backdrop')
-				.forEach((b) => b.remove());
-			document.body.classList.remove('modal-open');
-			document.body.style.removeProperty('overflow');
-			document.body.style.removeProperty('padding-right');
-
 			// --- INJECT MODAL HTML MARKUP to wpcontent---
 			const markup = `
-                    <div class="modal fade" id="sceneModal" tabindex="-1">
+                    <div class="modal" id="sceneModal" tabindex="-1">
                     <div class="modal-dialog modal-xl modal-dialog-scrollable">
                         <div class="modal-content">
 
@@ -1103,8 +1120,9 @@ if (previewSceneElements.length > 0) {
 			}
 
 			// Wait for DOM update, then show the modal (Bootstrap 5 API)
-			setTimeout(() => {
-				if (modalEl && typeof bootstrap !== 'undefined') {
+			previewShowTimer = setTimeout(() => {
+				if (!modalEl?.isConnected) return;
+				if (typeof bootstrap !== 'undefined') {
 					const modalInstance =
 						bootstrap.Modal.getOrCreateInstance(modalEl);
 					modalInstance.show();
@@ -1182,25 +1200,32 @@ if (previewSceneElements.length > 0) {
 
 //________________________________________________________________________________________
 
-//Applies to  Scene, Figure, and Modals previews
-// When the modal close button is clicked, remove both CSS files
-document.addEventListener('click', function (e) {
-	if (e.target && e.target.id === 'close1') {
-		const css1 = document.getElementById('theme-css1');
-		const css2 = document.getElementById('theme-css2');
-		if (css1) {
-			css1.remove();
-		}
-		if (css2) {
-			css2.remove();
-		}
+// Keep preview styles tied to the preview lifecycle, regardless of its trigger.
+function removePreviewStyles() {
+	['theme-css1', 'theme-css2', 'sw-modal-accordion-btn-css'].forEach((id) => {
+		document.getElementById(id)?.remove();
+	});
+}
 
-		// const css3 = document.createElement('link');
-		// css3.id = 'theme-css3';
-		// css3.rel = 'stylesheet';
-		// css3.href = `${window.location.origin}/wp-content/themes/graphic_data_theme/assets/css/bootstrap.min.css`;
-		// document.head.appendChild(css3);
+// Capture runs before the existing button handlers inject the selected mode's CSS.
+// Toolbar actions click these same controls, so both entry points stay identical.
+document.addEventListener('click', (event) => {
+	if (event.target.closest(
+		'[data-depend-id="scene_preview"], [data-depend-id="scene_preview_mobile"], ' +
+		'[data-depend-id="modal_preview"], [data-depend-id="modal_preview_mobile"], ' +
+		'[data-depend-id="figure_preview"], [data-depend-id="figure_preview_mobile"]'
+	)) {
+		removePreviewStyles();
 	}
+}, true);
+
+// Bootstrap emits this for Close, Escape, backdrop clicks, and programmatic hide.
+// Closing the auxiliary full-image modal must not strip an open preview's CSS.
+document.addEventListener('hidden.bs.modal', (event) => {
+	if (!['myModal', 'sceneModal'].includes(event.target.id)) return;
+	if (document.querySelector('#myModal.show, #sceneModal.show')) return;
+	removePreviewStyles();
+	window.mobileBool = false;
 });
 
 

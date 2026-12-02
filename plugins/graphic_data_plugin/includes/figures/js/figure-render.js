@@ -1,3 +1,8 @@
+import {
+    createEvaluationPeriodTrends,
+    mountEvaluationPeriodTrends,
+    placeEvaluationPeriodTrends,
+} from './interactive/evaluation-period-trends.js';
 import { enableFigureImageViewer } from './image-viewer.js';
 import { renderComparisonFigure } from './interactive/image-comparison.js';
 import { renderCarouselFigure } from './interactive/image-carousel.js';
@@ -9,6 +14,7 @@ import { renderLeafletMapFigure } from './interactive/leaflet-map.js';
 import { loadPlotlyScript, waitForElementById } from '@graphic-data/plotly-utility';
 import { is_mobile } from '@graphic-data/scene-shared';
 
+const FIGURE_CONTROL_COLOR = 'rgba(68, 68, 68, 0.7)';
 
 
 
@@ -44,7 +50,8 @@ async function renderSavedFigure(
         savedFigure,
         plotlyDivID,
         targetDocument,
-        postID
+        postID,
+        interactiveArguments
     ) {
         if (!targetElement) {
             throw new Error('Target element was not found.');
@@ -74,12 +81,31 @@ async function renderSavedFigure(
         const PlotlyLibrary = await waitForPlotly();
 
         try {
+            const trends = createEvaluationPeriodTrends(plotDiv.ownerDocument, interactiveArguments, plotlyDivID);
+            if (trends) mountEvaluationPeriodTrends(plotDiv, trends);
+
+            const transparent = 'rgba(0, 0, 0, 0)';
+            const layout = target.closest('[data-graphic-data-alternating-background]')
+                ? {
+                    ...savedFigure.layout,
+                    paper_bgcolor: transparent,
+                    plot_bgcolor: transparent,
+                    modebar: {
+                        ...savedFigure.layout.modebar,
+                        bgcolor: transparent,
+                        color: FIGURE_CONTROL_COLOR,
+                        activecolor: '#444444',
+                    },
+                }
+                : savedFigure.layout;
+
             await PlotlyLibrary.newPlot(
                 plotlyDivID,
                 savedFigure.data,
-                savedFigure.layout,
+                layout,
                 savedFigure.config
             );
+            placeEvaluationPeriodTrends(plotDiv, trends, PlotlyLibrary);
 
             /*
             * Move the Plotly modebar upward so it does not overlap
@@ -257,6 +283,29 @@ export async function render_interactive_plots(tabContentElement, info_obj, targ
 	}
 
 
+    function refreshPlotWhenTabOpens() {
+        const doc = tabContentElement.ownerDocument;
+        const tab = doc.getElementById(tabContentElement.getAttribute('aria-labelledby'));
+        if (!tab || tab.getAttribute('data-bs-toggle') !== 'tab') return;
+
+        tab.addEventListener('shown.bs.tab', () => {
+            setTimeout(() => {
+                const plot = doc.getElementById(plotlyDivID);
+                const view = doc.defaultView;
+                if (!plot?.clientWidth || !plot.clientHeight || !view?.Plotly) return;
+
+                const useNativeResize = plot.dispatchEvent(new view.Event('graphic-data:refresh-plot-layout', {
+                    cancelable: true,
+                }));
+                if (useNativeResize) {
+                    Promise.resolve(view.Plotly.Plots.resize(plot)).catch((error) => {
+                        if (plot.clientWidth && plot.clientHeight) console.error('Unable to resize chart:', error);
+                    });
+                }
+            }, 150);
+        });
+    }
+
     if ((!window.location.href.includes("post.php") || window.location.href.includes("post-new.php")) && savedFigure != null) {
 
         async function waitForPlotlyDiv(plotlyDivID, retries = 150, interval = 300) {
@@ -276,7 +325,7 @@ export async function render_interactive_plots(tabContentElement, info_obj, targ
         try {
 
             await waitForElementByIdPolling(targetId, 15000);
-            await renderSavedFigure(targetId, savedFigure, plotlyDivID, targetDocument, postID);
+            await renderSavedFigure(targetId, savedFigure, plotlyDivID, targetDocument, postID, interactive_arguments);
             await waitForPlotlyDiv(plotlyDivID);
             adjustPlotlyLayoutForMobile(postID, plotlyDivID);
             // console.log('RIP - PLOT1', postID);
@@ -285,26 +334,14 @@ export async function render_interactive_plots(tabContentElement, info_obj, targ
             const activeTab = document.querySelector('.tab-pane.active');
             if (activeTab && activeTab.id === tabContentElement.id) {
                 if (!document.getElementById(plotlyDivID)) {
-                    await renderSavedFigure(targetId, savedFigure, plotlyDivID, targetDocument, postID);
+                    await renderSavedFigure(targetId, savedFigure, plotlyDivID, targetDocument, postID, interactive_arguments);
                     await waitForPlotlyDiv(plotlyDivID);
                     adjustPlotlyLayoutForMobile(postID, plotlyDivID);
                     // console.log('RIP - PLOT2', postID);
                 }
             }
 
-            document
-                .querySelectorAll('button[data-bs-toggle="tab"]')
-                .forEach((tab) => {
-                    tab.addEventListener('shown.bs.tab', () => {
-                        const plotDiv =
-                            document.getElementById(plotlyDivID);
-                        if (plotDiv) {
-                            setTimeout(() => {
-                                Plotly.Plots.resize(plotDiv);
-                            }, 150);
-                        }
-                    });
-                });
+            refreshPlotWhenTabOpens();
         } catch (err) {
             console.error('Plotly interactive plot error:', err);
         }
@@ -379,19 +416,7 @@ export async function render_interactive_plots(tabContentElement, info_obj, targ
         					}
         				}
 
-        				document
-        					.querySelectorAll('button[data-bs-toggle="tab"]')
-        					.forEach((tab) => {
-        						tab.addEventListener('shown.bs.tab', () => {
-        							const plotDiv =
-        								document.getElementById(plotlyDivID);
-        							if (plotDiv) {
-        								setTimeout(() => {
-        									Plotly.Plots.resize(plotDiv);
-        								}, 150);
-        							}
-        						});
-        					});
+        				refreshPlotWhenTabOpens();
         			} catch (err) {
         				console.error('Plotly interactive plot error:', err);
         			}
@@ -442,19 +467,7 @@ export async function render_interactive_plots(tabContentElement, info_obj, targ
         					}
         				}
 
-        				document
-        					.querySelectorAll('button[data-bs-toggle="tab"]')
-        					.forEach((tab) => {
-        						tab.addEventListener('shown.bs.tab', () => {
-        							const plotDiv =
-        								document.getElementById(plotlyDivID);
-        							if (plotDiv) {
-        								setTimeout(() => {
-        									Plotly.Plots.resize(plotDiv);
-        								}, 150);
-        							}
-        						});
-        					});
+        				refreshPlotWhenTabOpens();
         			} catch (err) {
         				console.error('Plotly interactive plot error:', err);
         			}
@@ -505,19 +518,7 @@ export async function render_interactive_plots(tabContentElement, info_obj, targ
         					}
         				}
 
-        				document
-        					.querySelectorAll('button[data-bs-toggle="tab"]')
-        					.forEach((tab) => {
-        						tab.addEventListener('shown.bs.tab', () => {
-        							const plotDiv =
-        								document.getElementById(plotlyDivID);
-        							if (plotDiv) {
-        								setTimeout(() => {
-        									Plotly.Plots.resize(plotDiv);
-        								}, 150);
-        							}
-        						});
-        					});
+        				refreshPlotWhenTabOpens();
         			} catch (err) {
         				console.error('Plotly interactive plot error:', err);
         			}
@@ -542,6 +543,7 @@ export async function render_interactive_plots(tabContentElement, info_obj, targ
  * @param    {HTMLElement} tabContentContainer - The container element that holds the tab content and allows appending the tab content element.
  * @param    {Object}      info_obj            - An object containing information used to populate the tab content.
  * @param                  idx
+ * @param    {boolean}     [isModal=false]      - Whether to apply modal figure background settings.
  * @property {string}      scienceLink         - URL for the "More Science" link.
  * @property {string}      scienceText         - Text displayed for the "More Science" link. This text is prepended with a clipboard icon.
  * @property {string}      dataLink            - URL for the "More Data" link.
@@ -570,7 +572,7 @@ export async function render_interactive_plots(tabContentElement, info_obj, targ
  * Usage:
  * This function is called for each tab, populating one or more figures (and other corresponding info)
  */
-export async function render_tab_info(tabContentElement, tabContentContainer, info_obj, idx, isBlock, tab_id, tab_title, total_published_figures){
+export async function render_tab_info(tabContentElement, tabContentContainer, info_obj, idx, isBlock, tab_id, tab_title, total_published_figures, isModal = false){
 
     // console.log('info_obj', info_obj);
     // console.log('tabContentElement', tabContentElement);
@@ -603,8 +605,9 @@ export async function render_tab_info(tabContentElement, tabContentContainer, in
     //     tableRowDiv.appendChild(separator);
     // }
 
+    let separator;
     if ((!isBlock || isBlock === null) && idx != 0) {
-        const separator = document.createElement('div');
+        separator = document.createElement('div');
         separator.classList.add("separator");
         separator.style.color = 'none';
         separator.innerHTML = '<hr style="border: 1px solid #a2a2a2" >';
@@ -629,7 +632,7 @@ export async function render_tab_info(tabContentElement, tabContentContainer, in
         figureLinkContainer.style.alignItems = 'center';
         figureLinkContainer.style.width = '100%';
         figureLinkContainer.style.gap = '12px';
-        figureLinkContainer.style.marginBottom = '1rem';
+        // figureLinkContainer.style.marginBottom = '1rem';
 
 
         //Add "figure" index
@@ -639,7 +642,7 @@ export async function render_tab_info(tabContentElement, tabContentContainer, in
 
         if (!isBlock) {
             figureIndex.textContent = `Figure ${idx + 1} of ${total_published_figures}`;
-            figureIndex.style.color = 'rgba(68, 68, 68, 0.55)';
+            figureIndex.style.color = FIGURE_CONTROL_COLOR;
             figureIndex.style.textDecoration = 'none';
             figureIndex.style.fontSize = '0.8em';
             figureIndex.style.marginRight = '2em';
@@ -693,7 +696,7 @@ export async function render_tab_info(tabContentElement, tabContentContainer, in
         closeLink.href = '#';
         if (!isBlock) {
             closeLink.textContent = '× Close';
-            closeLink.style.color = 'rgba(68, 68, 68, 0.55)';
+            closeLink.style.color = FIGURE_CONTROL_COLOR;
             closeLink.style.textDecoration = 'none';
             closeLink.style.fontSize = '0.8em';
             closeLink.style.marginRight = '0.8em';
@@ -949,7 +952,7 @@ export async function render_tab_info(tabContentElement, tabContentContainer, in
         const shareDropdownButton = document.createElement('summary');
 
         shareDropdownButton.textContent = 'Share';
-        shareDropdownButton.style.color = 'rgba(68, 68, 68, 0.55)';
+        shareDropdownButton.style.color = FIGURE_CONTROL_COLOR;
         shareDropdownButton.style.cursor = 'pointer';
         shareDropdownButton.style.userSelect = 'none';
         shareDropdownButton.style.whiteSpace = 'nowrap';
@@ -1036,6 +1039,49 @@ export async function render_tab_info(tabContentElement, tabContentContainer, in
         figureLinkControls.appendChild(closeLink);
         figureLinkControls.appendChild(shareDropdown);
 
+        // Check the signed-in user's permissions without delaying figure rendering.
+        const editConfigElement = document.getElementById('graphic-data-figure-edit-config');
+        if (editConfigElement) {
+            const addEditLink = async () => {
+                try {
+                    const config = JSON.parse(editConfigElement.textContent);
+                    const url = new URL(config.url);
+                    url.searchParams.set('action', 'graphic_data_figure_edit_link');
+                    url.searchParams.set('nonce', config.nonce);
+                    url.searchParams.set('post_id', postID);
+                    const response = await fetch(url, { credentials: 'same-origin', cache: 'no-store' });
+                    if (!response.ok) return;
+                    const result = await response.json();
+                    if (!result.success || !result.data?.url) return;
+
+                    const editLink = document.createElement('a');
+                    editLink.className = 'graphic-data-edit-figure';
+                    editLink.href = result.data.url;
+                    editLink.innerHTML = `
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"
+                            aria-hidden="true" focusable="false">
+                            <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/>
+                        </svg>
+                        <span>Edit Figure</span>
+                    `;
+                    editLink.target = config.linkTarget === '_top' ? '_top' : '_self';
+                    editLink.title = 'Edit Figure';
+                    editLink.style.display = 'inline-flex';
+                    editLink.style.alignItems = 'center';
+                    editLink.style.gap = '4px';
+                    editLink.style.color = FIGURE_CONTROL_COLOR;
+                    editLink.style.textDecoration = 'none';
+                    editLink.style.fontSize = '0.8em';
+                    editLink.style.whiteSpace = 'nowrap';
+                    figureLinkControls.insertBefore(editLink, closeLink);
+                } catch (error) {
+                    // Leave the optional edit control hidden if permission lookup fails.
+                    console.error('Unable to check figure edit access:', error);
+                }
+            };
+            void addEditLink();
+        }
+
         figureLinkContainer.appendChild(figureIndex);
         figureLinkContainer.appendChild(figureLinkControls);
 
@@ -1076,7 +1122,7 @@ export async function render_tab_info(tabContentElement, tabContentContainer, in
     }
     containerDiv.style.padding = '10px';
     containerDiv.style.marginTop = '15px';
-    containerDiv.style.marginBottom = '40px';
+    containerDiv.style.marginBottom = '15px';
     // containerDiv.style.margin = '0 auto'; 
     containerDiv.style.borderRadius = '6px 6px 6px 6px'; 
     containerDiv.style.borderWidth = '1px'; 
@@ -1134,9 +1180,17 @@ export async function render_tab_info(tabContentElement, tabContentContainer, in
         figureTitle.classList.add('figureTitle');
         figureTitle.innerHTML = FigureTitleInfo;
         figureTitle.style.marginBottom = '2px';
-        figureTitle.style.marginTop = '15px';
-        figureTitle.style.marginBottom = '28px';
-        figureTitle.style.textAlign = 'center';
+        // figureTitle.style.marginTop = '15px';
+        // figureTitle.style.marginBottom = '28px';
+        const alignment = info_obj.figure_title_alignment;
+        figureTitle.style.textAlign = ['left', 'right'].includes(alignment) ? alignment : 'center';
+        if (info_obj.figure_title_bold === 'yes') {
+            figureTitle.classList.add('figure-title-bold');
+            figureTitle.style.fontWeight = '700';
+        }
+        if (info_obj.figure_title_large === 'yes') {
+            figureTitle.style.fontSize = '1.25rem';
+        }
         figureDiv.appendChild(figureTitle);
     } 
 
@@ -1340,6 +1394,35 @@ export async function render_tab_info(tabContentElement, tabContentContainer, in
     let embedCode = info_obj['code'];
     figureDiv.setAttribute("style", "width: 100% !important; height: auto; display: block; margin: 0; margin-top: 2%");
 
+    if (isModal) {
+        const modalDocument = tabContentElement.ownerDocument;
+        const modalLocation = modalDocument.location;
+        const isLiveModalPage = /^https?:$/.test(modalLocation?.protocol) && !modalLocation.pathname.includes('/wp-admin/');
+        const isPublishedModalBlock = modalDocument.defaultView?.frameElement?.closest('.graphic-data-frontend-modal[data-modal-id]');
+        if (!isBlock && (isLiveModalPage || isPublishedModalBlock)) {
+            tabContentContainer.style.setProperty('margin-left', '0', 'important');
+            tabContentContainer.style.setProperty('margin-right', '0', 'important');
+            tabContentContainer.style.paddingLeft = '0';
+            tabContentContainer.style.paddingRight = '0';
+            figureDiv.style.boxSizing = 'border-box';
+            figureDiv.style.paddingLeft = '1%';
+            figureDiv.style.paddingRight = '1%';
+        }
+
+        const settingsElement = modalDocument.getElementById('wp-script-module-data-@graphic-data/figure-render');
+        const { modalFigureBackgroundColor } = JSON.parse(settingsElement?.textContent ?? '{}');
+        if (modalFigureBackgroundColor) {
+            figureDiv.style.backgroundColor = idx % 2 === 0 ? '#ffffff' : modalFigureBackgroundColor;
+            figureDiv.dataset.graphicDataAlternatingBackground = 'true';
+            // Keep the caption and details margins inside the painted figure.
+            figureDiv.style.display = 'flow-root';
+            figureDiv.style.paddingBottom = '2%';
+            if (separator) {
+                figureDiv.style.marginTop = '0';
+                separator.firstElementChild.style.marginTop = '0';
+            }
+        }
+    }
   
     //CREATE PARAGRAPH ELEMENT UNDER "myTabContent" > div class="figure"
     const caption = document.createElement('p');
@@ -1357,7 +1440,6 @@ export async function render_tab_info(tabContentElement, tabContentContainer, in
     }
 
     figureDiv.appendChild(caption);
-    tabContentElement.appendChild(figureDiv);
 
 
     // Create the details element
@@ -1379,11 +1461,11 @@ export async function render_tab_info(tabContentElement, tabContentContainer, in
     if (info_obj['longCaption'] != ''){
         details.appendChild(summary);
         details.appendChild(longCaption);
-        tabContentElement.appendChild(details);
+        figureDiv.appendChild(details);
 
     }
     
-    // Add the details element to the tab content element
+    tabContentElement.appendChild(figureDiv);
     tabContentContainer.appendChild(tabContentElement); 
 
     //Google Tags registration for figure science and data links
@@ -1426,4 +1508,3 @@ export async function render_tab_info(tabContentElement, tabContentContainer, in
   
   
   
-

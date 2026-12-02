@@ -1,3 +1,4 @@
+import { getModalTabOrder } from '../../../includes/modals/js/tab-order.js';
 import { configureSceneFigureControls } from './figure-controls';
 import apiFetch from '@wordpress/api-fetch';
 import { render_tab_info, render_interactive_plots } from '@graphic-data/figure-render';
@@ -152,7 +153,7 @@ export function openSceneModal(child, config) {
 			resizeVisiblePlots();
 		}
 		const tabFigures = [];
-		for (let tab = 1; tab <= Number(modal.modal_tab_number || 0); tab++) {
+		for (const tab of getModalTabOrder(modal.modal_tab_order, modal.modal_tab_number || 0)) {
 			const group = figures.filter(figure => Number(figure.figure_tab) === tab);
 			if (!group.length) continue;
 			const button = doc.createElement('button'); button.type = 'button'; button.id = `${id}-tab-${tab}`;
@@ -184,6 +185,9 @@ export function openSceneModal(child, config) {
 				const info = {
 					postID: figure.id, figure_published: figure.figure_published,
 					figureTitle: figure.figure_title, figureType: figure.figure_path,
+					figure_title_alignment: figure.figure_title_alignment,
+					figure_title_bold: figure.figure_title_bold,
+					figure_title_large: figure.figure_title_large,
 					imageLink: figure.figure_path === 'External' ? figure.figure_external_url : figure.figure_image,
 					externalAlt: figure.figure_external_alt, code: figure.figure_code, iframeCode: figure.figure_iframe_code,
 					shortCaption: figure.figure_caption_short, longCaption: figure.figure_caption_long,
@@ -200,7 +204,7 @@ export function openSceneModal(child, config) {
 					separator.innerHTML = '<hr style="border: 1px solid #a2a2a2">';
 					pane.appendChild(separator);
 				}
-				const target = await render_tab_info(pane, panes, info, index, true, tab, child.title, group.length);
+				const target = await render_tab_info(pane, panes, info, index, true, tab, child.title, group.length, true);
 				configureSceneFigureControls(pane, close);
 				if (controller.signal.aborted) return;
 				await render_interactive_plots(pane, info, doc, target);

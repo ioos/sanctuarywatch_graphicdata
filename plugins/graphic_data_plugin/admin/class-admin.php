@@ -32,7 +32,7 @@ class Graphic_Data_Admin {
 			}
 		}
 
-		wp_enqueue_style( 'graphic_data_plugin', plugin_dir_url( __FILE__ ) . 'css/admin.css', array(), GRAPHIC_DATA_PLUGIN_VERSION, 'all' );
+		wp_enqueue_style( 'graphic_data_plugin', plugin_dir_url( __FILE__ ) . 'css/admin.css', array(), GRAPHIC_DATA_PLUGIN_VERSION . '.' . filemtime( __DIR__ . '/css/admin.css' ), 'all' );
 
 		wp_enqueue_style(
 			'font-awesome-admin',
@@ -102,7 +102,7 @@ class Graphic_Data_Admin {
 				'@graphic-data/plotly-timeseries-line',
 				$interactive_base . 'plotly-timeseries-line.js',
 				array( '@graphic-data/plotly-utility' ),
-				GRAPHIC_DATA_PLUGIN_VERSION
+				GRAPHIC_DATA_PLUGIN_VERSION . '.' . filemtime( dirname( __DIR__ ) . '/includes/figures/js/interactive/plotly-timeseries-line.js' )
 			);
 
 			wp_register_script_module(
@@ -627,14 +627,14 @@ class Graphic_Data_Admin {
 	}
 
 	/**
-	 * Remove "view" link from admin screen for instance, modal, and figure posts.
+	 * Hide instance View links and use scene shortlinks for figures and modals.
 	 *
 	 * @param array   $actions An array of row action links.
 	 * @param WP_Post $post    The post object.
 	 * @since    1.0.0
 	 */
 	public function remove_view_link_from_post_type( $actions, $post ) {
-		if ( ( 'instance' === $post->post_type || 'modal' === $post->post_type ) && isset( $actions['view'] ) ) {
+		if ( 'instance' === $post->post_type && isset( $actions['view'] ) ) {
 			unset( $actions['view'] ); // Remove the "View" link.
 		}
 
@@ -643,6 +643,13 @@ class Graphic_Data_Admin {
 			$actions['view'] = sprintf(
 				'<a href="%s" target="_blank" rel="noopener noreferrer">View</a>',
 				esc_url( home_url( '/f/' . $post->ID . '/' ) )
+			);
+		}
+
+		if ( 'modal' === $post->post_type && 'publish' === $post->post_status ) {
+			$actions['view'] = sprintf(
+				'<a href="%s" target="_blank" rel="noopener noreferrer">View</a>',
+				esc_url( home_url( '/m/' . $post->ID . '/' ) )
 			);
 		}
 

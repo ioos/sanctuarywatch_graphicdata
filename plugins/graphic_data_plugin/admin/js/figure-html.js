@@ -15,6 +15,11 @@
  * @package
  */
 
+import {
+	createEvaluationPeriodTrends,
+	enableEvaluationPeriodInfoDismissal,
+	placeEvaluationPeriodTrends,
+} from '../../includes/figures/js/interactive/evaluation-period-trends.js';
 import { enableFigureImageViewer } from '../../includes/figures/js/image-viewer.js';
 import {
 	COMPARISON_MODULE_URL,
@@ -268,6 +273,10 @@ export async function createFigureHtml(
 	/*
 	 * General figure information.
 	 */
+	const alignment = getInfoValue(['figure_title_alignment']);
+	const titleAlignment = ['left', 'right'].includes(alignment) ? alignment : 'center';
+	const titleWeight = getInfoValue(['figure_title_bold']) === 'yes' ? '700' : '500';
+	const titleSize = getInfoValue(['figure_title_large']) === 'yes' ? '1.25rem' : '1rem';
 	const figureTitle = getInfoValue(
 		[
 			'figureTitle',
@@ -657,14 +666,25 @@ export async function createFigureHtml(
 				figureContentElementID
 			);
 
+		const trends = createEvaluationPeriodTrends(
+			document,
+			info_obj.figure_interactive_arguments,
+			figureContentElementID
+		);
+
+		const trendsAbove = trends?.dataset.position === 'above';
+		const trendsHTML = trends?.outerHTML ?? '';
+
 		return `
+			${trendsAbove ? trendsHTML : ''}
 			<div
 				id="${escapeHtml(figureContentElementID)}"
-				class="plotly-figure"
+				class="plotly-figure${trends ? ' gd-plot-with-period-trends' : ''}"
 				role="img"
 				aria-label="${escapeHtml(figureTitle)}"
 			></div>
 
+			${trendsAbove ? '' : trendsHTML}
 			<script>
 				(function () {
 					"use strict";
@@ -693,6 +713,9 @@ export async function createFigureHtml(
 						return;
 					}
 
+					${trends ? `const trends = chart.${trendsAbove ? 'previousElementSibling' : 'nextElementSibling'};
+					(${enableEvaluationPeriodInfoDismissal.toString()})(trends);` : ''}
+
 					function resizePlot() {
 						if (
 							typeof Plotly === "undefined" ||
@@ -718,6 +741,7 @@ export async function createFigureHtml(
 							fig.config || {}
 						)
 							.then(function () {
+								${trends ? `(${placeEvaluationPeriodTrends.toString()})(chart, trends, Plotly);` : ''}
 								resizePlot();
 
 								requestAnimationFrame(
@@ -1418,9 +1442,9 @@ export async function createFigureHtml(
 					.figureTitle {
 						margin-top: 15px;
 						margin-bottom: 28px;
-						text-align: center;
-						font-size: 1rem;
-						font-weight: 500;
+						text-align: ${titleAlignment};
+						font-size: ${titleSize};
+						font-weight: ${titleWeight};
 					}
 
 					.figure-type {

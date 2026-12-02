@@ -369,6 +369,10 @@ dialog.graphic-data-scene-root-modal .graphic-data-modal-accordion {
   line-height: var(--bs-body-line-height) !important;
 }
 
+.editor-styles-wrapper .graphic-data-figure-display .figureTitle.figure-title-bold {
+  font-weight: 700 !important;
+}
+
 .graphic-data-figure-display a {
   color: #03386c;
   text-decoration: underline;
