@@ -941,6 +941,7 @@ export async function handleHashNavigation() {
         const submittedScene = submittedURLParts[4];
         const submittedModal = submittedURLParts[5].replace('#', '');
 		let constructedRestFigureURL;
+		let linkedModalId;
 
 		/*
 		* Capture figure ID BEFORE any modal/tab
@@ -975,6 +976,7 @@ export async function handleHashNavigation() {
 			}
 			const figureData = await figureResponse.json();
 			const figureModalNumber = figureData.figure_modal;
+			linkedModalId = figureModalNumber;
 			let figureTab = figureData.figure_tab;
 			figureTab = Number(figureTab);
 
@@ -1068,10 +1070,13 @@ export async function handleHashNavigation() {
 			* phytoplankton-container
 			* code-block-container
 			*/
-			modName =
-				`${modModal
-					.toLowerCase()
-					.replace(/\s+/g, '-')}-container`;
+			// Tiles use the SVG icon key, which can differ from the modal title in the URL.
+			const modalIcon = Object.entries(child_obj ?? {}).find(([, child]) =>
+				child.modal && (linkedModalId != null
+					? String(child.modal_id) === String(linkedModalId)
+					: slugify(child.title) === slugify(modalName))
+			);
+			modName = `${slugify(modalIcon?.[0] ?? modModal)}-container`;
 
 			/*
 			* FALLBACK:

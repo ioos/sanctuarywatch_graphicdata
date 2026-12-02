@@ -3,8 +3,16 @@ export function configureSceneFigureControls(host, closeModal) {
 	host.querySelectorAll('.figure-share-dropdown').forEach((dropdown) => {
 		if (dropdown.dataset.sceneControls === 'true') return;
 		dropdown.dataset.sceneControls = 'true';
-		const originalClose = dropdown.previousElementSibling;
-		if (originalClose?.tagName === 'A') {
+		const infoBar = dropdown.closest('.figure-info-bar');
+		const originalClose = infoBar
+			? infoBar.querySelector('.figure-info-close')
+			: dropdown.previousElementSibling;
+		if (originalClose?.tagName === 'BUTTON') {
+			const close = originalClose.cloneNode(true);
+			close.classList.add('scene-figure-close');
+			close.addEventListener('click', closeModal);
+			originalClose.replaceWith(close);
+		} else if (originalClose?.tagName === 'A') {
 			const close = host.ownerDocument.createElement('button');
 			close.type = 'button';
 			close.className = 'scene-figure-close';

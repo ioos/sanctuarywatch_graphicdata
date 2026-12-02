@@ -18,9 +18,10 @@
 import {
 	createEvaluationPeriodTrends,
 	enableEvaluationPeriodInfoDismissal,
-	placeEvaluationPeriodTrends,
 } from '../../includes/figures/js/interactive/evaluation-period-trends.js';
+import { createFigureResourceLinks, FIGURE_INFO_TOOLTIP_CSS } from '../../includes/figures/js/figure-info-bar.js';
 import { enableFigureImageViewer } from '../../includes/figures/js/image-viewer.js';
+import { PINNED_PLOTLY_MODEBAR_CLASS, PINNED_PLOTLY_MODEBAR_CSS, placePlotlyLegend } from '../../includes/figures/js/interactive/plotly-utility.js';
 import {
 	COMPARISON_MODULE_URL,
 	isComparisonSpec,
@@ -326,8 +327,7 @@ export async function createFigureHtml(
 			'sourceText',
 			'figureScienceLinkText',
 			'figure_science_link_text'
-		],
-		'Source'
+		]
 	);
 
 	/*
@@ -345,8 +345,7 @@ export async function createFigureHtml(
 			'dataText',
 			'figureDataLinkText',
 			'figure_data_link_text'
-		],
-		'Data'
+		]
 	);
 
 	/*
@@ -672,14 +671,16 @@ export async function createFigureHtml(
 			figureContentElementID
 		);
 
+		const barPlot = cleanFigure.data.some((trace) => trace.type === 'bar');
 		const trendsAbove = trends?.dataset.position === 'above';
 		const trendsHTML = trends?.outerHTML ?? '';
 
 		return `
 			${trendsAbove ? trendsHTML : ''}
+			${barPlot && !trends ? `<style>${PINNED_PLOTLY_MODEBAR_CSS}</style>` : ''}
 			<div
 				id="${escapeHtml(figureContentElementID)}"
-				class="plotly-figure${trends ? ' gd-plot-with-period-trends' : ''}"
+				class="plotly-figure${barPlot || trends ? ' ' + PINNED_PLOTLY_MODEBAR_CLASS : ''}"
 				role="img"
 				aria-label="${escapeHtml(figureTitle)}"
 			></div>
@@ -741,7 +742,7 @@ export async function createFigureHtml(
 							fig.config || {}
 						)
 							.then(function () {
-								${trends ? `(${placeEvaluationPeriodTrends.toString()})(chart, trends, Plotly);` : ''}
+								${barPlot || trends ? `(${placePlotlyLegend.toString()})(chart, Plotly, ${trendsAbove});` : ''}
 								resizePlot();
 
 								requestAnimationFrame(
@@ -1276,7 +1277,7 @@ export async function createFigureHtml(
 	const sourceLinkHTML =
 		buildInformationLink({
 			url: sourceURL,
-			text: sourceText,
+			text: sourceText || 'Source',
 			icon: '\u{1F4CB}',
 			className: 'source-link'
 		});
@@ -1284,7 +1285,7 @@ export async function createFigureHtml(
 	const dataLinkHTML =
 		buildInformationLink({
 			url: dataURL,
-			text: dataText,
+			text: dataText || 'Data',
 			icon: '\u{1F4C1}',
 			className: 'data-link'
 		});
@@ -1303,6 +1304,30 @@ export async function createFigureHtml(
 				</div>
 			`
 			: '';
+
+	const fullFigure = info_obj.status === 'full_figure';
+	const figureResources = fullFigure
+		? createFigureResourceLinks(document, normalizedRootURL ? normalizedRootURL + '/' : document.baseURI, normalizedFigureID, {
+			sourceURL, sourceText, dataURL, dataText,
+		})
+		: null;
+	for (const link of figureResources?.querySelectorAll('a') ?? []) {
+		link.classList.add('figure-footer-link');
+		link.style.removeProperty('font-size');
+		link.style.removeProperty('color');
+	}
+
+	const visitSiteLinkHTML = `
+		<a href="${safeUrl(normalizedFigureURL)}" target="_blank" rel="noopener noreferrer" class="figure-footer-link">
+			Visit @ ${siteTitle}
+		</a>
+	`;
+	const figureFooterLinksHTML = figureResources?.childElementCount
+		? `<div class="figure-footer-resources">${figureResources.outerHTML}${visitSiteLinkHTML}</div>`
+		: visitSiteLinkHTML;
+	const legacyInformationBarHTML = fullFigure && informationBarHTML
+		? `<!-- ${informationBarHTML.replace(/--/g, '&#45;&#45;')} -->`
+		: informationBarHTML;
 
 	const shortCaptionHTML =
 		shortCaption
@@ -1494,6 +1519,10 @@ export async function createFigureHtml(
 						margin: 0;
 					}
 
+					.gd-evaluation-trends[data-position="above"] + .plotly-figure {
+						margin-block-start: 5px;
+					}
+
 					.plotly-figure .plot-container,
 					.plotly-figure .svg-container,
 					.plotly-figure .main-svg {
@@ -1602,6 +1631,19 @@ export async function createFigureHtml(
 						width: 100%;
 						gap: 1rem;
 					}
+
+					.figure-footer-resources {
+						display: flex;
+						flex-wrap: wrap;
+						justify-content: flex-end;
+						align-items: center;
+						gap: .35rem 1rem;
+						margin-inline-start: auto;
+					}
+
+					.figure-footer-resources .figure-info-resources { display: contents; }
+					.figure-footer-resources > .figure-footer-link { margin-inline-start: .5rem; }
+					${figureResources?.childElementCount ? FIGURE_INFO_TOOLTIP_CSS : ''}
 
 					.figure-footer-link {
 						color: rgba(68, 68, 68, 0.55);
@@ -1762,18 +1804,11 @@ export async function createFigureHtml(
 								 Get GraphicData
 							</a>
 
-							<a
-								href="${safeUrl(normalizedFigureURL)}"
-								target="_blank"
-								rel="noopener noreferrer"
-								class="figure-footer-link"
-							>
-								Visit @ ${siteTitle}
-							</a>
+							${figureFooterLinksHTML}
 						</nav>
 					</div>
 				
-					${informationBarHTML}
+					${legacyInformationBarHTML}
 
 					<header>
 						<div class="figureTitle">

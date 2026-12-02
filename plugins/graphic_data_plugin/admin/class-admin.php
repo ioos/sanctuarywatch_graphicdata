@@ -157,6 +157,15 @@ class Graphic_Data_Admin {
 				GRAPHIC_DATA_PLUGIN_VERSION
 			);
 
+			add_filter(
+				'script_module_data_@graphic-data/admin-preview-buttons',
+				static function ( array $data ): array {
+					$data['accordionBackground'] = sanitize_hex_color( get_theme_mod( 'theme_color_1', '#03386c' ) ) ?: '#03386c';
+					$data['accordionText'] = sanitize_hex_color( get_theme_mod( 'theme_color_2', '#ffffff' ) ) ?: '#ffffff';
+					return $data;
+				}
+			);
+
 			wp_register_script_module(
 				'@graphic-data/admin-preview-buttons',
 				plugin_dir_url( __FILE__ ) . 'js/admin-preview-buttons.js',

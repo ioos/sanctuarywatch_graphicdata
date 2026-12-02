@@ -1,3 +1,123 @@
+export const PINNED_PLOTLY_MODEBAR_CLASS = 'gd-plot-with-pinned-modebar';
+export const PINNED_PLOTLY_MODEBAR_CSS = `
+	.js-plotly-plot.${PINNED_PLOTLY_MODEBAR_CLASS} .modebar-container {
+		top: 0 !important;
+		margin-top: 0 !important;
+	}
+	.js-plotly-plot.${PINNED_PLOTLY_MODEBAR_CLASS} .modebar { top: 2px !important; }
+	.js-plotly-plot.gd-plotly-figure-preview {
+		position: relative; max-width: 100%; min-width: 0; padding-inline: 0 !important;
+	}
+	.js-plotly-plot.gd-plotly-figure-preview .plot-container,
+	.js-plotly-plot.gd-plotly-figure-preview .svg-container { position: relative; width: 100% !important; }
+	.js-plotly-plot.gd-plotly-figure-preview .modebar-container {
+		inset-inline: 0 !important; width: 100% !important; pointer-events: none;
+	}
+	.js-plotly-plot.gd-plotly-figure-preview .modebar {
+		left: auto; right: 2px; display: flex; flex-wrap: wrap; justify-content: flex-end;
+		max-width: calc(100% - 4px); pointer-events: auto;
+	}
+`;
+
+export function pinPlotlyModebar(plot, figurePreview = false) {
+	plot.classList.add(PINNED_PLOTLY_MODEBAR_CLASS);
+	if (figurePreview) plot.classList.add('gd-plotly-figure-preview');
+	const doc = plot.ownerDocument;
+	if (doc.getElementById('gd-pinned-plotly-modebar-styles')) return;
+	const style = doc.createElement('style');
+	style.id = 'gd-pinned-plotly-modebar-styles';
+	style.textContent = PINNED_PLOTLY_MODEBAR_CSS;
+	doc.head.append(style);
+}
+
+/** Position the legend with room for the modebar and preserve the plotting area. */
+export function placePlotlyLegend(plot, plotly, legendBelow = false) {
+	const view = plot.ownerDocument.defaultView;
+	const originalTopMargin = plot.layout?.margin?.t ?? 60;
+	const originalBottomMargin = plot.layout?.margin?.b ?? 60;
+	const legendGap = 10;
+	const legendAnchor = legendBelow ? 'bottom' : 'top';
+	let baseHeight;
+	let expandedHeight;
+	let inlineHeight = plot.style.height;
+	let frame;
+	let updating = false;
+
+	const schedule = () => {
+		if (!frame) frame = view.requestAnimationFrame(update);
+	};
+	const update = () => {
+		frame = undefined;
+		const chartWidth = plot.clientWidth;
+		if (!plot.isConnected || !chartWidth || !plot.clientHeight || updating) return;
+
+		// The block can set a new chart height after Plotly finishes rendering.
+		const layoutHeight = plot.layout?.height;
+		if (Number.isFinite(layoutHeight) && layoutHeight !== expandedHeight) {
+			baseHeight = layoutHeight;
+		}
+		if (plot.style.height !== inlineHeight) {
+			inlineHeight = plot.style.height;
+			if (inlineHeight.endsWith('px')) baseHeight = parseFloat(inlineHeight);
+		}
+		baseHeight ??= plot.clientHeight;
+
+		const legendBox = plot.querySelector('.legend .bg');
+		const legendHeight = Math.ceil(legendBox?.getBBox().height ?? 0);
+		const modebarHeight = plot.querySelector('.modebar')?.offsetHeight ?? 0;
+		const modebarSpace = Math.max(36, modebarHeight + 12);
+		const topMargin = !legendBelow && legendHeight
+			? Math.max(originalTopMargin, modebarSpace + legendHeight + legendGap)
+			: Math.max(originalTopMargin, modebarHeight + legendGap);
+		const bottomMargin = originalBottomMargin + (legendBelow && legendHeight ? legendHeight + 2 * legendGap : 0);
+		const chartHeight = Math.ceil(baseHeight + (topMargin - originalTopMargin) + (bottomMargin - originalBottomMargin));
+		const legendY = legendBelow ? legendGap / chartHeight : 1 - modebarSpace / chartHeight;
+		plot.style.minHeight = chartHeight + 'px';
+
+		const legend = plot.layout?.legend;
+		if (
+			plot.layout?.width === chartWidth &&
+			layoutHeight === chartHeight &&
+			plot.layout?.margin?.t === topMargin && plot.layout?.margin?.b === bottomMargin &&
+			legend?.yref === 'container' && legend.yanchor === legendAnchor && legend.y === legendY
+		) {
+			return;
+		}
+
+		updating = true;
+		expandedHeight = chartHeight;
+		Promise.resolve(plotly.relayout(plot, {
+			width: chartWidth,
+			height: chartHeight,
+			'margin.t': topMargin,
+			'margin.b': bottomMargin,
+			'legend.yref': 'container',
+			'legend.yanchor': legendAnchor,
+			'legend.y': legendY,
+		})).then(() => {
+			updating = false;
+			schedule();
+		}).catch((error) => {
+			updating = false;
+			console.error('Unable to place the chart legend:', error);
+		});
+	};
+
+	plot.on?.('plotly_afterplot', schedule);
+	plot.addEventListener('graphic-data:refresh-plot-layout', (event) => {
+		event.preventDefault();
+		schedule();
+	});
+	if (view.ResizeObserver) {
+		const observer = new view.ResizeObserver(() => {
+			if (plot.isConnected) schedule();
+			else observer.disconnect();
+		});
+		observer.observe(plot);
+	}
+	schedule();
+}
+
 /** Fetch figure metadata with the editor's REST nonce when available. */
 export async function fetchFigureUploadMetadata(figureID) {
     const moduleData = JSON.parse(

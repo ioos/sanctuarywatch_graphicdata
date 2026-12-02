@@ -6,7 +6,7 @@ const gaMeasurementID = _settings.googleAnalyticsMeasurementId ?? '';
 
 
 // Keep one delegated click listener per tracking type, with current context.
-function setupFigureLinkTracking(eventName, iconSelector, track) {
+function setupFigureLinkTracking(eventName, linkSelector, iconSelector, track) {
 	const figures = new Map();
 	document.addEventListener(eventName, (e) => {
 		const { postID: figureID } = e.detail;
@@ -15,7 +15,7 @@ function setupFigureLinkTracking(eventName, iconSelector, track) {
 	});
 	document.addEventListener('click', (e) => {
 		const link = e.target.closest?.('a');
-		if (!link || !link.querySelector(iconSelector)) return;
+		if (!link || !(link.matches(linkSelector) || link.querySelector(iconSelector))) return;
 		const figure = link.closest('[id^="figure-"]');
 		if (!figure) return;
 		const figureID = figures.get(figure.id.slice('figure-'.length));
@@ -80,7 +80,7 @@ function figureScienceLinkClick(
 	});
 }
 
-setupFigureLinkTracking('graphic-data:setupFigureScienceLinkTracking', 'i.fa.fa-clipboard-list', figureScienceLinkClick);
+setupFigureLinkTracking('graphic-data:setupFigureScienceLinkTracking', '.figure-info-source', 'i.fa.fa-clipboard-list', figureScienceLinkClick);
 
 /**
  * Pushes a custom event to the dataLayer for tracking figure data link interactions when clicked.
@@ -103,7 +103,7 @@ function figureDataLinkClick(figureID, figureTitle, dataText, dataLink) {
 	});
 }
 
-setupFigureLinkTracking('graphic-data:setupFigureDataLinkTracking', 'i.fa.fa-database', figureDataLinkClick);
+setupFigureLinkTracking('graphic-data:setupFigureDataLinkTracking', '.figure-info-data', 'i.fa.fa-database', figureDataLinkClick);
 
 document.addEventListener('graphic-data:figureInteractiveGraphLoaded', (e) => {
 	console.log('googletags.js',  e.detail);

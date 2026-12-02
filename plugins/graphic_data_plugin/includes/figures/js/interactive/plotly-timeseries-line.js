@@ -1,6 +1,7 @@
 import {
     fetchFigureUploadMetadata,
     loadPlotlyScript,
+    placePlotlyLegend,
     waitForElementById,
     computeStandardDeviation,
     computePercentile,
@@ -16,7 +17,6 @@ import {
     EVALUATION_PERIOD_INDICATORS,
     EVALUATION_PERIOD_TREND_POSITION,
     mountEvaluationPeriodTrends,
-    placeEvaluationPeriodTrends,
 } from './evaluation-period-trends.js';
 
 const _lineDataEl = document.getElementById(
@@ -838,7 +838,7 @@ export async function producePlotlyLineFigure(targetFigureElement, interactive_a
 
 		}
 		// Also returned, for building bulk-imported figures on the Content Transfer page.
-		placeEvaluationPeriodTrends(plotDiv, trends, Plotly);
+		if (trends) placePlotlyLegend(plotDiv, Plotly, trends.dataset.position === 'above');
 		return savedFigure;
 
     } catch (error) {

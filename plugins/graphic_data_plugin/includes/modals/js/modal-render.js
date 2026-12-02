@@ -1,5 +1,5 @@
 import { getModalTabOrder } from './tab-order.js';
-import { render_interactive_plots, render_tab_info } from '@graphic-data/figure-render';
+import { appendModalGoToTop, render_interactive_plots, render_tab_info } from '@graphic-data/figure-render';
 import {  is_mobile, slugify, createAccordionItem, getSceneData, child_obj as sharedChildObj } from '@graphic-data/scene-shared';
 
 /**
@@ -588,9 +588,9 @@ function trapFocus(modalElement) {
     const host = window.location.host;
     const fetchURL  =  protocol + "//" + host  + "/wp-json/wp/v2/figure?&per_page=24&order=asc&figure_modal=" + modal_id + "&figure_tab=" + tab_id;
     
-    fetch(fetchURL)
+    return fetch(fetchURL)
         .then(response => response.json())
-        .then(data => {
+        .then(async (data) => {
 
             let all_figure_data = data.filter(figure => Number(figure.figure_tab) === Number(tab_id));
             all_figure_data = all_figure_data.filter(figure => Number(figure.figure_modal) === Number(modal_id) && String(figure.figure_published).toLowerCase() === 'published');
@@ -672,64 +672,48 @@ function trapFocus(modalElement) {
                 }
             }
 
-            if (!all_figure_data){
-                //we don't create anything here...
-                //don't have to render any of the info
-                return;
-                
-            } else{
-                (async () => {
-                    for (let idx = 0; idx < all_figure_data.length; idx++) {
-                        const figure_data = all_figure_data[idx];
-                
-                        let external_alt = '';
-                        let img = '';
-                        if (figure_data['figure_path'] === 'External') {
-                            img = figure_data['figure_external_url'];
-                            external_alt = figure_data['figure_external_alt'];
-                        } else {
-                            img = figure_data['figure_image'];
-                        }
-                
-                        const info_obj = {
-                            figure_published: figure_data['figure_published'],
-                            postID: figure_data.id,
-                            scienceLink: figure_data["figure_science_info"]["figure_science_link_url"],
-                            scienceText: figure_data["figure_science_info"]["figure_science_link_text"],
-                            dataLink: figure_data["figure_data_info"]["figure_data_link_url"],
-                            dataText: figure_data["figure_data_info"]["figure_data_link_text"],
-                            imageLink: img,
-                            code: figure_data["figure_code"],
-                            iframeCode: figure_data["figure_iframe_code"],
-                            externalAlt: external_alt,
-                            shortCaption: figure_data["figure_caption_short"],
-                            longCaption: figure_data["figure_caption_long"],
-                            figureType: figure_data["figure_path"],
-                            figureTitle: figure_data["figure_title"],
-                            figure_title_alignment: figure_data.figure_title_alignment,
-                            figure_title_bold: figure_data.figure_title_bold,
-                            figure_title_large: figure_data.figure_title_large,
-                            figureInternalUrlCheckbox: figure_data["figure_internal_url_checkbox"],
-                            figureInternalUrl: figure_data["figure_internal_url"],
-                            figure_interactive_arguments: figure_data["figure_interactive_arguments"],
-                            figure_interactive_args_rendered: figure_data["figure_interactive_args_rendered"],
-                        };
-                
-                        (async () => {
-                            //await render_tab_info(tabContentElement, tabContentContainer, info_obj, idx, null, tab_id, tab_title);
-                            //await new Promise(resolve => setTimeout(resolve, 1000)); // Stagger each render
+            const results = await Promise.allSettled(all_figure_data.map(async (figure_data, idx) => {
+                let external_alt = '';
+                let img = '';
+                if (figure_data['figure_path'] === 'External') {
+                    img = figure_data['figure_external_url'];
+                    external_alt = figure_data['figure_external_alt'];
+                } else {
+                    img = figure_data['figure_image'];
+                }
 
-                            const tabInfoResult = await render_tab_info(tabContentElement, tabContentContainer, info_obj, idx, null, tab_id, tab_title, total_published_figures, true);
-                            await render_interactive_plots(tabContentElement, info_obj, null, tabInfoResult);
-                            // initTabButtons();
-                        })();
-                    }
-                })();
+                const info_obj = {
+                    figure_published: figure_data['figure_published'],
+                    postID: figure_data.id,
+                    scienceLink: figure_data["figure_science_info"]["figure_science_link_url"],
+                    scienceText: figure_data["figure_science_info"]["figure_science_link_text"],
+                    dataLink: figure_data["figure_data_info"]["figure_data_link_url"],
+                    dataText: figure_data["figure_data_info"]["figure_data_link_text"],
+                    imageLink: img,
+                    code: figure_data["figure_code"],
+                    iframeCode: figure_data["figure_iframe_code"],
+                    externalAlt: external_alt,
+                    shortCaption: figure_data["figure_caption_short"],
+                    longCaption: figure_data["figure_caption_long"],
+                    figureType: figure_data["figure_path"],
+                    figureTitle: figure_data["figure_title"],
+                    figure_title_alignment: figure_data.figure_title_alignment,
+                    figure_title_bold: figure_data.figure_title_bold,
+                    figure_title_large: figure_data.figure_title_large,
+                    figureInternalUrlCheckbox: figure_data["figure_internal_url_checkbox"],
+                    figureInternalUrl: figure_data["figure_internal_url"],
+                    figure_interactive_arguments: figure_data["figure_interactive_arguments"],
+                    figure_interactive_args_rendered: figure_data["figure_interactive_args_rendered"],
+                };
+                const target = await render_tab_info(tabContentElement, tabContentContainer, info_obj, idx, null, tab_id, tab_title, total_published_figures, true);
+                await render_interactive_plots(tabContentElement, info_obj, null, target);
+            }));
+            for (const result of results) {
+                if (result.status === 'rejected') console.error('Unable to render modal figure:', result.reason);
             }
+            if (tabContentElement.isConnected) appendModalGoToTop(tabContentElement);
         })
-    .catch(error => console.error('Error fetching data:', error));
-        //new stuff here
-   
+        .catch(error => console.error('Error fetching data:', error));
 }
 
 //create tabs

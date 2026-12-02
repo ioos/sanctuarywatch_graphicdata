@@ -2,6 +2,8 @@ import {
     fetchFigureUploadMetadata,
     loadPlotlyScript,
     waitForElementById,
+    pinPlotlyModebar,
+    placePlotlyLegend,
     computeStandardDeviation,
     computePercentile,
     logFormFieldValues,
@@ -307,7 +309,7 @@ function injectOverlays(plotDiv, layout, mainDataTraces, figureArguments, dataTo
         }
         
     }
-    Plotly.react(plotDiv, [...overlays, ...mainDataTraces], layout);
+    return Plotly.react(plotDiv, [...overlays, ...mainDataTraces], layout);
     //Plotly.react(plotDiv, [...mainDataTraces, ...overlays], layout);
 }
 
@@ -873,6 +875,7 @@ export async function producePlotlyBarFigure(targetFigureElement, interactive_ar
 		// if (targetDocument) {
 		// 	plotDiv = renderDocument.getElementById(plotlyDivID);
 		// }      
+		pinPlotlyModebar(plotDiv);
 		plotDiv.style.setProperty("width", "100%", "important");
 		plotDiv.style.setProperty("max-width", "none", "important");
 
@@ -886,7 +889,7 @@ export async function producePlotlyBarFigure(targetFigureElement, interactive_ar
 			await Plotly.newPlot(plotDiv, allBarsPlotly, layout, config).then(() => {
 				// After the plot is created, inject overlays if any, this is here because you can only get overlays that span the entire yaxis after the graph has been rendered.
 				// You need the specific values for the entire yaxis
-				injectOverlays(plotDiv, layout, allBarsPlotly, figureArguments, dataToBePlotted);
+				return injectOverlays(plotDiv, layout, allBarsPlotly, figureArguments, dataToBePlotted);
 			});
 			Plotly.Plots.resize(plotDiv);
 
@@ -905,6 +908,7 @@ export async function producePlotlyBarFigure(targetFigureElement, interactive_ar
 
 			}
 			// Also returned, for building bulk-imported figures on the Content Transfer page.
+			placePlotlyLegend(plotDiv, Plotly);
 			return savedFigure;
 		} catch {
 			return;

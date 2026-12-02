@@ -1,3 +1,5 @@
+import { PINNED_PLOTLY_MODEBAR_CLASS, PINNED_PLOTLY_MODEBAR_CSS } from './plotly-utility.js';
+
 export const EVALUATION_PERIOD_TREND_POSITION = {
 	key: 'EvaluationPeriodTrendPosition',
 	label: 'Position',
@@ -103,10 +105,7 @@ export function createEvaluationPeriodTrends(doc, settings, chartId) {
 	style.textContent = `
 		.gd-evaluation-trends { margin: 1rem; padding: .75rem 1rem; background: var(--gd-period-tint); border-radius: 4px; container: gd-period / inline-size; }
 		.gd-evaluation-trends[data-position="above"] { margin: 0; }
-		.js-plotly-plot.gd-plot-with-period-trends .modebar-container {
-			top: 0 !important; margin-top: 0 !important;
-		}
-		.js-plotly-plot.gd-plot-with-period-trends .modebar { top: 2px !important; }
+		${PINNED_PLOTLY_MODEBAR_CSS}
 		.gd-evaluation-trends .gd-period-layout {
 			display: grid; grid-template-columns: minmax(0, 2fr) repeat(var(--gd-period-indicators), minmax(0, 1fr));
 			align-items: start; gap: .75rem 2rem;
@@ -313,7 +312,7 @@ export function enableEvaluationPeriodInfoDismissal(trends) {
 /** Keep the chart and its summary in one column even inside a flex-row figure target. */
 export function mountEvaluationPeriodTrends(plot, trends) {
 	const stack = plot.ownerDocument.createElement('div');
-	plot.classList.add('gd-plot-with-period-trends');
+	plot.classList.add(PINNED_PLOTLY_MODEBAR_CLASS);
 	stack.className = 'gd-evaluation-period-stack';
 	stack.style.cssText = 'position:relative;display:grid;grid-template-columns:minmax(0,1fr);width:100%;min-width:0;flex:0 0 100%;gap:.5rem';
 	plot.before(stack);
@@ -322,94 +321,4 @@ export function mountEvaluationPeriodTrends(plot, trends) {
 	} else {
 		stack.append(plot, trends);
 	}
-}
-
-/** Position the legend with room for the modebar and preserve the plotting area. */
-export function placeEvaluationPeriodTrends(plot, trends, plotly) {
-	if (!trends) return;
-
-	const legendBelow = trends.dataset.position === 'above';
-	const view = plot.ownerDocument.defaultView;
-	const originalTopMargin = plot.layout?.margin?.t ?? 60;
-	const originalBottomMargin = plot.layout?.margin?.b ?? 60;
-	const legendGap = 10;
-	const modebarSpace = 36;
-	const legendAnchor = legendBelow ? 'bottom' : 'top';
-	let baseHeight;
-	let expandedHeight;
-	let inlineHeight = plot.style.height;
-	let frame;
-	let updating = false;
-
-	const schedule = () => {
-		if (!frame) frame = view.requestAnimationFrame(update);
-	};
-	const update = () => {
-		frame = undefined;
-		const chartWidth = plot.clientWidth;
-		if (!plot.isConnected || !chartWidth || !plot.clientHeight || updating) return;
-
-		// The block can set a new chart height after Plotly finishes rendering.
-		const layoutHeight = plot.layout?.height;
-		if (Number.isFinite(layoutHeight) && layoutHeight !== expandedHeight) {
-			baseHeight = layoutHeight;
-		}
-		if (plot.style.height !== inlineHeight) {
-			inlineHeight = plot.style.height;
-			if (inlineHeight.endsWith('px')) baseHeight = parseFloat(inlineHeight);
-		}
-		baseHeight ??= plot.clientHeight;
-
-		const legendBox = plot.querySelector('.legend .bg');
-		const legendHeight = Math.ceil(legendBox?.getBBox().height ?? 0);
-		const topMargin = !legendBelow && legendHeight
-			? Math.max(originalTopMargin, modebarSpace + legendHeight + legendGap)
-			: originalTopMargin;
-		const bottomMargin = originalBottomMargin + (legendBelow && legendHeight ? legendHeight + 2 * legendGap : 0);
-		const chartHeight = Math.ceil(baseHeight + (topMargin - originalTopMargin) + (bottomMargin - originalBottomMargin));
-		const legendY = legendBelow ? legendGap / chartHeight : 1 - modebarSpace / chartHeight;
-		plot.style.minHeight = chartHeight + 'px';
-
-		const legend = plot.layout?.legend;
-		if (
-			plot.layout?.width === chartWidth &&
-			layoutHeight === chartHeight &&
-			plot.layout?.margin?.t === topMargin && plot.layout?.margin?.b === bottomMargin &&
-			legend?.yref === 'container' && legend.yanchor === legendAnchor && legend.y === legendY
-		) {
-			return;
-		}
-
-		updating = true;
-		expandedHeight = chartHeight;
-		Promise.resolve(plotly.relayout(plot, {
-			width: chartWidth,
-			height: chartHeight,
-			'margin.t': topMargin,
-			'margin.b': bottomMargin,
-			'legend.yref': 'container',
-			'legend.yanchor': legendAnchor,
-			'legend.y': legendY,
-		})).then(() => {
-			updating = false;
-			schedule();
-		}).catch((error) => {
-			updating = false;
-			console.error('Unable to place the chart legend:', error);
-		});
-	};
-
-	plot.on?.('plotly_afterplot', schedule);
-	plot.addEventListener('graphic-data:refresh-plot-layout', (event) => {
-		event.preventDefault();
-		schedule();
-	});
-	if (view.ResizeObserver) {
-		const observer = new view.ResizeObserver(() => {
-			if (plot.isConnected) schedule();
-			else observer.disconnect();
-		});
-		observer.observe(plot);
-	}
-	schedule();
 }

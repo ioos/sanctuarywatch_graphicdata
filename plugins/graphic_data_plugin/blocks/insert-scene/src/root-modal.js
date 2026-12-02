@@ -1,7 +1,7 @@
 import { getModalTabOrder } from '../../../includes/modals/js/tab-order.js';
 import { configureSceneFigureControls } from './figure-controls';
 import apiFetch from '@wordpress/api-fetch';
-import { render_tab_info, render_interactive_plots } from '@graphic-data/figure-render';
+import { appendModalGoToTop, render_tab_info, render_interactive_plots } from '@graphic-data/figure-render';
 
 let closeActiveModal;
 let nextInstance = 0;
@@ -209,6 +209,8 @@ export function openSceneModal(child, config) {
 				if (controller.signal.aborted) return;
 				await render_interactive_plots(pane, info, doc, target);
 			}
+			if (controller.signal.aborted) return;
+			appendModalGoToTop(pane);
 		}
 		if (controller.signal.aborted) return;
 		const status = dialog.querySelector('.scene-modal-status');

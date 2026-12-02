@@ -138,6 +138,34 @@ ul {
   text-align: left;
 }
 
+/* Keep the admin phone preview in step with the visitor's modal accordions. */
+.gd-mobile-modal-preview #accordion-container .accordion-header {
+  margin: 0;
+}
+
+.gd-mobile-modal-preview #accordion-container .accordion-button {
+  background-color: var(--gd-preview-accordion-background, #03386c);
+  color: var(--gd-preview-accordion-text, #fff);
+  position: relative;
+  justify-content: center;
+  align-items: center;
+  padding: var(--bs-accordion-btn-padding-y, 1rem) var(--bs-accordion-btn-padding-x, 1.25rem);
+  font-size: large;
+  font-weight: 400;
+}
+
+.gd-mobile-modal-preview #accordion-container .accordion-button::after {
+  right: 20px;
+  background-image: none !important;
+  background-color: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M1.5 5.5l6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+.gd-mobile-modal-preview #myTabContent .figure > :is(.figure-info-bar, .figureTitle) {
+  box-sizing: border-box;
+  padding-inline: 1%;
+}
+
 /* Collapse safety */
 .accordion-collapse.collapse{ display:none; }
 .accordion-collapse.collapse.show{ display:block; }

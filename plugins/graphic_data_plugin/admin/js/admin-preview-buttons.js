@@ -336,9 +336,18 @@ if (previewFigureOrModalElements.length > 0) {
 				el.getAttribute('data-depend-id') === 'figure_preview_mobile'
 			) {
 				window.mobileBool = true; // render_modal() reads layout from is_mobile() → mobileBool
+				if (modalEl2) {
+					modalEl2.classList.add('gd-mobile-modal-preview');
+					const styles = document.getElementById('wp-script-module-data-@graphic-data/admin-preview-buttons');
+					const { accordionBackground, accordionText } = JSON.parse(styles?.textContent ?? '{}');
+					if (accordionBackground) modalEl2.style.setProperty('--gd-preview-accordion-background', accordionBackground);
+					if (accordionText) modalEl2.style.setProperty('--gd-preview-accordion-text', accordionText);
+				}
 				if (dialog2) {
-					dialog2.style.minWidth = '22%';
+					const isFigurePreview = el.getAttribute('data-depend-id') === 'figure_preview_mobile';
+					dialog2.style.minWidth = isFigurePreview ? '0' : '22%';
 					dialog2.style.width = '350px';
+					if (isFigurePreview) dialog2.style.maxWidth = 'calc(100% - 2rem)';
 					dialog2.style.paddingTop = '2%';
 				}
 			}
@@ -681,6 +690,7 @@ if (previewFigureOrModalElements.length > 0) {
 							?.value,
 					postID: document.getElementsByName('post_ID')[0]?.value,
 					status: 'full_figure',
+					isFigurePreview: ['figure_preview', 'figure_preview_mobile'].includes(el.getAttribute('data-depend-id')),
 					scienceLink: document.getElementsByName(
 						'figure_science_info[figure_science_link_url]'
 					)[0]?.value,
