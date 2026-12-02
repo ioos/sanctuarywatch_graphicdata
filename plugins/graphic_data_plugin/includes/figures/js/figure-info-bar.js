@@ -63,7 +63,7 @@ export function createFigureResourceLinks(doc, baseURL, figureKey, { sourceURL, 
     const resources = doc.createElement('div');
     resources.className = 'figure-info-resources';
     for (const [label, href, hoverText, className, iconPath] of [
-        ['Source', sourceURL, sourceText, 'figure-info-source', 'M14 3h7v7m0-7-10 10m0-8H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6'],
+        ['About', sourceURL, sourceText, 'figure-info-source', 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM12 11v5m0-8h.01'],
         ['View Data', dataURL, dataText, 'figure-info-data', 'M3 4h18v16H3zM3 10h18M9 10v10M15 10v10'],
     ]) {
         if (typeof href !== 'string' || !href.trim()) continue;

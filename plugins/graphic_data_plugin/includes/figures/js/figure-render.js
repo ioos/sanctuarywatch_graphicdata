@@ -144,7 +144,16 @@ async function renderSavedFigure(
             const modebar = plotlyElement?.querySelector('.modebar');
 
             if (modebar) {
-                modebar.style.top = '-28px';
+                const modebarOffset = 28;
+                modebar.style.top = `-${modebarOffset}px`;
+                const figure = target.closest('.figure');
+                const linePlot = !barPlot && savedFigure.data.some((trace) => trace.type === 'scatter');
+                if (linePlot && !trends &&
+                    figure?.querySelector(':scope > .figure-info-bar') &&
+                    !figure.querySelector(':scope > .figureTitle')?.textContent.trim()) {
+                    // Replace the title's clearance so the raised toolbar stays below the info bar.
+                    plotDiv.style.marginBlockStart = `${modebarOffset}px`;
+                }
             }
 
             return targetElement;
