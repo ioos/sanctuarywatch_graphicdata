@@ -208,6 +208,82 @@
   margin-right: 10px;
 }
 
+/* Keep the publishing sidebar available on long Graphic Data editor forms.
+ * Stick the entire column so the Publish box is not bounded by its short parent.
+ * Short viewports and WordPress's single-column layout keep normal scrolling.
+ */
+@media screen and (min-width: 851px) and (min-height: 600px) {
+  /* WordPress clears these floats outside #post-body. Clear them inside as
+   * well so the sticky column's containing block spans the whole editor.
+   */
+  body:is(.post-type-scene, .post-type-modal, .post-type-figure):is(.post-php, .post-new-php)
+  #poststuff #post-body.columns-2::after {
+    content: "";
+    display: block;
+    clear: both;
+  }
+
+  body:is(.post-type-scene, .post-type-modal, .post-type-figure):is(.post-php, .post-new-php):not(.is-dragging-metaboxes)
+  #poststuff #post-body.columns-2 #postbox-container-1 {
+    position: sticky;
+    top: 44px; /* 32px admin toolbar plus breathing room. */
+    max-height: calc(100vh - 60px);
+    overflow-y: auto;
+  }
+}
+
+.gd-figure-title-formatting {
+  border-bottom: 1px solid #eee;
+}
+
+.gd-figure-title-formatting > summary {
+  padding: 12px 30px;
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.gd-figure-title-formatting > .exopite-sof-field {
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+
+.gd-chart-title-column {
+  min-width: 0;
+}
+
+.gd-chart-title-column .gd-chart-title-input {
+  display: block;
+  box-sizing: border-box;
+  max-width: 100%;
+  margin-inline: 0;
+}
+
+.gd-chart-series-title-row {
+  align-items: center;
+}
+
+.gd-admin-trend-divider {
+  margin: 10px 0;
+  border: 0;
+  border-top: 1px solid #c3c4c7;
+}
+
+.gd-admin-trend-fields {
+  display: grid;
+  row-gap: 10px;
+  text-align: left;
+  color: #000;
+}
+
+.gd-admin-trend-fields label {
+  display: block;
+  margin: 0;
+  padding: 0;
+  text-align: left;
+  color: #000;
+}
+
  /* get rid of preview, and save draft buttons in post edit screens */
  #minor-publishing-actions { display: none !important; }
 
@@ -253,4 +329,3 @@
     margin: 0;
     padding: 0;
 } */
-

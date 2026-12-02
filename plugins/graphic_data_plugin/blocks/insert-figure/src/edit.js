@@ -481,6 +481,9 @@ export default function Edit({ attributes, setAttributes, clientId }) {
 						dataText: meta.figure_data_link_text || '',
 						externalAlt: meta.figure_external_alt || '',
 						figureTitle: meta.figure_title || '',
+						figure_title_alignment: meta.figure_title_alignment,
+						figure_title_bold: meta.figure_title_bold,
+						figure_title_large: meta.figure_title_large,
 						figureType: meta.figure_path || '',
 						figure_interactive_arguments:
 							typeof meta.figure_interactive_arguments === 'string'

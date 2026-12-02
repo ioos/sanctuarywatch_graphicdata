@@ -1,3 +1,4 @@
+import { getModalTabOrder } from './tab-order.js';
 import { render_interactive_plots, render_tab_info } from '@graphic-data/figure-render';
 import {  is_mobile, slugify, createAccordionItem, getSceneData, child_obj as sharedChildObj } from '@graphic-data/scene-shared';
 
@@ -31,6 +32,57 @@ export function render_modal(key, obj, modal_obj){
     const resolvedChildObj = obj !== undefined ? obj : sharedChildObj;
     let id = resolvedChildObj[key]['modal_id'];
     //console.log("MODAL ID", id);
+
+    // Clear the previous modal's edit link immediately, including pending lookups.
+    const closeButton = document.getElementById('close');
+    const modalHeader = closeButton?.parentElement || document.querySelector('#inline-modal .modal-header');
+    const editRequest = {};
+    if (modalHeader) {
+        if (closeButton && modalHeader.graphicDataCloseMargin !== undefined) {
+            closeButton.style.marginLeft = modalHeader.graphicDataCloseMargin;
+        }
+        modalHeader.graphicDataEditRequest = editRequest;
+        modalHeader.querySelector('.graphic-data-edit-modal')?.remove();
+    }
+    const editConfigElement = document.getElementById('graphic-data-figure-edit-config');
+    if (modalHeader && editConfigElement && id) {
+        const addModalEditLink = async () => {
+            try {
+                const config = JSON.parse(editConfigElement.textContent);
+                const url = new URL(config.url);
+                url.searchParams.set('action', 'graphic_data_modal_edit_link');
+                url.searchParams.set('nonce', config.nonce);
+                url.searchParams.set('post_id', id);
+                const response = await fetch(url, { credentials: 'same-origin', cache: 'no-store' });
+                if (!response.ok) return;
+                const result = await response.json();
+                if (!result.success || !result.data?.url ||
+                    modalHeader.graphicDataEditRequest !== editRequest) return;
+
+                const editLink = document.createElement('a');
+                editLink.className = 'graphic-data-edit-modal';
+                editLink.href = result.data.url;
+                editLink.target = config.linkTarget === '_top' ? '_top' : '_self';
+                editLink.title = 'Edit Modal';
+                editLink.innerHTML = `
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"
+                        aria-hidden="true" focusable="false">
+                        <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/>
+                    </svg>
+                    <span>Edit Modal</span>
+                `;
+                editLink.style.cssText = 'display: inline-flex; align-items: center; gap: 4px; margin-left: auto; margin-right: 16px; color: rgba(68, 68, 68, 0.55); text-decoration: none; font-size: 0.8em; white-space: nowrap;';
+                if (closeButton) {
+                    modalHeader.graphicDataCloseMargin = closeButton.style.marginLeft;
+                    closeButton.style.marginLeft = '0';
+                }
+                modalHeader.insertBefore(editLink, closeButton);
+            } catch (error) {
+                console.error('Unable to check modal edit access:', error);
+            }
+        };
+        void addModalEditLink();
+    }
 
     //function for rendering the modal content after fetching data
     async function populateModalContent(modal_data, child_obj, key) {
@@ -181,7 +233,8 @@ export function render_modal(key, obj, modal_obj){
         // --- Tabs ---
         let num_tabs = Number(modal_data["modal_tab_number"]);
         let first_tab_with_figures_found = false;
-        for (let i = 1; i <= num_tabs; i++) {
+        const tabOrder = getModalTabOrder(modal_data.modal_tab_order, num_tabs);
+        for (const i of tabOrder) {
             let tab_key = `modal_tab_title${i}`;
             let tab_title = modal_data[tab_key];
             //console.log('tab_title', tab_title);
@@ -273,7 +326,7 @@ export function render_modal(key, obj, modal_obj){
                         is_first_tab_with_figures
                     );
 
-                    if (i === num_tabs) {
+                    if (i === tabOrder[tabOrder.length - 1]) {
                         let mdialog =
                             document.querySelector(
                                 "#myModal > div"
@@ -293,7 +346,7 @@ export function render_modal(key, obj, modal_obj){
                 * Only the first tab encountered with published
                 * figures receives true.
                 */
-                const is_first_tab_with_figures = true;
+                const is_first_tab_with_figures = i === tabOrder[0];
 
                 console.log('is_first_tab_with_figures', is_first_tab_with_figures);
 
@@ -306,7 +359,7 @@ export function render_modal(key, obj, modal_obj){
                     is_first_tab_with_figures
                 );
 
-                if (i === num_tabs) {
+                if (i === tabOrder[tabOrder.length - 1]) {
                     let mdialog =
                         document.querySelector(
                             "#myModal > div"
@@ -653,6 +706,9 @@ function trapFocus(modalElement) {
                             longCaption: figure_data["figure_caption_long"],
                             figureType: figure_data["figure_path"],
                             figureTitle: figure_data["figure_title"],
+                            figure_title_alignment: figure_data.figure_title_alignment,
+                            figure_title_bold: figure_data.figure_title_bold,
+                            figure_title_large: figure_data.figure_title_large,
                             figureInternalUrlCheckbox: figure_data["figure_internal_url_checkbox"],
                             figureInternalUrl: figure_data["figure_internal_url"],
                             figure_interactive_arguments: figure_data["figure_interactive_arguments"],
@@ -663,7 +719,7 @@ function trapFocus(modalElement) {
                             //await render_tab_info(tabContentElement, tabContentContainer, info_obj, idx, null, tab_id, tab_title);
                             //await new Promise(resolve => setTimeout(resolve, 1000)); // Stagger each render
 
-                            const tabInfoResult = await render_tab_info(  tabContentElement,  tabContentContainer,  info_obj,  idx,  null,  tab_id,  tab_title, total_published_figures);
+                            const tabInfoResult = await render_tab_info(tabContentElement, tabContentContainer, info_obj, idx, null, tab_id, tab_title, total_published_figures, true);
                             await render_interactive_plots(tabContentElement, info_obj, null, tabInfoResult);
                             // initTabButtons();
                         })();
@@ -854,5 +910,3 @@ function create_tabs(iter, tab_id, tab_label, title = "", modal_id, is_first_tab
     
 
 }
-
-

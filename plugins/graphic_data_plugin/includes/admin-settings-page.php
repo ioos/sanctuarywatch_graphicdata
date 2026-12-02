@@ -16,6 +16,8 @@
  */
 class Graphic_Data_Settings_Page {
 
+	private const DEFAULT_MODAL_FIGURE_BACKGROUND = '#f1f4fa';
+
 	/**
 	 * Enqueues the Plotly time series line chart settings script.
 	 *
@@ -153,6 +155,15 @@ class Graphic_Data_Settings_Page {
 			[ $this, 'front_page_break_text_field_callback' ],
 			'theme_settings',
 			'settings_section'
+		);
+
+		add_settings_field(
+			'modal_figure_backgrounds',
+			'Modal figure backgrounds',
+			[ $this, 'modal_figure_backgrounds_field_callback' ],
+			'theme_settings',
+			'settings_section',
+			[ 'label_for' => 'modal-figure-alternate-backgrounds' ]
 		);
 
 		// Google Analytics/Tags section.
@@ -300,6 +311,8 @@ class Graphic_Data_Settings_Page {
 		// Sanitize boolean toggles - handles both checked and unchecked states.
 		$sanitized['tutorial_content'] = isset( $input['tutorial_content'] ) ? (bool) $input['tutorial_content'] : false;
 		$sanitized['links_new_tab_by_default'] = isset( $input['links_new_tab_by_default'] ) ? (bool) $input['links_new_tab_by_default'] : false;
+		$sanitized['modal_figure_alternate_backgrounds'] = ! empty( $input['modal_figure_alternate_backgrounds'] );
+		$sanitized['modal_figure_background_color'] = $this->sanitize_modal_figure_background_color( $input['modal_figure_background_color'] ?? '' );
 
 		// The class that define the tutorial content for the plugin.
 		require_once plugin_dir_path( __DIR__ ) . 'includes/admin-tutorial-content.php';
@@ -351,6 +364,40 @@ class Graphic_Data_Settings_Page {
 				break;
 		}
 		return $sanitized;
+	}
+
+	private function sanitize_modal_figure_background_color( $color ): string {
+		if ( is_string( $color ) && strlen( $color ) === 7 ) {
+			return sanitize_hex_color( $color ) ?: self::DEFAULT_MODAL_FIGURE_BACKGROUND;
+		}
+
+		return self::DEFAULT_MODAL_FIGURE_BACKGROUND;
+	}
+
+	public function add_figure_render_settings( array $data ): array {
+		$options = get_option( 'graphic_data_settings', [] );
+		if ( ! empty( $options['modal_figure_alternate_backgrounds'] ) ) {
+			$data['modalFigureBackgroundColor'] = $this->sanitize_modal_figure_background_color( $options['modal_figure_background_color'] ?? '' );
+		}
+
+		return $data;
+	}
+
+	public function modal_figure_backgrounds_field_callback() {
+		$options = get_option( 'graphic_data_settings', [] );
+		$color = $this->sanitize_modal_figure_background_color( $options['modal_figure_background_color'] ?? '' );
+		?>
+		<label>
+			<input type="checkbox" id="modal-figure-alternate-backgrounds" name="graphic_data_settings[modal_figure_alternate_backgrounds]" value="1" <?php checked( ! empty( $options['modal_figure_alternate_backgrounds'] ) ); ?>>
+			Alternate figure backgrounds, starting with white in each tab.
+		</label>
+		<p>
+			<label>
+				<input type="color" name="graphic_data_settings[modal_figure_background_color]" value="<?php echo esc_attr( $color ); ?>">
+				Background for every second figure
+			</label>
+		</p>
+		<?php
 	}
 
 	/**

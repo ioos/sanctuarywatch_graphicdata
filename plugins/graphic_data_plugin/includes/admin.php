@@ -293,6 +293,7 @@ class Graphic_Data_Plugin {
 
 		// Load class and functions associated with the Settings Page.
 		$plugin_admin_settings_page = new Graphic_Data_Settings_Page();
+		$this->loader->add_filter( 'script_module_data_@graphic-data/figure-render', $plugin_admin_settings_page, 'add_figure_render_settings' );
 		$this->loader->add_action( 'admin_init', $plugin_admin_settings_page, 'settings_init' );
 		$plugin = plugin_basename( __FILE__ ); // Used in the next line.
 		$this->loader->add_filter( "plugin_action_links_$plugin", $plugin_admin_settings_page, 'add_settings_link' );
