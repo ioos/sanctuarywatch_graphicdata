@@ -108,6 +108,7 @@ class Graphic_Data_Content_Transfer {
 		add_action( 'admin_post_graphic_data_transfer_export', array( $this, 'handle_export' ) );
 		add_action( 'wp_ajax_graphic_data_transfer_import_upload', array( $this, 'ajax_import_upload' ) );
 		add_action( 'wp_ajax_graphic_data_transfer_import_run', array( $this, 'ajax_import_run' ) );
+		add_action( 'wp_ajax_graphic_data_transfer_import_links', array( $this, 'ajax_import_links' ) );
 		add_action( 'wp_ajax_graphic_data_transfer_import_cancel', array( $this, 'ajax_import_cancel' ) );
 		add_action( 'wp_ajax_graphic_data_transfer_import_undo', array( $this, 'ajax_import_undo' ) );
 		add_action( 'wp_ajax_graphic_data_transfer_html_list', array( $this, 'ajax_html_list' ) );
@@ -232,9 +233,9 @@ class Graphic_Data_Content_Transfer {
 						<div class="notice notice-warning inline graphic-data-content-transfer__format-notice" data-format="tsv" hidden>
 							<p><strong>Spreadsheets carry less than a package.</strong> Use a package to move content between sites.</p>
 							<ul>
-								<li>Importing the edited spreadsheets creates new content; it does not update the content you exported. Rows whose slug matches existing content are imported as copies with their Status set to Draft.</li>
+								<li>Importing the edited spreadsheets into this site can update the content you exported, or import copies of it with their Status set to Draft; you choose when you import. Leave the existing_id column as it is. Columns you delete keep their current values.</li>
 								<li>Pages and the About content cannot be included.</li>
-								<li>Images and files linked inside formatted text are not included; those links keep pointing to this site. Other images are included, and are added to the Media Library again when imported, with their alt text and caption but not their title or description.</li>
+								<li>Images and files linked inside formatted text are not included; those links keep pointing to this site. Other images are included, with their alt text and caption but not their title or description. Images that are already in this site's Media Library are not added to it again.</li>
 								<li>An Interactive figure's chart is not included. It is rebuilt from the figure's settings when imported, which works for bar and line graphs, tables, maps, carousels and comparison sliders; other kinds are imported with their Status set to Draft.</li>
 								<li>Links to content that is not exported are written as slug:&lt;slug&gt;, so that content must exist on the site you import into.</li>
 								<li>Spreadsheet programs can change values as they open a file, for example turning text that looks like a date or number into one. Check the files before uploading them, and save them as tab-delimited text in UTF-8.</li>
@@ -323,10 +324,11 @@ class Graphic_Data_Content_Transfer {
 					have reviewed what the import will do and chosen what its links point to on this site.
 				</p>
 				<ul class="graphic-data-content-transfer__rules">
-					<li>Everything is created new and assigned to you. Content that already exists here is imported as a copy with its Status set to Draft.</li>
+					<li>New content is created and assigned to you. For content that already exists here, you choose whether to update it or import a copy with its Status set to Draft.</li>
+					<li>Everything is checked as its edit screen would check it. New content with errors is imported with its Status set to Draft, and updates with errors are not made.</li>
 					<li>Links to content that is not in the package can be pointed at content on this site. Scenes, Modals and Figures left without their Instance, Scene or Modal are imported with their Status set to Draft and listed as needing attention.</li>
 					<li>An About post in the package replaces this site's About content.</li>
-					<li>Instance Types with the same slug as an existing one are reused.</li>
+					<li>Instance Types with the same slug as an existing one are reused, or updated if you choose.</li>
 				</ul>
 				<p>
 					<strong>Bulk import from spreadsheets:</strong> instead of a package, you can upload a zip of tab-delimited
@@ -341,7 +343,8 @@ class Graphic_Data_Content_Transfer {
 					Scene, Modal and tab before anything is changed.
 				</p>
 				<ul class="graphic-data-content-transfer__rules">
-					<li>The Figure is created new and assigned to you. If it already exists here, it is imported as a copy with its Status set to Draft.</li>
+					<li>The Figure is created new and assigned to you. If it already exists here, you choose whether to update it or import a copy with its Status set to Draft.</li>
+					<li>The Figure is checked as its edit screen would check it. If it has errors, a new Figure is imported with its Status set to Draft, and an update is not made.</li>
 					<li>A Figure left without an Instance, Scene or Modal is imported with its Status set to Draft.</li>
 				</ul>
 			<?php endif; ?>
@@ -459,7 +462,7 @@ class Graphic_Data_Content_Transfer {
 						<td>
 							<?php echo esc_html( $labels[ $batch['status'] ] ?? $batch['status'] ); ?>
 							<?php if ( $report ) : ?>
-								<br><span class="description"><?php echo esc_html( sprintf( '%d items', count( $report['created'] ?? array() ) ) ); ?></span>
+								<br><span class="description"><?php echo esc_html( sprintf( '%d created, %d updated', count( $report['created'] ?? array() ), count( $report['updated'] ?? array() ) ) ); ?></span>
 							<?php endif; ?>
 							<?php if ( '' !== (string) $batch['message'] ) : ?>
 								<br><span class="description"><?php echo esc_html( $batch['message'] ); ?></span>
@@ -858,6 +861,19 @@ class Graphic_Data_Content_Transfer {
 			wp_send_json_error( array( 'message' => $result->get_error_message() ) );
 		}
 		wp_send_json_success( $result );
+	}
+
+	/**
+	 * Handle AJAX: check whether some of the web addresses in an uploaded
+	 * package can be reached.
+	 */
+	public function ajax_import_links() {
+		$this->check_import_request();
+		// phpcs:disable WordPress.Security.NonceVerification.Missing -- Verified by check_import_request().
+		$token  = isset( $_POST['token'] ) ? sanitize_key( wp_unslash( $_POST['token'] ) ) : '';
+		$offset = isset( $_POST['offset'] ) ? absint( wp_unslash( $_POST['offset'] ) ) : 0;
+		// phpcs:enable WordPress.Security.NonceVerification.Missing
+		wp_send_json_success( $this->load_importer( $token )->check_links( $offset ) );
 	}
 
 	/**

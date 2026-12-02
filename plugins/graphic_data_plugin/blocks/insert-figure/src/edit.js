@@ -1,5 +1,4 @@
 import { useState, useEffect, useRef } from '@wordpress/element';
-import { useSelect } from '@wordpress/data';
 import { InspectorControls, useBlockProps } from '@wordpress/block-editor';
 import apiFetch from '@wordpress/api-fetch';
 import { producePlotlyLineFigure } from '@graphic-data/plotly-timeseries-line';
@@ -9,10 +8,10 @@ import { render_interactive_plots } from '@graphic-data/figure-render';
 import { ensureTabulatorStyles } from '@graphic-data/tabulator-table';
 import { ensureLeafletStyles } from '../../../includes/figures/js/interactive/leaflet-map.js';
 import { is_mobile } from '@graphic-data/scene-shared';
+import PostPicker, { usePosts, getPostTitle } from '../../shared/post-picker';
 
 import {
 	SelectControl,
-	Spinner,
 	Notice,
 	PanelBody,
 	TextControl,
@@ -218,14 +217,7 @@ export default function Edit({ attributes, setAttributes, clientId }) {
 	 * This does not load the full custom meta.
 	 * It only loads enough information to build the dropdown list.
 	 */
-	const figures = useSelect((select) => {
-		return select('core').getEntityRecords('postType', 'figure', {
-			per_page: -1,
-			status: 'publish',
-			orderby: 'title',
-			order: 'asc',
-		});
-	}, []);
+	const figures = usePosts('figure');
 
 	const figuresAreLoading =
 		figures === null || typeof figures === 'undefined';
@@ -269,33 +261,9 @@ export default function Edit({ attributes, setAttributes, clientId }) {
 		},
 	];
 
-	const figureOptions = [
-		{
-			label: __('Select a Figure...', 'graphic-data-plugin'),
-			value: 0,
-		},
-		...(Array.isArray(figures)
-			? figures
-				.filter((figure) => {
-					if (figurePathFilter === 0 || figurePathFilter === '0') {
-						return true;
-					}
-				
-					return figure.figure_path === figurePathFilter;
-				})
-				.map((figure) => {
-					const figureTitle = figure.title?.rendered
-						? stripHTML(figure.title.rendered)
-						: 'Untitled figure';
-					
-					return {
-							label: `${figure.figure_path} (id:${figure.id}) - ${figureTitle}`,
-						value: figure.id,
-					};
-					
-				})
-			: []),
-	];
+	const figuresOfType = Array.isArray(figures) && figurePathFilter !== 0 && figurePathFilter !== '0'
+		? figures.filter((figure) => figure.figure_path === figurePathFilter)
+		: figures;
 
 
 	useEffect(() => {
@@ -965,41 +933,39 @@ export default function Edit({ attributes, setAttributes, clientId }) {
 					marginBottom: '16px',
 				}}
 			>
-				{figuresAreLoading && <Spinner />}
-
 				{Array.isArray(figures) && figures.length === 0 && (
 					<Notice status="warning" isDismissible={false}>
 						No published figures found.
 					</Notice>
 				)}
 
-				{Array.isArray(figures) && figures.length > 0 && (
+				<PostPicker
+					postType="figure"
+					label={__('Figure', 'graphic-data-plugin')}
+					posts={figuresOfType}
+					value={figureId}
+					getLabel={(figure) => `${figure.figure_path} (id:${figure.id}) - ${getPostTitle(figure)}`}
+					onChange={(nextFigureId) => {
+						// Choosing the figure already shown must not clear its preview:
+						// figureId would not change, so nothing would render it again.
+						if (nextFigureId === Number(figureId)) return;
 
-					
-					<SelectControl
-						// label={__('Select Existing Figure:', 'graphic-data-plugin')}
-						value={Number(figureId)}
-						options={figureOptions}
-						onChange={(value) => {
-							const nextFigureId = Number(value);
+						setAttributes({
+							figureId: nextFigureId,
+						});
 
-							setAttributes({
-								figureId: nextFigureId,
-							});
+						/**
+						 * Clear old data immediately so the old chart does not stay
+						 * visible while the next REST request is loading.
+						 */
+						setMeta(null);
+						setErrorMessage('');
 
-							/**
-							 * Clear old data immediately so the old chart does not stay
-							 * visible while the next REST request is loading.
-							 */
-							setMeta(null);
-							setErrorMessage('');
-
-							if (previewRef.current) {
-								previewRef.current.innerHTML = '';
-							}
-						}}
-					/>
-				)}
+						if (previewRef.current) {
+							previewRef.current.innerHTML = '';
+						}
+					}}
+				/>
 			</div>
 
 			{isLoadingMeta && (

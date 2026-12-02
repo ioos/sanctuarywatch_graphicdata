@@ -9,6 +9,8 @@
  *
  * Each cell is written so that the bulk import reads back the value that
  * was exported:
+ *   - Every row gets an existing_id (<ID>@<site>), which lets an import into
+ *     the same site update the item.
  *   - Every row gets a ref (<type>-<source ID>, or type-<term ID> for
  *     Instance Types). Links to exported rows are ref:<ref>; links to other
  *     content are slug:<slug>, which also finds it on another site.
@@ -21,9 +23,8 @@
  *
  * Spreadsheets carry less than a package. Pages and the About content are
  * left out, images inside formatted text are not included, an Interactive
- * figure's chart is rebuilt from its settings on import, and an import
- * creates new content rather than updating what was exported. The preview
- * lists what applies to the selection.
+ * figure's chart is rebuilt from its settings on import. The preview lists
+ * what applies to the selection.
  *
  * @package Graphic_Data_Plugin
  */
@@ -183,6 +184,7 @@ class Graphic_Data_Transfer_Tsv_Exporter {
 				'instance_type',
 				array(
 					'ref'                  => $this->term_refs[ $term_id ],
+					'existing_id'          => $term_id . '@' . Graphic_Data_Transfer_Tsv::get_site_key(),
 					'name'                 => self::escape( $term['name'] ),
 					'slug'                 => $term['slug'],
 					'description'          => self::escape( $term['description'] ),
@@ -366,6 +368,10 @@ class Graphic_Data_Transfer_Tsv_Exporter {
 		foreach ( Graphic_Data_Transfer_Tsv::get_columns( $type ) as $name => $column ) {
 			if ( 'ref' === $column['kind'] ) {
 				$row[ $name ] = $this->post_refs[ $source_id ];
+				continue;
+			}
+			if ( 'existing' === $column['kind'] ) {
+				$row[ $name ] = $source_id . '@' . Graphic_Data_Transfer_Tsv::get_site_key();
 				continue;
 			}
 			if ( 'title' === $column['kind'] ) {

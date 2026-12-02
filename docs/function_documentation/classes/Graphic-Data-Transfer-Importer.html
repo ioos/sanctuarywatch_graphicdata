@@ -99,7 +99,7 @@ permalink: /function_documentation/classes/Graphic-Data-Transfer-Importer.html
         <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-importer.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-importer.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-importer.php">class-transfer-importer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">62</span>
+    <span class="phpdocumentor-element-found-in__line">71</span>
 
     </aside>
 
@@ -143,6 +143,14 @@ permalink: /function_documentation/classes/Graphic-Data-Transfer-Importer.html
 
 </h4>
 <dl class="phpdocumentor-table-of-contents">
+            <dt class="phpdocumentor-table-of-contents__entry -constant -public">
+    <a class="" href="classes/Graphic-Data-Transfer-Importer.html#constant_BACKUP_OPTION_PREFIX">BACKUP_OPTION_PREFIX</a>
+    <span>
+        &nbsp;: mixed&nbsp;= &#039;graphic_data_transfer_backup_&#039;                            </span>
+</dt>
+<dd>Prefix of the options backing up the posts an import updates, followed
+by the batch ID and the post ID.</dd>
+
             <dt class="phpdocumentor-table-of-contents__entry -constant -public">
     <a class="" href="classes/Graphic-Data-Transfer-Importer.html#constant_BATCHES_OPTION">BATCHES_OPTION</a>
     <span>
@@ -202,11 +210,26 @@ permalink: /function_documentation/classes/Graphic-Data-Transfer-Importer.html
 </h4>
 <dl class="phpdocumentor-table-of-contents">
             <dt class="phpdocumentor-table-of-contents__entry -property -private">
+    <a class="" href="classes/Graphic-Data-Transfer-Importer.html#property_checked_files">$checked_files</a>
+    <span>
+                        &nbsp;: array&lt;string, string&gt;            </span>
+</dt>
+<dd>Media files taken out of the package to be checked, by zip path.</dd>
+
+            <dt class="phpdocumentor-table-of-contents__entry -property -private">
     <a class="" href="classes/Graphic-Data-Transfer-Importer.html#property_content">$content</a>
     <span>
                         &nbsp;: array&lt;string|int, mixed&gt;            </span>
 </dt>
 <dd>Decoded content.json.</dd>
+
+            <dt class="phpdocumentor-table-of-contents__entry -property -private">
+    <a class="" href="classes/Graphic-Data-Transfer-Importer.html#property_data_names">$data_names</a>
+    <span>
+                        &nbsp;: array&lt;int, array&lt;string, string&gt;&gt;            </span>
+</dt>
+<dd>New names of the data files of updated Figures, by source Figure ID and
+name in the package.</dd>
 
             <dt class="phpdocumentor-table-of-contents__entry -property -private">
     <a class="" href="classes/Graphic-Data-Transfer-Importer.html#property_id_map">$id_map</a>
@@ -228,6 +251,20 @@ permalink: /function_documentation/classes/Graphic-Data-Transfer-Importer.html
                         &nbsp;: array&lt;string|int, mixed&gt;            </span>
 </dt>
 <dd>Decoded manifest.json.</dd>
+
+            <dt class="phpdocumentor-table-of-contents__entry -property -private">
+    <a class="" href="classes/Graphic-Data-Transfer-Importer.html#property_matched">$matched</a>
+    <span>
+                        &nbsp;: array&lt;int, int&gt;|null            </span>
+</dt>
+<dd>Package post that matches each post on this site.</dd>
+
+            <dt class="phpdocumentor-table-of-contents__entry -property -private">
+    <a class="" href="classes/Graphic-Data-Transfer-Importer.html#property_media_by_url">$media_by_url</a>
+    <span>
+                        &nbsp;: array&lt;string, array{0: array, 1: string}&gt;|null            </span>
+</dt>
+<dd>Package media by source URL.</dd>
 
             <dt class="phpdocumentor-table-of-contents__entry -property -private">
     <a class="" href="classes/Graphic-Data-Transfer-Importer.html#property_posts">$posts</a>
@@ -317,11 +354,27 @@ get_link_targets().</dd>
 <dd>Validate the uploaded package and work out what importing it will do.</dd>
 
             <dt class="phpdocumentor-table-of-contents__entry -method -public">
+    <a class="" href="classes/Graphic-Data-Transfer-Importer.html#method_check_links">check_links()</a>
+    <span>
+                                &nbsp;: array{next: int, total: int, failed: array[]}    </span>
+</dt>
+<dd>Check whether some of the package&#039;s web addresses can be reached. Only
+reads the job, so it can run while the plan is being reviewed.</dd>
+
+            <dt class="phpdocumentor-table-of-contents__entry -method -public">
     <a class="" href="classes/Graphic-Data-Transfer-Importer.html#method_create_job">create_job()</a>
     <span>
                                 &nbsp;: string|<abbr title="\WP_Error">WP_Error</abbr>    </span>
 </dt>
 <dd>Start a new import job for the current user.</dd>
+
+            <dt class="phpdocumentor-table-of-contents__entry -method -public">
+    <a class="" href="classes/Graphic-Data-Transfer-Importer.html#method_find_file_to_check">find_file_to_check()</a>
+    <span>
+                                &nbsp;: array{0: string, 1: int, 2: int}    </span>
+</dt>
+<dd>Find the file behind an address, in the package or on this site, for
+the validator.</dd>
 
             <dt class="phpdocumentor-table-of-contents__entry -method -public">
     <a class="" href="classes/Graphic-Data-Transfer-Importer.html#method_get_batches">get_batches()</a>
@@ -352,6 +405,13 @@ get_link_targets().</dd>
 <dd>Load an existing job belonging to the current user.</dd>
 
             <dt class="phpdocumentor-table-of-contents__entry -method -public">
+    <a class="" href="classes/Graphic-Data-Transfer-Importer.html#method_read_linked_field">read_linked_field()</a>
+    <span>
+                                &nbsp;: string|null    </span>
+</dt>
+<dd>Read a field of a linked post, for the validator.</dd>
+
+            <dt class="phpdocumentor-table-of-contents__entry -method -public">
     <a class="" href="classes/Graphic-Data-Transfer-Importer.html#method_run_step">run_step()</a>
     <span>
                                 &nbsp;: array&lt;string|int, mixed&gt;|<abbr title="\WP_Error">WP_Error</abbr>    </span>
@@ -363,7 +423,9 @@ get_link_targets().</dd>
     <span>
                                 &nbsp;: array&lt;string|int, mixed&gt;|<abbr title="\WP_Error">WP_Error</abbr>    </span>
 </dt>
-<dd>Remove everything an import created and restore the About post.</dd>
+<dd>Remove everything an import created and restore what it updated and
+the About post. An import cannot be undone while a later one that
+updated the same content has not been.</dd>
 
             <dt class="phpdocumentor-table-of-contents__entry -method -private">
     <a class="" href="classes/Graphic-Data-Transfer-Importer.html#method_add_link_target">add_link_target()</a>
@@ -378,6 +440,13 @@ get_link_targets().</dd>
                                 &nbsp;: void    </span>
 </dt>
 <dd>Back up the About post before it is overwritten.</dd>
+
+            <dt class="phpdocumentor-table-of-contents__entry -method -private">
+    <a class="" href="classes/Graphic-Data-Transfer-Importer.html#method_backup_post">backup_post()</a>
+    <span>
+                                &nbsp;: void    </span>
+</dt>
+<dd>Back up a post before it is updated.</dd>
 
             <dt class="phpdocumentor-table-of-contents__entry -method -private">
     <a class="" href="classes/Graphic-Data-Transfer-Importer.html#method_complete_batch">complete_batch()</a>
@@ -402,6 +471,13 @@ the package it converts into. Bulk imports are for administrators.</dd>
 <dd>Create a post (or overwrite the About post) with its core fields.</dd>
 
             <dt class="phpdocumentor-table-of-contents__entry -method -private">
+    <a class="" href="classes/Graphic-Data-Transfer-Importer.html#method_delete_backups">delete_backups()</a>
+    <span>
+                                &nbsp;: void    </span>
+</dt>
+<dd>Delete the backups of the posts an import updated.</dd>
+
+            <dt class="phpdocumentor-table-of-contents__entry -method -private">
     <a class="" href="classes/Graphic-Data-Transfer-Importer.html#method_delete_folder">delete_folder()</a>
     <span>
                                 &nbsp;: void    </span>
@@ -421,6 +497,13 @@ the package it converts into. Bulk imports are for administrators.</dd>
                                 &nbsp;: void    </span>
 </dt>
 <dd>Delete jobs that were abandoned.</dd>
+
+            <dt class="phpdocumentor-table-of-contents__entry -method -private">
+    <a class="" href="classes/Graphic-Data-Transfer-Importer.html#method_describe_invalid">describe_invalid()</a>
+    <span>
+                                &nbsp;: array&lt;string|int, mixed&gt;    </span>
+</dt>
+<dd>Describe a post with errors, for the report.</dd>
 
             <dt class="phpdocumentor-table-of-contents__entry -method -private">
     <a class="" href="classes/Graphic-Data-Transfer-Importer.html#method_describe_plan">describe_plan()</a>
@@ -467,13 +550,12 @@ reports the message.</dd>
 package media file, so it is not uploaded twice.</dd>
 
             <dt class="phpdocumentor-table-of-contents__entry -method -private">
-    <a class="" href="classes/Graphic-Data-Transfer-Importer.html#method_find_existing_post">find_existing_post()</a>
+    <a class="" href="classes/Graphic-Data-Transfer-Importer.html#method_find_existing_term">find_existing_term()</a>
     <span>
                                 &nbsp;: int    </span>
 </dt>
-<dd>Find a post on this site that is the same as a package post: the
-original (when importing into the source site), an earlier import of
-it, or a post of the same type with the same slug.</dd>
+<dd>The Instance Type on this site that a package term matches: the one a
+bulk import&#039;s row names, otherwise the one with the same slug.</dd>
 
             <dt class="phpdocumentor-table-of-contents__entry -method -private">
     <a class="" href="classes/Graphic-Data-Transfer-Importer.html#method_find_post_by_slug">find_post_by_slug()</a>
@@ -488,7 +570,8 @@ it, or a post of the same type with the same slug.</dd>
                                 &nbsp;: int    </span>
 </dt>
 <dd>Find the post on this site that a source post ID refers to: the
-original itself when this is the source site, or an earlier import.</dd>
+original itself when this is the source site, or an earlier import
+(preferring one with the given slug over a later copy of it).</dd>
 
             <dt class="phpdocumentor-table-of-contents__entry -method -private">
     <a class="" href="classes/Graphic-Data-Transfer-Importer.html#method_finish">finish()</a>
@@ -505,11 +588,32 @@ original itself when this is the source site, or an earlier import.</dd>
 <dd>Write a post&#039;s meta and fix every reference, URL and status.</dd>
 
             <dt class="phpdocumentor-table-of-contents__entry -method -private">
+    <a class="" href="classes/Graphic-Data-Transfer-Importer.html#method_get_backup_keys">get_backup_keys()</a>
+    <span>
+                                &nbsp;: array&lt;string|int, string&gt;    </span>
+</dt>
+<dd>Meta that an update can change, and so undo restores.</dd>
+
+            <dt class="phpdocumentor-table-of-contents__entry -method -private">
+    <a class="" href="classes/Graphic-Data-Transfer-Importer.html#method_get_batch">get_batch()</a>
+    <span>
+                                &nbsp;: array&lt;string|int, mixed&gt;    </span>
+</dt>
+<dd>The current batch record.</dd>
+
+            <dt class="phpdocumentor-table-of-contents__entry -method -private">
     <a class="" href="classes/Graphic-Data-Transfer-Importer.html#method_get_checksum">get_checksum()</a>
     <span>
                                 &nbsp;: string    </span>
 </dt>
 <dd>Checksum of a file in the package.</dd>
+
+            <dt class="phpdocumentor-table-of-contents__entry -method -private">
+    <a class="" href="classes/Graphic-Data-Transfer-Importer.html#method_get_chosen_link">get_chosen_link()</a>
+    <span>
+                                &nbsp;: int    </span>
+</dt>
+<dd>The post on this site chosen (or, before that, suggested) for a link.</dd>
 
             <dt class="phpdocumentor-table-of-contents__entry -method -private">
     <a class="" href="classes/Graphic-Data-Transfer-Importer.html#method_get_link_options">get_link_options()</a>
@@ -527,6 +631,38 @@ be narrowed; Modals also carry their tabs.</dd>
 </dt>
 <dd>Every link from a package post to content outside the package, each of
 which the user points at a post on this site (or leaves empty).</dd>
+
+            <dt class="phpdocumentor-table-of-contents__entry -method -private">
+    <a class="" href="classes/Graphic-Data-Transfer-Importer.html#method_get_link_token">get_link_token()</a>
+    <span>
+                                &nbsp;: string    </span>
+</dt>
+<dd>Name for a post on this site when comparing links: &quot;s:&lt;source ID&gt;&quot; if a
+package post matches it, as for links inside the package, otherwise
+its ID.</dd>
+
+            <dt class="phpdocumentor-table-of-contents__entry -method -private">
+    <a class="" href="classes/Graphic-Data-Transfer-Importer.html#method_get_lock">get_lock()</a>
+    <span>
+                                &nbsp;: string    </span>
+</dt>
+<dd>Name of the other user who is editing a post, if there is one.</dd>
+
+            <dt class="phpdocumentor-table-of-contents__entry -method -private">
+    <a class="" href="classes/Graphic-Data-Transfer-Importer.html#method_get_meta_to_check">get_meta_to_check()</a>
+    <span>
+                                &nbsp;: array&lt;string|int, mixed&gt;    </span>
+</dt>
+<dd>A package post&#039;s fields with its links as validation compares them
+(see get_link_token()).</dd>
+
+            <dt class="phpdocumentor-table-of-contents__entry -method -private">
+    <a class="" href="classes/Graphic-Data-Transfer-Importer.html#method_get_named_post">get_named_post()</a>
+    <span>
+                                &nbsp;: int    </span>
+</dt>
+<dd>The post that a bulk import&#039;s row matches (see
+Graphic_Data_Transfer_Tsv::match_row()).</dd>
 
             <dt class="phpdocumentor-table-of-contents__entry -method -private">
     <a class="" href="classes/Graphic-Data-Transfer-Importer.html#method_get_option_label">get_option_label()</a>
@@ -676,6 +812,13 @@ media URLs win over the site URL they start with.</dd>
 <dd>Reuse or create the package&#039;s Instance Type terms.</dd>
 
             <dt class="phpdocumentor-table-of-contents__entry -method -private">
+    <a class="" href="classes/Graphic-Data-Transfer-Importer.html#method_is_icon_claimed">is_icon_claimed()</a>
+    <span>
+                                &nbsp;: bool    </span>
+</dt>
+<dd>Whether another Modal of the same Scene has an icon.</dd>
+
+            <dt class="phpdocumentor-table-of-contents__entry -method -private">
     <a class="" href="classes/Graphic-Data-Transfer-Importer.html#method_is_id">is_id()</a>
     <span>
                                 &nbsp;: bool    </span>
@@ -711,11 +854,30 @@ media URLs win over the site URL they start with.</dd>
 <dd>Build a media result.</dd>
 
             <dt class="phpdocumentor-table-of-contents__entry -method -private">
+    <a class="" href="classes/Graphic-Data-Transfer-Importer.html#method_name_updated_data_files">name_updated_data_files()</a>
+    <span>
+                                &nbsp;: void    </span>
+</dt>
+<dd>Name the data files of updated Figures. Files that are already in the
+Figure&#039;s folder keep their name; otherwise all the Figure&#039;s new files
+get a name ending that is free, because its revisions may still use
+the earlier files.</dd>
+
+            <dt class="phpdocumentor-table-of-contents__entry -method -private">
     <a class="" href="classes/Graphic-Data-Transfer-Importer.html#method_open">open()</a>
     <span>
                                 &nbsp;: true|<abbr title="\WP_Error">WP_Error</abbr>    </span>
 </dt>
 <dd>Open and validate the package.</dd>
+
+            <dt class="phpdocumentor-table-of-contents__entry -method -private">
+    <a class="" href="classes/Graphic-Data-Transfer-Importer.html#method_prepare_figure_update">prepare_figure_update()</a>
+    <span>
+                                &nbsp;: array&lt;string|int, mixed&gt;    </span>
+</dt>
+<dd>Adjust a Figure&#039;s fields for an update: leave out a chart that has not
+changed, keep data files the package does not have, and use the names
+the data files were given.</dd>
 
             <dt class="phpdocumentor-table-of-contents__entry -method -private">
     <a class="" href="classes/Graphic-Data-Transfer-Importer.html#method_record_batch_file">record_batch_file()</a>
@@ -731,6 +893,13 @@ media URLs win over the site URL they start with.</dd>
 </dt>
 <dd>Resolve a reference to a source post: the imported copy of a package
 post, otherwise the post the user chose for it.</dd>
+
+            <dt class="phpdocumentor-table-of-contents__entry -method -private">
+    <a class="" href="classes/Graphic-Data-Transfer-Importer.html#method_restore_post">restore_post()</a>
+    <span>
+                                &nbsp;: bool    </span>
+</dt>
+<dd>Put an updated post back as it was before an import.</dd>
 
             <dt class="phpdocumentor-table-of-contents__entry -method -private">
     <a class="" href="classes/Graphic-Data-Transfer-Importer.html#method_rewrite_figure_id">rewrite_figure_id()</a>
@@ -754,6 +923,14 @@ their equivalents on this site.</dd>
                                 &nbsp;: void    </span>
 </dt>
 <dd>Save the job state.</dd>
+
+            <dt class="phpdocumentor-table-of-contents__entry -method -private">
+    <a class="" href="classes/Graphic-Data-Transfer-Importer.html#method_set_actions">set_actions()</a>
+    <span>
+                                &nbsp;: void    </span>
+</dt>
+<dd>Apply the user&#039;s choices of what to update, then check every post with
+all the choices made.</dd>
 
             <dt class="phpdocumentor-table-of-contents__entry -method -private">
     <a class="" href="classes/Graphic-Data-Transfer-Importer.html#method_set_choices">set_choices()</a>
@@ -794,6 +971,29 @@ with the same slug.</dd>
 <dd>Update the current batch record.</dd>
 
             <dt class="phpdocumentor-table-of-contents__entry -method -private">
+    <a class="" href="classes/Graphic-Data-Transfer-Importer.html#method_update_post">update_post()</a>
+    <span>
+                                &nbsp;: void    </span>
+</dt>
+<dd>Update a post&#039;s core fields with those the package holds. Its author,
+date and WordPress status stay as they are. Saves the revision, so the
+post&#039;s meta must have been written.</dd>
+
+            <dt class="phpdocumentor-table-of-contents__entry -method -private">
+    <a class="" href="classes/Graphic-Data-Transfer-Importer.html#method_update_term">update_term()</a>
+    <span>
+                                &nbsp;: void    </span>
+</dt>
+<dd>Update an Instance Type, after backing it up.</dd>
+
+            <dt class="phpdocumentor-table-of-contents__entry -method -private">
+    <a class="" href="classes/Graphic-Data-Transfer-Importer.html#method_validate">validate()</a>
+    <span>
+                                &nbsp;: array{errors: string[], warnings: string[], urls: array<string,string>}    </span>
+</dt>
+<dd>Check a package post as its edit screen would check it.</dd>
+
+            <dt class="phpdocumentor-table-of-contents__entry -method -private">
     <a class="" href="classes/Graphic-Data-Transfer-Importer.html#method_walk_block_references">walk_block_references()</a>
     <span>
                                 &nbsp;: array&lt;string|int, mixed&gt;    </span>
@@ -821,6 +1021,38 @@ package does not include are removed so the result matches the source.</dd>
 
         </h3>
                     <article class="phpdocumentor-element -constant -public ">
+    <h4 class="phpdocumentor-element__name" id="constant_BACKUP_OPTION_PREFIX">
+        BACKUP_OPTION_PREFIX
+        <a href="classes/Graphic-Data-Transfer-Importer.html#constant_BACKUP_OPTION_PREFIX" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-importer.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-importer.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-importer.php">class-transfer-importer.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">92</span>
+
+    </aside>
+
+        <p class="phpdocumentor-summary">Prefix of the options backing up the posts an import updates, followed
+by the batch ID and the post ID.</p>
+
+    
+    <code class="phpdocumentor-signature phpdocumentor-code ">
+    <span class="phpdocumentor-signature__visibility">public</span>
+        <span class="phpdocumentor-signature__type">mixed</span>
+    <span class="phpdocumentor-signature__name">BACKUP_OPTION_PREFIX</span>
+    = <span class="phpdocumentor-signature__default-value">&#039;graphic_data_transfer_backup_&#039;</span>
+</code>
+
+
+    
+    
+    
+
+        
+    </article>
+                    <article class="phpdocumentor-element -constant -public ">
     <h4 class="phpdocumentor-element__name" id="constant_BATCHES_OPTION">
         BATCHES_OPTION
         <a href="classes/Graphic-Data-Transfer-Importer.html#constant_BATCHES_OPTION" class="headerlink"><i class="fas fa-link"></i></a>
@@ -830,7 +1062,7 @@ package does not include are removed so the result matches the source.</dd>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-importer.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-importer.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-importer.php">class-transfer-importer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">77</span>
+    <span class="phpdocumentor-element-found-in__line">86</span>
 
     </aside>
 
@@ -861,7 +1093,7 @@ package does not include are removed so the result matches the source.</dd>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-importer.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-importer.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-importer.php">class-transfer-importer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">97</span>
+    <span class="phpdocumentor-element-found-in__line">112</span>
 
     </aside>
 
@@ -892,7 +1124,7 @@ package does not include are removed so the result matches the source.</dd>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-importer.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-importer.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-importer.php">class-transfer-importer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">92</span>
+    <span class="phpdocumentor-element-found-in__line">107</span>
 
     </aside>
 
@@ -923,7 +1155,7 @@ package does not include are removed so the result matches the source.</dd>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-importer.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-importer.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-importer.php">class-transfer-importer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">67</span>
+    <span class="phpdocumentor-element-found-in__line">76</span>
 
     </aside>
 
@@ -954,7 +1186,7 @@ package does not include are removed so the result matches the source.</dd>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-importer.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-importer.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-importer.php">class-transfer-importer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">72</span>
+    <span class="phpdocumentor-element-found-in__line">81</span>
 
     </aside>
 
@@ -985,7 +1217,7 @@ package does not include are removed so the result matches the source.</dd>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-importer.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-importer.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-importer.php">class-transfer-importer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">87</span>
+    <span class="phpdocumentor-element-found-in__line">102</span>
 
     </aside>
 
@@ -1016,7 +1248,7 @@ package does not include are removed so the result matches the source.</dd>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-importer.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-importer.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-importer.php">class-transfer-importer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">82</span>
+    <span class="phpdocumentor-element-found-in__line">97</span>
 
     </aside>
 
@@ -1053,6 +1285,44 @@ package does not include are removed so the result matches the source.</dd>
             -private
                                                                     "
 >
+    <h4 class="phpdocumentor-element__name" id="property_checked_files">
+        $checked_files
+        <a href="classes/Graphic-Data-Transfer-Importer.html#property_checked_files" class="headerlink"><i class="fas fa-link"></i></a>
+
+        <span class="phpdocumentor-element__modifiers">
+                                            </span>
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-importer.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-importer.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-importer.php">class-transfer-importer.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">190</span>
+
+    </aside>
+
+        <p class="phpdocumentor-summary">Media files taken out of the package to be checked, by zip path.</p>
+
+    
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+        <span class="phpdocumentor-signature__visibility">private</span>
+            <span class="phpdocumentor-signature__type">array&lt;string, string&gt;</span>
+    <span class="phpdocumentor-signature__name">$checked_files</span>
+     = <span class="phpdocumentor-signature__default-value">array()</span></code>
+
+    
+    
+    
+
+        
+        
+
+</article>
+                    <article
+        class="
+            phpdocumentor-element
+            -property
+            -private
+                                                                    "
+>
     <h4 class="phpdocumentor-element__name" id="property_content">
         $content
         <a href="classes/Graphic-Data-Transfer-Importer.html#property_content" class="headerlink"><i class="fas fa-link"></i></a>
@@ -1063,7 +1333,7 @@ package does not include are removed so the result matches the source.</dd>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-importer.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-importer.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-importer.php">class-transfer-importer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">118</span>
+    <span class="phpdocumentor-element-found-in__line">133</span>
 
     </aside>
 
@@ -1091,6 +1361,45 @@ package does not include are removed so the result matches the source.</dd>
             -private
                                                                     "
 >
+    <h4 class="phpdocumentor-element__name" id="property_data_names">
+        $data_names
+        <a href="classes/Graphic-Data-Transfer-Importer.html#property_data_names" class="headerlink"><i class="fas fa-link"></i></a>
+
+        <span class="phpdocumentor-element__modifiers">
+                                            </span>
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-importer.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-importer.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-importer.php">class-transfer-importer.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">169</span>
+
+    </aside>
+
+        <p class="phpdocumentor-summary">New names of the data files of updated Figures, by source Figure ID and
+name in the package.</p>
+
+    
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+        <span class="phpdocumentor-signature__visibility">private</span>
+            <span class="phpdocumentor-signature__type">array&lt;int, array&lt;string, string&gt;&gt;</span>
+    <span class="phpdocumentor-signature__name">$data_names</span>
+     = <span class="phpdocumentor-signature__default-value">array()</span></code>
+
+    
+    
+    
+
+        
+        
+
+</article>
+                    <article
+        class="
+            phpdocumentor-element
+            -property
+            -private
+                                                                    "
+>
     <h4 class="phpdocumentor-element__name" id="property_id_map">
         $id_map
         <a href="classes/Graphic-Data-Transfer-Importer.html#property_id_map" class="headerlink"><i class="fas fa-link"></i></a>
@@ -1101,7 +1410,7 @@ package does not include are removed so the result matches the source.</dd>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-importer.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-importer.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-importer.php">class-transfer-importer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">139</span>
+    <span class="phpdocumentor-element-found-in__line">154</span>
 
     </aside>
 
@@ -1139,7 +1448,7 @@ package does not include are removed so the result matches the source.</dd>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-importer.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-importer.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-importer.php">class-transfer-importer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">104</span>
+    <span class="phpdocumentor-element-found-in__line">119</span>
 
     </aside>
 
@@ -1177,7 +1486,7 @@ package does not include are removed so the result matches the source.</dd>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-importer.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-importer.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-importer.php">class-transfer-importer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">111</span>
+    <span class="phpdocumentor-element-found-in__line">126</span>
 
     </aside>
 
@@ -1205,6 +1514,82 @@ package does not include are removed so the result matches the source.</dd>
             -private
                                                                     "
 >
+    <h4 class="phpdocumentor-element__name" id="property_matched">
+        $matched
+        <a href="classes/Graphic-Data-Transfer-Importer.html#property_matched" class="headerlink"><i class="fas fa-link"></i></a>
+
+        <span class="phpdocumentor-element__modifiers">
+                                            </span>
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-importer.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-importer.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-importer.php">class-transfer-importer.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">176</span>
+
+    </aside>
+
+        <p class="phpdocumentor-summary">Package post that matches each post on this site.</p>
+
+    
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+        <span class="phpdocumentor-signature__visibility">private</span>
+            <span class="phpdocumentor-signature__type">array&lt;int, int&gt;|null</span>
+    <span class="phpdocumentor-signature__name">$matched</span>
+     = <span class="phpdocumentor-signature__default-value">\null</span></code>
+
+    
+    
+    
+
+        
+        
+
+</article>
+                    <article
+        class="
+            phpdocumentor-element
+            -property
+            -private
+                                                                    "
+>
+    <h4 class="phpdocumentor-element__name" id="property_media_by_url">
+        $media_by_url
+        <a href="classes/Graphic-Data-Transfer-Importer.html#property_media_by_url" class="headerlink"><i class="fas fa-link"></i></a>
+
+        <span class="phpdocumentor-element__modifiers">
+                                            </span>
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-importer.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-importer.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-importer.php">class-transfer-importer.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">183</span>
+
+    </aside>
+
+        <p class="phpdocumentor-summary">Package media by source URL.</p>
+
+    
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+        <span class="phpdocumentor-signature__visibility">private</span>
+            <span class="phpdocumentor-signature__type">array&lt;string, array{0: array, 1: string}&gt;|null</span>
+    <span class="phpdocumentor-signature__name">$media_by_url</span>
+     = <span class="phpdocumentor-signature__default-value">\null</span></code>
+
+    
+    
+    
+
+        
+        
+
+</article>
+                    <article
+        class="
+            phpdocumentor-element
+            -property
+            -private
+                                                                    "
+>
     <h4 class="phpdocumentor-element__name" id="property_posts">
         $posts
         <a href="classes/Graphic-Data-Transfer-Importer.html#property_posts" class="headerlink"><i class="fas fa-link"></i></a>
@@ -1215,7 +1600,7 @@ package does not include are removed so the result matches the source.</dd>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-importer.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-importer.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-importer.php">class-transfer-importer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">132</span>
+    <span class="phpdocumentor-element-found-in__line">147</span>
 
     </aside>
 
@@ -1253,7 +1638,7 @@ package does not include are removed so the result matches the source.</dd>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-importer.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-importer.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-importer.php">class-transfer-importer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">183</span>
+    <span class="phpdocumentor-element-found-in__line">227</span>
 
     </aside>
 
@@ -1291,7 +1676,7 @@ package does not include are removed so the result matches the source.</dd>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-importer.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-importer.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-importer.php">class-transfer-importer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">153</span>
+    <span class="phpdocumentor-element-found-in__line">197</span>
 
     </aside>
 
@@ -1329,7 +1714,7 @@ package does not include are removed so the result matches the source.</dd>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-importer.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-importer.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-importer.php">class-transfer-importer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">176</span>
+    <span class="phpdocumentor-element-found-in__line">220</span>
 
     </aside>
 
@@ -1368,7 +1753,7 @@ with $targets. See get_link_targets().</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-importer.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-importer.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-importer.php">class-transfer-importer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">168</span>
+    <span class="phpdocumentor-element-found-in__line">212</span>
 
     </aside>
 
@@ -1407,7 +1792,7 @@ get_link_targets().</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-importer.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-importer.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-importer.php">class-transfer-importer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">146</span>
+    <span class="phpdocumentor-element-found-in__line">161</span>
 
     </aside>
 
@@ -1445,7 +1830,7 @@ get_link_targets().</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-importer.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-importer.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-importer.php">class-transfer-importer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">160</span>
+    <span class="phpdocumentor-element-found-in__line">204</span>
 
     </aside>
 
@@ -1483,7 +1868,7 @@ get_link_targets().</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-importer.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-importer.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-importer.php">class-transfer-importer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">125</span>
+    <span class="phpdocumentor-element-found-in__line">140</span>
 
     </aside>
 
@@ -1526,7 +1911,7 @@ get_link_targets().</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-importer.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-importer.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-importer.php">class-transfer-importer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">255</span>
+    <span class="phpdocumentor-element-found-in__line">301</span>
 
     </aside>
 
@@ -1586,7 +1971,7 @@ get_link_targets().</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-importer.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-importer.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-importer.php">class-transfer-importer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">385</span>
+    <span class="phpdocumentor-element-found-in__line">462</span>
 
     </aside>
 
@@ -1621,7 +2006,7 @@ get_link_targets().</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-importer.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-importer.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-importer.php">class-transfer-importer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">306</span>
+    <span class="phpdocumentor-element-found-in__line">352</span>
 
     </aside>
 
@@ -1654,6 +2039,64 @@ get_link_targets().</p>
         class="phpdocumentor-element
             -method
             -public
+                                                        "
+>
+    <h4 class="phpdocumentor-element__name" id="method_check_links">
+        check_links()
+        <a href="classes/Graphic-Data-Transfer-Importer.html#method_check_links" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-importer.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-importer.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-importer.php">class-transfer-importer.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">380</span>
+
+    </aside>
+
+        <p class="phpdocumentor-summary">Check whether some of the package&#039;s web addresses can be reached. Only
+reads the job, so it can run while the plan is being reviewed.</p>
+
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility">public</span>
+                    <span class="phpdocumentor-signature__name">check_links</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">int&nbsp;</span><span class="phpdocumentor-signature__argument__name">$offset</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">array{next: int, total: int, failed: array[]}</span></code>
+
+    <div class="phpdocumentor-label-line">
+        </div>
+    
+    
+        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
+    <dl class="phpdocumentor-argument-list">
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$offset</span>
+                : <span class="phpdocumentor-argument-list__argument__type">int</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>First address to check.</p>
+</section>
+
+            </dd>
+            </dl>
+
+    
+
+        
+    
+            <section>
+        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
+        <span class="phpdocumentor-signature__response_type">array{next: int, total: int, failed: array[]}</span>
+                    &mdash;
+                <section class="phpdocumentor-description"><p>Where to
+continue, and the unreachable addresses with the fields
+that hold them.</p>
+</section>
+
+            </section>
+
+</article>
+                    <article
+        class="phpdocumentor-element
+            -method
+            -public
                                     -static                    "
 >
     <h4 class="phpdocumentor-element__name" id="method_create_job">
@@ -1664,7 +2107,7 @@ get_link_targets().</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-importer.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-importer.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-importer.php">class-transfer-importer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">197</span>
+    <span class="phpdocumentor-element-found-in__line">241</span>
 
     </aside>
 
@@ -1719,6 +2162,63 @@ get_link_targets().</p>
         class="phpdocumentor-element
             -method
             -public
+                                                        "
+>
+    <h4 class="phpdocumentor-element__name" id="method_find_file_to_check">
+        find_file_to_check()
+        <a href="classes/Graphic-Data-Transfer-Importer.html#method_find_file_to_check" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-importer.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-importer.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-importer.php">class-transfer-importer.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">986</span>
+
+    </aside>
+
+        <p class="phpdocumentor-summary">Find the file behind an address, in the package or on this site, for
+the validator.</p>
+
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility">public</span>
+                    <span class="phpdocumentor-signature__name">find_file_to_check</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">string&nbsp;</span><span class="phpdocumentor-signature__argument__name">$url</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">array{0: string, 1: int, 2: int}</span></code>
+
+    <div class="phpdocumentor-label-line">
+        </div>
+    
+    
+        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
+    <dl class="phpdocumentor-argument-list">
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$url</span>
+                : <span class="phpdocumentor-argument-list__argument__type">string</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>Address.</p>
+</section>
+
+            </dd>
+            </dl>
+
+    
+
+        
+    
+            <section>
+        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
+        <span class="phpdocumentor-signature__response_type">array{0: string, 1: int, 2: int}</span>
+                    &mdash;
+                <section class="phpdocumentor-description"><p>Path ('' if there is none),
+and the width and height of a resized image (or 0).</p>
+</section>
+
+            </section>
+
+</article>
+                    <article
+        class="phpdocumentor-element
+            -method
+            -public
                                     -static                    "
 >
     <h4 class="phpdocumentor-element__name" id="method_get_batches">
@@ -1729,7 +2229,7 @@ get_link_targets().</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-importer.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-importer.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-importer.php">class-transfer-importer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">2087</span>
+    <span class="phpdocumentor-element-found-in__line">2831</span>
 
     </aside>
 
@@ -1768,7 +2268,7 @@ get_link_targets().</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-importer.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-importer.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-importer.php">class-transfer-importer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">297</span>
+    <span class="phpdocumentor-element-found-in__line">343</span>
 
     </aside>
 
@@ -1807,7 +2307,7 @@ get_link_targets().</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-importer.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-importer.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-importer.php">class-transfer-importer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">288</span>
+    <span class="phpdocumentor-element-found-in__line">334</span>
 
     </aside>
 
@@ -1846,7 +2346,7 @@ get_link_targets().</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-importer.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-importer.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-importer.php">class-transfer-importer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">237</span>
+    <span class="phpdocumentor-element-found-in__line">283</span>
 
     </aside>
 
@@ -1889,6 +2389,79 @@ get_link_targets().</p>
             -public
                                                         "
 >
+    <h4 class="phpdocumentor-element__name" id="method_read_linked_field">
+        read_linked_field()
+        <a href="classes/Graphic-Data-Transfer-Importer.html#method_read_linked_field" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-importer.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-importer.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-importer.php">class-transfer-importer.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">959</span>
+
+    </aside>
+
+        <p class="phpdocumentor-summary">Read a field of a linked post, for the validator.</p>
+
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility">public</span>
+                    <span class="phpdocumentor-signature__name">read_linked_field</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">string&nbsp;</span><span class="phpdocumentor-signature__argument__name">$link</span></span><span class="phpdocumentor-signature__argument"><span>, </span><span class="phpdocumentor-signature__argument__type">string&nbsp;</span><span class="phpdocumentor-signature__argument__name">$type</span></span><span class="phpdocumentor-signature__argument"><span>, </span><span class="phpdocumentor-signature__argument__type">string&nbsp;</span><span class="phpdocumentor-signature__argument__name">$key</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">string|null</span></code>
+
+    <div class="phpdocumentor-label-line">
+        </div>
+    
+    
+        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
+    <dl class="phpdocumentor-argument-list">
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$link</span>
+                : <span class="phpdocumentor-argument-list__argument__type">string</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>Link, from get_link_token().</p>
+</section>
+
+            </dd>
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$type</span>
+                : <span class="phpdocumentor-argument-list__argument__type">string</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>Post type linked to.</p>
+</section>
+
+            </dd>
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$key</span>
+                : <span class="phpdocumentor-argument-list__argument__type">string</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>Meta key.</p>
+</section>
+
+            </dd>
+            </dl>
+
+    
+
+        
+    
+            <section>
+        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
+        <span class="phpdocumentor-signature__response_type">string|null</span>
+                    &mdash;
+                <section class="phpdocumentor-description"><p>Null if the linked post is not known.</p>
+</section>
+
+            </section>
+
+</article>
+                    <article
+        class="phpdocumentor-element
+            -method
+            -public
+                                                        "
+>
     <h4 class="phpdocumentor-element__name" id="method_run_step">
         run_step()
         <a href="classes/Graphic-Data-Transfer-Importer.html#method_run_step" class="headerlink"><i class="fas fa-link"></i></a>
@@ -1897,7 +2470,7 @@ get_link_targets().</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-importer.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-importer.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-importer.php">class-transfer-importer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">333</span>
+    <span class="phpdocumentor-element-found-in__line">410</span>
 
     </aside>
 
@@ -1920,9 +2493,11 @@ get_link_targets().</p>
             <dd class="phpdocumentor-argument-list__definition">
                     <section class="phpdocumentor-description"><p>Used by the first step only: 'links'
 (target key =&gt; post ID on this site, 0 to
-leave empty) and 'tabs' (source Figure ID =&gt;
-Modal tab number). Missing choices take the
-dry run's suggestion.</p>
+leave empty), 'tabs' (source Figure ID =&gt;
+Modal tab number), and 'update' and 'terms'
+(source IDs of the posts and Instance Types
+that update their match). Missing links and
+tabs take the dry run's suggestion.</p>
 </section>
 
             </dd>
@@ -1957,11 +2532,13 @@ report when done.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-importer.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-importer.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-importer.php">class-transfer-importer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">2098</span>
+    <span class="phpdocumentor-element-found-in__line">2844</span>
 
     </aside>
 
-        <p class="phpdocumentor-summary">Remove everything an import created and restore the About post.</p>
+        <p class="phpdocumentor-summary">Remove everything an import created and restore what it updated and
+the About post. An import cannot be undone while a later one that
+updated the same content has not been.</p>
 
     <code class="phpdocumentor-code phpdocumentor-signature ">
     <span class="phpdocumentor-signature__visibility">public</span>
@@ -2021,7 +2598,7 @@ report when done.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-importer.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-importer.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-importer.php">class-transfer-importer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">864</span>
+    <span class="phpdocumentor-element-found-in__line">1259</span>
 
     </aside>
 
@@ -2122,7 +2699,7 @@ report when done.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-importer.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-importer.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-importer.php">class-transfer-importer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">2045</span>
+    <span class="phpdocumentor-element-found-in__line">2789</span>
 
     </aside>
 
@@ -2161,6 +2738,53 @@ report when done.</p>
             -private
                                                         "
 >
+    <h4 class="phpdocumentor-element__name" id="method_backup_post">
+        backup_post()
+        <a href="classes/Graphic-Data-Transfer-Importer.html#method_backup_post" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-importer.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-importer.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-importer.php">class-transfer-importer.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">2718</span>
+
+    </aside>
+
+        <p class="phpdocumentor-summary">Back up a post before it is updated.</p>
+
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility">private</span>
+                    <span class="phpdocumentor-signature__name">backup_post</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">int&nbsp;</span><span class="phpdocumentor-signature__argument__name">$post_id</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">void</span></code>
+
+    <div class="phpdocumentor-label-line">
+        </div>
+    
+    
+        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
+    <dl class="phpdocumentor-argument-list">
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$post_id</span>
+                : <span class="phpdocumentor-argument-list__argument__type">int</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>Post ID.</p>
+</section>
+
+            </dd>
+            </dl>
+
+    
+
+        
+    
+    
+</article>
+                    <article
+        class="phpdocumentor-element
+            -method
+            -private
+                                                        "
+>
     <h4 class="phpdocumentor-element__name" id="method_complete_batch">
         complete_batch()
         <a href="classes/Graphic-Data-Transfer-Importer.html#method_complete_batch" class="headerlink"><i class="fas fa-link"></i></a>
@@ -2169,7 +2793,7 @@ report when done.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-importer.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-importer.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-importer.php">class-transfer-importer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">2072</span>
+    <span class="phpdocumentor-element-found-in__line">2816</span>
 
     </aside>
 
@@ -2204,7 +2828,7 @@ report when done.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-importer.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-importer.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-importer.php">class-transfer-importer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">400</span>
+    <span class="phpdocumentor-element-found-in__line">477</span>
 
     </aside>
 
@@ -2249,7 +2873,7 @@ the spreadsheets ('errors').</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-importer.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-importer.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-importer.php">class-transfer-importer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">1541</span>
+    <span class="phpdocumentor-element-found-in__line">2017</span>
 
     </aside>
 
@@ -2262,7 +2886,8 @@ the spreadsheets ('errors').</p>
     <div class="phpdocumentor-label-line">
         </div>
     
-        <section class="phpdocumentor-description"><p>Meta and references are written by finish_post().</p>
+        <section class="phpdocumentor-description"><p>Meta and references are written by finish_post(), and so is all of an
+update, so that one revision holds it.</p>
 </section>
 
         <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
@@ -2323,6 +2948,62 @@ the spreadsheets ('errors').</p>
             -private
                                     -static                    "
 >
+    <h4 class="phpdocumentor-element__name" id="method_delete_backups">
+        delete_backups()
+        <a href="classes/Graphic-Data-Transfer-Importer.html#method_delete_backups" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-importer.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-importer.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-importer.php">class-transfer-importer.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">2777</span>
+
+    </aside>
+
+        <p class="phpdocumentor-summary">Delete the backups of the posts an import updated.</p>
+
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility">private</span>
+            <span class="phpdocumentor-signature__static">static</span>        <span class="phpdocumentor-signature__name">delete_backups</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">string&nbsp;</span><span class="phpdocumentor-signature__argument__name">$batch_id</span></span><span class="phpdocumentor-signature__argument"><span>, </span><span class="phpdocumentor-signature__argument__type">array&lt;string|int, mixed&gt;&nbsp;</span><span class="phpdocumentor-signature__argument__name">$batch</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">void</span></code>
+
+    <div class="phpdocumentor-label-line">
+        </div>
+    
+    
+        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
+    <dl class="phpdocumentor-argument-list">
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$batch_id</span>
+                : <span class="phpdocumentor-argument-list__argument__type">string</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>Batch ID.</p>
+</section>
+
+            </dd>
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$batch</span>
+                : <span class="phpdocumentor-argument-list__argument__type">array&lt;string|int, mixed&gt;</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>Batch record.</p>
+</section>
+
+            </dd>
+            </dl>
+
+    
+
+        
+    
+    
+</article>
+                    <article
+        class="phpdocumentor-element
+            -method
+            -private
+                                    -static                    "
+>
     <h4 class="phpdocumentor-element__name" id="method_delete_folder">
         delete_folder()
         <a href="classes/Graphic-Data-Transfer-Importer.html#method_delete_folder" class="headerlink"><i class="fas fa-link"></i></a>
@@ -2331,7 +3012,7 @@ the spreadsheets ('errors').</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-importer.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-importer.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-importer.php">class-transfer-importer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">2305</span>
+    <span class="phpdocumentor-element-found-in__line">3075</span>
 
     </aside>
 
@@ -2378,7 +3059,7 @@ the spreadsheets ('errors').</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-importer.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-importer.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-importer.php">class-transfer-importer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">2244</span>
+    <span class="phpdocumentor-element-found-in__line">3014</span>
 
     </aside>
 
@@ -2425,7 +3106,7 @@ the spreadsheets ('errors').</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-importer.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-importer.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-importer.php">class-transfer-importer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">2257</span>
+    <span class="phpdocumentor-element-found-in__line">3027</span>
 
     </aside>
 
@@ -2452,6 +3133,75 @@ the spreadsheets ('errors').</p>
             -private
                                                         "
 >
+    <h4 class="phpdocumentor-element__name" id="method_describe_invalid">
+        describe_invalid()
+        <a href="classes/Graphic-Data-Transfer-Importer.html#method_describe_invalid" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-importer.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-importer.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-importer.php">class-transfer-importer.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">2333</span>
+
+    </aside>
+
+        <p class="phpdocumentor-summary">Describe a post with errors, for the report.</p>
+
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility">private</span>
+                    <span class="phpdocumentor-signature__name">describe_invalid</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">array&lt;string|int, mixed&gt;&nbsp;</span><span class="phpdocumentor-signature__argument__name">$entry</span></span><span class="phpdocumentor-signature__argument"><span>, </span><span class="phpdocumentor-signature__argument__type">int&nbsp;</span><span class="phpdocumentor-signature__argument__name">$post_id</span></span><span class="phpdocumentor-signature__argument"><span>, </span><span class="phpdocumentor-signature__argument__type">array&lt;string|int, mixed&gt;&nbsp;</span><span class="phpdocumentor-signature__argument__name">$plan</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">array&lt;string|int, mixed&gt;</span></code>
+
+    <div class="phpdocumentor-label-line">
+        </div>
+    
+    
+        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
+    <dl class="phpdocumentor-argument-list">
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$entry</span>
+                : <span class="phpdocumentor-argument-list__argument__type">array&lt;string|int, mixed&gt;</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>Package post.</p>
+</section>
+
+            </dd>
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$post_id</span>
+                : <span class="phpdocumentor-argument-list__argument__type">int</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>Post ID on this site.</p>
+</section>
+
+            </dd>
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$plan</span>
+                : <span class="phpdocumentor-argument-list__argument__type">array&lt;string|int, mixed&gt;</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>Planned action.</p>
+</section>
+
+            </dd>
+            </dl>
+
+    
+
+        
+    
+            <section>
+        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
+        <span class="phpdocumentor-signature__response_type">array&lt;string|int, mixed&gt;</span>
+            </section>
+
+</article>
+                    <article
+        class="phpdocumentor-element
+            -method
+            -private
+                                                        "
+>
     <h4 class="phpdocumentor-element__name" id="method_describe_plan">
         describe_plan()
         <a href="classes/Graphic-Data-Transfer-Importer.html#method_describe_plan" class="headerlink"><i class="fas fa-link"></i></a>
@@ -2460,7 +3210,7 @@ the spreadsheets ('errors').</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-importer.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-importer.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-importer.php">class-transfer-importer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">643</span>
+    <span class="phpdocumentor-element-found-in__line">735</span>
 
     </aside>
 
@@ -2511,7 +3261,7 @@ the spreadsheets ('errors').</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-importer.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-importer.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-importer.php">class-transfer-importer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">1807</span>
+    <span class="phpdocumentor-element-found-in__line">2450</span>
 
     </aside>
 
@@ -2598,7 +3348,7 @@ the spreadsheets ('errors').</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-importer.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-importer.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-importer.php">class-transfer-importer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">545</span>
+    <span class="phpdocumentor-element-found-in__line">624</span>
 
     </aside>
 
@@ -2673,7 +3423,7 @@ zip, so entries cannot be written outside their folder.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-importer.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-importer.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-importer.php">class-transfer-importer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">2331</span>
+    <span class="phpdocumentor-element-found-in__line">3101</span>
 
     </aside>
 
@@ -2737,7 +3487,7 @@ reports the message.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-importer.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-importer.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-importer.php">class-transfer-importer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">1158</span>
+    <span class="phpdocumentor-element-found-in__line">1575</span>
 
     </aside>
 
@@ -2780,7 +3530,7 @@ reports the message.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-importer.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-importer.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-importer.php">class-transfer-importer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">1196</span>
+    <span class="phpdocumentor-element-found-in__line">1613</span>
 
     </aside>
 
@@ -2829,25 +3579,24 @@ file, or 0.</p>
             -private
                                                         "
 >
-    <h4 class="phpdocumentor-element__name" id="method_find_existing_post">
-        find_existing_post()
-        <a href="classes/Graphic-Data-Transfer-Importer.html#method_find_existing_post" class="headerlink"><i class="fas fa-link"></i></a>
+    <h4 class="phpdocumentor-element__name" id="method_find_existing_term">
+        find_existing_term()
+        <a href="classes/Graphic-Data-Transfer-Importer.html#method_find_existing_term" class="headerlink"><i class="fas fa-link"></i></a>
 
     </h4>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-importer.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-importer.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-importer.php">class-transfer-importer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">1093</span>
+    <span class="phpdocumentor-element-found-in__line">1498</span>
 
     </aside>
 
-        <p class="phpdocumentor-summary">Find a post on this site that is the same as a package post: the
-original (when importing into the source site), an earlier import of
-it, or a post of the same type with the same slug.</p>
+        <p class="phpdocumentor-summary">The Instance Type on this site that a package term matches: the one a
+bulk import&#039;s row names, otherwise the one with the same slug.</p>
 
     <code class="phpdocumentor-code phpdocumentor-signature ">
     <span class="phpdocumentor-signature__visibility">private</span>
-                    <span class="phpdocumentor-signature__name">find_existing_post</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">string&nbsp;</span><span class="phpdocumentor-signature__argument__name">$post_type</span></span><span class="phpdocumentor-signature__argument"><span>, </span><span class="phpdocumentor-signature__argument__type">int&nbsp;</span><span class="phpdocumentor-signature__argument__name">$source_id</span></span><span class="phpdocumentor-signature__argument"><span>, </span><span class="phpdocumentor-signature__argument__type">string&nbsp;</span><span class="phpdocumentor-signature__argument__name">$slug</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">int</span></code>
+                    <span class="phpdocumentor-signature__name">find_existing_term</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">array&lt;string|int, mixed&gt;&nbsp;</span><span class="phpdocumentor-signature__argument__name">$term</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">int</span></code>
 
     <div class="phpdocumentor-label-line">
         </div>
@@ -2856,29 +3605,11 @@ it, or a post of the same type with the same slug.</p>
         <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
     <dl class="phpdocumentor-argument-list">
                     <dt class="phpdocumentor-argument-list__entry">
-                <span class="phpdocumentor-argument-list__argument__name">$post_type</span>
-                : <span class="phpdocumentor-argument-list__argument__type">string</span>
+                <span class="phpdocumentor-argument-list__argument__name">$term</span>
+                : <span class="phpdocumentor-argument-list__argument__type">array&lt;string|int, mixed&gt;</span>
                             </dt>
             <dd class="phpdocumentor-argument-list__definition">
-                    <section class="phpdocumentor-description"><p>Post type.</p>
-</section>
-
-            </dd>
-                    <dt class="phpdocumentor-argument-list__entry">
-                <span class="phpdocumentor-argument-list__argument__name">$source_id</span>
-                : <span class="phpdocumentor-argument-list__argument__type">int</span>
-                            </dt>
-            <dd class="phpdocumentor-argument-list__definition">
-                    <section class="phpdocumentor-description"><p>Source post ID.</p>
-</section>
-
-            </dd>
-                    <dt class="phpdocumentor-argument-list__entry">
-                <span class="phpdocumentor-argument-list__argument__name">$slug</span>
-                : <span class="phpdocumentor-argument-list__argument__type">string</span>
-                            </dt>
-            <dd class="phpdocumentor-argument-list__definition">
-                    <section class="phpdocumentor-description"><p>Source slug.</p>
+                    <section class="phpdocumentor-description"><p>Package term.</p>
 </section>
 
             </dd>
@@ -2892,7 +3623,7 @@ it, or a post of the same type with the same slug.</p>
         <h5 class="phpdocumentor-return-value__heading">Return values</h5>
         <span class="phpdocumentor-signature__response_type">int</span>
                     &mdash;
-                <section class="phpdocumentor-description"><p>Post ID, or 0.</p>
+                <section class="phpdocumentor-description"><p>Term ID, or 0.</p>
 </section>
 
             </section>
@@ -2912,7 +3643,7 @@ it, or a post of the same type with the same slug.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-importer.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-importer.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-importer.php">class-transfer-importer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">1105</span>
+    <span class="phpdocumentor-element-found-in__line">1516</span>
 
     </aside>
 
@@ -2976,16 +3707,17 @@ it, or a post of the same type with the same slug.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-importer.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-importer.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-importer.php">class-transfer-importer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">1130</span>
+    <span class="phpdocumentor-element-found-in__line">1543</span>
 
     </aside>
 
         <p class="phpdocumentor-summary">Find the post on this site that a source post ID refers to: the
-original itself when this is the source site, or an earlier import.</p>
+original itself when this is the source site, or an earlier import
+(preferring one with the given slug over a later copy of it).</p>
 
     <code class="phpdocumentor-code phpdocumentor-signature ">
     <span class="phpdocumentor-signature__visibility">private</span>
-                    <span class="phpdocumentor-signature__name">find_post_by_source</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">string&nbsp;</span><span class="phpdocumentor-signature__argument__name">$post_type</span></span><span class="phpdocumentor-signature__argument"><span>, </span><span class="phpdocumentor-signature__argument__type">int&nbsp;</span><span class="phpdocumentor-signature__argument__name">$source_id</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">int</span></code>
+                    <span class="phpdocumentor-signature__name">find_post_by_source</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">string&nbsp;</span><span class="phpdocumentor-signature__argument__name">$post_type</span></span><span class="phpdocumentor-signature__argument"><span>, </span><span class="phpdocumentor-signature__argument__type">int&nbsp;</span><span class="phpdocumentor-signature__argument__name">$source_id</span></span><span class="phpdocumentor-signature__argument"><span>[</span><span>, </span><span class="phpdocumentor-signature__argument__type">string&nbsp;</span><span class="phpdocumentor-signature__argument__name">$slug</span><span> = </span><span class="phpdocumentor-signature__argument__default-value">''</span><span> ]</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">int</span></code>
 
     <div class="phpdocumentor-label-line">
         </div>
@@ -3008,6 +3740,15 @@ original itself when this is the source site, or an earlier import.</p>
                             </dt>
             <dd class="phpdocumentor-argument-list__definition">
                     <section class="phpdocumentor-description"><p>Source post ID.</p>
+</section>
+
+            </dd>
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$slug</span>
+                : <span class="phpdocumentor-argument-list__argument__type">string</span>
+                 = <span class="phpdocumentor-argument-list__argument__default-value">''</span>            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>Source slug.</p>
 </section>
 
             </dd>
@@ -3041,7 +3782,7 @@ original itself when this is the source site, or an earlier import.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-importer.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-importer.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-importer.php">class-transfer-importer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">2230</span>
+    <span class="phpdocumentor-element-found-in__line">3000</span>
 
     </aside>
 
@@ -3076,7 +3817,7 @@ original itself when this is the source site, or an earlier import.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-importer.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-importer.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-importer.php">class-transfer-importer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">1632</span>
+    <span class="phpdocumentor-element-found-in__line">2158</span>
 
     </aside>
 
@@ -3140,6 +3881,96 @@ original itself when this is the source site, or an earlier import.</p>
         class="phpdocumentor-element
             -method
             -private
+                                    -static                    "
+>
+    <h4 class="phpdocumentor-element__name" id="method_get_backup_keys">
+        get_backup_keys()
+        <a href="classes/Graphic-Data-Transfer-Importer.html#method_get_backup_keys" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-importer.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-importer.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-importer.php">class-transfer-importer.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">2702</span>
+
+    </aside>
+
+        <p class="phpdocumentor-summary">Meta that an update can change, and so undo restores.</p>
+
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility">private</span>
+            <span class="phpdocumentor-signature__static">static</span>        <span class="phpdocumentor-signature__name">get_backup_keys</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">string&nbsp;</span><span class="phpdocumentor-signature__argument__name">$type</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">array&lt;string|int, string&gt;</span></code>
+
+    <div class="phpdocumentor-label-line">
+        </div>
+    
+    
+        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
+    <dl class="phpdocumentor-argument-list">
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$type</span>
+                : <span class="phpdocumentor-argument-list__argument__type">string</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>Post type.</p>
+</section>
+
+            </dd>
+            </dl>
+
+    
+
+        
+    
+            <section>
+        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
+        <span class="phpdocumentor-signature__response_type">array&lt;string|int, string&gt;</span>
+            </section>
+
+</article>
+                    <article
+        class="phpdocumentor-element
+            -method
+            -private
+                                                        "
+>
+    <h4 class="phpdocumentor-element__name" id="method_get_batch">
+        get_batch()
+        <a href="classes/Graphic-Data-Transfer-Importer.html#method_get_batch" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-importer.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-importer.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-importer.php">class-transfer-importer.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">2692</span>
+
+    </aside>
+
+        <p class="phpdocumentor-summary">The current batch record.</p>
+
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility">private</span>
+                    <span class="phpdocumentor-signature__name">get_batch</span><span>(</span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">array&lt;string|int, mixed&gt;</span></code>
+
+    <div class="phpdocumentor-label-line">
+        </div>
+    
+    
+    
+    
+
+        
+    
+            <section>
+        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
+        <span class="phpdocumentor-signature__response_type">array&lt;string|int, mixed&gt;</span>
+            </section>
+
+</article>
+                    <article
+        class="phpdocumentor-element
+            -method
+            -private
                                                         "
 >
     <h4 class="phpdocumentor-element__name" id="method_get_checksum">
@@ -3150,7 +3981,7 @@ original itself when this is the source site, or an earlier import.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-importer.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-importer.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-importer.php">class-transfer-importer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">561</span>
+    <span class="phpdocumentor-element-found-in__line">640</span>
 
     </aside>
 
@@ -3193,6 +4024,61 @@ original itself when this is the source site, or an earlier import.</p>
             -private
                                                         "
 >
+    <h4 class="phpdocumentor-element__name" id="method_get_chosen_link">
+        get_chosen_link()
+        <a href="classes/Graphic-Data-Transfer-Importer.html#method_get_chosen_link" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-importer.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-importer.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-importer.php">class-transfer-importer.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">923</span>
+
+    </aside>
+
+        <p class="phpdocumentor-summary">The post on this site chosen (or, before that, suggested) for a link.</p>
+
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility">private</span>
+                    <span class="phpdocumentor-signature__name">get_chosen_link</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">string&nbsp;</span><span class="phpdocumentor-signature__argument__name">$key</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">int</span></code>
+
+    <div class="phpdocumentor-label-line">
+        </div>
+    
+    
+        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
+    <dl class="phpdocumentor-argument-list">
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$key</span>
+                : <span class="phpdocumentor-argument-list__argument__type">string</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>Target key.</p>
+</section>
+
+            </dd>
+            </dl>
+
+    
+
+        
+    
+            <section>
+        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
+        <span class="phpdocumentor-signature__response_type">int</span>
+                    &mdash;
+                <section class="phpdocumentor-description"><p>Post ID, or 0.</p>
+</section>
+
+            </section>
+
+</article>
+                    <article
+        class="phpdocumentor-element
+            -method
+            -private
+                                                        "
+>
     <h4 class="phpdocumentor-element__name" id="method_get_link_options">
         get_link_options()
         <a href="classes/Graphic-Data-Transfer-Importer.html#method_get_link_options" class="headerlink"><i class="fas fa-link"></i></a>
@@ -3201,7 +4087,7 @@ original itself when this is the source site, or an earlier import.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-importer.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-importer.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-importer.php">class-transfer-importer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">928</span>
+    <span class="phpdocumentor-element-found-in__line">1323</span>
 
     </aside>
 
@@ -3254,7 +4140,7 @@ be narrowed; Modals also carry their tabs.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-importer.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-importer.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-importer.php">class-transfer-importer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">783</span>
+    <span class="phpdocumentor-element-found-in__line">1178</span>
 
     </aside>
 
@@ -3303,6 +4189,218 @@ title, required, parent, used_by and suggested (post ID or 0).</p>
             -private
                                                         "
 >
+    <h4 class="phpdocumentor-element__name" id="method_get_link_token">
+        get_link_token()
+        <a href="classes/Graphic-Data-Transfer-Importer.html#method_get_link_token" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-importer.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-importer.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-importer.php">class-transfer-importer.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">936</span>
+
+    </aside>
+
+        <p class="phpdocumentor-summary">Name for a post on this site when comparing links: &quot;s:&lt;source ID&gt;&quot; if a
+package post matches it, as for links inside the package, otherwise
+its ID.</p>
+
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility">private</span>
+                    <span class="phpdocumentor-signature__name">get_link_token</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">int&nbsp;</span><span class="phpdocumentor-signature__argument__name">$post_id</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">string</span></code>
+
+    <div class="phpdocumentor-label-line">
+        </div>
+    
+    
+        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
+    <dl class="phpdocumentor-argument-list">
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$post_id</span>
+                : <span class="phpdocumentor-argument-list__argument__type">int</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>Post ID, or 0.</p>
+</section>
+
+            </dd>
+            </dl>
+
+    
+
+        
+    
+            <section>
+        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
+        <span class="phpdocumentor-signature__response_type">string</span>
+            </section>
+
+</article>
+                    <article
+        class="phpdocumentor-element
+            -method
+            -private
+                                                        "
+>
+    <h4 class="phpdocumentor-element__name" id="method_get_lock">
+        get_lock()
+        <a href="classes/Graphic-Data-Transfer-Importer.html#method_get_lock" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-importer.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-importer.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-importer.php">class-transfer-importer.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">841</span>
+
+    </aside>
+
+        <p class="phpdocumentor-summary">Name of the other user who is editing a post, if there is one.</p>
+
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility">private</span>
+                    <span class="phpdocumentor-signature__name">get_lock</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">int&nbsp;</span><span class="phpdocumentor-signature__argument__name">$post_id</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">string</span></code>
+
+    <div class="phpdocumentor-label-line">
+        </div>
+    
+    
+        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
+    <dl class="phpdocumentor-argument-list">
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$post_id</span>
+                : <span class="phpdocumentor-argument-list__argument__type">int</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>Post ID.</p>
+</section>
+
+            </dd>
+            </dl>
+
+    
+
+        
+    
+            <section>
+        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
+        <span class="phpdocumentor-signature__response_type">string</span>
+            </section>
+
+</article>
+                    <article
+        class="phpdocumentor-element
+            -method
+            -private
+                                                        "
+>
+    <h4 class="phpdocumentor-element__name" id="method_get_meta_to_check">
+        get_meta_to_check()
+        <a href="classes/Graphic-Data-Transfer-Importer.html#method_get_meta_to_check" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-importer.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-importer.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-importer.php">class-transfer-importer.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">892</span>
+
+    </aside>
+
+        <p class="phpdocumentor-summary">A package post&#039;s fields with its links as validation compares them
+(see get_link_token()).</p>
+
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility">private</span>
+                    <span class="phpdocumentor-signature__name">get_meta_to_check</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">int&nbsp;</span><span class="phpdocumentor-signature__argument__name">$source_id</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">array&lt;string|int, mixed&gt;</span></code>
+
+    <div class="phpdocumentor-label-line">
+        </div>
+    
+    
+        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
+    <dl class="phpdocumentor-argument-list">
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$source_id</span>
+                : <span class="phpdocumentor-argument-list__argument__type">int</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>Source post ID.</p>
+</section>
+
+            </dd>
+            </dl>
+
+    
+
+        
+    
+            <section>
+        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
+        <span class="phpdocumentor-signature__response_type">array&lt;string|int, mixed&gt;</span>
+            </section>
+
+</article>
+                    <article
+        class="phpdocumentor-element
+            -method
+            -private
+                                                        "
+>
+    <h4 class="phpdocumentor-element__name" id="method_get_named_post">
+        get_named_post()
+        <a href="classes/Graphic-Data-Transfer-Importer.html#method_get_named_post" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-importer.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-importer.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-importer.php">class-transfer-importer.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">1486</span>
+
+    </aside>
+
+        <p class="phpdocumentor-summary">The post that a bulk import&#039;s row matches (see
+Graphic_Data_Transfer_Tsv::match_row()).</p>
+
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility">private</span>
+                    <span class="phpdocumentor-signature__name">get_named_post</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">array&lt;string|int, mixed&gt;&nbsp;</span><span class="phpdocumentor-signature__argument__name">$entry</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">int</span></code>
+
+    <div class="phpdocumentor-label-line">
+        </div>
+    
+    
+        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
+    <dl class="phpdocumentor-argument-list">
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$entry</span>
+                : <span class="phpdocumentor-argument-list__argument__type">array&lt;string|int, mixed&gt;</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>Package post.</p>
+</section>
+
+            </dd>
+            </dl>
+
+    
+
+        
+    
+            <section>
+        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
+        <span class="phpdocumentor-signature__response_type">int</span>
+                    &mdash;
+                <section class="phpdocumentor-description"><p>Post ID, or 0.</p>
+</section>
+
+            </section>
+
+</article>
+                    <article
+        class="phpdocumentor-element
+            -method
+            -private
+                                                        "
+>
     <h4 class="phpdocumentor-element__name" id="method_get_option_label">
         get_option_label()
         <a href="classes/Graphic-Data-Transfer-Importer.html#method_get_option_label" class="headerlink"><i class="fas fa-link"></i></a>
@@ -3311,7 +4409,7 @@ title, required, parent, used_by and suggested (post ID or 0).</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-importer.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-importer.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-importer.php">class-transfer-importer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">981</span>
+    <span class="phpdocumentor-element-found-in__line">1376</span>
 
     </aside>
 
@@ -3363,7 +4461,7 @@ site.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-importer.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-importer.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-importer.php">class-transfer-importer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">2295</span>
+    <span class="phpdocumentor-element-found-in__line">3065</span>
 
     </aside>
 
@@ -3402,7 +4500,7 @@ site.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-importer.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-importer.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-importer.php">class-transfer-importer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">708</span>
+    <span class="phpdocumentor-element-found-in__line">1103</span>
 
     </aside>
 
@@ -3441,7 +4539,7 @@ site.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-importer.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-importer.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-importer.php">class-transfer-importer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">1245</span>
+    <span class="phpdocumentor-element-found-in__line">1666</span>
 
     </aside>
 
@@ -3497,7 +4595,7 @@ part of the path made safe.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-importer.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-importer.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-importer.php">class-transfer-importer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">2206</span>
+    <span class="phpdocumentor-element-found-in__line">2976</span>
 
     </aside>
 
@@ -3548,7 +4646,7 @@ part of the path made safe.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-importer.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-importer.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-importer.php">class-transfer-importer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">1037</span>
+    <span class="phpdocumentor-element-found-in__line">1433</span>
 
     </aside>
 
@@ -3600,7 +4698,7 @@ recorded by the exporter.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-importer.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-importer.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-importer.php">class-transfer-importer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">589</span>
+    <span class="phpdocumentor-element-found-in__line">668</span>
 
     </aside>
 
@@ -3651,7 +4749,7 @@ recorded by the exporter.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-importer.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-importer.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-importer.php">class-transfer-importer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">570</span>
+    <span class="phpdocumentor-element-found-in__line">649</span>
 
     </aside>
 
@@ -3690,7 +4788,7 @@ recorded by the exporter.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-importer.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-importer.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-importer.php">class-transfer-importer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">1402</span>
+    <span class="phpdocumentor-element-found-in__line">1823</span>
 
     </aside>
 
@@ -3745,7 +4843,7 @@ recorded by the exporter.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-importer.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-importer.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-importer.php">class-transfer-importer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">900</span>
+    <span class="phpdocumentor-element-found-in__line">1295</span>
 
     </aside>
 
@@ -3790,7 +4888,7 @@ the key of its Modal's target.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-importer.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-importer.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-importer.php">class-transfer-importer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">1954</span>
+    <span class="phpdocumentor-element-found-in__line">2597</span>
 
     </aside>
 
@@ -3870,7 +4968,7 @@ the key of its Modal's target.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-importer.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-importer.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-importer.php">class-transfer-importer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">731</span>
+    <span class="phpdocumentor-element-found-in__line">1126</span>
 
     </aside>
 
@@ -3911,7 +5009,7 @@ warning (for example &quot;Figure: figure_new, figure_other; Scene: x&quot;), or
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-importer.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-importer.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-importer.php">class-transfer-importer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">1904</span>
+    <span class="phpdocumentor-element-found-in__line">2547</span>
 
     </aside>
 
@@ -3951,7 +5049,7 @@ media URLs win over the site URL they start with.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-importer.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-importer.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-importer.php">class-transfer-importer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">2286</span>
+    <span class="phpdocumentor-element-found-in__line">3056</span>
 
     </aside>
 
@@ -3990,7 +5088,7 @@ media URLs win over the site URL they start with.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-importer.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-importer.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-importer.php">class-transfer-importer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">2270</span>
+    <span class="phpdocumentor-element-found-in__line">3040</span>
 
     </aside>
 
@@ -4033,7 +5131,7 @@ media URLs win over the site URL they start with.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-importer.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-importer.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-importer.php">class-transfer-importer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">1432</span>
+    <span class="phpdocumentor-element-found-in__line">1853</span>
 
     </aside>
 
@@ -4084,7 +5182,7 @@ media URLs win over the site URL they start with.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-importer.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-importer.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-importer.php">class-transfer-importer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">1593</span>
+    <span class="phpdocumentor-element-found-in__line">2073</span>
 
     </aside>
 
@@ -4127,7 +5225,7 @@ media URLs win over the site URL they start with.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-importer.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-importer.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-importer.php">class-transfer-importer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">1293</span>
+    <span class="phpdocumentor-element-found-in__line">1714</span>
 
     </aside>
 
@@ -4182,7 +5280,7 @@ media URLs win over the site URL they start with.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-importer.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-importer.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-importer.php">class-transfer-importer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">1269</span>
+    <span class="phpdocumentor-element-found-in__line">1690</span>
 
     </aside>
 
@@ -4217,7 +5315,7 @@ media URLs win over the site URL they start with.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-importer.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-importer.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-importer.php">class-transfer-importer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">1498</span>
+    <span class="phpdocumentor-element-found-in__line">1922</span>
 
     </aside>
 
@@ -4258,6 +5356,75 @@ media URLs win over the site URL they start with.</p>
         class="phpdocumentor-element
             -method
             -private
+                                                        "
+>
+    <h4 class="phpdocumentor-element__name" id="method_is_icon_claimed">
+        is_icon_claimed()
+        <a href="classes/Graphic-Data-Transfer-Importer.html#method_is_icon_claimed" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-importer.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-importer.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-importer.php">class-transfer-importer.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">1022</span>
+
+    </aside>
+
+        <p class="phpdocumentor-summary">Whether another Modal of the same Scene has an icon.</p>
+
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility">private</span>
+                    <span class="phpdocumentor-signature__name">is_icon_claimed</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">int&nbsp;</span><span class="phpdocumentor-signature__argument__name">$source_id</span></span><span class="phpdocumentor-signature__argument"><span>, </span><span class="phpdocumentor-signature__argument__type">string&nbsp;</span><span class="phpdocumentor-signature__argument__name">$icon</span></span><span class="phpdocumentor-signature__argument"><span>, </span><span class="phpdocumentor-signature__argument__type">string&nbsp;</span><span class="phpdocumentor-signature__argument__name">$scene</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">bool</span></code>
+
+    <div class="phpdocumentor-label-line">
+        </div>
+    
+    
+        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
+    <dl class="phpdocumentor-argument-list">
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$source_id</span>
+                : <span class="phpdocumentor-argument-list__argument__type">int</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>Modal being checked.</p>
+</section>
+
+            </dd>
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$icon</span>
+                : <span class="phpdocumentor-argument-list__argument__type">string</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>Icon ID.</p>
+</section>
+
+            </dd>
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$scene</span>
+                : <span class="phpdocumentor-argument-list__argument__type">string</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>Scene, from get_link_token().</p>
+</section>
+
+            </dd>
+            </dl>
+
+    
+
+        
+    
+            <section>
+        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
+        <span class="phpdocumentor-signature__response_type">bool</span>
+            </section>
+
+</article>
+                    <article
+        class="phpdocumentor-element
+            -method
+            -private
                                     -static                    "
 >
     <h4 class="phpdocumentor-element__name" id="method_is_id">
@@ -4268,7 +5435,7 @@ media URLs win over the site URL they start with.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-importer.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-importer.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-importer.php">class-transfer-importer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">2341</span>
+    <span class="phpdocumentor-element-found-in__line">3111</span>
 
     </aside>
 
@@ -4319,7 +5486,7 @@ media URLs win over the site URL they start with.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-importer.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-importer.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-importer.php">class-transfer-importer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">1075</span>
+    <span class="phpdocumentor-element-found-in__line">1471</span>
 
     </aside>
 
@@ -4379,7 +5546,7 @@ media URLs win over the site URL they start with.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-importer.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-importer.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-importer.php">class-transfer-importer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">579</span>
+    <span class="phpdocumentor-element-found-in__line">658</span>
 
     </aside>
 
@@ -4418,7 +5585,7 @@ media URLs win over the site URL they start with.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-importer.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-importer.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-importer.php">class-transfer-importer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">602</span>
+    <span class="phpdocumentor-element-found-in__line">681</span>
 
     </aside>
 
@@ -4457,7 +5624,7 @@ media URLs win over the site URL they start with.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-importer.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-importer.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-importer.php">class-transfer-importer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">1418</span>
+    <span class="phpdocumentor-element-found-in__line">1839</span>
 
     </aside>
 
@@ -4518,6 +5685,44 @@ media URLs win over the site URL they start with.</p>
             -private
                                                         "
 >
+    <h4 class="phpdocumentor-element__name" id="method_name_updated_data_files">
+        name_updated_data_files()
+        <a href="classes/Graphic-Data-Transfer-Importer.html#method_name_updated_data_files" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-importer.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-importer.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-importer.php">class-transfer-importer.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">2122</span>
+
+    </aside>
+
+        <p class="phpdocumentor-summary">Name the data files of updated Figures. Files that are already in the
+Figure&#039;s folder keep their name; otherwise all the Figure&#039;s new files
+get a name ending that is free, because its revisions may still use
+the earlier files.</p>
+
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility">private</span>
+                    <span class="phpdocumentor-signature__name">name_updated_data_files</span><span>(</span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">void</span></code>
+
+    <div class="phpdocumentor-label-line">
+        </div>
+    
+    
+    
+    
+
+        
+    
+    
+</article>
+                    <article
+        class="phpdocumentor-element
+            -method
+            -private
+                                                        "
+>
     <h4 class="phpdocumentor-element__name" id="method_open">
         open()
         <a href="classes/Graphic-Data-Transfer-Importer.html#method_open" class="headerlink"><i class="fas fa-link"></i></a>
@@ -4526,7 +5731,7 @@ media URLs win over the site URL they start with.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-importer.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-importer.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-importer.php">class-transfer-importer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">428</span>
+    <span class="phpdocumentor-element-found-in__line">505</span>
 
     </aside>
 
@@ -4557,6 +5762,95 @@ media URLs win over the site URL they start with.</p>
             -private
                                                         "
 >
+    <h4 class="phpdocumentor-element__name" id="method_prepare_figure_update">
+        prepare_figure_update()
+        <a href="classes/Graphic-Data-Transfer-Importer.html#method_prepare_figure_update" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-importer.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-importer.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-importer.php">class-transfer-importer.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">2356</span>
+
+    </aside>
+
+        <p class="phpdocumentor-summary">Adjust a Figure&#039;s fields for an update: leave out a chart that has not
+changed, keep data files the package does not have, and use the names
+the data files were given.</p>
+
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility">private</span>
+                    <span class="phpdocumentor-signature__name">prepare_figure_update</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">array&lt;string|int, mixed&gt;&nbsp;</span><span class="phpdocumentor-signature__argument__name">$meta</span></span><span class="phpdocumentor-signature__argument"><span>, </span><span class="phpdocumentor-signature__argument__type">array&lt;string|int, mixed&gt;&nbsp;</span><span class="phpdocumentor-signature__argument__name">$entry</span></span><span class="phpdocumentor-signature__argument"><span>, </span><span class="phpdocumentor-signature__argument__type">int&nbsp;</span><span class="phpdocumentor-signature__argument__name">$source_id</span></span><span class="phpdocumentor-signature__argument"><span>, </span><span class="phpdocumentor-signature__argument__type">int&nbsp;</span><span class="phpdocumentor-signature__argument__name">$post_id</span></span><span class="phpdocumentor-signature__argument"><span>, </span><span class="phpdocumentor-signature__argument__type">array&lt;string|int, mixed&gt;&nbsp;</span><span class="phpdocumentor-signature__argument__name">$data_paths</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">array&lt;string|int, mixed&gt;</span></code>
+
+    <div class="phpdocumentor-label-line">
+        </div>
+    
+    
+        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
+    <dl class="phpdocumentor-argument-list">
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$meta</span>
+                : <span class="phpdocumentor-argument-list__argument__type">array&lt;string|int, mixed&gt;</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>Fields.</p>
+</section>
+
+            </dd>
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$entry</span>
+                : <span class="phpdocumentor-argument-list__argument__type">array&lt;string|int, mixed&gt;</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>Package post.</p>
+</section>
+
+            </dd>
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$source_id</span>
+                : <span class="phpdocumentor-argument-list__argument__type">int</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>Source Figure ID.</p>
+</section>
+
+            </dd>
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$post_id</span>
+                : <span class="phpdocumentor-argument-list__argument__type">int</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>Figure being updated.</p>
+</section>
+
+            </dd>
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$data_paths</span>
+                : <span class="phpdocumentor-argument-list__argument__type">array&lt;string|int, mixed&gt;</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>Meta key =&gt; new data file path.</p>
+</section>
+
+            </dd>
+            </dl>
+
+    
+
+        
+    
+            <section>
+        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
+        <span class="phpdocumentor-signature__response_type">array&lt;string|int, mixed&gt;</span>
+            </section>
+
+</article>
+                    <article
+        class="phpdocumentor-element
+            -method
+            -private
+                                                        "
+>
     <h4 class="phpdocumentor-element__name" id="method_record_batch_file">
         record_batch_file()
         <a href="classes/Graphic-Data-Transfer-Importer.html#method_record_batch_file" class="headerlink"><i class="fas fa-link"></i></a>
@@ -4565,7 +5859,7 @@ media URLs win over the site URL they start with.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-importer.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-importer.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-importer.php">class-transfer-importer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">2032</span>
+    <span class="phpdocumentor-element-found-in__line">2680</span>
 
     </aside>
 
@@ -4612,7 +5906,7 @@ media URLs win over the site URL they start with.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-importer.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-importer.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-importer.php">class-transfer-importer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">1181</span>
+    <span class="phpdocumentor-element-found-in__line">1598</span>
 
     </aside>
 
@@ -4667,6 +5961,70 @@ post, otherwise the post the user chose for it.</p>
         class="phpdocumentor-element
             -method
             -private
+                                    -static                    "
+>
+    <h4 class="phpdocumentor-element__name" id="method_restore_post">
+        restore_post()
+        <a href="classes/Graphic-Data-Transfer-Importer.html#method_restore_post" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-importer.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-importer.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-importer.php">class-transfer-importer.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">2746</span>
+
+    </aside>
+
+        <p class="phpdocumentor-summary">Put an updated post back as it was before an import.</p>
+
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility">private</span>
+            <span class="phpdocumentor-signature__static">static</span>        <span class="phpdocumentor-signature__name">restore_post</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">string&nbsp;</span><span class="phpdocumentor-signature__argument__name">$batch_id</span></span><span class="phpdocumentor-signature__argument"><span>, </span><span class="phpdocumentor-signature__argument__type">int&nbsp;</span><span class="phpdocumentor-signature__argument__name">$post_id</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">bool</span></code>
+
+    <div class="phpdocumentor-label-line">
+        </div>
+    
+    
+        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
+    <dl class="phpdocumentor-argument-list">
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$batch_id</span>
+                : <span class="phpdocumentor-argument-list__argument__type">string</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>Batch ID.</p>
+</section>
+
+            </dd>
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$post_id</span>
+                : <span class="phpdocumentor-argument-list__argument__type">int</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>Post ID.</p>
+</section>
+
+            </dd>
+            </dl>
+
+    
+
+        
+    
+            <section>
+        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
+        <span class="phpdocumentor-signature__response_type">bool</span>
+                    &mdash;
+                <section class="phpdocumentor-description"><p>Whether it was restored.</p>
+</section>
+
+            </section>
+
+</article>
+                    <article
+        class="phpdocumentor-element
+            -method
+            -private
                                                         "
 >
     <h4 class="phpdocumentor-element__name" id="method_rewrite_figure_id">
@@ -4677,7 +6035,7 @@ post, otherwise the post the user chose for it.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-importer.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-importer.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-importer.php">class-transfer-importer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">1860</span>
+    <span class="phpdocumentor-element-found-in__line">2503</span>
 
     </aside>
 
@@ -4743,7 +6101,7 @@ its saved rendering) at the new figure ID.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-importer.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-importer.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-importer.php">class-transfer-importer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">1885</span>
+    <span class="phpdocumentor-element-found-in__line">2528</span>
 
     </aside>
 
@@ -4791,7 +6149,7 @@ their equivalents on this site.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-importer.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-importer.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-importer.php">class-transfer-importer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">2221</span>
+    <span class="phpdocumentor-element-found-in__line">2991</span>
 
     </aside>
 
@@ -4818,6 +6176,57 @@ their equivalents on this site.</p>
             -private
                                                         "
 >
+    <h4 class="phpdocumentor-element__name" id="method_set_actions">
+        set_actions()
+        <a href="classes/Graphic-Data-Transfer-Importer.html#method_set_actions" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-importer.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-importer.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-importer.php">class-transfer-importer.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">1071</span>
+
+    </aside>
+
+        <p class="phpdocumentor-summary">Apply the user&#039;s choices of what to update, then check every post with
+all the choices made.</p>
+
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility">private</span>
+                    <span class="phpdocumentor-signature__name">set_actions</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">array&lt;string|int, mixed&gt;&nbsp;</span><span class="phpdocumentor-signature__argument__name">$choices</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">void</span></code>
+
+    <div class="phpdocumentor-label-line">
+        </div>
+    
+        <section class="phpdocumentor-description"><p>A new post with errors is held, and an update with errors, or without
+a required parent, is not made.</p>
+</section>
+
+        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
+    <dl class="phpdocumentor-argument-list">
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$choices</span>
+                : <span class="phpdocumentor-argument-list__argument__type">array&lt;string|int, mixed&gt;</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>'update' and 'terms'; see run_step().</p>
+</section>
+
+            </dd>
+            </dl>
+
+    
+
+        
+    
+    
+</article>
+                    <article
+        class="phpdocumentor-element
+            -method
+            -private
+                                                        "
+>
     <h4 class="phpdocumentor-element__name" id="method_set_choices">
         set_choices()
         <a href="classes/Graphic-Data-Transfer-Importer.html#method_set_choices" class="headerlink"><i class="fas fa-link"></i></a>
@@ -4826,7 +6235,7 @@ their equivalents on this site.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-importer.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-importer.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-importer.php">class-transfer-importer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">996</span>
+    <span class="phpdocumentor-element-found-in__line">1391</span>
 
     </aside>
 
@@ -4878,7 +6287,7 @@ not given takes the suggestion.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-importer.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-importer.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-importer.php">class-transfer-importer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">1346</span>
+    <span class="phpdocumentor-element-found-in__line">1767</span>
 
     </aside>
 
@@ -4933,7 +6342,7 @@ not given takes the suggestion.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-importer.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-importer.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-importer.php">class-transfer-importer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">1986</span>
+    <span class="phpdocumentor-element-found-in__line">2629</span>
 
     </aside>
 
@@ -4976,7 +6385,7 @@ not given takes the suggestion.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-importer.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-importer.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-importer.php">class-transfer-importer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">1063</span>
+    <span class="phpdocumentor-element-found-in__line">1459</span>
 
     </aside>
 
@@ -5051,7 +6460,7 @@ with the same slug.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-importer.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-importer.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-importer.php">class-transfer-importer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">2017</span>
+    <span class="phpdocumentor-element-found-in__line">2665</span>
 
     </aside>
 
@@ -5090,6 +6499,215 @@ with the same slug.</p>
             -private
                                                         "
 >
+    <h4 class="phpdocumentor-element__name" id="method_update_post">
+        update_post()
+        <a href="classes/Graphic-Data-Transfer-Importer.html#method_update_post" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-importer.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-importer.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-importer.php">class-transfer-importer.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">2395</span>
+
+    </aside>
+
+        <p class="phpdocumentor-summary">Update a post&#039;s core fields with those the package holds. Its author,
+date and WordPress status stay as they are. Saves the revision, so the
+post&#039;s meta must have been written.</p>
+
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility">private</span>
+                    <span class="phpdocumentor-signature__name">update_post</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">int&nbsp;</span><span class="phpdocumentor-signature__argument__name">$post_id</span></span><span class="phpdocumentor-signature__argument"><span>, </span><span class="phpdocumentor-signature__argument__type">array&lt;string|int, mixed&gt;&nbsp;</span><span class="phpdocumentor-signature__argument__name">$entry</span></span><span class="phpdocumentor-signature__argument"><span>, </span><span class="phpdocumentor-signature__argument__type">string&nbsp;</span><span class="phpdocumentor-signature__argument__name">$content</span></span><span class="phpdocumentor-signature__argument"><span>, </span><span class="phpdocumentor-signature__argument__type">string&nbsp;</span><span class="phpdocumentor-signature__argument__name">$excerpt</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">void</span></code>
+
+    <div class="phpdocumentor-label-line">
+        </div>
+    
+    
+        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
+    <dl class="phpdocumentor-argument-list">
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$post_id</span>
+                : <span class="phpdocumentor-argument-list__argument__type">int</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>Post ID.</p>
+</section>
+
+            </dd>
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$entry</span>
+                : <span class="phpdocumentor-argument-list__argument__type">array&lt;string|int, mixed&gt;</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>Package post.</p>
+</section>
+
+            </dd>
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$content</span>
+                : <span class="phpdocumentor-argument-list__argument__type">string</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>Content for this site.</p>
+</section>
+
+            </dd>
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$excerpt</span>
+                : <span class="phpdocumentor-argument-list__argument__type">string</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>Excerpt for this site.</p>
+</section>
+
+            </dd>
+            </dl>
+
+    
+    <h5 class="phpdocumentor-tag-list__heading" id="method_update_post_tags">
+        Tags
+        <a href="classes/Graphic-Data-Transfer-Importer.html#method_update_post_tags" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h5>
+    <dl class="phpdocumentor-tag-list">
+                    <dt class="phpdocumentor-tag-list__entry">
+                <span class="phpdocumentor-tag__name">throws</span>
+            </dt>
+                            <dd class="phpdocumentor-tag-list__definition">
+                                                                <span class="phpdocumentor-tag-link"><abbr title="\RuntimeException">RuntimeException</abbr></span>
+                                                                                        <section class="phpdocumentor-description"><p>When the post cannot be saved.</p>
+</section>
+
+                                    </dd>
+                        </dl>
+
+        
+    
+    
+</article>
+                    <article
+        class="phpdocumentor-element
+            -method
+            -private
+                                                        "
+>
+    <h4 class="phpdocumentor-element__name" id="method_update_term">
+        update_term()
+        <a href="classes/Graphic-Data-Transfer-Importer.html#method_update_term" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-importer.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-importer.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-importer.php">class-transfer-importer.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">1967</span>
+
+    </aside>
+
+        <p class="phpdocumentor-summary">Update an Instance Type, after backing it up.</p>
+
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility">private</span>
+                    <span class="phpdocumentor-signature__name">update_term</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">int&nbsp;</span><span class="phpdocumentor-signature__argument__name">$term_id</span></span><span class="phpdocumentor-signature__argument"><span>, </span><span class="phpdocumentor-signature__argument__type">array&lt;string|int, mixed&gt;&nbsp;</span><span class="phpdocumentor-signature__argument__name">$term</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">void</span></code>
+
+    <div class="phpdocumentor-label-line">
+        </div>
+    
+    
+        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
+    <dl class="phpdocumentor-argument-list">
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$term_id</span>
+                : <span class="phpdocumentor-argument-list__argument__type">int</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>Term ID.</p>
+</section>
+
+            </dd>
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$term</span>
+                : <span class="phpdocumentor-argument-list__argument__type">array&lt;string|int, mixed&gt;</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>Package term.</p>
+</section>
+
+            </dd>
+            </dl>
+
+    
+
+        
+    
+    
+</article>
+                    <article
+        class="phpdocumentor-element
+            -method
+            -private
+                                                        "
+>
+    <h4 class="phpdocumentor-element__name" id="method_validate">
+        validate()
+        <a href="classes/Graphic-Data-Transfer-Importer.html#method_validate" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-importer.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-importer.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-importer.php">class-transfer-importer.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">858</span>
+
+    </aside>
+
+        <p class="phpdocumentor-summary">Check a package post as its edit screen would check it.</p>
+
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility">private</span>
+                    <span class="phpdocumentor-signature__name">validate</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">int&nbsp;</span><span class="phpdocumentor-signature__argument__name">$source_id</span></span><span class="phpdocumentor-signature__argument"><span>, </span><span class="phpdocumentor-signature__argument__type">bool&nbsp;</span><span class="phpdocumentor-signature__argument__name">$update</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">array{errors: string[], warnings: string[], urls: array<string,string>}</span></code>
+
+    <div class="phpdocumentor-label-line">
+        </div>
+    
+    
+        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
+    <dl class="phpdocumentor-argument-list">
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$source_id</span>
+                : <span class="phpdocumentor-argument-list__argument__type">int</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>Source post ID.</p>
+</section>
+
+            </dd>
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$update</span>
+                : <span class="phpdocumentor-argument-list__argument__type">bool</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>Whether it updates the post it matches, whose
+fields then stand in for those it does not hold.</p>
+</section>
+
+            </dd>
+            </dl>
+
+    
+
+        
+    
+            <section>
+        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
+        <span class="phpdocumentor-signature__response_type">array{errors: string[], warnings: string[], urls: array<string,string>}</span>
+            </section>
+
+</article>
+                    <article
+        class="phpdocumentor-element
+            -method
+            -private
+                                                        "
+>
     <h4 class="phpdocumentor-element__name" id="method_walk_block_references">
         walk_block_references()
         <a href="classes/Graphic-Data-Transfer-Importer.html#method_walk_block_references" class="headerlink"><i class="fas fa-link"></i></a>
@@ -5098,7 +6716,7 @@ with the same slug.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-importer.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-importer.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-importer.php">class-transfer-importer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">1834</span>
+    <span class="phpdocumentor-element-found-in__line">2477</span>
 
     </aside>
 
@@ -5164,7 +6782,7 @@ target post type; returns the new value.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-importer.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-importer.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-importer.php">class-transfer-importer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">1784</span>
+    <span class="phpdocumentor-element-found-in__line">2427</span>
 
     </aside>
 
@@ -5247,6 +6865,7 @@ package does not include are removed so the result matches the source.</p>
                             <li class="phpdocumentor-on-this-page-section__title">Constants</li>
                 <li>
                     <ul class="phpdocumentor-list -clean">
+                                                    <li class=""><a href="classes/Graphic-Data-Transfer-Importer.html#constant_BACKUP_OPTION_PREFIX">BACKUP_OPTION_PREFIX</a></li>
                                                     <li class=""><a href="classes/Graphic-Data-Transfer-Importer.html#constant_BATCHES_OPTION">BATCHES_OPTION</a></li>
                                                     <li class=""><a href="classes/Graphic-Data-Transfer-Importer.html#constant_HISTORY_SIZE">HISTORY_SIZE</a></li>
                                                     <li class=""><a href="classes/Graphic-Data-Transfer-Importer.html#constant_JOB_LIFETIME">JOB_LIFETIME</a></li>
@@ -5260,10 +6879,14 @@ package does not include are removed so the result matches the source.</p>
                             <li class="phpdocumentor-on-this-page-section__title">Properties</li>
                 <li>
                     <ul class="phpdocumentor-list -clean">
+                                                    <li class=""><a href="classes/Graphic-Data-Transfer-Importer.html#property_checked_files">$checked_files</a></li>
                                                     <li class=""><a href="classes/Graphic-Data-Transfer-Importer.html#property_content">$content</a></li>
+                                                    <li class=""><a href="classes/Graphic-Data-Transfer-Importer.html#property_data_names">$data_names</a></li>
                                                     <li class=""><a href="classes/Graphic-Data-Transfer-Importer.html#property_id_map">$id_map</a></li>
                                                     <li class=""><a href="classes/Graphic-Data-Transfer-Importer.html#property_job">$job</a></li>
                                                     <li class=""><a href="classes/Graphic-Data-Transfer-Importer.html#property_manifest">$manifest</a></li>
+                                                    <li class=""><a href="classes/Graphic-Data-Transfer-Importer.html#property_matched">$matched</a></li>
+                                                    <li class=""><a href="classes/Graphic-Data-Transfer-Importer.html#property_media_by_url">$media_by_url</a></li>
                                                     <li class=""><a href="classes/Graphic-Data-Transfer-Importer.html#property_posts">$posts</a></li>
                                                     <li class=""><a href="classes/Graphic-Data-Transfer-Importer.html#property_reference_info">$reference_info</a></li>
                                                     <li class=""><a href="classes/Graphic-Data-Transfer-Importer.html#property_report">$report</a></li>
@@ -5281,35 +6904,48 @@ package does not include are removed so the result matches the source.</p>
                                             <li class=""><a href="classes/Graphic-Data-Transfer-Importer.html#method_append_chunk">append_chunk()</a></li>
                                             <li class=""><a href="classes/Graphic-Data-Transfer-Importer.html#method_cancel">cancel()</a></li>
                                             <li class=""><a href="classes/Graphic-Data-Transfer-Importer.html#method_check">check()</a></li>
+                                            <li class=""><a href="classes/Graphic-Data-Transfer-Importer.html#method_check_links">check_links()</a></li>
                                             <li class=""><a href="classes/Graphic-Data-Transfer-Importer.html#method_create_job">create_job()</a></li>
+                                            <li class=""><a href="classes/Graphic-Data-Transfer-Importer.html#method_find_file_to_check">find_file_to_check()</a></li>
                                             <li class=""><a href="classes/Graphic-Data-Transfer-Importer.html#method_get_batches">get_batches()</a></li>
                                             <li class=""><a href="classes/Graphic-Data-Transfer-Importer.html#method_get_token">get_token()</a></li>
                                             <li class=""><a href="classes/Graphic-Data-Transfer-Importer.html#method_is_uploaded">is_uploaded()</a></li>
                                             <li class=""><a href="classes/Graphic-Data-Transfer-Importer.html#method_load">load()</a></li>
+                                            <li class=""><a href="classes/Graphic-Data-Transfer-Importer.html#method_read_linked_field">read_linked_field()</a></li>
                                             <li class=""><a href="classes/Graphic-Data-Transfer-Importer.html#method_run_step">run_step()</a></li>
                                             <li class=""><a href="classes/Graphic-Data-Transfer-Importer.html#method_undo">undo()</a></li>
                                             <li class=""><a href="classes/Graphic-Data-Transfer-Importer.html#method_add_link_target">add_link_target()</a></li>
                                             <li class=""><a href="classes/Graphic-Data-Transfer-Importer.html#method_backup_about">backup_about()</a></li>
+                                            <li class=""><a href="classes/Graphic-Data-Transfer-Importer.html#method_backup_post">backup_post()</a></li>
                                             <li class=""><a href="classes/Graphic-Data-Transfer-Importer.html#method_complete_batch">complete_batch()</a></li>
                                             <li class=""><a href="classes/Graphic-Data-Transfer-Importer.html#method_convert_bulk_import">convert_bulk_import()</a></li>
                                             <li class=""><a href="classes/Graphic-Data-Transfer-Importer.html#method_create_post">create_post()</a></li>
+                                            <li class=""><a href="classes/Graphic-Data-Transfer-Importer.html#method_delete_backups">delete_backups()</a></li>
                                             <li class=""><a href="classes/Graphic-Data-Transfer-Importer.html#method_delete_folder">delete_folder()</a></li>
                                             <li class=""><a href="classes/Graphic-Data-Transfer-Importer.html#method_delete_job">delete_job()</a></li>
                                             <li class=""><a href="classes/Graphic-Data-Transfer-Importer.html#method_delete_stale_jobs">delete_stale_jobs()</a></li>
+                                            <li class=""><a href="classes/Graphic-Data-Transfer-Importer.html#method_describe_invalid">describe_invalid()</a></li>
                                             <li class=""><a href="classes/Graphic-Data-Transfer-Importer.html#method_describe_plan">describe_plan()</a></li>
                                             <li class=""><a href="classes/Graphic-Data-Transfer-Importer.html#method_describe_unlinked">describe_unlinked()</a></li>
                                             <li class=""><a href="classes/Graphic-Data-Transfer-Importer.html#method_extract_to">extract_to()</a></li>
                                             <li class=""><a href="classes/Graphic-Data-Transfer-Importer.html#method_fail">fail()</a></li>
                                             <li class=""><a href="classes/Graphic-Data-Transfer-Importer.html#method_find_about">find_about()</a></li>
                                             <li class=""><a href="classes/Graphic-Data-Transfer-Importer.html#method_find_existing_media">find_existing_media()</a></li>
-                                            <li class=""><a href="classes/Graphic-Data-Transfer-Importer.html#method_find_existing_post">find_existing_post()</a></li>
+                                            <li class=""><a href="classes/Graphic-Data-Transfer-Importer.html#method_find_existing_term">find_existing_term()</a></li>
                                             <li class=""><a href="classes/Graphic-Data-Transfer-Importer.html#method_find_post_by_slug">find_post_by_slug()</a></li>
                                             <li class=""><a href="classes/Graphic-Data-Transfer-Importer.html#method_find_post_by_source">find_post_by_source()</a></li>
                                             <li class=""><a href="classes/Graphic-Data-Transfer-Importer.html#method_finish">finish()</a></li>
                                             <li class=""><a href="classes/Graphic-Data-Transfer-Importer.html#method_finish_post">finish_post()</a></li>
+                                            <li class=""><a href="classes/Graphic-Data-Transfer-Importer.html#method_get_backup_keys">get_backup_keys()</a></li>
+                                            <li class=""><a href="classes/Graphic-Data-Transfer-Importer.html#method_get_batch">get_batch()</a></li>
                                             <li class=""><a href="classes/Graphic-Data-Transfer-Importer.html#method_get_checksum">get_checksum()</a></li>
+                                            <li class=""><a href="classes/Graphic-Data-Transfer-Importer.html#method_get_chosen_link">get_chosen_link()</a></li>
                                             <li class=""><a href="classes/Graphic-Data-Transfer-Importer.html#method_get_link_options">get_link_options()</a></li>
                                             <li class=""><a href="classes/Graphic-Data-Transfer-Importer.html#method_get_link_targets">get_link_targets()</a></li>
+                                            <li class=""><a href="classes/Graphic-Data-Transfer-Importer.html#method_get_link_token">get_link_token()</a></li>
+                                            <li class=""><a href="classes/Graphic-Data-Transfer-Importer.html#method_get_lock">get_lock()</a></li>
+                                            <li class=""><a href="classes/Graphic-Data-Transfer-Importer.html#method_get_meta_to_check">get_meta_to_check()</a></li>
+                                            <li class=""><a href="classes/Graphic-Data-Transfer-Importer.html#method_get_named_post">get_named_post()</a></li>
                                             <li class=""><a href="classes/Graphic-Data-Transfer-Importer.html#method_get_option_label">get_option_label()</a></li>
                                             <li class=""><a href="classes/Graphic-Data-Transfer-Importer.html#method_get_package_path">get_package_path()</a></li>
                                             <li class=""><a href="classes/Graphic-Data-Transfer-Importer.html#method_get_package_warnings">get_package_warnings()</a></li>
@@ -5330,22 +6966,30 @@ package does not include are removed so the result matches the source.</p>
                                             <li class=""><a href="classes/Graphic-Data-Transfer-Importer.html#method_import_media">import_media()</a></li>
                                             <li class=""><a href="classes/Graphic-Data-Transfer-Importer.html#method_import_media_step">import_media_step()</a></li>
                                             <li class=""><a href="classes/Graphic-Data-Transfer-Importer.html#method_import_terms">import_terms()</a></li>
+                                            <li class=""><a href="classes/Graphic-Data-Transfer-Importer.html#method_is_icon_claimed">is_icon_claimed()</a></li>
                                             <li class=""><a href="classes/Graphic-Data-Transfer-Importer.html#method_is_id">is_id()</a></li>
                                             <li class=""><a href="classes/Graphic-Data-Transfer-Importer.html#method_is_package_post">is_package_post()</a></li>
                                             <li class=""><a href="classes/Graphic-Data-Transfer-Importer.html#method_is_same_site">is_same_site()</a></li>
                                             <li class=""><a href="classes/Graphic-Data-Transfer-Importer.html#method_make_plan">make_plan()</a></li>
                                             <li class=""><a href="classes/Graphic-Data-Transfer-Importer.html#method_media_result">media_result()</a></li>
+                                            <li class=""><a href="classes/Graphic-Data-Transfer-Importer.html#method_name_updated_data_files">name_updated_data_files()</a></li>
                                             <li class=""><a href="classes/Graphic-Data-Transfer-Importer.html#method_open">open()</a></li>
+                                            <li class=""><a href="classes/Graphic-Data-Transfer-Importer.html#method_prepare_figure_update">prepare_figure_update()</a></li>
                                             <li class=""><a href="classes/Graphic-Data-Transfer-Importer.html#method_record_batch_file">record_batch_file()</a></li>
                                             <li class=""><a href="classes/Graphic-Data-Transfer-Importer.html#method_resolve_post">resolve_post()</a></li>
+                                            <li class=""><a href="classes/Graphic-Data-Transfer-Importer.html#method_restore_post">restore_post()</a></li>
                                             <li class=""><a href="classes/Graphic-Data-Transfer-Importer.html#method_rewrite_figure_id">rewrite_figure_id()</a></li>
                                             <li class=""><a href="classes/Graphic-Data-Transfer-Importer.html#method_rewrite_urls">rewrite_urls()</a></li>
                                             <li class=""><a href="classes/Graphic-Data-Transfer-Importer.html#method_save_job">save_job()</a></li>
+                                            <li class=""><a href="classes/Graphic-Data-Transfer-Importer.html#method_set_actions">set_actions()</a></li>
                                             <li class=""><a href="classes/Graphic-Data-Transfer-Importer.html#method_set_choices">set_choices()</a></li>
                                             <li class=""><a href="classes/Graphic-Data-Transfer-Importer.html#method_sideload">sideload()</a></li>
                                             <li class=""><a href="classes/Graphic-Data-Transfer-Importer.html#method_start_batch">start_batch()</a></li>
                                             <li class=""><a href="classes/Graphic-Data-Transfer-Importer.html#method_suggest_link">suggest_link()</a></li>
                                             <li class=""><a href="classes/Graphic-Data-Transfer-Importer.html#method_update_batch">update_batch()</a></li>
+                                            <li class=""><a href="classes/Graphic-Data-Transfer-Importer.html#method_update_post">update_post()</a></li>
+                                            <li class=""><a href="classes/Graphic-Data-Transfer-Importer.html#method_update_term">update_term()</a></li>
+                                            <li class=""><a href="classes/Graphic-Data-Transfer-Importer.html#method_validate">validate()</a></li>
                                             <li class=""><a href="classes/Graphic-Data-Transfer-Importer.html#method_walk_block_references">walk_block_references()</a></li>
                                             <li class=""><a href="classes/Graphic-Data-Transfer-Importer.html#method_write_meta">write_meta()</a></li>
                                     </ul>

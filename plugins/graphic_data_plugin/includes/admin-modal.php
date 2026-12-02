@@ -63,7 +63,7 @@ class Graphic_Data_Modal {
 			'has_archive'        => true,
 			'hierarchical'       => false,
 			'menu_position'      => null,
-			'supports'           => array( 'title' ), // array( 'title', 'revisions' ).
+			'supports'           => array( 'title', 'revisions' ),
 		);
 		register_post_type( 'modal', $args );
 	}
@@ -494,6 +494,7 @@ class Graphic_Data_Modal {
 	 */
 	public function register_modal_rest_fields() {
 		$modal_rest_fields = array(
+			'modal_location',
 			'modal_scene',
 			'modal_tagline',
 			'modal_published',

@@ -20,6 +20,12 @@
  * default, and fixed choices are checked. The template download and its
  * README.tsv are generated from the same definitions.
  *
+ * A row can match an item that is already on this site: the one named by
+ * its existing_id, otherwise the one with its slug. The import can then
+ * update that item instead of making a copy. Columns left out of the file
+ * keep the matched item's values, and a blank figure_upload_file keeps its
+ * data.
+ *
  * Cells that point at other content:
  *   - Links to Instances, Scenes and Modals take ref:<name> (the `ref` of a
  *     row in this bulk import), or id:<ID> / slug:<slug> of existing content.
@@ -92,6 +98,11 @@ class Graphic_Data_Transfer_Tsv {
 	 * Library; the importer replaces it with the new address.
 	 */
 	const MEDIA_PLACEHOLDER = 'https://graphic-data-bulk-import.invalid/media/';
+
+	/**
+	 * Help text of the existing_id column.
+	 */
+	const EXISTING_HELP = 'The item on this site that this row updates: its ID, or <ID>@<site> as written by the Spreadsheets export, which is ignored on other sites. Blank: the item with the same slug, if there is one. The import screen asks whether to update matched items or import copies of them.';
 
 	/**
 	 * Stop listing problems after this many.
@@ -186,6 +197,21 @@ class Graphic_Data_Transfer_Tsv {
 	 * @var array<string, array<string, int>>
 	 */
 	private $refs = array();
+
+	/**
+	 * Column names in each TSV file's header row, by content type.
+	 *
+	 * @var array<string, array<string, true>>
+	 */
+	private $headers = array();
+
+	/**
+	 * Source ID of the row that matches each existing item, by content type
+	 * and the item's ID.
+	 *
+	 * @var array<string, array<int, int>>
+	 */
+	private $matches = array();
 
 	/**
 	 * Next source ID.
@@ -287,8 +313,8 @@ class Graphic_Data_Transfer_Tsv {
 	 * The columns of a content type's TSV file, in template order.
 	 *
 	 * Each column has a kind ('ref', 'title', 'slug', 'text', 'html', 'code',
-	 * 'number', 'color', 'choice', 'post', 'term', 'tab', 'media', 'data' or
-	 * 'settings'), a label, help text, whether it is required, its allowed
+	 * 'number', 'color', 'choice', 'post', 'term', 'tab', 'media', 'data',
+	 * 'settings' or 'existing'), a label, help text, whether it is required, its allowed
 	 * values, its default, the post type it links to, the fieldset it
 	 * belongs to and the edit screen's field definition.
 	 *
@@ -303,6 +329,7 @@ class Graphic_Data_Transfer_Tsv {
 		if ( 'instance_type' === $type ) {
 			$columns = array(
 				'ref'                  => self::column( 'ref', 'Ref', 'Your own short name for this row, for linking to it from instances.tsv as ref:<name>.' ),
+				'existing_id'          => self::column( 'existing', 'Existing ID', self::EXISTING_HELP ),
 				'name'                 => self::column( 'title', 'Name', 'Name of the Instance Type.', true ),
 				'slug'                 => self::column( 'slug', 'Slug', 'An existing Instance Type with this slug is used instead of creating a new one. Blank: made from the name.' ),
 				'description'          => self::column( 'text', 'Description', '' ),
@@ -315,9 +342,10 @@ class Graphic_Data_Transfer_Tsv {
 
 		$label   = ucfirst( $type );
 		$columns = array(
-			'ref'        => self::column( 'ref', 'Ref', sprintf( 'Your own short name for this row (letters, numbers, - and _), for linking to this %s from other rows as ref:<name>.', $label ) ),
-			'post_title' => self::column( 'title', 'Title', sprintf( 'Title of the %s.', $label ), true ),
-			'post_name'  => self::column( 'slug', 'Slug', sprintf( 'URL slug. Blank: made from the title. If a %s with this slug already exists, the row is imported as a copy with its Status set to Draft.', $label ) ),
+			'ref'         => self::column( 'ref', 'Ref', sprintf( 'Your own short name for this row (letters, numbers, - and _), for linking to this %s from other rows as ref:<name>.', $label ) ),
+			'existing_id' => self::column( 'existing', 'Existing ID', self::EXISTING_HELP ),
+			'post_title'  => self::column( 'title', 'Title', sprintf( 'Title of the %s.', $label ), true ),
+			'post_name'   => self::column( 'slug', 'Slug', sprintf( 'URL slug. Blank: made from the title, or kept if the row matches an existing %1$s. A row without an existing_id matches the %1$s that has this slug.', $label ) ),
 		);
 
 		$meta_keys = array_flip( Graphic_Data_Transfer_Schema::get_meta_keys( $type ) );
@@ -518,9 +546,9 @@ class Graphic_Data_Transfer_Tsv {
 		return array(
 			'Fill in one row per item, under the header row, and save each file as tab-delimited text in UTF-8 (in Excel: "Unicode Text"; in Google Sheets: Download > Tab-separated values). Leave out files you do not need.',
 			'Zip the TSV files together with a media folder (images) and a data folder (Interactive figure data), then upload the zip in the Import section of Graphic Data > Content Transfer.',
-			'Pages and the About content cannot be bulk imported. Columns you leave out of a file, and blank cells, take the default that a new item gets on its edit screen.',
+			'Pages and the About content cannot be bulk imported. Blank cells take the default that a new item gets on its edit screen, and so does a cell you empty in a row that updates an existing item (but a blank figure_upload_file keeps the data the Figure has, and cells you do not change are left exactly as they are). Columns you leave out of a file take that default for new items, and keep their current values for rows that match an existing item.',
 			'A cell can hold line breaks if it is quoted (spreadsheet programs do this for you). In a hand-written file you can also type \n for a line break, \t for a tab and \\ for a backslash.',
-			'Everything is created new and assigned to you. Rows whose slug matches existing content are imported as copies with their Status set to Draft. Links to existing content can be checked and changed before the import runs, and the whole import can be undone.',
+			'Rows that match existing content (by existing_id, otherwise by slug) either update it or are imported as copies with their Status set to Draft; you choose on the import screen. Other rows are created new and assigned to you. Every row is checked as its edit screen would check it: a new item with errors is imported with its Status set to Draft, and an update with errors is not made. Links to existing content can be checked and changed before the import runs, and the whole import can be undone.',
 		);
 	}
 
@@ -760,7 +788,8 @@ class Graphic_Data_Transfer_Tsv {
 			if ( '' === trim( implode( '', array_map( 'strval', $cells ) ) ) ) {
 				continue;
 			}
-			$row = array();
+			$this->headers[ $type ] = array_fill_keys( array_filter( $header ), true );
+			$row                    = array();
 			foreach ( $cells as $index => $cell ) {
 				if ( isset( $header[ $index ] ) ) {
 					$row[ $header[ $index ] ] = (string) $cell;
@@ -865,6 +894,7 @@ class Graphic_Data_Transfer_Tsv {
 			foreach ( $this->rows[ $type ] ?? array() as $index => $row ) {
 				$id                                      = ++$this->next_id;
 				$this->rows[ $type ][ $index ]['id'] = $id;
+				$this->match_row( $type, $index );
 				$ref                                     = trim( $row['cells']['ref'] ?? '' );
 				if ( '' === $ref ) {
 					continue;
@@ -881,6 +911,226 @@ class Graphic_Data_Transfer_Tsv {
 	}
 
 	/**
+	 * This site as written in existing_id cells, for example
+	 * "example.org/data".
+	 *
+	 * @return string
+	 */
+	public static function get_site_key() {
+		return (string) preg_replace( '#^https?://#i', '', untrailingslashit( home_url() ) );
+	}
+
+	/**
+	 * Find the existing item that a row matches, and note it in the row.
+	 *
+	 * @param string $type  Content type.
+	 * @param int    $index Index of the row.
+	 * @return void
+	 */
+	private function match_row( $type, $index ) {
+		$row     = $this->rows[ $type ][ $index ];
+		$columns = self::get_columns( $type );
+		$where   = sprintf( '%s row %d', self::FILES[ $type ], $row['line'] );
+		$value   = $this->cell( $row, 'existing_id', $columns['existing_id'] );
+		$match   = 0;
+
+		if ( '' !== $value && ! preg_match( '/^(\d+)(?:@(.+))?$/', $value, $parts ) ) {
+			$this->error( sprintf( '%s: existing_id must be an ID, or <ID>@<site> as exported (not "%s").', $where, $value ) );
+			return;
+		}
+		// An ID exported from another site means nothing here.
+		if ( '' !== $value && ( ! isset( $parts[2] ) || 0 === strcasecmp( $parts[2], self::get_site_key() ) ) ) {
+			$id    = (int) $parts[1];
+			$match = $this->is_existing( $type, $id ) ? $id : 0;
+			if ( ! $match ) {
+				$this->error( sprintf( '%s: there is no %s with the existing_id %s on this site. Clear the cell to import the row as a new item.', $where, 'instance_type' === $type ? 'Instance Type' : ucfirst( $type ), $value ) );
+				return;
+			}
+		}
+		if ( ! $match ) {
+			$name_column = 'instance_type' === $type ? 'name' : 'post_title';
+			$slug_column = 'instance_type' === $type ? 'slug' : 'post_name';
+			$slug        = sanitize_title( $this->cell( $row, $slug_column, $columns[ $slug_column ] ) );
+			$slug        = '' === $slug ? sanitize_title( $this->cell( $row, $name_column, $columns[ $name_column ] ) ) : $slug;
+			$match       = $this->find_by_slug( $type, $slug );
+		}
+		if ( ! $match ) {
+			return;
+		}
+		if ( isset( $this->matches[ $type ][ $match ] ) ) {
+			$this->error( sprintf( '%s: another row already matches the same existing item (%d).', $where, $match ) );
+			return;
+		}
+		$this->matches[ $type ][ $match ]         = $row['id'];
+		$this->rows[ $type ][ $index ]['match'] = $match;
+	}
+
+	/**
+	 * Whether an item of a type exists on this site.
+	 *
+	 * @param string $type Content type.
+	 * @param int    $id   Post or term ID.
+	 * @return bool
+	 */
+	private function is_existing( $type, $id ) {
+		if ( 'instance_type' === $type ) {
+			return get_term( $id, Graphic_Data_Transfer_Schema::INSTANCE_TYPE_TAXONOMY ) instanceof WP_Term;
+		}
+		$post = get_post( $id );
+		return $post && $type === $post->post_type && in_array( $post->post_status, Graphic_Data_Transfer_Schema::get_exportable_statuses(), true );
+	}
+
+	/**
+	 * Find an item on this site by slug.
+	 *
+	 * @param string $type Content type.
+	 * @param string $slug Slug.
+	 * @return int Post or term ID, or 0.
+	 */
+	private function find_by_slug( $type, $slug ) {
+		if ( '' === $slug ) {
+			return 0;
+		}
+		if ( 'instance_type' === $type ) {
+			$term = get_term_by( 'slug', $slug, Graphic_Data_Transfer_Schema::INSTANCE_TYPE_TAXONOMY );
+			return $term ? (int) $term->term_id : 0;
+		}
+		$posts = get_posts(
+			array(
+				'post_type'        => $type,
+				'name'             => $slug,
+				'post_status'      => Graphic_Data_Transfer_Schema::get_exportable_statuses(),
+				'posts_per_page'   => 1,
+				'fields'           => 'ids',
+				'suppress_filters' => true,
+			)
+		);
+		return $posts ? (int) $posts[0] : 0;
+	}
+
+	/**
+	 * Whether a row takes a column from the item it matches: the column was
+	 * left out of the file.
+	 *
+	 * @param string $type Content type.
+	 * @param array  $row  Row.
+	 * @param string $name Column name.
+	 * @return bool
+	 */
+	private function keeps( $type, $row, $name ) {
+		return ! empty( $row['match'] ) && ! isset( $this->headers[ $type ][ $name ] );
+	}
+
+	/**
+	 * Whether a row leaves a column of the item it matches as it is: the
+	 * column was left out of the file, or the cell holds what the Spreadsheets
+	 * export writes for the item. The stored value is then kept exactly,
+	 * rather than being cleaned, given its default or uploaded again.
+	 *
+	 * @param int    $post_id Existing post.
+	 * @param string $type    Content type.
+	 * @param array  $row     Row.
+	 * @param string $name    Column name.
+	 * @param array  $column  Column definition.
+	 * @param string $value   Cell value.
+	 * @return bool
+	 */
+	private function is_unchanged( $post_id, $type, $row, $name, $column, $value ) {
+		if ( $this->keeps( $type, $row, $name ) ) {
+			return true;
+		}
+		$stored = $this->get_stored_value( $post_id, $name, $column );
+		if ( '' === $value || '' === $stored ) {
+			return $value === $stored;
+		}
+		if ( 'media' === $column['kind'] ) {
+			return $this->is_same_image( $value, $stored );
+		}
+		if ( in_array( $column['kind'], array( 'post', 'term', 'settings' ), true ) ) {
+			return false;
+		}
+		$plain = function ( $text ) {
+			return trim( str_replace( "\r\n", "\n", $text ) );
+		};
+		return $plain( $value ) === $plain( $stored );
+	}
+
+	/**
+	 * Whether an image cell holds the image that is stored: its address, or
+	 * the exported file of its attachment (which may be stored resized).
+	 *
+	 * @param string $value  Cell value.
+	 * @param string $stored Stored address.
+	 * @return bool
+	 */
+	private function is_same_image( $value, $stored ) {
+		if ( $value === $stored ) {
+			return true;
+		}
+		$path = $this->get_zip_path( $value, 'media' );
+		if ( ! preg_match( '#^media/(\d+)/#', $path, $parts ) ) {
+			return false;
+		}
+		$attachment_id = attachment_url_to_postid( $stored );
+		if ( ! $attachment_id ) {
+			$attachment_id = attachment_url_to_postid( (string) preg_replace( '/-\d+x\d+(\.\w+)$/', '$1', $stored ) );
+		}
+		$original = (int) $parts[1] === $attachment_id ? (string) wp_get_original_image_path( $attachment_id ) : '';
+		$original = '' === $original && (int) $parts[1] === $attachment_id ? (string) get_attached_file( $attachment_id ) : $original;
+		$contents = '' !== $original && is_file( $original ) ? $this->zip->getFromName( $this->base . $path ) : false;
+		return false !== $contents && hash_equals( (string) hash_file( 'sha256', $original ), hash( 'sha256', $contents ) );
+	}
+
+	/**
+	 * A column's value stored for an existing item.
+	 *
+	 * @param int    $post_id Existing post.
+	 * @param string $name    Column name.
+	 * @param array  $column  Column definition.
+	 * @return string
+	 */
+	private function get_stored_value( $post_id, $name, $column ) {
+		if ( '' !== $column['parent'] ) {
+			$set   = get_post_meta( $post_id, $column['parent'], true );
+			$value = is_array( $set ) ? ( $set[ $name ] ?? '' ) : '';
+		} else {
+			$value = get_post_meta( $post_id, $name, true );
+		}
+		return is_scalar( $value ) ? (string) $value : '';
+	}
+
+	/**
+	 * A matched item's value for a column that the row leaves as it is.
+	 *
+	 * @param int    $post_id Existing post.
+	 * @param string $name    Column name.
+	 * @param array  $column  Column definition.
+	 * @param array  $row     Row.
+	 * @param string $where   Location for messages.
+	 * @return string
+	 */
+	private function get_kept_value( $post_id, $name, $column, $row, $where ) {
+		$value = $this->get_stored_value( $post_id, $name, $column );
+		if ( 'post' === $column['kind'] && ctype_digit( $value ) ) {
+			if ( isset( $this->matches[ $column['target'] ][ (int) $value ] ) ) {
+				return (string) $this->matches[ $column['target'] ][ (int) $value ];
+			}
+			$linked = get_post( (int) $value );
+			if ( ! $linked || $column['target'] !== $linked->post_type || ! in_array( $linked->post_status, Graphic_Data_Transfer_Schema::get_exportable_statuses(), true ) ) {
+				return '';
+			}
+			return $this->resolve_post_cell( 'id:' . $value, $column['target'], $row['id'], $name, $where );
+		}
+		if ( 'term' === $column['kind'] ) {
+			if ( isset( $this->matches['instance_type'][ (int) $value ] ) ) {
+				return (string) $this->matches['instance_type'][ (int) $value ];
+			}
+			return ctype_digit( $value ) && $this->is_existing( 'instance_type', (int) $value ) ? $this->resolve_term_cell( 'id:' . $value, $where ) : '';
+		}
+		return $value;
+	}
+
+	/**
 	 * Build the package terms from instance_types.tsv.
 	 *
 	 * @return void
@@ -889,7 +1139,24 @@ class Graphic_Data_Transfer_Tsv {
 		$columns = self::get_columns( 'instance_type' );
 		foreach ( $this->rows['instance_type'] ?? array() as $row ) {
 			$where = sprintf( '%s row %d', self::FILES['instance_type'], $row['line'] );
-			$name  = sanitize_text_field( $this->cell( $row, 'name', $columns['name'] ) );
+			$match = empty( $row['match'] ) ? null : get_term( $row['match'], Graphic_Data_Transfer_Schema::INSTANCE_TYPE_TAXONOMY );
+			$match = $match instanceof WP_Term ? $match : null;
+			if ( $match ) {
+				$kept = array(
+					'name'                 => $match->name,
+					'slug'                 => $match->slug,
+					'description'          => $match->description,
+					'instance_order'       => (string) get_term_meta( $match->term_id, 'instance_order', true ),
+					'instance_navbar_name' => (string) get_term_meta( $match->term_id, 'instance_navbar_name', true ),
+				);
+				foreach ( $kept as $column => $value ) {
+					if ( $this->keeps( 'instance_type', $row, $column ) || ( 'slug' === $column && '' === trim( $row['cells']['slug'] ?? '' ) ) ) {
+						// cell() reads backslashes as escapes.
+						$row['cells'][ $column ] = in_array( $columns[ $column ]['kind'], array( 'title', 'text' ), true ) ? str_replace( '\\', '\\\\', $value ) : $value;
+					}
+				}
+			}
+			$name = sanitize_text_field( $this->cell( $row, 'name', $columns['name'] ) );
 			if ( '' === $name ) {
 				$this->error( $where . ': the name cannot be blank.' );
 				continue;
@@ -914,6 +1181,7 @@ class Graphic_Data_Transfer_Tsv {
 				'slug'        => '' === $slug ? sanitize_title( $name ) : $slug,
 				'description' => sanitize_textarea_field( $this->cell( $row, 'description', $columns['description'] ) ),
 				'meta'        => $meta,
+				'existing_id' => $match ? (int) $match->term_id : 0,
 			);
 		}
 	}
@@ -928,22 +1196,43 @@ class Graphic_Data_Transfer_Tsv {
 	private function build_post( $type, $row ) {
 		$columns = self::get_columns( $type );
 		$where   = sprintf( '%s row %d', self::FILES[ $type ], $row['line'] );
-		$title   = sanitize_text_field( $this->cell( $row, 'post_title', $columns['post_title'] ) );
+		$match   = empty( $row['match'] ) ? null : get_post( $row['match'] );
+		$title   = $match && $this->keeps( $type, $row, 'post_title' ) ? $match->post_title : sanitize_text_field( $this->cell( $row, 'post_title', $columns['post_title'] ) );
 		if ( '' === $title ) {
 			$this->error( $where . ': the title cannot be blank.' );
 		}
 		$slug = sanitize_title( $this->cell( $row, 'post_name', $columns['post_name'] ) );
+		if ( $match && '' === $slug ) {
+			$slug = $match->post_name;
+		}
 
 		$meta      = array();
 		$fieldsets = array();
 		$data      = null;
 		foreach ( $columns as $name => $column ) {
-			if ( in_array( $column['kind'], array( 'ref', 'title', 'slug' ), true ) ) {
+			if ( in_array( $column['kind'], array( 'ref', 'existing', 'title', 'slug' ), true ) ) {
 				continue;
 			}
 			$value = $this->cell( $row, $name, $column );
 			if ( 'data' === $column['kind'] ) {
-				$data = '' === $value ? null : $this->add_data_file( $value, $row['id'], $where );
+				if ( '' !== $value ) {
+					$data = $this->add_data_file( $value, $row['id'], $where );
+				} elseif ( $match ) {
+					$data = $this->add_existing_data( $match->ID, $row['id'] );
+				}
+				continue;
+			}
+			if ( $match && $this->is_unchanged( $match->ID, $type, $row, $name, $column, $value ) ) {
+				// A field that was blank, or never stored, stays that way.
+				if ( '' === $column['parent'] && '' === $this->get_stored_value( $match->ID, $name, $column ) ) {
+					continue;
+				}
+				$value = $this->get_kept_value( $match->ID, $name, $column, $row, $where );
+				if ( '' !== $column['parent'] ) {
+					$fieldsets[ $column['parent'] ][ $name ] = $value;
+				} else {
+					$meta[ $name ] = $value;
+				}
 				continue;
 			}
 			if ( $column['required'] && '' === $value ) {
@@ -956,6 +1245,24 @@ class Graphic_Data_Transfer_Tsv {
 				$meta[ $name ] = $value;
 			}
 		}
+		foreach ( $fieldsets as $key => $set ) {
+			$stored = $match ? get_post_meta( $match->ID, $key, true ) : array();
+			if ( $match && ! array_filter( $set ) && ! metadata_exists( 'post', $match->ID, $key ) ) {
+				unset( $fieldsets[ $key ] );
+			} elseif ( is_array( $stored ) ) {
+				// Keep the items that are not columns, and their order.
+				$fieldsets[ $key ] = array_merge(
+					$stored,
+					array_filter(
+						$set,
+						function ( $item, $name ) use ( $stored, $match ) {
+							return ! $match || '' !== $item || isset( $stored[ $name ] );
+						},
+						ARRAY_FILTER_USE_BOTH
+					)
+				);
+			}
+		}
 		$meta = array_merge( $meta, $fieldsets );
 
 		$entry = array(
@@ -965,6 +1272,8 @@ class Graphic_Data_Transfer_Tsv {
 			'post_name'   => '' === $slug ? sanitize_title( $title ) : $slug,
 			'post_status' => 'publish',
 			'meta'        => $meta,
+			'where'       => $where,
+			'existing_id' => $match ? (int) $match->ID : 0,
 		);
 
 		$this->check_post( $entry, $where );
@@ -1211,6 +1520,8 @@ class Graphic_Data_Transfer_Tsv {
 				'slug'        => $term->slug,
 				'description' => $term->description,
 				'meta'        => array(),
+				// Only linked to: never updated.
+				'link_only'   => true,
 			);
 		}
 		return (string) $this->existing_terms[ $term->term_id ];
@@ -1317,6 +1628,8 @@ class Graphic_Data_Transfer_Tsv {
 		$this->files[ $zip_name ] = array( 'path' => $local );
 		$this->media[]            = array(
 			'key'                  => 'b' . $number,
+			// Exported files are in media/<attachment ID>/.
+			'local_attachment'     => preg_match( '#^media/(\d+)/#', $path, $match ) ? (int) $match[1] : 0,
 			'source_attachment_id' => $number,
 			'file'                 => $zip_name,
 			'mime'                 => $file_type['type'],
@@ -1424,6 +1737,72 @@ class Graphic_Data_Transfer_Tsv {
 	}
 
 	/**
+	 * Add the data files that an existing Figure uses, for a row that does
+	 * not give new ones.
+	 *
+	 * @param int $figure_id Existing Figure.
+	 * @param int $source_id Source ID of the row.
+	 * @return array|null As add_data_file(), or null if it has no data.
+	 */
+	private function add_existing_data( $figure_id, $source_id ) {
+		$meta  = array();
+		$paths = array();
+		foreach ( Graphic_Data_Transfer_Schema::get_data_path_keys() as $key ) {
+			$path = (string) get_post_meta( $figure_id, $key, true );
+			$path = '' === $path ? '' : WP_CONTENT_DIR . '/data/figure_' . $figure_id . '/' . wp_basename( $path );
+			if ( '' === $path || ! is_file( $path ) ) {
+				continue;
+			}
+			$paths[ $key ] = $path;
+			$meta[ $key ]  = wp_basename( $path );
+			$this->add_data_entry( $source_id, $key, 'data/figure_' . $source_id . '/' . wp_basename( $path ), (string) file_get_contents( $path ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Local data file.
+		}
+		if ( ! isset( $paths['uploaded_path_json'] ) ) {
+			return null;
+		}
+		$data                  = json_decode( (string) file_get_contents( $paths['uploaded_path_json'] ), true ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Local data file.
+		$meta['uploaded_file'] = (string) get_post_meta( $figure_id, 'uploaded_file', true );
+		return array(
+			'meta'      => $meta,
+			'extension' => isset( $paths['uploaded_path_geojson'] ) ? 'geojson' : 'json',
+			'columns'   => isset( $data['data'] ) && is_array( $data['data'] ) ? array_map( 'strval', array_keys( $data['data'] ) ) : array(),
+		);
+	}
+
+	/**
+	 * Whether a row leaves the chart of the Figure it matches as it is: it
+	 * was drawn already, and its settings and data are the same.
+	 *
+	 * @param array $entry Package post.
+	 * @return bool
+	 */
+	private function is_chart_unchanged( $entry ) {
+		$id = (int) $entry['existing_id'];
+		if ( ! $id || 'Interactive' !== get_post_meta( $id, 'figure_path', true ) || '' === trim( (string) get_post_meta( $id, 'figure_interactive_args_rendered', true ) ) ) {
+			return false;
+		}
+		$old = self::parse_settings( (string) get_post_meta( $id, 'figure_interactive_arguments', true ) );
+		$new = self::parse_settings( (string) ( $entry['meta']['figure_interactive_arguments'] ?? '' ) );
+		if ( ! is_array( $old ) || ! is_array( $new ) ) {
+			return false;
+		}
+		$old = array_map( 'strval', $old );
+		$new = array_map( 'strval', $new );
+		ksort( $old );
+		ksort( $new );
+		if ( $old !== $new ) {
+			return false;
+		}
+
+		$path     = (string) get_post_meta( $id, 'uploaded_path_json', true );
+		$path     = '' === $path ? '' : WP_CONTENT_DIR . '/data/figure_' . $id . '/' . wp_basename( $path );
+		$old_data = '' !== $path && is_file( $path ) ? (string) file_get_contents( $path ) : ''; // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Local data file.
+		$name     = 'data/figure_' . $entry['source_id'] . '/' . ( $entry['meta']['uploaded_path_json'] ?? '' );
+		$new_data = isset( $this->files[ $name ] ) && is_string( $this->files[ $name ] ) ? $this->files[ $name ] : '';
+		return trim( $old_data ) === trim( $new_data );
+	}
+
+	/**
 	 * Add a data file entry and its file.
 	 *
 	 * @param int    $source_id Source ID of the figure.
@@ -1493,7 +1872,7 @@ class Graphic_Data_Transfer_Tsv {
 				if ( '' === $value( 'scene_infographic' ) && ! $this->has_error( $where, 'scene_infographic' ) ) {
 					$this->error( $where . ': scene_infographic cannot be blank.' );
 				}
-				if ( 'list' !== $value( 'scene_toc_style' ) ) {
+				if ( ! in_array( $value( 'scene_toc_style' ), array( '', 'list' ), true ) ) {
 					$sections = absint( $value( 'scene_section_number' ) );
 					if ( ! $sections ) {
 						$this->error( $where . ': scene_section_number must be at least 1 unless scene_toc_style is list.' );
@@ -1608,6 +1987,9 @@ class Graphic_Data_Transfer_Tsv {
 		} else {
 			$entry['meta']['figure_interactive_arguments'] = $this->sanitize( $field, $raw );
 		}
+		if ( $entry['existing_id'] && '' === $raw && '' === (string) get_post_meta( $entry['existing_id'], 'figure_interactive_arguments', true ) ) {
+			unset( $entry['meta']['figure_interactive_arguments'] );
+		}
 
 		if ( 'Interactive' !== ( $entry['meta']['figure_path'] ?? '' ) ) {
 			return $entry;
@@ -1636,7 +2018,13 @@ class Graphic_Data_Transfer_Tsv {
 			}
 		}
 
-		if ( '' !== $problem ) {
+		if ( $entry['existing_id'] ) {
+			$entry['chart_unchanged'] = $this->is_chart_unchanged( $entry );
+		}
+		if ( '' !== $problem && $entry['existing_id'] ) {
+			// The importer holds a copy, and does not make an update unless the chart stays as it is.
+			$entry['problem'] = ucfirst( $problem ) . '.';
+		} elseif ( '' !== $problem ) {
 			$entry['meta']['figure_published'] = 'draft';
 			$this->warnings[]                  = sprintf( 'The Figure "%s" (%s) is imported with its Status set to Draft because %s. Open it to finish its interactive settings, then publish it.', $entry['post_title'], $where, $problem );
 		} else {

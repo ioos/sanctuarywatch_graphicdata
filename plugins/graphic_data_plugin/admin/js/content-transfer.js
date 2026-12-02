@@ -26,6 +26,10 @@
  *      on this site (and which Modal tab each Figure goes in), narrowing the
  *      choices to what belongs to the chosen Instance and Scene, and lists
  *      the items that will be left without their Instance, Scene or Modal.
+ *      For content that already exists here, it asks whether to update it or
+ *      import a copy, and it lists what fails the edit screens' checks.
+ *      Meanwhile it checks that the package's web addresses can be reached
+ *      (`graphic_data_transfer_import_links`).
  *   5. Runs the import one step at a time (`graphic_data_transfer_import_run`)
  *      with a progress bar, sending the choices with the first step, then
  *      shows the report.
@@ -655,6 +659,7 @@ function setUpImport(section) {
 		}
 		parts.push(source);
 
+		const actionChooser = existingChooser(plan);
 		const counts = document.createElement('ul');
 		counts.className = 'graphic-data-content-transfer__counts';
 		Object.entries(plan.counts).forEach(([type, count]) => {
@@ -664,9 +669,7 @@ function setUpImport(section) {
 			}
 			if (count.copy) {
 				phrases.push(
-					count.copy +
-						(count.copy === 1 ? ' copy' : ' copies') +
-						' of existing content (Status set to Draft)'
+					count.copy + ' already on this site (choose below)'
 				);
 			}
 			if (count.overwrite) {
@@ -704,10 +707,18 @@ function setUpImport(section) {
 		);
 		parts.push(counts);
 
+		if (actionChooser.element) {
+			parts.push(actionChooser.element);
+		}
+
 		const chooser = plan.links.length ? linkChooser(plan) : null;
 		if (chooser) {
 			parts.push(chooser.element);
 		}
+		parts.push(actionChooser.problems);
+
+		const linkResult = document.createElement('div');
+		parts.push(linkResult);
 
 		plan.warnings.forEach((warning) =>
 			parts.push(notice('warning', warning))
@@ -728,7 +739,11 @@ function setUpImport(section) {
 
 		show(...parts);
 
+		let reviewing = true;
+		checkAddresses(token, plan.urls, linkResult, () => reviewing);
+
 		cancelButton.addEventListener('click', async () => {
+			reviewing = false;
 			importButton.disabled = true;
 			cancelButton.disabled = true;
 			try {
@@ -743,13 +758,72 @@ function setUpImport(section) {
 		});
 
 		importButton.addEventListener('click', () => {
+			reviewing = false;
 			importButton.disabled = true;
 			cancelButton.disabled = true;
-			runImport(
-				token,
-				chooser ? chooser.getChoices() : { links: {}, tabs: {} }
-			);
+			runImport(token, {
+				...(chooser ? chooser.getChoices() : { links: {}, tabs: {} }),
+				...actionChooser.getChoices(),
+			});
 		});
+	}
+
+	/**
+	 * Check whether the package's web addresses can be reached, while the
+	 * plan is reviewed. It does not hold up the import.
+	 *
+	 * @param {string}              token     Job token.
+	 * @param {number}              total     Number of addresses.
+	 * @param {HTMLElement}         element   Where to show the result.
+	 * @param {function(): boolean} reviewing Whether to go on.
+	 */
+	async function checkAddresses(token, total, element, reviewing) {
+		const failed = [];
+		for (let next = 0; next < total; ) {
+			const progress = document.createElement('p');
+			progress.className = 'description';
+			progress.textContent =
+				'Checking web addresses (' + next + ' of ' + total + ')…';
+			element.replaceChildren(progress);
+			let data;
+			try {
+				data = await request('graphic_data_transfer_import_links', {
+					token,
+					offset: next,
+				});
+			} catch (error) {
+				if (reviewing()) {
+					element.replaceChildren(
+						notice(
+							'warning',
+							'The web addresses could not be checked: ' +
+								error.message
+						)
+					);
+				}
+				return;
+			}
+			if (!reviewing()) {
+				return;
+			}
+			failed.push(...data.failed);
+			next = data.next;
+		}
+		element.replaceChildren();
+		if (failed.length) {
+			const warning = notice(
+				'warning',
+				failed.length +
+					(failed.length === 1 ? ' web address' : ' web addresses') +
+					' cannot be accessed. Something may be wrong with the address, or the automatic check may have been blocked. This does not stop the import.'
+			);
+			const list = document.createElement('ul');
+			failed.forEach((item) =>
+				list.append(listItem(item.url + ' — ' + item.uses.join('; ')))
+			);
+			warning.append(list);
+			element.append(warning);
+		}
 	}
 
 	/**
@@ -806,7 +880,9 @@ function setUpImport(section) {
 					created +
 					' item' +
 					(created === 1 ? '' : 's') +
-					' created' +
+					' created, ' +
+					report.updated.length +
+					' updated' +
 					(report.about ? ', About content replaced' : '') +
 					(report.linked
 						? ', ' +
@@ -851,6 +927,27 @@ function setUpImport(section) {
 						item.missing
 							.map((type) => TYPE_LABELS[type][0])
 							.join(', ')
+				);
+				list.append(li);
+			});
+			error.append(list);
+			parts.push(error);
+		}
+
+		if (report.invalid.length) {
+			const error = notice(
+				'error',
+				'These items have errors. New ones were imported with Status set to Draft: open each one, correct it and set its Status to Published. Updates with errors were not made.'
+			);
+			const list = document.createElement('ul');
+			report.invalid.forEach((item) => {
+				const li = document.createElement('li');
+				li.append(
+					TYPE_LABELS[item.type][0] + ': ',
+					link(item.edit, item.title || '(no title)'),
+					(item.where ? ' (' + item.where + ')' : '') +
+						(item.skipped ? ' — not updated. ' : ' — ') +
+						item.errors.join(' ')
 				);
 				list.append(li);
 			});
@@ -921,13 +1018,31 @@ function setUpImport(section) {
 			list.append(li);
 		});
 		details.append(summary, list);
-		parts.push(details, reloadLink());
+		parts.push(details);
+		if (report.updated.length) {
+			const updates = document.createElement('details');
+			const updatesSummary = document.createElement('summary');
+			updatesSummary.textContent =
+				'Show all ' + report.updated.length + ' updated items';
+			const updatesList = document.createElement('ul');
+			report.updated.forEach((item) => {
+				const li = document.createElement('li');
+				li.append(
+					TYPE_LABELS[item.type][0] + ': ',
+					link(item.edit, item.title || '(no title)')
+				);
+				updatesList.append(li);
+			});
+			updates.append(updatesSummary, updatesList);
+			parts.push(updates);
+		}
+		parts.push(reloadLink());
 
 		show(...parts);
 
 		if (report.rebuild.length) {
-			const figures = report.created.filter((item) =>
-				report.rebuild.includes(item.id)
+			const figures = [...report.created, ...report.updated].filter(
+				(item) => report.rebuild.includes(item.id)
 			);
 			buildFigureHtml(nonce, figures, (done, total) =>
 				setStatus(
@@ -955,7 +1070,7 @@ function setUpImport(section) {
 		}
 		// eslint-disable-next-line no-alert
 		const confirmed = window.confirm(
-			'Undo this import? Everything it created (posts, media files, Instance Types and figure data) will be permanently deleted, and any About content it replaced will be restored.'
+			'Undo this import? Everything it created (posts, media files, Instance Types and figure data) will be permanently deleted. Everything it updated, and any About content it replaced, will be put back as it was before the import, replacing changes made since.'
 		);
 		if (!confirmed) {
 			return;
@@ -973,6 +1088,192 @@ function setUpImport(section) {
 			show(notice('error', error.message));
 		}
 	});
+}
+
+/**
+ * Build the choices of what to do with items that already exist on this
+ * site, and the list of items that fail the edit screens' checks, which
+ * follows those choices.
+ *
+ * @param {ImportPlan} plan Dry-run report.
+ * @return {{element: HTMLElement|null, problems: HTMLElement, getChoices: function(): {update: number[], terms: number[]}}} Controls, problems and a reader for the choices.
+ */
+function existingChooser(plan) {
+	const problems = document.createElement('div');
+	const matched = plan.items.filter((item) => item.action === 'copy');
+	const selects = new Map();
+	const termSelects = new Map();
+	const MATCHES = {
+		id: 'the same item',
+		import: 'an earlier import of it',
+		slug: 'same slug',
+	};
+
+	/**
+	 * List for choosing what to do with one item.
+	 *
+	 * @param {string}  label   Accessible name.
+	 * @param {string}  other   What happens if it is not updated.
+	 * @param {boolean} updates Whether it can be updated.
+	 * @return {HTMLSelectElement} List.
+	 */
+	function actionSelect(label, other, updates) {
+		const select = document.createElement('select');
+		select.setAttribute('aria-label', label);
+		select.append(new Option(other, 'keep'));
+		if (updates) {
+			select.append(new Option('Update', 'update'));
+		}
+		select.addEventListener('change', refresh);
+		return select;
+	}
+
+	const rows = matched.map((item) => {
+		const label =
+			TYPE_LABELS[item.type][0] + ': ' + (item.title || '(no title)');
+		const select = actionSelect(
+			label,
+			'Import a copy (Draft)',
+			item.updates
+		);
+		selects.set(item.id, select);
+		const match = document.createElement('div');
+		match.append(
+			link(item.existing.edit, item.existing.title || '(no title)'),
+			' (' + MATCHES[item.match] + ')'
+		);
+		if (item.existing.locked) {
+			match.append(' — ' + item.existing.locked + ' is editing it now');
+		}
+		return [label, match, select];
+	});
+	plan.term_items.forEach((term) => {
+		const label = 'Instance Type: ' + term.name;
+		const select = actionSelect(label, 'Leave as it is', true);
+		termSelects.set(term.id, select);
+		rows.push([label, 'Instance Type', select]);
+	});
+
+	let element = null;
+	if (rows.length) {
+		element = document.createElement('div');
+		element.id = 'graphic-data-transfer-existing';
+		const heading = document.createElement('h3');
+		heading.textContent = 'Content that already exists on this site';
+		const explanation = document.createElement('p');
+		explanation.textContent =
+			'An update replaces the item’s fields with those in the import; its author and date stay as they are. Undoing the import puts it back. Choose for all of them here, or one by one below.';
+		const all = document.createElement('p');
+		[
+			['keep', 'Import copies (Status set to Draft)'],
+			['update', 'Update the existing items'],
+		].forEach(([value, text]) => {
+			const label = document.createElement('label');
+			label.style.marginRight = '16px';
+			const input = document.createElement('input');
+			input.type = 'radio';
+			input.name = 'graphic-data-transfer-existing-action';
+			input.value = value;
+			input.checked = value === 'keep';
+			input.addEventListener('change', () => {
+				[...selects.values(), ...termSelects.values()].forEach(
+					(select) => {
+						if (
+							[...select.options].some(
+								(option) => option.value === value
+							)
+						) {
+							select.value = value;
+						}
+					}
+				);
+				refresh();
+			});
+			label.append(input, ' ' + text);
+			all.append(label);
+		});
+		const details = document.createElement('details');
+		const summary = document.createElement('summary');
+		summary.textContent =
+			'Show ' + rows.length + (rows.length === 1 ? ' item' : ' items');
+		details.append(
+			summary,
+			table(['In the import', 'On this site', 'Action'], rows)
+		);
+		element.append(heading, explanation, all, details);
+	}
+
+	/**
+	 * Whether an item is set to update its match.
+	 *
+	 * @param {{id: number}} item Item.
+	 * @return {boolean} Whether it is.
+	 */
+	function isUpdate(item) {
+		return selects.has(item.id) && selects.get(item.id).value === 'update';
+	}
+
+	/**
+	 * List the problems of every item, as the choices have it.
+	 */
+	function refresh() {
+		const groups = { draft: [], skipped: [], warnings: [] };
+		plan.items.forEach((item) => {
+			const update = isUpdate(item);
+			const found = update ? item.update : item.new;
+			const name =
+				TYPE_LABELS[item.type][0] +
+				': ' +
+				(item.title || '(no title)') +
+				(item.where ? ' (' + item.where + ')' : '');
+			if (found.errors.length) {
+				groups[
+					update || item.action === 'overwrite' ? 'skipped' : 'draft'
+				].push([name, found.errors.join(' ')]);
+			}
+			if (found.warnings.length) {
+				groups.warnings.push([name, found.warnings.join(' ')]);
+			}
+		});
+		problems.replaceChildren();
+		const add = (type, message, list) => {
+			if (list.length) {
+				problems.append(
+					notice(type, message),
+					table(['Item', 'Problem'], list)
+				);
+			}
+		};
+		add(
+			'warning',
+			'These items have errors, so they will be imported with Status set to Draft:',
+			groups.draft
+		);
+		add(
+			'warning',
+			'These items have errors, so the existing content will not be changed:',
+			groups.skipped
+		);
+		add(
+			'info',
+			'These items have problems that do not stop them from being imported:',
+			groups.warnings
+		);
+	}
+	refresh();
+
+	const chosen = (map) =>
+		[...map]
+			.filter(([, select]) => select.value === 'update')
+			.map(([id]) => id);
+	return {
+		element,
+		problems,
+		getChoices: () => ({
+			update: chosen(selects),
+			terms: chosen(termSelects),
+		}),
+	};
 }
 
 /**
@@ -1213,9 +1514,7 @@ function linkChooser(plan) {
 				items.length +
 					' item' +
 					(items.length === 1 ? '' : 's') +
-					' will be missing an Instance, Scene or Modal on this site, so ' +
-					(items.length === 1 ? 'it' : 'they') +
-					' will be imported with Status set to Draft:'
+					' will be missing an Instance, Scene or Modal on this site. New ones will be imported with Status set to Draft, and updates will not be made:'
 			),
 			table(
 				['Item', 'Missing'],

@@ -1,0 +1,4316 @@
+parameters:
+	ignoreErrors:
+		-
+			message: "#^Cannot access offset 'links_new_tab_by…' on mixed\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-admin.php
+
+		-
+			message: "#^Cannot access property \\$base on WP_Screen\\|null\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-admin.php
+
+		-
+			message: "#^Cannot access property \\$display_name on WP_User\\|false\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-admin.php
+
+		-
+			message: "#^Cannot access property \\$first_name on WP_User\\|false\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-admin.php
+
+		-
+			message: "#^Cannot access property \\$last_name on WP_User\\|false\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-admin.php
+
+		-
+			message: "#^Method Graphic_Data_Admin\\:\\:add_favicon\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-admin.php
+
+		-
+			message: "#^Method Graphic_Data_Admin\\:\\:allow_svg_uploads\\(\\) has parameter \\$mimes with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-admin.php
+
+		-
+			message: "#^Method Graphic_Data_Admin\\:\\:allow_svg_uploads\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-admin.php
+
+		-
+			message: "#^Method Graphic_Data_Admin\\:\\:enqueue_bootstrap_admin\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-admin.php
+
+		-
+			message: "#^Method Graphic_Data_Admin\\:\\:enqueue_scripts\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-admin.php
+
+		-
+			message: "#^Method Graphic_Data_Admin\\:\\:enqueue_styles\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-admin.php
+
+		-
+			message: "#^Method Graphic_Data_Admin\\:\\:hide_permalink\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-admin.php
+
+		-
+			message: "#^Method Graphic_Data_Admin\\:\\:remove_all_dates\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-admin.php
+
+		-
+			message: "#^Method Graphic_Data_Admin\\:\\:remove_dashboard_widgets\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-admin.php
+
+		-
+			message: "#^Method Graphic_Data_Admin\\:\\:remove_gutenberg\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-admin.php
+
+		-
+			message: "#^Method Graphic_Data_Admin\\:\\:remove_header_row\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-admin.php
+
+		-
+			message: "#^Method Graphic_Data_Admin\\:\\:remove_screen_options\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-admin.php
+
+		-
+			message: "#^Method Graphic_Data_Admin\\:\\:remove_thank_you\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-admin.php
+
+		-
+			message: "#^Method Graphic_Data_Admin\\:\\:remove_view_link_from_post_type\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-admin.php
+
+		-
+			message: "#^Method Graphic_Data_Admin\\:\\:remove_view_link_from_post_type\\(\\) has parameter \\$actions with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-admin.php
+
+		-
+			message: "#^Method Graphic_Data_Admin\\:\\:wppversionremove\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-admin.php
+
+		-
+			message: "#^Parameter \\#1 \\$text of function esc_js expects string, int\\|string\\|false given\\.$#"
+			count: 3
+			path: plugins/graphic_data_plugin/admin/class-admin.php
+
+		-
+			message: "#^Parameter \\#1 \\$user_id of function get_userdata expects int, mixed given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-admin.php
+
+		-
+			message: "#^Parameter \\#3 \\$deps of function wp_register_script_module expects array\\<int\\|string, array\\{id\\: string, import\\?\\: string\\}\\>, array\\{'@graphic\\-data/admin…', '@graphic\\-data/file…'\\} given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-admin.php
+
+		-
+			message: "#^Parameter \\#3 \\$deps of function wp_register_script_module expects array\\<int\\|string, array\\{id\\: string, import\\?\\: string\\}\\>, array\\{'@graphic\\-data/admin…', '@graphic\\-data/modal…', '@graphic\\-data…', '@graphic\\-data/scene…', '@graphic\\-data…', '@graphic\\-data…'\\} given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-admin.php
+
+		-
+			message: "#^Parameter \\#3 \\$deps of function wp_register_script_module expects array\\<int\\|string, array\\{id\\: string, import\\?\\: string\\}\\>, array\\{'@graphic\\-data/admin…'\\} given\\.$#"
+			count: 4
+			path: plugins/graphic_data_plugin/admin/class-admin.php
+
+		-
+			message: "#^Parameter \\#3 \\$deps of function wp_register_script_module expects array\\<int\\|string, array\\{id\\: string, import\\?\\: string\\}\\>, array\\{'@graphic\\-data/scene…', '@graphic\\-data/modal…'\\} given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-admin.php
+
+		-
+			message: "#^Parameter \\#3 \\$deps of function wp_register_script_module expects array\\<int\\|string, array\\{id\\: string, import\\?\\: string\\}\\>, array\\{'@graphic\\-data…', '@graphic\\-data…', '@graphic\\-data…', '@graphic\\-data…', '@graphic\\-data…'\\} given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-admin.php
+
+		-
+			message: "#^Parameter \\#3 \\$deps of function wp_register_script_module expects array\\<int\\|string, array\\{id\\: string, import\\?\\: string\\}\\>, array\\{'@graphic\\-data…', '@graphic\\-data…', '@graphic\\-data…', '@graphic\\-data…'\\} given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-admin.php
+
+		-
+			message: "#^Parameter \\#3 \\$deps of function wp_register_script_module expects array\\<int\\|string, array\\{id\\: string, import\\?\\: string\\}\\>, array\\{'@graphic\\-data…', '@graphic\\-data…'\\} given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-admin.php
+
+		-
+			message: "#^Parameter \\#3 \\$deps of function wp_register_script_module expects array\\<int\\|string, array\\{id\\: string, import\\?\\: string\\}\\>, array\\{'@graphic\\-data…'\\} given\\.$#"
+			count: 5
+			path: plugins/graphic_data_plugin/admin/class-admin.php
+
+		-
+			message: "#^Cannot cast mixed to int\\.$#"
+			count: 2
+			path: plugins/graphic_data_plugin/admin/class-content-transfer.php
+
+		-
+			message: "#^Method Graphic_Data_Content_Transfer\\:\\:ajax_html_figure\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-content-transfer.php
+
+		-
+			message: "#^Method Graphic_Data_Content_Transfer\\:\\:ajax_html_list\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-content-transfer.php
+
+		-
+			message: "#^Method Graphic_Data_Content_Transfer\\:\\:ajax_html_save\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-content-transfer.php
+
+		-
+			message: "#^Method Graphic_Data_Content_Transfer\\:\\:ajax_import_cancel\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-content-transfer.php
+
+		-
+			message: "#^Method Graphic_Data_Content_Transfer\\:\\:ajax_import_links\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-content-transfer.php
+
+		-
+			message: "#^Method Graphic_Data_Content_Transfer\\:\\:ajax_import_run\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-content-transfer.php
+
+		-
+			message: "#^Method Graphic_Data_Content_Transfer\\:\\:ajax_import_undo\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-content-transfer.php
+
+		-
+			message: "#^Method Graphic_Data_Content_Transfer\\:\\:ajax_import_upload\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-content-transfer.php
+
+		-
+			message: "#^Method Graphic_Data_Content_Transfer\\:\\:ajax_preview\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-content-transfer.php
+
+		-
+			message: "#^Method Graphic_Data_Content_Transfer\\:\\:ajax_render_save\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-content-transfer.php
+
+		-
+			message: "#^Method Graphic_Data_Content_Transfer\\:\\:can_undo\\(\\) has parameter \\$batch with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-content-transfer.php
+
+		-
+			message: "#^Method Graphic_Data_Content_Transfer\\:\\:count_tree_items\\(\\) has parameter \\$children with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-content-transfer.php
+
+		-
+			message: "#^Method Graphic_Data_Content_Transfer\\:\\:enqueue_assets\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-content-transfer.php
+
+		-
+			message: "#^Method Graphic_Data_Content_Transfer\\:\\:get_exporter\\(\\) has parameter \\$selection with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-content-transfer.php
+
+		-
+			message: "#^Method Graphic_Data_Content_Transfer\\:\\:get_selection_from_request\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-content-transfer.php
+
+		-
+			message: "#^Method Graphic_Data_Content_Transfer\\:\\:handle_export\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-content-transfer.php
+
+		-
+			message: "#^Method Graphic_Data_Content_Transfer\\:\\:handle_tsv_template\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-content-transfer.php
+
+		-
+			message: "#^Method Graphic_Data_Content_Transfer\\:\\:register_submenu\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-content-transfer.php
+
+		-
+			message: "#^Method Graphic_Data_Content_Transfer\\:\\:render_page\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-content-transfer.php
+
+		-
+			message: "#^Method Graphic_Data_Content_Transfer\\:\\:render_tree_branch\\(\\) has parameter \\$children with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-content-transfer.php
+
+		-
+			message: "#^Method Graphic_Data_Content_Transfer\\:\\:render_tree_group\\(\\) has parameter \\$children with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-content-transfer.php
+
+		-
+			message: "#^Parameter \\#1 \\$selection of method Graphic_Data_Content_Transfer\\:\\:get_exporter\\(\\) expects array, array\\|WP_Error given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-content-transfer.php
+
+		-
+			message: "#^Parameter \\#1 \\$text of function esc_attr expects string, int given\\.$#"
+			count: 2
+			path: plugins/graphic_data_plugin/admin/class-content-transfer.php
+
+		-
+			message: "#^Parameter \\#1 \\$text of function esc_html expects string, string\\|false given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-content-transfer.php
+
+		-
+			message: "#^Parameter \\#1 \\$url of function esc_url expects string, string\\|null given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-content-transfer.php
+
+		-
+			message: "#^Parameter \\#3 \\$deps of function wp_register_script_module expects array\\<int\\|string, array\\{id\\: string, import\\?\\: string\\}\\>, array\\{'@graphic\\-data…', '@graphic\\-data…', '@graphic\\-data…'\\} given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-content-transfer.php
+
+		-
+			message: "#^Parameter \\#3 \\$deps of function wp_register_script_module expects array\\<int\\|string, array\\{id\\: string, import\\?\\: string\\}\\>, array\\{'@graphic\\-data…'\\} given\\.$#"
+			count: 3
+			path: plugins/graphic_data_plugin/admin/class-content-transfer.php
+
+		-
+			message: "#^Method Graphic_Data_Create_SVG\\:\\:add_create_svg_menu\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-create-svg.php
+
+		-
+			message: "#^Method Graphic_Data_Export_Figures\\:\\:export_figures_page\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-export-figures.php
+
+		-
+			message: "#^Cannot cast mixed to string\\.$#"
+			count: 15
+			path: plugins/graphic_data_plugin/admin/class-figure-html-rebuild.php
+
+		-
+			message: "#^Method Graphic_Data_Figure_Html_Rebuild\\:\\:get_build_data\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 3
+			path: plugins/graphic_data_plugin/admin/class-figure-html-rebuild.php
+
+		-
+			message: "#^Parameter \\#1 \\$callback of function array_map expects \\(callable\\(mixed\\)\\: mixed\\)\\|null, 'intval' given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-figure-html-rebuild.php
+
+		-
+			message: "#^Parameter \\#1 \\$value of function wp_slash expects array\\|string, mixed given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-figure-html-rebuild.php
+
+		-
+			message: "#^Cannot access offset 'default_branch' on mixed\\.$#"
+			count: 2
+			path: plugins/graphic_data_plugin/admin/class-github-updater.php
+
+		-
+			message: "#^Method Graphic_Data_GitHub_Updater\\:\\:after_install\\(\\) has parameter \\$hook_extra with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-github-updater.php
+
+		-
+			message: "#^Method Graphic_Data_GitHub_Updater\\:\\:after_install\\(\\) has parameter \\$result with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-github-updater.php
+
+		-
+			message: "#^Method Graphic_Data_GitHub_Updater\\:\\:after_install\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-github-updater.php
+
+		-
+			message: "#^Method Graphic_Data_GitHub_Updater\\:\\:after_theme_install\\(\\) has parameter \\$hook_extra with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-github-updater.php
+
+		-
+			message: "#^Method Graphic_Data_GitHub_Updater\\:\\:after_theme_install\\(\\) has parameter \\$result with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-github-updater.php
+
+		-
+			message: "#^Method Graphic_Data_GitHub_Updater\\:\\:after_theme_install\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-github-updater.php
+
+		-
+			message: "#^Method Graphic_Data_GitHub_Updater\\:\\:clear_update_cache\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-github-updater.php
+
+		-
+			message: "#^Method Graphic_Data_GitHub_Updater\\:\\:clear_update_cache\\(\\) has parameter \\$options with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-github-updater.php
+
+		-
+			message: "#^Method Graphic_Data_GitHub_Updater\\:\\:get_repository_info\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-github-updater.php
+
+		-
+			message: "#^Method Graphic_Data_GitHub_Updater\\:\\:plugin_info\\(\\) has parameter \\$false with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-github-updater.php
+
+		-
+			message: "#^Method Graphic_Data_GitHub_Updater\\:\\:plugin_info\\(\\) should return object\\|false but returns array\\|object\\|false\\.$#"
+			count: 2
+			path: plugins/graphic_data_plugin/admin/class-github-updater.php
+
+		-
+			message: "#^Method Graphic_Data_GitHub_Updater\\:\\:rate_limit_notice\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-github-updater.php
+
+		-
+			message: "#^Method Graphic_Data_GitHub_Updater\\:\\:set_plugin_properties\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-github-updater.php
+
+		-
+			message: "#^Offset 'Name' does not exist on array\\|null\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-github-updater.php
+
+		-
+			message: "#^Parameter \\#1 \\$file of function plugin_dir_path expects string, string\\|null given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-github-updater.php
+
+		-
+			message: "#^Parameter \\#1 \\$plugin_file of function get_plugin_data expects string, string\\|null given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-github-updater.php
+
+		-
+			message: "#^Parameter \\#1 \\$string of function ltrim expects string, string\\|null given\\.$#"
+			count: 2
+			path: plugins/graphic_data_plugin/admin/class-github-updater.php
+
+		-
+			message: "#^Parameter \\#4 \\.\\.\\.\\$values of function sprintf expects bool\\|float\\|int\\|string\\|null, mixed given\\.$#"
+			count: 3
+			path: plugins/graphic_data_plugin/admin/class-github-updater.php
+
+		-
+			message: "#^Property Graphic_Data_GitHub_Updater\\:\\:\\$github_response \\(array\\|null\\) does not accept mixed\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-github-updater.php
+
+		-
+			message: "#^Property Graphic_Data_GitHub_Updater\\:\\:\\$github_response type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-github-updater.php
+
+		-
+			message: "#^Property Graphic_Data_GitHub_Updater\\:\\:\\$plugin_data type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-github-updater.php
+
+		-
+			message: "#^Method Graphic_Data_SVG_Validator\\:\\:remove_bom\\(\\) should return string but returns string\\|null\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-graphic-data-SVGValidator.php
+
+		-
+			message: "#^Method Graphic_Data_SVG_Validator\\:\\:validate_svg_file\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-graphic-data-SVGValidator.php
+
+		-
+			message: "#^Method Graphic_Data_SVG_Validator\\:\\:validate_svg_structure\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-graphic-data-SVGValidator.php
+
+		-
+			message: "#^Parameter \\#1 \\$finfo of function finfo_close expects finfo, finfo\\|false given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-graphic-data-SVGValidator.php
+
+		-
+			message: "#^Parameter \\#1 \\$finfo of function finfo_file expects finfo, finfo\\|false given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-graphic-data-SVGValidator.php
+
+		-
+			message: "#^Parameter \\#1 \\$haystack of function strpos expects string, string\\|false given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-graphic-data-SVGValidator.php
+
+		-
+			message: "#^Static method Graphic_Data_SVG_Validator\\:\\:scan_svg_security\\(\\) is unused\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-graphic-data-SVGValidator.php
+
+		-
+			message: "#^Cannot cast int\\|WP_Post to int\\.$#"
+			count: 5
+			path: plugins/graphic_data_plugin/admin/class-graphic-data-site-checker.php
+
+		-
+			message: "#^Cannot cast mixed to int\\.$#"
+			count: 3
+			path: plugins/graphic_data_plugin/admin/class-graphic-data-site-checker.php
+
+		-
+			message: "#^Cannot cast mixed to string\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-graphic-data-site-checker.php
+
+		-
+			message: "#^Method Graphic_Data_Site_Checker\\:\\:ajax_check_alt_text\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-graphic-data-site-checker.php
+
+		-
+			message: "#^Method Graphic_Data_Site_Checker\\:\\:ajax_check_content_structure\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-graphic-data-site-checker.php
+
+		-
+			message: "#^Method Graphic_Data_Site_Checker\\:\\:ajax_check_url_batch\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-graphic-data-site-checker.php
+
+		-
+			message: "#^Method Graphic_Data_Site_Checker\\:\\:ajax_gather_urls\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-graphic-data-site-checker.php
+
+		-
+			message: "#^Method Graphic_Data_Site_Checker\\:\\:enqueue_assets\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-graphic-data-site-checker.php
+
+		-
+			message: "#^Method Graphic_Data_Site_Checker\\:\\:print_inline_data\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-graphic-data-site-checker.php
+
+		-
+			message: "#^Method Graphic_Data_Site_Checker\\:\\:register_submenu\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-graphic-data-site-checker.php
+
+		-
+			message: "#^Method Graphic_Data_Site_Checker\\:\\:render_page\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-graphic-data-site-checker.php
+
+		-
+			message: "#^Parameter \\#1 \\$args of function get_posts expects array\\{numberposts\\?\\: int, category\\?\\: int\\|string, include\\?\\: array\\<int\\>, exclude\\?\\: array\\<int\\>, suppress_filters\\?\\: bool, attachment_id\\?\\: int, author\\?\\: int\\|string, author_name\\?\\: string, \\.\\.\\.\\}\\|null, array\\<string, mixed\\> given\\.$#"
+			count: 5
+			path: plugins/graphic_data_plugin/admin/class-graphic-data-site-checker.php
+
+		-
+			message: "#^Parameter \\#1 \\$url of function attachment_url_to_postid expects string, string\\|null given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-graphic-data-site-checker.php
+
+		-
+			message: "#^Parameter \\#1 \\$url of method Graphic_Data_Site_Checker\\:\\:resolve_attachment_id\\(\\) expects string, mixed given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-graphic-data-site-checker.php
+
+		-
+			message: "#^Property Graphic_Data_Site_Checker\\:\\:\\$plugin_url is never read, only written\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-graphic-data-site-checker.php
+
+		-
+			message: "#^Property Graphic_Data_Site_Checker\\:\\:\\$version is never read, only written\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-graphic-data-site-checker.php
+
+		-
+			message: "#^Method Graphic_Data_Support\\:\\:add_admin_menu\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-graphic-data-support.php
+
+		-
+			message: "#^Method Graphic_Data_Support\\:\\:display_support_page\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-graphic-data-support.php
+
+		-
+			message: "#^Method Graphic_Data_Login\\:\\:login_logo\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-login.php
+
+		-
+			message: "#^Method Graphic_Data_Login\\:\\:logo_url\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-login.php
+
+		-
+			message: "#^Cannot cast mixed to int\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-media-manager.php
+
+		-
+			message: "#^Method Graphic_Data_Media_Manager\\:\\:add_instance_field_to_media\\(\\) has parameter \\$form_fields with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-media-manager.php
+
+		-
+			message: "#^Method Graphic_Data_Media_Manager\\:\\:add_instance_field_to_media\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-media-manager.php
+
+		-
+			message: "#^Method Graphic_Data_Media_Manager\\:\\:create_instance_list\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-media-manager.php
+
+		-
+			message: "#^Method Graphic_Data_Media_Manager\\:\\:filter_ajax_media_by_instance\\(\\) has parameter \\$query with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-media-manager.php
+
+		-
+			message: "#^Method Graphic_Data_Media_Manager\\:\\:filter_ajax_media_by_instance\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-media-manager.php
+
+		-
+			message: "#^Method Graphic_Data_Media_Manager\\:\\:save_instance_field_to_media\\(\\) has parameter \\$attachment with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-media-manager.php
+
+		-
+			message: "#^Method Graphic_Data_Media_Manager\\:\\:save_instance_field_to_media\\(\\) has parameter \\$post with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-media-manager.php
+
+		-
+			message: "#^Method Graphic_Data_Media_Manager\\:\\:save_instance_field_to_media\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-media-manager.php
+
+		-
+			message: "#^Cannot access an offset on mixed\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-new-capabilities.php
+
+		-
+			message: "#^Cannot access property \\$roles on WP_User\\|false\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-new-capabilities.php
+
+		-
+			message: "#^Parameter \\#1 \\$text of function esc_attr expects string, int given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-new-capabilities.php
+
+		-
+			message: "#^Cannot cast mixed to int\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-page-options.php
+
+		-
+			message: "#^Method Graphic_Data_Page_Options\\:\\:change_page_columns\\(\\) has parameter \\$columns with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-page-options.php
+
+		-
+			message: "#^Method Graphic_Data_Page_Options\\:\\:change_page_columns\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-page-options.php
+
+		-
+			message: "#^Method Graphic_Data_Page_Options\\:\\:custom_page_column\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-page-options.php
+
+		-
+			message: "#^Method Graphic_Data_Page_Options\\:\\:resolve_instance_page_request\\(\\) has parameter \\$query_vars with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-page-options.php
+
+		-
+			message: "#^Method Graphic_Data_Page_Options\\:\\:resolve_instance_page_request\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-page-options.php
+
+		-
+			message: "#^Parameter \\#1 \\$post of function get_the_title expects int\\|WP_Post, mixed given\\.$#"
+			count: 2
+			path: plugins/graphic_data_plugin/admin/class-page-options.php
+
+		-
+			message: "#^Parameter \\#1 \\$post_id of function get_post_meta expects int, mixed given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-page-options.php
+
+		-
+			message: "#^Argument of an invalid type mixed supplied for foreach, only iterables are supported\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-revisions.php
+
+		-
+			message: "#^Cannot cast mixed to string\\.$#"
+			count: 5
+			path: plugins/graphic_data_plugin/admin/class-revisions.php
+
+		-
+			message: "#^Method Graphic_Data_Revisions\\:\\:add_revision_fields\\(\\) has parameter \\$post with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-revisions.php
+
+		-
+			message: "#^Parameter \\#1 \\$value of function wp_slash expects array\\|string, mixed given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-revisions.php
+
+		-
+			message: "#^Cannot cast mixed to int\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-search.php
+
+		-
+			message: "#^Method Graphic_Data_Search\\:\\:filter_by_assigned_instances\\(\\) has parameter \\$results with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-search.php
+
+		-
+			message: "#^Method Graphic_Data_Search\\:\\:filter_by_assigned_instances\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-search.php
+
+		-
+			message: "#^Method Graphic_Data_Search\\:\\:search_content\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-search.php
+
+		-
+			message: "#^Method Graphic_Data_Search\\:\\:sort_results\\(\\) has parameter \\$results with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-search.php
+
+		-
+			message: "#^Parameter \\#1 \\$url of function esc_url expects string, string\\|null given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-search.php
+
+		-
+			message: "#^Cannot access property \\$post_content on WP_Post\\|null\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-exporter.php
+
+		-
+			message: "#^Cannot access property \\$post_excerpt on WP_Post\\|null\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-exporter.php
+
+		-
+			message: "#^Cannot access property \\$post_mime_type on WP_Post\\|null\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-exporter.php
+
+		-
+			message: "#^Cannot access property \\$post_title on WP_Post\\|null\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-exporter.php
+
+		-
+			message: "#^Cannot cast mixed to int\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-exporter.php
+
+		-
+			message: "#^Cannot cast mixed to string\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-exporter.php
+
+		-
+			message: "#^Method Graphic_Data_Transfer_Exporter\\:\\:__construct\\(\\) has parameter \\$selection with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-exporter.php
+
+		-
+			message: "#^Method Graphic_Data_Transfer_Exporter\\:\\:collect_block_references\\(\\) has parameter \\$blocks with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-exporter.php
+
+		-
+			message: "#^Method Graphic_Data_Transfer_Exporter\\:\\:collect_data_files\\(\\) has parameter \\$entry with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-exporter.php
+
+		-
+			message: "#^Method Graphic_Data_Transfer_Exporter\\:\\:collect_media\\(\\) has parameter \\$entry with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-exporter.php
+
+		-
+			message: "#^Method Graphic_Data_Transfer_Exporter\\:\\:collect_references\\(\\) has parameter \\$entry with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-exporter.php
+
+		-
+			message: "#^Method Graphic_Data_Transfer_Exporter\\:\\:get_collected\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 4
+			path: plugins/graphic_data_plugin/admin/class-transfer-exporter.php
+
+		-
+			message: "#^Method Graphic_Data_Transfer_Exporter\\:\\:get_content\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-exporter.php
+
+		-
+			message: "#^Method Graphic_Data_Transfer_Exporter\\:\\:get_manifest\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-exporter.php
+
+		-
+			message: "#^Method Graphic_Data_Transfer_Exporter\\:\\:get_missing_parents\\(\\) has parameter \\$entry with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-exporter.php
+
+		-
+			message: "#^Method Graphic_Data_Transfer_Exporter\\:\\:get_summary\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-exporter.php
+
+		-
+			message: "#^Parameter \\#1 \\$checksums of method Graphic_Data_Transfer_Exporter\\:\\:get_manifest\\(\\) expects array\\<string, string\\>, array\\<bool\\|string\\> given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-exporter.php
+
+		-
+			message: "#^Parameter \\#1 \\$str of function preg_quote expects string, string\\|null given\\.$#"
+			count: 2
+			path: plugins/graphic_data_plugin/admin/class-transfer-exporter.php
+
+		-
+			message: "#^Parameter \\#1 \\$str of function strtok expects string, string\\|null given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-exporter.php
+
+		-
+			message: "#^Parameter \\#1 \\$string of function rawurldecode expects string, string\\|false given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-exporter.php
+
+		-
+			message: "#^Parameter \\#1 \\$url of function attachment_url_to_postid expects string, string\\|null given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-exporter.php
+
+		-
+			message: "#^Parameter \\#2 \\$content of method ZipArchive\\:\\:addFromString\\(\\) expects string, string\\|false given\\.$#"
+			count: 2
+			path: plugins/graphic_data_plugin/admin/class-transfer-exporter.php
+
+		-
+			message: "#^Parameter \\#2 \\$data of function hash expects string, string\\|false given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-exporter.php
+
+		-
+			message: "#^Property Graphic_Data_Transfer_Exporter\\:\\:\\$data_files type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-exporter.php
+
+		-
+			message: "#^Property Graphic_Data_Transfer_Exporter\\:\\:\\$media type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-exporter.php
+
+		-
+			message: "#^Property Graphic_Data_Transfer_Exporter\\:\\:\\$posts type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-exporter.php
+
+		-
+			message: "#^Property Graphic_Data_Transfer_Exporter\\:\\:\\$references type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-exporter.php
+
+		-
+			message: "#^Property Graphic_Data_Transfer_Exporter\\:\\:\\$selection type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-exporter.php
+
+		-
+			message: "#^Property Graphic_Data_Transfer_Exporter\\:\\:\\$terms type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-exporter.php
+
+		-
+			message: "#^Argument of an invalid type mixed supplied for foreach, only iterables are supported\\.$#"
+			count: 4
+			path: plugins/graphic_data_plugin/admin/class-transfer-importer.php
+
+		-
+			message: "#^Cannot access an offset on mixed\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-importer.php
+
+		-
+			message: "#^Cannot access offset 'ID' on mixed\\.$#"
+			count: 4
+			path: plugins/graphic_data_plugin/admin/class-transfer-importer.php
+
+		-
+			message: "#^Cannot access offset 'about_backup' on mixed\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-importer.php
+
+		-
+			message: "#^Cannot access offset 'files' on mixed\\.$#"
+			count: 2
+			path: plugins/graphic_data_plugin/admin/class-transfer-importer.php
+
+		-
+			message: "#^Cannot access offset 'message' on mixed\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-importer.php
+
+		-
+			message: "#^Cannot access offset 'meta' on mixed\\.$#"
+			count: 4
+			path: plugins/graphic_data_plugin/admin/class-transfer-importer.php
+
+		-
+			message: "#^Cannot access offset 'post_content' on mixed\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-importer.php
+
+		-
+			message: "#^Cannot access offset 'post_excerpt' on mixed\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-importer.php
+
+		-
+			message: "#^Cannot access offset 'post_status' on mixed\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-importer.php
+
+		-
+			message: "#^Cannot access offset 'post_title' on mixed\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-importer.php
+
+		-
+			message: "#^Cannot access offset 'status' on mixed\\.$#"
+			count: 3
+			path: plugins/graphic_data_plugin/admin/class-transfer-importer.php
+
+		-
+			message: "#^Cannot access offset 'term_backups' on mixed\\.$#"
+			count: 3
+			path: plugins/graphic_data_plugin/admin/class-transfer-importer.php
+
+		-
+			message: "#^Cannot access offset 'term_id' on array\\{term_id\\: int, term_taxonomy_id\\: int\\|string\\}\\|WP_Error\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-importer.php
+
+		-
+			message: "#^Cannot access offset 'undone' on mixed\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-importer.php
+
+		-
+			message: "#^Cannot access offset 'updated' on mixed\\.$#"
+			count: 3
+			path: plugins/graphic_data_plugin/admin/class-transfer-importer.php
+
+		-
+			message: "#^Cannot access offset mixed on mixed\\.$#"
+			count: 3
+			path: plugins/graphic_data_plugin/admin/class-transfer-importer.php
+
+		-
+			message: "#^Cannot access offset non\\-falsy\\-string on mixed\\.$#"
+			count: 2
+			path: plugins/graphic_data_plugin/admin/class-transfer-importer.php
+
+		-
+			message: "#^Cannot access offset string on mixed\\.$#"
+			count: 8
+			path: plugins/graphic_data_plugin/admin/class-transfer-importer.php
+
+		-
+			message: "#^Cannot access property \\$description on WP_Error\\|WP_Term\\|null\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-importer.php
+
+		-
+			message: "#^Cannot access property \\$name on WP_Error\\|WP_Term\\|null\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-importer.php
+
+		-
+			message: "#^Cannot access property \\$post_content on WP_Post\\|null\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-importer.php
+
+		-
+			message: "#^Cannot access property \\$post_excerpt on WP_Post\\|null\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-importer.php
+
+		-
+			message: "#^Cannot access property \\$post_status on WP_Post\\|null\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-importer.php
+
+		-
+			message: "#^Cannot access property \\$post_title on WP_Post\\|null\\.$#"
+			count: 2
+			path: plugins/graphic_data_plugin/admin/class-transfer-importer.php
+
+		-
+			message: "#^Cannot access property \\$post_type on WP_Post\\|null\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-importer.php
+
+		-
+			message: "#^Cannot access property \\$slug on WP_Error\\|WP_Term\\|null\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-importer.php
+
+		-
+			message: "#^Cannot call method getPathname\\(\\) on mixed\\.$#"
+			count: 2
+			path: plugins/graphic_data_plugin/admin/class-transfer-importer.php
+
+		-
+			message: "#^Cannot call method getStream\\(\\) on ZipArchive\\|null\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-importer.php
+
+		-
+			message: "#^Cannot call method isDir\\(\\) on mixed\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-importer.php
+
+		-
+			message: "#^Cannot call method to_array\\(\\) on WP_Post\\|null\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-importer.php
+
+		-
+			message: "#^Cannot cast int\\<1, max\\>\\|WP_Error to int\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-importer.php
+
+		-
+			message: "#^Cannot cast mixed to int\\.$#"
+			count: 4
+			path: plugins/graphic_data_plugin/admin/class-transfer-importer.php
+
+		-
+			message: "#^Cannot cast mixed to string\\.$#"
+			count: 5
+			path: plugins/graphic_data_plugin/admin/class-transfer-importer.php
+
+		-
+			message: "#^Method Graphic_Data_Transfer_Importer\\:\\:add_link_target\\(\\) has parameter \\$entry with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-importer.php
+
+		-
+			message: "#^Method Graphic_Data_Transfer_Importer\\:\\:check\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-importer.php
+
+		-
+			message: "#^Method Graphic_Data_Transfer_Importer\\:\\:check_links\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-importer.php
+
+		-
+			message: "#^Method Graphic_Data_Transfer_Importer\\:\\:create_post\\(\\) has parameter \\$entry with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-importer.php
+
+		-
+			message: "#^Method Graphic_Data_Transfer_Importer\\:\\:create_post\\(\\) has parameter \\$plan with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-importer.php
+
+		-
+			message: "#^Method Graphic_Data_Transfer_Importer\\:\\:delete_backups\\(\\) has parameter \\$batch with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-importer.php
+
+		-
+			message: "#^Method Graphic_Data_Transfer_Importer\\:\\:describe_invalid\\(\\) has parameter \\$entry with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-importer.php
+
+		-
+			message: "#^Method Graphic_Data_Transfer_Importer\\:\\:describe_invalid\\(\\) has parameter \\$plan with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-importer.php
+
+		-
+			message: "#^Method Graphic_Data_Transfer_Importer\\:\\:describe_invalid\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-importer.php
+
+		-
+			message: "#^Method Graphic_Data_Transfer_Importer\\:\\:describe_plan\\(\\) has parameter \\$plan with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-importer.php
+
+		-
+			message: "#^Method Graphic_Data_Transfer_Importer\\:\\:describe_plan\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-importer.php
+
+		-
+			message: "#^Method Graphic_Data_Transfer_Importer\\:\\:describe_unlinked\\(\\) has parameter \\$entry with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-importer.php
+
+		-
+			message: "#^Method Graphic_Data_Transfer_Importer\\:\\:describe_unlinked\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-importer.php
+
+		-
+			message: "#^Method Graphic_Data_Transfer_Importer\\:\\:find_existing_media\\(\\) has parameter \\$media with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-importer.php
+
+		-
+			message: "#^Method Graphic_Data_Transfer_Importer\\:\\:find_existing_term\\(\\) has parameter \\$term with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-importer.php
+
+		-
+			message: "#^Method Graphic_Data_Transfer_Importer\\:\\:finish_post\\(\\) has parameter \\$data_paths with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-importer.php
+
+		-
+			message: "#^Method Graphic_Data_Transfer_Importer\\:\\:finish_post\\(\\) has parameter \\$entry with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-importer.php
+
+		-
+			message: "#^Method Graphic_Data_Transfer_Importer\\:\\:finish_post\\(\\) has parameter \\$plan with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-importer.php
+
+		-
+			message: "#^Method Graphic_Data_Transfer_Importer\\:\\:get_batch\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-importer.php
+
+		-
+			message: "#^Method Graphic_Data_Transfer_Importer\\:\\:get_batch\\(\\) should return array but returns mixed\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-importer.php
+
+		-
+			message: "#^Method Graphic_Data_Transfer_Importer\\:\\:get_batches\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-importer.php
+
+		-
+			message: "#^Method Graphic_Data_Transfer_Importer\\:\\:get_batches\\(\\) should return array\\<array\\> but returns array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-importer.php
+
+		-
+			message: "#^Method Graphic_Data_Transfer_Importer\\:\\:get_link_options\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-importer.php
+
+		-
+			message: "#^Method Graphic_Data_Transfer_Importer\\:\\:get_link_targets\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-importer.php
+
+		-
+			message: "#^Method Graphic_Data_Transfer_Importer\\:\\:get_meta_to_check\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-importer.php
+
+		-
+			message: "#^Method Graphic_Data_Transfer_Importer\\:\\:get_named_post\\(\\) has parameter \\$entry with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-importer.php
+
+		-
+			message: "#^Method Graphic_Data_Transfer_Importer\\:\\:get_progress\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-importer.php
+
+		-
+			message: "#^Method Graphic_Data_Transfer_Importer\\:\\:get_tab_targets\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-importer.php
+
+		-
+			message: "#^Method Graphic_Data_Transfer_Importer\\:\\:import_media\\(\\) has parameter \\$media with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-importer.php
+
+		-
+			message: "#^Method Graphic_Data_Transfer_Importer\\:\\:import_media\\(\\) should return array\\{id\\: int, reused\\: bool, warning\\: string\\} but returns array\\.$#"
+			count: 6
+			path: plugins/graphic_data_plugin/admin/class-transfer-importer.php
+
+		-
+			message: "#^Method Graphic_Data_Transfer_Importer\\:\\:make_plan\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-importer.php
+
+		-
+			message: "#^Method Graphic_Data_Transfer_Importer\\:\\:media_result\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-importer.php
+
+		-
+			message: "#^Method Graphic_Data_Transfer_Importer\\:\\:prepare_figure_update\\(\\) has parameter \\$data_paths with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-importer.php
+
+		-
+			message: "#^Method Graphic_Data_Transfer_Importer\\:\\:prepare_figure_update\\(\\) has parameter \\$entry with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-importer.php
+
+		-
+			message: "#^Method Graphic_Data_Transfer_Importer\\:\\:prepare_figure_update\\(\\) has parameter \\$meta with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-importer.php
+
+		-
+			message: "#^Method Graphic_Data_Transfer_Importer\\:\\:prepare_figure_update\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-importer.php
+
+		-
+			message: "#^Method Graphic_Data_Transfer_Importer\\:\\:run_step\\(\\) has parameter \\$choices with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-importer.php
+
+		-
+			message: "#^Method Graphic_Data_Transfer_Importer\\:\\:run_step\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-importer.php
+
+		-
+			message: "#^Method Graphic_Data_Transfer_Importer\\:\\:set_actions\\(\\) has parameter \\$choices with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-importer.php
+
+		-
+			message: "#^Method Graphic_Data_Transfer_Importer\\:\\:set_choices\\(\\) has parameter \\$choices with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-importer.php
+
+		-
+			message: "#^Method Graphic_Data_Transfer_Importer\\:\\:sideload\\(\\) has parameter \\$media with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-importer.php
+
+		-
+			message: "#^Method Graphic_Data_Transfer_Importer\\:\\:undo\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-importer.php
+
+		-
+			message: "#^Method Graphic_Data_Transfer_Importer\\:\\:update_batch\\(\\) has parameter \\$changes with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-importer.php
+
+		-
+			message: "#^Method Graphic_Data_Transfer_Importer\\:\\:update_post\\(\\) has parameter \\$entry with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-importer.php
+
+		-
+			message: "#^Method Graphic_Data_Transfer_Importer\\:\\:update_term\\(\\) has parameter \\$term with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-importer.php
+
+		-
+			message: "#^Method Graphic_Data_Transfer_Importer\\:\\:walk_block_references\\(\\) has parameter \\$blocks with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-importer.php
+
+		-
+			message: "#^Method Graphic_Data_Transfer_Importer\\:\\:walk_block_references\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-importer.php
+
+		-
+			message: "#^Method Graphic_Data_Transfer_Importer\\:\\:write_meta\\(\\) has parameter \\$meta with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-importer.php
+
+		-
+			message: "#^Parameter \\#1 \\$array of function array_diff_key expects array, mixed given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-importer.php
+
+		-
+			message: "#^Parameter \\#1 \\$array of function array_intersect_key expects array, mixed given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-importer.php
+
+		-
+			message: "#^Parameter \\#1 \\$array of function array_keys expects array, mixed given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-importer.php
+
+		-
+			message: "#^Parameter \\#1 \\$array of function array_reverse expects array, mixed given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-importer.php
+
+		-
+			message: "#^Parameter \\#1 \\$array of function array_slice expects array, mixed given\\.$#"
+			count: 3
+			path: plugins/graphic_data_plugin/admin/class-transfer-importer.php
+
+		-
+			message: "#^Parameter \\#1 \\$array of function uasort expects TArray of array\\<string, array\\>, array\\<string, array\\>\\|null given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-importer.php
+
+		-
+			message: "#^Parameter \\#1 \\$file of function wp_delete_file expects string, mixed given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-importer.php
+
+		-
+			message: "#^Parameter \\#1 \\$filename of function is_file expects string, mixed given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-importer.php
+
+		-
+			message: "#^Parameter \\#1 \\$meta of method Graphic_Data_Transfer_Importer\\:\\:prepare_figure_update\\(\\) expects array, mixed given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-importer.php
+
+		-
+			message: "#^Parameter \\#1 \\$post of function get_post expects int\\|WP_Post\\|null, mixed given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-importer.php
+
+		-
+			message: "#^Parameter \\#1 \\$post_id of function delete_post_meta expects int, mixed given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-importer.php
+
+		-
+			message: "#^Parameter \\#1 \\$post_id of function update_post_meta expects int, int\\<1, max\\>\\|WP_Error given\\.$#"
+			count: 2
+			path: plugins/graphic_data_plugin/admin/class-transfer-importer.php
+
+		-
+			message: "#^Parameter \\#1 \\$post_id of function update_post_meta expects int, mixed given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-importer.php
+
+		-
+			message: "#^Parameter \\#1 \\$postarr of function wp_update_post expects array\\{ID\\?\\: int, post_author\\?\\: int, post_date\\?\\: string, post_date_gmt\\?\\: string, post_content\\?\\: string, post_content_filtered\\?\\: string, post_title\\?\\: string, post_excerpt\\?\\: string, \\.\\.\\.\\}, array\\|string given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-importer.php
+
+		-
+			message: "#^Parameter \\#1 \\$stream of function fclose expects resource, resource\\|false given\\.$#"
+			count: 2
+			path: plugins/graphic_data_plugin/admin/class-transfer-importer.php
+
+		-
+			message: "#^Parameter \\#1 \\$term_id of function delete_term_meta expects int, mixed given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-importer.php
+
+		-
+			message: "#^Parameter \\#1 \\$term_id of function update_term_meta expects int, mixed given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-importer.php
+
+		-
+			message: "#^Parameter \\#1 \\$term_id of function wp_update_term expects int, mixed given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-importer.php
+
+		-
+			message: "#^Parameter \\#1 \\$token of static method Graphic_Data_Transfer_Importer\\:\\:delete_job\\(\\) expects string, mixed given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-importer.php
+
+		-
+			message: "#^Parameter \\#1 \\$url of method Graphic_Data_Utility\\:\\:site_url_to_filesystem_path\\(\\) expects string, mixed given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-importer.php
+
+		-
+			message: "#^Parameter \\#1 \\$urls of static method Graphic_Data_Transfer_Validator\\:\\:check_urls\\(\\) expects array\\<string\\>, array\\<int, int\\|string\\> given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-importer.php
+
+		-
+			message: "#^Parameter \\#1 \\$value of function count expects array\\|Countable, mixed given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-importer.php
+
+		-
+			message: "#^Parameter \\#1 \\$value of function wp_slash expects array\\|string, mixed given\\.$#"
+			count: 2
+			path: plugins/graphic_data_plugin/admin/class-transfer-importer.php
+
+		-
+			message: "#^Parameter \\#1 \\.\\.\\.\\$arrays of function array_merge expects array, mixed given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-importer.php
+
+		-
+			message: "#^Parameter \\#2 \\$array of function array_key_exists expects array, mixed given\\.$#"
+			count: 2
+			path: plugins/graphic_data_plugin/admin/class-transfer-importer.php
+
+		-
+			message: "#^Parameter \\#2 \\$batch of static method Graphic_Data_Transfer_Importer\\:\\:delete_backups\\(\\) expects array, mixed given\\.$#"
+			count: 2
+			path: plugins/graphic_data_plugin/admin/class-transfer-importer.php
+
+		-
+			message: "#^Parameter \\#2 \\$post_id of static method Graphic_Data_Transfer_Importer\\:\\:restore_post\\(\\) expects int, mixed given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-importer.php
+
+		-
+			message: "#^Parameter \\#2 \\$user_string of function hash_equals expects string, string\\|false given\\.$#"
+			count: 2
+			path: plugins/graphic_data_plugin/admin/class-transfer-importer.php
+
+		-
+			message: "#^Parameter \\#2 \\.\\.\\.\\$arrays of function array_intersect expects array, mixed given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-importer.php
+
+		-
+			message: "#^Parameter \\#2 \\.\\.\\.\\$arrays of function array_intersect_key expects array, mixed given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-importer.php
+
+		-
+			message: "#^Parameter \\#2 \\.\\.\\.\\$arrays of function array_merge expects array, mixed given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-importer.php
+
+		-
+			message: "#^Parameter \\#3 \\$content of method Graphic_Data_Transfer_Importer\\:\\:update_post\\(\\) expects string, mixed given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-importer.php
+
+		-
+			message: "#^Parameter \\#3 \\$meta of method Graphic_Data_Transfer_Importer\\:\\:write_meta\\(\\) expects array, mixed given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-importer.php
+
+		-
+			message: "#^Parameter \\#4 \\$excerpt of method Graphic_Data_Transfer_Importer\\:\\:update_post\\(\\) expects string, mixed given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-importer.php
+
+		-
+			message: "#^Property Graphic_Data_Transfer_Importer\\:\\:\\$content type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-importer.php
+
+		-
+			message: "#^Property Graphic_Data_Transfer_Importer\\:\\:\\$job type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-importer.php
+
+		-
+			message: "#^Property Graphic_Data_Transfer_Importer\\:\\:\\$manifest type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-importer.php
+
+		-
+			message: "#^Property Graphic_Data_Transfer_Importer\\:\\:\\$media_by_url type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-importer.php
+
+		-
+			message: "#^Property Graphic_Data_Transfer_Importer\\:\\:\\$posts type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-importer.php
+
+		-
+			message: "#^Property Graphic_Data_Transfer_Importer\\:\\:\\$report type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-importer.php
+
+		-
+			message: "#^Property Graphic_Data_Transfer_Importer\\:\\:\\$required_refs type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-importer.php
+
+		-
+			message: "#^Property Graphic_Data_Transfer_Importer\\:\\:\\$targets type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-importer.php
+
+		-
+			message: "#^Method Graphic_Data_Transfer_Schema\\:\\:rename_meta_key\\(\\) has parameter \\$content with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-schema.php
+
+		-
+			message: "#^Method Graphic_Data_Transfer_Schema\\:\\:rename_meta_key\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-schema.php
+
+		-
+			message: "#^Method Graphic_Data_Transfer_Schema\\:\\:run_upgrades\\(\\) has parameter \\$content with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-schema.php
+
+		-
+			message: "#^Method Graphic_Data_Transfer_Schema\\:\\:run_upgrades\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-schema.php
+
+		-
+			message: "#^Method Graphic_Data_Transfer_Schema\\:\\:upgrade_content\\(\\) has parameter \\$content with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-schema.php
+
+		-
+			message: "#^Method Graphic_Data_Transfer_Schema\\:\\:upgrade_content\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-schema.php
+
+		-
+			message: "#^Cannot cast mixed to string\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-tsv-exporter.php
+
+		-
+			message: "#^Method Graphic_Data_Transfer_Tsv_Exporter\\:\\:add_row\\(\\) has parameter \\$row with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-tsv-exporter.php
+
+		-
+			message: "#^Method Graphic_Data_Transfer_Tsv_Exporter\\:\\:get_file_name\\(\\) should return string but returns string\\|null\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-tsv-exporter.php
+
+		-
+			message: "#^Method Graphic_Data_Transfer_Tsv_Exporter\\:\\:get_post_row\\(\\) has parameter \\$entry with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-tsv-exporter.php
+
+		-
+			message: "#^Method Graphic_Data_Transfer_Tsv_Exporter\\:\\:get_summary\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-tsv-exporter.php
+
+		-
+			message: "#^Parameter \\#1 \\$str of function preg_quote expects string, string\\|null given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-tsv-exporter.php
+
+		-
+			message: "#^Property Graphic_Data_Transfer_Tsv_Exporter\\:\\:\\$collected type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-tsv-exporter.php
+
+		-
+			message: "#^Property Graphic_Data_Transfer_Tsv_Exporter\\:\\:\\$media_by_url \\(array\\<string, array\\>\\) does not accept array\\<int\\|string, array\\>\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-tsv-exporter.php
+
+		-
+			message: "#^Property Graphic_Data_Transfer_Tsv_Exporter\\:\\:\\$media_by_url type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-tsv-exporter.php
+
+		-
+			message: "#^Property Graphic_Data_Transfer_Tsv_Exporter\\:\\:\\$rows type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-tsv-exporter.php
+
+		-
+			message: "#^Cannot access offset 'data' on mixed\\.$#"
+			count: 2
+			path: plugins/graphic_data_plugin/admin/class-transfer-tsv.php
+
+		-
+			message: "#^Cannot call method close\\(\\) on ZipArchive\\|null\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-tsv.php
+
+		-
+			message: "#^Cannot call method getFromName\\(\\) on ZipArchive\\|null\\.$#"
+			count: 3
+			path: plugins/graphic_data_plugin/admin/class-transfer-tsv.php
+
+		-
+			message: "#^Cannot call method getStream\\(\\) on ZipArchive\\|null\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-tsv.php
+
+		-
+			message: "#^Cannot call method locateName\\(\\) on ZipArchive\\|null\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-tsv.php
+
+		-
+			message: "#^Cannot cast mixed to string\\.$#"
+			count: 14
+			path: plugins/graphic_data_plugin/admin/class-transfer-tsv.php
+
+		-
+			message: "#^Method Graphic_Data_Transfer_Tsv\\:\\:add_data_file\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-tsv.php
+
+		-
+			message: "#^Method Graphic_Data_Transfer_Tsv\\:\\:add_existing_data\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-tsv.php
+
+		-
+			message: "#^Method Graphic_Data_Transfer_Tsv\\:\\:build_post\\(\\) has parameter \\$row with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-tsv.php
+
+		-
+			message: "#^Method Graphic_Data_Transfer_Tsv\\:\\:cell\\(\\) has parameter \\$column with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-tsv.php
+
+		-
+			message: "#^Method Graphic_Data_Transfer_Tsv\\:\\:cell\\(\\) has parameter \\$row with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-tsv.php
+
+		-
+			message: "#^Method Graphic_Data_Transfer_Tsv\\:\\:cell\\(\\) should return string but returns string\\|null\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-tsv.php
+
+		-
+			message: "#^Method Graphic_Data_Transfer_Tsv\\:\\:check_post\\(\\) has parameter \\$entry with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-tsv.php
+
+		-
+			message: "#^Method Graphic_Data_Transfer_Tsv\\:\\:column\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-tsv.php
+
+		-
+			message: "#^Method Graphic_Data_Transfer_Tsv\\:\\:convert_value\\(\\) has parameter \\$column with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-tsv.php
+
+		-
+			message: "#^Method Graphic_Data_Transfer_Tsv\\:\\:convert_value\\(\\) has parameter \\$row with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-tsv.php
+
+		-
+			message: "#^Method Graphic_Data_Transfer_Tsv\\:\\:convert_value\\(\\) should return string but returns mixed\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-tsv.php
+
+		-
+			message: "#^Method Graphic_Data_Transfer_Tsv\\:\\:describe_field\\(\\) has parameter \\$field with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-tsv.php
+
+		-
+			message: "#^Method Graphic_Data_Transfer_Tsv\\:\\:describe_field\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-tsv.php
+
+		-
+			message: "#^Method Graphic_Data_Transfer_Tsv\\:\\:finish_figure\\(\\) has parameter \\$data with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-tsv.php
+
+		-
+			message: "#^Method Graphic_Data_Transfer_Tsv\\:\\:finish_figure\\(\\) has parameter \\$entry with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-tsv.php
+
+		-
+			message: "#^Method Graphic_Data_Transfer_Tsv\\:\\:finish_figure\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-tsv.php
+
+		-
+			message: "#^Method Graphic_Data_Transfer_Tsv\\:\\:get_column_help\\(\\) has parameter \\$column with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-tsv.php
+
+		-
+			message: "#^Method Graphic_Data_Transfer_Tsv\\:\\:get_columns\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-tsv.php
+
+		-
+			message: "#^Method Graphic_Data_Transfer_Tsv\\:\\:get_fields\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-tsv.php
+
+		-
+			message: "#^Method Graphic_Data_Transfer_Tsv\\:\\:get_kept_value\\(\\) has parameter \\$column with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-tsv.php
+
+		-
+			message: "#^Method Graphic_Data_Transfer_Tsv\\:\\:get_kept_value\\(\\) has parameter \\$row with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-tsv.php
+
+		-
+			message: "#^Method Graphic_Data_Transfer_Tsv\\:\\:get_readme_rows\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-tsv.php
+
+		-
+			message: "#^Method Graphic_Data_Transfer_Tsv\\:\\:get_stored_value\\(\\) has parameter \\$column with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-tsv.php
+
+		-
+			message: "#^Method Graphic_Data_Transfer_Tsv\\:\\:is_chart_unchanged\\(\\) has parameter \\$entry with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-tsv.php
+
+		-
+			message: "#^Method Graphic_Data_Transfer_Tsv\\:\\:is_media_extra_column\\(\\) has parameter \\$columns with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-tsv.php
+
+		-
+			message: "#^Method Graphic_Data_Transfer_Tsv\\:\\:is_unchanged\\(\\) has parameter \\$column with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-tsv.php
+
+		-
+			message: "#^Method Graphic_Data_Transfer_Tsv\\:\\:is_unchanged\\(\\) has parameter \\$row with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-tsv.php
+
+		-
+			message: "#^Method Graphic_Data_Transfer_Tsv\\:\\:keeps\\(\\) has parameter \\$row with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-tsv.php
+
+		-
+			message: "#^Method Graphic_Data_Transfer_Tsv\\:\\:read_header\\(\\) has parameter \\$cells with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-tsv.php
+
+		-
+			message: "#^Method Graphic_Data_Transfer_Tsv\\:\\:read_header\\(\\) has parameter \\$columns with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-tsv.php
+
+		-
+			message: "#^Method Graphic_Data_Transfer_Tsv\\:\\:resolve_media_cell\\(\\) has parameter \\$row with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-tsv.php
+
+		-
+			message: "#^Method Graphic_Data_Transfer_Tsv\\:\\:sanitize\\(\\) has parameter \\$field with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-tsv.php
+
+		-
+			message: "#^Method Graphic_Data_Transfer_Tsv\\:\\:to_tsv\\(\\) has parameter \\$rows with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-tsv.php
+
+		-
+			message: "#^Offset 'extension' does not exist on array\\|null\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-tsv.php
+
+		-
+			message: "#^Parameter \\#1 \\$array of function array_keys expects array, mixed given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-tsv.php
+
+		-
+			message: "#^Parameter \\#1 \\$callback of function array_map expects \\(callable\\(mixed\\)\\: mixed\\)\\|null, 'strval' given\\.$#"
+			count: 2
+			path: plugins/graphic_data_plugin/admin/class-transfer-tsv.php
+
+		-
+			message: "#^Parameter \\#1 \\$haystack of function stripos expects string, string\\|null given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-tsv.php
+
+		-
+			message: "#^Parameter \\#1 \\$maybeint of function absint expects array\\|bool\\|float\\|int\\|resource\\|string\\|null, mixed given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-tsv.php
+
+		-
+			message: "#^Parameter \\#1 \\$stream of function fclose expects resource, resource\\|false given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-tsv.php
+
+		-
+			message: "#^Parameter \\#1 \\$stream of function fgetcsv expects resource, resource\\|false given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-tsv.php
+
+		-
+			message: "#^Parameter \\#1 \\$stream of function fwrite expects resource, resource\\|false given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-tsv.php
+
+		-
+			message: "#^Parameter \\#1 \\$stream of function rewind expects resource, resource\\|false given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-tsv.php
+
+		-
+			message: "#^Property Graphic_Data_Transfer_Tsv\\:\\:\\$columns type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-tsv.php
+
+		-
+			message: "#^Property Graphic_Data_Transfer_Tsv\\:\\:\\$data_files type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-tsv.php
+
+		-
+			message: "#^Property Graphic_Data_Transfer_Tsv\\:\\:\\$media type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-tsv.php
+
+		-
+			message: "#^Property Graphic_Data_Transfer_Tsv\\:\\:\\$posts type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-tsv.php
+
+		-
+			message: "#^Property Graphic_Data_Transfer_Tsv\\:\\:\\$references type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-tsv.php
+
+		-
+			message: "#^Property Graphic_Data_Transfer_Tsv\\:\\:\\$rows type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-tsv.php
+
+		-
+			message: "#^Property Graphic_Data_Transfer_Tsv\\:\\:\\$terms type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-tsv.php
+
+		-
+			message: "#^Method Graphic_Data_Transfer_Validator\\:\\:reject_unsafe_urls\\(\\) has parameter \\$args with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-validator.php
+
+		-
+			message: "#^Method Graphic_Data_Transfer_Validator\\:\\:reject_unsafe_urls\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-validator.php
+
+		-
+			message: "#^Method Graphic_Data_Transfer_Validator\\:\\:validate\\(\\) has parameter \\$meta with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-validator.php
+
+		-
+			message: "#^Parameter \\#1 \\$finfo of function finfo_file expects finfo, finfo\\|false given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-validator.php
+
+		-
+			message: "#^Property Graphic_Data_Transfer_Validator\\:\\:\\$meta type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-transfer-validator.php
+
+		-
+			message: "#^Cannot access offset 'path' on array\\{scheme\\?\\: string, host\\?\\: string, port\\?\\: int\\<0, 65535\\>, user\\?\\: string, pass\\?\\: string, path\\?\\: string, query\\?\\: string, fragment\\?\\: string\\}\\|false\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-utility.php
+
+		-
+			message: "#^Cannot access offset 'scene_section_title1'\\|'scene_section_title2'\\|'scene_section_title3'\\|'scene_section_title4'\\|'scene_section_title5'\\|'scene_section_title6' on mixed\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-utility.php
+
+		-
+			message: "#^Cannot access offset int\\<0, max\\> on array\\<int, string\\>\\|false\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-utility.php
+
+		-
+			message: "#^Cannot call method item\\(\\) on DOMNodeList\\<DOMNode\\>\\|false\\.$#"
+			count: 2
+			path: plugins/graphic_data_plugin/admin/class-utility.php
+
+		-
+			message: "#^Method Graphic_Data_Utility\\:\\:extract_field_values\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-utility.php
+
+		-
+			message: "#^Method Graphic_Data_Utility\\:\\:extract_field_values\\(\\) has parameter \\$all_fields with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-utility.php
+
+		-
+			message: "#^Method Graphic_Data_Utility\\:\\:extract_field_values\\(\\) has parameter \\$fields with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-utility.php
+
+		-
+			message: "#^Method Graphic_Data_Utility\\:\\:fields_to_transient\\(\\) has parameter \\$fields_config with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-utility.php
+
+		-
+			message: "#^Method Graphic_Data_Utility\\:\\:get_fields_from_transient\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-utility.php
+
+		-
+			message: "#^Method Graphic_Data_Utility\\:\\:get_fields_from_transient\\(\\) should return array\\|false but returns mixed\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-utility.php
+
+		-
+			message: "#^Method Graphic_Data_Utility\\:\\:get_filter_value\\(\\) should return bool\\|int\\|string but returns mixed\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-utility.php
+
+		-
+			message: "#^Method Graphic_Data_Utility\\:\\:get_modal_array\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-utility.php
+
+		-
+			message: "#^Method Graphic_Data_Utility\\:\\:meta_get_callback\\(\\) has parameter \\$object with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-utility.php
+
+		-
+			message: "#^Method Graphic_Data_Utility\\:\\:meta_get_callback\\(\\) has parameter \\$request with generic class WP_REST_Request but does not specify its types\\: T$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-utility.php
+
+		-
+			message: "#^Method Graphic_Data_Utility\\:\\:modal_helper\\(\\) has parameter \\$child_ids with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-utility.php
+
+		-
+			message: "#^Method Graphic_Data_Utility\\:\\:modal_helper\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-utility.php
+
+		-
+			message: "#^Method Graphic_Data_Utility\\:\\:post_query\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-utility.php
+
+		-
+			message: "#^Method Graphic_Data_Utility\\:\\:render_nonce_field\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-utility.php
+
+		-
+			message: "#^Method Graphic_Data_Utility\\:\\:retrieve_post_errors_warnings\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-utility.php
+
+		-
+			message: "#^Method Graphic_Data_Utility\\:\\:retrieve_post_status\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-utility.php
+
+		-
+			message: "#^Method Graphic_Data_Utility\\:\\:return_all_instances\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-utility.php
+
+		-
+			message: "#^Method Graphic_Data_Utility\\:\\:return_figure_icons\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-utility.php
+
+		-
+			message: "#^Method Graphic_Data_Utility\\:\\:return_icons\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-utility.php
+
+		-
+			message: "#^Method Graphic_Data_Utility\\:\\:return_instance_scenes\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-utility.php
+
+		-
+			message: "#^Method Graphic_Data_Utility\\:\\:return_modal_sections\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-utility.php
+
+		-
+			message: "#^Method Graphic_Data_Utility\\:\\:return_modal_tabs\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-utility.php
+
+		-
+			message: "#^Method Graphic_Data_Utility\\:\\:return_pages\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-utility.php
+
+		-
+			message: "#^Method Graphic_Data_Utility\\:\\:return_scene_titles\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-utility.php
+
+		-
+			message: "#^Method Graphic_Data_Utility\\:\\:return_scenes_except_current\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-utility.php
+
+		-
+			message: "#^Method Graphic_Data_Utility\\:\\:return_scenes_figure\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-utility.php
+
+		-
+			message: "#^Parameter \\#1 \\$array of function array_slice expects array, array\\<int, string\\>\\|false given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-utility.php
+
+		-
+			message: "#^Parameter \\#1 \\$child_post_id of method Graphic_Data_Utility\\:\\:modal_helper\\(\\) expects int, int\\|WP_Post given\\.$#"
+			count: 2
+			path: plugins/graphic_data_plugin/admin/class-utility.php
+
+		-
+			message: "#^Parameter \\#1 \\$fields of method Graphic_Data_Utility\\:\\:extract_field_values\\(\\) expects array, array\\|string given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-utility.php
+
+		-
+			message: "#^Parameter \\#1 \\$maybeint of function absint expects array\\|bool\\|float\\|int\\|resource\\|string\\|null, mixed given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-utility.php
+
+		-
+			message: "#^Parameter \\#1 \\$post of function get_permalink expects int\\|WP_Post, mixed given\\.$#"
+			count: 2
+			path: plugins/graphic_data_plugin/admin/class-utility.php
+
+		-
+			message: "#^Parameter \\#1 \\$post of function get_post expects int\\|WP_Post\\|null, mixed given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-utility.php
+
+		-
+			message: "#^Parameter \\#1 \\$post_id of function get_post_meta expects int, int\\|false given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-utility.php
+
+		-
+			message: "#^Parameter \\#1 \\$post_id of function get_post_meta expects int, int\\|string given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-utility.php
+
+		-
+			message: "#^Parameter \\#1 \\$post_id of function get_post_meta expects int, mixed given\\.$#"
+			count: 2
+			path: plugins/graphic_data_plugin/admin/class-utility.php
+
+		-
+			message: "#^Parameter \\#1 \\$url of method Graphic_Data_Utility\\:\\:site_url_to_filesystem_path\\(\\) expects string, mixed given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-utility.php
+
+		-
+			message: "#^Parameter \\#1 \\$value of function count expects array\\|Countable, array\\<int, string\\>\\|false given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-utility.php
+
+		-
+			message: "#^Part \\$scene_infographic \\(mixed\\) of encapsed string cannot be cast to string\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-utility.php
+
+		-
+			message: "#^Possibly invalid array key type int\\|WP_Post\\.$#"
+			count: 6
+			path: plugins/graphic_data_plugin/admin/class-utility.php
+
+		-
+			message: "#^Call to function is_null\\(\\) with mixed will always evaluate to false\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-validation.php
+
+		-
+			message: "#^Method Graphic_Data_Validation\\:\\:get_fields_config\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-validation.php
+
+		-
+			message: "#^Offset non\\-falsy\\-string does not exist on ''\\|array\\<string\\>\\.$#"
+			count: 2
+			path: plugins/graphic_data_plugin/admin/class-validation.php
+
+		-
+			message: "#^Parameter \\#1 \\$finfo of function finfo_close expects finfo, finfo\\|false given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-validation.php
+
+		-
+			message: "#^Parameter \\#1 \\$finfo of function finfo_file expects finfo, finfo\\|false given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-validation.php
+
+		-
+			message: "#^Parameter \\#1 \\$string of function strlen expects string, string\\|null given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-validation.php
+
+		-
+			message: "#^Parameter \\#1 \\$url of function attachment_url_to_postid expects string, string\\|null given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/admin/class-validation.php
+
+		-
+			message: "#^Right side of \\|\\| is always false\\.$#"
+			count: 2
+			path: plugins/graphic_data_plugin/admin/class-validation.php
+
+		-
+			message: "#^Unreachable statement \\- code above always terminates\\.$#"
+			count: 5
+			path: plugins/graphic_data_plugin/admin/class-validation.php
+
+		-
+			message: "#^Parameter \\#1 \\$text of function esc_attr expects string, float\\|int given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/blocks/insert-figure/build/render.php
+
+		-
+			message: "#^Parameter \\#1 \\$text of function esc_attr expects string, int\\<min, \\-1\\>\\|int\\<1, max\\> given\\.$#"
+			count: 2
+			path: plugins/graphic_data_plugin/blocks/insert-figure/build/render.php
+
+		-
+			message: "#^Parameter \\#1 \\$text of function esc_attr expects string, float\\|int given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/blocks/insert-figure/src/render.php
+
+		-
+			message: "#^Parameter \\#1 \\$text of function esc_attr expects string, int\\<min, \\-1\\>\\|int\\<1, max\\> given\\.$#"
+			count: 2
+			path: plugins/graphic_data_plugin/blocks/insert-figure/src/render.php
+
+		-
+			message: "#^Cannot cast mixed to string\\.$#"
+			count: 4
+			path: plugins/graphic_data_plugin/blocks/insert-instance/build/render.php
+
+		-
+			message: "#^Parameter \\#1 \\$color of function sanitize_hex_color expects string, mixed given\\.$#"
+			count: 2
+			path: plugins/graphic_data_plugin/blocks/insert-instance/build/render.php
+
+		-
+			message: "#^Parameter \\#1 \\$maybeint of function absint expects array\\|bool\\|float\\|int\\|resource\\|string\\|null, mixed given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/blocks/insert-instance/build/render.php
+
+		-
+			message: "#^Cannot cast mixed to string\\.$#"
+			count: 4
+			path: plugins/graphic_data_plugin/blocks/insert-instance/src/render.php
+
+		-
+			message: "#^Parameter \\#1 \\$color of function sanitize_hex_color expects string, mixed given\\.$#"
+			count: 2
+			path: plugins/graphic_data_plugin/blocks/insert-instance/src/render.php
+
+		-
+			message: "#^Parameter \\#1 \\$maybeint of function absint expects array\\|bool\\|float\\|int\\|resource\\|string\\|null, mixed given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/blocks/insert-instance/src/render.php
+
+		-
+			message: "#^Parameter \\#1 \\$text of function esc_attr expects string, float\\|int given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/blocks/insert-modal/build/render.php
+
+		-
+			message: "#^Parameter \\#1 \\$text of function esc_attr expects string, int\\<min, \\-1\\>\\|int\\<1, max\\> given\\.$#"
+			count: 2
+			path: plugins/graphic_data_plugin/blocks/insert-modal/build/render.php
+
+		-
+			message: "#^Parameter \\#1 \\$text of function esc_attr expects string, float\\|int given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/blocks/insert-modal/src/render.php
+
+		-
+			message: "#^Parameter \\#1 \\$text of function esc_attr expects string, int\\<min, \\-1\\>\\|int\\<1, max\\> given\\.$#"
+			count: 2
+			path: plugins/graphic_data_plugin/blocks/insert-modal/src/render.php
+
+		-
+			message: "#^Argument of an invalid type mixed supplied for foreach, only iterables are supported\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/blocks/insert-scene/build/render.php
+
+		-
+			message: "#^Cannot access offset 'links_new_tab_by…' on mixed\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/blocks/insert-scene/build/render.php
+
+		-
+			message: "#^Cannot cast mixed to int\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/blocks/insert-scene/build/render.php
+
+		-
+			message: "#^Cannot cast mixed to string\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/blocks/insert-scene/build/render.php
+
+		-
+			message: "#^Parameter \\#1 \\$haystack of function str_starts_with expects string, mixed given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/blocks/insert-scene/build/render.php
+
+		-
+			message: "#^Parameter \\#1 \\$maybeint of function absint expects array\\|bool\\|float\\|int\\|resource\\|string\\|null, mixed given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/blocks/insert-scene/build/render.php
+
+		-
+			message: "#^Parameter \\#1 \\$text of function esc_attr expects string, float\\|int given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/blocks/insert-scene/build/render.php
+
+		-
+			message: "#^Parameter \\#1 \\$text of function esc_attr expects string, int\\<min, \\-1\\>\\|int\\<1, max\\> given\\.$#"
+			count: 2
+			path: plugins/graphic_data_plugin/blocks/insert-scene/build/render.php
+
+		-
+			message: "#^Parameter \\#1 \\$url of function esc_url_raw expects string, mixed given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/blocks/insert-scene/build/render.php
+
+		-
+			message: "#^Parameter \\#2 \\$key of function get_post_meta expects string, mixed given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/blocks/insert-scene/build/render.php
+
+		-
+			message: "#^Argument of an invalid type mixed supplied for foreach, only iterables are supported\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/blocks/insert-scene/src/render.php
+
+		-
+			message: "#^Cannot access offset 'links_new_tab_by…' on mixed\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/blocks/insert-scene/src/render.php
+
+		-
+			message: "#^Cannot cast mixed to int\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/blocks/insert-scene/src/render.php
+
+		-
+			message: "#^Cannot cast mixed to string\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/blocks/insert-scene/src/render.php
+
+		-
+			message: "#^Parameter \\#1 \\$haystack of function str_starts_with expects string, mixed given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/blocks/insert-scene/src/render.php
+
+		-
+			message: "#^Parameter \\#1 \\$maybeint of function absint expects array\\|bool\\|float\\|int\\|resource\\|string\\|null, mixed given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/blocks/insert-scene/src/render.php
+
+		-
+			message: "#^Parameter \\#1 \\$text of function esc_attr expects string, float\\|int given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/blocks/insert-scene/src/render.php
+
+		-
+			message: "#^Parameter \\#1 \\$text of function esc_attr expects string, int\\<min, \\-1\\>\\|int\\<1, max\\> given\\.$#"
+			count: 2
+			path: plugins/graphic_data_plugin/blocks/insert-scene/src/render.php
+
+		-
+			message: "#^Parameter \\#1 \\$url of function esc_url_raw expects string, mixed given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/blocks/insert-scene/src/render.php
+
+		-
+			message: "#^Parameter \\#2 \\$key of function get_post_meta expects string, mixed given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/blocks/insert-scene/src/render.php
+
+		-
+			message: "#^Cannot call method add_cap\\(\\) on WP_Role\\|null\\.$#"
+			count: 15
+			path: plugins/graphic_data_plugin/graphic_data_plugin.php
+
+		-
+			message: "#^Cannot call method remove_cap\\(\\) on WP_Role\\|null\\.$#"
+			count: 15
+			path: plugins/graphic_data_plugin/graphic_data_plugin.php
+
+		-
+			message: "#^Function graphic_data_activate\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/graphic_data_plugin.php
+
+		-
+			message: "#^Function graphic_data_deactivate\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/graphic_data_plugin.php
+
+		-
+			message: "#^Function graphic_data_get_figure_block_meta\\(\\) has parameter \\$request with generic class WP_REST_Request but does not specify its types\\: T$#"
+			count: 1
+			path: plugins/graphic_data_plugin/graphic_data_plugin.php
+
+		-
+			message: "#^Function graphic_data_plugin_run\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/graphic_data_plugin.php
+
+		-
+			message: "#^Function graphic_data_register_blocks\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/graphic_data_plugin.php
+
+		-
+			message: "#^Function graphic_data_register_figure_block_meta\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/graphic_data_plugin.php
+
+		-
+			message: "#^Method Graphic_Data_About\\:\\:create_about_fields\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-about.php
+
+		-
+			message: "#^Method Graphic_Data_About\\:\\:custom_content_type_about\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-about.php
+
+		-
+			message: "#^Method Graphic_Data_About\\:\\:prevent_multiple_about_posts\\(\\) has parameter \\$data with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-about.php
+
+		-
+			message: "#^Method Graphic_Data_About\\:\\:prevent_multiple_about_posts\\(\\) has parameter \\$postarr with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-about.php
+
+		-
+			message: "#^Method Graphic_Data_About\\:\\:prevent_multiple_about_posts\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-about.php
+
+		-
+			message: "#^Parameter \\#1 \\$string of function rtrim expects string, string\\|false given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-about.php
+
+		-
+			message: "#^Argument of an invalid type mixed supplied for foreach, only iterables are supported\\.$#"
+			count: 2
+			path: plugins/graphic_data_plugin/includes/admin-figure.php
+
+		-
+			message: "#^Binary operation \"\\.\" between 'Unsupported image…' and array\\|string results in an error\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-figure.php
+
+		-
+			message: "#^Cannot access offset 'figure_modal' on mixed\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-figure.php
+
+		-
+			message: "#^Cannot access offset 'figure_scene' on mixed\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-figure.php
+
+		-
+			message: "#^Cannot access offset 'interactive_bar…' on mixed\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-figure.php
+
+		-
+			message: "#^Cannot access offset 'interactive_line…' on mixed\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-figure.php
+
+		-
+			message: "#^Cannot access offset 'location' on mixed\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-figure.php
+
+		-
+			message: "#^Cannot access property \\$ID on int\\|WP_Post\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-figure.php
+
+		-
+			message: "#^Cannot access property \\$first_name on WP_User\\|false\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-figure.php
+
+		-
+			message: "#^Cannot access property \\$id on WP_Screen\\|null\\.$#"
+			count: 2
+			path: plugins/graphic_data_plugin/includes/admin-figure.php
+
+		-
+			message: "#^Cannot access property \\$last_name on WP_User\\|false\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-figure.php
+
+		-
+			message: "#^Cannot cast mixed to string\\.$#"
+			count: 2
+			path: plugins/graphic_data_plugin/includes/admin-figure.php
+
+		-
+			message: "#^Method Graphic_Data_Figure\\:\\:change_figure_columns\\(\\) has parameter \\$columns with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-figure.php
+
+		-
+			message: "#^Method Graphic_Data_Figure\\:\\:change_figure_columns\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-figure.php
+
+		-
+			message: "#^Method Graphic_Data_Figure\\:\\:create_figure_fields\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-figure.php
+
+		-
+			message: "#^Method Graphic_Data_Figure\\:\\:custom_content_type_figure\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-figure.php
+
+		-
+			message: "#^Method Graphic_Data_Figure\\:\\:custom_figure_column\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-figure.php
+
+		-
+			message: "#^Method Graphic_Data_Figure\\:\\:filter_figure_by_figure_modal\\(\\) has parameter \\$args with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-figure.php
+
+		-
+			message: "#^Method Graphic_Data_Figure\\:\\:filter_figure_by_figure_modal\\(\\) has parameter \\$request with generic class WP_REST_Request but does not specify its types\\: T$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-figure.php
+
+		-
+			message: "#^Method Graphic_Data_Figure\\:\\:filter_figure_by_figure_modal\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-figure.php
+
+		-
+			message: "#^Method Graphic_Data_Figure\\:\\:get_alt_text_by_url_callback\\(\\) has parameter \\$request with generic class WP_REST_Request but does not specify its types\\: T$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-figure.php
+
+		-
+			message: "#^Method Graphic_Data_Figure\\:\\:get_figure_filter_value\\(\\) should return bool\\|int\\|string but returns mixed\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-figure.php
+
+		-
+			message: "#^Method Graphic_Data_Figure\\:\\:graphic_data_copy_figure_data_files\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-figure.php
+
+		-
+			message: "#^Method Graphic_Data_Figure\\:\\:graphic_data_copy_figure_data_files\\(\\) has parameter \\$new_post_id with no type specified\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-figure.php
+
+		-
+			message: "#^Method Graphic_Data_Figure\\:\\:graphic_data_copy_figure_data_files\\(\\) has parameter \\$old_post_id with no type specified\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-figure.php
+
+		-
+			message: "#^Method Graphic_Data_Figure\\:\\:graphic_data_duplicate_figure\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-figure.php
+
+		-
+			message: "#^Method Graphic_Data_Figure\\:\\:graphic_data_figure_duplicate_row_action\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-figure.php
+
+		-
+			message: "#^Method Graphic_Data_Figure\\:\\:graphic_data_figure_duplicate_row_action\\(\\) has parameter \\$actions with no type specified\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-figure.php
+
+		-
+			message: "#^Method Graphic_Data_Figure\\:\\:graphic_data_figure_duplicate_row_action\\(\\) has parameter \\$post with no type specified\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-figure.php
+
+		-
+			message: "#^Method Graphic_Data_Figure\\:\\:graphic_data_update_duplicated_file_paths\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-figure.php
+
+		-
+			message: "#^Method Graphic_Data_Figure\\:\\:graphic_data_update_duplicated_file_paths\\(\\) has parameter \\$new_post_id with no type specified\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-figure.php
+
+		-
+			message: "#^Method Graphic_Data_Figure\\:\\:graphic_data_update_duplicated_file_paths\\(\\) has parameter \\$old_post_id with no type specified\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-figure.php
+
+		-
+			message: "#^Method Graphic_Data_Figure\\:\\:register_figure_rest_fields\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-figure.php
+
+		-
+			message: "#^Method Graphic_Data_Figure\\:\\:register_get_alt_text_by_url_route\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-figure.php
+
+		-
+			message: "#^Method Graphic_Data_Figure\\:\\:restrict_figure_code_save\\(\\) has parameter \\$fields with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-figure.php
+
+		-
+			message: "#^Method Graphic_Data_Figure\\:\\:restrict_figure_code_save\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-figure.php
+
+		-
+			message: "#^Parameter \\#1 \\$data of function maybe_unserialize expects string, mixed given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-figure.php
+
+		-
+			message: "#^Parameter \\#1 \\$haystack of function strpos expects string, string\\|null given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-figure.php
+
+		-
+			message: "#^Parameter \\#1 \\$location of method Graphic_Data_Utility\\:\\:return_scenes_figure\\(\\) expects string, mixed given\\.$#"
+			count: 2
+			path: plugins/graphic_data_plugin/includes/admin-figure.php
+
+		-
+			message: "#^Parameter \\#1 \\$modal_id of method Graphic_Data_Utility\\:\\:return_modal_tabs\\(\\) expects int\\|string, mixed given\\.$#"
+			count: 2
+			path: plugins/graphic_data_plugin/includes/admin-figure.php
+
+		-
+			message: "#^Parameter \\#1 \\$path of function basename expects string, mixed given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-figure.php
+
+		-
+			message: "#^Parameter \\#1 \\$path of function basename expects string, string\\|null given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-figure.php
+
+		-
+			message: "#^Parameter \\#1 \\$path of function pathinfo expects string, string\\|null given\\.$#"
+			count: 5
+			path: plugins/graphic_data_plugin/includes/admin-figure.php
+
+		-
+			message: "#^Parameter \\#1 \\$post of function get_the_title expects int\\|WP_Post, mixed given\\.$#"
+			count: 3
+			path: plugins/graphic_data_plugin/includes/admin-figure.php
+
+		-
+			message: "#^Parameter \\#1 \\$post_id of function get_post_meta expects int, mixed given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-figure.php
+
+		-
+			message: "#^Parameter \\#1 \\$scene_id of method Graphic_Data_Utility\\:\\:return_figure_icons\\(\\) expects int\\|string, mixed given\\.$#"
+			count: 2
+			path: plugins/graphic_data_plugin/includes/admin-figure.php
+
+		-
+			message: "#^Parameter \\#1 \\$text of function esc_html expects string, int\\|string\\|false given\\.$#"
+			count: 2
+			path: plugins/graphic_data_plugin/includes/admin-figure.php
+
+		-
+			message: "#^Parameter \\#1 \\$text of function esc_html expects string, mixed given\\.$#"
+			count: 3
+			path: plugins/graphic_data_plugin/includes/admin-figure.php
+
+		-
+			message: "#^Parameter \\#1 \\$user_id of function get_userdata expects int, mixed given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-figure.php
+
+		-
+			message: "#^Parameter \\#2 \\$meta_key of function add_post_meta expects string, mixed given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-figure.php
+
+		-
+			message: "#^Parameter \\#3 \\$subject of function str_replace expects array\\|string, string\\|null given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-figure.php
+
+		-
+			message: "#^Parameter \\#1 \\$text of function esc_attr expects string, int given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-instance-type.php
+
+		-
+			message: "#^Parameter \\#1 \\$text of function esc_html expects string, mixed given\\.$#"
+			count: 2
+			path: plugins/graphic_data_plugin/includes/admin-instance-type.php
+
+		-
+			message: "#^Parameter \\#1 \\$text of function esc_js expects string, int given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-instance-type.php
+
+		-
+			message: "#^Parameter \\#1 \\$text of function esc_js expects string, mixed given\\.$#"
+			count: 2
+			path: plugins/graphic_data_plugin/includes/admin-instance-type.php
+
+		-
+			message: "#^Parameter \\#3 \\$callback of function add_settings_section expects callable\\(\\)\\: mixed, null given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-instance-type.php
+
+		-
+			message: "#^Property WP_Term\\:\\:\\$term_id \\(int\\) in isset\\(\\) is not nullable\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-instance-type.php
+
+		-
+			message: "#^Cannot access property \\$first_name on WP_User\\|false\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-instance.php
+
+		-
+			message: "#^Cannot access property \\$last_name on WP_User\\|false\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-instance.php
+
+		-
+			message: "#^Method Graphic_Data_Instance\\:\\:change_instance_columns\\(\\) has parameter \\$columns with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-instance.php
+
+		-
+			message: "#^Method Graphic_Data_Instance\\:\\:change_instance_columns\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-instance.php
+
+		-
+			message: "#^Method Graphic_Data_Instance\\:\\:create_instance_fields\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-instance.php
+
+		-
+			message: "#^Method Graphic_Data_Instance\\:\\:register_meta_nonarray_fields\\(\\) has parameter \\$rest_fields with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-instance.php
+
+		-
+			message: "#^Method Graphic_Data_Instance\\:\\:remove_bulk_actions\\(\\) has parameter \\$actions with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-instance.php
+
+		-
+			message: "#^Method Graphic_Data_Instance\\:\\:remove_bulk_actions\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-instance.php
+
+		-
+			message: "#^Parameter \\#1 \\$format of function wp_date expects string, mixed given\\.$#"
+			count: 2
+			path: plugins/graphic_data_plugin/includes/admin-instance.php
+
+		-
+			message: "#^Parameter \\#1 \\$post of function get_the_title expects int\\|WP_Post, mixed given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-instance.php
+
+		-
+			message: "#^Parameter \\#1 \\$text of function esc_html expects string, mixed given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-instance.php
+
+		-
+			message: "#^Parameter \\#1 \\$text of function esc_html expects string, string\\|false given\\.$#"
+			count: 2
+			path: plugins/graphic_data_plugin/includes/admin-instance.php
+
+		-
+			message: "#^Parameter \\#1 \\$url of function esc_url expects string, mixed given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-instance.php
+
+		-
+			message: "#^Parameter \\#1 \\$user_id of function get_userdata expects int, array\\<int\\>\\|int\\|string given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-instance.php
+
+		-
+			message: "#^Parameter \\#2 \\$args of function register_post_type expects array\\{label\\?\\: string, labels\\?\\: array\\<string\\>, description\\?\\: string, public\\?\\: bool, hierarchical\\?\\: bool, exclude_from_search\\?\\: bool, publicly_queryable\\?\\: bool, show_ui\\?\\: bool, \\.\\.\\.\\}, array\\{labels\\: array\\{name\\: 'Instances', singular_name\\: 'Instance', menu_name\\: 'Instances', name_admin_bar\\: 'Instance', add_new\\: 'Add New Instance', add_new_item\\: 'Add New Instance', new_item\\: 'New Instance', edit_item\\: 'Edit Instance', \\.\\.\\.\\}, public\\: true, publicly_queryable\\: true, show_ui\\: true, show_in_menu\\: true, show_in_rest\\: true, query_var\\: true, rewrite\\: array\\{slug\\: 'instances'\\}, \\.\\.\\.\\} given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-instance.php
+
+		-
+			message: "#^Parameter \\#2 \\$timestamp of function wp_date expects int\\|null, int\\|string\\|false given\\.$#"
+			count: 2
+			path: plugins/graphic_data_plugin/includes/admin-instance.php
+
+		-
+			message: "#^Method Graphic_Data_Loader\\:\\:add\\(\\) has parameter \\$hooks with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-loader.php
+
+		-
+			message: "#^Method Graphic_Data_Loader\\:\\:add\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-loader.php
+
+		-
+			message: "#^Method Graphic_Data_Loader\\:\\:add_action\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-loader.php
+
+		-
+			message: "#^Method Graphic_Data_Loader\\:\\:add_filter\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-loader.php
+
+		-
+			message: "#^Method Graphic_Data_Loader\\:\\:run\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-loader.php
+
+		-
+			message: "#^Parameter \\#2 \\$callback of function add_action expects callable\\(\\)\\: mixed, array\\{mixed, mixed\\} given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-loader.php
+
+		-
+			message: "#^Parameter \\#2 \\$callback of function add_filter expects callable\\(\\)\\: mixed, array\\{mixed, mixed\\} given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-loader.php
+
+		-
+			message: "#^Property Graphic_Data_Loader\\:\\:\\$actions type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-loader.php
+
+		-
+			message: "#^Property Graphic_Data_Loader\\:\\:\\$filters type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-loader.php
+
+		-
+			message: "#^Cannot access offset 'modal_scene' on mixed\\.$#"
+			count: 5
+			path: plugins/graphic_data_plugin/includes/admin-modal.php
+
+		-
+			message: "#^Cannot access property \\$base on WP_Screen\\|null\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-modal.php
+
+		-
+			message: "#^Cannot access property \\$first_name on WP_User\\|false\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-modal.php
+
+		-
+			message: "#^Cannot access property \\$id on WP_Screen\\|null\\.$#"
+			count: 2
+			path: plugins/graphic_data_plugin/includes/admin-modal.php
+
+		-
+			message: "#^Cannot access property \\$last_name on WP_User\\|false\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-modal.php
+
+		-
+			message: "#^Cannot access property \\$post_type on WP_Screen\\|null\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-modal.php
+
+		-
+			message: "#^Method Graphic_Data_Modal\\:\\:change_modal_columns\\(\\) has parameter \\$columns with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-modal.php
+
+		-
+			message: "#^Method Graphic_Data_Modal\\:\\:change_modal_columns\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-modal.php
+
+		-
+			message: "#^Method Graphic_Data_Modal\\:\\:create_modal_fields\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-modal.php
+
+		-
+			message: "#^Method Graphic_Data_Modal\\:\\:custom_content_type_modal\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-modal.php
+
+		-
+			message: "#^Method Graphic_Data_Modal\\:\\:custom_modal_column\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-modal.php
+
+		-
+			message: "#^Method Graphic_Data_Modal\\:\\:filter_modal_by_modal_scene\\(\\) has parameter \\$args with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-modal.php
+
+		-
+			message: "#^Method Graphic_Data_Modal\\:\\:filter_modal_by_modal_scene\\(\\) has parameter \\$request with generic class WP_REST_Request but does not specify its types\\: T$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-modal.php
+
+		-
+			message: "#^Method Graphic_Data_Modal\\:\\:filter_modal_by_modal_scene\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-modal.php
+
+		-
+			message: "#^Method Graphic_Data_Modal\\:\\:get_modal_filter_value\\(\\) should return bool\\|string but returns mixed\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-modal.php
+
+		-
+			message: "#^Method Graphic_Data_Modal\\:\\:register_modal_rest_fields\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-modal.php
+
+		-
+			message: "#^Parameter \\#1 \\$data of function wp_kses_post expects string, mixed given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-modal.php
+
+		-
+			message: "#^Parameter \\#1 \\$post of function get_the_title expects int\\|WP_Post, mixed given\\.$#"
+			count: 2
+			path: plugins/graphic_data_plugin/includes/admin-modal.php
+
+		-
+			message: "#^Parameter \\#1 \\$scene_id of method Graphic_Data_Utility\\:\\:return_icons\\(\\) expects int, mixed given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-modal.php
+
+		-
+			message: "#^Parameter \\#1 \\$scene_id of method Graphic_Data_Utility\\:\\:return_modal_sections\\(\\) expects int, mixed given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-modal.php
+
+		-
+			message: "#^Parameter \\#1 \\$scene_id of method Graphic_Data_Utility\\:\\:return_pages\\(\\) expects int, mixed given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-modal.php
+
+		-
+			message: "#^Parameter \\#1 \\$scene_id of method Graphic_Data_Utility\\:\\:return_scene_titles\\(\\) expects int, mixed given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-modal.php
+
+		-
+			message: "#^Parameter \\#1 \\$scene_id of method Graphic_Data_Utility\\:\\:return_scenes_except_current\\(\\) expects int, mixed given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-modal.php
+
+		-
+			message: "#^Parameter \\#1 \\$string of method Graphic_Data_Utility\\:\\:string_truncate\\(\\) expects string, mixed given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-modal.php
+
+		-
+			message: "#^Parameter \\#1 \\$text of function esc_html expects string, int\\|string\\|false given\\.$#"
+			count: 2
+			path: plugins/graphic_data_plugin/includes/admin-modal.php
+
+		-
+			message: "#^Parameter \\#1 \\$text of function esc_html expects string, mixed given\\.$#"
+			count: 4
+			path: plugins/graphic_data_plugin/includes/admin-modal.php
+
+		-
+			message: "#^Parameter \\#1 \\$user_id of function get_userdata expects int, mixed given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-modal.php
+
+		-
+			message: "#^Parameter \\#1 \\$value of function intval expects array\\|bool\\|float\\|int\\|resource\\|string\\|null, mixed given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-modal.php
+
+		-
+			message: "#^Parameter \\#2 \\$args of function register_post_type expects array\\{label\\?\\: string, labels\\?\\: array\\<string\\>, description\\?\\: string, public\\?\\: bool, hierarchical\\?\\: bool, exclude_from_search\\?\\: bool, publicly_queryable\\?\\: bool, show_ui\\?\\: bool, \\.\\.\\.\\}, array\\{labels\\: array\\{name\\: 'Modals', singular_name\\: 'Modal', menu_name\\: 'Modals', name_admin_bar\\: 'Modal', add_new\\: 'Add New Modal', add_new_item\\: 'Add New Modal', new_item\\: 'New Modal', edit_item\\: 'Edit Modal', \\.\\.\\.\\}, public\\: true, publicly_queryable\\: true, show_ui\\: true, show_in_menu\\: true, show_in_rest\\: true, query_var\\: true, rewrite\\: array\\{slug\\: 'modals'\\}, \\.\\.\\.\\} given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-modal.php
+
+		-
+			message: "#^Parameter \\#1 \\$args of function get_posts expects array\\{numberposts\\?\\: int, category\\?\\: int\\|string, include\\?\\: array\\<int\\>, exclude\\?\\: array\\<int\\>, suppress_filters\\?\\: bool, attachment_id\\?\\: int, author\\?\\: int\\|string, author_name\\?\\: string, \\.\\.\\.\\}\\|null, array\\{post_type\\: 'attachment', post_status\\: 'inherit', title\\: string, meta_key\\: 'graphic_data…', meta_value\\: int, orderby\\: 'ID', order\\: 'ASC', fields\\: 'ids', \\.\\.\\.\\} given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-plugin-only.php
+
+		-
+			message: "#^Parameter \\#3 \\$bits of function wp_upload_bits expects string, string\\|false given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-plugin-only.php
+
+		-
+			message: "#^Cannot access offset int\\<0, max\\> on array\\<int, string\\>\\|false\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-scene.php
+
+		-
+			message: "#^Cannot access property \\$base on WP_Screen\\|null\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-scene.php
+
+		-
+			message: "#^Cannot access property \\$first_name on WP_User\\|false\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-scene.php
+
+		-
+			message: "#^Cannot access property \\$id on WP_Screen\\|null\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-scene.php
+
+		-
+			message: "#^Cannot access property \\$last_name on WP_User\\|false\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-scene.php
+
+		-
+			message: "#^Cannot access property \\$post_type on WP_Screen\\|null\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-scene.php
+
+		-
+			message: "#^Method Graphic_Data_Scene\\:\\:add_scene_query_vars\\(\\) has parameter \\$vars with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-scene.php
+
+		-
+			message: "#^Method Graphic_Data_Scene\\:\\:add_scene_query_vars\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-scene.php
+
+		-
+			message: "#^Method Graphic_Data_Scene\\:\\:add_scene_rewrite_rules\\(\\) has parameter \\$rules with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-scene.php
+
+		-
+			message: "#^Method Graphic_Data_Scene\\:\\:add_scene_rewrite_rules\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-scene.php
+
+		-
+			message: "#^Method Graphic_Data_Scene\\:\\:change_scene_columns\\(\\) has parameter \\$columns with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-scene.php
+
+		-
+			message: "#^Method Graphic_Data_Scene\\:\\:change_scene_columns\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-scene.php
+
+		-
+			message: "#^Method Graphic_Data_Scene\\:\\:create_scene_fields\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-scene.php
+
+		-
+			message: "#^Method Graphic_Data_Scene\\:\\:custom_content_type_scene\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-scene.php
+
+		-
+			message: "#^Method Graphic_Data_Scene\\:\\:custom_scene_column\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-scene.php
+
+		-
+			message: "#^Method Graphic_Data_Scene\\:\\:display_overview_scene_notice\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-scene.php
+
+		-
+			message: "#^Method Graphic_Data_Scene\\:\\:filter_scene_by_scene_location\\(\\) has parameter \\$args with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-scene.php
+
+		-
+			message: "#^Method Graphic_Data_Scene\\:\\:filter_scene_by_scene_location\\(\\) has parameter \\$request with generic class WP_REST_Request but does not specify its types\\: T$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-scene.php
+
+		-
+			message: "#^Method Graphic_Data_Scene\\:\\:filter_scene_by_scene_location\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-scene.php
+
+		-
+			message: "#^Method Graphic_Data_Scene\\:\\:get_scene_filter_value\\(\\) should return bool\\|int\\|string but returns mixed\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-scene.php
+
+		-
+			message: "#^Method Graphic_Data_Scene\\:\\:graphic_data_svg_cleanup_on_upload\\(\\) has parameter \\$upload with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-scene.php
+
+		-
+			message: "#^Method Graphic_Data_Scene\\:\\:graphic_data_svg_cleanup_on_upload\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-scene.php
+
+		-
+			message: "#^Method Graphic_Data_Scene\\:\\:graphic_data_transform_svg_inkscape\\(\\) should return string but returns string\\|null\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-scene.php
+
+		-
+			message: "#^Method Graphic_Data_Scene\\:\\:register_scene_rest_fields\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-scene.php
+
+		-
+			message: "#^Method Graphic_Data_Scene\\:\\:register_status_as_sortable_column\\(\\) has parameter \\$sortable_columns with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-scene.php
+
+		-
+			message: "#^Method Graphic_Data_Scene\\:\\:register_status_as_sortable_column\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-scene.php
+
+		-
+			message: "#^Method Graphic_Data_Scene\\:\\:remove_bulk_actions\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-scene.php
+
+		-
+			message: "#^Method Graphic_Data_Scene\\:\\:remove_bulk_actions\\(\\) has parameter \\$actions with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-scene.php
+
+		-
+			message: "#^Method Graphic_Data_Scene\\:\\:scene_remove_quick_edit_link\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-scene.php
+
+		-
+			message: "#^Method Graphic_Data_Scene\\:\\:string_truncate\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-scene.php
+
+		-
+			message: "#^Parameter \\#1 \\$array of function array_slice expects array, array\\<int, string\\>\\|false given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-scene.php
+
+		-
+			message: "#^Parameter \\#1 \\$data of function wp_kses_post expects string, mixed given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-scene.php
+
+		-
+			message: "#^Parameter \\#1 \\$post of function get_post expects int\\|WP_Post\\|null, mixed given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-scene.php
+
+		-
+			message: "#^Parameter \\#1 \\$post of function get_the_title expects int\\|WP_Post, mixed given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-scene.php
+
+		-
+			message: "#^Parameter \\#1 \\$post_id of function get_post_meta expects int, mixed given\\.$#"
+			count: 2
+			path: plugins/graphic_data_plugin/includes/admin-scene.php
+
+		-
+			message: "#^Parameter \\#1 \\$string of function strtoupper expects string, mixed given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-scene.php
+
+		-
+			message: "#^Parameter \\#1 \\$string of method Graphic_Data_Scene\\:\\:string_truncate\\(\\) expects string, mixed given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-scene.php
+
+		-
+			message: "#^Parameter \\#1 \\$text of function esc_html expects string, int\\|string\\|false given\\.$#"
+			count: 2
+			path: plugins/graphic_data_plugin/includes/admin-scene.php
+
+		-
+			message: "#^Parameter \\#1 \\$url of function esc_url expects string, mixed given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-scene.php
+
+		-
+			message: "#^Parameter \\#1 \\$user_id of function get_userdata expects int, mixed given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-scene.php
+
+		-
+			message: "#^Parameter \\#1 \\$value of function count expects array\\|Countable, array\\<int, string\\>\\|false given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-scene.php
+
+		-
+			message: "#^Parameter \\#1 \\$value of function intval expects array\\|bool\\|float\\|int\\|resource\\|string\\|null, mixed given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-scene.php
+
+		-
+			message: "#^Parameter \\#2 \\$args of function register_post_type expects array\\{label\\?\\: string, labels\\?\\: array\\<string\\>, description\\?\\: string, public\\?\\: bool, hierarchical\\?\\: bool, exclude_from_search\\?\\: bool, publicly_queryable\\?\\: bool, show_ui\\?\\: bool, \\.\\.\\.\\}, array\\{labels\\: array\\{name\\: 'Scenes', singular_name\\: 'Scene', menu_name\\: 'Scenes', name_admin_bar\\: 'Scene', add_new\\: 'Add New Scene', add_new_item\\: 'Add New Scene', new_item\\: 'New Scene', edit_item\\: 'Edit Scene', \\.\\.\\.\\}, public\\: true, publicly_queryable\\: true, show_ui\\: true, show_in_menu\\: true, show_in_rest\\: true, query_var\\: true, rewrite\\: array\\{slug\\: 'scenes'\\}, \\.\\.\\.\\} given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-scene.php
+
+		-
+			message: "#^Parameter \\#3 \\$limit of function preg_split expects int, null given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-scene.php
+
+		-
+			message: "#^Cannot access offset 'front_page_break…' on mixed\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-settings-page.php
+
+		-
+			message: "#^Cannot access offset 'front_page_code…' on mixed\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-settings-page.php
+
+		-
+			message: "#^Cannot access offset 'google_analytics…' on mixed\\.$#"
+			count: 2
+			path: plugins/graphic_data_plugin/includes/admin-settings-page.php
+
+		-
+			message: "#^Cannot access offset 'google_tags…' on mixed\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-settings-page.php
+
+		-
+			message: "#^Cannot access offset 'interactive_bar…' on mixed\\.$#"
+			count: 3
+			path: plugins/graphic_data_plugin/includes/admin-settings-page.php
+
+		-
+			message: "#^Cannot access offset 'interactive_line…' on mixed\\.$#"
+			count: 3
+			path: plugins/graphic_data_plugin/includes/admin-settings-page.php
+
+		-
+			message: "#^Cannot access offset 'intro_text' on mixed\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-settings-page.php
+
+		-
+			message: "#^Cannot access offset 'links_new_tab_by…' on mixed\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-settings-page.php
+
+		-
+			message: "#^Cannot access offset 'site_footer' on mixed\\.$#"
+			count: 2
+			path: plugins/graphic_data_plugin/includes/admin-settings-page.php
+
+		-
+			message: "#^Cannot access offset 'sitewide_footer' on mixed\\.$#"
+			count: 2
+			path: plugins/graphic_data_plugin/includes/admin-settings-page.php
+
+		-
+			message: "#^Cannot access offset 'sitewide_footer…' on mixed\\.$#"
+			count: 2
+			path: plugins/graphic_data_plugin/includes/admin-settings-page.php
+
+		-
+			message: "#^Cannot access offset 'tutorial_content' on mixed\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-settings-page.php
+
+		-
+			message: "#^Cannot access offset 'tutorial_content…' on mixed\\.$#"
+			count: 3
+			path: plugins/graphic_data_plugin/includes/admin-settings-page.php
+
+		-
+			message: "#^Method Graphic_Data_Settings_Page\\:\\:get_footer_settings\\(\\) has parameter \\$request with generic class WP_REST_Request but does not specify its types\\: T$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-settings-page.php
+
+		-
+			message: "#^Method Graphic_Data_Settings_Page\\:\\:sanitize_graphic_data_settings\\(\\) has parameter \\$input with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-settings-page.php
+
+		-
+			message: "#^Method Graphic_Data_Settings_Page\\:\\:sanitize_graphic_data_settings\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-settings-page.php
+
+		-
+			message: "#^Parameter \\#1 \\$data of function wp_kses_post expects string, mixed given\\.$#"
+			count: 4
+			path: plugins/graphic_data_plugin/includes/admin-settings-page.php
+
+		-
+			message: "#^Parameter \\#1 \\$text of function esc_attr expects string, mixed given\\.$#"
+			count: 6
+			path: plugins/graphic_data_plugin/includes/admin-settings-page.php
+
+		-
+			message: "#^Parameter \\#1 \\$text of function esc_js expects string, mixed given\\.$#"
+			count: 2
+			path: plugins/graphic_data_plugin/includes/admin-settings-page.php
+
+		-
+			message: "#^Parameter \\#1 \\$text of function esc_textarea expects string, mixed given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-settings-page.php
+
+		-
+			message: "#^Parameter \\#3 \\$callback of function add_settings_section expects callable\\(\\)\\: mixed, null given\\.$#"
+			count: 5
+			path: plugins/graphic_data_plugin/includes/admin-settings-page.php
+
+		-
+			message: "#^Binary operation \"\\.\" between '\\<\\!\\-\\- wp\\:paragraph \\-…' and int\\|WP_Error results in an error\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-tutorial-content.php
+
+		-
+			message: "#^Binary operation \"\\.\" between non\\-falsy\\-string and int\\|WP_Error results in an error\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-tutorial-content.php
+
+		-
+			message: "#^Cannot access offset 'Code Block'\\|'Image'\\|'Interactive Bar…'\\|'Interactive Line…'\\|'Video' on mixed\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-tutorial-content.php
+
+		-
+			message: "#^Cannot access offset 'figure_caption_long' on mixed\\.$#"
+			count: 2
+			path: plugins/graphic_data_plugin/includes/admin-tutorial-content.php
+
+		-
+			message: "#^Cannot access offset 'figure_caption_short' on mixed\\.$#"
+			count: 2
+			path: plugins/graphic_data_plugin/includes/admin-tutorial-content.php
+
+		-
+			message: "#^Cannot access offset 'figure_code' on mixed\\.$#"
+			count: 2
+			path: plugins/graphic_data_plugin/includes/admin-tutorial-content.php
+
+		-
+			message: "#^Cannot access offset 'figure_data_info' on mixed\\.$#"
+			count: 2
+			path: plugins/graphic_data_plugin/includes/admin-tutorial-content.php
+
+		-
+			message: "#^Cannot access offset 'figure_external_alt' on mixed\\.$#"
+			count: 2
+			path: plugins/graphic_data_plugin/includes/admin-tutorial-content.php
+
+		-
+			message: "#^Cannot access offset 'figure_external_url' on mixed\\.$#"
+			count: 2
+			path: plugins/graphic_data_plugin/includes/admin-tutorial-content.php
+
+		-
+			message: "#^Cannot access offset 'figure_image' on mixed\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-tutorial-content.php
+
+		-
+			message: "#^Cannot access offset 'figure_interactive…' on mixed\\.$#"
+			count: 2
+			path: plugins/graphic_data_plugin/includes/admin-tutorial-content.php
+
+		-
+			message: "#^Cannot access offset 'figure_order' on mixed\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-tutorial-content.php
+
+		-
+			message: "#^Cannot access offset 'figure_path' on mixed\\.$#"
+			count: 6
+			path: plugins/graphic_data_plugin/includes/admin-tutorial-content.php
+
+		-
+			message: "#^Cannot access offset 'figure_science_info' on mixed\\.$#"
+			count: 2
+			path: plugins/graphic_data_plugin/includes/admin-tutorial-content.php
+
+		-
+			message: "#^Cannot access offset 'figure_tab' on mixed\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-tutorial-content.php
+
+		-
+			message: "#^Cannot access offset 'title' on mixed\\.$#"
+			count: 2
+			path: plugins/graphic_data_plugin/includes/admin-tutorial-content.php
+
+		-
+			message: "#^Cannot access offset 'uploaded_file_path' on mixed\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-tutorial-content.php
+
+		-
+			message: "#^Cannot access offset int\\<0, max\\> on mixed\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-tutorial-content.php
+
+		-
+			message: "#^Method Graphic_Data_Tutorial_Content\\:\\:create_blank_array\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-tutorial-content.php
+
+		-
+			message: "#^Method Graphic_Data_Tutorial_Content\\:\\:create_graphic_data_settings_content\\(\\) has parameter \\$options with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-tutorial-content.php
+
+		-
+			message: "#^Method Graphic_Data_Tutorial_Content\\:\\:create_graphic_data_settings_content\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-tutorial-content.php
+
+		-
+			message: "#^Method Graphic_Data_Tutorial_Content\\:\\:create_playground_tutorial_content\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-tutorial-content.php
+
+		-
+			message: "#^Method Graphic_Data_Tutorial_Content\\:\\:delete_data_json_files\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-tutorial-content.php
+
+		-
+			message: "#^Method Graphic_Data_Tutorial_Content\\:\\:delete_graphic_data_settings_content\\(\\) has parameter \\$options with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-tutorial-content.php
+
+		-
+			message: "#^Method Graphic_Data_Tutorial_Content\\:\\:delete_graphic_data_settings_content\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-tutorial-content.php
+
+		-
+			message: "#^Method Graphic_Data_Tutorial_Content\\:\\:write_modals_to_database\\(\\) has parameter \\$modal_array with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-tutorial-content.php
+
+		-
+			message: "#^Parameter \\#1 \\$attachment_id of function wp_get_attachment_image_url expects int, int\\|WP_Error given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-tutorial-content.php
+
+		-
+			message: "#^Parameter \\#1 \\$file_path of method Graphic_Data_Tutorial_Content\\:\\:copy_files_to_data_folder\\(\\) expects string, mixed given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-tutorial-content.php
+
+		-
+			message: "#^Parameter \\#1 \\$interactive_arguments_pairs of static method Graphic_Data_Tutorial_Figure_Preview\\:\\:build_interactive_figure_data\\(\\) expects array, mixed given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-tutorial-content.php
+
+		-
+			message: "#^Parameter \\#1 \\$json of function json_decode expects string, string\\|false given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-tutorial-content.php
+
+		-
+			message: "#^Parameter \\#1 \\$plugin_relative_path of method Graphic_Data_Tutorial_Content\\:\\:copy_image_to_media_library\\(\\) expects string, mixed given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-tutorial-content.php
+
+		-
+			message: "#^Parameter \\#1 \\$post_id of function update_post_meta expects int, int\\|WP_Error given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-tutorial-content.php
+
+		-
+			message: "#^Parameter \\#1 \\$postarr of function wp_insert_post expects array\\{ID\\?\\: int, post_author\\?\\: int, post_date\\?\\: string, post_date_gmt\\?\\: string, post_content\\?\\: string, post_content_filtered\\?\\: string, post_title\\?\\: string, post_excerpt\\?\\: string, \\.\\.\\.\\}, array\\{post_title\\: mixed, post_type\\: 'figure', post_status\\: 'publish', post_author\\: int\\} given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-tutorial-content.php
+
+		-
+			message: "#^Parameter \\#1 \\$url of function esc_url expects string, string\\|false given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-tutorial-content.php
+
+		-
+			message: "#^Parameter \\#1 \\$value of function count expects array\\|Countable, mixed given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-tutorial-content.php
+
+		-
+			message: "#^Parameter \\#3 \\$bits of function wp_upload_bits expects string, string\\|false given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-tutorial-content.php
+
+		-
+			message: "#^Cannot cast mixed to string\\.$#"
+			count: 7
+			path: plugins/graphic_data_plugin/includes/admin-tutorial-figure-preview.php
+
+		-
+			message: "#^Method Graphic_Data_Tutorial_Figure_Preview\\:\\:build_bar_chart_traces_and_layout\\(\\) has parameter \\$args with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-tutorial-figure-preview.php
+
+		-
+			message: "#^Method Graphic_Data_Tutorial_Figure_Preview\\:\\:build_bar_chart_traces_and_layout\\(\\) has parameter \\$data_to_be_plotted with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-tutorial-figure-preview.php
+
+		-
+			message: "#^Method Graphic_Data_Tutorial_Figure_Preview\\:\\:build_bar_chart_traces_and_layout\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 3
+			path: plugins/graphic_data_plugin/includes/admin-tutorial-figure-preview.php
+
+		-
+			message: "#^Method Graphic_Data_Tutorial_Figure_Preview\\:\\:build_interactive_figure_data\\(\\) has parameter \\$interactive_arguments_pairs with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-tutorial-figure-preview.php
+
+		-
+			message: "#^Method Graphic_Data_Tutorial_Figure_Preview\\:\\:build_interactive_figure_data\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 3
+			path: plugins/graphic_data_plugin/includes/admin-tutorial-figure-preview.php
+
+		-
+			message: "#^Method Graphic_Data_Tutorial_Figure_Preview\\:\\:build_interactive_figure_html\\(\\) has parameter \\$saved_figure with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-tutorial-figure-preview.php
+
+		-
+			message: "#^Method Graphic_Data_Tutorial_Figure_Preview\\:\\:build_line_chart_traces_and_layout\\(\\) has parameter \\$args with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-tutorial-figure-preview.php
+
+		-
+			message: "#^Method Graphic_Data_Tutorial_Figure_Preview\\:\\:build_line_chart_traces_and_layout\\(\\) has parameter \\$data_to_be_plotted with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-tutorial-figure-preview.php
+
+		-
+			message: "#^Method Graphic_Data_Tutorial_Figure_Preview\\:\\:build_line_chart_traces_and_layout\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 3
+			path: plugins/graphic_data_plugin/includes/admin-tutorial-figure-preview.php
+
+		-
+			message: "#^Method Graphic_Data_Tutorial_Figure_Preview\\:\\:compute_percentile\\(\\) has parameter \\$values with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-tutorial-figure-preview.php
+
+		-
+			message: "#^Method Graphic_Data_Tutorial_Figure_Preview\\:\\:compute_standard_deviation\\(\\) has parameter \\$values with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-tutorial-figure-preview.php
+
+		-
+			message: "#^Method Graphic_Data_Tutorial_Figure_Preview\\:\\:default_plotly_config\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-tutorial-figure-preview.php
+
+		-
+			message: "#^Method Graphic_Data_Tutorial_Figure_Preview\\:\\:filter_out_empty_string\\(\\) has parameter \\$values with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-tutorial-figure-preview.php
+
+		-
+			message: "#^Method Graphic_Data_Tutorial_Figure_Preview\\:\\:filter_out_empty_string\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-tutorial-figure-preview.php
+
+		-
+			message: "#^Method Graphic_Data_Tutorial_Figure_Preview\\:\\:flatten_interactive_arguments\\(\\) has parameter \\$pairs with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-tutorial-figure-preview.php
+
+		-
+			message: "#^Method Graphic_Data_Tutorial_Figure_Preview\\:\\:flatten_interactive_arguments\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-tutorial-figure-preview.php
+
+		-
+			message: "#^Method Graphic_Data_Tutorial_Figure_Preview\\:\\:generate_and_save_figure_previews\\(\\) has parameter \\$info_obj_figure_only with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-tutorial-figure-preview.php
+
+		-
+			message: "#^Method Graphic_Data_Tutorial_Figure_Preview\\:\\:generate_and_save_figure_previews\\(\\) has parameter \\$info_obj_full with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-tutorial-figure-preview.php
+
+		-
+			message: "#^Method Graphic_Data_Tutorial_Figure_Preview\\:\\:generate_and_save_figure_previews\\(\\) has parameter \\$saved_figure with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-tutorial-figure-preview.php
+
+		-
+			message: "#^Method Graphic_Data_Tutorial_Figure_Preview\\:\\:generate_figure_html\\(\\) has parameter \\$info_obj with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-tutorial-figure-preview.php
+
+		-
+			message: "#^Method Graphic_Data_Tutorial_Figure_Preview\\:\\:generate_figure_html\\(\\) has parameter \\$saved_figure with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-tutorial-figure-preview.php
+
+		-
+			message: "#^Method Graphic_Data_Tutorial_Figure_Preview\\:\\:get_info_value\\(\\) has parameter \\$info_obj with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-tutorial-figure-preview.php
+
+		-
+			message: "#^Method Graphic_Data_Tutorial_Figure_Preview\\:\\:get_info_value\\(\\) has parameter \\$keys with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-tutorial-figure-preview.php
+
+		-
+			message: "#^Method Graphic_Data_Tutorial_Figure_Preview\\:\\:inject_overlays\\(\\) has parameter \\$args with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-tutorial-figure-preview.php
+
+		-
+			message: "#^Method Graphic_Data_Tutorial_Figure_Preview\\:\\:inject_overlays\\(\\) has parameter \\$data_to_be_plotted with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-tutorial-figure-preview.php
+
+		-
+			message: "#^Method Graphic_Data_Tutorial_Figure_Preview\\:\\:inject_overlays\\(\\) has parameter \\$layout with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-tutorial-figure-preview.php
+
+		-
+			message: "#^Method Graphic_Data_Tutorial_Figure_Preview\\:\\:inject_overlays\\(\\) has parameter \\$main_traces with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-tutorial-figure-preview.php
+
+		-
+			message: "#^Method Graphic_Data_Tutorial_Figure_Preview\\:\\:inject_overlays\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-tutorial-figure-preview.php
+
+		-
+			message: "#^Method Graphic_Data_Tutorial_Figure_Preview\\:\\:mean_treating_na_as_zero\\(\\) has parameter \\$values with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-tutorial-figure-preview.php
+
+		-
+			message: "#^Method Graphic_Data_Tutorial_Figure_Preview\\:\\:serialize_for_script\\(\\) should return string but returns string\\|null\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-tutorial-figure-preview.php
+
+		-
+			message: "#^Parameter \\#1 \\$json of function json_decode expects string, string\\|false given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-tutorial-figure-preview.php
+
+		-
+			message: "#^Parameter \\#1 \\$url of static method Graphic_Data_Tutorial_Figure_Preview\\:\\:build_information_link\\(\\) expects string, mixed given\\.$#"
+			count: 2
+			path: plugins/graphic_data_plugin/includes/admin-tutorial-figure-preview.php
+
+		-
+			message: "#^Parameter \\#2 \\$embed_code of static method Graphic_Data_Tutorial_Figure_Preview\\:\\:build_code_figure_html\\(\\) expects string, mixed given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-tutorial-figure-preview.php
+
+		-
+			message: "#^Parameter \\#2 \\$figure_title of static method Graphic_Data_Tutorial_Figure_Preview\\:\\:build_interactive_figure_html\\(\\) expects string, mixed given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-tutorial-figure-preview.php
+
+		-
+			message: "#^Parameter \\#2 \\$text of static method Graphic_Data_Tutorial_Figure_Preview\\:\\:build_information_link\\(\\) expects string, mixed given\\.$#"
+			count: 2
+			path: plugins/graphic_data_plugin/includes/admin-tutorial-figure-preview.php
+
+		-
+			message: "#^Parameter \\#3 \\$image_url of static method Graphic_Data_Tutorial_Figure_Preview\\:\\:build_image_figure_html\\(\\) expects string, mixed given\\.$#"
+			count: 2
+			path: plugins/graphic_data_plugin/includes/admin-tutorial-figure-preview.php
+
+		-
+			message: "#^Parameter \\#3 \\$subject of function preg_replace expects array\\|string, string\\|false given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-tutorial-figure-preview.php
+
+		-
+			message: "#^Parameter \\#4 \\$image_alt of static method Graphic_Data_Tutorial_Figure_Preview\\:\\:build_image_figure_html\\(\\) expects string, mixed given\\.$#"
+			count: 2
+			path: plugins/graphic_data_plugin/includes/admin-tutorial-figure-preview.php
+
+		-
+			message: "#^Part \\$long_caption \\(mixed\\) of encapsed string cannot be cast to string\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-tutorial-figure-preview.php
+
+		-
+			message: "#^Part \\$short_caption \\(mixed\\) of encapsed string cannot be cast to string\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin-tutorial-figure-preview.php
+
+		-
+			message: "#^Method Graphic_Data_Plugin\\:\\:define_admin_hooks\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin.php
+
+		-
+			message: "#^Method Graphic_Data_Plugin\\:\\:load_dependencies\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin.php
+
+		-
+			message: "#^Method Graphic_Data_Plugin\\:\\:run\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/admin.php
+
+		-
+			message: "#^Parameter \\#1 \\$path of function wp_get_image_editor expects string, string\\|false given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/carousel-images.php
+
+		-
+			message: "#^Function graphic_data_add_figure_query_var\\(\\) has parameter \\$vars with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/figure-shortlinks.php
+
+		-
+			message: "#^Function graphic_data_add_figure_query_var\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/figure-shortlinks.php
+
+		-
+			message: "#^Function graphic_data_add_figure_shortlink_rewrite\\(\\) has parameter \\$rules with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/figure-shortlinks.php
+
+		-
+			message: "#^Function graphic_data_add_figure_shortlink_rewrite\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/figure-shortlinks.php
+
+		-
+			message: "#^Parameter \\#1 \\$maybeint of function absint expects array\\|bool\\|float\\|int\\|resource\\|string\\|null, mixed given\\.$#"
+			count: 4
+			path: plugins/graphic_data_plugin/includes/figure-shortlinks.php
+
+		-
+			message: "#^Parameter \\#1 \\$string of function trim expects string, array\\<int\\>\\|int\\<min, \\-1\\>\\|int\\<1, max\\>\\|string given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/figure-shortlinks.php
+
+		-
+			message: "#^Parameter \\#1 \\$string of function trim expects string, mixed given\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/figure-shortlinks.php
+
+		-
+			message: "#^Unreachable statement \\- code above always terminates\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/figure-shortlinks.php
+
+		-
+			message: "#^Function graphic_data_delete_figure_folder\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/figures/figure-delete-handler.php
+
+		-
+			message: "#^Function graphic_data_delete_figure_folder\\(\\) has parameter \\$post_id with no type specified\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/figures/figure-delete-handler.php
+
+		-
+			message: "#^Function graphic_data_enqueue_page_title_editor\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/page-title-appearance.php
+
+		-
+			message: "#^Function graphic_data_enqueue_page_title_style\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/page-title-appearance.php
+
+		-
+			message: "#^Function graphic_data_page_title_declarations\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/page-title-appearance.php
+
+		-
+			message: "#^Function graphic_data_page_title_declarations\\(\\) has parameter \\$post_id with no type specified\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/page-title-appearance.php
+
+		-
+			message: "#^Function graphic_data_register_page_title_meta\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/page-title-appearance.php
+
+		-
+			message: "#^Function graphic_data_sanitize_page_title_align\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/page-title-appearance.php
+
+		-
+			message: "#^Function graphic_data_sanitize_page_title_align\\(\\) has parameter \\$value with no type specified\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/page-title-appearance.php
+
+		-
+			message: "#^Function graphic_data_sanitize_page_title_padding\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/page-title-appearance.php
+
+		-
+			message: "#^Function graphic_data_sanitize_page_title_padding\\(\\) has parameter \\$value with no type specified\\.$#"
+			count: 1
+			path: plugins/graphic_data_plugin/includes/page-title-appearance.php
+
+		-
+			message: "#^Cannot call method value\\(\\) on WP_Customize_Setting\\|null\\.$#"
+			count: 3
+			path: themes/graphic_data_theme/customizer.php
+
+		-
+			message: "#^Method Graphic_Data_Customizer_Settings\\:\\:add_default_header_image_to_media_library\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: themes/graphic_data_theme/customizer.php
+
+		-
+			message: "#^Method Graphic_Data_Customizer_Settings\\:\\:enqueue_single_instance_scripts\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: themes/graphic_data_theme/customizer.php
+
+		-
+			message: "#^Method Graphic_Data_Customizer_Settings\\:\\:get_header_row_breadcrumb_name\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: themes/graphic_data_theme/customizer.php
+
+		-
+			message: "#^Method Graphic_Data_Customizer_Settings\\:\\:get_header_row_default_image_id\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: themes/graphic_data_theme/customizer.php
+
+		-
+			message: "#^Method Graphic_Data_Customizer_Settings\\:\\:get_header_row_image\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: themes/graphic_data_theme/customizer.php
+
+		-
+			message: "#^Method Graphic_Data_Customizer_Settings\\:\\:get_header_row_image_alt\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: themes/graphic_data_theme/customizer.php
+
+		-
+			message: "#^Method Graphic_Data_Customizer_Settings\\:\\:get_header_row_image_link\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: themes/graphic_data_theme/customizer.php
+
+		-
+			message: "#^Method Graphic_Data_Customizer_Settings\\:\\:header_row_customizer_inline_script\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: themes/graphic_data_theme/customizer.php
+
+		-
+			message: "#^Method Graphic_Data_Customizer_Settings\\:\\:header_row_validation_script\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: themes/graphic_data_theme/customizer.php
+
+		-
+			message: "#^Method Graphic_Data_Customizer_Settings\\:\\:is_header_row_active\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: themes/graphic_data_theme/customizer.php
+
+		-
+			message: "#^Method Graphic_Data_Customizer_Settings\\:\\:sanctuary_watch_customize_register\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: themes/graphic_data_theme/customizer.php
+
+		-
+			message: "#^Method Graphic_Data_Customizer_Settings\\:\\:sanctuary_watch_customizer_css\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: themes/graphic_data_theme/customizer.php
+
+		-
+			message: "#^Method Graphic_Data_Customizer_Settings\\:\\:validate_header_settings_on_save\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: themes/graphic_data_theme/customizer.php
+
+		-
+			message: "#^Parameter \\#1 \\$attachment_id of function wp_get_attachment_image_src expects int, mixed given\\.$#"
+			count: 2
+			path: themes/graphic_data_theme/customizer.php
+
+		-
+			message: "#^Parameter \\#1 \\$instance_id of function graphic_data_get_instance_overview expects int, mixed given\\.$#"
+			count: 1
+			path: themes/graphic_data_theme/customizer.php
+
+		-
+			message: "#^Parameter \\#1 \\$maybeint of function absint expects array\\|bool\\|float\\|int\\|resource\\|string\\|null, mixed given\\.$#"
+			count: 2
+			path: themes/graphic_data_theme/customizer.php
+
+		-
+			message: "#^Parameter \\#1 \\$string of function rawurlencode expects string, mixed given\\.$#"
+			count: 1
+			path: themes/graphic_data_theme/customizer.php
+
+		-
+			message: "#^Parameter \\#1 \\$text of function esc_attr expects string, mixed given\\.$#"
+			count: 10
+			path: themes/graphic_data_theme/customizer.php
+
+		-
+			message: "#^Parameter \\#2 \\$args of method WP_Customize_Manager\\:\\:add_setting\\(\\) expects array\\{type\\?\\: string, capability\\?\\: string, theme_supports\\?\\: array\\<string\\>\\|string, default\\?\\: string, transport\\?\\: string, validate_callback\\?\\: callable\\(\\)\\: mixed, sanitize_callback\\?\\: callable\\(\\)\\: mixed, sanitize_js_callback\\?\\: callable\\(\\)\\: mixed, \\.\\.\\.\\}, array\\{default\\: 0, sanitize_callback\\: 'absint', validate_callback\\: array\\{\\$this\\(Graphic_Data_Customizer_Settings\\), 'validate_single…'\\}, transport\\: 'refresh'\\} given\\.$#"
+			count: 1
+			path: themes/graphic_data_theme/customizer.php
+
+		-
+			message: "#^Parameter \\#3 \\$args of class WP_Customize_Color_Control constructor expects array\\{instance_number\\?\\: int, manager\\?\\: WP_Customize_Manager, id\\?\\: string, settings\\?\\: array, setting\\?\\: string, capability\\?\\: string, priority\\?\\: int, section\\?\\: string, \\.\\.\\.\\}, array\\{label\\: 'Color 1', description\\: 'This color is used…', section\\: 'theme_color_settings', settings\\: 'theme_color_1'\\} given\\.$#"
+			count: 1
+			path: themes/graphic_data_theme/customizer.php
+
+		-
+			message: "#^Parameter \\#3 \\$args of class WP_Customize_Color_Control constructor expects array\\{instance_number\\?\\: int, manager\\?\\: WP_Customize_Manager, id\\?\\: string, settings\\?\\: array, setting\\?\\: string, capability\\?\\: string, priority\\?\\: int, section\\?\\: string, \\.\\.\\.\\}, array\\{label\\: 'Color 2', description\\: 'This color is used…', section\\: 'theme_color_settings', settings\\: 'theme_color_2'\\} given\\.$#"
+			count: 1
+			path: themes/graphic_data_theme/customizer.php
+
+		-
+			message: "#^Parameter \\#3 \\$args of class WP_Customize_Color_Control constructor expects array\\{instance_number\\?\\: int, manager\\?\\: WP_Customize_Manager, id\\?\\: string, settings\\?\\: array, setting\\?\\: string, capability\\?\\: string, priority\\?\\: int, section\\?\\: string, \\.\\.\\.\\}, array\\{label\\: 'Color 3', description\\: 'This color is used…', section\\: 'theme_color_settings', settings\\: 'theme_color_3'\\} given\\.$#"
+			count: 1
+			path: themes/graphic_data_theme/customizer.php
+
+		-
+			message: "#^Parameter \\#3 \\$args of class WP_Customize_Color_Control constructor expects array\\{instance_number\\?\\: int, manager\\?\\: WP_Customize_Manager, id\\?\\: string, settings\\?\\: array, setting\\?\\: string, capability\\?\\: string, priority\\?\\: int, section\\?\\: string, \\.\\.\\.\\}, array\\{label\\: 'Color 4', description\\: 'This color is used…', section\\: 'theme_color_settings', settings\\: 'theme_color_4'\\} given\\.$#"
+			count: 1
+			path: themes/graphic_data_theme/customizer.php
+
+		-
+			message: "#^Parameter \\#3 \\$args of class WP_Customize_Color_Control constructor expects array\\{instance_number\\?\\: int, manager\\?\\: WP_Customize_Manager, id\\?\\: string, settings\\?\\: array, setting\\?\\: string, capability\\?\\: string, priority\\?\\: int, section\\?\\: string, \\.\\.\\.\\}, array\\{label\\: 'Color 5', description\\: 'This color is used…', section\\: 'theme_color_settings', settings\\: 'theme_color_5'\\} given\\.$#"
+			count: 1
+			path: themes/graphic_data_theme/customizer.php
+
+		-
+			message: "#^Parameter \\#3 \\$args of class WP_Customize_Color_Control constructor expects array\\{instance_number\\?\\: int, manager\\?\\: WP_Customize_Manager, id\\?\\: string, settings\\?\\: array, setting\\?\\: string, capability\\?\\: string, priority\\?\\: int, section\\?\\: string, \\.\\.\\.\\}, array\\{label\\: 'Color 6', description\\: 'This color is used…', section\\: 'theme_color_settings', settings\\: 'theme_color_6'\\} given\\.$#"
+			count: 1
+			path: themes/graphic_data_theme/customizer.php
+
+		-
+			message: "#^Cannot access offset 'site_footer' on mixed\\.$#"
+			count: 1
+			path: themes/graphic_data_theme/footer.php
+
+		-
+			message: "#^Cannot access offset 'sitewide_footer…' on mixed\\.$#"
+			count: 1
+			path: themes/graphic_data_theme/footer.php
+
+		-
+			message: "#^Cannot access offset non\\-falsy\\-string on mixed\\.$#"
+			count: 2
+			path: themes/graphic_data_theme/footer.php
+
+		-
+			message: "#^Parameter \\#1 \\$post_id of function get_post_meta expects int, int\\|false given\\.$#"
+			count: 1
+			path: themes/graphic_data_theme/footer.php
+
+		-
+			message: "#^Parameter \\#1 \\$post_id of function get_post_meta expects int, mixed given\\.$#"
+			count: 2
+			path: themes/graphic_data_theme/footer.php
+
+		-
+			message: "#^Parameter \\#1 \\$text of function esc_html expects string, mixed given\\.$#"
+			count: 2
+			path: themes/graphic_data_theme/footer.php
+
+		-
+			message: "#^Parameter \\#1 \\$text of function wpautop expects string, mixed given\\.$#"
+			count: 2
+			path: themes/graphic_data_theme/footer.php
+
+		-
+			message: "#^Parameter \\#1 \\$value of function intval expects array\\|bool\\|float\\|int\\|resource\\|string\\|null, mixed given\\.$#"
+			count: 1
+			path: themes/graphic_data_theme/footer.php
+
+		-
+			message: "#^Cannot access offset 'google_analytics…' on mixed\\.$#"
+			count: 1
+			path: themes/graphic_data_theme/functions.php
+
+		-
+			message: "#^Cannot cast mixed to string\\.$#"
+			count: 1
+			path: themes/graphic_data_theme/functions.php
+
+		-
+			message: "#^Function graphic_data_document_title_parts\\(\\) has parameter \\$title with no value type specified in iterable type array\\.$#"
+			count: 1
+			path: themes/graphic_data_theme/functions.php
+
+		-
+			message: "#^Function graphic_data_document_title_parts\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: themes/graphic_data_theme/functions.php
+
+		-
+			message: "#^Function graphic_data_get_instance_overview\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: themes/graphic_data_theme/functions.php
+
+		-
+			message: "#^Function graphic_data_single_instance_check\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: themes/graphic_data_theme/functions.php
+
+		-
+			message: "#^Function graphic_data_single_instance_front_page_redirect\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: themes/graphic_data_theme/functions.php
+
+		-
+			message: "#^Function graphic_data_theme_add_page_block_support\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: themes/graphic_data_theme/functions.php
+
+		-
+			message: "#^Parameter \\#1 \\$instance_id of function graphic_data_get_instance_overview expects int, mixed given\\.$#"
+			count: 1
+			path: themes/graphic_data_theme/functions.php
+
+		-
+			message: "#^Parameter \\#1 \\$maybeint of function absint expects array\\|bool\\|float\\|int\\|resource\\|string\\|null, mixed given\\.$#"
+			count: 1
+			path: themes/graphic_data_theme/functions.php
+
+		-
+			message: "#^Parameter \\#1 \\$str of function sanitize_text_field expects string, mixed given\\.$#"
+			count: 1
+			path: themes/graphic_data_theme/functions.php
+
+		-
+			message: "#^Parameter \\#3 \\$deps of function wp_register_script_module expects array\\<int\\|string, array\\{id\\: string, import\\?\\: string\\}\\>, array\\{'@graphic\\-data/scene…', '@graphic\\-data/modal…'\\} given\\.$#"
+			count: 1
+			path: themes/graphic_data_theme/functions.php
+
+		-
+			message: "#^Parameter \\#3 \\$deps of function wp_register_script_module expects array\\<int\\|string, array\\{id\\: string, import\\?\\: string\\}\\>, array\\{'@graphic\\-data/scene…', '@graphic\\-data/scene…'\\} given\\.$#"
+			count: 1
+			path: themes/graphic_data_theme/functions.php
+
+		-
+			message: "#^Parameter \\#3 \\$deps of function wp_register_script_module expects array\\<int\\|string, array\\{id\\: string, import\\?\\: string\\}\\>, array\\{'@graphic\\-data…', '@graphic\\-data…', '@graphic\\-data…', '@graphic\\-data…'\\} given\\.$#"
+			count: 1
+			path: themes/graphic_data_theme/functions.php
+
+		-
+			message: "#^Parameter \\#3 \\$deps of function wp_register_script_module expects array\\<int\\|string, array\\{id\\: string, import\\?\\: string\\}\\>, array\\{'@graphic\\-data…'\\} given\\.$#"
+			count: 4
+			path: themes/graphic_data_theme/functions.php
+
+		-
+			message: "#^Cannot access offset 'google_analytics…' on mixed\\.$#"
+			count: 1
+			path: themes/graphic_data_theme/header.php
+
+		-
+			message: "#^Cannot access offset 'google_tags…' on mixed\\.$#"
+			count: 1
+			path: themes/graphic_data_theme/header.php
+
+		-
+			message: "#^Parameter \\#1 \\$attachment_id of function wp_get_attachment_url expects int, mixed given\\.$#"
+			count: 1
+			path: themes/graphic_data_theme/header.php
+
+		-
+			message: "#^Parameter \\#1 \\$text of function esc_attr expects string, mixed given\\.$#"
+			count: 1
+			path: themes/graphic_data_theme/header.php
+
+		-
+			message: "#^Parameter \\#1 \\$text of function esc_js expects string, mixed given\\.$#"
+			count: 2
+			path: themes/graphic_data_theme/header.php
+
+		-
+			message: "#^Parameter \\#1 \\$url of function esc_url expects string, mixed given\\.$#"
+			count: 1
+			path: themes/graphic_data_theme/header.php
+
+		-
+			message: "#^Parameter \\#1 \\$url of function esc_url expects string, string\\|false given\\.$#"
+			count: 1
+			path: themes/graphic_data_theme/header.php
+
+		-
+			message: "#^Cannot access offset 'front_page_break…' on mixed\\.$#"
+			count: 1
+			path: themes/graphic_data_theme/index.php
+
+		-
+			message: "#^Cannot access offset 'front_page_code…' on mixed\\.$#"
+			count: 1
+			path: themes/graphic_data_theme/index.php
+
+		-
+			message: "#^Cannot access offset 'intro_text' on mixed\\.$#"
+			count: 1
+			path: themes/graphic_data_theme/index.php
+
+		-
+			message: "#^Cannot cast mixed to int\\.$#"
+			count: 1
+			path: themes/graphic_data_theme/index.php
+
+		-
+			message: "#^If condition is always false\\.$#"
+			count: 1
+			path: themes/graphic_data_theme/index.php
+
+		-
+			message: "#^Parameter \\#1 \\$post of function get_post expects int\\|WP_Post\\|null, mixed given\\.$#"
+			count: 1
+			path: themes/graphic_data_theme/index.php
+
+		-
+			message: "#^Parameter \\#1 \\$post_id of function get_post_meta expects int, int\\|false given\\.$#"
+			count: 10
+			path: themes/graphic_data_theme/index.php
+
+		-
+			message: "#^Parameter \\#1 \\$string of function trim expects string, mixed given\\.$#"
+			count: 2
+			path: themes/graphic_data_theme/index.php
+
+		-
+			message: "#^Parameter \\#1 \\$string1 of function strcasecmp expects string, mixed given\\.$#"
+			count: 1
+			path: themes/graphic_data_theme/index.php
+
+		-
+			message: "#^Parameter \\#1 \\$text of function wpautop expects string, mixed given\\.$#"
+			count: 1
+			path: themes/graphic_data_theme/index.php
+
+		-
+			message: "#^Parameter \\#1 \\$url of function esc_url expects string, mixed given\\.$#"
+			count: 4
+			path: themes/graphic_data_theme/index.php
+
+		-
+			message: "#^Parameter \\#1 \\(mixed\\) of echo cannot be converted to string\\.$#"
+			count: 1
+			path: themes/graphic_data_theme/index.php
+
+		-
+			message: "#^Parameter \\#2 \\$string2 of function strcasecmp expects string, mixed given\\.$#"
+			count: 1
+			path: themes/graphic_data_theme/index.php
+
+		-
+			message: "#^Cannot cast mixed to int\\.$#"
+			count: 1
+			path: themes/graphic_data_theme/parts/navbar-dropdown.php
+
+		-
+			message: "#^Function graphic_data_instance_type_array\\(\\) return type has no value type specified in iterable type array\\.$#"
+			count: 1
+			path: themes/graphic_data_theme/parts/navbar-dropdown.php
+
+		-
+			message: "#^Parameter \\#1 \\$post of function get_permalink expects int\\|WP_Post, mixed given\\.$#"
+			count: 1
+			path: themes/graphic_data_theme/parts/navbar-dropdown.php
+
+		-
+			message: "#^Parameter \\#1 \\$post_id of function get_post_meta expects int, int\\|false given\\.$#"
+			count: 3
+			path: themes/graphic_data_theme/parts/navbar-dropdown.php
+
+		-
+			message: "#^Parameter \\#1 \\$string1 of function strcmp expects string, mixed given\\.$#"
+			count: 1
+			path: themes/graphic_data_theme/parts/navbar-dropdown.php
+
+		-
+			message: "#^Parameter \\#1 \\$text of function esc_html expects string, mixed given\\.$#"
+			count: 1
+			path: themes/graphic_data_theme/parts/navbar-dropdown.php
+
+		-
+			message: "#^Parameter \\#1 \\$url of function esc_url expects string, string\\|false given\\.$#"
+			count: 1
+			path: themes/graphic_data_theme/parts/navbar-dropdown.php
+
+		-
+			message: "#^Parameter \\#2 \\$string2 of function strcmp expects string, mixed given\\.$#"
+			count: 1
+			path: themes/graphic_data_theme/parts/navbar-dropdown.php
+
+		-
+			message: "#^Binary operation \"\\.\" between non\\-falsy\\-string and array\\<int\\>\\|int\\|string results in an error\\.$#"
+			count: 2
+			path: themes/graphic_data_theme/search.php
+
+		-
+			message: "#^Cannot cast mixed to int\\.$#"
+			count: 2
+			path: themes/graphic_data_theme/search.php
+
+		-
+			message: "#^Parameter \\#1 \\$post of function get_permalink expects int\\|WP_Post, int\\|false given\\.$#"
+			count: 1
+			path: themes/graphic_data_theme/search.php
+
+		-
+			message: "#^Parameter \\#1 \\$post of function get_the_title expects int\\|WP_Post, mixed given\\.$#"
+			count: 1
+			path: themes/graphic_data_theme/search.php
+
+		-
+			message: "#^Parameter \\#1 \\$post_id of function get_post_meta expects int, int\\|false given\\.$#"
+			count: 2
+			path: themes/graphic_data_theme/search.php
+
+		-
+			message: "#^Parameter \\#1 \\$post_id of function get_post_meta expects int, mixed given\\.$#"
+			count: 2
+			path: themes/graphic_data_theme/search.php
+
+		-
+			message: "#^Parameter \\#1 \\$string of function trim expects string, string\\|null given\\.$#"
+			count: 1
+			path: themes/graphic_data_theme/search.php
+
+		-
+			message: "#^Parameter \\#1 \\$text of function esc_attr expects string, int\\<1, max\\> given\\.$#"
+			count: 1
+			path: themes/graphic_data_theme/search.php
+
+		-
+			message: "#^Parameter \\#1 \\$text of function graphic_data_search_trim_description expects string, array\\<int\\>\\|int\\|string given\\.$#"
+			count: 1
+			path: themes/graphic_data_theme/search.php
+
+		-
+			message: "#^Parameter \\#1 \\$text of function graphic_data_search_trim_description expects string, mixed given\\.$#"
+			count: 1
+			path: themes/graphic_data_theme/search.php
+
+		-
+			message: "#^Parameter \\#1 \\$url of function esc_url expects string, string\\|false given\\.$#"
+			count: 1
+			path: themes/graphic_data_theme/search.php
+
+		-
+			message: "#^Parameter \\#2 \\$post of function get_post_field expects int\\|WP_Post\\|null, int\\|false given\\.$#"
+			count: 1
+			path: themes/graphic_data_theme/search.php
+
+		-
+			message: "#^Parameter \\#2 \\$post of function get_post_field expects int\\|WP_Post\\|null, mixed given\\.$#"
+			count: 2
+			path: themes/graphic_data_theme/search.php
+
+		-
+			message: "#^Cannot access offset 'aboutDetail' on mixed\\.$#"
+			count: 1
+			path: themes/graphic_data_theme/single-about.php
+
+		-
+			message: "#^Cannot access offset 'aboutMain' on mixed\\.$#"
+			count: 1
+			path: themes/graphic_data_theme/single-about.php
+
+		-
+			message: "#^Cannot access offset non\\-falsy\\-string on mixed\\.$#"
+			count: 3
+			path: themes/graphic_data_theme/single-about.php
+
+		-
+			message: "#^Parameter \\#1 \\$post of function get_the_title expects int\\|WP_Post, int\\|false given\\.$#"
+			count: 1
+			path: themes/graphic_data_theme/single-about.php
+
+		-
+			message: "#^Parameter \\#1 \\$post_id of function get_post_meta expects int, int\\|false given\\.$#"
+			count: 4
+			path: themes/graphic_data_theme/single-about.php
+
+		-
+			message: "#^Parameter \\#1 \\$text of function esc_html expects string, mixed given\\.$#"
+			count: 1
+			path: themes/graphic_data_theme/single-about.php
+
+		-
+			message: "#^Parameter \\#1 \\$text of function wpautop expects string, mixed given\\.$#"
+			count: 4
+			path: themes/graphic_data_theme/single-about.php
+
+		-
+			message: "#^Cannot access an offset on mixed\\.$#"
+			count: 1
+			path: themes/graphic_data_theme/single-scene.php
+
+		-
+			message: "#^Cannot access offset 'links_new_tab_by…' on mixed\\.$#"
+			count: 1
+			path: themes/graphic_data_theme/single-scene.php
+
+		-
+			message: "#^Cannot access offset non\\-falsy\\-string on mixed\\.$#"
+			count: 2
+			path: themes/graphic_data_theme/single-scene.php
+
+		-
+			message: "#^Parameter \\#1 \\$post of function get_the_title expects int\\|WP_Post, int\\|false given\\.$#"
+			count: 1
+			path: themes/graphic_data_theme/single-scene.php
+
+		-
+			message: "#^Parameter \\#1 \\$post_id of function get_post_meta expects int, int\\|false given\\.$#"
+			count: 12
+			path: themes/graphic_data_theme/single-scene.php
+
+		-
+			message: "#^Parameter \\#1 \\$post_id of function get_post_meta expects int, mixed given\\.$#"
+			count: 3
+			path: themes/graphic_data_theme/single-scene.php
+
+		-
+			message: "#^Parameter \\#1 \\$svg_url of method Graphic_Data_Utility\\:\\:get_modal_array\\(\\) expects string, mixed given\\.$#"
+			count: 1
+			path: themes/graphic_data_theme/single-scene.php
+
+		-
+			message: "#^Cannot access offset 'scene_location' on mixed\\.$#"
+			count: 1
+			path: themes/graphic_data_theme/template-parts/navbar.php
+
+		-
+			message: "#^Cannot access offset 0 on mixed\\.$#"
+			count: 2
+			path: themes/graphic_data_theme/template-parts/navbar.php
+
+		-
+			message: "#^Parameter \\#1 \\$post of function get_permalink expects int\\|WP_Post, int\\|false given\\.$#"
+			count: 1
+			path: themes/graphic_data_theme/template-parts/navbar.php
+
+		-
+			message: "#^Parameter \\#1 \\$post of function get_permalink expects int\\|WP_Post, mixed given\\.$#"
+			count: 1
+			path: themes/graphic_data_theme/template-parts/navbar.php
+
+		-
+			message: "#^Parameter \\#1 \\$post of function get_the_title expects int\\|WP_Post, mixed given\\.$#"
+			count: 1
+			path: themes/graphic_data_theme/template-parts/navbar.php
+
+		-
+			message: "#^Parameter \\#1 \\$post_id of function get_post_meta expects int, int\\|false given\\.$#"
+			count: 4
+			path: themes/graphic_data_theme/template-parts/navbar.php
+
+		-
+			message: "#^Parameter \\#1 \\$url of function esc_url expects string, string\\|false given\\.$#"
+			count: 2
+			path: themes/graphic_data_theme/template-parts/navbar.php
+
+		-
+			message: "#^Parameter \\#2 \\$callback of function usort expects callable\\(array\\{string, int, bool\\|int\\}, array\\{string, int, bool\\|int\\}\\)\\: int, 'graphic_data…' given\\.$#"
+			count: 1
+			path: themes/graphic_data_theme/template-parts/navbar.php

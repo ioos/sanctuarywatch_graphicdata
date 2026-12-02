@@ -31,6 +31,8 @@ class Graphic_Data_Validation {
 	 * @return bool True if validation passes, false if validation fails or content type is invalid.
 	 */
 	public function master_validate( $validate_content_type ) {
+		// Messages of an earlier save must not be shown with those of this one.
+		( new Graphic_Data_Utility() )->delete_post_messages( $validate_content_type, $this->get_submitted_post_id() );
 
 		switch ( $validate_content_type ) {
 			case 'about':
@@ -48,9 +50,19 @@ class Graphic_Data_Validation {
 			case 'instance':
 				return $this->validate_instance();
 				break;
-			case 'default':
+			default:
 				return false;
 		}
+	}
+
+	/**
+	 * ID of the post whose form was submitted.
+	 *
+	 * @return int
+	 */
+	private function get_submitted_post_id() {
+		// Only names the messages shown after the save; each validator checks its form's nonce.
+		return isset( $_POST['post_ID'] ) ? absint( $_POST['post_ID'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Missing
 	}
 
 	/**
@@ -104,8 +116,8 @@ class Graphic_Data_Validation {
 		}
 
 		if ( false == $save_about_fields ) {
-			$function_utilities->fields_to_transient( 'about_errors', $about_errors, 30 );
-			$function_utilities->fields_to_transient( 'about_post_status', 'post_error', 30 );
+			$function_utilities->fields_to_transient( 'about_errors', $about_errors, 30, $this->get_submitted_post_id() );
+			$function_utilities->fields_to_transient( 'about_post_status', 'post_error', 30, $this->get_submitted_post_id() );
 
 			// Instantiate the about class - we need this to get the current custom fields list for the content type.
 			$about_class = new Graphic_Data_About();
@@ -117,7 +129,7 @@ class Graphic_Data_Validation {
 
 			$function_utilities->fields_to_transient( 'about_error_all_fields', $fields_config, 30 );
 		} else {
-			$function_utilities->fields_to_transient( 'about_post_status', 'post_good', 30 );
+			$function_utilities->fields_to_transient( 'about_post_status', 'post_good', 30, $this->get_submitted_post_id() );
 		}
 
 		return $save_about_fields;
@@ -292,11 +304,11 @@ class Graphic_Data_Validation {
 		}
 
 		if ( ! empty( $instance_warnings ) ) {
-			$function_utilities->fields_to_transient( 'instance_warnings', $instance_warnings, 30 );
+			$function_utilities->fields_to_transient( 'instance_warnings', $instance_warnings, 30, $this->get_submitted_post_id() );
 		}
 		if ( false == $save_instance_fields ) {
-			$function_utilities->fields_to_transient( 'instance_errors', $instance_errors, 30 );
-			$function_utilities->fields_to_transient( 'instance_post_status', 'post_error', 30 );
+			$function_utilities->fields_to_transient( 'instance_errors', $instance_errors, 30, $this->get_submitted_post_id() );
+			$function_utilities->fields_to_transient( 'instance_post_status', 'post_error', 30, $this->get_submitted_post_id() );
 
 			// Instantiate the modal class - we need this to get the current custom fields list for the content type.
 			$instance_class = new Graphic_Data_Instance();
@@ -307,7 +319,7 @@ class Graphic_Data_Validation {
 			// save the fields to the transient.
 			$function_utilities->fields_to_transient( 'instance_error_all_fields', $fields_config, 30 );
 		} else {
-			$function_utilities->fields_to_transient( 'instance_post_status', 'post_good', 30 );
+			$function_utilities->fields_to_transient( 'instance_post_status', 'post_good', 30, $this->get_submitted_post_id() );
 		}
 		return $save_instance_fields;
 	}
@@ -445,11 +457,11 @@ class Graphic_Data_Validation {
 		}
 
 		if ( ! empty( $figure_warnings ) ) {
-			$function_utilities->fields_to_transient( 'figure_warnings', $figure_warnings, 30 );
+			$function_utilities->fields_to_transient( 'figure_warnings', $figure_warnings, 30, $this->get_submitted_post_id() );
 		}
 		if ( false == $save_figure_fields ) {
-			$function_utilities->fields_to_transient( 'figure_errors', $figure_errors, 30 );
-			$function_utilities->fields_to_transient( 'figure_post_status', 'post_error', 30 );
+			$function_utilities->fields_to_transient( 'figure_errors', $figure_errors, 30, $this->get_submitted_post_id() );
+			$function_utilities->fields_to_transient( 'figure_post_status', 'post_error', 30, $this->get_submitted_post_id() );
 
 			// Instantiate the figure class - we need this to get the current custom fields list for the content type.
 			$figure_class = new Graphic_Data_Figure();
@@ -460,7 +472,7 @@ class Graphic_Data_Validation {
 			// save the fields to the transient.
 			$function_utilities->fields_to_transient( 'figure_error_all_fields', $fields_config, 30 );
 		} else {
-			$function_utilities->fields_to_transient( 'figure_post_status', 'post_good', 30 );
+			$function_utilities->fields_to_transient( 'figure_post_status', 'post_good', 30, $this->get_submitted_post_id() );
 		}
 		return $save_figure_fields;
 	}
@@ -545,7 +557,8 @@ class Graphic_Data_Validation {
 		}
 
 		if ( ' ' != $_POST['modal_scene'] && '' != $_POST['modal_icons'] ) {
-			$icon_id = absint( wp_unslash( $_POST['modal_icons'] ) );
+			// Icon IDs are the text IDs of elements in the scene's infographic, such as "Code-Block".
+			$icon_id = sanitize_text_field( wp_unslash( $_POST['modal_icons'] ) );
 			$scene_id = absint( wp_unslash( $_POST['modal_scene'] ) );
 
 			$args = array(
@@ -726,11 +739,11 @@ class Graphic_Data_Validation {
 		}
 
 		if ( ! empty( $modal_warnings ) ) {
-			$function_utilities->fields_to_transient( 'modal_warnings', $modal_warnings, 30 );
+			$function_utilities->fields_to_transient( 'modal_warnings', $modal_warnings, 30, $this->get_submitted_post_id() );
 		}
 		if ( false == $save_modal_fields ) {
-			$function_utilities->fields_to_transient( 'modal_errors', $modal_errors, 30 );
-			$function_utilities->fields_to_transient( 'modal_post_status', 'post_error', 30 );
+			$function_utilities->fields_to_transient( 'modal_errors', $modal_errors, 30, $this->get_submitted_post_id() );
+			$function_utilities->fields_to_transient( 'modal_post_status', 'post_error', 30, $this->get_submitted_post_id() );
 
 			// Instantiate the modal class - we need this to get the current custom fields list for the content type.
 			$modal_class = new Graphic_Data_Modal();
@@ -742,7 +755,7 @@ class Graphic_Data_Validation {
 			$function_utilities->fields_to_transient( 'modal_error_all_fields', $fields_config, 30 );
 
 		} else {
-			$function_utilities->fields_to_transient( 'modal_post_status', 'post_good', 30 );
+			$function_utilities->fields_to_transient( 'modal_post_status', 'post_good', 30, $this->get_submitted_post_id() );
 		}
 
 		if ( isset( $_POST['_wp_http_referer'] ) ) {
@@ -893,11 +906,11 @@ class Graphic_Data_Validation {
 			}
 		}
 		if ( ! empty( $scene_warnings ) ) {
-			$function_utilities->fields_to_transient( 'scene_warnings', $scene_warnings, 30 );
+			$function_utilities->fields_to_transient( 'scene_warnings', $scene_warnings, 30, $this->get_submitted_post_id() );
 		}
 		if ( false == $save_scene_fields ) {
-			$function_utilities->fields_to_transient( 'scene_errors', $scene_errors, 30 );
-			$function_utilities->fields_to_transient( 'scene_post_status', 'post_error', 30 );
+			$function_utilities->fields_to_transient( 'scene_errors', $scene_errors, 30, $this->get_submitted_post_id() );
+			$function_utilities->fields_to_transient( 'scene_post_status', 'post_error', 30, $this->get_submitted_post_id() );
 
 			// Instantiate the scene class - we need this to get the current custom fields list for the content type.
 			$scene_class = new Graphic_Data_Scene();
@@ -908,7 +921,7 @@ class Graphic_Data_Validation {
 			// save the fields to the transient.
 			$function_utilities->fields_to_transient( 'scene_error_all_fields', $fields_config, 30 );
 		} else {
-			$function_utilities->fields_to_transient( 'scene_post_status', 'post_good', 30 );
+			$function_utilities->fields_to_transient( 'scene_post_status', 'post_good', 30, $this->get_submitted_post_id() );
 		}
 		return $save_scene_fields;
 	}

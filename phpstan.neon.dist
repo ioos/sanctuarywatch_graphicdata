@@ -1,3 +1,9 @@
+# Errors that existed when the analysis was made to work (it had been analysing
+# nothing). Only errors that are not listed there are reported. After fixing
+# some, update it with: composer phpstan:baseline
+includes:
+    - phpstan-baseline.neon
+
 parameters:
     level: 9
 
@@ -5,20 +11,18 @@ parameters:
         - plugins/graphic_data_plugin/
         - themes/graphic_data_theme/
 
+    # The PHP version CI runs, so results do not depend on the local one
+    phpVersion: 80200
+
     excludePaths:
-        # Exclude vendor directories (defense in depth — paths above should already scope us)
-        - vendor/
-        - node_modules/
-        - '*/vendor/*'
-        - '*/node_modules/*'
-
-        # Exclude the bundled admin framework and its usage
-        - plugins/graphic_data_plugin/admin/exopite-simple-options/
-        - plugins/graphic_data_plugin/admin/exopite-simple-options/*
-
-        # Common WordPress exclusions
-        - '*/tests/*'
-        - '*/Test/*'
+        analyse:
+            # Bundled admin framework: not analysed, but still scanned below so its classes are known
+            - plugins/graphic_data_plugin/admin/exopite-simple-options/*
+        analyseAndScan:
+            - '*/vendor/*'
+            - '*/node_modules/*'
+            - '*/tests/*'
+            - '*/Test/*'
 
     fileExtensions:
         - php
@@ -27,9 +31,19 @@ parameters:
     scanDirectories:
         - plugins/graphic_data_plugin/admin/exopite-simple-options/
 
-    # Bootstrap file if your plugin/theme has one that defines constants
+    # The plugin's constants. Never list graphic_data_plugin.php here: it exits
+    # when WordPress is not loaded, which ends PHPStan with exit code 0 and
+    # nothing analysed.
     bootstrapFiles:
-        - plugins/graphic_data_plugin/graphic_data_plugin.php
+        - phpstan-bootstrap.php
+
+    # Their values differ between sites
+    dynamicConstantNames:
+        - GRAPHIC_DATA_PLUGIN_VERSION
+        - GRAPHIC_DATA_PLUGIN_DIR
+        - GRAPHIC_DATA_DATA_DIR
+        - GRAPHIC_DATA_DATA_URL
+        - GRAPHIC_DATA_IS_ACTIVE_THEME
 
     # Treat PHP more strictly in some cases
     treatPhpDocTypesAsCertain: false
@@ -39,10 +53,6 @@ parameters:
 
     # Ignore specific error patterns
     ignoreErrors:
-        # Ignore errors related to Exopite_Simple_Options_Framework (excluded directory)
-        - '#Instantiated class Exopite_Simple_Options_Framework not found#'
-        - '#Class Exopite_Simple_Options_Framework not found#'
-
         # Allow dynamic properties (common in WordPress)
         - '#Access to an undefined property#'
 

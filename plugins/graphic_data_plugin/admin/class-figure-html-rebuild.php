@@ -125,7 +125,8 @@ class Graphic_Data_Figure_Html_Rebuild {
 
 	/**
 	 * Whether an Interactive figure's saved JSON is still to be built from
-	 * its settings.
+	 * its settings. An updated Figure keeps its earlier saved JSON, which the
+	 * site goes on showing, until the new one is built.
 	 *
 	 * @param int $figure_id Figure ID.
 	 * @return bool
@@ -133,7 +134,6 @@ class Graphic_Data_Figure_Html_Rebuild {
 	public static function needs_render( $figure_id ) {
 		return 'Interactive' === get_post_meta( $figure_id, 'figure_path', true )
 			&& (bool) get_post_meta( $figure_id, self::RENDER_META_KEY, true )
-			&& '' === trim( (string) get_post_meta( $figure_id, 'figure_interactive_args_rendered', true ) )
 			&& '' !== trim( (string) get_post_meta( $figure_id, 'figure_interactive_arguments', true ) );
 	}
 
@@ -162,7 +162,28 @@ class Graphic_Data_Figure_Html_Rebuild {
 		);
 		update_post_meta( $figure_id, 'figure_interactive_args_rendered', wp_slash( $sanitizer->sanitize( $field, $rendered ) ) );
 		delete_post_meta( $figure_id, self::RENDER_META_KEY );
+		// The import's revision was saved before the chart was built.
+		wp_save_post_revision( $figure_id );
 		return true;
+	}
+
+	/**
+	 * Remove the HTML of a Figure that no longer has it, for example because
+	 * an import set its Status to Draft, as the edit screen does.
+	 *
+	 * @param int $figure_id Figure ID.
+	 * @return void
+	 */
+	public static function remove_html( $figure_id ) {
+		self::dequeue( $figure_id );
+		$name = WP_CONTENT_DIR . '/data/figure_' . (int) $figure_id . '/figure-' . (int) $figure_id;
+		foreach ( array( $name . '.html', $name . '_figure_only.html' ) as $path ) {
+			if ( is_file( $path ) ) {
+				wp_delete_file( $path );
+			}
+		}
+		update_post_meta( $figure_id, 'uploaded_path_html', '' );
+		update_post_meta( $figure_id, 'uploaded_html_file', '' );
 	}
 
 	/**

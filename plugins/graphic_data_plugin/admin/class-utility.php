@@ -190,10 +190,11 @@ class Graphic_Data_Utility {
 	 * @param string       $key_name      The base key for the transient (e.g., 'modal_error_all_fields').
 	 * @param array|string $fields_config The fields configuration array or string value to store.
 	 * @param int          $expiration    Optional. Time until expiration in seconds. Default 1800 (30 minutes).
+	 * @param int          $post_id       Optional. Post the data belongs to, if only that post should see it. Default 0.
 	 * @return void
 	 * @since 1.0.0
 	 */
-	public function fields_to_transient( $key_name, $fields_config, $expiration = 1800 ) {
+	public function fields_to_transient( $key_name, $fields_config, $expiration = 1800, $post_id = 0 ) {
 		delete_expired_transients(); // Ensure expired transients are cleaned up before storing new ones.
 		$all_fields = array();
 
@@ -209,7 +210,7 @@ class Graphic_Data_Utility {
 			$all_fields = $fields_config;
 		}
 		// Create a unique transient key for this user and content type.
-		$transient_key = $this->get_user_transient_key( $key_name );
+		$transient_key = $this->get_user_transient_key( $key_name, $post_id );
 
 		// Store in transient instead of session.
 		set_transient( $transient_key, $all_fields, $expiration );
@@ -221,11 +222,27 @@ class Graphic_Data_Utility {
 	 * This function is used as part of the field validation process in multiple places.
 	 *
 	 * @param string $base_key The base key for the transient
+	 * @param int    $post_id  Optional. Post the transient belongs to. Default 0, for none.
 	 * @return string The user-specific transient key
 	 */
-	public function get_user_transient_key( $base_key ) {
+	public function get_user_transient_key( $base_key, $post_id = 0 ) {
 		$user_id = get_current_user_id();
-		return $base_key . '_user_' . $user_id;
+		$key     = $base_key . '_user_' . $user_id;
+		return $post_id ? $key . '_post_' . $post_id : $key;
+	}
+
+	/**
+	 * Delete the messages (status, errors and warnings) that earlier saves of a
+	 * post left for its edit screen.
+	 *
+	 * @param string $post_type The custom post type.
+	 * @param int    $post_id   The post ID.
+	 * @return void
+	 */
+	public function delete_post_messages( $post_type, $post_id ) {
+		foreach ( array( '_post_status', '_errors', '_warnings' ) as $message_type ) {
+			delete_transient( $this->get_user_transient_key( $post_type . $message_type, $post_id ) );
+		}
 	}
 
 	/**
@@ -388,7 +405,8 @@ class Graphic_Data_Utility {
 			if ( $current_screen ) {
 				$post_type = $current_screen->post_type;
 				if ( 'post' == $current_screen->base && $current_screen->id == $post_type && ! ( 'add' == $current_screen->action ) ) {
-					$current_post_status = $this->retrieve_post_status( $post_type );
+					$post_id = (int) get_the_ID();
+					$current_post_status = $this->retrieve_post_status( $post_type, $post_id );
 					if ( 'none' == $current_post_status ) {
 						return;
 					}
@@ -396,7 +414,7 @@ class Graphic_Data_Utility {
 						echo '<div class="notice notice-info is-dismissible"><p>' . esc_html( ucfirst( $post_type ) ) . ' created or updated.</p></div>';
 					} else if ( 'post_error' == $current_post_status ) {
 						$error_message = '<p>Error or errors in ' . $post_type . '</p>';
-						$error_list_array = $this->retrieve_post_errors_warnings( $post_type, '_errors' );
+						$error_list_array = $this->retrieve_post_errors_warnings( $post_type, '_errors', $post_id );
 						if ( 'none' != $error_list_array ) {
 							$error_array_length = count( $error_list_array );
 							$error_message = $error_message . '<p><ul>';
@@ -408,7 +426,7 @@ class Graphic_Data_Utility {
 
 						echo '<div class="notice notice-error is-dismissible">' . wp_kses_post( $error_message ) . '</div>';
 					}
-					$warning_list_array = $this->retrieve_post_errors_warnings( $post_type, '_warnings' );
+					$warning_list_array = $this->retrieve_post_errors_warnings( $post_type, '_warnings', $post_id );
 					if ( 'none' != $warning_list_array ) {
 						$warning_message = '<p>Warning or warnings in ' . $post_type . '</p>';
 						$warning_array_length = count( $warning_list_array );
@@ -441,8 +459,9 @@ class Graphic_Data_Utility {
 	 * posts reloads after the save.
 	 *
 	 * @param string $post_type The custom post type.
+	 * @param int    $post_id   The post ID.
 	 */
-	public function retrieve_post_status( $post_type ) {
+	public function retrieve_post_status( $post_type, $post_id ) {
 		$user_id = get_current_user_id();
 
 		if ( ! $user_id ) {
@@ -450,7 +469,7 @@ class Graphic_Data_Utility {
 		}
 
 		// Check if transient exists for this user.
-		$transient_name = $post_type . "_post_status_user_{$user_id}";
+		$transient_name = $this->get_user_transient_key( $post_type . '_post_status', $post_id );
 
 		// Retrieve transient, if it's there.
 		$transient_data = get_transient( $transient_name );
@@ -458,8 +477,9 @@ class Graphic_Data_Utility {
 		if ( false == $transient_data ) {
 			return 'none';
 		} else {
-			return $transient_data;
+			// Each message is shown once.
 			delete_transient( $transient_name );
+			return $transient_data;
 		}
 	}
 
@@ -474,8 +494,9 @@ class Graphic_Data_Utility {
 	 *
 	 * @param string $post_type The custom post type.
 	 * @param string $issue_type Either 'errors' or 'warnings'.
+	 * @param int    $post_id The post ID.
 	 */
-	public function retrieve_post_errors_warnings( $post_type, $issue_type ) {
+	public function retrieve_post_errors_warnings( $post_type, $issue_type, $post_id ) {
 		$user_id = get_current_user_id();
 
 		if ( ! $user_id ) {
@@ -483,7 +504,7 @@ class Graphic_Data_Utility {
 		}
 
 		// Check if transient exists for this user.
-		$transient_name = $post_type . $issue_type . "_user_{$user_id}";
+		$transient_name = $this->get_user_transient_key( $post_type . $issue_type, $post_id );
 
 		// Retrieve transient, if it's there.
 		$transient_data = get_transient( $transient_name );
@@ -491,8 +512,9 @@ class Graphic_Data_Utility {
 		if ( false == $transient_data ) {
 			return 'none';
 		} else {
-			return $transient_data;
+			// Each message is shown once.
 			delete_transient( $transient_name );
+			return $transient_data;
 		}
 	}
 
@@ -973,7 +995,7 @@ class Graphic_Data_Utility {
 			$query = new WP_Query( $args );
 
 			// Get the array of post IDs.
-			$scene_post_ids = $query->posts;
+			$scene_post_ids = wp_parse_id_list( $query->posts );
 			foreach ( $scene_post_ids as $target_id ) {
 				if ( $target_id != $scene_id ) {
 					$potential_scenes[ $target_id ] = get_the_title( $target_id );

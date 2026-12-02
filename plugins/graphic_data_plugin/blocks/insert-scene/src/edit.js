@@ -1,12 +1,11 @@
 import { useState, useEffect, useRef } from '@wordpress/element';
-import { useSelect } from '@wordpress/data';
 import { InspectorControls, useBlockProps } from '@wordpress/block-editor';
 import apiFetch from '@wordpress/api-fetch';
-import { mountInlineScene, stripHTML } from './inline-scene';
+import { mountInlineScene } from './inline-scene';
+import PostPicker, { usePosts } from '../../shared/post-picker';
 
 import {
 	SelectControl,
-	Spinner,
 	Notice,
 	PanelBody,
 	TextControl,
@@ -54,17 +53,8 @@ export default function Edit({ attributes, setAttributes, clientId }) {
 	const [isLoading, setIsLoading] = useState(false);
 	const [mobilePreview, setMobilePreview] = useState(false);
 	const [errorMessage, setErrorMessage] = useState('');
-	const scenes = useSelect((select) => select('core').getEntityRecords('postType', 'scene', {
-		per_page: -1, status: 'publish', orderby: 'title', order: 'asc',
-	}), []);
+	const scenes = usePosts('scene');
 	const scenesAreLoading = scenes == null;
-	const sceneOptions = [
-		{ label: __('Select a Scene...', 'graphic-data-plugin'), value: 0 },
-		...(Array.isArray(scenes) ? scenes.map((scene) => ({
-			label: `(id:${scene.id}) - ${stripHTML(scene.title?.rendered || 'Untitled scene')}`,
-			value: scene.id,
-		})) : []),
-	];
 
 	useEffect(() => {
 		if (!instanceId) setAttributes({ instanceId: clientId });
@@ -264,13 +254,13 @@ export default function Edit({ attributes, setAttributes, clientId }) {
 					</Button>
 				</PanelBody>
 			</InspectorControls>
-			<SelectControl
+			<PostPicker
+				postType="scene"
 				label={__('Graphic Data - Scene', 'graphic-data-plugin')}
-				value={Number(sceneId)}
-				options={sceneOptions}
-				onChange={(value) => setAttributes({ sceneId: Number(value) })}
+				posts={scenes}
+				value={sceneId}
+				onChange={(id) => setAttributes({ sceneId: id })}
 			/>
-			{scenesAreLoading && <Spinner />}
 			{Array.isArray(scenes) && scenes.length === 0 && (
 				<Notice status="warning" isDismissible={false}>
 					{__('No published scenes found.', 'graphic-data-plugin')}
