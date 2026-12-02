@@ -1153,25 +1153,31 @@ function plotlyLineParameterFields(jsonColumns, interactive_arguments){
       newRow.dataset.lineAxisControl = axisTitle === "X" ? "options" : "y-options";
       newColumn1 = document.createElement("div");
       newColumn1.classList.add("col-3");   
+      const axisHeading = document.createElement("div");
+      axisHeading.textContent = axisTitle + " Axis Options";
+      axisHeading.style.cssText = "font-weight: 540; font-size: 1rem; margin-top: 15px";
+      newColumn1.appendChild(axisHeading);
+      newRow.appendChild(newColumn1);
+      newDiv.appendChild(newRow);
+
+      newRow = document.createElement("div");
+      newRow.classList.add("row", "fieldPadding");
+      newRow.dataset.lineAxisControl = axisTitle === "X" ? "options" : "y-options";
+      newColumn1 = document.createElement("div");
+      newColumn1.classList.add("col-3");
       newColumn2 = document.createElement("div");
       newColumn2.classList.add("col");
 
-      let labelInputAxis = document.createElement("label");
-      labelInputAxis.for = axisTitle + "AxisTitle";
-      labelInputAxis.innerHTML = axisTitle + " Axis Options";
-      labelInputAxis.style.fontWeight = "540";
-	  labelInputAxis.style.fontSize= "1rem";
-	  labelInputAxis.style.marginTop= "15px";
-
 	  let labelInputAxisTitle = document.createElement("label");
-      labelInputAxisTitle.for = axisTitle + "AxisTitle";
-      labelInputAxisTitle.innerHTML = "Title";
-	  labelInputAxisTitle.style.marginTop= "15px";
+      labelInputAxisTitle.htmlFor = axisTitle + "AxisTitle";
+      labelInputAxisTitle.textContent = "Title";
 
       let inputAxisTitle = document.createElement("input");
       inputAxisTitle.id = axisTitle + "AxisTitle";
       inputAxisTitle.name = "plotFields";
       inputAxisTitle.size = "70";
+      inputAxisTitle.classList.add("gd-chart-title-input");
+      newColumn2.classList.add("gd-chart-title-column");
       let fieldValueSaved = fillFormFieldValues(inputAxisTitle.id, interactive_arguments);
       if (fieldValueSaved != undefined){
           inputAxisTitle.value = fieldValueSaved;
@@ -1180,10 +1186,8 @@ function plotlyLineParameterFields(jsonColumns, interactive_arguments){
           logFormFieldValues();
       });
 
-      newColumn1.appendChild(labelInputAxis);
-      newColumn2.appendChild(labelInputAxisTitle);
-	  newColumn2.appendChild(document.createElement("br"));
-	  newColumn2.appendChild(inputAxisTitle);
+      newColumn1.appendChild(labelInputAxisTitle);
+      newColumn2.appendChild(inputAxisTitle);
       newRow.append(newColumn1, newColumn2);
       newDiv.append(newRow);    
 	
@@ -1858,7 +1862,7 @@ function displayLineFields(numLines, jsonColumns, interactive_arguments) {
 		fieldLabels.forEach((fieldLabel) => {
 			//Select the data source from dropdown menu
 			const labelSelectColumn = document.createElement('label');
-			labelSelectColumn.for = fieldLabel[0];
+			labelSelectColumn.htmlFor = fieldLabel[0];
 			if (fieldLabel[2] !== undefined) {
 				labelSelectColumn.innerHTML = `Line Column ${fieldLabel[2]}`;
 				labelSelectColumn.style.fontWeight = "540"; 
@@ -1869,7 +1873,7 @@ function displayLineFields(numLines, jsonColumns, interactive_arguments) {
 			}
 			const selectColumn = document.createElement('select');
 			selectColumn.id = fieldLabel[0];
-			selectColumn.style.marginTop= "15px";
+			if (fieldLabel[0] !== 'XAxis') selectColumn.style.marginTop = "15px";
 			selectColumn.name = 'plotFields';
 			selectColumn.addEventListener('change', function () {
 				logFormFieldValues();
@@ -1915,9 +1919,20 @@ function displayLineFields(numLines, jsonColumns, interactive_arguments) {
 			let newColumn2 = document.createElement('div');
 			newColumn2.classList.add('col');
 
+			if (fieldLabel[0] === 'XAxis') newColumn1.classList.add('align-self-center');
 			newColumn1.appendChild(labelSelectColumn);
 			newColumn2.appendChild(selectColumn);
+			newRow.append(newColumn1, newColumn2);
+			newDiv.append(newRow);
             if (fieldLabel[0] !== 'XAxis') {
+                const reorderRow = document.createElement('div');
+                reorderRow.className = newRow.className;
+                const reorderLabel = document.createElement('div');
+                reorderLabel.className = 'col-3 align-self-center';
+                reorderLabel.textContent = 'Reorder Line up/down';
+                const reorderControls = document.createElement('div');
+                reorderControls.className = 'col';
+                reorderControls.style.cssText = 'display:flex;gap:6px';
                 const position = Number(fieldLabel[0].slice(4));
                 for (const [direction, symbol, name] of [[-1, '↑', 'up'], [1, '↓', 'down']]) {
                     const button = document.createElement('button');
@@ -1928,8 +1943,6 @@ function displayLineFields(numLines, jsonColumns, interactive_arguments) {
                     button.dataset.linePosition = String(position);
                     button.setAttribute('aria-label', 'Move line ' + position + ' ' + name);
                     button.title = 'Move line ' + position + ' ' + name;
-                    button.style.marginLeft = '6px';
-					button.style.marginTop = '10px';
                     button.disabled = position + direction < 1 || position + direction > Number(numLines);
                     button.addEventListener('click', () => {
                         // Capture edits before exchanging complete numbered settings groups.
@@ -1951,15 +1964,11 @@ function displayLineFields(numLines, jsonColumns, interactive_arguments) {
                         const preferred = Array.from(buttons).find(item => item.dataset.lineMove === name && !item.disabled);
                         (preferred || Array.from(buttons).find(item => !item.disabled))?.focus();
                     });
-                    newColumn2.appendChild(button);
+                    reorderControls.append(button);
                 }
-				const label = document.createElement('label');
-				label.style.marginLeft = '6px';
-				label.innerHTML = '<br>Move Up/Down';
-				newColumn2.appendChild(label);
+                reorderRow.append(reorderLabel, reorderControls);
+                newDiv.append(reorderRow);
             }
-			newRow.append(newColumn1, newColumn2);
-			newDiv.append(newRow);
             if (fieldLabel[0] === 'XAxis') {
                 const axisSection = document.createElement('div');
                 axisSection.className = 'gd-line-x-axis-section';
@@ -1999,11 +2008,14 @@ function displayLineFields(numLines, jsonColumns, interactive_arguments) {
 				newColumn2.classList.add('col');
 
 				const labelInputTitle = document.createElement('label');
-				labelInputTitle.for = fieldLabel[0] + 'Title';
+				labelInputTitle.htmlFor = fieldLabel[0] + 'Title';
 				labelInputTitle.innerHTML = fieldLabel[1] + ' Title';
 				const inputTitle = document.createElement('input');
 				inputTitle.id = fieldLabel[0] + 'Title';
 				inputTitle.size = '70';
+				inputTitle.classList.add('gd-chart-title-input');
+				newColumn2.classList.add('gd-chart-title-column');
+				newRow.classList.add('gd-chart-series-title-row');
 				inputTitle.name = 'plotFields';
 
 				inputTitle.addEventListener('change', function () {

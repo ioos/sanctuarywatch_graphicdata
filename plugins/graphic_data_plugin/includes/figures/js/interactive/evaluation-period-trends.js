@@ -149,6 +149,7 @@ export function createEvaluationPeriodTrends(doc, settings, chartId) {
 			.gd-evaluation-trends .gd-period-readout { justify-content: start; }
 		}
 		.gd-evaluation-trends .gd-period-label, .gd-evaluation-trends .gd-period-readout small { display: block; }
+		.gd-evaluation-trends .gd-period-label .gd-period-info-icon { display: inline-grid; margin-inline-start: .25rem; vertical-align: middle; }
 		.gd-evaluation-trends .gd-period-icon { display: grid; align-self: center; place-items: center; height: 2rem; font-size: 1.75rem; line-height: 1; font-weight: 700; }
 		.gd-evaluation-trends .gd-period-icon img { display: block; width: 100%; height: 100%; }
 		.gd-evaluation-trends .gd-period-explanation {
@@ -230,7 +231,11 @@ export function createEvaluationPeriodTrends(doc, settings, chartId) {
 		const text = doc.createElement('span');
 		const caption = doc.createElement('span');
 		caption.className = 'gd-period-label';
-		caption.textContent = label;
+		const indicatorInfoIcon = doc.createElement('span');
+		indicatorInfoIcon.className = 'gd-period-info-icon';
+		indicatorInfoIcon.setAttribute('aria-hidden', 'true');
+		indicatorInfoIcon.textContent = 'i';
+		caption.append(label, indicatorInfoIcon);
 		const value = doc.createElement('small');
 		value.textContent = choice.display;
 		text.append(caption, value);

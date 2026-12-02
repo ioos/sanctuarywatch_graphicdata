@@ -109,7 +109,7 @@ class Graphic_Data_Admin {
 				'@graphic-data/plotly-bar',                     // FIXED id (was plotly-timeseries-bar).
 				$interactive_base . 'plotly-bar.js',                                   // FIXED filename.
 				array( '@graphic-data/plotly-utility' ),
-				GRAPHIC_DATA_PLUGIN_VERSION
+				GRAPHIC_DATA_PLUGIN_VERSION . '.' . filemtime( dirname( __DIR__ ) . '/includes/figures/js/interactive/plotly-bar.js' )
 			);
 
 			// Tabulator table runtime. It has no module dependencies, so standalone figure HTML can import it by URL.

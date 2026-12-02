@@ -1213,25 +1213,31 @@ function plotlyBarParameterFields(jsonColumns, interactive_arguments){
     newRow.dataset.barAxisControl = axisTitle === "X" ? "options" : "y-options";
 	newColumn1 = document.createElement("div");
 	newColumn1.classList.add("col-3");   
+	const axisHeading = document.createElement("div");
+	axisHeading.textContent = axisTitle + " Axis Options";
+	axisHeading.style.cssText = "font-weight: 540; font-size: 1rem; margin-top: 15px";
+	newColumn1.appendChild(axisHeading);
+	newRow.appendChild(newColumn1);
+	newDiv.appendChild(newRow);
+
+	newRow = document.createElement("div");
+	newRow.classList.add("row", "fieldPadding");
+	newRow.dataset.barAxisControl = axisTitle === "X" ? "options" : "y-options";
+	newColumn1 = document.createElement("div");
+	newColumn1.classList.add("col-3");
 	newColumn2 = document.createElement("div");
 	newColumn2.classList.add("col");
 
-	let labelInputAxis = document.createElement("label");
-	labelInputAxis.for = axisTitle + "AxisTitle";
-	labelInputAxis.innerHTML = axisTitle + " Axis Options";
-    labelInputAxis.style.fontWeight = "540";
-	labelInputAxis.style.fontSize= "1rem";
-	labelInputAxis.style.marginTop= "15px";
-
 	let labelInputAxisTitle = document.createElement("label");
-	labelInputAxisTitle.for = axisTitle + "AxisTitle";
-	labelInputAxisTitle.innerHTML = "Title";
-	labelInputAxisTitle.style.marginTop= "15px";
+	labelInputAxisTitle.htmlFor = axisTitle + "AxisTitle";
+	labelInputAxisTitle.textContent = "Title";
 
 	let inputAxisTitle = document.createElement("input");
 	inputAxisTitle.id = axisTitle + "AxisTitle";
 	inputAxisTitle.name = "plotFields";
 	inputAxisTitle.size = "70";
+	inputAxisTitle.classList.add("gd-chart-title-input");
+	newColumn2.classList.add("gd-chart-title-column");
 	let fieldValueSaved = fillFormFieldValues(inputAxisTitle.id, interactive_arguments);
 	if (fieldValueSaved != undefined){
 		inputAxisTitle.value = fieldValueSaved;
@@ -1240,9 +1246,7 @@ function plotlyBarParameterFields(jsonColumns, interactive_arguments){
 		logFormFieldValues();
 	});
 
-	newColumn1.appendChild(labelInputAxis);
-	newColumn2.appendChild(labelInputAxisTitle);
-	newColumn2.appendChild(document.createElement("br"));
+	newColumn1.appendChild(labelInputAxisTitle);
 	newColumn2.appendChild(inputAxisTitle);
 	newRow.append(newColumn1, newColumn2);
 	newDiv.append(newRow);    
@@ -1343,7 +1347,7 @@ function plotlyBarParameterFields(jsonColumns, interactive_arguments){
   axisTypeRow.classList.add('row', 'fieldPadding');
   axisTypeRow.dataset.barAxisControl = 'type';
   const axisTypeLabelCol = document.createElement('div');
-  axisTypeLabelCol.className = 'col-3';
+  axisTypeLabelCol.className = 'col-3 align-self-center';
   const axisTypeInputCol = document.createElement('div');
   axisTypeInputCol.className = 'col';
   const axisTypeLabel = document.createElement('label');
@@ -1352,6 +1356,7 @@ function plotlyBarParameterFields(jsonColumns, interactive_arguments){
   const axisTypeSelect = document.createElement('select');
   axisTypeSelect.id = 'XAxisDataType';
   axisTypeSelect.name = 'plotFields';
+  axisTypeSelect.setAttribute('aria-describedby', 'XAxisDataTypeDescription');
   for (const [value, label] of [['auto', 'Automatic'], ['number', 'Number'], ['date', 'Date'], ['category', 'Category']]) {
       axisTypeSelect.add(new Option(label, value));
   }
@@ -1359,12 +1364,17 @@ function plotlyBarParameterFields(jsonColumns, interactive_arguments){
   axisTypeSelect.value = savedAxisType === 'year' ? 'date' : (['auto', 'number', 'date', 'category'].includes(savedAxisType) ? savedAxisType : 'auto');
   axisTypeSelect.addEventListener('change', logFormFieldValues);
   const axisTypeHelp = document.createElement('p');
-  axisTypeHelp.className = 'description';
+  axisTypeHelp.id = 'XAxisDataTypeDescription';
+  axisTypeHelp.className = 'col offset-3 description';
   axisTypeHelp.textContent = 'Date accepts YYYY, YYYY-MM, or YYYY-MM-DD and preserves time spacing. Category spaces labels equally. Category-grouped arrangements retain a category axis. Date bounds accept the same date formats.';
   axisTypeLabelCol.append(axisTypeLabel);
-  axisTypeInputCol.append(axisTypeSelect, axisTypeHelp);
+  axisTypeInputCol.append(axisTypeSelect);
   axisTypeRow.append(axisTypeLabelCol, axisTypeInputCol);
-  newDiv.append(axisTypeRow);
+  const axisTypeHelpRow = document.createElement('div');
+  axisTypeHelpRow.className = 'row';
+  axisTypeHelpRow.dataset.barAxisControl = 'type';
+  axisTypeHelpRow.append(axisTypeHelp);
+  newDiv.append(axisTypeRow, axisTypeHelpRow);
 
   let labelSelectXAxisFormat = document.createElement("label");
   labelSelectXAxisFormat.for = "XAxisFormat";
@@ -1922,7 +1932,7 @@ function displayBarFields(numBars, jsonColumns, interactive_arguments, arrangeme
 		}
 		const arrangementDescription = document.createElement('p');
 		arrangementDescription.id = 'BarArrangementDescription';
-		arrangementDescription.classList.add('description');
+		arrangementDescription.classList.add('col', 'offset-3', 'description');
 		const updateArrangementDescription = () => {
 			arrangementDescription.textContent = {
 				'side-by-side': 'Series appear beside each other at each X Axis Column value. *OPTIONAL "X Axis Column" Selection (Recommended to leave as "No Series Selected"). Only make selections for each series.*',
@@ -1955,12 +1965,15 @@ function displayBarFields(numBars, jsonColumns, interactive_arguments, arrangeme
 		let newColumn2 = document.createElement('div');
 		newColumn2.classList.add('col');
 
+		newColumn1.classList.add('align-self-center');
 		newColumn1.appendChild(labelStackedBarColumns);
-		newColumn2.appendChild(checkboxStackedBarColumns);
-		newColumn2.append(arrangementSelect, arrangementDescription);
+		newColumn2.append(checkboxStackedBarColumns, arrangementSelect);
 		newRow.append(newColumn1, newColumn2);
         const arrangementRow = newRow;
-		newDiv.append(newRow);
+		const arrangementHelpRow = document.createElement('div');
+		arrangementHelpRow.className = 'row';
+		arrangementHelpRow.append(arrangementDescription);
+		newDiv.append(arrangementRow, arrangementHelpRow);
 
 		// Create the button for default styles
 		const labelApplyDefaults = document.createElement('label');
@@ -1997,7 +2010,7 @@ function displayBarFields(numBars, jsonColumns, interactive_arguments, arrangeme
 
 		fieldLabels.forEach((fieldLabel) => {
 			const labelSelectColumn = document.createElement('label');
-			labelSelectColumn.for = fieldLabel[0];
+			labelSelectColumn.htmlFor = fieldLabel[0];
 			if (fieldLabel[2] !== undefined) {
 				labelSelectColumn.innerHTML = `Bar Column ${fieldLabel[2]} (Series)`;
 				labelSelectColumn.style.fontWeight = "540"; 
@@ -2008,7 +2021,7 @@ function displayBarFields(numBars, jsonColumns, interactive_arguments, arrangeme
 			}
 			const selectColumn = document.createElement('select');
 			selectColumn.id = fieldLabel[0];
-			selectColumn.style.marginTop= "15px";
+			if (fieldLabel[0] !== 'XAxis') selectColumn.style.marginTop = "15px";
 			selectColumn.name = 'plotFields';
 			selectColumn.addEventListener('change', function () {
 				logFormFieldValues();
@@ -2054,9 +2067,20 @@ function displayBarFields(numBars, jsonColumns, interactive_arguments, arrangeme
 
 
 
+			if (fieldLabel[0] === 'XAxis') newColumn1.classList.add('align-self-center');
 			newColumn1.appendChild(labelSelectColumn);
 			newColumn2.appendChild(selectColumn);
+			newRow.append(newColumn1, newColumn2);
+			newDiv.append(newRow);
             if (fieldLabel[0] !== 'XAxis') {
+                const reorderRow = document.createElement('div');
+                reorderRow.className = newRow.className;
+                const reorderLabel = document.createElement('div');
+                reorderLabel.className = 'col-3 align-self-center';
+                reorderLabel.textContent = 'Reorder Bar up/down';
+                const reorderControls = document.createElement('div');
+                reorderControls.className = 'col';
+                reorderControls.style.cssText = 'display:flex;gap:6px';
                 const position = Number(fieldLabel[0].slice(3));
                 for (const [direction, symbol, name] of [[-1, '↑', 'up'], [1, '↓', 'down']]) {
                     const button = document.createElement('button');
@@ -2067,8 +2091,6 @@ function displayBarFields(numBars, jsonColumns, interactive_arguments, arrangeme
                     button.dataset.barPosition = String(position);
                     button.setAttribute('aria-label', 'Move bar ' + position + ' ' + name);
                     button.title = 'Move bar ' + position + ' ' + name;
-                    button.style.marginLeft = '6px';
-					button.style.marginTop = '10px';
                     button.disabled = position + direction < 1 || position + direction > Number(numBars);
                     button.addEventListener('click', () => {
                         // Capture edits before exchanging complete numbered settings groups.
@@ -2090,17 +2112,11 @@ function displayBarFields(numBars, jsonColumns, interactive_arguments, arrangeme
                         const preferred = Array.from(buttons).find(item => item.dataset.barMove === name && !item.disabled);
                         (preferred || Array.from(buttons).find(item => !item.disabled))?.focus();
                     });
-                    newColumn2.appendChild(button);
+                    reorderControls.append(button);
                 }
-				const label = document.createElement('label');
-				label.style.marginLeft = '6px';
-				label.style.fontSize = ".75rem";	
-				label.style.lineHeight = "1";	
-				label.innerHTML = '<br>Move Up/Down';
-				newColumn2.appendChild(label);
+                reorderRow.append(reorderLabel, reorderControls);
+                newDiv.append(reorderRow);
             }
-			newRow.append(newColumn1, newColumn2);
-			newDiv.append(newRow);
             if (fieldLabel[0] === 'XAxis') {
                 const axisSection = document.createElement('div');
                 axisSection.className = 'gd-bar-x-axis-section';
@@ -2118,7 +2134,7 @@ function displayBarFields(numBars, jsonColumns, interactive_arguments, arrangeme
                 axisSection.append(...overlayRows);
                 newDiv.append(newHR);
                 axisControls.filter(row => row.dataset.barAxisControl === 'y-options').forEach(row => newDiv.append(row));
-                newDiv.append(arrangementRow);
+                newDiv.append(arrangementRow, arrangementHelpRow);
                 axisControls.filter(row => row.dataset.barAxisControl === 'bar-count').forEach(row => newDiv.append(row));
                 newDiv.append(newRowBtn);
             }
@@ -2140,11 +2156,14 @@ function displayBarFields(numBars, jsonColumns, interactive_arguments, arrangeme
 				newColumn2.classList.add('col');
 
 				const labelInputTitle = document.createElement('label');
-				labelInputTitle.for = fieldLabel[0] + 'Title';
+				labelInputTitle.htmlFor = fieldLabel[0] + 'Title';
 				labelInputTitle.innerHTML = fieldLabel[1] + ' Title';
 				const inputTitle = document.createElement('input');
 				inputTitle.id = fieldLabel[0] + 'Title';
 				inputTitle.size = '70';
+				inputTitle.classList.add('gd-chart-title-input');
+				newColumn2.classList.add('gd-chart-title-column');
+				newRow.classList.add('gd-chart-series-title-row');
 				inputTitle.name = 'plotFields';
 				inputTitle.addEventListener('change', function () {
 					logFormFieldValues();

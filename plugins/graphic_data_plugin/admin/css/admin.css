@@ -239,12 +239,28 @@
 .gd-figure-title-formatting > summary {
   padding: 12px 30px;
   cursor: pointer;
+  font-size: 15px;
   font-weight: 600;
 }
 
 .gd-figure-title-formatting > .exopite-sof-field {
   padding-top: 8px;
   padding-bottom: 8px;
+}
+
+.gd-chart-title-column {
+  min-width: 0;
+}
+
+.gd-chart-title-column .gd-chart-title-input {
+  display: block;
+  box-sizing: border-box;
+  max-width: 100%;
+  margin-inline: 0;
+}
+
+.gd-chart-series-title-row {
+  align-items: center;
 }
 
 .gd-admin-trend-divider {
