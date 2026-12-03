@@ -237,6 +237,10 @@ class Graphic_Data_Figure_Html_Rebuild {
 
 		// The edit screen reads captions from the visual editor, which adds
 		// paragraphs the way wpautop() does.
+		$text    = function ( string $key ) use ( $meta ): string {
+			$value = $meta( $key );
+			return is_scalar( $value ) ? (string) $value : '';
+		};
 		$caption = function ( $key ) use ( $meta ) {
 			$value = (string) $meta( $key );
 			return '' === trim( $value ) ? '' : trim( wpautop( $value ) );
@@ -259,9 +263,9 @@ class Graphic_Data_Figure_Html_Rebuild {
 			'longCaption'                      => $caption( 'figure_caption_long' ),
 			'figureType'                       => $type,
 			'figureTitle'                      => (string) $meta( 'figure_title' ),
-			'figure_title_alignment'            => (string) $meta( 'figure_title_alignment' ),
-			'figure_title_bold'                 => (string) $meta( 'figure_title_bold' ),
-			'figure_title_large'                => (string) $meta( 'figure_title_large' ),
+			'figure_title_alignment'           => $text( 'figure_title_alignment' ),
+			'figure_title_bold'                => $text( 'figure_title_bold' ),
+			'figure_title_large'               => $text( 'figure_title_large' ),
 			'figure_interactive_arguments'     => (string) $meta( 'figure_interactive_arguments' ),
 			'figure_interactive_args_rendered' => (string) $meta( 'figure_interactive_args_rendered' ),
 		);

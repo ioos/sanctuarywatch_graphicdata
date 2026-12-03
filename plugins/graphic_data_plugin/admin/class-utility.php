@@ -1137,11 +1137,22 @@ class Graphic_Data_Utility {
 		return absint( $value );
 	}
 
-	/** Normalize display order without changing the stable tab IDs. */
-	public function sanitize_modal_tab_order( $value ) {
-		$ids = array_filter( explode( ',', is_string( $value ) ? $value : '' ), static function ( $id ) {
-			return preg_match( '/^[1-6]$/', trim( $id ) );
-		} );
+	/**
+	 * Normalize display order without changing the stable tab IDs.
+	 *
+	 * Keeps valid tab IDs (1-6) in their given order, drops duplicates and
+	 * anything else, then appends any missing IDs in numeric order.
+	 *
+	 * @param mixed $value Comma-separated tab IDs, e.g. "3,1,2".
+	 * @return string All six tab IDs, comma-separated, e.g. "3,1,2,4,5,6".
+	 */
+	public function sanitize_modal_tab_order( $value ): string {
+		$ids = array_filter(
+			explode( ',', is_string( $value ) ? $value : '' ),
+			static function ( string $id ): bool {
+				return 1 === preg_match( '/^[1-6]$/', trim( $id ) );
+			}
+		);
 		return implode( ',', array_unique( array_merge( array_map( 'intval', $ids ), range( 1, 6 ) ) ) );
 	}
 
@@ -1159,10 +1170,14 @@ class Graphic_Data_Utility {
 	public function return_modal_tabs( $modal_id ) {
 		$potential_tabs[''] = '';
 		if ( '' != $modal_id ) {
-			$order = $this->sanitize_modal_tab_order( get_post_meta( $modal_id, 'modal_tab_order', true ) );
-			$count = (int) get_post_meta( $modal_id, 'modal_tab_number', true );
+			$modal_id = absint( $modal_id );
+			$order    = $this->sanitize_modal_tab_order( get_post_meta( $modal_id, 'modal_tab_order', true ) );
+			$count    = get_post_meta( $modal_id, 'modal_tab_number', true );
+			$count    = is_numeric( $count ) ? (int) $count : 0;
 			foreach ( explode( ',', $order ) as $i ) {
-				if ( (int) $i > $count ) continue;
+				if ( (int) $i > $count ) {
+					continue;
+				}
 				$target_field = 'modal_tab_title' . $i;
 				$target_title = get_post_meta( $modal_id, $target_field, true );
 				if ( '' != $target_title && null != $target_title ) {

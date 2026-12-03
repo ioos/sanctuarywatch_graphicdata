@@ -160,8 +160,13 @@ class Graphic_Data_Admin {
 			add_filter(
 				'script_module_data_@graphic-data/admin-preview-buttons',
 				static function ( array $data ): array {
-					$data['accordionBackground'] = sanitize_hex_color( get_theme_mod( 'theme_color_1', '#03386c' ) ) ?: '#03386c';
-					$data['accordionText'] = sanitize_hex_color( get_theme_mod( 'theme_color_2', '#ffffff' ) ) ?: '#ffffff';
+					$theme_color = static function ( string $mod, string $fallback ): string {
+						$value = get_theme_mod( $mod, $fallback );
+						$value = is_string( $value ) ? sanitize_hex_color( $value ) : null;
+						return $value ? $value : $fallback;
+					};
+					$data['accordionBackground'] = $theme_color( 'theme_color_1', '#03386c' );
+					$data['accordionText']       = $theme_color( 'theme_color_2', '#ffffff' );
 					return $data;
 				}
 			);

@@ -35,7 +35,7 @@ class Graphic_Data_Settings_Page {
 		}
 		wp_enqueue_script(
 			'load_default_line_styles',
-			plugin_dir_url( dirname( __FILE__ ) ) . 'includes/figures/js/interactive/settings-plotly-timeseries-line.js',
+			plugin_dir_url( __DIR__ ) . 'includes/figures/js/interactive/settings-plotly-timeseries-line.js',
 			[],
 			GRAPHIC_DATA_PLUGIN_VERSION,
 			true
@@ -59,7 +59,7 @@ class Graphic_Data_Settings_Page {
 		}
 		wp_enqueue_script(
 			'load_default_bar_styles',
-			plugin_dir_url( dirname( __FILE__ ) ) . 'includes/figures/js/interactive/settings-plotly-bar.js',
+			plugin_dir_url( __DIR__ ) . 'includes/figures/js/interactive/settings-plotly-bar.js',
 			[],
 			GRAPHIC_DATA_PLUGIN_VERSION,
 			true
@@ -366,16 +366,41 @@ class Graphic_Data_Settings_Page {
 		return $sanitized;
 	}
 
+	/**
+	 * Return a valid #rrggbb color, falling back to the default modal figure background.
+	 *
+	 * @param mixed $color The stored or submitted color value.
+	 * @return string A 7-character hex color.
+	 */
 	private function sanitize_modal_figure_background_color( $color ): string {
 		if ( is_string( $color ) && strlen( $color ) === 7 ) {
-			return sanitize_hex_color( $color ) ?: self::DEFAULT_MODAL_FIGURE_BACKGROUND;
+			$sanitized = sanitize_hex_color( $color );
+			return $sanitized ? $sanitized : self::DEFAULT_MODAL_FIGURE_BACKGROUND;
 		}
 
 		return self::DEFAULT_MODAL_FIGURE_BACKGROUND;
 	}
 
-	public function add_figure_render_settings( array $data ): array {
+	/**
+	 * Get the plugin settings option as an array.
+	 *
+	 * @return array<mixed> The saved settings, or an empty array if none are saved.
+	 */
+	private function get_graphic_data_settings(): array {
 		$options = get_option( 'graphic_data_settings', [] );
+		return is_array( $options ) ? $options : [];
+	}
+
+	/**
+	 * Pass the alternating modal figure background color to the figure-render script module.
+	 *
+	 * Hooked to the `script_module_data_@graphic-data/figure-render` filter.
+	 *
+	 * @param array<string, mixed> $data Data passed to the script module.
+	 * @return array<string, mixed> The data, with modalFigureBackgroundColor added when alternating backgrounds are on.
+	 */
+	public function add_figure_render_settings( array $data ): array {
+		$options = $this->get_graphic_data_settings();
 		if ( ! empty( $options['modal_figure_alternate_backgrounds'] ) ) {
 			$data['modalFigureBackgroundColor'] = $this->sanitize_modal_figure_background_color( $options['modal_figure_background_color'] ?? '' );
 		}
@@ -383,8 +408,13 @@ class Graphic_Data_Settings_Page {
 		return $data;
 	}
 
-	public function modal_figure_backgrounds_field_callback() {
-		$options = get_option( 'graphic_data_settings', [] );
+	/**
+	 * Render the "Modal figure backgrounds" settings field: the alternate-backgrounds checkbox and its color.
+	 *
+	 * @return void
+	 */
+	public function modal_figure_backgrounds_field_callback(): void {
+		$options = $this->get_graphic_data_settings();
 		$color = $this->sanitize_modal_figure_background_color( $options['modal_figure_background_color'] ?? '' );
 		?>
 		<label>
