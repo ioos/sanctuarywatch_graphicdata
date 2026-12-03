@@ -110,42 +110,42 @@ permalink: /function_documentation/files/plugins-graphic-data-plugin-includes-ad
             <dt class="phpdocumentor-table-of-contents__entry -function -">
     <a class="" href="namespaces/default.html#function_graphic_data_hide_list_archive_link">graphic_data_hide_list_archive_link()</a>
     <span>
-                                &nbsp;: mixed    </span>
+                                &nbsp;: void    </span>
 </dt>
 <dd>Hide the archive toolbar link only on Graphic Data post list screens.</dd>
 
             <dt class="phpdocumentor-table-of-contents__entry -function -">
     <a class="" href="namespaces/default.html#function_graphic_data_admin_bar_preview">graphic_data_admin_bar_preview()</a>
     <span>
-                                &nbsp;: mixed    </span>
+                                &nbsp;: void    </span>
 </dt>
 <dd>Launch the existing live preview from the post editor&#039;s toolbar.</dd>
 
             <dt class="phpdocumentor-table-of-contents__entry -function -">
     <a class="" href="namespaces/default.html#function_graphic_data_figure_edit_link_config">graphic_data_figure_edit_link_config()</a>
     <span>
-                                &nbsp;: mixed    </span>
+                                &nbsp;: void    </span>
 </dt>
 <dd>Expose the permission lookup only on signed-in frontend pages.</dd>
 
             <dt class="phpdocumentor-table-of-contents__entry -function -">
     <a class="" href="namespaces/default.html#function_graphic_data_modal_edit_link">graphic_data_modal_edit_link()</a>
     <span>
-                                &nbsp;: mixed    </span>
+                                &nbsp;: void    </span>
 </dt>
 <dd>Use the same access checks for modal edit links.</dd>
 
             <dt class="phpdocumentor-table-of-contents__entry -function -">
     <a class="" href="namespaces/default.html#function_graphic_data_figure_edit_link">graphic_data_figure_edit_link()</a>
     <span>
-                                &nbsp;: mixed    </span>
+                                &nbsp;: void    </span>
 </dt>
 <dd>Set the figure type explicitly rather than accepting AJAX hook arguments.</dd>
 
             <dt class="phpdocumentor-table-of-contents__entry -function -">
     <a class="" href="namespaces/default.html#function_graphic_data_send_post_edit_link">graphic_data_send_post_edit_link()</a>
     <span>
-                                &nbsp;: mixed    </span>
+                                &nbsp;: void    </span>
 </dt>
 <dd>Return an edit URL only when both capabilities and instance access allow it.</dd>
 
@@ -169,7 +169,7 @@ permalink: /function_documentation/files/plugins-graphic-data-plugin-includes-ad
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/includes/admin-frontend-edit-link.php"><a href="files/plugins-graphic-data-plugin-includes-admin-frontend-edit-link.html"><abbr title="plugins/graphic_data_plugin/includes/admin-frontend-edit-link.php">admin-frontend-edit-link.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">19</span>
+    <span class="phpdocumentor-element-found-in__line">24</span>
 
     </aside>
 
@@ -178,17 +178,19 @@ permalink: /function_documentation/files/plugins-graphic-data-plugin-includes-ad
     
     <code class="phpdocumentor-code phpdocumentor-signature ">
     <span class="phpdocumentor-signature__visibility"></span>
-                    <span class="phpdocumentor-signature__name">graphic_data_hide_list_archive_link</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">mixed&nbsp;</span><span class="phpdocumentor-signature__argument__name">$admin_bar</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">mixed</span></code>
+                    <span class="phpdocumentor-signature__name">graphic_data_hide_list_archive_link</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type"><abbr title="\WP_Admin_Bar">WP_Admin_Bar</abbr>&nbsp;</span><span class="phpdocumentor-signature__argument__name">$admin_bar</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">void</span></code>
 
     
         <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
     <dl class="phpdocumentor-argument-list">
                     <dt class="phpdocumentor-argument-list__entry">
                 <span class="phpdocumentor-argument-list__argument__name">$admin_bar</span>
-                : <span class="phpdocumentor-argument-list__argument__type">mixed</span>
+                : <span class="phpdocumentor-argument-list__argument__type"><abbr title="\WP_Admin_Bar">WP_Admin_Bar</abbr></span>
                             </dt>
             <dd class="phpdocumentor-argument-list__definition">
-                
+                    <section class="phpdocumentor-description"><p>The admin bar instance.</p>
+</section>
+
             </dd>
             </dl>
 
@@ -205,7 +207,7 @@ permalink: /function_documentation/files/plugins-graphic-data-plugin-includes-ad
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/includes/admin-frontend-edit-link.php"><a href="files/plugins-graphic-data-plugin-includes-admin-frontend-edit-link.html"><abbr title="plugins/graphic_data_plugin/includes/admin-frontend-edit-link.php">admin-frontend-edit-link.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">30</span>
+    <span class="phpdocumentor-element-found-in__line">40</span>
 
     </aside>
 
@@ -214,17 +216,19 @@ permalink: /function_documentation/files/plugins-graphic-data-plugin-includes-ad
     
     <code class="phpdocumentor-code phpdocumentor-signature ">
     <span class="phpdocumentor-signature__visibility"></span>
-                    <span class="phpdocumentor-signature__name">graphic_data_admin_bar_preview</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">mixed&nbsp;</span><span class="phpdocumentor-signature__argument__name">$admin_bar</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">mixed</span></code>
+                    <span class="phpdocumentor-signature__name">graphic_data_admin_bar_preview</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type"><abbr title="\WP_Admin_Bar">WP_Admin_Bar</abbr>&nbsp;</span><span class="phpdocumentor-signature__argument__name">$admin_bar</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">void</span></code>
 
     
         <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
     <dl class="phpdocumentor-argument-list">
                     <dt class="phpdocumentor-argument-list__entry">
                 <span class="phpdocumentor-argument-list__argument__name">$admin_bar</span>
-                : <span class="phpdocumentor-argument-list__argument__type">mixed</span>
+                : <span class="phpdocumentor-argument-list__argument__type"><abbr title="\WP_Admin_Bar">WP_Admin_Bar</abbr></span>
                             </dt>
             <dd class="phpdocumentor-argument-list__definition">
-                
+                    <section class="phpdocumentor-description"><p>The admin bar instance.</p>
+</section>
+
             </dd>
             </dl>
 
@@ -241,7 +245,7 @@ permalink: /function_documentation/files/plugins-graphic-data-plugin-includes-ad
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/includes/admin-frontend-edit-link.php"><a href="files/plugins-graphic-data-plugin-includes-admin-frontend-edit-link.html"><abbr title="plugins/graphic_data_plugin/includes/admin-frontend-edit-link.php">admin-frontend-edit-link.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">75</span>
+    <span class="phpdocumentor-element-found-in__line">95</span>
 
     </aside>
 
@@ -250,7 +254,7 @@ permalink: /function_documentation/files/plugins-graphic-data-plugin-includes-ad
     
     <code class="phpdocumentor-code phpdocumentor-signature ">
     <span class="phpdocumentor-signature__visibility"></span>
-                    <span class="phpdocumentor-signature__name">graphic_data_figure_edit_link_config</span><span>(</span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">mixed</span></code>
+                    <span class="phpdocumentor-signature__name">graphic_data_figure_edit_link_config</span><span>(</span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">void</span></code>
 
     
     
@@ -267,7 +271,7 @@ permalink: /function_documentation/files/plugins-graphic-data-plugin-includes-ad
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/includes/admin-frontend-edit-link.php"><a href="files/plugins-graphic-data-plugin-includes-admin-frontend-edit-link.html"><abbr title="plugins/graphic_data_plugin/includes/admin-frontend-edit-link.php">admin-frontend-edit-link.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">92</span>
+    <span class="phpdocumentor-element-found-in__line">121</span>
 
     </aside>
 
@@ -276,7 +280,7 @@ permalink: /function_documentation/files/plugins-graphic-data-plugin-includes-ad
     
     <code class="phpdocumentor-code phpdocumentor-signature ">
     <span class="phpdocumentor-signature__visibility"></span>
-                    <span class="phpdocumentor-signature__name">graphic_data_modal_edit_link</span><span>(</span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">mixed</span></code>
+                    <span class="phpdocumentor-signature__name">graphic_data_modal_edit_link</span><span>(</span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">void</span></code>
 
     
     
@@ -293,7 +297,7 @@ permalink: /function_documentation/files/plugins-graphic-data-plugin-includes-ad
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/includes/admin-frontend-edit-link.php"><a href="files/plugins-graphic-data-plugin-includes-admin-frontend-edit-link.html"><abbr title="plugins/graphic_data_plugin/includes/admin-frontend-edit-link.php">admin-frontend-edit-link.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">97</span>
+    <span class="phpdocumentor-element-found-in__line">130</span>
 
     </aside>
 
@@ -302,7 +306,7 @@ permalink: /function_documentation/files/plugins-graphic-data-plugin-includes-ad
     
     <code class="phpdocumentor-code phpdocumentor-signature ">
     <span class="phpdocumentor-signature__visibility"></span>
-                    <span class="phpdocumentor-signature__name">graphic_data_figure_edit_link</span><span>(</span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">mixed</span></code>
+                    <span class="phpdocumentor-signature__name">graphic_data_figure_edit_link</span><span>(</span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">void</span></code>
 
     
     
@@ -319,7 +323,7 @@ permalink: /function_documentation/files/plugins-graphic-data-plugin-includes-ad
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/includes/admin-frontend-edit-link.php"><a href="files/plugins-graphic-data-plugin-includes-admin-frontend-edit-link.html"><abbr title="plugins/graphic_data_plugin/includes/admin-frontend-edit-link.php">admin-frontend-edit-link.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">102</span>
+    <span class="phpdocumentor-element-found-in__line">140</span>
 
     </aside>
 
@@ -328,17 +332,19 @@ permalink: /function_documentation/files/plugins-graphic-data-plugin-includes-ad
     
     <code class="phpdocumentor-code phpdocumentor-signature ">
     <span class="phpdocumentor-signature__visibility"></span>
-                    <span class="phpdocumentor-signature__name">graphic_data_send_post_edit_link</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">mixed&nbsp;</span><span class="phpdocumentor-signature__argument__name">$post_type</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">mixed</span></code>
+                    <span class="phpdocumentor-signature__name">graphic_data_send_post_edit_link</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">string&nbsp;</span><span class="phpdocumentor-signature__argument__name">$post_type</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">void</span></code>
 
     
         <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
     <dl class="phpdocumentor-argument-list">
                     <dt class="phpdocumentor-argument-list__entry">
                 <span class="phpdocumentor-argument-list__argument__name">$post_type</span>
-                : <span class="phpdocumentor-argument-list__argument__type">mixed</span>
+                : <span class="phpdocumentor-argument-list__argument__type">string</span>
                             </dt>
             <dd class="phpdocumentor-argument-list__definition">
-                
+                    <section class="phpdocumentor-description"><p>The post type the requested post must have ('figure' or 'modal').</p>
+</section>
+
             </dd>
             </dl>
 

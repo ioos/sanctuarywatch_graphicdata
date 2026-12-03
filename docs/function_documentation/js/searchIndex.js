@@ -3748,17 +3748,22 @@ Search.appendIndex(
         },                {
             "fqsen": "\\Graphic_Data_Settings_Page\u003A\u003Asanitize_modal_figure_background_color\u0028\u0029",
             "name": "sanitize_modal_figure_background_color",
-            "summary": "",
+            "summary": "Return\u0020a\u0020valid\u0020\u0023rrggbb\u0020color,\u0020falling\u0020back\u0020to\u0020the\u0020default\u0020modal\u0020figure\u0020background.",
             "url": "classes/Graphic-Data-Settings-Page.html#method_sanitize_modal_figure_background_color"
+        },                {
+            "fqsen": "\\Graphic_Data_Settings_Page\u003A\u003Aget_graphic_data_settings\u0028\u0029",
+            "name": "get_graphic_data_settings",
+            "summary": "Get\u0020the\u0020plugin\u0020settings\u0020option\u0020as\u0020an\u0020array.",
+            "url": "classes/Graphic-Data-Settings-Page.html#method_get_graphic_data_settings"
         },                {
             "fqsen": "\\Graphic_Data_Settings_Page\u003A\u003Aadd_figure_render_settings\u0028\u0029",
             "name": "add_figure_render_settings",
-            "summary": "",
+            "summary": "Pass\u0020the\u0020alternating\u0020modal\u0020figure\u0020background\u0020color\u0020to\u0020the\u0020figure\u002Drender\u0020script\u0020module.",
             "url": "classes/Graphic-Data-Settings-Page.html#method_add_figure_render_settings"
         },                {
             "fqsen": "\\Graphic_Data_Settings_Page\u003A\u003Amodal_figure_backgrounds_field_callback\u0028\u0029",
             "name": "modal_figure_backgrounds_field_callback",
-            "summary": "",
+            "summary": "Render\u0020the\u0020\u0022Modal\u0020figure\u0020backgrounds\u0022\u0020settings\u0020field\u003A\u0020the\u0020alternate\u002Dbackgrounds\u0020checkbox\u0020and\u0020its\u0020color.",
             "url": "classes/Graphic-Data-Settings-Page.html#method_modal_figure_backgrounds_field_callback"
         },                {
             "fqsen": "\\Graphic_Data_Settings_Page\u003A\u003Atutorial_content_description_callback\u0028\u0029",
