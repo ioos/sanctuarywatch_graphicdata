@@ -1140,7 +1140,11 @@ function plotlyLineParameterFields(jsonColumns, interactive_arguments){
         newRow.append(newColumn1, newColumn2);
         newDiv.append(newRow);
 
-        newRow.style.display = "none";
+        if (feature === "graphTicks") {
+            newRow.style.display = "none";
+        } else {
+            newRow.dataset.lineAxisControl = "grid-lines";
+        }
         
     }
 
@@ -1985,7 +1989,7 @@ function displayLineFields(numLines, jsonColumns, interactive_arguments) {
                 }
                 axisSection.append(...overlayRows);
                 newDiv.append(newHR);
-                for (const kind of ['y-options', 'line-count']) {
+                for (const kind of ['y-options', 'line-count', 'grid-lines']) {
                     axisControls.filter(row => row.dataset.lineAxisControl === kind).forEach(row => newDiv.append(row));
                 }
                 newDiv.append(newRowBtn);

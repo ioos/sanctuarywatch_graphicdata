@@ -24,6 +24,9 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 $graphic_data_delete_on_uninstall = get_option( 'graphic_data_delete_on_uninstall' );
 delete_option( 'graphic_data_delete_on_uninstall' );
 
+// Remove the reporting credential even when retaining content for a reinstall.
+delete_option( 'graphic_data_site_analytics' );
+
 if ( empty( $graphic_data_delete_on_uninstall ) ) {
 	return;
 }

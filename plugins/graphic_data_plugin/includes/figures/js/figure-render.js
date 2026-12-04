@@ -682,21 +682,6 @@ export async function render_tab_info(tabContentElement, tabContentContainer, in
         figureInfoLayout.className = 'figure-info-layout';
 
         const hasModalClose = !isBlock || isModal;
-        const figureIndex = document.createElement(hasModalClose ? 'a' : 'span');
-        figureIndex.className = 'figure-info-index';
-        figureIndex.textContent = `Figure ${idx + 1} of ${total_published_figures ?? 1}`;
-        figureIndex.style.color = FIGURE_INFO_COLOR;
-        figureIndex.style.fontSize = '0.8em';
-        figureIndex.style.marginLeft = '.2em';
-        if (hasModalClose) {
-            figureIndex.href = '#' + figureDiv.id;
-            figureIndex.style.textDecoration = 'none';
-            figureIndex.addEventListener('click', (event) => {
-                event.preventDefault();
-                figureDiv.scrollIntoView({ block: 'start' });
-            });
-        }
-
         const closeControl = document.createElement('button');
         closeControl.type = 'button';
         closeControl.className = 'figure-info-close';
@@ -849,81 +834,22 @@ export async function render_tab_info(tabContentElement, tabContentContainer, in
         shareLink.addEventListener("click", async function (e) {
             e.preventDefault();
 
-            /*
-            * ---------------------------------------------------------
-            * FULL SHARE URL
-            * ---------------------------------------------------------
-            *
-            * This is what we want reflected in the browser address bar.
-            *
-            * Example:
-            *+
-            * /example-instance-2/space-base/#video/1?figure=127
-            */
-            const url = new URL(window.location.href);
-
-            url.hash =
-                `${encodeURIComponent(tab_title)}/` +
-                `${encodeURIComponent(tab_id)}` +
-                `?figure=${encodeURIComponent(postID)}`;
-
-            const shareUrl = url.toString();
-
-            /*
-            * ---------------------------------------------------------
-            * SHORT FIGURE URL
-            * ---------------------------------------------------------
-            *
-            * This is what actually gets copied to the clipboard.
-            *
-            * Example:
-            *
-            * https://graphicdata.local/f/127/
-            */
-            const shortShareUrl =
-                `${window.location.origin}/f/${encodeURIComponent(postID)}/`;
-
-
-            const pageShareUrl = new URL(window.location.href);
-            pageShareUrl.hash = `figure-${encodeURIComponent(postID)}`;
+            const pageUrl = new URL(window.location.href);
+            const figureId = encodeURIComponent(postID);
+            let clipboardUrl = pageUrl;
 
             try {
-
-                if (!isBlock) {
-
-                    /*
-                    * Update the address bar to reflect the actual current
-                    * figure location without causing a page reload.
-                    */
-                    window.history.replaceState(
-                        null,
-                        "",
-                        shareUrl
-                    );
-
-                    /*
-                    * Copy the permanent short figure URL.
-                    */
-                    await navigator.clipboard.writeText(
-                        shortShareUrl
-                    );
-                }
                 if (isBlock) {
-                    await navigator.clipboard.writeText(
-                        pageShareUrl.href
-                    );
+                    pageUrl.hash = `figure-${figureId}`;
+                } else {
+                    pageUrl.hash =
+                        `${encodeURIComponent(tab_title)}/` +
+                        `${encodeURIComponent(tab_id)}?figure=${figureId}`;
+                    window.history.replaceState(null, "", pageUrl.href);
+                    clipboardUrl = new URL(`/f/${figureId}/`, pageUrl);
                 }
 
-                // console.log(
-                //     "Copied short figure link:",
-                //     shortShareUrl
-                // );
-
-                // console.log(
-                //     "Address bar updated to:",
-                //     shareUrl
-                // );
-
+                await navigator.clipboard.writeText(clipboardUrl.href);
                 alert(
                     "Figure link copied successfully."
                 );
@@ -981,49 +907,28 @@ export async function render_tab_info(tabContentElement, tabContentContainer, in
         shareDropdownMenu.style.boxShadow =
             '0 4px 12px rgba(0, 0, 0, 0.12)';
 
-        /*
-        * Reset the individual link margins because the dropdown controls
-        * their spacing.
-        */
-        [
-            embedLink,
-            embedLinkFigureOnly,
-            shareLink
-        ].forEach(function (link) {
+        const shareOptions = [embedLink, embedLinkFigureOnly];
+        const isInlineModalBlock = figureDiv.ownerDocument.defaultView?.frameElement
+            ?.closest('.graphic-data-frontend-modal[data-modal-id]');
+        if (!isInlineModalBlock && !(isBlock && isModal)) {
+            shareOptions.push(shareLink);
+        }
+
+        shareOptions.forEach((link) => {
             link.style.display = 'block';
             link.style.width = '100%';
             link.style.margin = '0';
             link.style.padding = '4px 6px';
             link.style.whiteSpace = 'nowrap';
-        });
-
-        /*
-        * Close the dropdown after one of its options is selected.
-        *
-        * The existing click listeners on these links will still run.
-        */
-        [
-            embedLink,
-            embedLinkFigureOnly,
-            shareLink
-        ].forEach(function (link) {
             link.addEventListener('click', function () {
                 shareDropdown.removeAttribute('open');
             });
         });
 
-        /*
-        * Put the three existing options inside the dropdown.
-        */
-        shareDropdownMenu.appendChild(embedLink);
-        shareDropdownMenu.appendChild(embedLinkFigureOnly);
-        shareDropdownMenu.appendChild(shareLink);
+        shareDropdownMenu.append(...shareOptions);
         shareDropdown.appendChild(shareDropdownButton);
         shareDropdown.appendChild(shareDropdownMenu);
 
-       /*
-        * Keep the figure index on the left and all other controls on the right.
-        */
         const figureLinkControls = document.createElement('div');
         figureLinkControls.className = 'figure-info-controls';
         const doc = figureDiv.ownerDocument;
@@ -1093,7 +998,21 @@ export async function render_tab_info(tabContentElement, tabContentContainer, in
             void addEditLink();
         }
 
-        figureInfoLayout.append(figureIndex, figureLinkControls);
+        if (hasModalClose) {
+            const figureIndex = doc.createElement('a');
+            figureIndex.className = 'figure-info-index';
+            figureIndex.textContent = `Figure ${idx + 1} of ${total_published_figures ?? 1}`;
+            figureIndex.style.cssText = 'font-size:.8em;margin-left:.2em;text-decoration:none';
+            figureIndex.style.color = FIGURE_INFO_COLOR;
+            figureIndex.href = '#' + figureDiv.id;
+            figureIndex.addEventListener('click', (event) => {
+                event.preventDefault();
+                figureDiv.scrollIntoView({ block: 'start' });
+            });
+            figureInfoLayout.append(figureIndex);
+        }
+
+        figureInfoLayout.append(figureLinkControls);
         figureLinkContainer.append(figureInfoLayout);
         figureDiv.appendChild(figureLinkContainer);
 
