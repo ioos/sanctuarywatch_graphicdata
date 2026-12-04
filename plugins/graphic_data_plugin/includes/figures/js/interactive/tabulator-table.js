@@ -31,16 +31,6 @@ export const TABULATOR_GRAPH_TYPE = 'Tabulator table';
 export const TABULATOR_SPEC_TYPE = 'tabulator';
 export const TABULATOR_SPEC_VERSION = 1;
 
-/** Site-relative URL of this module, used by the standalone HTML files. */
-export const TABULATOR_MODULE_URL = (() => {
-	try {
-		const url = new URL(import.meta.url);
-		return url.pathname + url.search;
-	} catch {
-		return import.meta.url;
-	}
-})();
-
 const TABULATOR_VERSION = '6.6.1';
 const TABULATOR_CDN = `https://cdn.jsdelivr.net/npm/tabulator-tables@${TABULATOR_VERSION}/dist`;
 const TABULATOR_JS_URL = `${TABULATOR_CDN}/js/tabulator.min.js`;

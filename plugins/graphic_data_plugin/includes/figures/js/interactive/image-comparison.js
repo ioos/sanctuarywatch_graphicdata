@@ -1,7 +1,6 @@
 import { carouselSettings } from './image-carousel.js';
 
 export const COMPARISON_TYPE = 'Image Comparison Slider';
-export const COMPARISON_MODULE_URL = new URL(import.meta.url).pathname;
 export const COMPARISON_POSITIONS = [
 	['top', 'Top'],
 	['center', 'Center'],

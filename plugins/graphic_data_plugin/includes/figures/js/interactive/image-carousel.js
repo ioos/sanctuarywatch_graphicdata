@@ -11,7 +11,6 @@ export const CAROUSEL_TEXT_POSITIONS = [
 ];
 const textPosition = (value) =>
 	CAROUSEL_TEXT_POSITIONS.some(([position]) => position === value) ? value : 'top-right';
-export const CAROUSEL_MODULE_URL = new URL(import.meta.url).pathname;
 export const isCarouselSpec = (value) =>
 	value?.type === 'image-carousel' && value.version === 1 && Array.isArray(value.slides);
 export function carouselSettings(value) {
