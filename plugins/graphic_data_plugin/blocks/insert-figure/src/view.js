@@ -36,13 +36,15 @@ function formatFigureMeta(meta = {}, figureId) {
 	};
 }
 
-function scrollToFigureHash(block, figureId) {
-	if (window.location.hash !== `#figure-${figureId}` || window.location.hash !== '#') {
+function focusLinkedFigure(block, figureId) {
+	if (window.location.hash !== `#figure-${figureId}`) {
 		return;
 	}
 
 	window.requestAnimationFrame(() => {
 		block.scrollIntoView({ block: 'start' });
+		block.setAttribute('tabindex', '-1');
+		block.focus({ preventScroll: true });
 	});
 }
 
@@ -187,7 +189,7 @@ async function renderFigureBlock(block) {
 		}
 
 		block.dataset.rendered = 'true';
-		scrollToFigureHash(block, figureId);
+		focusLinkedFigure(block, figureId);
 	} finally {
 		loading.remove();
 		block.setAttribute('aria-busy', 'false');

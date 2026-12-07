@@ -1204,7 +1204,11 @@ function plotlyBarParameterFields(jsonColumns, interactive_arguments){
         newRow.append(newColumn1, newColumn2);
         newDiv.append(newRow);
 
-        newRow.style.display = "none";
+        if (feature === "graphTicks") {
+            newRow.style.display = "none";
+        } else {
+            newRow.dataset.barAxisControl = "grid-lines";
+        }
         
     }
 
@@ -2139,7 +2143,9 @@ function displayBarFields(numBars, jsonColumns, interactive_arguments, arrangeme
                 newDiv.append(newHR);
                 axisControls.filter(row => row.dataset.barAxisControl === 'y-options').forEach(row => newDiv.append(row));
                 newDiv.append(arrangementRow, arrangementHelpRow);
-                axisControls.filter(row => row.dataset.barAxisControl === 'bar-count').forEach(row => newDiv.append(row));
+                for (const kind of ['bar-count', 'grid-lines']) {
+                    axisControls.filter(row => row.dataset.barAxisControl === kind).forEach(row => newDiv.append(row));
+                }
                 newDiv.append(newRowBtn);
             }
 
