@@ -93,7 +93,7 @@ Search.appendIndex(
         },                {
             "fqsen": "\\Graphic_Data_Admin\u003A\u003Aremove_view_link_from_post_type\u0028\u0029",
             "name": "remove_view_link_from_post_type",
-            "summary": "Remove\u0020\u0022view\u0022\u0020link\u0020from\u0020admin\u0020screen\u0020for\u0020instance,\u0020modal,\u0020and\u0020figure\u0020posts.",
+            "summary": "Hide\u0020instance\u0020View\u0020links\u0020and\u0020use\u0020scene\u0020shortlinks\u0020for\u0020figures\u0020and\u0020modals.",
             "url": "classes/Graphic-Data-Admin.html#method_remove_view_link_from_post_type"
         },                {
             "fqsen": "\\Graphic_Data_Admin\u003A\u003Aadjust_admin_post_time_display\u0028\u0029",
@@ -2951,6 +2951,11 @@ Search.appendIndex(
             "summary": "Sanitize\u0020the\u0020field\u0020value\u0020when\u0020the\u0020option\u0020is\u0020a\u0020whole\u0020number\u0020or\u0020an\u0020empty\u0020string.",
             "url": "classes/Graphic-Data-Utility.html#method_sanitize_number_or_quotes_field"
         },                {
+            "fqsen": "\\Graphic_Data_Utility\u003A\u003Asanitize_modal_tab_order\u0028\u0029",
+            "name": "sanitize_modal_tab_order",
+            "summary": "Normalize\u0020display\u0020order\u0020without\u0020changing\u0020the\u0020stable\u0020tab\u0020IDs.",
+            "url": "classes/Graphic-Data-Utility.html#method_sanitize_modal_tab_order"
+        },                {
             "fqsen": "\\Graphic_Data_Utility\u003A\u003Areturn_modal_tabs\u0028\u0029",
             "name": "return_modal_tabs",
             "summary": "Retrieve\u0020tab\u0020titles\u0020for\u0020a\u0020given\u0020modal.",
@@ -3290,6 +3295,36 @@ Search.appendIndex(
             "name": "get_alt_text_by_url_callback",
             "summary": "Callback\u0020function\u0020for\u0020the\u0020\/media\/alt\u002Dtext\u002Dby\u002Durl\u0020REST\u0020route.",
             "url": "classes/Graphic-Data-Figure.html#method_get_alt_text_by_url_callback"
+        },                {
+            "fqsen": "\\graphic_data_hide_list_archive_link\u0028\u0029",
+            "name": "graphic_data_hide_list_archive_link",
+            "summary": "Hide\u0020the\u0020archive\u0020toolbar\u0020link\u0020only\u0020on\u0020Graphic\u0020Data\u0020post\u0020list\u0020screens.",
+            "url": "namespaces/default.html#function_graphic_data_hide_list_archive_link"
+        },                {
+            "fqsen": "\\graphic_data_admin_bar_preview\u0028\u0029",
+            "name": "graphic_data_admin_bar_preview",
+            "summary": "Launch\u0020the\u0020existing\u0020live\u0020preview\u0020from\u0020the\u0020post\u0020editor\u0027s\u0020toolbar.",
+            "url": "namespaces/default.html#function_graphic_data_admin_bar_preview"
+        },                {
+            "fqsen": "\\graphic_data_figure_edit_link_config\u0028\u0029",
+            "name": "graphic_data_figure_edit_link_config",
+            "summary": "Expose\u0020the\u0020permission\u0020lookup\u0020only\u0020on\u0020signed\u002Din\u0020frontend\u0020pages.",
+            "url": "namespaces/default.html#function_graphic_data_figure_edit_link_config"
+        },                {
+            "fqsen": "\\graphic_data_modal_edit_link\u0028\u0029",
+            "name": "graphic_data_modal_edit_link",
+            "summary": "Use\u0020the\u0020same\u0020access\u0020checks\u0020for\u0020modal\u0020edit\u0020links.",
+            "url": "namespaces/default.html#function_graphic_data_modal_edit_link"
+        },                {
+            "fqsen": "\\graphic_data_figure_edit_link\u0028\u0029",
+            "name": "graphic_data_figure_edit_link",
+            "summary": "Set\u0020the\u0020figure\u0020type\u0020explicitly\u0020rather\u0020than\u0020accepting\u0020AJAX\u0020hook\u0020arguments.",
+            "url": "namespaces/default.html#function_graphic_data_figure_edit_link"
+        },                {
+            "fqsen": "\\graphic_data_send_post_edit_link\u0028\u0029",
+            "name": "graphic_data_send_post_edit_link",
+            "summary": "Return\u0020an\u0020edit\u0020URL\u0020only\u0020when\u0020both\u0020capabilities\u0020and\u0020instance\u0020access\u0020allow\u0020it.",
+            "url": "namespaces/default.html#function_graphic_data_send_post_edit_link"
         },                {
             "fqsen": "\\Graphic_Data_Instance_Type",
             "name": "Graphic_Data_Instance_Type",
@@ -3711,6 +3746,26 @@ Search.appendIndex(
             "summary": "Sanitize\u0020all\u0020plugin\u0020settings\u0020before\u0020saving\u0020and\u0020also\u0020activates\/deactivates\u0020tutorial\u0020content.",
             "url": "classes/Graphic-Data-Settings-Page.html#method_sanitize_graphic_data_settings"
         },                {
+            "fqsen": "\\Graphic_Data_Settings_Page\u003A\u003Asanitize_modal_figure_background_color\u0028\u0029",
+            "name": "sanitize_modal_figure_background_color",
+            "summary": "Return\u0020a\u0020valid\u0020\u0023rrggbb\u0020color,\u0020falling\u0020back\u0020to\u0020the\u0020default\u0020modal\u0020figure\u0020background.",
+            "url": "classes/Graphic-Data-Settings-Page.html#method_sanitize_modal_figure_background_color"
+        },                {
+            "fqsen": "\\Graphic_Data_Settings_Page\u003A\u003Aget_graphic_data_settings\u0028\u0029",
+            "name": "get_graphic_data_settings",
+            "summary": "Get\u0020the\u0020plugin\u0020settings\u0020option\u0020as\u0020an\u0020array.",
+            "url": "classes/Graphic-Data-Settings-Page.html#method_get_graphic_data_settings"
+        },                {
+            "fqsen": "\\Graphic_Data_Settings_Page\u003A\u003Aadd_figure_render_settings\u0028\u0029",
+            "name": "add_figure_render_settings",
+            "summary": "Pass\u0020the\u0020alternating\u0020modal\u0020figure\u0020background\u0020color\u0020to\u0020the\u0020figure\u002Drender\u0020script\u0020module.",
+            "url": "classes/Graphic-Data-Settings-Page.html#method_add_figure_render_settings"
+        },                {
+            "fqsen": "\\Graphic_Data_Settings_Page\u003A\u003Amodal_figure_backgrounds_field_callback\u0028\u0029",
+            "name": "modal_figure_backgrounds_field_callback",
+            "summary": "Render\u0020the\u0020\u0022Modal\u0020figure\u0020backgrounds\u0022\u0020settings\u0020field\u003A\u0020the\u0020alternate\u002Dbackgrounds\u0020checkbox\u0020and\u0020its\u0020color.",
+            "url": "classes/Graphic-Data-Settings-Page.html#method_modal_figure_backgrounds_field_callback"
+        },                {
             "fqsen": "\\Graphic_Data_Settings_Page\u003A\u003Atutorial_content_description_callback\u0028\u0029",
             "name": "tutorial_content_description_callback",
             "summary": "Callback\u0020function\u0020to\u0020render\u0020the\u0020Tutorial\u0020Content\u0020description\u0020text.",
@@ -3800,6 +3855,11 @@ Search.appendIndex(
             "name": "check_sitewide_footer_status",
             "summary": "Checks\u0020the\u0020sitewide\u0020footer\u0020option\u0020and\u0020initializes\u0020it\u0020to\u0020an\u0020empty\u0020string\u0020if\u0020not\u0020set.",
             "url": "classes/Graphic-Data-Settings-Page.html#method_check_sitewide_footer_status"
+        },                {
+            "fqsen": "\\Graphic_Data_Settings_Page\u003A\u003ADEFAULT_MODAL_FIGURE_BACKGROUND",
+            "name": "DEFAULT_MODAL_FIGURE_BACKGROUND",
+            "summary": "",
+            "url": "classes/Graphic-Data-Settings-Page.html#constant_DEFAULT_MODAL_FIGURE_BACKGROUND"
         },                {
             "fqsen": "\\Graphic_Data_Tutorial_Content",
             "name": "Graphic_Data_Tutorial_Content",
@@ -4095,6 +4155,36 @@ Search.appendIndex(
             "name": "graphic_data_delete_figure_folder",
             "summary": "",
             "url": "namespaces/default.html#function_graphic_data_delete_figure_folder"
+        },                {
+            "fqsen": "\\graphic_data_add_modal_shortlink_rewrite\u0028\u0029",
+            "name": "graphic_data_add_modal_shortlink_rewrite",
+            "summary": "Keep\u0020modal\u0020shortlinks\u0020ahead\u0020of\u0020generic\u0020instance\/scene\u0020rules.",
+            "url": "namespaces/default.html#function_graphic_data_add_modal_shortlink_rewrite"
+        },                {
+            "fqsen": "\\graphic_data_add_modal_query_var\u0028\u0029",
+            "name": "graphic_data_add_modal_query_var",
+            "summary": "Register\u0020the\u0020modal\u0020shortlink\u0020query\u0020variable.",
+            "url": "namespaces/default.html#function_graphic_data_add_modal_query_var"
+        },                {
+            "fqsen": "\\graphic_data_parse_modal_shortlink\u0028\u0029",
+            "name": "graphic_data_parse_modal_shortlink",
+            "summary": "Support\u0020existing\u0020installations\u0020before\u0020their\u0020next\u0020rewrite\u002Drule\u0020refresh.",
+            "url": "namespaces/default.html#function_graphic_data_parse_modal_shortlink"
+        },                {
+            "fqsen": "\\graphic_data_get_modal_shortlink_destination\u0028\u0029",
+            "name": "graphic_data_get_modal_shortlink_destination",
+            "summary": "Resolve\u0020a\u0020publicly\u0020available\u0020modal\u0020and\u0020its\u0020parent\u0020scene.",
+            "url": "namespaces/default.html#function_graphic_data_get_modal_shortlink_destination"
+        },                {
+            "fqsen": "\\graphic_data_redirect_modal_shortlink\u0028\u0029",
+            "name": "graphic_data_redirect_modal_shortlink",
+            "summary": "Redirect\u0020before\u0020WordPress\u0020attempts\u0020to\u0020canonicalize\u0020the\u0020shortlink.",
+            "url": "namespaces/default.html#function_graphic_data_redirect_modal_shortlink"
+        },                {
+            "fqsen": "\\graphic_data_admin_bar_content_shortlink\u0028\u0029",
+            "name": "graphic_data_admin_bar_content_shortlink",
+            "summary": "Point\u0020the\u0020editor\u0020toolbar\u0027s\u0020View\u0020action\u0020at\u0020the\u0020frontend\u0020scene.",
+            "url": "namespaces/default.html#function_graphic_data_admin_bar_content_shortlink"
         },                {
             "fqsen": "\\graphic_data_sanitize_page_title_align\u0028\u0029",
             "name": "graphic_data_sanitize_page_title_align",

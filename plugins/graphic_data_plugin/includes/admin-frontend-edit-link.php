@@ -15,8 +15,13 @@ add_action( 'admin_bar_menu', 'graphic_data_admin_bar_preview', 100 );
 
 add_action( 'admin_bar_menu', 'graphic_data_hide_list_archive_link', 100 );
 
-/** Hide the archive toolbar link only on Graphic Data post list screens. */
-function graphic_data_hide_list_archive_link( $admin_bar ) {
+/**
+ * Hide the archive toolbar link only on Graphic Data post list screens.
+ *
+ * @param WP_Admin_Bar $admin_bar The admin bar instance.
+ * @return void
+ */
+function graphic_data_hide_list_archive_link( $admin_bar ): void {
 	if ( ! is_admin() ) {
 		return;
 	}
@@ -26,16 +31,21 @@ function graphic_data_hide_list_archive_link( $admin_bar ) {
 	}
 }
 
-/** Launch the existing live preview from the post editor's toolbar. */
-function graphic_data_admin_bar_preview( $admin_bar ) {
+/**
+ * Launch the existing live preview from the post editor's toolbar.
+ *
+ * @param WP_Admin_Bar $admin_bar The admin bar instance.
+ * @return void
+ */
+function graphic_data_admin_bar_preview( $admin_bar ): void {
 	if ( ! is_admin() ) {
 		return;
 	}
 	$screen = get_current_screen();
 	$labels = array(
-		'scene'  => __( 'Preview Scene', 'graphic_data_plugin' ),
-		'modal'  => __( 'Preview Modal', 'graphic_data_plugin' ),
-		'figure' => __( 'Preview Figure', 'graphic_data_plugin' ),
+		'scene'  => __( 'Preview Scene', 'graphic-data' ),
+		'modal'  => __( 'Preview Modal', 'graphic-data' ),
+		'figure' => __( 'Preview Figure', 'graphic-data' ),
 	);
 	if ( ! $screen || 'post' !== $screen->base || ! isset( $labels[ $screen->post_type ] ) ) {
 		return;
@@ -44,73 +54,102 @@ function graphic_data_admin_bar_preview( $admin_bar ) {
 	if ( ! $post || ! current_user_can( 'edit_post', $post->ID ) ) {
 		return;
 	}
-	$admin_bar->add_node( array(
-		'id'    => 'graphic-data-preview',
-		'title' => $labels[ $screen->post_type ] . ' ' . __( '(Desktop)', 'graphic_data_plugin' ),
-		'href'  => '#graphic-data-preview',
-		'meta'  => array( 'title' => __( 'Preview current editor contents (desktop mode)', 'graphic_data_plugin' ) ),
-	) );
-	$admin_bar->add_node( array(
-		'id'    => 'graphic-data-preview-mobile',
-		'title' => $labels[ $screen->post_type ] . ' ' . __( '(Mobile)', 'graphic_data_plugin' ),
-		'href'  => '#graphic-data-preview-mobile',
-		'meta'  => array( 'title' => __( 'Preview current editor contents (mobile mode)', 'graphic_data_plugin' ) ),
-	) );
+	$admin_bar->add_node(
+		array(
+			'id'    => 'graphic-data-preview',
+			'title' => $labels[ $screen->post_type ] . ' ' . __( '(Desktop)', 'graphic-data' ),
+			'href'  => '#graphic-data-preview',
+			'meta'  => array( 'title' => __( 'Preview current editor contents (desktop mode)', 'graphic-data' ) ),
+		)
+	);
+	$admin_bar->add_node(
+		array(
+			'id'    => 'graphic-data-preview-mobile',
+			'title' => $labels[ $screen->post_type ] . ' ' . __( '(Mobile)', 'graphic-data' ),
+			'href'  => '#graphic-data-preview-mobile',
+			'meta'  => array( 'title' => __( 'Preview current editor contents (mobile mode)', 'graphic-data' ) ),
+		)
+	);
 
 	// Reuse the list-table duplication action for saved figures only.
 	if ( 'figure' === $post->post_type && 'auto-draft' !== $post->post_status ) {
-		$admin_bar->add_node( array(
-			'id'    => 'graphic-data-duplicate-figure',
-			'title' => '<span style="color: #ff6b6b;">' . esc_html__( 'Duplicate Figure', 'graphic_data_plugin' ) . '</span>',
-			'href'  => wp_nonce_url(
-				admin_url( 'admin.php?action=duplicate_figure&post=' . absint( $post->ID ) ),
-				'duplicate_figure_' . absint( $post->ID )
-			),
-			'meta'  => array( 'title' => __( 'Duplicate the saved figure as a new draft', 'graphic_data_plugin' ) ),
-		) );
+		$admin_bar->add_node(
+			array(
+				'id'    => 'graphic-data-duplicate-figure',
+				'title' => '<span style="color: #ff6b6b;">' . esc_html__( 'Duplicate Figure', 'graphic-data' ) . '</span>',
+				'href'  => wp_nonce_url(
+					admin_url( 'admin.php?action=duplicate_figure&post=' . absint( $post->ID ) ),
+					'duplicate_figure_' . absint( $post->ID )
+				),
+				'meta'  => array( 'title' => __( 'Duplicate the saved figure as a new draft', 'graphic-data' ) ),
+			)
+		);
 	}
 }
 
-/** Expose the permission lookup only on signed-in frontend pages. */
-function graphic_data_figure_edit_link_config() {
+/**
+ * Expose the permission lookup only on signed-in frontend pages.
+ *
+ * @return void
+ */
+function graphic_data_figure_edit_link_config(): void {
 	if ( ! is_user_logged_in() ) {
 		return;
 	}
 	wp_print_inline_script_tag(
-		wp_json_encode( array(
-			'url'   => admin_url( 'admin-ajax.php' ),
-			'nonce' => wp_create_nonce( 'graphic_data_figure_edit_link' ),
-		) ),
-		array( 'type' => 'application/json', 'id' => 'graphic-data-figure-edit-config' )
+		(string) wp_json_encode(
+			array(
+				'url'   => admin_url( 'admin-ajax.php' ),
+				'nonce' => wp_create_nonce( 'graphic_data_figure_edit_link' ),
+			)
+		),
+		array(
+			'type' => 'application/json',
+			'id'   => 'graphic-data-figure-edit-config',
+		)
 	);
 }
 
 add_action( 'wp_ajax_graphic_data_figure_edit_link', 'graphic_data_figure_edit_link' );
 add_action( 'wp_ajax_graphic_data_modal_edit_link', 'graphic_data_modal_edit_link' );
 
-/** Use the same access checks for modal edit links. */
-function graphic_data_modal_edit_link() {
+/**
+ * Use the same access checks for modal edit links.
+ *
+ * @return void
+ */
+function graphic_data_modal_edit_link(): void {
 	graphic_data_send_post_edit_link( 'modal' );
 }
 
-/** Set the figure type explicitly rather than accepting AJAX hook arguments. */
-function graphic_data_figure_edit_link() {
+/**
+ * Set the figure type explicitly rather than accepting AJAX hook arguments.
+ *
+ * @return void
+ */
+function graphic_data_figure_edit_link(): void {
 	graphic_data_send_post_edit_link( 'figure' );
 }
 
-/** Return an edit URL only when both capabilities and instance access allow it. */
-function graphic_data_send_post_edit_link( $post_type ) {
+/**
+ * Return an edit URL only when both capabilities and instance access allow it.
+ *
+ * @param string $post_type The post type the requested post must have ('figure' or 'modal').
+ * @return void
+ */
+function graphic_data_send_post_edit_link( string $post_type ): void {
 	check_ajax_referer( 'graphic_data_figure_edit_link', 'nonce' );
 	$post_id = isset( $_GET['post_id'] ) ? absint( $_GET['post_id'] ) : 0;
-	if ( $post_type !== get_post_type( $post_id ) || ! current_user_can( 'edit_post', $post_id ) ) {
+	if ( get_post_type( $post_id ) !== $post_type || ! current_user_can( 'edit_post', $post_id ) ) {
 		wp_send_json_success( array( 'url' => '' ) );
 	}
 
 	$user = wp_get_current_user();
 	if ( in_array( 'author', $user->roles, true ) ) {
-		$instances = get_user_meta( $user->ID, 'assigned_instances', true );
+		$instances    = get_user_meta( $user->ID, 'assigned_instances', true );
 		$location_key = 'modal' === $post_type ? 'modal_location' : 'location';
-		$instance = absint( get_post_meta( $post_id, $location_key, true ) );
+		$location     = get_post_meta( $post_id, $location_key, true );
+		$instance     = is_numeric( $location ) ? absint( $location ) : 0;
 		if ( ! $instance || ! is_array( $instances ) || ! in_array( $instance, array_map( 'absint', $instances ), true ) ) {
 			wp_send_json_success( array( 'url' => '' ) );
 		}

@@ -22,29 +22,31 @@ import {
 import { createFigureResourceLinks, FIGURE_INFO_TOOLTIP_CSS } from '../../includes/figures/js/figure-info-bar.js';
 import { enableFigureImageViewer } from '../../includes/figures/js/image-viewer.js';
 import { PINNED_PLOTLY_MODEBAR_CLASS, PINNED_PLOTLY_MODEBAR_CSS, placePlotlyLegend } from '../../includes/figures/js/interactive/plotly-utility.js';
-import {
-	COMPARISON_MODULE_URL,
-	isComparisonSpec,
-} from '../../includes/figures/js/interactive/image-comparison.js';
-import {
-	CAROUSEL_MODULE_URL,
-	isCarouselSpec,
-} from '../../includes/figures/js/interactive/image-carousel.js';
-import {
-	TABULATOR_MODULE_URL,
-	isTabulatorSpec,
-} from '@graphic-data/tabulator-table';
+import { isComparisonSpec } from '../../includes/figures/js/interactive/image-comparison.js';
+import { isCarouselSpec } from '../../includes/figures/js/interactive/image-carousel.js';
+import { isTabulatorSpec } from '@graphic-data/tabulator-table';
 import { isLeafletMapSpec } from '../../includes/figures/js/interactive/leaflet-map.js';
 
 /*
- * Site-relative URL of the map module, imported by the standalone figure HTML.
- * Resolved here rather than inside leaflet-map.js, because that module is also
- * bundled into the blocks, where import.meta.url would be a build-time path.
+ * Site-relative URLs of the modules imported by the standalone figure HTML.
+ * Resolved here rather than inside each module, because those modules are
+ * also bundled into the blocks, where import.meta.url would be the path of
+ * the source file on the computer that ran the build.
  */
-const LEAFLET_MAP_MODULE_URL = new URL(
-	'../../includes/figures/js/interactive/leaflet-map.js',
-	import.meta.url
-).pathname;
+const moduleUrl = (file) =>
+	new URL(`../../includes/figures/js/interactive/${file}`, import.meta.url).pathname;
+const LEAFLET_MAP_MODULE_URL = moduleUrl('leaflet-map.js');
+const COMPARISON_MODULE_URL = moduleUrl('image-comparison.js');
+const CAROUSEL_MODULE_URL = moduleUrl('image-carousel.js');
+
+/*
+ * The table module keeps its ?ver= query, so a page that has already loaded
+ * it through the import map gets the same module instance.
+ */
+const TABULATOR_MODULE_URL = (() => {
+	const url = new URL(import.meta.resolve('@graphic-data/tabulator-table'));
+	return url.pathname + url.search;
+})();
 
 /**
  * Site title shown in the footer of the standalone figure, read from the

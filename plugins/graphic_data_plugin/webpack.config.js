@@ -4,6 +4,26 @@ const defaultConfig = require('@wordpress/scripts/config/webpack.config');
 module.exports = {
 	...defaultConfig,
 
+	module: {
+		...defaultConfig.module,
+		rules: [
+			/*
+			 * An SVG referenced as new URL('icon.svg', import.meta.url), such as the
+			 * evaluation period icons, is a file address, not a React component.
+			 * The default rules send every SVG imported from JavaScript through
+			 * @svgr/webpack, which made those addresses "[object Module]". Inline
+			 * them as data URIs instead; they are small.
+			 */
+			{ test: /\.svg$/, dependency: 'url', type: 'asset/inline' },
+			// Webpack applies every matching rule, so keep the SVG-to-React rule off these.
+			...defaultConfig.module.rules.map((rule) =>
+				String(rule.test) === String(/\.svg$/) && rule.type === 'javascript/auto'
+					? { ...rule, dependency: { not: ['url'] } }
+					: rule
+			),
+		],
+	},
+
 	resolve: {
 		...defaultConfig.resolve,
 
