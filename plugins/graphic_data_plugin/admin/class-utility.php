@@ -1327,6 +1327,8 @@ class Graphic_Data_Utility {
 	private function post_query( $icon_name ) {
 		$args = array(
 			'post_type' => 'any',
+			'posts_per_page' => -1,
+			'no_found_rows'  => true,
 			'meta_query' => array(
 				'relation' => 'AND', // Ensures both conditions must be met.
 				array(
