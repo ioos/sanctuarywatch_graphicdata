@@ -400,7 +400,8 @@ add_action( 'wp_enqueue_scripts', 'graphic_data_enqueue_font_awesome' );
  * @return void
  */
 function graphic_data_enqueue_main_css() {
-	wp_enqueue_style( 'style', get_stylesheet_uri(), array(), graphic_data_get_theme_asset_version() ); // ADD NEW VERSION NUMBER.
+	$modified = filemtime( get_stylesheet_directory() . '/style.css' );
+	wp_enqueue_style( 'style', get_stylesheet_uri(), array(), $modified ? (string) $modified : graphic_data_get_theme_asset_version() );
 }
 add_action( 'wp_enqueue_scripts', 'graphic_data_enqueue_main_css' );
 
@@ -604,8 +605,8 @@ add_action( 'admin_notices', 'graphic_data_theme_check_required_plugin' );
  * @return void
  */
 function graphic_data_enqueue_scripts() {
-	// Enqueue the theme's script.js file, but don't run on the main index page or on the about page.
-	if ( ! is_home() && ! is_front_page() && 'about' !== get_post_type() ) {
+	// The scene script requires the data emitted by the single-scene template.
+	if ( is_singular( 'scene' ) ) {
 		wp_register_script_module(
 			'@graphic-data/theme-script',
 			get_template_directory_uri() . '/assets/js/script.js',
