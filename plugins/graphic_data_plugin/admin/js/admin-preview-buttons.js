@@ -905,8 +905,11 @@ if (previewFigureOrModalElements.length > 0) {
 					const css1 = document.createElement('link');
 					css1.id = 'theme-css1';
 					css1.rel = 'stylesheet';
-					//css1.href = `${window.location.origin}/wp-content/themes/graphic_data_theme/assets/css/bootstrap.css`;
-					css1.href = `${window.location.origin}/wp-content/plugins/graphic_data_plugin/admin/css/modal_desktop_modal-dialog.css`;
+					const config = document.getElementById('wp-script-module-data-@graphic-data/admin-preview-buttons');
+					const { desktopModalStylesVersion } = JSON.parse(config?.textContent ?? '{}');
+					const stylesheet = new URL('../css/modal_desktop_modal-dialog.css', import.meta.url);
+					if (desktopModalStylesVersion) stylesheet.searchParams.set('ver', desktopModalStylesVersion);
+					css1.href = stylesheet.href;
 					document.head.appendChild(css1);
 				}
 

@@ -304,6 +304,16 @@
   background-color: #F5F5F5;
  }
 
+@media screen and (min-width: 783px) {
+    .wp-list-table th.column-graphic_data_post_id {
+        width: 7ch;
+    }
+
+    .wp-list-table td.column-graphic_data_post_id {
+        white-space: nowrap;
+    }
+}
+
  /* CSS for plugin support page */
 .support_text_size {
   font-size:medium
