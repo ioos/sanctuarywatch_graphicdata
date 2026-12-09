@@ -1,3 +1,5 @@
+@import url('modal_accordion.css');
+
 /*!
  * scene_desktop_entire_thing_RESPONSIVE_PATCH.css
  *
@@ -103,43 +105,6 @@ ul {
   fill: rgb(82, 82, 82);
 }
 
-.accordion-item:last-of-type {
-  border-bottom-right-radius:  0 !important;
-  border-bottom-left-radius:  0 !important;
-}
-
-.accordion-item:first-of-type {
-  border-top-left-radius: 0 !important;
-  border-top-right-radius: 0 !important;
-}
-
-.accordion-item:first-of-type > .accordion-header .accordion-button {
-  border-top-left-radius: 0 !important;
-  border-top-right-radius: 0 !important;
-}
-
-.accordion-button {
-  position: relative;
-  display: flex;
-  align-items: center;
-  width: 100%;
-  padding: var(--bs-accordion-btn-padding-y) var(--bs-accordion-btn-padding-x);
-  font-size: 1rem;
-  color: #fff;
-  text-align: left;
-  background-color: var(--bs-accordion-btn-bg);
-  border: 0;
-  border-radius: 0;
-  overflow-anchor: none;
-  transition: var(--bs-accordion-transition);
-}
-
-.accordion-button::after {
-  font-weight: 600;
-  font-size: 20px;
-  color: aliceblue;
-}
-
 #more-info-collapse-1 > div {
   background-color: #f2f2f2;
 }
@@ -153,10 +118,6 @@ ul {
 #entire_thing #title-container .row > .col-md-2 .accordion-button{
   width: 100% !important;
   max-width: 100% !important;
-  background-color: #03386c;
-  color:#fff;
-  border: 1px solid #dee2e6;
-  border-radius: 1px;
 }
 
 /* When the container is actually narrow, stack title buttons under tagline */

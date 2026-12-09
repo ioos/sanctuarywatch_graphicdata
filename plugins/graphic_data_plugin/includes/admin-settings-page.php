@@ -245,6 +245,41 @@ class Graphic_Data_Settings_Page {
 			'theme_settings',
 			'link_behavior_default_section'
 		);
+
+		add_settings_section(
+			'graphic_data_admin_display',
+			'Admin Display',
+			null,
+			'theme_settings'
+		);
+
+		add_settings_field(
+			'graphic_data_show_admin_post_ids',
+			'Show post IDs in Instances, Scenes, Modals, and Figures',
+			[ $this, 'admin_post_ids_checkbox_callback' ],
+			'theme_settings',
+			'graphic_data_admin_display',
+			[ 'label_for' => 'graphic_data_show_admin_post_ids' ]
+		);
+	}
+
+	/**
+	 * Return whether the admin shows post IDs.
+	 */
+	public static function show_admin_post_ids(): bool {
+		$options = get_option( 'graphic_data_settings', [] );
+		return (bool) ( $options['show_admin_post_ids'] ?? false );
+	}
+
+	/**
+	 * Render the post ID display checkbox.
+	 */
+	public function admin_post_ids_checkbox_callback() {
+		?>
+		<input type="hidden" name="graphic_data_settings[show_admin_post_ids]" value="0">
+		<input type="checkbox" id="graphic_data_show_admin_post_ids" name="graphic_data_settings[show_admin_post_ids]" value="1" aria-describedby="graphic_data_admin_post_ids_description" <?php checked( self::show_admin_post_ids() ); ?>>
+		<p class="description" id="graphic_data_admin_post_ids_description">Show IDs next to edit page headings and in the last column of the list tables.</p>
+		<?php
 	}
 
 	/**
@@ -311,6 +346,7 @@ class Graphic_Data_Settings_Page {
 		// Sanitize boolean toggles - handles both checked and unchecked states.
 		$sanitized['tutorial_content'] = isset( $input['tutorial_content'] ) ? (bool) $input['tutorial_content'] : false;
 		$sanitized['links_new_tab_by_default'] = isset( $input['links_new_tab_by_default'] ) ? (bool) $input['links_new_tab_by_default'] : false;
+		$sanitized['show_admin_post_ids'] = (bool) ( $input['show_admin_post_ids'] ?? self::show_admin_post_ids() );
 		$sanitized['modal_figure_alternate_backgrounds'] = ! empty( $input['modal_figure_alternate_backgrounds'] );
 		$sanitized['modal_figure_background_color'] = $this->sanitize_modal_figure_background_color( $input['modal_figure_background_color'] ?? '' );
 

@@ -1,0 +1,64 @@
+:is(#accordion-container, #title-container, .graphic-data-modal-accordion) .accordion-item {
+  --gd-accordion-radius: 0.75rem;
+  --gd-accordion-border-color: var(--bs-border-color, #cbd2d9);
+  border: 1px solid var(--gd-accordion-border-color);
+  border-radius: var(--gd-accordion-radius);
+}
+
+:is(#accordion-container, #title-container, .graphic-data-modal-accordion) .accordion-header {
+  margin: 0;
+}
+
+:is(#accordion-container, #title-container, .graphic-data-modal-accordion) .accordion-item + .accordion-item {
+  margin-block-start: 0.75rem;
+}
+
+:is(#accordion-container, #title-container, .graphic-data-modal-accordion) .accordion-header > .accordion-button {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  width: 100%;
+  min-height: 3.5rem;
+  gap: 0.75rem;
+  padding: 0.75rem 1.125rem;
+  border: 0;
+  border-block-end: 1px solid transparent;
+  border-radius: calc(var(--gd-accordion-radius) - 1px);
+  background-color: var(--gd-modal-control-background, #03386c);
+  color: var(--gd-modal-control-text, #fff);
+  font-size: large;
+  font-weight: 550;
+  line-height: 1.25;
+  text-align: start;
+  box-shadow: none;
+}
+
+:is(#accordion-container, #title-container, .graphic-data-modal-accordion) .accordion-header > .accordion-button:not(.collapsed) {
+  border-block-end-color: var(--gd-accordion-border-color);
+  border-end-start-radius: 0;
+  border-end-end-radius: 0;
+}
+
+:is(#accordion-container, #title-container, .graphic-data-modal-accordion) .accordion-header > .accordion-button:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+:is(#accordion-container, #title-container, .graphic-data-modal-accordion) .accordion-header > .accordion-button::after {
+  position: static;
+  width: 0.625rem;
+  height: 0.625rem;
+  margin: 0 0.25rem 0 auto;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  background-image: none !important;
+  transform: translateY(-0.125rem) rotate(45deg);
+}
+
+:is(#accordion-container, #title-container, .graphic-data-modal-accordion) .accordion-header > .accordion-button:not(.collapsed)::after {
+  transform: translateY(0.125rem) rotate(225deg);
+}
+
+:is(#accordion-container, #title-container, .graphic-data-modal-accordion) .accordion-item .accordion-body {
+  padding: 1rem 1.125rem;
+}

@@ -1,3 +1,9 @@
+@import url('modal_accordion.css');
+
+#title-container .accordion-item + .accordion-item {
+  margin-block-start: var(--gd-mobile-control-gap, 0.5rem);
+}
+
 /* ==========================================================
    MOBILE LOOK ON DESKTOP — TITLE + ACCORDION + ICON GRID
    Scope: only inside #title-container and #scene-fluid / #svg1
@@ -103,7 +109,7 @@ a {
 /* Accordion column: override inline styles and center as a "mobile card stack" */
 #title-container .row > .col-md-2 {
   width: 100% !important;
-  /* max-width: min(320px, 92vw) !important; */
+  max-width: 100% !important;
   padding: 0 !important;
   margin: 0 auto !important;
 
@@ -121,60 +127,6 @@ a {
 
 .accordion {
   --bs-accordion-bg: none;
-}
-
-/* separate “bars”, not pill buttons */
-#title-container .accordion-item {
-  border: 2px solid var(--bs-accordion-border-color);
-  border-radius: 0px !important;
-  overflow: hidden !important;
-  margin: 0 0 1px 0 !important;
-}
-
-#more-info-collapse-1 > div {
-  background-color: #f2f2f2;
-}
-#images-collapse-1 > div {
-  background-color: #f2f2f2;
-}
-
-#title-container .accordion-header {
-  margin: 0 !important;
-}
-
-/* button bar */
-#title-container .accordion-button {
-  background: #003b71 !important; /* deep navy */
-  color: #fff !important;
-  font-weight: 500 !important;
-  padding: 12px 14px !important;
-
-  border: 0 !important;
-  border-radius: 0 !important; /* bar look */
-  box-shadow: none !important;
-
-  display: flex !important;
-  align-items: center !important;
-  justify-content: space-between !important;
-}
-
-/* remove bootstrap focus glow */
-#title-container .accordion-button:focus {
-  border-color: transparent !important;
-  box-shadow: none !important;
-}
-
-/* keep the chevron white */
-#title-container .accordion-button::after {
-  filter: brightness(0) invert(1) !important;
-  opacity: 0.95 !important;
-}
-
-/* body */
-#title-container .accordion-body {
-  background: #fff !important;
-  color: #111 !important;
-  padding: 12px 14px !important;
 }
 
 /* ---------- Critical: let Bootstrap collapse control display/height ---------- */

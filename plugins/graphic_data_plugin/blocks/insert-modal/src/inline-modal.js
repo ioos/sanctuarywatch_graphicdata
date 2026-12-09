@@ -227,9 +227,7 @@ async function populatePreview(frame, modal, reportError, signal, pluginUrl, sel
 		}
 		#inline-modal #myTab.nav-tabs .nav-link.active::after,
 		#inline-modal #myTab.nav-tabs .nav-item.show .nav-link::after {
-			content: '▼';
-			font-size: .9em;
-			margin-left: 0.3rem;
+			content: none;
 		}
 		#inline-modal .modal-content { border: 0; box-shadow: none; background: transparent; }
 		#inline-modal .modal-body { overflow: visible; }

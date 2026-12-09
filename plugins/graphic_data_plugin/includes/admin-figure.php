@@ -99,7 +99,6 @@ class Graphic_Data_Figure {
 			'figure_image_location' => 'Type',
 			'figure_published' => 'Published',
 			'status' => 'Status',
-			'graphic_data_post_id' => 'ID',
 		);
 		return $columns;
 	}

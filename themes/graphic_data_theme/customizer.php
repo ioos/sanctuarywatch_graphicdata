@@ -269,7 +269,7 @@ class Graphic_Data_Customizer_Settings {
                 • Footer background<br>
                 • Button background within front page tiles<br>
                 • Background of Scene More Info/Media buttons<br>
-                • Background of Modal More Info/Media buttons<br>
+                • Background of Modal More Info/Media buttons and selected tabs<br>
                 • Background of "Copy tab link" above figures<br>
                 • "Gray bar" icons appearing above figures',
 					'section'  => 'theme_color_settings',
@@ -302,7 +302,7 @@ class Graphic_Data_Customizer_Settings {
                 • Footer text<br>
                 • Button text within front page tiles<br>
                 • Text of Scene More Info/Media buttons<br>
-                • Text of Modal More Info/Media buttons<br>
+                • Text of Modal More Info/Media buttons and selected tabs<br>
                 • Text of "Copy tab link" above figures',
 					'section'  => 'theme_color_settings',
 					'settings' => 'theme_color_2',
@@ -842,6 +842,20 @@ class Graphic_Data_Customizer_Settings {
 			});
 		})();
 		</script>
+		<?php
+	}
+
+	/** Expose the shared modal palette to frontend views and admin previews. */
+	public function modal_control_colors_css() {
+		$background = sanitize_hex_color( get_theme_mod( 'theme_color_1', '#03386c' ) ) ?: '#03386c';
+		$text       = sanitize_hex_color( get_theme_mod( 'theme_color_2', '#ffffff' ) ) ?: '#ffffff';
+		?>
+		<style id="graphic-data-modal-control-colors">
+			:root {
+				--gd-modal-control-background: <?php echo esc_html( $background ); ?>;
+				--gd-modal-control-text: <?php echo esc_html( $text ); ?>;
+			}
+		</style>
 		<?php
 	}
 

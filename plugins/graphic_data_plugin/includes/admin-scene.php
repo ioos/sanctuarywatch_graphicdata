@@ -550,7 +550,6 @@ class Graphic_Data_Scene {
 			'scene_overview' => 'Overview',
 			'scene_published' => 'Published',
 			'status' => 'Status',
-			'graphic_data_post_id' => 'ID',
 		);
 		return $columns;
 	}

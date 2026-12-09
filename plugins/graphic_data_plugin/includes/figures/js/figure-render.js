@@ -300,21 +300,34 @@ export async function render_interactive_plots(tabContentElement, info_obj, targ
 		});
 	}
 
-	// Additional mobile-specific adjustments
-	function adjustPlotlyLayoutForMobile(postID, targetID) {
+    async function adjustPlotlyLayoutForMobile(targetID) {
+        const plot = document.getElementById(targetID);
+        const view = plot?.ownerDocument.defaultView;
         const isMobilePreview =
-            (window.location.href.includes('post.php') || window.location.href.includes("post-new.php")) && !!window.mobileBool;
-        if (window.innerWidth <= 768 || isMobilePreview) {
-			// basic mobile width check
-			const plotDiv = document.getElementById(targetID);
-			if (plotDiv) {
-				plotDiv.style.maxWidth = '100%';
-				plotDiv.style.height = '400px'; // Force a good height for mobile
-				plotDiv.style.width = '100%';
-				if (!info_obj.isFigurePreview) Plotly.Plots.resize(plotDiv);
-			}
-		}
-	}
+            (window.location.href.includes('post.php') || window.location.href.includes('post-new.php')) && !!window.mobileBool;
+        if (!view || (view.innerWidth > 768 && !isMobilePreview)) return;
+
+        plot.style.setProperty('max-width', '100%', 'important');
+        plot.style.height = '400px';
+
+        const isCartesianChart = plot.data?.some(({ type }) =>
+            type === 'bar' || type === 'scatter' || type === 'scattergl'
+        );
+        if (isCartesianChart) {
+            // The figure's 1rem side padding supplies the chart gutters.
+            plot.style.paddingInline = '0';
+            await view.Plotly.relayout(plot, {
+                autosize: true,
+                width: null,
+                'margin.l': 8,
+                'margin.r': 8,
+                'xaxis.automargin': true,
+                'yaxis.automargin': true,
+            });
+        } else if (!info_obj.isFigurePreview) {
+            view.Plotly.Plots.resize(plot);
+        }
+    }
 
 
     function refreshPlotWhenTabOpens() {
@@ -361,7 +374,7 @@ export async function render_interactive_plots(tabContentElement, info_obj, targ
             await waitForElementByIdPolling(targetId, 15000);
             await renderSavedFigure(targetId, savedFigure, plotlyDivID, targetDocument, postID, interactive_arguments);
             await waitForPlotlyDiv(plotlyDivID);
-            adjustPlotlyLayoutForMobile(postID, plotlyDivID);
+            await adjustPlotlyLayoutForMobile(plotlyDivID);
             // console.log('RIP - PLOT1', postID);
 
             // Manually trigger for initially active tab
@@ -370,7 +383,7 @@ export async function render_interactive_plots(tabContentElement, info_obj, targ
                 if (!document.getElementById(plotlyDivID)) {
                     await renderSavedFigure(targetId, savedFigure, plotlyDivID, targetDocument, postID, interactive_arguments);
                     await waitForPlotlyDiv(plotlyDivID);
-                    adjustPlotlyLayoutForMobile(postID, plotlyDivID);
+                    await adjustPlotlyLayoutForMobile(plotlyDivID);
                     // console.log('RIP - PLOT2', postID);
                 }
             }
@@ -429,7 +442,7 @@ export async function render_interactive_plots(tabContentElement, info_obj, targ
                             plotlyDivID
         				);
         				await waitForPlotlyDiv(plotlyDivID);
-        				adjustPlotlyLayoutForMobile(postID, plotlyDivID);
+                        await adjustPlotlyLayoutForMobile(plotlyDivID);
         				// console.log('RIP - PLOT1', postID);
                         
 
@@ -445,7 +458,7 @@ export async function render_interactive_plots(tabContentElement, info_obj, targ
                                     plotlyDivID
         						);
         						await waitForPlotlyDiv(plotlyDivID);
-        						adjustPlotlyLayoutForMobile(postID, plotlyDivID);
+                                await adjustPlotlyLayoutForMobile(plotlyDivID);
         						// console.log('RIP - PLOT2', postID);
         					}
         				}
@@ -481,7 +494,7 @@ export async function render_interactive_plots(tabContentElement, info_obj, targ
                             plotlyDivID
         				);
         				await waitForPlotlyDiv(plotlyDivID);
-        				adjustPlotlyLayoutForMobile(postID, plotlyDivID);
+                        await adjustPlotlyLayoutForMobile(plotlyDivID);
 
         				// Manually trigger for initially active tab
         				const activeTab =
@@ -496,7 +509,7 @@ export async function render_interactive_plots(tabContentElement, info_obj, targ
                                     plotlyDivID
         						);
         						await waitForPlotlyDiv(plotlyDivID);
-        						adjustPlotlyLayoutForMobile(postID, plotlyDivID);
+                                await adjustPlotlyLayoutForMobile(plotlyDivID);
         						// console.log('RIP - PLOT2', postID);
         					}
         				}
@@ -532,7 +545,7 @@ export async function render_interactive_plots(tabContentElement, info_obj, targ
                             plotlyDivID
         				);
         				await waitForPlotlyDiv(plotlyDivID);
-        				adjustPlotlyLayoutForMobile(postID, plotlyDivID);
+                        await adjustPlotlyLayoutForMobile(plotlyDivID);
 
         				// Manually trigger for initially active tab
         				const activeTab =
@@ -547,7 +560,7 @@ export async function render_interactive_plots(tabContentElement, info_obj, targ
                                     plotlyDivID
         						);
         						await waitForPlotlyDiv(plotlyDivID);
-        						adjustPlotlyLayoutForMobile(postID, plotlyDivID);
+                                await adjustPlotlyLayoutForMobile(plotlyDivID);
         						// console.log('RIP - PLOT2', postID);
         					}
         				}
@@ -1002,7 +1015,7 @@ export async function render_tab_info(tabContentElement, tabContentContainer, in
             const figureIndex = doc.createElement('a');
             figureIndex.className = 'figure-info-index';
             figureIndex.textContent = `Figure ${idx + 1} of ${total_published_figures ?? 1}`;
-            figureIndex.style.cssText = 'font-size:.8em;margin-left:.2em;text-decoration:none';
+            figureIndex.style.cssText = 'font-size:.8em;text-decoration:none';
             figureIndex.style.color = FIGURE_INFO_COLOR;
             figureIndex.href = '#' + figureDiv.id;
             figureIndex.addEventListener('click', (event) => {
@@ -1249,7 +1262,12 @@ export async function render_tab_info(tabContentElement, tabContentContainer, in
     let embedCode = info_obj['code'];
     figureDiv.setAttribute("style", "width: 100% !important; height: auto; display: block; margin: 0; margin-top: 2%");
 
+    figureDiv.style.boxSizing = 'border-box';
+    figureDiv.style.paddingInline = '1rem';
+
     if (isModal) {
+        if (idx === 0) figureDiv.style.marginTop = '0';
+
         const modalDocument = tabContentElement.ownerDocument;
         const modalLocation = modalDocument.location;
         const isLiveModalPage = /^https?:$/.test(modalLocation?.protocol) && !modalLocation.pathname.includes('/wp-admin/');
@@ -1259,9 +1277,6 @@ export async function render_tab_info(tabContentElement, tabContentContainer, in
             tabContentContainer.style.setProperty('margin-right', '0', 'important');
             tabContentContainer.style.paddingLeft = '0';
             tabContentContainer.style.paddingRight = '0';
-            figureDiv.style.boxSizing = 'border-box';
-            figureDiv.style.paddingLeft = '1%';
-            figureDiv.style.paddingRight = '1%';
         }
 
         const settingsElement = modalDocument.getElementById('wp-script-module-data-@graphic-data/figure-render');

@@ -62,6 +62,10 @@ function keepMobilePreviewPortrait(win) {
 async function renderScene(frame, config, mode, signal, reportError, onOpenModal) {
 	const win = frame.contentWindow;
 	const doc = frame.contentDocument;
+	const themeStyles = getComputedStyle(frame.ownerDocument.documentElement);
+	for (const property of ['--gd-modal-control-background', '--gd-modal-control-text']) {
+		doc.documentElement.style.setProperty(property, themeStyles.getPropertyValue(property).trim());
+	}
 	const pluginRoot = new URL(config.pluginUrl, window.location.origin);
 	const base = doc.createElement('base');
 	base.href = window.location.origin + '/';
@@ -163,7 +167,7 @@ async function renderScene(frame, config, mode, signal, reportError, onOpenModal
 		element.onerror = () => reject(new Error(`Unable to load scene asset: ${url}`));
 		doc.head.appendChild(element);
 	});
-	const [, , desktop] = await Promise.all([
+	const [, , sceneStyles, modalStyles] = await Promise.all([
 		loadAsset('link', 'https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css'),
 		loadAsset('script', 'https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js'),
 		loadAsset('link', new URL('admin/css/scene_desktop_entire_thing.css', pluginRoot).href),
@@ -175,9 +179,11 @@ async function renderScene(frame, config, mode, signal, reportError, onOpenModal
 	]);
 	if (signal.aborted) return;
 	if (mode === 'desktop') {
-		for (const rule of desktop.sheet.cssRules) {
-			const match = rule.media?.mediaText.match(/^\((min|max)-width:\s*([\d.]+)px\)$/);
-			if (match) rule.media.mediaText = (match[1] === 'min' ? 1024 >= Number(match[2]) : 1024 <= Number(match[2])) ? 'all' : 'not all';
+		for (const stylesheet of [sceneStyles, modalStyles]) {
+			for (const rule of stylesheet.sheet.cssRules) {
+				const match = rule.media?.mediaText.match(/^\((min|max)-width:\s*([\d.]+)px\)$/);
+				if (match) rule.media.mediaText = (match[1] === 'min' ? 1024 >= Number(match[2]) : 1024 <= Number(match[2])) ? 'all' : 'not all';
+			}
 		}
 	}
 	const style = doc.createElement('style');

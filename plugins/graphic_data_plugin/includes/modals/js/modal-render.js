@@ -1,6 +1,9 @@
 import { getModalTabOrder } from './tab-order.js';
+import { mountModalTopicPicker } from './modal-topic-picker.js';
 import { appendModalGoToTop, render_interactive_plots, render_tab_info } from '@graphic-data/figure-render';
 import {  is_mobile, slugify, createAccordionItem, getSceneData, child_obj as sharedChildObj } from '@graphic-data/scene-shared';
+
+let unmountTopicPicker;
 
 /**
  * Renders a modal dialog for corresponding icon with data fetched from a WordPress REST API endpoint.
@@ -28,12 +31,21 @@ import {  is_mobile, slugify, createAccordionItem, getSceneData, child_obj as sh
  */
 export function render_modal(key, obj, modal_obj){
 
+    // Inline modals render in a same-origin iframe with its own stylesheets.
+    const hostDocument = window.frameElement?.ownerDocument;
+    if (hostDocument) {
+        const hostStyles = hostDocument.defaultView.getComputedStyle(hostDocument.documentElement);
+        for (const property of ['--gd-modal-control-background', '--gd-modal-control-text']) {
+            document.documentElement.style.setProperty(property, hostStyles.getPropertyValue(property).trim());
+        }
+    }
+
     // Use the passed-in obj for admin preview; fall back to the shared child_obj on the front end.
     const resolvedChildObj = obj !== undefined ? obj : sharedChildObj;
     let id = resolvedChildObj[key]['modal_id'];
     //console.log("MODAL ID", id);
 
-    // Clear the previous modal's edit link immediately, including pending lookups.
+    // Clear the previous modal's edit links immediately, including pending lookups.
     const closeButton = document.getElementById('close');
     const modalHeader = closeButton?.parentElement || document.querySelector('#inline-modal .modal-header');
     const editRequest = {};
@@ -42,7 +54,7 @@ export function render_modal(key, obj, modal_obj){
             closeButton.style.marginLeft = modalHeader.graphicDataCloseMargin;
         }
         modalHeader.graphicDataEditRequest = editRequest;
-        modalHeader.querySelector('.graphic-data-edit-modal')?.remove();
+        modalHeader.querySelector('.graphic-data-modal-edit-links')?.remove();
     }
     const editConfigElement = document.getElementById('graphic-data-figure-edit-config');
     if (modalHeader && editConfigElement && id) {
@@ -71,12 +83,25 @@ export function render_modal(key, obj, modal_obj){
                     </svg>
                     <span>Edit Modal</span>
                 `;
-                editLink.style.cssText = 'display: inline-flex; align-items: center; gap: 4px; margin-left: auto; margin-right: 16px; color: rgba(68, 68, 68, 0.55); text-decoration: none; font-size: 0.8em; white-space: nowrap;';
+                editLink.style.cssText = 'display: inline-flex; align-items: center; gap: 4px; color: rgba(68, 68, 68, 0.55); text-decoration: none; font-size: 0.8em; white-space: nowrap;';
+
+                const editLinks = document.createElement('div');
+                editLinks.className = 'graphic-data-modal-edit-links';
+                editLinks.style.cssText = 'display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 4px 12px; margin-left: auto; margin-right: 16px;';
+                editLinks.append(editLink);
+                if (result.data.figures_url) {
+                    const figuresLink = editLink.cloneNode(true);
+                    figuresLink.className = 'graphic-data-edit-all-figures';
+                    figuresLink.href = result.data.figures_url;
+                    figuresLink.title = 'Edit All Figures';
+                    figuresLink.querySelector('span').textContent = 'Edit All Figures';
+                    editLinks.append(figuresLink);
+                }
                 if (closeButton) {
                     modalHeader.graphicDataCloseMargin = closeButton.style.marginLeft;
                     closeButton.style.marginLeft = '0';
                 }
-                modalHeader.insertBefore(editLink, closeButton);
+                modalHeader.insertBefore(editLinks, closeButton);
             } catch (error) {
                 console.error('Unable to check modal edit access:', error);
             }
@@ -108,22 +133,14 @@ export function render_modal(key, obj, modal_obj){
    
 
         // --- Tagline container ---
-        // --- Tagline container ---
         const tagline_container = document.getElementById('tagline-container');
         const rawTagline = String(modal_data["modal_tagline"] ?? '').trim();
-        const showTagline = !is_mobile() && rawTagline !== '';
+        const mobileModal = is_mobile();
+        const showTagline = !mobileModal && rawTagline !== '';
+        const taglineHtml = rawTagline ? '<p>' + rawTagline.replace(/(\r\n|\n){2}/g, '</p><p>') + '</p>' : '';
 
         tagline_container.hidden = !showTagline;
-        tagline_container.innerHTML = showTagline
-            ? '<p>' + rawTagline.replace(/(\r\n|\n){2}/g, '</p><p>') + '</p>'
-            : '';
-
-        let modal_tagline = modal_data["modal_tagline"];
-        modal_tagline = '<p>' + modal_tagline.replace(/(\r\n|\n){2}/g, '</p><p>') + '</p>';
-
-        if (!is_mobile()) {
-            tagline_container.innerHTML = `${modal_tagline}`;
-        }
+        tagline_container.innerHTML = showTagline ? taglineHtml : '';
 
         // --- Accordion container setup ---
         let accordion_container = document.getElementById('accordion-container');
@@ -133,7 +150,7 @@ export function render_modal(key, obj, modal_obj){
         let modal_info_entries = modal_data["modal_info_entries"];
         let modal_photo_entries = modal_data["modal_photo_entries"];
 
-        if (is_mobile()) {
+        if (mobileModal) {
             accordion_container.setAttribute("class", "");
         } else {
             tagline_container.setAttribute("class", "");
@@ -216,13 +233,13 @@ export function render_modal(key, obj, modal_obj){
         }
 
         // --- Tagline accordion for mobile ---
-        if (is_mobile()) {
+        if (mobileModal && taglineHtml) {
             let accordionItem3 = createAccordionItem(
                 "accordion-item-3",
                 "accordion-header-3",
                 "accordion-collapse-3",
                 "Tagline",
-                modal_tagline
+                taglineHtml
             );
             acc.prepend(accordionItem3);
         }
@@ -370,6 +387,10 @@ export function render_modal(key, obj, modal_obj){
 
             }
         }
+
+        unmountTopicPicker?.();
+        const tabs = document.getElementById('myTab');
+        unmountTopicPicker = tabs ? mountModalTopicPicker(tabs) : undefined;
 
         // Google Tags
         document.dispatchEvent( new CustomEvent( 'graphic-data:modalWindowLoaded', {

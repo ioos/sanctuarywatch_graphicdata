@@ -338,10 +338,6 @@ if (previewFigureOrModalElements.length > 0) {
 				window.mobileBool = true; // render_modal() reads layout from is_mobile() → mobileBool
 				if (modalEl2) {
 					modalEl2.classList.add('gd-mobile-modal-preview');
-					const styles = document.getElementById('wp-script-module-data-@graphic-data/admin-preview-buttons');
-					const { accordionBackground, accordionText } = JSON.parse(styles?.textContent ?? '{}');
-					if (accordionBackground) modalEl2.style.setProperty('--gd-preview-accordion-background', accordionBackground);
-					if (accordionText) modalEl2.style.setProperty('--gd-preview-accordion-text', accordionText);
 				}
 				if (dialog2) {
 					const isFigurePreview = el.getAttribute('data-depend-id') === 'figure_preview_mobile';

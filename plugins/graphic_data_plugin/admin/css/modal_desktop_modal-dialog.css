@@ -6,6 +6,8 @@
  *  - all buttons have square corners (no rounding)
  */
 
+@import url('modal_accordion.css');
+
  .modal-dialog.modal-lg{
   margin: 5% auto !important;
 }
@@ -23,6 +25,7 @@
 }
 
 .modal-content{
+  --bs-modal-padding: 2rem;
   display: flex;
   flex-direction: column;
   overflow: hidden;              /* body scrolls, not the whole content */
@@ -40,7 +43,7 @@
 }
 
 :where(.modal-content) .modal-title{
-  font-weight: 700;
+  font-weight: 600;
   font-size: 1.5rem;
   margin: 0;
   color: #024880;
@@ -61,7 +64,7 @@
 :where(.modal-content) .modal-body{
   flex: 1 1 auto;
   overflow: auto;
-  padding: 14px 16px 18px;
+  padding: var(--bs-modal-padding);
 }
 
 /* Two-column layout that stays stable */
@@ -168,7 +171,6 @@
   font-size: 1.15rem;
   vertical-align: middle;
   height: 67px;
-  border-radius: 4 !important; 
   --bs-nav-tabs-border-width: var(--bs-border-width);
   --bs-nav-tabs-border-color: var(--bs-border-color);
   --bs-nav-tabs-border-radius: var(--bs-border-radius);
@@ -187,7 +189,7 @@
   border-color: rgba(0,0,0,0.12) rgba(0,0,0,0.12) transparent; 
   color: #003b71;
   vertical-align: middle;
-  border-radius: 4 !important; 
+  border-radius: 999px;
 }
 
 :where(.modal-content) .nav {
@@ -195,23 +197,81 @@
 }
 
 
+:where(.modal-content) :is(#myTab, .graphic-data-modal-tabs).nav-tabs .nav-link.active {
+  background-color: var(--gd-modal-control-background, #03386c);
+  border-color: var(--gd-modal-control-background, #03386c);
+  color: var(--gd-modal-control-text, #fff) !important;
+  font-weight: 550;
+  opacity: 1;
+}
+
+:where(.modal-content) :is(#myTab, .graphic-data-modal-tabs).nav-tabs .nav-link.active::after,
+#inline-modal .modal-content #myTab.nav-tabs .nav-link.active::after {
+  content: none;
+}
+
+#inline-modal .modal-content #myTab.nav-tabs .nav-link.active {
+  background-color: var(--gd-modal-control-background, #03386c) !important;
+}
+
+#inline-modal #accordion-container,
+#inline-modal #accordion-container :is(.accordion-item, .accordion-body) {
+  background-color: transparent;
+}
+
+@media (max-width: 768px) {
+  :where(.modal-content) {
+    --gd-mobile-control-gap: 0.5rem;
+  }
+
+  :where(.modal-content) :is(#accordion-container, .graphic-data-modal-accordion) .accordion-item + .accordion-item {
+    margin-block-start: var(--gd-mobile-control-gap);
+  }
+
+  :where(.modal-content) .modal-body > :is(#myTab, .graphic-data-modal-tabs).nav-tabs {
+    flex-direction: column;
+    margin-inline: 0;
+    padding-bottom: 16px;
+    row-gap: var(--gd-mobile-control-gap);
+  }
+
+  :where(.modal-content) .modal-body > :is(#myTab, .graphic-data-modal-tabs).nav-tabs:has(> .nav-item > .nav-link:not([style*="display: none"])) {
+    padding-block-end: 35px;
+  }
+
+  :where(.modal-content:has(:is(#accordion-container, .graphic-data-modal-accordion) .accordion-button)) .modal-body > :is(#myTab, .graphic-data-modal-tabs).nav-tabs:has(> .nav-item > .nav-link:not([style*="display: none"])) {
+    border-block-start: 2px solid rgba(0, 0, 0, 0.12);
+    padding-block-start: 35px;
+  }
+
+  :where(.modal-content) .modal-body > :is(#myTab, .graphic-data-modal-tabs).nav-tabs > .nav-item,
+  :where(.modal-content) .modal-body > :is(#myTab, .graphic-data-modal-tabs).nav-tabs .nav-link {
+    width: 100%;
+    margin-block: 0;
+  }
+}
+
 /* The inline desktop preview evaluates min-width rules at a desktop width. */
 @media (min-width: 768.01px) {
   :where(.modal-content:not(.gd-mobile-modal-preview)) :is(#myTab, .graphic-data-modal-tabs).nav-tabs {
-    flex-wrap: nowrap;
-    align-items: stretch;
+    --modal-tab-gap: clamp(4px, 1vw, 12px);
+    --modal-tab-row-gap: 20px;
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-auto-rows: 1fr;
+    gap: var(--modal-tab-row-gap) var(--modal-tab-gap);
+    padding-inline: 10px;
+    width: 98%;
+    margin-inline: auto !important;
     height: auto;
   }
 
   :where(.modal-content:not(.gd-mobile-modal-preview)) :is(#myTab, .graphic-data-modal-tabs).nav-tabs > .nav-item {
     display: grid;
-    flex: 1 1 0;
+    grid-column: span 2;
     min-width: 0;
-    margin-bottom: -2px;
-  }
-
-  :where(.modal-content:not(.gd-mobile-modal-preview)) :is(#myTab, .graphic-data-modal-tabs).nav-tabs > .nav-item:nth-child(1 of .nav-item:not(:has(> .nav-link[style*="display: none"]))):nth-last-child(1 of .nav-item:not(:has(> .nav-link[style*="display: none"]))) {
-    flex: 0 1 auto;
+    margin-bottom: 0;
   }
 
   :where(.modal-content:not(.gd-mobile-modal-preview)) :is(#myTab, .graphic-data-modal-tabs).nav-tabs > .nav-item:has(> .nav-link[style*="display: none"]) {
@@ -220,67 +280,58 @@
 
   :where(.modal-content:not(.gd-mobile-modal-preview)) :is(#myTab, .graphic-data-modal-tabs).nav-tabs .nav-link {
     height: auto;
-    min-height: 67px;
+    min-height: calc(2lh + 24px);
     margin-bottom: 0;
-    padding-inline: clamp(8px, 1.4vw, 22px);
+    padding: 10px clamp(8px, 1.4vw, 22px);
+    border: 2px solid var(--bs-border-color, #cbd2d9);
+    line-height: 1.25;
     white-space: normal;
     overflow-wrap: anywhere;
   }
 
   :where(.modal-content:not(.gd-mobile-modal-preview)) :is(#myTab, .graphic-data-modal-tabs).nav-tabs .nav-link.active {
     height: auto;
-    position: relative;
-    background: var(--modal-selected-tab-background, var(--bs-nav-tabs-link-active-bg, #fff));
-    border-bottom-color: var(--modal-selected-tab-background, var(--bs-nav-tabs-link-active-bg, #fff));
-    opacity: 1;
+  }
+
+  :where(.modal-content:not(.gd-mobile-modal-preview)) :is(#myTab, .graphic-data-modal-tabs).nav-tabs:has(> .nav-item > .nav-link:not([style*="display: none"])) {
+    padding-bottom: 30px;
+  }
+
+  :where(.modal-content:not(.gd-mobile-modal-preview)) :is(#myTab, .graphic-data-modal-tabs).nav-tabs > :is(:nth-child(1 of .nav-item:not(:has(> .nav-link[style*="display: none"]))):nth-last-child(1 of .nav-item:not(:has(> .nav-link[style*="display: none"]))), :nth-child(3 of .nav-item:not(:has(> .nav-link[style*="display: none"]))):nth-last-child(1 of .nav-item:not(:has(> .nav-link[style*="display: none"])))) {
+    grid-column: 1 / -1;
+    justify-self: center;
+    min-width: calc((100% - 2 * var(--modal-tab-gap)) / 3);
+    max-width: 100%;
+  }
+
+  :where(.modal-content:not(.gd-mobile-modal-preview)) :is(#myTab, .graphic-data-modal-tabs).nav-tabs > :where(:nth-child(1 of .nav-item:not(:has(> .nav-link[style*="display: none"]))):nth-last-child(1 of .nav-item:not(:has(> .nav-link[style*="display: none"]))), :nth-child(3 of .nav-item:not(:has(> .nav-link[style*="display: none"]))):nth-last-child(1 of .nav-item:not(:has(> .nav-link[style*="display: none"])))) > .nav-link {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  :where(.modal-content:not(.gd-mobile-modal-preview)) :is(#myTab, .graphic-data-modal-tabs).nav-tabs > :is(:nth-child(1 of .nav-item:not(:has(> .nav-link[style*="display: none"]))):nth-last-child(2 of .nav-item:not(:has(> .nav-link[style*="display: none"]))), :nth-child(2 of .nav-item:not(:has(> .nav-link[style*="display: none"]))):nth-last-child(1 of .nav-item:not(:has(> .nav-link[style*="display: none"]))), :nth-child(1 of .nav-item:not(:has(> .nav-link[style*="display: none"]))):nth-last-child(3 of .nav-item:not(:has(> .nav-link[style*="display: none"]))), :nth-child(2 of .nav-item:not(:has(> .nav-link[style*="display: none"]))):nth-last-child(2 of .nav-item:not(:has(> .nav-link[style*="display: none"]))), :nth-child(1 of .nav-item:not(:has(> .nav-link[style*="display: none"]))):nth-last-child(4 of .nav-item:not(:has(> .nav-link[style*="display: none"]))), :nth-child(2 of .nav-item:not(:has(> .nav-link[style*="display: none"]))):nth-last-child(3 of .nav-item:not(:has(> .nav-link[style*="display: none"]))), :nth-child(3 of .nav-item:not(:has(> .nav-link[style*="display: none"]))):nth-last-child(2 of .nav-item:not(:has(> .nav-link[style*="display: none"]))), :nth-child(4 of .nav-item:not(:has(> .nav-link[style*="display: none"]))):nth-last-child(1 of .nav-item:not(:has(> .nav-link[style*="display: none"])))) {
+    grid-column: span 3;
+  }
+
+  /* Center an incomplete second row using the same pill widths. */
+  :where(.modal-content:not(.gd-mobile-modal-preview)) :is(#myTab, .graphic-data-modal-tabs).nav-tabs > :nth-child(4 of .nav-item:not(:has(> .nav-link[style*="display: none"]))):nth-last-child(2 of .nav-item:not(:has(> .nav-link[style*="display: none"]))) {
+    grid-column: 2 / span 2;
   }
 }
 
 /* Content panel */
 :where(.modal-content) :is(#myTabContent, .graphic-data-modal-panes).tab-content{
-  margin-top: 2% !important;
+  margin-top: 0 !important;
   margin-left: 1% !important;
   margin-right: 1% !important;
-  padding: 12px 12px 14px;
+  padding: 0 12px 14px;
   /* border: 1px solid rgba(0,0,0,0.12); */
   border-top: 0;
   border-radius: 0 !important;
   background: #fff;
 
   min-width: 0; /* critical for big injected figures */
-}
-
-/* Accordion menu styling */
-:where(.modal-content) :is(#accordion-container, .graphic-data-modal-accordion) .accordion-item{
-  border-radius: 0 !important;
-  overflow: hidden;
-  border-bottom: 1px solid rgba(0,0,0,0.12);
-  /* border-radius: 4 !important;  */
-}
-
-:where(.modal-content) :is(#accordion-container, .graphic-data-modal-accordion) .accordion-button{
-  background: #003b71;
-  color: #fff;
-  font-weight: 400;
-  padding: 12px 14px;
-  border-radius: 4 !important;
-}
-
-:where(.modal-content) :is(#accordion-container, .graphic-data-modal-accordion) .accordion-button::after{
-  filter: brightness(0) invert(1);
-}
-
-:where(.modal-content) .accordian {
-  --bs-accordion-border-width: 0px;
-}
-
-:where(.modal-content) :is(#accordion-container, .graphic-data-modal-accordion) .accordion-body{
-  background: #fff;
-  color: #111;
-  padding: 12px 14px;
-  border-bottom: 1px solid var(--bs-accordion-border-color);
-  border-right: 1px solid var(--bs-accordion-border-color);
-  border-left: 1px solid var(--bs-accordion-border-color);
 }
 
 /* Collapse safety */
@@ -322,7 +373,6 @@
 
 
 /* Shared modal details, including root-document scene popups. */
-:where(.modal-content) :is(#myTab, .graphic-data-modal-tabs).nav-tabs .nav-link.active::after,
 :where(.modal-content) :is(#myTab, .graphic-data-modal-tabs).nav-tabs .nav-item.show .nav-link::after {
   content: '▼';
   font-size: .9em;
@@ -489,74 +539,4 @@ dialog.graphic-data-scene-root-modal .graphic-data-modal-accordion {
   width: 100% !important;
 }
 
-.graphic-data-figure-display .modebar-container {
-  position: absolute !important;
-  inset: 0 0 auto auto !important;
-  width: 100% !important;
-  height: 100% !important;
-  z-index: 1001 !important;
-  pointer-events: none !important;
-}
-
-.graphic-data-figure-display .modebar {
-  position: absolute !important;
-  top: 2px !important;
-  right: 2px !important;
-  left: auto !important;
-  display: flex !important;
-  flex-flow: row nowrap !important;
-  align-items: center !important;
-  justify-content: flex-end !important;
-  width: auto !important;
-  height: auto !important;
-  white-space: nowrap !important;
-  pointer-events: all !important;
-}
-
-.graphic-data-figure-display .modebar-group {
-  display: flex !important;
-  flex-flow: row nowrap !important;
-  align-items: center !important;
-  float: none !important;
-  clear: none !important;
-  width: auto !important;
-  height: 22px !important;
-  min-width: 0 !important;
-  min-height: 0 !important;
-  margin: 0 0 0 8px !important;
-  padding: 0 !important;
-  white-space: nowrap !important;
-}
-
-.graphic-data-figure-display .modebar-group:first-child {
-  margin-left: 0 !important;
-}
-
-.graphic-data-figure-display .modebar-btn {
-  display: inline-flex !important;
-  flex: 0 0 auto !important;
-  align-items: center !important;
-  justify-content: center !important;
-  float: none !important;
-  clear: none !important;
-  width: 22px !important;
-  height: 22px !important;
-  min-width: 22px !important;
-  min-height: 22px !important;
-  margin: 0 !important;
-  padding: 3px 4px !important;
-  line-height: 1 !important;
-  text-decoration: none !important;
-  pointer-events: all !important;
-}
-
-.graphic-data-figure-display .modebar-btn svg {
-  position: static !important;
-  display: block !important;
-  width: 1em !important;
-  height: 1em !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  flex: 0 0 auto !important;
-}
 /* GRAPHIC_DATA_BLOCK_STYLES_END */

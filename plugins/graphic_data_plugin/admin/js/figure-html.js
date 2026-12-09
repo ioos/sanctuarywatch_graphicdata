@@ -1425,7 +1425,7 @@ export async function createFigureHtml(
 						width: 100%;
 						max-width: none;
 						margin: 0 auto;
-						padding: 12px;
+						padding: 12px 1rem;
 					}
 
 					.figure-information-bar {
@@ -1663,22 +1663,32 @@ export async function createFigureHtml(
 
 					@media screen and (max-width: 767px) {
 						.figure-embed-document {
-							padding: 8px;
+							padding-block: 8px;
 						}
 
 						.figure-footer-link {
-							color: rgba(68, 68, 68, 0.55);
-							font-size: 0.65rem;
-							text-decoration: none;
+							font-size: .8em;
+							white-space: nowrap;
+						}
+
+						.figure-footer {
+							container-type: inline-size;
 						}
 
 						.figure-footer-links {
-							display: flex;
-							justify-content: space-between;
-							align-items: center;
-							width: 100%;
-							gap: 1rem;
+							align-items: flex-start;
+							gap: clamp(2px, 1.35cqi, 8px);
+							font-size: min(1rem, 4cqi);
 						}
+
+						.figure-footer-resources {
+							flex-wrap: nowrap;
+							align-items: flex-start;
+							gap: clamp(3px, 1.65cqi, 10px);
+						}
+
+						.figure-footer-resources svg { width: 1em; height: 1em; }
+						.figure-footer-resources > .figure-footer-link { margin-inline-start: 0; }
 
 						.caption {
 							width: 100%;

@@ -606,13 +606,6 @@ export default function Edit({ attributes, setAttributes, clientId }) {
 					await window.Plotly.relayout(plotDiv, plotlyLayout);
 				}
 
-				plotDiv?.querySelectorAll('.modebar-group').forEach((group) => {
-					group.style.setProperty('background-color', 'transparent', 'important');
-				});
-				plotDiv?.querySelectorAll('.modebar-btn .icon path').forEach((path) => {
-					path.style.setProperty('fill', 'rgba(68, 68, 68, 0.7)', 'important');
-				});
-
 				if (
 					plotDiv &&
 					targetElement &&
