@@ -1,6 +1,13 @@
 <?php
-/** Admin-only Site Analytics view. */
-if ( ! defined( 'ABSPATH' ) ) { exit; }
+/**
+ * Admin-only Site Analytics view, included by Graphic_Data_Site_Analytics::page().
+ *
+ * @package Graphic_Data_Plugin
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 ?>
 <div class="wrap gd-analytics">
 	<h1>Site Analytics</h1>
@@ -13,19 +20,23 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 		<div class="gd-connection">
 			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" enctype="multipart/form-data">
 				<input type="hidden" name="action" value="gd_analytics_save">
-				<?php wp_nonce_field( self::PAGE ); ?>
+				<?php wp_nonce_field( Graphic_Data_Site_Analytics::PAGE ); ?>
 				<h2>Connect a GA4 property</h2>
 				<p>Use a service account with Viewer access. Your existing tags and tracking settings stay in place.</p>
 				<p><label for="gd-property">GA4 Property ID</label><input id="gd-property" name="property" type="text" inputmode="numeric" pattern="[1-9][0-9]*" required value="<?php echo esc_attr( $settings['property'] ); ?>" placeholder="123456789"><span class="description">Numeric Property ID from GA4 Admin → Property details. Not a G- or GTM- ID.</span></p>
 				<p><label for="gd-hostname">Reported hostname</label><input id="gd-hostname" name="hostname" type="text" required value="<?php echo esc_attr( $settings['hostname'] ); ?>" placeholder="www.example.org"><span class="description">Exactly one hostname as recorded by GA4, without https:// or a path. The content IDs must match this WordPress installation.</span></p>
 				<p><label for="gd-credential">Service-account JSON key</label><input id="gd-credential" name="credential" type="file" accept=".json,application/json" <?php echo empty( $settings['credential'] ) ? 'required' : ''; ?>><span class="description">The key is encrypted in a non-autoloaded WordPress option, never placed in the media library or returned to the browser. Leave blank to keep the current key. Upload again if WordPress security salts change.</span></p>
-				<?php if ( $settings['email'] ) : ?><p><strong>Saved service account:</strong> <code><?php echo esc_html( $settings['email'] ); ?></code></p><?php endif; ?>
+				<?php if ( $settings['email'] ) : ?>
+					<p><strong>Saved service account:</strong> <code><?php echo esc_html( $settings['email'] ); ?></code></p>
+				<?php endif; ?>
 				<fieldset><legend><strong>Post-ID event parameters</strong></legend><p class="description">Case-sensitive parameter names registered as event-scoped custom dimensions in GA4.</p>
-				<?php foreach ( array( 'scene', 'figure', 'modal' ) as $type ) : ?>
-					<p><label for="gd-<?php echo esc_attr( $type ); ?>-dimension"><?php echo esc_html( ucfirst( $type ) ); ?> ID parameter</label><input id="gd-<?php echo esc_attr( $type ); ?>-dimension" name="<?php echo esc_attr( $type ); ?>_dimension" value="<?php echo esc_attr( $settings[ $type . '_dimension' ] ); ?>" required pattern="[A-Za-z][A-Za-z0-9_]{0,39}"></p>
+				<?php foreach ( array( 'scene', 'figure', 'modal' ) as $graphic_data_type ) : ?>
+					<p><label for="gd-<?php echo esc_attr( $graphic_data_type ); ?>-dimension"><?php echo esc_html( ucfirst( $graphic_data_type ) ); ?> ID parameter</label><input id="gd-<?php echo esc_attr( $graphic_data_type ); ?>-dimension" name="<?php echo esc_attr( $graphic_data_type ); ?>_dimension" value="<?php echo esc_attr( $settings[ $graphic_data_type . '_dimension' ] ); ?>" required pattern="[A-Za-z][A-Za-z0-9_]{0,39}"></p>
 				<?php endforeach; ?>
 				</fieldset>
-				<p class="gd-actions"><button type="submit" class="button button-primary">Save connection</button> <button type="button" class="button" id="gd-test">Test connection</button> <?php if ( $settings['credential'] ) : ?><button type="submit" class="button" name="disconnect" value="1" formnovalidate>Disconnect</button><?php endif; ?></p>
+				<p class="gd-actions"><button type="submit" class="button button-primary">Save connection</button> <button type="button" class="button" id="gd-test">Test connection</button> <?php if ( $settings['credential'] ) : ?>
+					<button type="submit" class="button" name="disconnect" value="1" formnovalidate>Disconnect</button>
+				<?php endif; ?></p>
 				<p id="gd-test-result" role="status" aria-live="polite">Save changes before testing. Saving alone does not verify access.</p>
 			</form>
 			<div class="gd-instructions">
@@ -47,9 +58,13 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 	<section class="gd-panel" aria-labelledby="gd-report-heading">
 		<h2 id="gd-report-heading">Usage reports</h2>
 		<form id="gd-filters" class="gd-filters">
-			<p><label for="gd-start">Start date</label><input type="date" id="gd-start" name="start" required value="<?php echo esc_attr( wp_date( 'Y-m-d', strtotime( '-30 days' ) ) ); ?>"></p>
-			<p><label for="gd-end">End date</label><input type="date" id="gd-end" name="end" required value="<?php echo esc_attr( wp_date( 'Y-m-d', strtotime( '-1 day' ) ) ); ?>" max="<?php echo esc_attr( wp_date( 'Y-m-d' ) ); ?>"></p>
-			<p><label for="gd-instance">Current instance</label><select id="gd-instance"><option value="all">All instances</option><option value="0">Unmapped content</option><?php foreach ( $instances as $instance ) : ?><option value="<?php echo esc_attr( $instance->ID ); ?>"><?php echo esc_html( get_the_title( $instance->ID ) ); ?></option><?php endforeach; ?></select></p>
+			<p><label for="gd-start">Start date</label><input type="date" id="gd-start" name="start" required value="<?php echo esc_attr( (string) wp_date( 'Y-m-d', strtotime( '-30 days' ) ) ); ?>"></p>
+			<p><label for="gd-end">End date</label><input type="date" id="gd-end" name="end" required value="<?php echo esc_attr( (string) wp_date( 'Y-m-d', strtotime( '-1 day' ) ) ); ?>" max="<?php echo esc_attr( (string) wp_date( 'Y-m-d' ) ); ?>"></p>
+			<p><label for="gd-instance">Current instance</label><select id="gd-instance"><option value="all">All instances</option><option value="0">Unmapped content</option>
+				<?php foreach ( $instances as $graphic_data_instance ) : ?>
+					<option value="<?php echo esc_attr( (string) $graphic_data_instance->ID ); ?>"><?php echo esc_html( get_the_title( $graphic_data_instance->ID ) ); ?></option>
+				<?php endforeach; ?>
+			</select></p>
 			<p><button type="submit" class="button button-primary" id="gd-generate">Generate reports</button></p>
 			<p><label class="gd-inline"><input type="checkbox" id="gd-fresh"> Refresh from Google</label></p>
 		</form>
@@ -58,9 +73,16 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 		<div id="gd-errors" aria-live="polite"></div>
 	</section>
 	<div id="gd-results" hidden>
-		<?php foreach ( array( 'scenes' => 'Scene usage', 'figures' => 'Figure usage', 'interactions' => 'Content interactions' ) as $section => $title ) : ?>
-		<section class="gd-panel gd-report" id="gd-<?php echo esc_attr( $section ); ?>" data-section="<?php echo esc_attr( $section ); ?>">
-			<div class="gd-report-heading"><h2><?php echo esc_html( $title ); ?></h2><span class="gd-total"></span></div>
+		<?php
+		$graphic_data_sections = array(
+			'scenes'       => 'Scene usage',
+			'figures'      => 'Figure usage',
+			'interactions' => 'Content interactions',
+		);
+		foreach ( $graphic_data_sections as $graphic_data_section => $graphic_data_title ) :
+			?>
+		<section class="gd-panel gd-report" id="gd-<?php echo esc_attr( $graphic_data_section ); ?>" data-section="<?php echo esc_attr( $graphic_data_section ); ?>">
+			<div class="gd-report-heading"><h2><?php echo esc_html( $graphic_data_title ); ?></h2><span class="gd-total"></span></div>
 			<p class="gd-report-note"></p>
 			<div class="gd-chart" aria-label="Daily event counts"></div>
 			<h3>Most-used content</h3><div class="gd-bars"></div>

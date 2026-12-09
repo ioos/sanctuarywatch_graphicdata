@@ -69,13 +69,16 @@ permalink: /function_documentation/files/plugins-graphic-data-plugin-includes-fi
             <div class="phpdocumentor-column -nine phpdocumentor-content">
                                 <section>
                                         <ul class="phpdocumentor-breadcrumbs">
-            <li class="phpdocumentor-breadcrumb"><a href="packages/Application.html">Application</a></li>
+            <li class="phpdocumentor-breadcrumb"><a href="packages/Graphic.html">Graphic</a></li>
+            <li class="phpdocumentor-breadcrumb"><a href="packages/Graphic-Data.html">Data</a></li>
+            <li class="phpdocumentor-breadcrumb"><a href="packages/Graphic-Data-Plugin.html">Plugin</a></li>
     </ul>
 
     <article class="phpdocumentor-element -file">
         <h2 class="phpdocumentor-content__title">figure-delete-handler.php</h2>
 
-        
+            <p class="phpdocumentor-summary">Deletes a figure&#039;s data folder when the figure is permanently deleted.</p>
+
         
         
         
@@ -107,8 +110,9 @@ permalink: /function_documentation/files/plugins-graphic-data-plugin-includes-fi
             <dt class="phpdocumentor-table-of-contents__entry -function -">
     <a class="" href="namespaces/default.html#function_graphic_data_delete_figure_folder">graphic_data_delete_figure_folder()</a>
     <span>
-                                &nbsp;: mixed    </span>
+                                &nbsp;: void    </span>
 </dt>
+<dd>Delete wp-content/data/figure_&lt;ID&gt;/ and everything in it.</dd>
 
     </dl>
 
@@ -130,25 +134,30 @@ permalink: /function_documentation/files/plugins-graphic-data-plugin-includes-fi
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/includes/figures/figure-delete-handler.php"><a href="files/plugins-graphic-data-plugin-includes-figures-figure-delete-handler.html"><abbr title="plugins/graphic_data_plugin/includes/figures/figure-delete-handler.php">figure-delete-handler.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">3</span>
+    <span class="phpdocumentor-element-found-in__line">16</span>
 
     </aside>
 
-    
+        <p class="phpdocumentor-summary">Delete wp-content/data/figure_&lt;ID&gt;/ and everything in it.</p>
+
     
     <code class="phpdocumentor-code phpdocumentor-signature ">
     <span class="phpdocumentor-signature__visibility"></span>
-                    <span class="phpdocumentor-signature__name">graphic_data_delete_figure_folder</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">mixed&nbsp;</span><span class="phpdocumentor-signature__argument__name">$post_id</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">mixed</span></code>
+                    <span class="phpdocumentor-signature__name">graphic_data_delete_figure_folder</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">int&nbsp;</span><span class="phpdocumentor-signature__argument__name">$post_id</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">void</span></code>
 
-    
+        <section class="phpdocumentor-description"><p>Action callback for <code class="prettyprint">before_delete_post</code>; does nothing for other post types.</p>
+</section>
+
         <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
     <dl class="phpdocumentor-argument-list">
                     <dt class="phpdocumentor-argument-list__entry">
                 <span class="phpdocumentor-argument-list__argument__name">$post_id</span>
-                : <span class="phpdocumentor-argument-list__argument__type">mixed</span>
+                : <span class="phpdocumentor-argument-list__argument__type">int</span>
                             </dt>
             <dd class="phpdocumentor-argument-list__definition">
-                
+                    <section class="phpdocumentor-description"><p>ID of the post being deleted.</p>
+</section>
+
             </dd>
             </dl>
 

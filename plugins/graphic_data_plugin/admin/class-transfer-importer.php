@@ -479,8 +479,8 @@ class Graphic_Data_Transfer_Importer {
 		if ( ! Graphic_Data_Transfer_Tsv::is_bulk_zip( $path ) ) {
 			return true;
 		}
-		if ( ! empty( $this->job['figure_only'] ) ) {
-			return new WP_Error( 'graphic_data_transfer_forbidden', 'Only administrators can make bulk imports from spreadsheets.' );
+		if ( $this->is_figure_only() ) {
+			return new WP_Error( 'graphic_data_transfer_forbidden', 'Only administrators can make bulk imports from spreadsheets. Editors can only import a package that contains a single Figure.' );
 		}
 
 		$converted = $path . '.package';
@@ -585,8 +585,11 @@ class Graphic_Data_Transfer_Importer {
 		if ( empty( $this->posts ) ) {
 			return new WP_Error( 'graphic_data_transfer_empty', 'The package contains no content.' );
 		}
-		if ( ! empty( $this->job['figure_only'] ) && ( 1 !== count( $this->posts ) || 'figure' !== reset( $this->posts )['post_type'] || ! empty( $content['terms'] ) ) ) {
-			return new WP_Error( 'graphic_data_transfer_forbidden', 'Editors can only import packages that contain a single Figure. Ask an administrator to import this package.' );
+		if ( $this->is_figure_only() ) {
+			$limited = $this->check_single_figure_package( $content );
+			if ( is_wp_error( $limited ) ) {
+				return $limited;
+			}
 		}
 
 		// Every file the content refers to must be present and intact.
@@ -607,6 +610,64 @@ class Graphic_Data_Transfer_Importer {
 		$this->zip      = $zip;
 		$this->manifest = $manifest;
 		$this->content  = $content;
+		return true;
+	}
+
+	/**
+	 * Whether this import is limited to a single Figure. Editors (users who
+	 * cannot manage_options) are always limited, whatever the job recorded
+	 * when it was created.
+	 *
+	 * @return bool
+	 */
+	private function is_figure_only() {
+		return ! empty( $this->job['figure_only'] ) || ! current_user_can( 'manage_options' );
+	}
+
+	/**
+	 * Check that a package holds exactly what an Editor's single-Figure
+	 * export holds: one Figure, no Instance Types, and only the media that
+	 * Figure links to. An export never contains other media, so extra media
+	 * means the package was put together by hand to bring in more content.
+	 *
+	 * Runs in open(), so it applies to the dry run and to every import step.
+	 *
+	 * @param array<string, mixed> $content Package content (after open() has read posts).
+	 * @return true|WP_Error
+	 */
+	private function check_single_figure_package( $content ) {
+		$message = 'Editors can only import a package that contains a single Figure, exported with the Single Figure option. This package contains more than that. Ask an administrator to import it.';
+
+		$entry = reset( $this->posts );
+		if ( 1 !== count( $this->posts ) || ! is_array( $entry ) || 'figure' !== ( $entry['post_type'] ?? '' ) || ! empty( $content['terms'] ) ) {
+			return new WP_Error( 'graphic_data_transfer_forbidden', $message );
+		}
+
+		$strings = array( (string) $entry['post_content'], (string) $entry['post_excerpt'] );
+		array_walk_recursive(
+			$entry['meta'],
+			function ( $value ) use ( &$strings ) {
+				if ( is_string( $value ) ) {
+					$strings[] = $value;
+				}
+			}
+		);
+		$haystack = implode( "\n", $strings );
+
+		$media_entries = isset( $content['media'] ) && is_array( $content['media'] ) ? $content['media'] : array();
+		foreach ( $media_entries as $media ) {
+			$urls = is_array( $media ) && isset( $media['source_urls'] ) && is_array( $media['source_urls'] ) ? array_keys( $media['source_urls'] ) : array();
+			$used = false;
+			foreach ( $urls as $url ) {
+				if ( '' !== (string) $url && false !== strpos( $haystack, (string) $url ) ) {
+					$used = true;
+					break;
+				}
+			}
+			if ( ! $used ) {
+				return new WP_Error( 'graphic_data_transfer_forbidden', $message );
+			}
+		}
 		return true;
 	}
 

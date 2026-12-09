@@ -306,6 +306,47 @@ function graphic_data_single_instance_check() {
 }
 
 /**
+ * Build the <img> tag for an instance tile on the front page.
+ *
+ * When the tile URL belongs to a Media Library attachment, the image is output with
+ * srcset/sizes so browsers download a resized copy that fits the card instead of the
+ * full upload. Tiles are lazy-loaded, since they sit below the front-page map.
+ *
+ * @param string $url Tile image URL from the instance_tile post meta.
+ * @param string $alt Alternative text for the image.
+ * @return string Image HTML, or an empty string when there is no URL.
+ */
+function graphic_data_instance_tile_image( $url, $alt ) {
+	if ( '' === trim( (string) $url ) ) {
+		return '';
+	}
+
+	$attributes = array(
+		'class'    => 'card-img-top',
+		'alt'      => $alt,
+		'loading'  => 'lazy',
+		'decoding' => 'async',
+		// Cards are full width below 576px, two per row below 768px, three per row above,
+		// inside a container no wider than 1320px.
+		'sizes'    => '(min-width: 1400px) 440px, (min-width: 768px) 33vw, (min-width: 576px) 50vw, 100vw',
+	);
+
+	$attachment_id = attachment_url_to_postid( $url );
+	if ( $attachment_id ) {
+		$image = wp_get_attachment_image( $attachment_id, 'large', false, $attributes );
+		if ( $image ) {
+			return $image;
+		}
+	}
+
+	return sprintf(
+		'<img class="card-img-top" src="%s" alt="%s" loading="lazy" decoding="async">',
+		esc_url( $url ),
+		esc_attr( $alt )
+	);
+}
+
+/**
  * Enqueue Google Analytics gtag.js script and initialization code.
  *
  * Retrieves the Google Analytics Measurement ID from theme settings and enqueues
@@ -437,6 +478,10 @@ add_action( 'wp_enqueue_scripts', 'graphic_data_enqueue_bootstrap' );
  * @return void
  */
 function graphic_data_enqueue_api_script() {
+	// The front page renders no figures, so skip wp-api and its jQuery, Underscore and Backbone dependencies.
+	if ( is_front_page() ) {
+		return;
+	}
 	wp_enqueue_script( 'wp-api' );
 }
 add_action( 'wp_enqueue_scripts', 'graphic_data_enqueue_api_script' );
@@ -621,20 +666,16 @@ function graphic_data_enqueue_scripts() {
 		wp_enqueue_script_module( '@graphic-data/theme-script' );
 	}
 
-	// Enqueue the theme's index.js file, but don't run on the about page.
-	if ( 'about' !== get_post_type() ) {
-		wp_register_script_module(
-			'@graphic-data/theme-index',
-			get_template_directory_uri() . '/assets/js/index.js',
-			array(),
-			graphic_data_get_theme_asset_version()
-		);
-		wp_enqueue_script_module( '@graphic-data/theme-index' );
-	}
+	// assets/js/index.js is no longer enqueued: it fetched /wp-json/wp/v2/instance on every
+	// page to fill an #instance-list element that no template outputs.
 
 	// If this variable doesn't exist then the Graphic Data plugin is not installed.
 	// Fail gracefully, by just not loading files from the plugin.
 	if ( defined( 'GRAPHIC_DATA_PLUGIN_VERSION' ) && GRAPHIC_DATA_PLUGIN_VERSION ) {
+		// The front page has no scenes, modals or figures, so these render modules are
+		// registered (other modules depend on them) but only enqueued on other pages.
+		$graphic_data_enqueue_render_modules = ! is_front_page();
+
 		// Enqueue the scene render script.
 		wp_register_script_module(
 			'@graphic-data/scene-render',
@@ -642,7 +683,9 @@ function graphic_data_enqueue_scripts() {
 			array( '@graphic-data/scene-shared', '@graphic-data/modal-render' ),
 			GRAPHIC_DATA_PLUGIN_VERSION
 		);
-		wp_enqueue_script_module( '@graphic-data/scene-render' );
+		if ( $graphic_data_enqueue_render_modules ) {
+			wp_enqueue_script_module( '@graphic-data/scene-render' );
+		}
 
 		// Enqueue the modal render module.
 		wp_register_script_module(
@@ -651,7 +694,9 @@ function graphic_data_enqueue_scripts() {
 			array( '@graphic-data/figure-render' ),
 			GRAPHIC_DATA_PLUGIN_VERSION
 		);
-		wp_enqueue_script_module( '@graphic-data/modal-render' );
+		if ( $graphic_data_enqueue_render_modules ) {
+			wp_enqueue_script_module( '@graphic-data/modal-render' );
+		}
 
 		// Enqueue the figure render module.
 		wp_register_script_module(
@@ -665,7 +710,9 @@ function graphic_data_enqueue_scripts() {
 			),
 			GRAPHIC_DATA_PLUGIN_VERSION
 		);
-		wp_enqueue_script_module( '@graphic-data/figure-render' );
+		if ( $graphic_data_enqueue_render_modules ) {
+			wp_enqueue_script_module( '@graphic-data/figure-render' );
+		}
 
 		// register the plotly utility module used for interactive figures.
 		wp_register_script_module(

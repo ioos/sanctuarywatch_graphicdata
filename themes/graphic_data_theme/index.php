@@ -239,10 +239,11 @@ foreach ( $graphic_data_terms_array as $graphic_data_term ) {
 				}
 				echo '<div class="col-12 col-sm-6 col-md-4 d-flex">';
 				echo '<div class="card w-100" >';
+				$graphic_data_tile_image_html = graphic_data_instance_tile_image( is_string( $graphic_data_tile_image ) ? $graphic_data_tile_image : '', $graphic_data_instance['post_title'] );
 				if ( 'Published' === $graphic_data_instance['instance_status'] ) {
-					echo "<a href='" . esc_url( $graphic_data_instance_link ) . "'><img class='card-img-top' src='" . esc_url( $graphic_data_tile_image ) . "' alt='" . esc_attr( $graphic_data_instance['post_title'] ) . "'></a>";
+					echo "<a href='" . esc_url( $graphic_data_instance_link ) . "'>" . $graphic_data_tile_image_html . '</a>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from escaped parts in graphic_data_instance_tile_image().
 				} else {
-					echo "<img class='card-img-top' src='" . esc_url( $graphic_data_tile_image ) . "' alt='" . esc_attr( $graphic_data_instance['post_title'] ) . "'>";
+					echo $graphic_data_tile_image_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from escaped parts in graphic_data_instance_tile_image().
 				}
 				echo '<div class="card-body">';
 				if ( 'Published' === $graphic_data_instance['instance_status'] ) {

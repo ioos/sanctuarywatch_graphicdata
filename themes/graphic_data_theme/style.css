@@ -50,6 +50,11 @@ Adjust padding of page headers
   width:100%;
 }
 
+/* Tile images carry width/height attributes for layout stability; keep them scaling with the card. */
+.card-img-top {
+  height: auto;
+}
+
 #entire_thing:has(.main-container){
   max-width: 1400px !important;
   width: 100% !important;

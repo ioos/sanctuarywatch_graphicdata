@@ -408,6 +408,8 @@ class Graphic_Data_Plugin {
 		$this->loader->add_action( 'wp_restore_post_revision', $plugin_revisions, 'finish_restore', 20, 2 );
 		$this->loader->add_action( 'before_delete_post', $plugin_revisions, 'remember_revision_data_files' );
 		$this->loader->add_action( 'deleted_post', $plugin_revisions, 'remove_revision_data_files' );
+		$this->loader->add_action( 'add_meta_boxes', $plugin_revisions, 'wrap_revisions_meta_box', 20 );
+		$this->loader->add_filter( 'hidden_meta_boxes', $plugin_revisions, 'show_revisions_meta_box', 10, 2 );
 
 		// Load class and functions associated with the optional data wipe on uninstall.
 		$plugin_deactivation_cleanup = new Graphic_Data_Deactivation_Cleanup();

@@ -90,6 +90,59 @@ class Graphic_Data_Revisions {
 	}
 
 	/**
+	 * Put the edit screen's Revisions box inside a "Post Revisions" accordion.
+	 *
+	 * Action callback for `add_meta_boxes`. Core registers `revisionsdiv`
+	 * before this action runs (and only when the post has more than one
+	 * revision). add_meta_box() ignores a 'core' box that already exists, so
+	 * the registered box's title and callback are changed in place, which
+	 * also keeps its position. Postbox headers are hidden on these screens,
+	 * so the accordion supplies the title.
+	 *
+	 * @param string $post_type Post type of the post being edited.
+	 * @return void
+	 */
+	public function wrap_revisions_meta_box( $post_type ) {
+		global $wp_meta_boxes;
+		if ( ! in_array( $post_type, self::POST_TYPES, true ) || empty( $wp_meta_boxes[ $post_type ]['normal']['core']['revisionsdiv'] ) ) {
+			return;
+		}
+		// phpcs:disable WordPress.WP.GlobalVariablesOverride.Prohibited -- Changes the registered box in place, as described above.
+		$wp_meta_boxes[ $post_type ]['normal']['core']['revisionsdiv']['title']    = __( 'Post Revisions', 'graphic-data' );
+		$wp_meta_boxes[ $post_type ]['normal']['core']['revisionsdiv']['callback'] = array( $this, 'render_revisions_meta_box' );
+		// phpcs:enable WordPress.WP.GlobalVariablesOverride.Prohibited
+	}
+
+	/**
+	 * Show the Revisions box on these screens.
+	 *
+	 * Filter callback for `hidden_meta_boxes`. Core hides `revisionsdiv` by
+	 * default, and Screen Options (where it could be shown) is disabled.
+	 *
+	 * @param string[]  $hidden Hidden meta box IDs.
+	 * @param WP_Screen $screen Current screen.
+	 * @return string[]
+	 */
+	public function show_revisions_meta_box( $hidden, $screen ) {
+		if ( ! in_array( $screen->post_type, self::POST_TYPES, true ) ) {
+			return $hidden;
+		}
+		return array_values( array_diff( (array) $hidden, array( 'revisionsdiv' ) ) );
+	}
+
+	/**
+	 * Revisions box content: core's revision list in a closed accordion.
+	 *
+	 * @param WP_Post $post Post being edited.
+	 * @return void
+	 */
+	public function render_revisions_meta_box( $post ) {
+		echo '<details class="gd-post-revisions"><summary>' . esc_html__( 'Post Revisions', 'graphic-data' ) . '</summary>';
+		post_revisions_meta_box( $post );
+		echo '</details>';
+	}
+
+	/**
 	 * Add each field to the fields the Revisions screen compares.
 	 *
 	 * Filter callback for `_wp_post_revision_fields`. Core reads these fields

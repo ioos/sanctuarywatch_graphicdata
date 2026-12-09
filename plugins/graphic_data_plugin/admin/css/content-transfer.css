@@ -12,6 +12,30 @@
 	max-width: 1200px;
 }
 
+/*
+ * Section headings sit below the page title (WordPress's 23px h1). Sizes are
+ * set explicitly because Bootstrap, loaded on Graphic Data admin pages,
+ * makes h2 and h3 larger than the page title.
+ */
+.graphic-data-content-transfer h2 {
+	font-size: 18px;
+	line-height: 1.4;
+}
+
+.graphic-data-content-transfer h3 {
+	font-size: 15px;
+	line-height: 1.4;
+}
+
+/*
+ * The Editor notice at the top of the page. admin.css enlarges every notice
+ * (font-size: larger !important), which brings it close to the page title;
+ * the more specific selector wins over it.
+ */
+.graphic-data-content-transfer .graphic-data-content-transfer__role-notice p {
+	font-size: 14px !important;
+}
+
 .graphic-data-content-transfer__section h2 {
 	margin-top: 0;
 }
@@ -21,6 +45,21 @@
 	flex-wrap: wrap;
 	gap: 8px 24px;
 	margin-bottom: 12px;
+}
+
+.graphic-data-content-transfer__figure-filters {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0 24px;
+}
+
+.graphic-data-content-transfer__figure-filters p {
+	margin: 0 0 12px;
+}
+
+.graphic-data-content-transfer__figure-filters select,
+#graphic-data-transfer-item-figure {
+	max-width: 100%;
 }
 
 .graphic-data-content-transfer__format {
