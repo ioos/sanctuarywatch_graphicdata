@@ -1,4 +1,5 @@
 import { getModalTabOrder } from '../../../includes/modals/js/tab-order.js';
+import { mountModalTopicPicker } from '../../../includes/modals/js/modal-topic-picker.js';
 import { configureSceneFigureControls } from './figure-controls';
 import apiFetch from '@wordpress/api-fetch';
 import { appendModalGoToTop, render_tab_info, render_interactive_plots } from '@graphic-data/figure-render';
@@ -43,6 +44,10 @@ function appendLinks(doc, container, title, modal, prefix, newTab) {
 		const item = doc.createElement('li'); item.appendChild(link); list.appendChild(item);
 	}
 	if (!list.children.length) return;
+	appendAccordion(doc, container, title, prefix, list);
+}
+
+function appendAccordion(doc, container, title, prefix, content) {
 	const item = doc.createElement('div'); item.className = 'accordion-item';
 	const heading = doc.createElement('h2'); heading.className = 'accordion-header';
 	const button = doc.createElement('button');
@@ -52,13 +57,14 @@ function appendLinks(doc, container, title, modal, prefix, newTab) {
 	panel.id = container.id + '-' + prefix;
 	panel.setAttribute('role', 'region'); panel.setAttribute('aria-labelledby', button.id);
 	button.setAttribute('aria-controls', panel.id); button.setAttribute('aria-expanded', 'false');
-	const body = doc.createElement('div'); body.className = 'accordion-body'; body.appendChild(list);
+	const body = doc.createElement('div'); body.className = 'accordion-body'; body.appendChild(content);
 	button.addEventListener('click', () => {
 		const expanded = button.getAttribute('aria-expanded') !== 'true';
 		button.setAttribute('aria-expanded', String(expanded));
 		button.classList.toggle('collapsed', !expanded); panel.classList.toggle('show', expanded);
 	});
 	heading.appendChild(button); panel.appendChild(body); item.append(heading, panel); container.appendChild(item);
+	return item;
 }
 
 async function fetchFigures(modalId, signal) {
@@ -134,11 +140,26 @@ export function openSceneModal(child, config) {
 			fetchFigures(modalId, controller.signal),
 		]);
 		if (controller.signal.aborted) return;
-		dialog.querySelector('.graphic-data-modal-tagline').innerHTML = modal.modal_tagline || '';
+		const tagline = dialog.querySelector('.graphic-data-modal-tagline');
 		const links = dialog.querySelector('.graphic-data-modal-accordion');
+		if (modal.modal_tagline) {
+			const content = doc.createElement('div');
+			content.innerHTML = modal.modal_tagline;
+			const mobileTagline = appendAccordion(doc, links, 'Tagline', 'tagline', content);
+			const mobileBody = mobileTagline.querySelector('.accordion-body');
+			const mobile = window.matchMedia('(max-width: 768px)');
+			const placeTagline = () => {
+				tagline.hidden = mobile.matches;
+				mobileTagline.hidden = !mobile.matches;
+				(mobile.matches ? mobileBody : tagline).appendChild(content);
+				links.hidden = !Array.from(links.children).some(item => !item.hidden);
+			};
+			mobile.addEventListener('change', placeTagline, { signal: controller.signal });
+			placeTagline();
+		}
 		appendLinks(doc, links, 'More Info', modal, 'modal_info', config.newTabByDefault);
 		appendLinks(doc, links, 'Media', modal, 'modal_photo', true);
-		links.hidden = !links.children.length;
+		links.hidden = !Array.from(links.children).some(item => !item.hidden);
 		const tabs = dialog.querySelector('.graphic-data-modal-tabs');
 		const panes = dialog.querySelector('.graphic-data-modal-panes');
 		function activate(button, focus = false) {
@@ -179,6 +200,7 @@ export function openSceneModal(child, config) {
 			event.preventDefault(); activate(buttons[next], true);
 		});
 		if (tabs.querySelector('button')) activate(tabs.querySelector('button'));
+		controller.signal.addEventListener('abort', mountModalTopicPicker(tabs), { once: true });
 		for (const {pane, group, tab} of tabFigures) {
 			for (const [index, figure] of group.entries()) {
 				if (controller.signal.aborted) return;

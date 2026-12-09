@@ -6,6 +6,8 @@
  *  - all buttons square corners
  */
 
+@import url('modal_accordion.css');
+
  .modal-dialog.modal-lg{
   margin: 5% auto !important;
   z-index: 9999;
@@ -25,6 +27,9 @@ ul {
 }
 
 .modal-content{
+  --bs-modal-padding: 2rem;
+  --gd-mobile-accordion-border: 1px;
+  --gd-mobile-control-gap: 0.5rem;
   border-radius: 0 !important;
   overflow: hidden;
   border: 1px solid rgba(0,0,0,0.14);
@@ -42,7 +47,7 @@ ul {
 }
 
 .modal-title{
-  font-weight: 700;
+  font-weight: 600;
   font-size: calc(1.25rem);
   margin: 0;
   color: #024880;
@@ -58,7 +63,7 @@ ul {
 .modal-body{
   flex: 1 1 auto;
   overflow: auto;
-  padding: 14px 14px 18px;
+  padding: var(--bs-modal-padding);
 }
 
 /* Single column stack */
@@ -90,80 +95,11 @@ ul {
   z-index: 2;
   background: #fff;
   border-radius: 2px;
-  justify-content: center;
-  text-align: center;
   position: relative;
 }
 
-/* Accordion */
-#accordion-container .accordion-item{
-  border-radius: 0 !important;
-  overflow: hidden;
-  border: 1px solid rgba(0,0,0,0.12);
-  /* margin-bottom: 10px; */
-  border-radius: 2px;
-  justify-content: center;
-  text-align: center;
-  position: relative;
-
-}
-
-#accordion-container .accordion-button{
-  background: #003b71;
-  color: #fff;
-  font-weight: 500;
-  padding: 14px 14px;
-  font-size: 1.05rem;
-  border-radius: 0 !important;
-  justify-content: center;
-  text-align: center;
-}
-
-#accordion-container .accordion-button::after{
-  content: "";
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23ffffff' d='M1.5 5.5l6 6 6-6'/%3E%3C/svg%3E") !important;
-  background-repeat: no-repeat;
-  background-size: 1.25rem;
-  width: 1.25rem;
-  height: 1.25rem;
-  margin-left: auto;
-  position: absolute;
-  right: 33%;
-}
-
-#accordion-container .accordion-body{
-  background: #fff;
-  color: #111;
-  padding: 12px 14px;
-  text-align: left;
-}
-
-/* Keep the admin phone preview in step with the visitor's modal accordions. */
-.gd-mobile-modal-preview #accordion-container .accordion-header {
-  margin: 0;
-}
-
-.gd-mobile-modal-preview #accordion-container .accordion-button {
-  background-color: var(--gd-preview-accordion-background, #03386c);
-  color: var(--gd-preview-accordion-text, #fff);
-  position: relative;
-  justify-content: center;
-  align-items: center;
-  padding: var(--bs-accordion-btn-padding-y, 1rem) var(--bs-accordion-btn-padding-x, 1.25rem);
-  font-size: large;
-  font-weight: 400;
-}
-
-.gd-mobile-modal-preview #accordion-container .accordion-button::after {
-  right: 20px;
-  background-image: none !important;
-  background-color: currentColor;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M1.5 5.5l6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat;
-}
-
-.gd-mobile-modal-preview #myTabContent .figure > :is(.figure-info-bar, .figureTitle) {
-  box-sizing: border-box;
-  padding-inline: 1%;
+#accordion-container .accordion-item + .accordion-item {
+  margin-block-start: var(--gd-mobile-control-gap);
 }
 
 /* Collapse safety */
@@ -173,18 +109,32 @@ ul {
 
 /* Tabs as full-width “dropdown-like” buttons */
 #myTab.nav-tabs{
-  border-bottom: 0;
+  border-bottom: 2px solid rgba(0,0,0,0.12);
   display: flex;
   flex-direction: column;
-  /* gap: 10px; */
-  margin-left: 0 !important;
-  padding-left: 0;
+  row-gap: var(--gd-mobile-control-gap);
+  margin-inline: 0 !important;
+  padding-inline: var(--gd-mobile-accordion-border) !important;
+  padding-block-end: 16px !important;
 }
 
-#myTab .nav-item:last-child { 
-  width: 100%;
-  border-bottom:2px solid rgba(0,0,0,0.12);
-  padding-bottom: 4% !important;
+#myTab.nav-tabs:has(> .nav-item > .nav-link:not([style*="display: none"])) {
+  padding-block-end: 35px !important;
+}
+
+:where(.modal-content:has(#accordion-container .accordion-button)) #myTab.nav-tabs:has(> .nav-item > .nav-link:not([style*="display: none"])) {
+  border-block-start: 2px solid rgba(0, 0, 0, 0.12);
+  padding-block-start: 35px !important;
+}
+
+#myTab.nav-tabs > .nav-item,
+#myTab.nav-tabs > .nav-item > .nav-link {
+  margin-block: 0;
+}
+
+.modal-content > #myTab.nav-tabs {
+  width: auto !important;
+  margin-inline: var(--bs-modal-padding) !important;
 }
 
 #myTab .nav-item{ 
@@ -192,18 +142,40 @@ ul {
 }
 
 /* An inline block can force mobile styling in a wide editor iframe. */
+#inline-modal #myTab.nav-tabs {
+  display: flex;
+  row-gap: var(--gd-mobile-control-gap);
+}
+
 #inline-modal #myTab.nav-tabs > .nav-item {
   flex: 0 0 auto;
-  margin-bottom: 1.5px;
+}
+
+#inline-modal #myTab.nav-tabs .nav-link {
+  min-height: 0;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+}
+
+#myTab.nav-tabs .nav-link.active,
+#inline-modal .modal-content #myTab.nav-tabs > .nav-item > .nav-link.active {
+  background-color: var(--gd-modal-control-background, #03386c) !important;
+  border-color: var(--gd-modal-control-background, #03386c);
+  color: var(--gd-modal-control-text, #fff) !important;
+  font-weight: 550 !important;
+}
+
+#myTab.nav-tabs .nav-link.active::after,
+#inline-modal .modal-content #myTab.nav-tabs > .nav-item > .nav-link.active::after {
+  content: none;
 }
 
 #myTab .nav-link{
-  width: 92% !important;
+  width: 100% !important;
   text-align: left !important;
-  margin-left: 4% !important;
-  margin-right: 4% !important;
   padding: 14px 16px !important;
-  border-radius: 10px !important;
+  border-radius: 999px !important;
   border: 2px solid rgba(0,0,0,0.15);
   background: #fff !important;
   color: #0b2e4f !important;
@@ -263,12 +235,6 @@ details > p > p {
 }
 
 
-
-#myTab .nav-link.active{
-  content: "▼";
-  /* box-shadow: 0 1px 0 rgba(0,0,0,0.12); */
-  border-radius: 10px;
-}
 
 /* In case you inject inline display:block */
 #myTab .nav-link[style*="display: block"]{

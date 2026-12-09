@@ -577,7 +577,6 @@ class Graphic_Data_Modal {
 			'tabs' => 'Tabs (# of Figures)<br><span style="font-weight:normal; font-size:0.9em; color:#666;"><a href="https://ioos.github.io/sanctuarywatch_graphicdata/figures/#status" target="_blank">Bold = no live figures</a></span>',
 			'modal_published' => 'Published',
 			'status' => 'Status',
-			'graphic_data_post_id' => 'ID',
 		);
 		return $columns;
 	}

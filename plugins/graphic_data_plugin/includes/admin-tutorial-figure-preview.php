@@ -299,7 +299,7 @@ class Graphic_Data_Tutorial_Figure_Preview {
 							width: 100%;
 							max-width: none;
 							margin: 0 auto;
-							padding: 12px;
+							padding: 12px 1rem;
 						}
 
 						.figure-information-bar {
@@ -516,7 +516,7 @@ class Graphic_Data_Tutorial_Figure_Preview {
 
 						@media screen and (max-width: 767px) {
 							.figure-embed-document {
-								padding: 8px;
+								padding-block: 8px;
 							}
 
 							.figure-information-bar {

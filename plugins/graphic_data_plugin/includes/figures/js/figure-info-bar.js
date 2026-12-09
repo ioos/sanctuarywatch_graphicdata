@@ -15,23 +15,31 @@ export const FIGURE_INFO_TOOLTIP_CSS = `
 
 export const FIGURE_INFO_BAR_CSS = `
         .figure-info-bar { width: 100%; container: figure-info / inline-size; }
-        .figure-info-layout, .figure-info-controls {
-            display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+        .figure > .separator > hr { margin-block-end: 0; }
+        .separator + .figure-info-bar, .figure-info-bar-first { padding-block-start: 30px; }
+        .figure-info-layout {
+            display: flex; align-items: center; gap: 12px;
         }
-        .figure-info-layout { justify-content: space-between; }
-        .figure-info-controls { justify-content: flex-end; margin-inline-start: auto; }
+        .figure-info-controls {
+            display: flex; flex: 1; flex-wrap: wrap; min-width: 0;
+            align-items: center; justify-content: flex-end; gap: inherit;
+        }
         .figure-info-resources, .figure-info-actions { display: contents; }
+        .figure-info-index { text-align: left; white-space: nowrap; }
         ${FIGURE_INFO_TOOLTIP_CSS}
         @container figure-info (max-width: 36rem) {
-            .figure-info-layout { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; gap: 8px 12px; }
-            .figure-info-bar-first .figure-info-layout { padding-block-start: 5px; }
-            .figure-info-controls { display: contents; }
-            .figure-info-index { grid-area: 1 / 1; }
-            .figure-info-controls > .graphic-data-edit-figure { grid-area: 2 / 1; justify-self: start; }
-            .figure-info-resources, .figure-info-actions { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
-            .figure-info-resources { grid-area: 1 / 2 / span 2; justify-self: center; }
-            .figure-info-resources:empty { display: none; }
-            .figure-info-actions { grid-area: 1 / 3 / span 2; justify-self: end; }
+            .figure-info-layout {
+                align-items: flex-start;
+                gap: clamp(2px, 1.35cqi, 8px);
+                font-size: min(1rem, 4cqi);
+            }
+            .figure-info-controls {
+                align-items: flex-start;
+                flex-wrap: nowrap;
+                column-gap: clamp(3px, 1.65cqi, 10px);
+            }
+            .figure-info-controls svg { width: 1em; height: 1em; }
+            .figure-info-controls .figure-info-close { margin-inline-end: 0 !important; }
             .figure-info-bar .figure-info-tooltip { left: 0; transform: none; }
         }
 `;

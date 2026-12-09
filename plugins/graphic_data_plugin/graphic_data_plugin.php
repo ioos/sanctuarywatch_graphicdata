@@ -211,6 +211,16 @@ function graphic_data_ensure_public_data_dir() {
  */
 function graphic_data_register_blocks() {
 	register_block_type( __DIR__ . '/blocks/insert-figure/build' );
+	$figure_modebar_styles = 'blocks/insert-figure/src/modebar.css';
+	wp_enqueue_block_style(
+		'create-block/graphic-data-insert-figure',
+		array(
+			'handle' => 'graphic-data-figure-modebar',
+			'src'    => plugins_url( $figure_modebar_styles, __FILE__ ),
+			'path'   => __DIR__ . '/' . $figure_modebar_styles,
+			'ver'    => filemtime( __DIR__ . '/' . $figure_modebar_styles ),
+		)
+	);
 	register_block_type( __DIR__ . '/blocks/insert-modal/build' );
 	register_block_type( __DIR__ . '/blocks/insert-scene/build' );
 	register_block_type( __DIR__ . '/blocks/insert-instance/build' );
@@ -285,8 +295,87 @@ add_action( 'init', 'graphic_data_register_figure_block_meta' );
 
 add_action( 'rest_api_init', 'graphic_data_register_figure_block_routes' );
 
+/**
+ * Hide Graphic Data drafts from REST collections and search.
+ *
+ * @param array           $args    Post query arguments.
+ * @param WP_REST_Request $request REST request.
+ * @return array Filtered post query arguments.
+ */
+function graphic_data_rest_exclude_drafts( $args, $request ) {
+	// WordPress checks edit permissions for each item in editor collections.
+	if ( 'edit' === $request['context'] && 'rest_post_search_query' !== current_filter() ) {
+		return $args;
+	}
 
+	$post_types = array_intersect( array( 'about', 'scene', 'modal', 'figure' ), (array) $args['post_type'] );
+	if ( ! $post_types ) {
+		return $args;
+	}
 
+	$meta_query = array( 'relation' => 'AND' );
+	if ( ! empty( $args['meta_query'] ) ) {
+		$meta_query[] = $args['meta_query'];
+	}
+
+	foreach ( $post_types as $post_type ) {
+		$key = $post_type . '_published';
+		$meta_query[] = array(
+			'relation' => 'OR',
+			array(
+				'key'     => $key,
+				'compare' => 'NOT EXISTS',
+			),
+			array(
+				'key'     => $key,
+				'value'   => 'draft',
+				'compare' => '!=',
+			),
+		);
+	}
+
+	$args['meta_query'] = $meta_query;
+	return $args;
+}
+foreach ( array( 'about', 'scene', 'modal', 'figure', 'post_search' ) as $graphic_data_rest_type ) {
+	add_filter( "rest_{$graphic_data_rest_type}_query", 'graphic_data_rest_exclude_drafts', 20, 2 );
+}
+unset( $graphic_data_rest_type );
+
+/**
+ * Require permission to edit a draft before reading it through a post endpoint.
+ *
+ * @param mixed           $response Response or error from an earlier filter.
+ * @param array           $handler  Matched endpoint handler.
+ * @param WP_REST_Request $request  REST request.
+ * @return mixed The earlier response or a REST error.
+ */
+function graphic_data_rest_protect_draft( $response, $handler, $request ) {
+	if ( is_wp_error( $response ) || ! in_array( $request->get_method(), array( 'GET', 'HEAD' ), true ) ) {
+		return $response;
+	}
+
+	$callback = $handler['callback'];
+	$params   = $request->get_url_params();
+	if ( ! is_array( $callback ) || ! ( $callback[0] instanceof WP_REST_Posts_Controller ) || empty( $params['id'] ) ) {
+		return $response;
+	}
+
+	$post = get_post( (int) $params['id'] );
+	if ( ! $post || current_user_can( 'edit_post', $post->ID ) ) {
+		return $response;
+	}
+
+	if ( 'draft' === $post->post_status ||
+		( in_array( $post->post_type, array( 'about', 'scene', 'modal', 'figure' ), true ) &&
+			'draft' === get_post_meta( $post->ID, $post->post_type . '_published', true ) )
+	) {
+		return new WP_Error( 'rest_post_invalid_id', __( 'Invalid post ID.' ), array( 'status' => 404 ) );
+	}
+
+	return $response;
+}
+add_filter( 'rest_request_before_callbacks', 'graphic_data_rest_protect_draft', 10, 3 );
 
 /**
  * Registers REST API routes for the figure block.

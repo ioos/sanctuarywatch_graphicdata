@@ -14,6 +14,8 @@
  */
 class Graphic_Data_Admin {
 
+	public const POST_ID_POST_TYPES = array( 'instance', 'scene', 'modal', 'figure' );
+
 	/**
 	 * Append the post ID to custom post edit headings.
 	 */
@@ -21,11 +23,20 @@ class Graphic_Data_Admin {
 		global $title;
 
 		$post = get_post();
-		$post_type = $post ? get_post_type_object( $post->post_type ) : null;
-
-		if ( $post_type && ! $post_type->_builtin ) {
+		if ( $post && in_array( $post->post_type, self::POST_ID_POST_TYPES, true ) ) {
 			$title .= sprintf( ' (ID: %d)', $post->ID );
 		}
+	}
+
+	/**
+	 * Add the ID after the existing list table columns.
+	 *
+	 * @param array $columns The list table columns.
+	 * @return array The updated columns.
+	 */
+	public function add_post_id_column( $columns ) {
+		$columns['graphic_data_post_id'] = 'ID';
+		return $columns;
 	}
 
 	/**
@@ -38,6 +49,36 @@ class Graphic_Data_Admin {
 		if ( 'graphic_data_post_id' === $column ) {
 			echo esc_html( $post_id );
 		}
+	}
+
+	/**
+	 * Include exact post IDs in numeric searches on the admin list tables.
+	 *
+	 * @param string   $search The WordPress search clause.
+	 * @param WP_Query $query  The current query.
+	 * @return string The search clause.
+	 */
+	public function search_admin_posts_by_id( $search, $query ) {
+		global $pagenow, $wpdb;
+
+		if ( 'edit.php' !== $pagenow || ! is_admin() || ! is_user_logged_in() || ! $query->is_main_query()
+			|| ! in_array( $query->get( 'post_type' ), self::POST_ID_POST_TYPES, true ) ) {
+			return $search;
+		}
+
+		$term = trim( (string) $query->get( 's' ) );
+		if ( ! ctype_digit( $term ) || ! preg_match( '/^\s*AND\s+(.+)$/s', $search, $matches ) ) {
+			return $search;
+		}
+
+		$post_id = filter_var( ltrim( $term, '0' ), FILTER_VALIDATE_INT );
+		if ( ! $post_id ) {
+			return $search;
+		}
+
+		// Keep the ID match inside the search clause so all list filters still apply.
+		$id_match = $wpdb->prepare( "{$wpdb->posts}.ID = %d", $post_id );
+		return " AND ( ({$matches[1]}) OR {$id_match} ) ";
 	}
 
 	/**
@@ -186,13 +227,6 @@ class Graphic_Data_Admin {
 			add_filter(
 				'script_module_data_@graphic-data/admin-preview-buttons',
 				static function ( array $data ): array {
-					$theme_color = static function ( string $mod, string $fallback ): string {
-						$value = get_theme_mod( $mod, $fallback );
-						$value = is_string( $value ) ? sanitize_hex_color( $value ) : null;
-						return $value ? $value : $fallback;
-					};
-					$data['accordionBackground'] = $theme_color( 'theme_color_1', '#03386c' );
-					$data['accordionText']       = $theme_color( 'theme_color_2', '#ffffff' );
 					$data['desktopModalStylesVersion'] = filemtime( __DIR__ . '/css/modal_desktop_modal-dialog.css' );
 					return $data;
 				}

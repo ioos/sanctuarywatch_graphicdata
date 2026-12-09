@@ -158,13 +158,6 @@ async function renderFigureBlock(block) {
 			await window.Plotly.relayout(plotDiv, layout);
 		}
 
-		plotDiv?.querySelectorAll('.modebar-group').forEach((group) => {
-			group.style.setProperty('background-color', 'transparent', 'important');
-		});
-		plotDiv?.querySelectorAll('.modebar-btn .icon path').forEach((path) => {
-			path.style.setProperty('fill', 'rgba(68, 68, 68, 0.7)', 'important');
-		});
-
 		if (typeof ResizeObserver !== 'undefined') {
 			let previousWidth = block.clientWidth;
 			const resizeObserver = new ResizeObserver(() => {

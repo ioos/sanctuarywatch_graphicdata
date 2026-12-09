@@ -416,7 +416,6 @@ class Graphic_Data_Instance {
 			'overview_scene' => 'Overview',
 			'state' => 'State',
 			'status' => 'Status',
-			'graphic_data_post_id' => 'ID',
 		);
 		return $columns;
 	}

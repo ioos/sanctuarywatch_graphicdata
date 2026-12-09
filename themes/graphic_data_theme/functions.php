@@ -33,6 +33,8 @@ $graphic_data_customizer_settings = new Graphic_Data_Customizer_Settings();
 // Now let's call the customizer functions.
 add_action( 'customize_register', array( $graphic_data_customizer_settings, 'sanctuary_watch_customize_register' ) );
 add_action( 'wp_head', array( $graphic_data_customizer_settings, 'sanctuary_watch_customizer_css' ) );
+add_action( 'wp_head', array( $graphic_data_customizer_settings, 'modal_control_colors_css' ) );
+add_action( 'admin_head', array( $graphic_data_customizer_settings, 'modal_control_colors_css' ) );
 add_action( 'customize_register', array( $graphic_data_customizer_settings, 'remove_customizer_sections' ), 20 );
 add_action( 'customize_controls_print_footer_scripts', array( $graphic_data_customizer_settings, 'header_row_customizer_inline_script' ) );
 add_action(
