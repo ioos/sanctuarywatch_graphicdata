@@ -385,6 +385,41 @@ body > h1{
     padding-bottom: 20px;
     font-size: 1.15rem;
   }
+
+  @media (width > 768px) {
+    #myModal #myTab.nav-tabs {
+      flex-wrap: nowrap;
+      align-items: stretch;
+    }
+
+    #myModal #myTab > .nav-item {
+      display: grid;
+      flex: 1 1 0;
+      min-width: 0;
+      margin-bottom: calc(-1 * var(--bs-nav-tabs-border-width));
+    }
+
+    #myModal #myTab > .nav-item:nth-child(1 of .nav-item:not(:has(> .nav-link[style*="display: none"]))):nth-last-child(1 of .nav-item:not(:has(> .nav-link[style*="display: none"]))) {
+      flex: 0 1 auto;
+    }
+
+    #myModal #myTab > .nav-item:has(> .nav-link[style*="display: none"]) {
+      display: none;
+    }
+
+    #myModal #myTab .nav-link {
+      margin-bottom: 0;
+      padding-inline: clamp(8px, 1.4vw, 22px);
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+
+    #myModal #myTab .nav-link.active {
+      position: relative;
+      background-color: var(--bs-modal-bg, var(--bs-nav-tabs-link-active-bg));
+      border-bottom-color: var(--bs-modal-bg, var(--bs-nav-tabs-link-active-bg));
+    }
+  }
   
 
   /* Flicker animation */
@@ -584,6 +619,16 @@ input:checked + .slider:before {
 
 .slider.round:before {
   border-radius: 50%;
+}
+
+#myModal .modal-title {
+  font-weight: 700;
+}
+
+@media (max-width: 768px) {
+  #myModal .modal-title {
+    font-size: calc(1.25rem);
+  }
 }
 
 @media (min-width: 992px) {

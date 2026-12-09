@@ -42,8 +42,8 @@ ul {
 }
 
 .modal-title{
-  font-weight: 600;
-  font-size: 1.1rem;
+  font-weight: 700;
+  font-size: calc(1.25rem);
   margin: 0;
   color: #024880;
 }
@@ -189,6 +189,12 @@ ul {
 
 #myTab .nav-item{ 
   width: 100%;
+}
+
+/* An inline block can force mobile styling in a wide editor iframe. */
+#inline-modal #myTab.nav-tabs > .nav-item {
+  flex: 0 0 auto;
+  margin-bottom: 1.5px;
 }
 
 #myTab .nav-link{

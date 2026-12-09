@@ -178,6 +178,9 @@ class Graphic_Data_Plugin {
 			GRAPHIC_DATA_PLUGIN_VERSION
 		);
 
+		// Site Analytics is temporarily disabled pending reporting requirements.
+		// Leave its class unregistered so the menu, assets, and admin endpoints stay disabled.
+
 		require_once plugin_dir_path( __DIR__ ) . 'admin/class-content-transfer.php';
 
 		new Graphic_Data_Content_Transfer(
@@ -230,6 +233,10 @@ class Graphic_Data_Plugin {
 		$this->loader->add_action( 'admin_enqueue_scripts', $plugin_admin, 'enqueue_scripts', 10 );
 		$this->loader->add_action( 'login_head', $plugin_admin, 'add_favicon' );
 		$this->loader->add_action( 'admin_head', $plugin_admin, 'add_favicon' );
+		$this->loader->add_action( 'admin_head-post.php', $plugin_admin, 'add_post_id_to_edit_heading' );
+		foreach ( array( 'instance', 'scene', 'modal', 'figure' ) as $post_type ) {
+			$this->loader->add_action( "manage_{$post_type}_posts_custom_column", $plugin_admin, 'render_post_id_column', 10, 2 );
+		}
 		$this->loader->add_action( 'wp_before_admin_bar_render', $plugin_admin, 'change_admin_bar_options' );
 		$this->loader->add_action( 'admin_menu', $plugin_admin, 'change_elements_in_menu', 20 );
 		$this->loader->add_action( 'wp_dashboard_setup', $plugin_admin, 'remove_dashboard_widgets' );

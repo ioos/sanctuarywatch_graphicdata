@@ -15,6 +15,32 @@
 class Graphic_Data_Admin {
 
 	/**
+	 * Append the post ID to custom post edit headings.
+	 */
+	public function add_post_id_to_edit_heading() {
+		global $title;
+
+		$post = get_post();
+		$post_type = $post ? get_post_type_object( $post->post_type ) : null;
+
+		if ( $post_type && ! $post_type->_builtin ) {
+			$title .= sprintf( ' (ID: %d)', $post->ID );
+		}
+	}
+
+	/**
+	 * Display the post ID in the admin list table.
+	 *
+	 * @param string $column  The column slug.
+	 * @param int    $post_id The ID of the current row's post.
+	 */
+	public function render_post_id_column( $column, $post_id ) {
+		if ( 'graphic_data_post_id' === $column ) {
+			echo esc_html( $post_id );
+		}
+	}
+
+	/**
 	 * Register the stylesheets for the admin area.
 	 */
 	public function enqueue_styles() {
@@ -167,6 +193,7 @@ class Graphic_Data_Admin {
 					};
 					$data['accordionBackground'] = $theme_color( 'theme_color_1', '#03386c' );
 					$data['accordionText']       = $theme_color( 'theme_color_2', '#ffffff' );
+					$data['desktopModalStylesVersion'] = filemtime( __DIR__ . '/css/modal_desktop_modal-dialog.css' );
 					return $data;
 				}
 			);
