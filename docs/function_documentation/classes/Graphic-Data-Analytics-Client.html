@@ -69,7 +69,9 @@ permalink: /function_documentation/classes/Graphic-Data-Analytics-Client.html
             <div class="phpdocumentor-column -nine phpdocumentor-content">
                                 <section>
                                         <ul class="phpdocumentor-breadcrumbs">
-            <li class="phpdocumentor-breadcrumb"><a href="packages/Application.html">Application</a></li>
+            <li class="phpdocumentor-breadcrumb"><a href="packages/Graphic.html">Graphic</a></li>
+            <li class="phpdocumentor-breadcrumb"><a href="packages/Graphic-Data.html">Data</a></li>
+            <li class="phpdocumentor-breadcrumb"><a href="packages/Graphic-Data-Plugin.html">Plugin</a></li>
     </ul>
 
     <article class="phpdocumentor-element -class">
@@ -80,7 +82,9 @@ permalink: /function_documentation/classes/Graphic-Data-Analytics-Client.html
             <div class="phpdocumentor-element__package">
             in package
             <ul class="phpdocumentor-breadcrumbs">
-                                    <li class="phpdocumentor-breadcrumb"><a href="packages/Application.html">Application</a></li>
+                                    <li class="phpdocumentor-breadcrumb"><a href="packages/Graphic.html">Graphic</a></li>
+                                    <li class="phpdocumentor-breadcrumb"><a href="packages/Graphic-Data.html">Data</a></li>
+                                    <li class="phpdocumentor-breadcrumb"><a href="packages/Graphic-Data-Plugin.html">Plugin</a></li>
                             </ul>
         </div>
     
@@ -95,12 +99,17 @@ permalink: /function_documentation/classes/Graphic-Data-Analytics-Client.html
         <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/includes/class-analytics-client.php"><a href="files/plugins-graphic-data-plugin-includes-class-analytics-client.html"><abbr title="plugins/graphic_data_plugin/includes/class-analytics-client.php">class-analytics-client.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">5</span>
+    <span class="phpdocumentor-element-found-in__line">19</span>
 
     </aside>
 
-        
+            <p class="phpdocumentor-summary">Google Analytics Data API client for the Site Analytics page.</p>
 
+
+    <section class="phpdocumentor-description"><p>Authenticates with a service-account key that is stored encrypted and is
+never sent to the browser, and caches tokens, metadata and reports in
+transients.</p>
+</section>
 
 
 
@@ -148,14 +157,16 @@ permalink: /function_documentation/classes/Graphic-Data-Analytics-Client.html
             <dt class="phpdocumentor-table-of-contents__entry -property -private">
     <a class="" href="classes/Graphic-Data-Analytics-Client.html#property_credential">$credential</a>
     <span>
-                        &nbsp;: mixed            </span>
+                        &nbsp;: array{type: string, client_email: string, private_key: string}|<abbr title="\WP_Error">WP_Error</abbr>|null            </span>
 </dt>
+<dd>The validated service-account credential, or the error from loading it, once loaded.</dd>
 
             <dt class="phpdocumentor-table-of-contents__entry -property -private">
     <a class="" href="classes/Graphic-Data-Analytics-Client.html#property_settings">$settings</a>
     <span>
-                        &nbsp;: mixed            </span>
+                        &nbsp;: array&lt;string, string&gt;            </span>
 </dt>
+<dd>Saved connection settings (see Graphic_Data_Site_Analytics::settings()).</dd>
 
     </dl>
 
@@ -170,68 +181,77 @@ permalink: /function_documentation/classes/Graphic-Data-Analytics-Client.html
     <span>
                                 &nbsp;: mixed    </span>
 </dt>
+<dd>Create a client for the saved connection settings.</dd>
 
             <dt class="phpdocumentor-table-of-contents__entry -method -public">
     <a class="" href="classes/Graphic-Data-Analytics-Client.html#method_metadata">metadata()</a>
     <span>
-                                &nbsp;: mixed    </span>
+                                &nbsp;: array&lt;string|int, mixed&gt;|<abbr title="\WP_Error">WP_Error</abbr>    </span>
 </dt>
+<dd>The property&#039;s dimensions and metrics, cached for an hour.</dd>
 
             <dt class="phpdocumentor-table-of-contents__entry -method -public">
     <a class="" href="classes/Graphic-Data-Analytics-Client.html#method_report">report()</a>
     <span>
-                                &nbsp;: mixed    </span>
+                                &nbsp;: array&lt;string|int, mixed&gt;|<abbr title="\WP_Error">WP_Error</abbr>    </span>
 </dt>
 <dd>Fetch every row or fail explicitly; never display silently truncated totals.</dd>
 
             <dt class="phpdocumentor-table-of-contents__entry -method -public">
     <a class="" href="classes/Graphic-Data-Analytics-Client.html#method_seal">seal()</a>
     <span>
-                                &nbsp;: mixed    </span>
+                                &nbsp;: string|<abbr title="\WP_Error">WP_Error</abbr>    </span>
 </dt>
 <dd>Encrypt secrets at rest; never expose the service-account key to JavaScript.</dd>
 
             <dt class="phpdocumentor-table-of-contents__entry -method -public">
     <a class="" href="classes/Graphic-Data-Analytics-Client.html#method_unseal">unseal()</a>
     <span>
-                                &nbsp;: mixed    </span>
+                                &nbsp;: string|<abbr title="\WP_Error">WP_Error</abbr>    </span>
 </dt>
+<dd>Decrypt a value encrypted by seal().</dd>
 
             <dt class="phpdocumentor-table-of-contents__entry -method -public">
     <a class="" href="classes/Graphic-Data-Analytics-Client.html#method_validate_credentials">validate_credentials()</a>
     <span>
-                                &nbsp;: mixed    </span>
+                                &nbsp;: array{type: string, client_email: string, private_key: string}|<abbr title="\WP_Error">WP_Error</abbr>    </span>
 </dt>
+<dd>Check an uploaded service-account JSON key and keep only the fields that are needed.</dd>
 
             <dt class="phpdocumentor-table-of-contents__entry -method -private">
     <a class="" href="classes/Graphic-Data-Analytics-Client.html#method_base64url">base64url()</a>
     <span>
-                                &nbsp;: mixed    </span>
+                                &nbsp;: string    </span>
 </dt>
+<dd>URL-safe base64 without padding, as JWTs use.</dd>
 
             <dt class="phpdocumentor-table-of-contents__entry -method -private">
     <a class="" href="classes/Graphic-Data-Analytics-Client.html#method_credentials">credentials()</a>
     <span>
-                                &nbsp;: mixed    </span>
+                                &nbsp;: array{type: string, client_email: string, private_key: string}|<abbr title="\WP_Error">WP_Error</abbr>    </span>
 </dt>
+<dd>Load and validate the saved credential.</dd>
 
             <dt class="phpdocumentor-table-of-contents__entry -method -private">
     <a class="" href="classes/Graphic-Data-Analytics-Client.html#method_fingerprint">fingerprint()</a>
     <span>
-                                &nbsp;: mixed    </span>
+                                &nbsp;: string    </span>
 </dt>
+<dd>Hash of the settings, used in cache keys so a changed connection is not served stale data.</dd>
 
             <dt class="phpdocumentor-table-of-contents__entry -method -private">
     <a class="" href="classes/Graphic-Data-Analytics-Client.html#method_request">request()</a>
     <span>
-                                &nbsp;: mixed    </span>
+                                &nbsp;: array&lt;string|int, mixed&gt;|<abbr title="\WP_Error">WP_Error</abbr>    </span>
 </dt>
+<dd>Call the Analytics Data API for the saved property.</dd>
 
             <dt class="phpdocumentor-table-of-contents__entry -method -private">
     <a class="" href="classes/Graphic-Data-Analytics-Client.html#method_token">token()</a>
     <span>
-                                &nbsp;: mixed    </span>
+                                &nbsp;: string|<abbr title="\WP_Error">WP_Error</abbr>    </span>
 </dt>
+<dd>Get an access token, from the cache or by signing a JWT for the service account.</dd>
 
     </dl>
 
@@ -254,7 +274,7 @@ permalink: /function_documentation/classes/Graphic-Data-Analytics-Client.html
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/includes/class-analytics-client.php"><a href="files/plugins-graphic-data-plugin-includes-class-analytics-client.html"><abbr title="plugins/graphic_data_plugin/includes/class-analytics-client.php">class-analytics-client.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">7</span>
+    <span class="phpdocumentor-element-found-in__line">21</span>
 
     </aside>
 
@@ -284,7 +304,7 @@ permalink: /function_documentation/classes/Graphic-Data-Analytics-Client.html
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/includes/class-analytics-client.php"><a href="files/plugins-graphic-data-plugin-includes-class-analytics-client.html"><abbr title="plugins/graphic_data_plugin/includes/class-analytics-client.php">class-analytics-client.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">8</span>
+    <span class="phpdocumentor-element-found-in__line">22</span>
 
     </aside>
 
@@ -330,17 +350,18 @@ permalink: /function_documentation/classes/Graphic-Data-Analytics-Client.html
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/includes/class-analytics-client.php"><a href="files/plugins-graphic-data-plugin-includes-class-analytics-client.html"><abbr title="plugins/graphic_data_plugin/includes/class-analytics-client.php">class-analytics-client.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">10</span>
+    <span class="phpdocumentor-element-found-in__line">36</span>
 
     </aside>
 
-    
+        <p class="phpdocumentor-summary">The validated service-account credential, or the error from loading it, once loaded.</p>
+
     
     <code class="phpdocumentor-code phpdocumentor-signature ">
         <span class="phpdocumentor-signature__visibility">private</span>
-            <span class="phpdocumentor-signature__type">mixed</span>
+            <span class="phpdocumentor-signature__type">array{type: string, client_email: string, private_key: string}|<abbr title="\WP_Error">WP_Error</abbr>|null</span>
     <span class="phpdocumentor-signature__name">$credential</span>
-    </code>
+     = <span class="phpdocumentor-signature__default-value">\null</span></code>
 
     
     
@@ -367,15 +388,16 @@ permalink: /function_documentation/classes/Graphic-Data-Analytics-Client.html
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/includes/class-analytics-client.php"><a href="files/plugins-graphic-data-plugin-includes-class-analytics-client.html"><abbr title="plugins/graphic_data_plugin/includes/class-analytics-client.php">class-analytics-client.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">9</span>
+    <span class="phpdocumentor-element-found-in__line">29</span>
 
     </aside>
 
-    
+        <p class="phpdocumentor-summary">Saved connection settings (see Graphic_Data_Site_Analytics::settings()).</p>
+
     
     <code class="phpdocumentor-code phpdocumentor-signature ">
         <span class="phpdocumentor-signature__visibility">private</span>
-            <span class="phpdocumentor-signature__type">mixed</span>
+            <span class="phpdocumentor-signature__type">array&lt;string, string&gt;</span>
     <span class="phpdocumentor-signature__name">$settings</span>
     </code>
 
@@ -409,14 +431,15 @@ permalink: /function_documentation/classes/Graphic-Data-Analytics-Client.html
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/includes/class-analytics-client.php"><a href="files/plugins-graphic-data-plugin-includes-class-analytics-client.html"><abbr title="plugins/graphic_data_plugin/includes/class-analytics-client.php">class-analytics-client.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">12</span>
+    <span class="phpdocumentor-element-found-in__line">43</span>
 
     </aside>
 
-    
+        <p class="phpdocumentor-summary">Create a client for the saved connection settings.</p>
+
     <code class="phpdocumentor-code phpdocumentor-signature ">
     <span class="phpdocumentor-signature__visibility">public</span>
-                    <span class="phpdocumentor-signature__name">__construct</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">mixed&nbsp;</span><span class="phpdocumentor-signature__argument__name">$settings</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">mixed</span></code>
+                    <span class="phpdocumentor-signature__name">__construct</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">array&lt;string, string&gt;&nbsp;</span><span class="phpdocumentor-signature__argument__name">$settings</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">mixed</span></code>
 
     <div class="phpdocumentor-label-line">
         </div>
@@ -426,10 +449,12 @@ permalink: /function_documentation/classes/Graphic-Data-Analytics-Client.html
     <dl class="phpdocumentor-argument-list">
                     <dt class="phpdocumentor-argument-list__entry">
                 <span class="phpdocumentor-argument-list__argument__name">$settings</span>
-                : <span class="phpdocumentor-argument-list__argument__type">mixed</span>
+                : <span class="phpdocumentor-argument-list__argument__type">array&lt;string, string&gt;</span>
                             </dt>
             <dd class="phpdocumentor-argument-list__definition">
-                
+                    <section class="phpdocumentor-description"><p>Connection settings.</p>
+</section>
+
             </dd>
             </dl>
 
@@ -453,14 +478,15 @@ permalink: /function_documentation/classes/Graphic-Data-Analytics-Client.html
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/includes/class-analytics-client.php"><a href="files/plugins-graphic-data-plugin-includes-class-analytics-client.html"><abbr title="plugins/graphic_data_plugin/includes/class-analytics-client.php">class-analytics-client.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">118</span>
+    <span class="phpdocumentor-element-found-in__line">269</span>
 
     </aside>
 
-    
+        <p class="phpdocumentor-summary">The property&#039;s dimensions and metrics, cached for an hour.</p>
+
     <code class="phpdocumentor-code phpdocumentor-signature ">
     <span class="phpdocumentor-signature__visibility">public</span>
-                    <span class="phpdocumentor-signature__name">metadata</span><span>(</span><span class="phpdocumentor-signature__argument"><span>[</span><span class="phpdocumentor-signature__argument__type">mixed&nbsp;</span><span class="phpdocumentor-signature__argument__name">$fresh</span><span> = </span><span class="phpdocumentor-signature__argument__default-value">false</span><span> ]</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">mixed</span></code>
+                    <span class="phpdocumentor-signature__name">metadata</span><span>(</span><span class="phpdocumentor-signature__argument"><span>[</span><span class="phpdocumentor-signature__argument__type">bool&nbsp;</span><span class="phpdocumentor-signature__argument__name">$fresh</span><span> = </span><span class="phpdocumentor-signature__argument__default-value">false</span><span> ]</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">array&lt;string|int, mixed&gt;|<abbr title="\WP_Error">WP_Error</abbr></span></code>
 
     <div class="phpdocumentor-label-line">
         </div>
@@ -470,10 +496,12 @@ permalink: /function_documentation/classes/Graphic-Data-Analytics-Client.html
     <dl class="phpdocumentor-argument-list">
                     <dt class="phpdocumentor-argument-list__entry">
                 <span class="phpdocumentor-argument-list__argument__name">$fresh</span>
-                : <span class="phpdocumentor-argument-list__argument__type">mixed</span>
+                : <span class="phpdocumentor-argument-list__argument__type">bool</span>
                  = <span class="phpdocumentor-argument-list__argument__default-value">false</span>            </dt>
             <dd class="phpdocumentor-argument-list__definition">
-                
+                    <section class="phpdocumentor-description"><p>Ignore the cache.</p>
+</section>
+
             </dd>
             </dl>
 
@@ -481,7 +509,11 @@ permalink: /function_documentation/classes/Graphic-Data-Analytics-Client.html
 
         
     
-    
+            <section>
+        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
+        <span class="phpdocumentor-signature__response_type">array&lt;string|int, mixed&gt;|<abbr title="\WP_Error">WP_Error</abbr></span>
+            </section>
+
 </article>
                     <article
         class="phpdocumentor-element
@@ -497,7 +529,7 @@ permalink: /function_documentation/classes/Graphic-Data-Analytics-Client.html
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/includes/class-analytics-client.php"><a href="files/plugins-graphic-data-plugin-includes-class-analytics-client.html"><abbr title="plugins/graphic_data_plugin/includes/class-analytics-client.php">class-analytics-client.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">128</span>
+    <span class="phpdocumentor-element-found-in__line">289</span>
 
     </aside>
 
@@ -505,7 +537,7 @@ permalink: /function_documentation/classes/Graphic-Data-Analytics-Client.html
 
     <code class="phpdocumentor-code phpdocumentor-signature ">
     <span class="phpdocumentor-signature__visibility">public</span>
-                    <span class="phpdocumentor-signature__name">report</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">mixed&nbsp;</span><span class="phpdocumentor-signature__argument__name">$body</span></span><span class="phpdocumentor-signature__argument"><span>[</span><span>, </span><span class="phpdocumentor-signature__argument__type">mixed&nbsp;</span><span class="phpdocumentor-signature__argument__name">$fresh</span><span> = </span><span class="phpdocumentor-signature__argument__default-value">false</span><span> ]</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">mixed</span></code>
+                    <span class="phpdocumentor-signature__name">report</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">array&lt;string, mixed&gt;&nbsp;</span><span class="phpdocumentor-signature__argument__name">$body</span></span><span class="phpdocumentor-signature__argument"><span>[</span><span>, </span><span class="phpdocumentor-signature__argument__type">bool&nbsp;</span><span class="phpdocumentor-signature__argument__name">$fresh</span><span> = </span><span class="phpdocumentor-signature__argument__default-value">false</span><span> ]</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">array&lt;string|int, mixed&gt;|<abbr title="\WP_Error">WP_Error</abbr></span></code>
 
     <div class="phpdocumentor-label-line">
         </div>
@@ -515,17 +547,21 @@ permalink: /function_documentation/classes/Graphic-Data-Analytics-Client.html
     <dl class="phpdocumentor-argument-list">
                     <dt class="phpdocumentor-argument-list__entry">
                 <span class="phpdocumentor-argument-list__argument__name">$body</span>
-                : <span class="phpdocumentor-argument-list__argument__type">mixed</span>
+                : <span class="phpdocumentor-argument-list__argument__type">array&lt;string, mixed&gt;</span>
                             </dt>
             <dd class="phpdocumentor-argument-list__definition">
-                
+                    <section class="phpdocumentor-description"><p>runReport request body.</p>
+</section>
+
             </dd>
                     <dt class="phpdocumentor-argument-list__entry">
                 <span class="phpdocumentor-argument-list__argument__name">$fresh</span>
-                : <span class="phpdocumentor-argument-list__argument__type">mixed</span>
+                : <span class="phpdocumentor-argument-list__argument__type">bool</span>
                  = <span class="phpdocumentor-argument-list__argument__default-value">false</span>            </dt>
             <dd class="phpdocumentor-argument-list__definition">
-                
+                    <section class="phpdocumentor-description"><p>Ignore the cache.</p>
+</section>
+
             </dd>
             </dl>
 
@@ -533,7 +569,15 @@ permalink: /function_documentation/classes/Graphic-Data-Analytics-Client.html
 
         
     
-    
+            <section>
+        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
+        <span class="phpdocumentor-signature__response_type">array&lt;string|int, mixed&gt;|<abbr title="\WP_Error">WP_Error</abbr></span>
+                    &mdash;
+                <section class="phpdocumentor-description"><p>Rows, warnings, the property timezone and the fetch time.</p>
+</section>
+
+            </section>
+
 </article>
                     <article
         class="phpdocumentor-element
@@ -549,7 +593,7 @@ permalink: /function_documentation/classes/Graphic-Data-Analytics-Client.html
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/includes/class-analytics-client.php"><a href="files/plugins-graphic-data-plugin-includes-class-analytics-client.html"><abbr title="plugins/graphic_data_plugin/includes/class-analytics-client.php">class-analytics-client.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">17</span>
+    <span class="phpdocumentor-element-found-in__line">53</span>
 
     </aside>
 
@@ -557,7 +601,7 @@ permalink: /function_documentation/classes/Graphic-Data-Analytics-Client.html
 
     <code class="phpdocumentor-code phpdocumentor-signature ">
     <span class="phpdocumentor-signature__visibility">public</span>
-            <span class="phpdocumentor-signature__static">static</span>        <span class="phpdocumentor-signature__name">seal</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">mixed&nbsp;</span><span class="phpdocumentor-signature__argument__name">$value</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">mixed</span></code>
+            <span class="phpdocumentor-signature__static">static</span>        <span class="phpdocumentor-signature__name">seal</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">string&nbsp;</span><span class="phpdocumentor-signature__argument__name">$value</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">string|<abbr title="\WP_Error">WP_Error</abbr></span></code>
 
     <div class="phpdocumentor-label-line">
         </div>
@@ -567,10 +611,12 @@ permalink: /function_documentation/classes/Graphic-Data-Analytics-Client.html
     <dl class="phpdocumentor-argument-list">
                     <dt class="phpdocumentor-argument-list__entry">
                 <span class="phpdocumentor-argument-list__argument__name">$value</span>
-                : <span class="phpdocumentor-argument-list__argument__type">mixed</span>
+                : <span class="phpdocumentor-argument-list__argument__type">string</span>
                             </dt>
             <dd class="phpdocumentor-argument-list__definition">
-                
+                    <section class="phpdocumentor-description"><p>Plain text to encrypt.</p>
+</section>
+
             </dd>
             </dl>
 
@@ -578,7 +624,15 @@ permalink: /function_documentation/classes/Graphic-Data-Analytics-Client.html
 
         
     
-    
+            <section>
+        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
+        <span class="phpdocumentor-signature__response_type">string|<abbr title="\WP_Error">WP_Error</abbr></span>
+                    &mdash;
+                <section class="phpdocumentor-description"><p>Base64 of IV, tag and cipher text.</p>
+</section>
+
+            </section>
+
 </article>
                     <article
         class="phpdocumentor-element
@@ -594,14 +648,15 @@ permalink: /function_documentation/classes/Graphic-Data-Analytics-Client.html
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/includes/class-analytics-client.php"><a href="files/plugins-graphic-data-plugin-includes-class-analytics-client.html"><abbr title="plugins/graphic_data_plugin/includes/class-analytics-client.php">class-analytics-client.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">27</span>
+    <span class="phpdocumentor-element-found-in__line">70</span>
 
     </aside>
 
-    
+        <p class="phpdocumentor-summary">Decrypt a value encrypted by seal().</p>
+
     <code class="phpdocumentor-code phpdocumentor-signature ">
     <span class="phpdocumentor-signature__visibility">public</span>
-            <span class="phpdocumentor-signature__static">static</span>        <span class="phpdocumentor-signature__name">unseal</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">mixed&nbsp;</span><span class="phpdocumentor-signature__argument__name">$value</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">mixed</span></code>
+            <span class="phpdocumentor-signature__static">static</span>        <span class="phpdocumentor-signature__name">unseal</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">string&nbsp;</span><span class="phpdocumentor-signature__argument__name">$value</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">string|<abbr title="\WP_Error">WP_Error</abbr></span></code>
 
     <div class="phpdocumentor-label-line">
         </div>
@@ -611,10 +666,12 @@ permalink: /function_documentation/classes/Graphic-Data-Analytics-Client.html
     <dl class="phpdocumentor-argument-list">
                     <dt class="phpdocumentor-argument-list__entry">
                 <span class="phpdocumentor-argument-list__argument__name">$value</span>
-                : <span class="phpdocumentor-argument-list__argument__type">mixed</span>
+                : <span class="phpdocumentor-argument-list__argument__type">string</span>
                             </dt>
             <dd class="phpdocumentor-argument-list__definition">
-                
+                    <section class="phpdocumentor-description"><p>Value returned by seal().</p>
+</section>
+
             </dd>
             </dl>
 
@@ -622,7 +679,15 @@ permalink: /function_documentation/classes/Graphic-Data-Analytics-Client.html
 
         
     
-    
+            <section>
+        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
+        <span class="phpdocumentor-signature__response_type">string|<abbr title="\WP_Error">WP_Error</abbr></span>
+                    &mdash;
+                <section class="phpdocumentor-description"><p>The plain text.</p>
+</section>
+
+            </section>
+
 </article>
                     <article
         class="phpdocumentor-element
@@ -638,14 +703,15 @@ permalink: /function_documentation/classes/Graphic-Data-Analytics-Client.html
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/includes/class-analytics-client.php"><a href="files/plugins-graphic-data-plugin-includes-class-analytics-client.html"><abbr title="plugins/graphic_data_plugin/includes/class-analytics-client.php">class-analytics-client.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">36</span>
+    <span class="phpdocumentor-element-found-in__line">86</span>
 
     </aside>
 
-    
+        <p class="phpdocumentor-summary">Check an uploaded service-account JSON key and keep only the fields that are needed.</p>
+
     <code class="phpdocumentor-code phpdocumentor-signature ">
     <span class="phpdocumentor-signature__visibility">public</span>
-            <span class="phpdocumentor-signature__static">static</span>        <span class="phpdocumentor-signature__name">validate_credentials</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">mixed&nbsp;</span><span class="phpdocumentor-signature__argument__name">$json</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">mixed</span></code>
+            <span class="phpdocumentor-signature__static">static</span>        <span class="phpdocumentor-signature__name">validate_credentials</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">string&nbsp;</span><span class="phpdocumentor-signature__argument__name">$json</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">array{type: string, client_email: string, private_key: string}|<abbr title="\WP_Error">WP_Error</abbr></span></code>
 
     <div class="phpdocumentor-label-line">
         </div>
@@ -655,10 +721,12 @@ permalink: /function_documentation/classes/Graphic-Data-Analytics-Client.html
     <dl class="phpdocumentor-argument-list">
                     <dt class="phpdocumentor-argument-list__entry">
                 <span class="phpdocumentor-argument-list__argument__name">$json</span>
-                : <span class="phpdocumentor-argument-list__argument__type">mixed</span>
+                : <span class="phpdocumentor-argument-list__argument__type">string</span>
                             </dt>
             <dd class="phpdocumentor-argument-list__definition">
-                
+                    <section class="phpdocumentor-description"><p>Contents of the uploaded key file.</p>
+</section>
+
             </dd>
             </dl>
 
@@ -666,7 +734,11 @@ permalink: /function_documentation/classes/Graphic-Data-Analytics-Client.html
 
         
     
-    
+            <section>
+        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
+        <span class="phpdocumentor-signature__response_type">array{type: string, client_email: string, private_key: string}|<abbr title="\WP_Error">WP_Error</abbr></span>
+            </section>
+
 </article>
                     <article
         class="phpdocumentor-element
@@ -682,14 +754,15 @@ permalink: /function_documentation/classes/Graphic-Data-Analytics-Client.html
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/includes/class-analytics-client.php"><a href="files/plugins-graphic-data-plugin-includes-class-analytics-client.html"><abbr title="plugins/graphic_data_plugin/includes/class-analytics-client.php">class-analytics-client.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">68</span>
+    <span class="phpdocumentor-element-found-in__line">148</span>
 
     </aside>
 
-    
+        <p class="phpdocumentor-summary">URL-safe base64 without padding, as JWTs use.</p>
+
     <code class="phpdocumentor-code phpdocumentor-signature ">
     <span class="phpdocumentor-signature__visibility">private</span>
-            <span class="phpdocumentor-signature__static">static</span>        <span class="phpdocumentor-signature__name">base64url</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">mixed&nbsp;</span><span class="phpdocumentor-signature__argument__name">$value</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">mixed</span></code>
+            <span class="phpdocumentor-signature__static">static</span>        <span class="phpdocumentor-signature__name">base64url</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">string&nbsp;</span><span class="phpdocumentor-signature__argument__name">$value</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">string</span></code>
 
     <div class="phpdocumentor-label-line">
         </div>
@@ -699,10 +772,12 @@ permalink: /function_documentation/classes/Graphic-Data-Analytics-Client.html
     <dl class="phpdocumentor-argument-list">
                     <dt class="phpdocumentor-argument-list__entry">
                 <span class="phpdocumentor-argument-list__argument__name">$value</span>
-                : <span class="phpdocumentor-argument-list__argument__type">mixed</span>
+                : <span class="phpdocumentor-argument-list__argument__type">string</span>
                             </dt>
             <dd class="phpdocumentor-argument-list__definition">
-                
+                    <section class="phpdocumentor-description"><p>Value to encode.</p>
+</section>
+
             </dd>
             </dl>
 
@@ -710,7 +785,11 @@ permalink: /function_documentation/classes/Graphic-Data-Analytics-Client.html
 
         
     
-    
+            <section>
+        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
+        <span class="phpdocumentor-signature__response_type">string</span>
+            </section>
+
 </article>
                     <article
         class="phpdocumentor-element
@@ -726,14 +805,15 @@ permalink: /function_documentation/classes/Graphic-Data-Analytics-Client.html
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/includes/class-analytics-client.php"><a href="files/plugins-graphic-data-plugin-includes-class-analytics-client.html"><abbr title="plugins/graphic_data_plugin/includes/class-analytics-client.php">class-analytics-client.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">57</span>
+    <span class="phpdocumentor-element-found-in__line">127</span>
 
     </aside>
 
-    
+        <p class="phpdocumentor-summary">Load and validate the saved credential.</p>
+
     <code class="phpdocumentor-code phpdocumentor-signature ">
     <span class="phpdocumentor-signature__visibility">private</span>
-                    <span class="phpdocumentor-signature__name">credentials</span><span>(</span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">mixed</span></code>
+                    <span class="phpdocumentor-signature__name">credentials</span><span>(</span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">array{type: string, client_email: string, private_key: string}|<abbr title="\WP_Error">WP_Error</abbr></span></code>
 
     <div class="phpdocumentor-label-line">
         </div>
@@ -744,7 +824,11 @@ permalink: /function_documentation/classes/Graphic-Data-Analytics-Client.html
 
         
     
-    
+            <section>
+        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
+        <span class="phpdocumentor-signature__response_type">array{type: string, client_email: string, private_key: string}|<abbr title="\WP_Error">WP_Error</abbr></span>
+            </section>
+
 </article>
                     <article
         class="phpdocumentor-element
@@ -760,14 +844,15 @@ permalink: /function_documentation/classes/Graphic-Data-Analytics-Client.html
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/includes/class-analytics-client.php"><a href="files/plugins-graphic-data-plugin-includes-class-analytics-client.html"><abbr title="plugins/graphic_data_plugin/includes/class-analytics-client.php">class-analytics-client.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">53</span>
+    <span class="phpdocumentor-element-found-in__line">118</span>
 
     </aside>
 
-    
+        <p class="phpdocumentor-summary">Hash of the settings, used in cache keys so a changed connection is not served stale data.</p>
+
     <code class="phpdocumentor-code phpdocumentor-signature ">
     <span class="phpdocumentor-signature__visibility">private</span>
-                    <span class="phpdocumentor-signature__name">fingerprint</span><span>(</span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">mixed</span></code>
+                    <span class="phpdocumentor-signature__name">fingerprint</span><span>(</span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">string</span></code>
 
     <div class="phpdocumentor-label-line">
         </div>
@@ -778,7 +863,11 @@ permalink: /function_documentation/classes/Graphic-Data-Analytics-Client.html
 
         
     
-    
+            <section>
+        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
+        <span class="phpdocumentor-signature__response_type">string</span>
+            </section>
+
 </article>
                     <article
         class="phpdocumentor-element
@@ -794,14 +883,15 @@ permalink: /function_documentation/classes/Graphic-Data-Analytics-Client.html
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/includes/class-analytics-client.php"><a href="files/plugins-graphic-data-plugin-includes-class-analytics-client.html"><abbr title="plugins/graphic_data_plugin/includes/class-analytics-client.php">class-analytics-client.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">99</span>
+    <span class="phpdocumentor-element-found-in__line">220</span>
 
     </aside>
 
-    
+        <p class="phpdocumentor-summary">Call the Analytics Data API for the saved property.</p>
+
     <code class="phpdocumentor-code phpdocumentor-signature ">
     <span class="phpdocumentor-signature__visibility">private</span>
-                    <span class="phpdocumentor-signature__name">request</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">mixed&nbsp;</span><span class="phpdocumentor-signature__argument__name">$suffix</span></span><span class="phpdocumentor-signature__argument"><span>[</span><span>, </span><span class="phpdocumentor-signature__argument__type">mixed&nbsp;</span><span class="phpdocumentor-signature__argument__name">$body</span><span> = </span><span class="phpdocumentor-signature__argument__default-value">null</span><span> ]</span></span><span class="phpdocumentor-signature__argument"><span>[</span><span>, </span><span class="phpdocumentor-signature__argument__type">mixed&nbsp;</span><span class="phpdocumentor-signature__argument__name">$retry</span><span> = </span><span class="phpdocumentor-signature__argument__default-value">false</span><span> ]</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">mixed</span></code>
+                    <span class="phpdocumentor-signature__name">request</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">string&nbsp;</span><span class="phpdocumentor-signature__argument__name">$suffix</span></span><span class="phpdocumentor-signature__argument"><span>[</span><span>, </span><span class="phpdocumentor-signature__argument__type">array&lt;string, mixed&gt;|null&nbsp;</span><span class="phpdocumentor-signature__argument__name">$body</span><span> = </span><span class="phpdocumentor-signature__argument__default-value">null</span><span> ]</span></span><span class="phpdocumentor-signature__argument"><span>[</span><span>, </span><span class="phpdocumentor-signature__argument__type">bool&nbsp;</span><span class="phpdocumentor-signature__argument__name">$retry</span><span> = </span><span class="phpdocumentor-signature__argument__default-value">false</span><span> ]</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">array&lt;string|int, mixed&gt;|<abbr title="\WP_Error">WP_Error</abbr></span></code>
 
     <div class="phpdocumentor-label-line">
         </div>
@@ -811,24 +901,30 @@ permalink: /function_documentation/classes/Graphic-Data-Analytics-Client.html
     <dl class="phpdocumentor-argument-list">
                     <dt class="phpdocumentor-argument-list__entry">
                 <span class="phpdocumentor-argument-list__argument__name">$suffix</span>
-                : <span class="phpdocumentor-argument-list__argument__type">mixed</span>
+                : <span class="phpdocumentor-argument-list__argument__type">string</span>
                             </dt>
             <dd class="phpdocumentor-argument-list__definition">
-                
+                    <section class="phpdocumentor-description"><p>Path after the property, such as ':runReport'.</p>
+</section>
+
             </dd>
                     <dt class="phpdocumentor-argument-list__entry">
                 <span class="phpdocumentor-argument-list__argument__name">$body</span>
-                : <span class="phpdocumentor-argument-list__argument__type">mixed</span>
+                : <span class="phpdocumentor-argument-list__argument__type">array&lt;string, mixed&gt;|null</span>
                  = <span class="phpdocumentor-argument-list__argument__default-value">null</span>            </dt>
             <dd class="phpdocumentor-argument-list__definition">
-                
+                    <section class="phpdocumentor-description"><p>JSON body for a POST, or null for a GET.</p>
+</section>
+
             </dd>
                     <dt class="phpdocumentor-argument-list__entry">
                 <span class="phpdocumentor-argument-list__argument__name">$retry</span>
-                : <span class="phpdocumentor-argument-list__argument__type">mixed</span>
+                : <span class="phpdocumentor-argument-list__argument__type">bool</span>
                  = <span class="phpdocumentor-argument-list__argument__default-value">false</span>            </dt>
             <dd class="phpdocumentor-argument-list__definition">
-                
+                    <section class="phpdocumentor-description"><p>Whether this is the retry after a 401.</p>
+</section>
+
             </dd>
             </dl>
 
@@ -836,7 +932,15 @@ permalink: /function_documentation/classes/Graphic-Data-Analytics-Client.html
 
         
     
-    
+            <section>
+        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
+        <span class="phpdocumentor-signature__response_type">array&lt;string|int, mixed&gt;|<abbr title="\WP_Error">WP_Error</abbr></span>
+                    &mdash;
+                <section class="phpdocumentor-description"><p>The decoded response.</p>
+</section>
+
+            </section>
+
 </article>
                     <article
         class="phpdocumentor-element
@@ -852,14 +956,15 @@ permalink: /function_documentation/classes/Graphic-Data-Analytics-Client.html
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/includes/class-analytics-client.php"><a href="files/plugins-graphic-data-plugin-includes-class-analytics-client.html"><abbr title="plugins/graphic_data_plugin/includes/class-analytics-client.php">class-analytics-client.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">72</span>
+    <span class="phpdocumentor-element-found-in__line">159</span>
 
     </aside>
 
-    
+        <p class="phpdocumentor-summary">Get an access token, from the cache or by signing a JWT for the service account.</p>
+
     <code class="phpdocumentor-code phpdocumentor-signature ">
     <span class="phpdocumentor-signature__visibility">private</span>
-                    <span class="phpdocumentor-signature__name">token</span><span>(</span><span class="phpdocumentor-signature__argument"><span>[</span><span class="phpdocumentor-signature__argument__type">mixed&nbsp;</span><span class="phpdocumentor-signature__argument__name">$renew</span><span> = </span><span class="phpdocumentor-signature__argument__default-value">false</span><span> ]</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">mixed</span></code>
+                    <span class="phpdocumentor-signature__name">token</span><span>(</span><span class="phpdocumentor-signature__argument"><span>[</span><span class="phpdocumentor-signature__argument__type">bool&nbsp;</span><span class="phpdocumentor-signature__argument__name">$renew</span><span> = </span><span class="phpdocumentor-signature__argument__default-value">false</span><span> ]</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">string|<abbr title="\WP_Error">WP_Error</abbr></span></code>
 
     <div class="phpdocumentor-label-line">
         </div>
@@ -869,10 +974,12 @@ permalink: /function_documentation/classes/Graphic-Data-Analytics-Client.html
     <dl class="phpdocumentor-argument-list">
                     <dt class="phpdocumentor-argument-list__entry">
                 <span class="phpdocumentor-argument-list__argument__name">$renew</span>
-                : <span class="phpdocumentor-argument-list__argument__type">mixed</span>
+                : <span class="phpdocumentor-argument-list__argument__type">bool</span>
                  = <span class="phpdocumentor-argument-list__argument__default-value">false</span>            </dt>
             <dd class="phpdocumentor-argument-list__definition">
-                
+                    <section class="phpdocumentor-description"><p>Ignore a cached token.</p>
+</section>
+
             </dd>
             </dl>
 
@@ -880,7 +987,11 @@ permalink: /function_documentation/classes/Graphic-Data-Analytics-Client.html
 
         
     
-    
+            <section>
+        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
+        <span class="phpdocumentor-signature__response_type">string|<abbr title="\WP_Error">WP_Error</abbr></span>
+            </section>
+
 </article>
             </section>
 

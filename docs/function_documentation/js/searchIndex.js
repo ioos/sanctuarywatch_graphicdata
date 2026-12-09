@@ -191,6 +191,11 @@ Search.appendIndex(
             "summary": "Every\u0020exportable\u0020post\u0020of\u0020a\u0020type,\u0020sorted\u0020by\u0020title.\u0020Cached\u0020per\u0020request\nbecause\u0020the\u0020page\u0020lists\u0020Instances\u0020more\u0020than\u0020once.",
             "url": "classes/Graphic-Data-Content-Transfer.html#method_get_exportable_posts"
         },                {
+            "fqsen": "\\Graphic_Data_Content_Transfer\u003A\u003Aget_meta_id\u0028\u0029",
+            "name": "get_meta_id",
+            "summary": "A\u0020post\u0020ID\u0020stored\u0020in\u0020post\u0020meta,\u0020or\u00200\u0020if\u0020the\u0020value\u0020is\u0020not\u0020numeric.",
+            "url": "classes/Graphic-Data-Content-Transfer.html#method_get_meta_id"
+        },                {
             "fqsen": "\\Graphic_Data_Content_Transfer\u003A\u003Aget_display_title\u0028\u0029",
             "name": "get_display_title",
             "summary": "Post\u0020title,\u0020or\u0020a\u0020placeholder\u0020for\u0020untitled\u0020posts.",
@@ -1213,82 +1218,97 @@ Search.appendIndex(
         },                {
             "fqsen": "\\Graphic_Data_Site_Analytics",
             "name": "Graphic_Data_Site_Analytics",
-            "summary": "",
+            "summary": "Admin\u0020page\u0020that\u0020reports\u0020scene,\u0020figure\u0020and\u0020interaction\u0020usage\u0020from\u0020GA4.",
             "url": "classes/Graphic-Data-Site-Analytics.html"
         },                {
             "fqsen": "\\Graphic_Data_Site_Analytics\u003A\u003A__construct\u0028\u0029",
             "name": "__construct",
-            "summary": "",
+            "summary": "Register\u0020the\u0020admin\u0020hooks.",
             "url": "classes/Graphic-Data-Site-Analytics.html#method___construct"
         },                {
             "fqsen": "\\Graphic_Data_Site_Analytics\u003A\u003Amenu\u0028\u0029",
             "name": "menu",
-            "summary": "",
+            "summary": "Add\u0020the\u0020Site\u0020Analytics\u0020submenu\u0020page.",
             "url": "classes/Graphic-Data-Site-Analytics.html#method_menu"
         },                {
             "fqsen": "\\Graphic_Data_Site_Analytics\u003A\u003Asettings\u0028\u0029",
             "name": "settings",
-            "summary": "",
+            "summary": "The\u0020saved\u0020connection\u0020settings,\u0020with\u0020defaults\u0020for\u0020missing\u0020values.",
             "url": "classes/Graphic-Data-Site-Analytics.html#method_settings"
         },                {
             "fqsen": "\\Graphic_Data_Site_Analytics\u003A\u003Agroups\u0028\u0029",
             "name": "groups",
-            "summary": "",
+            "summary": "The\u0020report\u0020groups\u003A\u0020which\u0020page\u0020section,\u0020post\u0020type\u0020and\u0020GA4\u0020events\u0020each\u0020one\u0020covers.",
             "url": "classes/Graphic-Data-Site-Analytics.html#method_groups"
         },                {
             "fqsen": "\\Graphic_Data_Site_Analytics\u003A\u003Aassets\u0028\u0029",
             "name": "assets",
-            "summary": "",
+            "summary": "Enqueue\u0020the\u0020page\u0027s\u0020stylesheet\u0020and\u0020script.",
             "url": "classes/Graphic-Data-Site-Analytics.html#method_assets"
         },                {
             "fqsen": "\\Graphic_Data_Site_Analytics\u003A\u003Aauthorize\u0028\u0029",
             "name": "authorize",
-            "summary": "",
+            "summary": "Stop\u0020unless\u0020the\u0020user\u0020is\u0020an\u0020administrator\u0020with\u0020a\u0020valid\u0020nonce.",
             "url": "classes/Graphic-Data-Site-Analytics.html#method_authorize"
         },                {
             "fqsen": "\\Graphic_Data_Site_Analytics\u003A\u003Aredirect\u0028\u0029",
             "name": "redirect",
-            "summary": "",
+            "summary": "Return\u0020to\u0020the\u0020page\u0020with\u0020a\u0020notice.",
             "url": "classes/Graphic-Data-Site-Analytics.html#method_redirect"
         },                {
             "fqsen": "\\Graphic_Data_Site_Analytics\u003A\u003Asave\u0028\u0029",
             "name": "save",
-            "summary": "",
+            "summary": "Save\u0020or\u0020remove\u0020the\u0020connection\u0020settings\u0020\u0028admin\u002Dpost\u0020handler\u0029.",
             "url": "classes/Graphic-Data-Site-Analytics.html#method_save"
         },                {
             "fqsen": "\\Graphic_Data_Site_Analytics\u003A\u003Atest\u0028\u0029",
             "name": "test",
-            "summary": "",
+            "summary": "Check\u0020the\u0020connection\u0020and\u0020the\u0020custom\u0020dimensions\u0020\u0028AJAX\u0020handler\u0029.",
             "url": "classes/Graphic-Data-Site-Analytics.html#method_test"
         },                {
             "fqsen": "\\Graphic_Data_Site_Analytics\u003A\u003Ahost_filter\u0028\u0029",
             "name": "host_filter",
-            "summary": "",
+            "summary": "Report\u0020filter\u0020that\u0020keeps\u0020only\u0020events\u0020from\u0020the\u0020given\u0020hostname.",
             "url": "classes/Graphic-Data-Site-Analytics.html#method_host_filter"
+        },                {
+            "fqsen": "\\Graphic_Data_Site_Analytics\u003A\u003Adimension_names\u0028\u0029",
+            "name": "dimension_names",
+            "summary": "The\u0020API\u0020names\u0020of\u0020the\u0020dimensions\u0020in\u0020a\u0020metadata\u0020response.",
+            "url": "classes/Graphic-Data-Site-Analytics.html#method_dimension_names"
+        },                {
+            "fqsen": "\\Graphic_Data_Site_Analytics\u003A\u003Areport_rows\u0028\u0029",
+            "name": "report_rows",
+            "summary": "The\u0020rows\u0020of\u0020a\u0020report.",
+            "url": "classes/Graphic-Data-Site-Analytics.html#method_report_rows"
+        },                {
+            "fqsen": "\\Graphic_Data_Site_Analytics\u003A\u003Arow_value\u0028\u0029",
+            "name": "row_value",
+            "summary": "One\u0020dimension\u0020or\u0020metric\u0020value\u0020of\u0020a\u0020report\u0020row,\u0020such\u0020as\u0020\u0024row\u005B\u0027dimensionValues\u0027\u005D\u005B1\u005D\u005B\u0027value\u0027\u005D.",
+            "url": "classes/Graphic-Data-Site-Analytics.html#method_row_value"
         },                {
             "fqsen": "\\Graphic_Data_Site_Analytics\u003A\u003Avalidate_dates\u0028\u0029",
             "name": "validate_dates",
-            "summary": "",
+            "summary": "Check\u0020a\u0020report\u0020date\u0020range.",
             "url": "classes/Graphic-Data-Site-Analytics.html#method_validate_dates"
         },                {
             "fqsen": "\\Graphic_Data_Site_Analytics\u003A\u003A\u0024content",
             "name": "content",
-            "summary": "",
+            "summary": "Content\u0020details\u0020already\u0020looked\u0020up,\u0020keyed\u0020by\u0020\u0022type\u003AID\u0022.",
             "url": "classes/Graphic-Data-Site-Analytics.html#property_content"
         },                {
             "fqsen": "\\Graphic_Data_Site_Analytics\u003A\u003Arelated_id\u0028\u0029",
             "name": "related_id",
-            "summary": "",
+            "summary": "The\u0020post\u0020ID\u0020stored\u0020in\u0020a\u0020meta\u0020field,\u0020if\u0020it\u0020is\u0020a\u0020post\u0020of\u0020the\u0020expected\u0020type.",
             "url": "classes/Graphic-Data-Site-Analytics.html#method_related_id"
         },                {
             "fqsen": "\\Graphic_Data_Site_Analytics\u003A\u003Areport\u0028\u0029",
             "name": "report",
-            "summary": "",
+            "summary": "Build\u0020one\u0020report\u0020group,\u0020with\u0020each\u0020row\u0020matched\u0020to\u0020its\u0020current\u0020content\u0020\u0028AJAX\u0020handler\u0029.",
             "url": "classes/Graphic-Data-Site-Analytics.html#method_report"
         },                {
             "fqsen": "\\Graphic_Data_Site_Analytics\u003A\u003Apage\u0028\u0029",
             "name": "page",
-            "summary": "",
+            "summary": "Render\u0020the\u0020Site\u0020Analytics\u0020page.",
             "url": "classes/Graphic-Data-Site-Analytics.html#method_page"
         },                {
             "fqsen": "\\Graphic_Data_Site_Analytics\u003A\u003APAGE",
@@ -1298,12 +1318,12 @@ Search.appendIndex(
         },                {
             "fqsen": "\\Graphic_Data_Site_Analytics\u003A\u003A\u0024hook",
             "name": "hook",
-            "summary": "",
+            "summary": "Hook\u0020suffix\u0020of\u0020the\u0020admin\u0020page.",
             "url": "classes/Graphic-Data-Site-Analytics.html#property_hook"
         },                {
             "fqsen": "\\Graphic_Data_Site_Analytics\u003A\u003A\u0024url",
             "name": "url",
-            "summary": "",
+            "summary": "Plugin\u0020base\u0020URL,\u0020for\u0020assets.",
             "url": "classes/Graphic-Data-Site-Analytics.html#property_url"
         },                {
             "fqsen": "\\Graphic_Data_Transfer_Exporter",
@@ -4273,12 +4293,12 @@ Search.appendIndex(
         },                {
             "fqsen": "\\Graphic_Data_Analytics_Client",
             "name": "Graphic_Data_Analytics_Client",
-            "summary": "",
+            "summary": "Google\u0020Analytics\u0020Data\u0020API\u0020client\u0020for\u0020the\u0020Site\u0020Analytics\u0020page.",
             "url": "classes/Graphic-Data-Analytics-Client.html"
         },                {
             "fqsen": "\\Graphic_Data_Analytics_Client\u003A\u003A__construct\u0028\u0029",
             "name": "__construct",
-            "summary": "",
+            "summary": "Create\u0020a\u0020client\u0020for\u0020the\u0020saved\u0020connection\u0020settings.",
             "url": "classes/Graphic-Data-Analytics-Client.html#method___construct"
         },                {
             "fqsen": "\\Graphic_Data_Analytics_Client\u003A\u003Aseal\u0028\u0029",
@@ -4288,42 +4308,42 @@ Search.appendIndex(
         },                {
             "fqsen": "\\Graphic_Data_Analytics_Client\u003A\u003Aunseal\u0028\u0029",
             "name": "unseal",
-            "summary": "",
+            "summary": "Decrypt\u0020a\u0020value\u0020encrypted\u0020by\u0020seal\u0028\u0029.",
             "url": "classes/Graphic-Data-Analytics-Client.html#method_unseal"
         },                {
             "fqsen": "\\Graphic_Data_Analytics_Client\u003A\u003Avalidate_credentials\u0028\u0029",
             "name": "validate_credentials",
-            "summary": "",
+            "summary": "Check\u0020an\u0020uploaded\u0020service\u002Daccount\u0020JSON\u0020key\u0020and\u0020keep\u0020only\u0020the\u0020fields\u0020that\u0020are\u0020needed.",
             "url": "classes/Graphic-Data-Analytics-Client.html#method_validate_credentials"
         },                {
             "fqsen": "\\Graphic_Data_Analytics_Client\u003A\u003Afingerprint\u0028\u0029",
             "name": "fingerprint",
-            "summary": "",
+            "summary": "Hash\u0020of\u0020the\u0020settings,\u0020used\u0020in\u0020cache\u0020keys\u0020so\u0020a\u0020changed\u0020connection\u0020is\u0020not\u0020served\u0020stale\u0020data.",
             "url": "classes/Graphic-Data-Analytics-Client.html#method_fingerprint"
         },                {
             "fqsen": "\\Graphic_Data_Analytics_Client\u003A\u003Acredentials\u0028\u0029",
             "name": "credentials",
-            "summary": "",
+            "summary": "Load\u0020and\u0020validate\u0020the\u0020saved\u0020credential.",
             "url": "classes/Graphic-Data-Analytics-Client.html#method_credentials"
         },                {
             "fqsen": "\\Graphic_Data_Analytics_Client\u003A\u003Abase64url\u0028\u0029",
             "name": "base64url",
-            "summary": "",
+            "summary": "URL\u002Dsafe\u0020base64\u0020without\u0020padding,\u0020as\u0020JWTs\u0020use.",
             "url": "classes/Graphic-Data-Analytics-Client.html#method_base64url"
         },                {
             "fqsen": "\\Graphic_Data_Analytics_Client\u003A\u003Atoken\u0028\u0029",
             "name": "token",
-            "summary": "",
+            "summary": "Get\u0020an\u0020access\u0020token,\u0020from\u0020the\u0020cache\u0020or\u0020by\u0020signing\u0020a\u0020JWT\u0020for\u0020the\u0020service\u0020account.",
             "url": "classes/Graphic-Data-Analytics-Client.html#method_token"
         },                {
             "fqsen": "\\Graphic_Data_Analytics_Client\u003A\u003Arequest\u0028\u0029",
             "name": "request",
-            "summary": "",
+            "summary": "Call\u0020the\u0020Analytics\u0020Data\u0020API\u0020for\u0020the\u0020saved\u0020property.",
             "url": "classes/Graphic-Data-Analytics-Client.html#method_request"
         },                {
             "fqsen": "\\Graphic_Data_Analytics_Client\u003A\u003Ametadata\u0028\u0029",
             "name": "metadata",
-            "summary": "",
+            "summary": "The\u0020property\u0027s\u0020dimensions\u0020and\u0020metrics,\u0020cached\u0020for\u0020an\u0020hour.",
             "url": "classes/Graphic-Data-Analytics-Client.html#method_metadata"
         },                {
             "fqsen": "\\Graphic_Data_Analytics_Client\u003A\u003Areport\u0028\u0029",
@@ -4343,12 +4363,12 @@ Search.appendIndex(
         },                {
             "fqsen": "\\Graphic_Data_Analytics_Client\u003A\u003A\u0024settings",
             "name": "settings",
-            "summary": "",
+            "summary": "Saved\u0020connection\u0020settings\u0020\u0028see\u0020Graphic_Data_Site_Analytics\u003A\u003Asettings\u0028\u0029\u0029.",
             "url": "classes/Graphic-Data-Analytics-Client.html#property_settings"
         },                {
             "fqsen": "\\Graphic_Data_Analytics_Client\u003A\u003A\u0024credential",
             "name": "credential",
-            "summary": "",
+            "summary": "The\u0020validated\u0020service\u002Daccount\u0020credential,\u0020or\u0020the\u0020error\u0020from\u0020loading\u0020it,\u0020once\u0020loaded.",
             "url": "classes/Graphic-Data-Analytics-Client.html#property_credential"
         },                {
             "fqsen": "\\graphic_data_add_figure_shortlink_rewrite\u0028\u0029",
@@ -4368,7 +4388,7 @@ Search.appendIndex(
         },                {
             "fqsen": "\\graphic_data_delete_figure_folder\u0028\u0029",
             "name": "graphic_data_delete_figure_folder",
-            "summary": "",
+            "summary": "Delete\u0020wp\u002Dcontent\/data\/figure_\u003CID\u003E\/\u0020and\u0020everything\u0020in\u0020it.",
             "url": "namespaces/default.html#function_graphic_data_delete_figure_folder"
         },                {
             "fqsen": "\\graphic_data_add_modal_shortlink_rewrite\u0028\u0029",
