@@ -154,6 +154,13 @@ if (form && previewButton && status && output) {
 	updateTreeState();
 }
 
+const figureFilters = document.getElementById(
+	'graphic-data-transfer-figure-filters'
+);
+if (figureFilters) {
+	setUpFigureFilters(figureFilters);
+}
+
 if (importSection) {
 	setUpImport(importSection);
 }
@@ -161,6 +168,101 @@ if (importSection) {
 const rebuildSection = document.getElementById('graphic-data-transfer-rebuild');
 if (rebuildSection) {
 	setUpRebuild(rebuildSection);
+}
+
+/**
+ * Editors' single-Figure export: the Instance, Scene and Modal dropdowns
+ * narrow each other and the Figure dropdown. Each dropdown is rebuilt from
+ * a copy of its original options (hiding <option>s is unreliable in some
+ * browsers). The filters have no name, so only the Figure is submitted.
+ *
+ * @param {HTMLElement} container Wrapper of the filter dropdowns.
+ */
+function setUpFigureFilters(container) {
+	const figureSelect = document.getElementById(
+		'graphic-data-transfer-item-figure'
+	);
+	const filters = {};
+	container.querySelectorAll('select[data-filter]').forEach((select) => {
+		filters[select.dataset.filter] = select;
+	});
+	if (
+		!figureSelect ||
+		!filters.instance ||
+		!filters.scene ||
+		!filters.modal
+	) {
+		return;
+	}
+
+	const count = document.getElementById('graphic-data-transfer-figure-count');
+	const originals = new Map();
+	[filters.scene, filters.modal, figureSelect].forEach((select) => {
+		originals.set(select, select.cloneNode(true));
+	});
+
+	/**
+	 * Replace a dropdown's options with the original ones that match every
+	 * chosen parent, keeping its value if it still matches. Optgroups left
+	 * empty are dropped.
+	 *
+	 * @param {HTMLSelectElement}      select  Dropdown to rebuild.
+	 * @param {Object<string, string>} parents Parent type => chosen ID.
+	 */
+	const rebuild = (select, parents) => {
+		const value = select.value;
+		const copy = originals.get(select).cloneNode(true);
+		copy.querySelectorAll('option').forEach((option) => {
+			if (option.value === '') {
+				return;
+			}
+			const matches = Object.entries(parents).every(
+				([type, id]) => id === '' || option.dataset[type] === id
+			);
+			if (!matches) {
+				option.remove();
+			}
+		});
+		copy.querySelectorAll('optgroup').forEach((group) => {
+			if (!group.querySelector('option')) {
+				group.remove();
+			}
+		});
+		select.replaceChildren(...copy.childNodes);
+		select.value = value;
+		if (select.value !== value) {
+			select.value = '';
+		}
+	};
+
+	const update = (changed) => {
+		const instance = filters.instance.value;
+		if (changed === 'instance') {
+			rebuild(filters.scene, { instance });
+		}
+		const scene = filters.scene.value;
+		if (changed === 'instance' || changed === 'scene') {
+			rebuild(filters.modal, { instance, scene });
+		}
+		const modal = filters.modal.value;
+		rebuild(figureSelect, { instance, scene, modal });
+
+		if (count) {
+			const total = figureSelect.querySelectorAll(
+				'option:not([value=""])'
+			).length;
+			count.textContent =
+				total === 1 ? ' 1 Figure matches.' : ` ${total} Figures match.`;
+		}
+		if (output) {
+			output.hidden = true;
+		}
+	};
+
+	Object.entries(filters).forEach(([type, select]) => {
+		select.addEventListener('change', () => update(type));
+	});
+	update('instance');
 }
 
 /**

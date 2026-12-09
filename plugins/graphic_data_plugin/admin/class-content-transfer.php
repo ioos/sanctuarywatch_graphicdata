@@ -217,6 +217,16 @@ class Graphic_Data_Content_Transfer {
 				</div>
 			<?php endif; ?>
 
+			<?php if ( ! $full ) : ?>
+				<div class="notice notice-info inline graphic-data-content-transfer__role-notice">
+					<p>
+						<strong>As an Editor, you can export and import only one Figure at a time.</strong>
+						A package that contains anything else, such as several Figures, Scenes, Modals, Instances or spreadsheets
+						for a bulk import, will be refused before anything is imported. Ask an administrator to move more content.
+					</p>
+				</div>
+			<?php endif; ?>
+
 			<div class="graphic-data-content-transfer__section">
 				<h2>Export</h2>
 
@@ -275,10 +285,12 @@ class Graphic_Data_Content_Transfer {
 						</div>
 					<?php else : ?>
 						<input type="hidden" name="scope" value="single">
-						<p>Editors can export one Figure at a time.</p>
+						<p>Editors can export one Figure at a time. Narrow the list of Figures by Instance, Scene and Modal, then choose the Figure.</p>
+						<?php $this->render_figure_filters(); ?>
 						<p>
 							<label for="graphic-data-transfer-item-figure"><strong>Figure</strong></label><br>
 							<?php $this->render_figure_select(); ?>
+							<span class="description" id="graphic-data-transfer-figure-count" role="status" aria-live="polite"></span>
 						</p>
 					<?php endif; ?>
 
@@ -340,7 +352,8 @@ class Graphic_Data_Content_Transfer {
 			<?php else : ?>
 				<p class="description">
 					Import a single Figure exported from Graphic Data on this or another site. You choose its Instance,
-					Scene, Modal and tab before anything is changed.
+					Scene, Modal and tab before anything is changed. The package is checked when you upload it, and it is
+					refused if it contains anything other than one Figure and the files it uses.
 				</p>
 				<ul class="graphic-data-content-transfer__rules">
 					<li>The Figure is created new and assigned to you. If it already exists here, you choose whether to update it or import a copy with its Status set to Draft.</li>
@@ -548,8 +561,11 @@ class Graphic_Data_Content_Transfer {
 			printf( '<optgroup label="%s">', esc_attr( $group ) );
 			foreach ( $group_posts as $post ) {
 				printf(
-					'<option value="%d">%s%s</option>',
+					'<option value="%d" data-instance="%d" data-scene="%d" data-modal="%d">%s%s</option>',
 					(int) $post->ID,
+					(int) get_post_meta( $post->ID, $meta_key, true ),
+					(int) get_post_meta( $post->ID, 'figure_scene', true ),
+					(int) get_post_meta( $post->ID, 'figure_modal', true ),
 					esc_html( $this->get_display_title( $post ) ),
 					'publish' === $post->post_status ? '' : esc_html( ' (' . $post->post_status . ')' )
 				);
@@ -557,6 +573,62 @@ class Graphic_Data_Content_Transfer {
 			echo '</optgroup>';
 		}
 		echo '</select>';
+	}
+
+	/**
+	 * Output the Instance, Scene and Modal dropdowns that narrow the Figure
+	 * dropdown for Editors. They have no name, so they are never submitted;
+	 * content-transfer.js filters the options with their data attributes.
+	 *
+	 * @return void
+	 */
+	private function render_figure_filters() {
+		$filters = array(
+			'instance' => array(
+				'label' => 'Instance',
+				'all'   => 'All Instances',
+				'keys'  => array(),
+			),
+			'scene'    => array(
+				'label' => 'Scene',
+				'all'   => 'All Scenes',
+				'keys'  => array( 'instance' => 'scene_location' ),
+			),
+			'modal'    => array(
+				'label' => 'Modal',
+				'all'   => 'All Modals',
+				'keys'  => array(
+					'instance' => 'modal_location',
+					'scene'    => 'modal_scene',
+				),
+			),
+		);
+		?>
+		<div class="graphic-data-content-transfer__figure-filters" id="graphic-data-transfer-figure-filters">
+			<?php foreach ( $filters as $type => $filter ) : ?>
+				<p>
+					<label for="graphic-data-transfer-filter-<?php echo esc_attr( $type ); ?>"><strong><?php echo esc_html( $filter['label'] ); ?></strong></label><br>
+					<select id="graphic-data-transfer-filter-<?php echo esc_attr( $type ); ?>" data-filter="<?php echo esc_attr( $type ); ?>">
+						<option value=""><?php echo esc_html( $filter['all'] ); ?></option>
+						<?php
+						foreach ( $this->get_exportable_posts( $type ) as $post ) {
+							$data = '';
+							foreach ( $filter['keys'] as $parent => $parent_key ) {
+								$data .= sprintf( ' data-%s="%d"', $parent, (int) get_post_meta( $post->ID, $parent_key, true ) );
+							}
+							printf(
+								'<option value="%d"%s>%s</option>',
+								(int) $post->ID,
+								$data, // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Built from a fixed attribute name and an integer.
+								esc_html( $this->get_display_title( $post ) )
+							);
+						}
+						?>
+					</select>
+				</p>
+			<?php endforeach; ?>
+		</div>
+		<?php
 	}
 
 	/**
