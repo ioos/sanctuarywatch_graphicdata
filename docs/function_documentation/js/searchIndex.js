@@ -11,10 +11,20 @@ Search.appendIndex(
             "summary": "Append\u0020the\u0020post\u0020ID\u0020to\u0020custom\u0020post\u0020edit\u0020headings.",
             "url": "classes/Graphic-Data-Admin.html#method_add_post_id_to_edit_heading"
         },                {
+            "fqsen": "\\Graphic_Data_Admin\u003A\u003Aadd_post_id_column\u0028\u0029",
+            "name": "add_post_id_column",
+            "summary": "Add\u0020the\u0020ID\u0020after\u0020the\u0020existing\u0020list\u0020table\u0020columns.",
+            "url": "classes/Graphic-Data-Admin.html#method_add_post_id_column"
+        },                {
             "fqsen": "\\Graphic_Data_Admin\u003A\u003Arender_post_id_column\u0028\u0029",
             "name": "render_post_id_column",
             "summary": "Display\u0020the\u0020post\u0020ID\u0020in\u0020the\u0020admin\u0020list\u0020table.",
             "url": "classes/Graphic-Data-Admin.html#method_render_post_id_column"
+        },                {
+            "fqsen": "\\Graphic_Data_Admin\u003A\u003Asearch_admin_posts_by_id\u0028\u0029",
+            "name": "search_admin_posts_by_id",
+            "summary": "Include\u0020exact\u0020post\u0020IDs\u0020in\u0020numeric\u0020searches\u0020on\u0020the\u0020admin\u0020list\u0020tables.",
+            "url": "classes/Graphic-Data-Admin.html#method_search_admin_posts_by_id"
         },                {
             "fqsen": "\\Graphic_Data_Admin\u003A\u003Aenqueue_styles\u0028\u0029",
             "name": "enqueue_styles",
@@ -110,6 +120,11 @@ Search.appendIndex(
             "name": "adjust_admin_post_time_display",
             "summary": "Adjust\u0020admin\u0020post\u0020time\u0020display\u0020to\u0020show\u0020local\u0020timezone\u0020and\u0020author\u0020information.",
             "url": "classes/Graphic-Data-Admin.html#method_adjust_admin_post_time_display"
+        },                {
+            "fqsen": "\\Graphic_Data_Admin\u003A\u003APOST_ID_POST_TYPES",
+            "name": "POST_ID_POST_TYPES",
+            "summary": "",
+            "url": "classes/Graphic-Data-Admin.html#constant_POST_ID_POST_TYPES"
         },                {
             "fqsen": "\\Graphic_Data_Content_Transfer",
             "name": "Graphic_Data_Content_Transfer",
@@ -3261,6 +3276,16 @@ Search.appendIndex(
             "summary": "Register\u0020the\u0020figure\u0020fields\u0020for\u0020posts.",
             "url": "namespaces/default.html#function_graphic_data_register_figure_block_meta"
         },                {
+            "fqsen": "\\graphic_data_rest_exclude_drafts\u0028\u0029",
+            "name": "graphic_data_rest_exclude_drafts",
+            "summary": "Hide\u0020Graphic\u0020Data\u0020drafts\u0020from\u0020REST\u0020collections\u0020and\u0020search.",
+            "url": "namespaces/default.html#function_graphic_data_rest_exclude_drafts"
+        },                {
+            "fqsen": "\\graphic_data_rest_protect_draft\u0028\u0029",
+            "name": "graphic_data_rest_protect_draft",
+            "summary": "Require\u0020permission\u0020to\u0020edit\u0020a\u0020draft\u0020before\u0020reading\u0020it\u0020through\u0020a\u0020post\u0020endpoint.",
+            "url": "namespaces/default.html#function_graphic_data_rest_protect_draft"
+        },                {
             "fqsen": "\\graphic_data_register_figure_block_routes\u0028\u0029",
             "name": "graphic_data_register_figure_block_routes",
             "summary": "Registers\u0020REST\u0020API\u0020routes\u0020for\u0020the\u0020figure\u0020block.",
@@ -3895,6 +3920,16 @@ Search.appendIndex(
             "name": "settings_init",
             "summary": "Initializes\u0020the\u0020plugin\u0020settings,\u0020sections,\u0020and\u0020fields.",
             "url": "classes/Graphic-Data-Settings-Page.html#method_settings_init"
+        },                {
+            "fqsen": "\\Graphic_Data_Settings_Page\u003A\u003Ashow_admin_post_ids\u0028\u0029",
+            "name": "show_admin_post_ids",
+            "summary": "Return\u0020whether\u0020the\u0020admin\u0020shows\u0020post\u0020IDs.",
+            "url": "classes/Graphic-Data-Settings-Page.html#method_show_admin_post_ids"
+        },                {
+            "fqsen": "\\Graphic_Data_Settings_Page\u003A\u003Aadmin_post_ids_checkbox_callback\u0028\u0029",
+            "name": "admin_post_ids_checkbox_callback",
+            "summary": "Render\u0020the\u0020post\u0020ID\u0020display\u0020checkbox.",
+            "url": "classes/Graphic-Data-Settings-Page.html#method_admin_post_ids_checkbox_callback"
         },                {
             "fqsen": "\\Graphic_Data_Settings_Page\u003A\u003Asanitize_graphic_data_settings\u0028\u0029",
             "name": "sanitize_graphic_data_settings",

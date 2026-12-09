@@ -188,6 +188,20 @@ from uninstall.php if the answer was yes.</dd>            <dt class="phpdocument
 <dd>Register the figure fields for posts.</dd>
 
             <dt class="phpdocumentor-table-of-contents__entry -function -">
+    <a class="" href="namespaces/default.html#function_graphic_data_rest_exclude_drafts">graphic_data_rest_exclude_drafts()</a>
+    <span>
+                                &nbsp;: array&lt;string|int, mixed&gt;    </span>
+</dt>
+<dd>Hide Graphic Data drafts from REST collections and search.</dd>
+
+            <dt class="phpdocumentor-table-of-contents__entry -function -">
+    <a class="" href="namespaces/default.html#function_graphic_data_rest_protect_draft">graphic_data_rest_protect_draft()</a>
+    <span>
+                                &nbsp;: mixed    </span>
+</dt>
+<dd>Require permission to edit a draft before reading it through a post endpoint.</dd>
+
+            <dt class="phpdocumentor-table-of-contents__entry -function -">
     <a class="" href="namespaces/default.html#function_graphic_data_register_figure_block_routes">graphic_data_register_figure_block_routes()</a>
     <span>
                                 &nbsp;: void    </span>
@@ -745,7 +759,7 @@ so it can be surfaced via admin notices; on success that option is deleted.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/graphic_data_plugin.php"><a href="files/plugins-graphic-data-plugin-graphic-data-plugin.html"><abbr title="plugins/graphic_data_plugin/graphic_data_plugin.php">graphic_data_plugin.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">235</span>
+    <span class="phpdocumentor-element-found-in__line">245</span>
 
     </aside>
 
@@ -779,6 +793,125 @@ so it can be surfaced via admin notices; on success that option is deleted.</p>
     
 </article>
                     <article class="phpdocumentor-element -function - ">
+    <h4 class="phpdocumentor-element__name" id="function_graphic_data_rest_exclude_drafts">
+        graphic_data_rest_exclude_drafts()
+        <a href="namespaces/default.html#function_graphic_data_rest_exclude_drafts" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/graphic_data_plugin.php"><a href="files/plugins-graphic-data-plugin-graphic-data-plugin.html"><abbr title="plugins/graphic_data_plugin/graphic_data_plugin.php">graphic_data_plugin.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">305</span>
+
+    </aside>
+
+        <p class="phpdocumentor-summary">Hide Graphic Data drafts from REST collections and search.</p>
+
+    
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility"></span>
+                    <span class="phpdocumentor-signature__name">graphic_data_rest_exclude_drafts</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">array&lt;string|int, mixed&gt;&nbsp;</span><span class="phpdocumentor-signature__argument__name">$args</span></span><span class="phpdocumentor-signature__argument"><span>, </span><span class="phpdocumentor-signature__argument__type"><abbr title="\WP_REST_Request">WP_REST_Request</abbr>&nbsp;</span><span class="phpdocumentor-signature__argument__name">$request</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">array&lt;string|int, mixed&gt;</span></code>
+
+    
+        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
+    <dl class="phpdocumentor-argument-list">
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$args</span>
+                : <span class="phpdocumentor-argument-list__argument__type">array&lt;string|int, mixed&gt;</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>Post query arguments.</p>
+</section>
+
+            </dd>
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$request</span>
+                : <span class="phpdocumentor-argument-list__argument__type"><abbr title="\WP_REST_Request">WP_REST_Request</abbr></span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>REST request.</p>
+</section>
+
+            </dd>
+            </dl>
+
+    
+
+            <section>
+        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
+        <span class="phpdocumentor-signature__response_type">array&lt;string|int, mixed&gt;</span>
+                    &mdash;
+                <section class="phpdocumentor-description"><p>Filtered post query arguments.</p>
+</section>
+
+            </section>
+
+</article>
+                    <article class="phpdocumentor-element -function - ">
+    <h4 class="phpdocumentor-element__name" id="function_graphic_data_rest_protect_draft">
+        graphic_data_rest_protect_draft()
+        <a href="namespaces/default.html#function_graphic_data_rest_protect_draft" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/graphic_data_plugin.php"><a href="files/plugins-graphic-data-plugin-graphic-data-plugin.html"><abbr title="plugins/graphic_data_plugin/graphic_data_plugin.php">graphic_data_plugin.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">353</span>
+
+    </aside>
+
+        <p class="phpdocumentor-summary">Require permission to edit a draft before reading it through a post endpoint.</p>
+
+    
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility"></span>
+                    <span class="phpdocumentor-signature__name">graphic_data_rest_protect_draft</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">mixed&nbsp;</span><span class="phpdocumentor-signature__argument__name">$response</span></span><span class="phpdocumentor-signature__argument"><span>, </span><span class="phpdocumentor-signature__argument__type">array&lt;string|int, mixed&gt;&nbsp;</span><span class="phpdocumentor-signature__argument__name">$handler</span></span><span class="phpdocumentor-signature__argument"><span>, </span><span class="phpdocumentor-signature__argument__type"><abbr title="\WP_REST_Request">WP_REST_Request</abbr>&nbsp;</span><span class="phpdocumentor-signature__argument__name">$request</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">mixed</span></code>
+
+    
+        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
+    <dl class="phpdocumentor-argument-list">
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$response</span>
+                : <span class="phpdocumentor-argument-list__argument__type">mixed</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>Response or error from an earlier filter.</p>
+</section>
+
+            </dd>
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$handler</span>
+                : <span class="phpdocumentor-argument-list__argument__type">array&lt;string|int, mixed&gt;</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>Matched endpoint handler.</p>
+</section>
+
+            </dd>
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$request</span>
+                : <span class="phpdocumentor-argument-list__argument__type"><abbr title="\WP_REST_Request">WP_REST_Request</abbr></span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>REST request.</p>
+</section>
+
+            </dd>
+            </dl>
+
+    
+
+            <section>
+        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
+        <span class="phpdocumentor-signature__response_type">mixed</span>
+                    &mdash;
+                <section class="phpdocumentor-description"><p>The earlier response or a REST error.</p>
+</section>
+
+            </section>
+
+</article>
+                    <article class="phpdocumentor-element -function - ">
     <h4 class="phpdocumentor-element__name" id="function_graphic_data_register_figure_block_routes">
         graphic_data_register_figure_block_routes()
         <a href="namespaces/default.html#function_graphic_data_register_figure_block_routes" class="headerlink"><i class="fas fa-link"></i></a>
@@ -787,7 +920,7 @@ so it can be surfaced via admin notices; on success that option is deleted.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/graphic_data_plugin.php"><a href="files/plugins-graphic-data-plugin-graphic-data-plugin.html"><abbr title="plugins/graphic_data_plugin/graphic_data_plugin.php">graphic_data_plugin.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">305</span>
+    <span class="phpdocumentor-element-found-in__line">394</span>
 
     </aside>
 
@@ -822,7 +955,7 @@ Editors may also read drafts. Saving requires <code class="prettyprint">edit_pos
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/graphic_data_plugin.php"><a href="files/plugins-graphic-data-plugin-graphic-data-plugin.html"><abbr title="plugins/graphic_data_plugin/graphic_data_plugin.php">graphic_data_plugin.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">356</span>
+    <span class="phpdocumentor-element-found-in__line">445</span>
 
     </aside>
 
@@ -875,7 +1008,7 @@ matching a post of type <code class="prettyprint">figure</code>.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/graphic_data_plugin.php"><a href="files/plugins-graphic-data-plugin-graphic-data-plugin.html"><abbr title="plugins/graphic_data_plugin/graphic_data_plugin.php">graphic_data_plugin.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">423</span>
+    <span class="phpdocumentor-element-found-in__line">512</span>
 
     </aside>
 
@@ -1724,6 +1857,8 @@ not affect the page life cycle.</p>
                                                     <li class=""><a href="namespaces/default.html#function_graphic_data_register_figure_block_meta">graphic_data_register_figure_block_meta()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_graphic_data_register_figure_block_routes">graphic_data_register_figure_block_routes()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_graphic_data_register_page_title_meta">graphic_data_register_page_title_meta()</a></li>
+                                                    <li class=""><a href="namespaces/default.html#function_graphic_data_rest_exclude_drafts">graphic_data_rest_exclude_drafts()</a></li>
+                                                    <li class=""><a href="namespaces/default.html#function_graphic_data_rest_protect_draft">graphic_data_rest_protect_draft()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_graphic_data_sanitize_page_title_align">graphic_data_sanitize_page_title_align()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_graphic_data_sanitize_page_title_padding">graphic_data_sanitize_page_title_padding()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_graphic_data_send_post_edit_link">graphic_data_send_post_edit_link()</a></li>
