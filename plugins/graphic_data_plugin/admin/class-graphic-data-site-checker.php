@@ -86,7 +86,7 @@ class Graphic_Data_Site_Checker {
 	 */
 	public function __construct( $plugin_url = '', $version = '1.0.0' ) {
 		if ( '' === $plugin_url ) {
-			$plugin_url = plugin_dir_url( dirname( __FILE__ ) );
+			$plugin_url = plugin_dir_url( __DIR__ );
 		}
 		$this->plugin_url = trailingslashit( $plugin_url );
 		$this->version    = $version;
@@ -245,9 +245,9 @@ class Graphic_Data_Site_Checker {
 		<?php
 	}
 
-	/* ---------------------------------------------------------------------
+	/*
 	 * AJAX: gather URLs
-	 * ------------------------------------------------------------------ */
+	 */
 
 	/**
 	 * Return the list of every URL found in Graphic Data postmeta, along
@@ -461,9 +461,9 @@ class Graphic_Data_Site_Checker {
 		return $items;
 	}
 
-	/* ---------------------------------------------------------------------
+	/*
 	 * URL extraction
-	 * ------------------------------------------------------------------ */
+	 */
 
 	/**
 	 * Recursively walk a meta value (scalar, array, or Exopite fieldset payload)
@@ -519,7 +519,7 @@ class Graphic_Data_Site_Checker {
 		if ( preg_match_all( '#\bhttps?://[^\s<>"\'\\\\]+#i', $value, $matches ) ) {
 			foreach ( $matches[0] as $match ) {
 				// Strip common trailing punctuation.
-				$match = rtrim( $match, ".,;:!?)]}" );
+				$match = rtrim( $match, '.,;:!?)]}' );
 				$url   = $this->normalize_url( $match );
 				if ( '' !== $url ) {
 					$urls[] = $url;
@@ -577,9 +577,9 @@ class Graphic_Data_Site_Checker {
 		return esc_url_raw( $url );
 	}
 
-	/* ---------------------------------------------------------------------
+	/*
 	 * AJAX: check a batch of URLs
-	 * ------------------------------------------------------------------ */
+	 */
 
 	/**
 	 * Check a batch of URLs and return their reachability status.
@@ -594,7 +594,8 @@ class Graphic_Data_Site_Checker {
 			);
 		}
 
-		$raw   = isset( $_POST['urls'] ) ? wp_unslash( $_POST['urls'] ) : '';
+		// JSON payload; each decoded URL is passed through esc_url_raw() below.
+		$raw   = isset( $_POST['urls'] ) ? wp_unslash( $_POST['urls'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 		$batch = is_string( $raw ) ? json_decode( $raw, true ) : null;
 
 		if ( ! is_array( $batch ) ) {
@@ -674,9 +675,9 @@ class Graphic_Data_Site_Checker {
 		);
 	}
 
-	/* ---------------------------------------------------------------------
+	/*
 	 * AJAX: check for missing image alt text
-	 * ------------------------------------------------------------------ */
+	 */
 
 	/**
 	 * Scan the instance/scene/modal/figure image fields, resolve each one
@@ -842,9 +843,9 @@ class Graphic_Data_Site_Checker {
 		return $items;
 	}
 
-	/* ---------------------------------------------------------------------
+	/*
 	 * AJAX: check content structure (instance/scene/modal integrity)
-	 * ------------------------------------------------------------------ */
+	 */
 
 	/**
 	 * Run the instance, scene, and modal structural integrity checks and

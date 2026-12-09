@@ -7,6 +7,8 @@
  * to the instance (overview scene, or legacy content URL), or a "Coming Soon"
  * label when the instance is not yet published. Draft instances render nothing,
  * as on the front page.
+ *
+ * @package Graphic_Data_Plugin
  */
 
 $instance_post_id = isset( $attributes['instancePostId'] ) ? absint( $attributes['instancePostId'] ) : 0;
@@ -77,8 +79,10 @@ $alignment_margins = array(
 
 // Theme colors come from the Customizer so the tile matches the front page,
 // including inside the block editor where the theme's CSS is not loaded.
-$button_bg   = sanitize_hex_color( get_theme_mod( 'theme_color_1', '#03386c' ) ) ?: '#03386c';
-$button_text = sanitize_hex_color( get_theme_mod( 'theme_color_2', '#ffffff' ) ) ?: '#ffffff';
+$button_bg   = get_theme_mod( 'theme_color_1', '#03386c' );
+$button_text = get_theme_mod( 'theme_color_2', '#ffffff' );
+$button_bg   = is_string( $button_bg ) && sanitize_hex_color( $button_bg ) ? sanitize_hex_color( $button_bg ) : '#03386c';
+$button_text = is_string( $button_text ) && sanitize_hex_color( $button_text ) ? sanitize_hex_color( $button_text ) : '#ffffff';
 
 $wrapper_style  = 'width:' . $tile_width . $tile_width_unit . ';';
 $wrapper_style .= $tile_max_width > 0 ? 'max-width:' . $tile_max_width . 'px;' : 'max-width:none;';
@@ -112,7 +116,7 @@ $allowed_title_html = array( 'br' => array() );
 		<?php else : ?>
 			<span class="graphic-data-instance-tile__button graphic-data-instance-tile__button--soon">
 				<span><?php echo wp_kses( $formatted_title, $allowed_title_html ); ?></span>
-				<span class="graphic-data-instance-tile__soon-label"><?php esc_html_e( 'Coming Soon', 'graphic-data-plugin' ); ?></span>
+				<span class="graphic-data-instance-tile__soon-label"><?php esc_html_e( 'Coming Soon', 'graphic-data' ); ?></span>
 			</span>
 		<?php endif; ?>
 	</div>

@@ -288,12 +288,15 @@ function graphic_data_get_instance_overview( $instance_id ) {
 	if ( ! $overview_id || ! in_array( $overview_type, array( 'scene', 'page' ), true )
 		|| 'publish' !== get_post_status( $overview_id )
 		|| metadata_exists( 'post', $overview_id, 'graphic_data_placeholder_id' )
-		|| (string) $instance_id !== (string) get_post_meta( $overview_id, 'scene_location', true )
+		|| (string) get_post_meta( $overview_id, 'scene_location', true ) !== (string) $instance_id
 		|| ( 'scene' === $overview_type && 'published' !== get_post_meta( $overview_id, 'scene_published', true ) ) ) {
 		return false;
 	}
 
-	return array( 'instanceID' => $instance_id, 'sceneID' => $overview_id );
+	return array(
+		'instanceID' => $instance_id,
+		'sceneID' => $overview_id,
+	);
 }
 
 /**

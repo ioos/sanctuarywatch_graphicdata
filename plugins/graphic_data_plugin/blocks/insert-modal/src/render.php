@@ -1,6 +1,8 @@
 <?php
 /**
  * Dynamic render callback for the Graphic Data Modal block.
+ *
+ * @package Graphic_Data_Plugin
  */
 
 $modal_id = isset( $attributes['modalId'] ) ? absint( $attributes['modalId'] ) : 0;
@@ -28,9 +30,9 @@ $modal_padding     = isset( $attributes['modalPadding'] ) ? max( 0, (float) $att
 
 // ColorPalette stores hex colors; clearing a palette explicitly saves transparent.
 $selected_tab_background = $attributes['modalSelectedTabBackgroundColor'] ?? '#ffffff';
-$selected_tab_background = 'transparent' === $selected_tab_background ? 'transparent' : ( sanitize_hex_color( $selected_tab_background ) ?: '#ffffff' );
+$selected_tab_background = 'transparent' === $selected_tab_background ? 'transparent' : ( sanitize_hex_color( $selected_tab_background ) ? sanitize_hex_color( $selected_tab_background ) : '#ffffff' );
 $unselected_tab_background = $attributes['modalUnselectedTabBackgroundColor'] ?? 'transparent';
-$unselected_tab_background = sanitize_hex_color( $unselected_tab_background ) ?: 'transparent';
+$unselected_tab_background = sanitize_hex_color( $unselected_tab_background ) ? sanitize_hex_color( $unselected_tab_background ) : 'transparent';
 
 $background_color = $background_color ? $background_color : 'transparent';
 $border_color     = $border_color ? $border_color : '#000000';

@@ -1434,9 +1434,9 @@ class Graphic_Data_Tutorial_Figure_Preview {
 	/**
 	 * PHP port of getInfoValue(). Returns the first populated property found in $info_obj.
 	 *
-	 * @param array  $info_obj Info object.
-	 * @param array  $keys     Property names to check, in priority order.
-	 * @param mixed  $fallback Default value.
+	 * @param array $info_obj Info object.
+	 * @param array $keys     Property names to check, in priority order.
+	 * @param mixed $fallback Default value.
 	 * @return mixed
 	 */
 	private static function get_info_value( array $info_obj, array $keys, $fallback = '' ) {
@@ -1628,7 +1628,10 @@ class Graphic_Data_Tutorial_Figure_Preview {
 					'mode'       => 'lines',
 					'name'       => $legend_group_name,
 					'legendgroup' => $legend_group_name,
-					'line'       => array( 'dash' => 'dash', 'color' => $sd_color ),
+					'line'       => array(
+						'dash' => 'dash',
+						'color' => $sd_color,
+					),
 					'hoverinfo'  => 'skip',
 					'showlegend' => $show_legend_bool,
 					'visible'    => true,
@@ -1640,7 +1643,10 @@ class Graphic_Data_Tutorial_Figure_Preview {
 					'mode'       => 'lines',
 					'name'       => $legend_group_name,
 					'legendgroup' => $legend_group_name,
-					'line'       => array( 'dash' => 'dash', 'color' => $sd_color ),
+					'line'       => array(
+						'dash' => 'dash',
+						'color' => $sd_color,
+					),
 					'hoverinfo'  => 'skip',
 					'showlegend' => false,
 					'visible'    => true,
@@ -1684,7 +1690,10 @@ class Graphic_Data_Tutorial_Figure_Preview {
 					'mode'       => 'lines',
 					'name'       => $legend_group_name,
 					'legendgroup' => $legend_group_name,
-					'line'       => array( 'dash' => 'dash', 'color' => $sd_color ),
+					'line'       => array(
+						'dash' => 'dash',
+						'color' => $sd_color,
+					),
 					'hoverinfo'  => 'skip',
 					'showlegend' => $show_legend_bool,
 					'visible'    => true,
@@ -1696,7 +1705,10 @@ class Graphic_Data_Tutorial_Figure_Preview {
 					'mode'       => 'lines',
 					'name'       => $legend_group_name,
 					'legendgroup' => $legend_group_name,
-					'line'       => array( 'dash' => 'dash', 'color' => $sd_color ),
+					'line'       => array(
+						'dash' => 'dash',
+						'color' => $sd_color,
+					),
 					'hoverinfo'  => 'skip',
 					'showlegend' => false,
 					'visible'    => true,
@@ -1723,7 +1735,10 @@ class Graphic_Data_Tutorial_Figure_Preview {
 						'x'          => array( $x_min_percentile, $x_max_percentile ),
 						'y'          => array( $p10, $p10 ),
 						'mode'       => 'lines',
-						'line'       => array( 'dash' => 'dot', 'color' => $color . '60' ),
+						'line'       => array(
+							'dash' => 'dot',
+							'color' => $color . '60',
+						),
 						'name'       => "{$title} 10th Percentile (Bottom)",
 						'type'       => 'scatter',
 						'visible'    => true,
@@ -1733,7 +1748,10 @@ class Graphic_Data_Tutorial_Figure_Preview {
 						'x'          => array( $x_min_percentile, $x_max_percentile ),
 						'y'          => array( $p90, $p90 ),
 						'mode'       => 'lines',
-						'line'       => array( 'dash' => 'dot', 'color' => $color . '60' ),
+						'line'       => array(
+							'dash' => 'dot',
+							'color' => $color . '60',
+						),
 						'name'       => "{$title} 10th & 90th Percentile",
 						'type'       => 'scatter',
 						'visible'    => true,
@@ -1750,7 +1768,10 @@ class Graphic_Data_Tutorial_Figure_Preview {
 						'x'          => array( $x_min, $x_max ),
 						'y'          => array( $mean, $mean ),
 						'mode'       => 'lines',
-						'line'       => array( 'dash' => 'solid', 'color' => $color . '60' ),
+						'line'       => array(
+							'dash' => 'solid',
+							'color' => $color . '60',
+						),
 						'name'       => "{$title} Mean",
 						'type'       => 'scatter',
 						'visible'    => true,
@@ -1774,7 +1795,10 @@ class Graphic_Data_Tutorial_Figure_Preview {
 						'x'          => array( $x_min, $x_max ),
 						'y'          => array( $mean, $mean ),
 						'mode'       => 'lines',
-						'line'       => array( 'dash' => 'solid', 'color' => $color . '60' ),
+						'line'       => array(
+							'dash' => 'solid',
+							'color' => $color . '60',
+						),
 						'name'       => "{$title} Mean",
 						'type'       => 'scatter',
 						'visible'    => true,
@@ -1976,7 +2000,10 @@ class Graphic_Data_Tutorial_Figure_Preview {
 						'x'          => array( $x_min_percentile, $x_max_percentile ),
 						'y'          => array( $p10, $p10 ),
 						'mode'       => 'lines',
-						'line'       => array( 'dash' => 'dot', 'color' => $color . '60' ),
+						'line'       => array(
+							'dash' => 'dot',
+							'color' => $color . '60',
+						),
 						'name'       => "{$title} 10th Percentile (Bottom)",
 						'type'       => 'scatter',
 						'visible'    => true,
@@ -1986,7 +2013,10 @@ class Graphic_Data_Tutorial_Figure_Preview {
 						'x'          => array( $x_min_percentile, $x_max_percentile ),
 						'y'          => array( $p90, $p90 ),
 						'mode'       => 'lines',
-						'line'       => array( 'dash' => 'dot', 'color' => $color . '60' ),
+						'line'       => array(
+							'dash' => 'dot',
+							'color' => $color . '60',
+						),
 						'name'       => "{$title} 10th & 90th Percentile",
 						'type'       => 'scatter',
 						'visible'    => true,
@@ -2003,7 +2033,10 @@ class Graphic_Data_Tutorial_Figure_Preview {
 						'x'          => array( $x_min, $x_max ),
 						'y'          => array( $mean, $mean ),
 						'mode'       => 'lines',
-						'line'       => array( 'dash' => 'solid', 'color' => $color . '60' ),
+						'line'       => array(
+							'dash' => 'solid',
+							'color' => $color . '60',
+						),
 						'name'       => "{$title} Mean",
 						'type'       => 'scatter',
 						'visible'    => true,
@@ -2027,7 +2060,10 @@ class Graphic_Data_Tutorial_Figure_Preview {
 						'x'          => array( $x_min, $x_max ),
 						'y'          => array( $mean, $mean ),
 						'mode'       => 'lines',
-						'line'       => array( 'dash' => 'solid', 'color' => $color . '60' ),
+						'line'       => array(
+							'dash' => 'solid',
+							'color' => $color . '60',
+						),
 						'name'       => "{$title} Mean",
 						'type'       => 'scatter',
 						'visible'    => true,

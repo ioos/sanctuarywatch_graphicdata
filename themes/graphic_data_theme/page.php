@@ -34,7 +34,7 @@ get_header();
 
 				wp_link_pages(
 					array(
-						'before' => '<nav class="page-links" aria-label="' . esc_attr__( 'Page', 'graphic_data_theme' ) . '">',
+						'before' => '<nav class="page-links" aria-label="' . esc_attr__( 'Page', 'graphic-data' ) . '">',
 						'after'  => '</nav>',
 					)
 				);
