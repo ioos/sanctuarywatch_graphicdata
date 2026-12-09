@@ -1,5 +1,18 @@
 <?php
+/**
+ * Deletes a figure's data folder when the figure is permanently deleted.
+ *
+ * @package Graphic_Data_Plugin
+ */
 
+/**
+ * Delete wp-content/data/figure_<ID>/ and everything in it.
+ *
+ * Action callback for `before_delete_post`; does nothing for other post types.
+ *
+ * @param int $post_id ID of the post being deleted.
+ * @return void
+ */
 function graphic_data_delete_figure_folder( $post_id ) {
 
 	if ( get_post_type( $post_id ) !== 'figure' ) {

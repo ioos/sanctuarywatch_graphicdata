@@ -16,6 +16,8 @@ class Graphic_Data_Admin {
 
 	/**
 	 * Append the post ID to custom post edit headings.
+	 *
+	 * @return void
 	 */
 	public function add_post_id_to_edit_heading() {
 		global $title;
@@ -23,8 +25,8 @@ class Graphic_Data_Admin {
 		$post = get_post();
 		$post_type = $post ? get_post_type_object( $post->post_type ) : null;
 
-		if ( $post_type && ! $post_type->_builtin ) {
-			$title .= sprintf( ' (ID: %d)', $post->ID );
+		if ( $post && $post_type && ! $post_type->_builtin ) {
+			$title .= sprintf( ' (ID: %d)', $post->ID ); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Changing the admin page title is the purpose of this hook.
 		}
 	}
 
@@ -33,10 +35,11 @@ class Graphic_Data_Admin {
 	 *
 	 * @param string $column  The column slug.
 	 * @param int    $post_id The ID of the current row's post.
+	 * @return void
 	 */
 	public function render_post_id_column( $column, $post_id ) {
 		if ( 'graphic_data_post_id' === $column ) {
-			echo esc_html( $post_id );
+			echo esc_html( (string) $post_id );
 		}
 	}
 

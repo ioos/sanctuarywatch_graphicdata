@@ -100,14 +100,17 @@ class Graphic_Data_Revisions {
 	 * so the accordion supplies the title.
 	 *
 	 * @param string $post_type Post type of the post being edited.
+	 * @return void
 	 */
 	public function wrap_revisions_meta_box( $post_type ) {
 		global $wp_meta_boxes;
 		if ( ! in_array( $post_type, self::POST_TYPES, true ) || empty( $wp_meta_boxes[ $post_type ]['normal']['core']['revisionsdiv'] ) ) {
 			return;
 		}
+		// phpcs:disable WordPress.WP.GlobalVariablesOverride.Prohibited -- Changes the registered box in place, as described above.
 		$wp_meta_boxes[ $post_type ]['normal']['core']['revisionsdiv']['title']    = __( 'Post Revisions', 'graphic-data' );
 		$wp_meta_boxes[ $post_type ]['normal']['core']['revisionsdiv']['callback'] = array( $this, 'render_revisions_meta_box' );
+		// phpcs:enable WordPress.WP.GlobalVariablesOverride.Prohibited
 	}
 
 	/**
@@ -131,6 +134,7 @@ class Graphic_Data_Revisions {
 	 * Revisions box content: core's revision list in a closed accordion.
 	 *
 	 * @param WP_Post $post Post being edited.
+	 * @return void
 	 */
 	public function render_revisions_meta_box( $post ) {
 		echo '<details class="gd-post-revisions"><summary>' . esc_html__( 'Post Revisions', 'graphic-data' ) . '</summary>';

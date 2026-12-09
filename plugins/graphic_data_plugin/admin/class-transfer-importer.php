@@ -632,14 +632,14 @@ class Graphic_Data_Transfer_Importer {
 	 *
 	 * Runs in open(), so it applies to the dry run and to every import step.
 	 *
-	 * @param array $content Package content (after open() has read posts).
+	 * @param array<string, mixed> $content Package content (after open() has read posts).
 	 * @return true|WP_Error
 	 */
 	private function check_single_figure_package( $content ) {
 		$message = 'Editors can only import a package that contains a single Figure, exported with the Single Figure option. This package contains more than that. Ask an administrator to import it.';
 
 		$entry = reset( $this->posts );
-		if ( 1 !== count( $this->posts ) || 'figure' !== $entry['post_type'] || ! empty( $content['terms'] ) ) {
+		if ( 1 !== count( $this->posts ) || ! is_array( $entry ) || 'figure' !== ( $entry['post_type'] ?? '' ) || ! empty( $content['terms'] ) ) {
 			return new WP_Error( 'graphic_data_transfer_forbidden', $message );
 		}
 
@@ -654,8 +654,9 @@ class Graphic_Data_Transfer_Importer {
 		);
 		$haystack = implode( "\n", $strings );
 
-		foreach ( $content['media'] as $media ) {
-			$urls = isset( $media['source_urls'] ) && is_array( $media['source_urls'] ) ? array_keys( $media['source_urls'] ) : array();
+		$media_entries = isset( $content['media'] ) && is_array( $content['media'] ) ? $content['media'] : array();
+		foreach ( $media_entries as $media ) {
+			$urls = is_array( $media ) && isset( $media['source_urls'] ) && is_array( $media['source_urls'] ) ? array_keys( $media['source_urls'] ) : array();
 			$used = false;
 			foreach ( $urls as $url ) {
 				if ( '' !== (string) $url && false !== strpos( $haystack, (string) $url ) ) {

@@ -563,9 +563,9 @@ class Graphic_Data_Content_Transfer {
 				printf(
 					'<option value="%d" data-instance="%d" data-scene="%d" data-modal="%d">%s%s</option>',
 					(int) $post->ID,
-					(int) get_post_meta( $post->ID, $meta_key, true ),
-					(int) get_post_meta( $post->ID, 'figure_scene', true ),
-					(int) get_post_meta( $post->ID, 'figure_modal', true ),
+					(int) self::get_meta_id( $post->ID, $meta_key ),
+					(int) self::get_meta_id( $post->ID, 'figure_scene' ),
+					(int) self::get_meta_id( $post->ID, 'figure_modal' ),
 					esc_html( $this->get_display_title( $post ) ),
 					'publish' === $post->post_status ? '' : esc_html( ' (' . $post->post_status . ')' )
 				);
@@ -614,7 +614,7 @@ class Graphic_Data_Content_Transfer {
 						foreach ( $this->get_exportable_posts( $type ) as $post ) {
 							$data = '';
 							foreach ( $filter['keys'] as $parent => $parent_key ) {
-								$data .= sprintf( ' data-%s="%d"', $parent, (int) get_post_meta( $post->ID, $parent_key, true ) );
+								$data .= sprintf( ' data-%s="%d"', $parent, self::get_meta_id( $post->ID, $parent_key ) );
 							}
 							printf(
 								'<option value="%d"%s>%s</option>',
@@ -661,7 +661,7 @@ class Graphic_Data_Content_Transfer {
 		foreach ( $parent_types as $type => $parent_type ) {
 			foreach ( $this->get_exportable_posts( $type ) as $post ) {
 				$types[ $post->ID ] = $type;
-				$parent_id          = (int) get_post_meta( $post->ID, $parent_keys[ $type ], true );
+				$parent_id          = self::get_meta_id( $post->ID, $parent_keys[ $type ] );
 				if ( isset( $types[ $parent_id ] ) && $parent_type === $types[ $parent_id ] ) {
 					$children[ $parent_id ][] = $post;
 				} else {
@@ -785,6 +785,18 @@ class Graphic_Data_Content_Transfer {
 			);
 		}
 		return $cache[ $post_type ];
+	}
+
+	/**
+	 * A post ID stored in post meta, or 0 if the value is not numeric.
+	 *
+	 * @param int    $post_id Post ID.
+	 * @param string $key     Meta key.
+	 * @return int
+	 */
+	private static function get_meta_id( $post_id, $key ) {
+		$value = get_post_meta( $post_id, $key, true );
+		return is_numeric( $value ) ? (int) $value : 0;
 	}
 
 	/**
