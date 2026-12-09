@@ -178,8 +178,9 @@ class Graphic_Data_Plugin {
 			GRAPHIC_DATA_PLUGIN_VERSION
 		);
 
-		// Site Analytics is temporarily disabled pending reporting requirements.
-		// Leave its class unregistered so the menu, assets, and admin endpoints stay disabled.
+		require_once plugin_dir_path( __DIR__ ) . 'admin/class-site-analytics.php';
+
+		new Graphic_Data_Site_Analytics( plugin_dir_url( __DIR__ ) );
 
 		require_once plugin_dir_path( __DIR__ ) . 'admin/class-content-transfer.php';
 
