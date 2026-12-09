@@ -151,6 +151,11 @@ Search.appendIndex(
             "summary": "Output\u0020a\u0020select\u0020listing\u0020every\u0020Figure,\u0020grouped\u0020by\u0020Instance\u0020\u0028the\nEditor\u0027s\u0020single\u002Dfigure\u0020export\u0029.",
             "url": "classes/Graphic-Data-Content-Transfer.html#method_render_figure_select"
         },                {
+            "fqsen": "\\Graphic_Data_Content_Transfer\u003A\u003Arender_figure_filters\u0028\u0029",
+            "name": "render_figure_filters",
+            "summary": "Output\u0020the\u0020Instance,\u0020Scene\u0020and\u0020Modal\u0020dropdowns\u0020that\u0020narrow\u0020the\u0020Figure\ndropdown\u0020for\u0020Editors.\u0020They\u0020have\u0020no\u0020name,\u0020so\u0020they\u0020are\u0020never\u0020submitted\u003B\ncontent\u002Dtransfer.js\u0020filters\u0020the\u0020options\u0020with\u0020their\u0020data\u0020attributes.",
+            "url": "classes/Graphic-Data-Content-Transfer.html#method_render_figure_filters"
+        },                {
             "fqsen": "\\Graphic_Data_Content_Transfer\u003A\u003Arender_content_tree\u0028\u0029",
             "name": "render_content_tree",
             "summary": "Output\u0020every\u0020Scene,\u0020Modal\u0020and\u0020Figure\u0020as\u0020a\u0020checkbox\u0020tree,\u0020nested\nInstance\u0020\u2192\u0020Scene\u0020\u2192\u0020Modal\u0020\u2192\u0020Figure,\u0020with\u0020one\u0020collapsible\u0020group\u0020per\nInstance.\u0020Items\u0020whose\u0020parent\u0020is\u0020missing\u0020\u0028for\u0020example\u0020a\u0020Modal\u0020whose\nScene\u0020was\u0020deleted\u0029\u0020are\u0020listed\u0020in\u0020a\u0020final\u0020group.",
@@ -1420,6 +1425,16 @@ Search.appendIndex(
             "name": "open",
             "summary": "Open\u0020and\u0020validate\u0020the\u0020package.",
             "url": "classes/Graphic-Data-Transfer-Importer.html#method_open"
+        },                {
+            "fqsen": "\\Graphic_Data_Transfer_Importer\u003A\u003Ais_figure_only\u0028\u0029",
+            "name": "is_figure_only",
+            "summary": "Whether\u0020this\u0020import\u0020is\u0020limited\u0020to\u0020a\u0020single\u0020Figure.\u0020Editors\u0020\u0028users\u0020who\ncannot\u0020manage_options\u0029\u0020are\u0020always\u0020limited,\u0020whatever\u0020the\u0020job\u0020recorded\nwhen\u0020it\u0020was\u0020created.",
+            "url": "classes/Graphic-Data-Transfer-Importer.html#method_is_figure_only"
+        },                {
+            "fqsen": "\\Graphic_Data_Transfer_Importer\u003A\u003Acheck_single_figure_package\u0028\u0029",
+            "name": "check_single_figure_package",
+            "summary": "Check\u0020that\u0020a\u0020package\u0020holds\u0020exactly\u0020what\u0020an\u0020Editor\u0027s\u0020single\u002DFigure\nexport\u0020holds\u003A\u0020one\u0020Figure,\u0020no\u0020Instance\u0020Types,\u0020and\u0020only\u0020the\u0020media\u0020that\nFigure\u0020links\u0020to.\u0020An\u0020export\u0020never\u0020contains\u0020other\u0020media,\u0020so\u0020extra\u0020media\nmeans\u0020the\u0020package\u0020was\u0020put\u0020together\u0020by\u0020hand\u0020to\u0020bring\u0020in\u0020more\u0020content.",
+            "url": "classes/Graphic-Data-Transfer-Importer.html#method_check_single_figure_package"
         },                {
             "fqsen": "\\Graphic_Data_Transfer_Importer\u003A\u003Aextract_to\u0028\u0029",
             "name": "extract_to",
