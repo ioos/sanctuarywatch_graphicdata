@@ -15,8 +15,21 @@ export function mountModalTopicPicker(tabs) {
 				margin: 0;
 				list-style: none;
 			}
-			.gd-modal-topic-picker label { display: grid; gap: 0.5rem; }
-			.gd-modal-topic-picker select { width: 100%; font-size: 1rem; }
+			.gd-modal-topic-picker label {
+				display: grid;
+				gap: 0.5rem;
+				padding: 0.75rem 1.125rem;
+				border-radius: 0.75rem;
+				background-color: var(--gd-modal-control-background, #03386c);
+				color: var(--gd-modal-control-text, #fff);
+				font-size: large;
+			}
+			.gd-modal-topic-picker select {
+				width: 100%;
+				font-size: 1rem;
+				background-color: #fff;
+				color: #03386c;
+			}
 		`;
 		doc.head.append(style);
 	}
