@@ -25,12 +25,8 @@ class Graphic_Data_Admin {
 		global $title;
 
 		$post = get_post();
-		$post_type = $post ? get_post_type_object( $post->post_type ) : null;
-
-		if ( $post && $post_type && ! $post_type->_builtin ) {
-			$title .= sprintf( ' (ID: %d)', $post->ID ); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Changing the admin page title is the purpose of this hook.
 		if ( $post && in_array( $post->post_type, self::POST_ID_POST_TYPES, true ) ) {
-			$title .= sprintf( ' (ID: %d)', $post->ID );
+			$title .= sprintf( ' (ID: %d)', $post->ID ); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Changing the admin page title is the purpose of this hook.
 		}
 	}
 
