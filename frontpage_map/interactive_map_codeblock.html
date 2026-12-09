@@ -16,13 +16,6 @@
 14) PAGE WIDTH THRESHOLD WATCH @ 768px, NOT EVERY RESIZE EVENT
 -->
 
-<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Sanctuary Watch Map</title>
-
   <!-- Leaflet CSS (free, CDN) -->
   <link
     rel="stylesheet"
@@ -2259,12 +2252,8 @@
             align-items: center;
         }
     }
-
-
   </style>
-</head>
 
-<body>
   <!-- 2) HTML + CALL LEAFLET SCRIPTS  -->
   <div id="app">
     <div id="app-loader" class="loader-wrapper" aria-live="polite" aria-busy="true">
@@ -4292,7 +4281,7 @@
         const layers = [];
 
         try {
-            for (const src of sanctuaries) {
+            for (const src of sanctuaries) {              // ← replace this loop
                 try {
                     const layer = await addGeojsonLayer(src);
                     layers.push(layer);
@@ -4630,5 +4619,3 @@
     }
 
   </script>
-
-</body>
