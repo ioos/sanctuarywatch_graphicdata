@@ -2313,15 +2313,20 @@
   <div id="info-panel-mobile" class="hidden"></div>
 
 
-  <!-- Leaflet JS (free, CDN) -->
+  <!-- Leaflet JS (free, CDN). "defer" lets the browser keep building the rest of the page
+       while Leaflet downloads, instead of stopping here until it arrives. -->
   <script
     src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
     integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
     crossorigin=""
+    defer
   ></script>
 
 
   <script>
+  // Deferred scripts (Leaflet above) run before DOMContentLoaded, so L is ready
+  // by the time this listener runs.
+  document.addEventListener("DOMContentLoaded", function () {
 
     /**
      * -------------------------------------------------------------------------
@@ -4607,15 +4612,15 @@
         window.addEventListener("resize", function () {
             const isAbove768 = window.innerWidth > 768;
 
+            // Only reload when the width crosses the 768px breakpoint.
             if (isAbove768 !== wasAbove768) {
-                window.location.reload();
-            }
-            if (isAbove768 === wasAbove768) {
                 window.location.reload();
             }
 
             wasAbove768 = isAbove768;
         });
     }
+
+  }); // end DOMContentLoaded
 
   </script>
