@@ -243,6 +243,23 @@
   font-weight: 600;
 }
 
+#revisionsdiv .inside {
+  margin: 0;
+  padding: 0;
+}
+
+.gd-post-revisions > summary {
+  padding: 12px;
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.gd-post-revisions > .post-revisions {
+  margin: 0;
+  padding: 0 12px 12px;
+}
+
 .gd-figure-title-formatting > .exopite-sof-field {
   padding-top: 8px;
   padding-bottom: 8px;
