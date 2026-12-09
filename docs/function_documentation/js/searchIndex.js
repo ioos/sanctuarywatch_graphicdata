@@ -6,6 +6,16 @@ Search.appendIndex(
             "summary": "The\u0020admin\u002Dspecific\u0020functionality\u0020of\u0020the\u0020plugin.",
             "url": "classes/Graphic-Data-Admin.html"
         },                {
+            "fqsen": "\\Graphic_Data_Admin\u003A\u003Aadd_post_id_to_edit_heading\u0028\u0029",
+            "name": "add_post_id_to_edit_heading",
+            "summary": "Append\u0020the\u0020post\u0020ID\u0020to\u0020custom\u0020post\u0020edit\u0020headings.",
+            "url": "classes/Graphic-Data-Admin.html#method_add_post_id_to_edit_heading"
+        },                {
+            "fqsen": "\\Graphic_Data_Admin\u003A\u003Arender_post_id_column\u0028\u0029",
+            "name": "render_post_id_column",
+            "summary": "Display\u0020the\u0020post\u0020ID\u0020in\u0020the\u0020admin\u0020list\u0020table.",
+            "url": "classes/Graphic-Data-Admin.html#method_render_post_id_column"
+        },                {
             "fqsen": "\\Graphic_Data_Admin\u003A\u003Aenqueue_styles\u0028\u0029",
             "name": "enqueue_styles",
             "summary": "Register\u0020the\u0020stylesheets\u0020for\u0020the\u0020admin\u0020area.",
@@ -1056,6 +1066,21 @@ Search.appendIndex(
             "summary": "Add\u0020each\u0020Graphic\u0020Data\u0020type\u0027s\u0020fields\u0020to\u0020the\u0020meta\u0020keys\u0020core\u0020revisions.",
             "url": "classes/Graphic-Data-Revisions.html#method_add_revisioned_meta_keys"
         },                {
+            "fqsen": "\\Graphic_Data_Revisions\u003A\u003Awrap_revisions_meta_box\u0028\u0029",
+            "name": "wrap_revisions_meta_box",
+            "summary": "Put\u0020the\u0020edit\u0020screen\u0027s\u0020Revisions\u0020box\u0020inside\u0020a\u0020\u0022Post\u0020Revisions\u0022\u0020accordion.",
+            "url": "classes/Graphic-Data-Revisions.html#method_wrap_revisions_meta_box"
+        },                {
+            "fqsen": "\\Graphic_Data_Revisions\u003A\u003Ashow_revisions_meta_box\u0028\u0029",
+            "name": "show_revisions_meta_box",
+            "summary": "Show\u0020the\u0020Revisions\u0020box\u0020on\u0020these\u0020screens.",
+            "url": "classes/Graphic-Data-Revisions.html#method_show_revisions_meta_box"
+        },                {
+            "fqsen": "\\Graphic_Data_Revisions\u003A\u003Arender_revisions_meta_box\u0028\u0029",
+            "name": "render_revisions_meta_box",
+            "summary": "Revisions\u0020box\u0020content\u003A\u0020core\u0027s\u0020revision\u0020list\u0020in\u0020a\u0020closed\u0020accordion.",
+            "url": "classes/Graphic-Data-Revisions.html#method_render_revisions_meta_box"
+        },                {
             "fqsen": "\\Graphic_Data_Revisions\u003A\u003Aadd_revision_fields\u0028\u0029",
             "name": "add_revision_fields",
             "summary": "Add\u0020each\u0020field\u0020to\u0020the\u0020fields\u0020the\u0020Revisions\u0020screen\u0020compares.",
@@ -1185,6 +1210,101 @@ Search.appendIndex(
             "name": "instance_title_cache",
             "summary": "In\u002Drequest\u0020cache\u0020of\u0020resolved\u0020Instance\u0020titles,\u0020keyed\u0020by\u0020Instance\u0020post\u0020ID.",
             "url": "classes/Graphic-Data-Search.html#property_instance_title_cache"
+        },                {
+            "fqsen": "\\Graphic_Data_Site_Analytics",
+            "name": "Graphic_Data_Site_Analytics",
+            "summary": "",
+            "url": "classes/Graphic-Data-Site-Analytics.html"
+        },                {
+            "fqsen": "\\Graphic_Data_Site_Analytics\u003A\u003A__construct\u0028\u0029",
+            "name": "__construct",
+            "summary": "",
+            "url": "classes/Graphic-Data-Site-Analytics.html#method___construct"
+        },                {
+            "fqsen": "\\Graphic_Data_Site_Analytics\u003A\u003Amenu\u0028\u0029",
+            "name": "menu",
+            "summary": "",
+            "url": "classes/Graphic-Data-Site-Analytics.html#method_menu"
+        },                {
+            "fqsen": "\\Graphic_Data_Site_Analytics\u003A\u003Asettings\u0028\u0029",
+            "name": "settings",
+            "summary": "",
+            "url": "classes/Graphic-Data-Site-Analytics.html#method_settings"
+        },                {
+            "fqsen": "\\Graphic_Data_Site_Analytics\u003A\u003Agroups\u0028\u0029",
+            "name": "groups",
+            "summary": "",
+            "url": "classes/Graphic-Data-Site-Analytics.html#method_groups"
+        },                {
+            "fqsen": "\\Graphic_Data_Site_Analytics\u003A\u003Aassets\u0028\u0029",
+            "name": "assets",
+            "summary": "",
+            "url": "classes/Graphic-Data-Site-Analytics.html#method_assets"
+        },                {
+            "fqsen": "\\Graphic_Data_Site_Analytics\u003A\u003Aauthorize\u0028\u0029",
+            "name": "authorize",
+            "summary": "",
+            "url": "classes/Graphic-Data-Site-Analytics.html#method_authorize"
+        },                {
+            "fqsen": "\\Graphic_Data_Site_Analytics\u003A\u003Aredirect\u0028\u0029",
+            "name": "redirect",
+            "summary": "",
+            "url": "classes/Graphic-Data-Site-Analytics.html#method_redirect"
+        },                {
+            "fqsen": "\\Graphic_Data_Site_Analytics\u003A\u003Asave\u0028\u0029",
+            "name": "save",
+            "summary": "",
+            "url": "classes/Graphic-Data-Site-Analytics.html#method_save"
+        },                {
+            "fqsen": "\\Graphic_Data_Site_Analytics\u003A\u003Atest\u0028\u0029",
+            "name": "test",
+            "summary": "",
+            "url": "classes/Graphic-Data-Site-Analytics.html#method_test"
+        },                {
+            "fqsen": "\\Graphic_Data_Site_Analytics\u003A\u003Ahost_filter\u0028\u0029",
+            "name": "host_filter",
+            "summary": "",
+            "url": "classes/Graphic-Data-Site-Analytics.html#method_host_filter"
+        },                {
+            "fqsen": "\\Graphic_Data_Site_Analytics\u003A\u003Avalidate_dates\u0028\u0029",
+            "name": "validate_dates",
+            "summary": "",
+            "url": "classes/Graphic-Data-Site-Analytics.html#method_validate_dates"
+        },                {
+            "fqsen": "\\Graphic_Data_Site_Analytics\u003A\u003A\u0024content",
+            "name": "content",
+            "summary": "",
+            "url": "classes/Graphic-Data-Site-Analytics.html#property_content"
+        },                {
+            "fqsen": "\\Graphic_Data_Site_Analytics\u003A\u003Arelated_id\u0028\u0029",
+            "name": "related_id",
+            "summary": "",
+            "url": "classes/Graphic-Data-Site-Analytics.html#method_related_id"
+        },                {
+            "fqsen": "\\Graphic_Data_Site_Analytics\u003A\u003Areport\u0028\u0029",
+            "name": "report",
+            "summary": "",
+            "url": "classes/Graphic-Data-Site-Analytics.html#method_report"
+        },                {
+            "fqsen": "\\Graphic_Data_Site_Analytics\u003A\u003Apage\u0028\u0029",
+            "name": "page",
+            "summary": "",
+            "url": "classes/Graphic-Data-Site-Analytics.html#method_page"
+        },                {
+            "fqsen": "\\Graphic_Data_Site_Analytics\u003A\u003APAGE",
+            "name": "PAGE",
+            "summary": "",
+            "url": "classes/Graphic-Data-Site-Analytics.html#constant_PAGE"
+        },                {
+            "fqsen": "\\Graphic_Data_Site_Analytics\u003A\u003A\u0024hook",
+            "name": "hook",
+            "summary": "",
+            "url": "classes/Graphic-Data-Site-Analytics.html#property_hook"
+        },                {
+            "fqsen": "\\Graphic_Data_Site_Analytics\u003A\u003A\u0024url",
+            "name": "url",
+            "summary": "",
+            "url": "classes/Graphic-Data-Site-Analytics.html#property_url"
         },                {
             "fqsen": "\\Graphic_Data_Transfer_Exporter",
             "name": "Graphic_Data_Transfer_Exporter",
@@ -4150,6 +4270,86 @@ Search.appendIndex(
             "name": "version",
             "summary": "The\u0020current\u0020version\u0020of\u0020the\u0020plugin.",
             "url": "classes/Graphic-Data-Plugin.html#property_version"
+        },                {
+            "fqsen": "\\Graphic_Data_Analytics_Client",
+            "name": "Graphic_Data_Analytics_Client",
+            "summary": "",
+            "url": "classes/Graphic-Data-Analytics-Client.html"
+        },                {
+            "fqsen": "\\Graphic_Data_Analytics_Client\u003A\u003A__construct\u0028\u0029",
+            "name": "__construct",
+            "summary": "",
+            "url": "classes/Graphic-Data-Analytics-Client.html#method___construct"
+        },                {
+            "fqsen": "\\Graphic_Data_Analytics_Client\u003A\u003Aseal\u0028\u0029",
+            "name": "seal",
+            "summary": "Encrypt\u0020secrets\u0020at\u0020rest\u003B\u0020never\u0020expose\u0020the\u0020service\u002Daccount\u0020key\u0020to\u0020JavaScript.",
+            "url": "classes/Graphic-Data-Analytics-Client.html#method_seal"
+        },                {
+            "fqsen": "\\Graphic_Data_Analytics_Client\u003A\u003Aunseal\u0028\u0029",
+            "name": "unseal",
+            "summary": "",
+            "url": "classes/Graphic-Data-Analytics-Client.html#method_unseal"
+        },                {
+            "fqsen": "\\Graphic_Data_Analytics_Client\u003A\u003Avalidate_credentials\u0028\u0029",
+            "name": "validate_credentials",
+            "summary": "",
+            "url": "classes/Graphic-Data-Analytics-Client.html#method_validate_credentials"
+        },                {
+            "fqsen": "\\Graphic_Data_Analytics_Client\u003A\u003Afingerprint\u0028\u0029",
+            "name": "fingerprint",
+            "summary": "",
+            "url": "classes/Graphic-Data-Analytics-Client.html#method_fingerprint"
+        },                {
+            "fqsen": "\\Graphic_Data_Analytics_Client\u003A\u003Acredentials\u0028\u0029",
+            "name": "credentials",
+            "summary": "",
+            "url": "classes/Graphic-Data-Analytics-Client.html#method_credentials"
+        },                {
+            "fqsen": "\\Graphic_Data_Analytics_Client\u003A\u003Abase64url\u0028\u0029",
+            "name": "base64url",
+            "summary": "",
+            "url": "classes/Graphic-Data-Analytics-Client.html#method_base64url"
+        },                {
+            "fqsen": "\\Graphic_Data_Analytics_Client\u003A\u003Atoken\u0028\u0029",
+            "name": "token",
+            "summary": "",
+            "url": "classes/Graphic-Data-Analytics-Client.html#method_token"
+        },                {
+            "fqsen": "\\Graphic_Data_Analytics_Client\u003A\u003Arequest\u0028\u0029",
+            "name": "request",
+            "summary": "",
+            "url": "classes/Graphic-Data-Analytics-Client.html#method_request"
+        },                {
+            "fqsen": "\\Graphic_Data_Analytics_Client\u003A\u003Ametadata\u0028\u0029",
+            "name": "metadata",
+            "summary": "",
+            "url": "classes/Graphic-Data-Analytics-Client.html#method_metadata"
+        },                {
+            "fqsen": "\\Graphic_Data_Analytics_Client\u003A\u003Areport\u0028\u0029",
+            "name": "report",
+            "summary": "Fetch\u0020every\u0020row\u0020or\u0020fail\u0020explicitly\u003B\u0020never\u0020display\u0020silently\u0020truncated\u0020totals.",
+            "url": "classes/Graphic-Data-Analytics-Client.html#method_report"
+        },                {
+            "fqsen": "\\Graphic_Data_Analytics_Client\u003A\u003AOPTION",
+            "name": "OPTION",
+            "summary": "",
+            "url": "classes/Graphic-Data-Analytics-Client.html#constant_OPTION"
+        },                {
+            "fqsen": "\\Graphic_Data_Analytics_Client\u003A\u003ATOKEN_URL",
+            "name": "TOKEN_URL",
+            "summary": "",
+            "url": "classes/Graphic-Data-Analytics-Client.html#constant_TOKEN_URL"
+        },                {
+            "fqsen": "\\Graphic_Data_Analytics_Client\u003A\u003A\u0024settings",
+            "name": "settings",
+            "summary": "",
+            "url": "classes/Graphic-Data-Analytics-Client.html#property_settings"
+        },                {
+            "fqsen": "\\Graphic_Data_Analytics_Client\u003A\u003A\u0024credential",
+            "name": "credential",
+            "summary": "",
+            "url": "classes/Graphic-Data-Analytics-Client.html#property_credential"
         },                {
             "fqsen": "\\graphic_data_add_figure_shortlink_rewrite\u0028\u0029",
             "name": "graphic_data_add_figure_shortlink_rewrite",
