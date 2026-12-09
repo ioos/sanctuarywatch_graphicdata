@@ -212,13 +212,14 @@ function graphic_data_ensure_public_data_dir() {
 function graphic_data_register_blocks() {
 	register_block_type( __DIR__ . '/blocks/insert-figure/build' );
 	$figure_modebar_styles = 'blocks/insert-figure/src/modebar.css';
+	$figure_modebar_mtime  = filemtime( __DIR__ . '/' . $figure_modebar_styles );
 	wp_enqueue_block_style(
 		'create-block/graphic-data-insert-figure',
 		array(
 			'handle' => 'graphic-data-figure-modebar',
 			'src'    => plugins_url( $figure_modebar_styles, __FILE__ ),
 			'path'   => __DIR__ . '/' . $figure_modebar_styles,
-			'ver'    => filemtime( __DIR__ . '/' . $figure_modebar_styles ),
+			'ver'    => false === $figure_modebar_mtime ? null : (string) $figure_modebar_mtime,
 		)
 	);
 	register_block_type( __DIR__ . '/blocks/insert-modal/build' );
@@ -298,9 +299,9 @@ add_action( 'rest_api_init', 'graphic_data_register_figure_block_routes' );
 /**
  * Hide Graphic Data drafts from REST collections and search.
  *
- * @param array           $args    Post query arguments.
- * @param WP_REST_Request $request REST request.
- * @return array Filtered post query arguments.
+ * @param array<string, mixed>                  $args    Post query arguments.
+ * @param WP_REST_Request<array<string, mixed>> $request REST request.
+ * @return array<string, mixed> Filtered post query arguments.
  */
 function graphic_data_rest_exclude_drafts( $args, $request ) {
 	// WordPress checks edit permissions for each item in editor collections.
@@ -345,9 +346,9 @@ unset( $graphic_data_rest_type );
 /**
  * Require permission to edit a draft before reading it through a post endpoint.
  *
- * @param mixed           $response Response or error from an earlier filter.
- * @param array           $handler  Matched endpoint handler.
- * @param WP_REST_Request $request  REST request.
+ * @param mixed                                 $response Response or error from an earlier filter.
+ * @param array<string, mixed>                  $handler  Matched endpoint handler.
+ * @param WP_REST_Request<array<string, mixed>> $request  REST request.
  * @return mixed The earlier response or a REST error.
  */
 function graphic_data_rest_protect_draft( $response, $handler, $request ) {
@@ -370,7 +371,7 @@ function graphic_data_rest_protect_draft( $response, $handler, $request ) {
 		( in_array( $post->post_type, array( 'about', 'scene', 'modal', 'figure' ), true ) &&
 			'draft' === get_post_meta( $post->ID, $post->post_type . '_published', true ) )
 	) {
-		return new WP_Error( 'rest_post_invalid_id', __( 'Invalid post ID.' ), array( 'status' => 404 ) );
+		return new WP_Error( 'rest_post_invalid_id', __( 'Invalid post ID.', 'graphic-data' ), array( 'status' => 404 ) );
 	}
 
 	return $response;

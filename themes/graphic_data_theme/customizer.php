@@ -201,13 +201,15 @@ class Graphic_Data_Customizer_Settings {
 
 		// Select the instance presented by the homepage and site navigation.
 		$instance_choices = array( 0 => 'Show all instances' );
-		$instances = get_posts( array(
-			'post_type'      => 'instance',
-			'post_status'    => 'publish',
-			'posts_per_page' => -1,
-			'orderby'        => 'title',
-			'order'          => 'ASC',
-		) );
+		$instances        = get_posts(
+			array(
+				'post_type'      => 'instance',
+				'post_status'    => 'publish',
+				'posts_per_page' => -1,
+				'orderby'        => 'title',
+				'order'          => 'ASC',
+			)
+		);
 		foreach ( $instances as $instance ) {
 			if ( graphic_data_get_instance_overview( $instance->ID ) ) {
 				$instance_choices[ $instance->ID ] = $instance->post_title;
@@ -845,10 +847,18 @@ class Graphic_Data_Customizer_Settings {
 		<?php
 	}
 
-	/** Expose the shared modal palette to frontend views and admin previews. */
+	/**
+	 * Expose the shared modal palette to frontend views and admin previews.
+	 *
+	 * @return void
+	 */
 	public function modal_control_colors_css() {
-		$background = sanitize_hex_color( get_theme_mod( 'theme_color_1', '#03386c' ) ) ?: '#03386c';
-		$text       = sanitize_hex_color( get_theme_mod( 'theme_color_2', '#ffffff' ) ) ?: '#ffffff';
+		$background = get_theme_mod( 'theme_color_1', '#03386c' );
+		$text       = get_theme_mod( 'theme_color_2', '#ffffff' );
+		$background = is_string( $background ) ? sanitize_hex_color( $background ) : null;
+		$text       = is_string( $text ) ? sanitize_hex_color( $text ) : null;
+		$background = $background ? $background : '#03386c';
+		$text       = $text ? $text : '#ffffff';
 		?>
 		<style id="graphic-data-modal-control-colors">
 			:root {

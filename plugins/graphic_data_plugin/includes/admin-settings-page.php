@@ -249,7 +249,7 @@ class Graphic_Data_Settings_Page {
 		add_settings_section(
 			'graphic_data_admin_display',
 			'Admin Display',
-			null,
+			'__return_null',
 			'theme_settings'
 		);
 
@@ -268,11 +268,13 @@ class Graphic_Data_Settings_Page {
 	 */
 	public static function show_admin_post_ids(): bool {
 		$options = get_option( 'graphic_data_settings', [] );
-		return (bool) ( $options['show_admin_post_ids'] ?? false );
+		return is_array( $options ) && ! empty( $options['show_admin_post_ids'] );
 	}
 
 	/**
 	 * Render the post ID display checkbox.
+	 *
+	 * @return void
 	 */
 	public function admin_post_ids_checkbox_callback() {
 		?>
