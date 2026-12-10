@@ -1,4 +1,7 @@
-import { PINNED_PLOTLY_MODEBAR_CLASS, PINNED_PLOTLY_MODEBAR_CSS } from './plotly-utility.js';
+import {
+	PINNED_PLOTLY_MODEBAR_CLASS,
+	PINNED_PLOTLY_MODEBAR_CSS,
+} from './plotly-utility.js';
 
 export const EVALUATION_PERIOD_TREND_POSITION = {
 	key: 'EvaluationPeriodTrendPosition',
@@ -14,32 +17,101 @@ export const EVALUATION_PERIOD_INDICATORS = [
 		key: 'EvaluationPeriodPercentileStatus',
 		label: 'Percentile Status',
 		choices: [
-			{ value: 'above', icon: new URL('../../graphics/percentile-above.svg', import.meta.url).href, label: 'Above the 90th percentile', display: 'Above 90th', description: "The evaluation-period average is above the series 90th percentile." },
-			{ value: 'within', icon: new URL('../../graphics/percentile-within.svg', import.meta.url).href, label: 'Within the 10th–90th percentile range', display: 'Within 10th & 90th', description: "The evaluation-period average is within the series 10th–90th percentile range." },
-			{ value: 'below', icon: new URL('../../graphics/percentile-below.svg', import.meta.url).href, label: 'Below the 10th percentile', display: 'Below 10th', description: "The evaluation-period average is below the series 10th percentile." },
+			{
+				value: 'above',
+				icon: new URL(
+					'../../graphics/percentile-above.svg',
+					import.meta.url
+				).href,
+				label: 'Above the 90th percentile',
+				display: 'Above 90th',
+				description:
+					'The evaluation-period average is above the series 90th percentile.',
+			},
+			{
+				value: 'within',
+				icon: new URL(
+					'../../graphics/percentile-within.svg',
+					import.meta.url
+				).href,
+				label: 'Within the 10th–90th percentile range',
+				display: 'Within 10th & 90th',
+				description:
+					'The evaluation-period average is within the series 10th–90th percentile range.',
+			},
+			{
+				value: 'below',
+				icon: new URL(
+					'../../graphics/percentile-below.svg',
+					import.meta.url
+				).href,
+				label: 'Below the 10th percentile',
+				display: 'Below 10th',
+				description:
+					'The evaluation-period average is below the series 10th percentile.',
+			},
 		],
 	},
 	{
 		key: 'EvaluationPeriodSlope',
 		label: 'Slope',
 		choices: [
-			{ value: 'up', icon: new URL('../../graphics/trend-increasing.svg', import.meta.url).href, label: 'Increase greater than 1 S.D.', display: 'Increasing', threshold: '', description: 'The evaluation period trend is an increase greater than one standard deviation.' },
-			{ value: 'flat', icon: new URL('../../graphics/trend-flat.svg', import.meta.url).href, label: 'Within ±1 S.D.', display: 'No clear trend', description: 'The evaluation period trend is within plus or minus one standard deviation.' },
-			{ value: 'down', icon: new URL('../../graphics/trend-decreasing.svg', import.meta.url).href, label: 'Decrease greater than 1 S.D.', display: 'Decreasing', threshold: '', description: 'The evaluation period trend is a decrease greater than one standard deviation.' },
+			{
+				value: 'up',
+				icon: new URL(
+					'../../graphics/trend-increasing.svg',
+					import.meta.url
+				).href,
+				label: 'Increase greater than 1 S.D.',
+				display: 'Increasing',
+				threshold: '',
+				description:
+					'The evaluation period trend is an increase greater than one standard deviation.',
+			},
+			{
+				value: 'flat',
+				icon: new URL('../../graphics/trend-flat.svg', import.meta.url)
+					.href,
+				label: 'Within ±1 S.D.',
+				display: 'No clear trend',
+				description:
+					'The evaluation period trend is within plus or minus one standard deviation.',
+			},
+			{
+				value: 'down',
+				icon: new URL(
+					'../../graphics/trend-decreasing.svg',
+					import.meta.url
+				).href,
+				label: 'Decrease greater than 1 S.D.',
+				display: 'Decreasing',
+				threshold: '',
+				description:
+					'The evaluation period trend is a decrease greater than one standard deviation.',
+			},
 		],
 	},
 ];
 
 const DEFAULT_FILL_TRANSPARENCY = 91.8;
-export const EVALUATION_PERIOD_FILL_TRANSPARENCY = 'EvaluationPeriodFillTransparency';
+export const EVALUATION_PERIOD_FILL_TRANSPARENCY =
+	'EvaluationPeriodFillTransparency';
 
 function fillTransparency(value) {
-	if (value == null || String(value).trim() === '') return DEFAULT_FILL_TRANSPARENCY;
+	if (value === null || value === undefined || String(value).trim() === '') {
+		return DEFAULT_FILL_TRANSPARENCY;
+	}
 	const percent = Number(value);
-	return Number.isFinite(percent) ? Math.min(100, Math.max(0, percent)) : DEFAULT_FILL_TRANSPARENCY;
+	return Number.isFinite(percent)
+		? Math.min(100, Math.max(0, percent))
+		: DEFAULT_FILL_TRANSPARENCY;
 }
 
-export function createEvaluationPeriodTransparencyField(doc, savedValue, onChange) {
+export function createEvaluationPeriodTransparencyField(
+	doc,
+	savedValue,
+	onChange
+) {
 	const label = doc.createElement('label');
 	label.htmlFor = EVALUATION_PERIOD_FILL_TRANSPARENCY;
 	label.textContent = 'Fill Transparency (%)';
@@ -62,10 +134,19 @@ export function createEvaluationPeriodTransparencyField(doc, savedValue, onChang
 
 export function evaluationPeriodColors(settings) {
 	const savedColor = settings.EvaluationPeriodFillColor;
-	const accent = /^#(?:[\da-f]{3}|[\da-f]{6})$/i.test(savedColor) ? savedColor : '#999';
-	const hex = accent.length === 4 ? accent.replace(/[\da-f]/gi, (digit) => digit.repeat(2)) : accent;
-	const transparency = fillTransparency(settings[EVALUATION_PERIOD_FILL_TRANSPARENCY]);
-	const alpha = Math.round((100 - transparency) * 255 / 100).toString(16).padStart(2, '0');
+	const accent = /^#(?:[\da-f]{3}|[\da-f]{6})$/i.test(savedColor)
+		? savedColor
+		: '#999';
+	const hex =
+		accent.length === 4
+			? accent.replace(/[\da-f]/gi, (digit) => digit.repeat(2))
+			: accent;
+	const transparency = fillTransparency(
+		settings[EVALUATION_PERIOD_FILL_TRANSPARENCY]
+	);
+	const alpha = Math.round(((100 - transparency) * 255) / 100)
+		.toString(16)
+		.padStart(2, '0');
 	return { accent, tint: hex + alpha };
 }
 
@@ -73,7 +154,10 @@ function formatPeriodDate(value) {
 	const date = new Date(value + 'T00:00:00Z');
 	return Number.isNaN(date.getTime())
 		? value
-		: new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeZone: 'UTC' }).format(date);
+		: new Intl.DateTimeFormat(undefined, {
+				dateStyle: 'medium',
+				timeZone: 'UTC',
+			}).format(date);
 }
 
 export function createEvaluationPeriodTrends(doc, settings, chartId) {
@@ -89,16 +173,27 @@ export function createEvaluationPeriodTrends(doc, settings, chartId) {
 		settings.EvaluationPeriod !== 'on' ||
 		!settings.EvaluationPeriodStartDate ||
 		!settings.EvaluationPeriodEndDate
-	) return null;
+	) {
+		return null;
+	}
 
-	const selected = EVALUATION_PERIOD_INDICATORS.map(({ key, label, choices }) => ({
-		key, label, choice: choices.find(({ value }) => value === settings[key]),
-	})).filter(({ choice }) => choice);
-	if (!selected.length) return null;
+	const selected = EVALUATION_PERIOD_INDICATORS.map(
+		({ key, label, choices }) => ({
+			key,
+			label,
+			choice: choices.find(({ value }) => value === settings[key]),
+		})
+	).filter(({ choice }) => choice);
+	if (!selected.length) {
+		return null;
+	}
 
 	const section = doc.createElement('section');
 	section.className = 'gd-evaluation-trends';
-	section.dataset.position = settings[EVALUATION_PERIOD_TREND_POSITION.key] === 'above' ? 'above' : 'below';
+	section.dataset.position =
+		settings[EVALUATION_PERIOD_TREND_POSITION.key] === 'above'
+			? 'above'
+			: 'below';
 	const { tint } = evaluationPeriodColors(settings);
 	section.style.setProperty('--gd-period-tint', tint);
 	const style = doc.createElement('style');
@@ -174,8 +269,12 @@ export function createEvaluationPeriodTrends(doc, settings, chartId) {
 	heading.setAttribute('aria-label', titleStart + ' Trends');
 	section.setAttribute('aria-labelledby', heading.id);
 	const dates = doc.createElement('small');
-	dates.textContent = [settings.EvaluationPeriodStartDate, settings.EvaluationPeriodEndDate]
-		.map(formatPeriodDate).join(' – ');
+	dates.textContent = [
+		settings.EvaluationPeriodStartDate,
+		settings.EvaluationPeriodEndDate,
+	]
+		.map(formatPeriodDate)
+		.join(' – ');
 	const layout = doc.createElement('div');
 	layout.className = 'gd-period-layout';
 	layout.style.setProperty('--gd-period-indicators', String(selected.length));
@@ -195,11 +294,18 @@ export function createEvaluationPeriodTrends(doc, settings, chartId) {
 	const infoCopy = doc.createElement('div');
 	infoCopy.className = 'gd-period-info-copy';
 	const chartExplanation = doc.createElement('p');
-	chartExplanation.textContent = 'The time-series chart shows how each series changes over the period of measurement. When shown, horizontal reference lines mark the median (middle value) and the 10th and 90th percentiles, calculated across the full measurement period.';
+	chartExplanation.textContent =
+		'The time-series chart shows how each series changes over the period of measurement. When shown, horizontal reference lines mark the median (middle value) and the 10th and 90th percentiles, calculated across the full measurement period.';
 	infoCopy.append(chartExplanation);
 	for (const [label, description] of [
-		['Percentile Status', ' compares the evaluation-period average with the series 10th and 90th percentile thresholds.'],
-		['Slope', ' shows whether the indicator increased, decreased, or had no clear trend during the evaluation period.'],
+		[
+			'Percentile Status',
+			' compares the evaluation-period average with the series 10th and 90th percentile thresholds.',
+		],
+		[
+			'Slope',
+			' shows whether the indicator increased, decreased, or had no clear trend during the evaluation period.',
+		],
 	]) {
 		const explanation = doc.createElement('p');
 		const name = doc.createElement('strong');
@@ -251,7 +357,8 @@ export function createEvaluationPeriodTrends(doc, settings, chartId) {
 		explanation.append(description);
 		if (key === 'EvaluationPeriodPercentileStatus') {
 			const definition = doc.createElement('p');
-			definition.textContent = "A percentile is a value that shows how a result compares with others in a group: the 90th percentile means the result is higher than about 90% of the group's results.";
+			definition.textContent =
+				"A percentile is a value that shows how a result compares with others in a group: the 90th percentile means the result is higher than about 90% of the group's results.";
 			explanation.append(definition);
 		}
 		explanation.setAttribute('role', 'tooltip');
@@ -266,7 +373,9 @@ export function createEvaluationPeriodTrends(doc, settings, chartId) {
 
 export function enableEvaluationPeriodInfoDismissal(trends) {
 	const info = trends?.querySelector('.gd-period-info');
-	if (!info) return;
+	if (!info) {
+		return;
+	}
 
 	const doc = info.ownerDocument;
 	let openedByHover = false;
@@ -275,25 +384,35 @@ export function enableEvaluationPeriodInfoDismissal(trends) {
 		info.open = false;
 	};
 	const closeOnOutsideClick = (event) => {
-		if (!info.contains(event.target)) close();
+		if (!info.contains(event.target)) {
+			close();
+		}
 	};
 	const closeOnEscape = (event) => {
-		if (event.key !== 'Escape' || !info.open || !info.isConnected) return;
+		if (event.key !== 'Escape' || !info.open || !info.isConnected) {
+			return;
+		}
 		event.preventDefault();
 		event.stopPropagation();
 		close();
 	};
 
 	info.addEventListener('pointerenter', (event) => {
-		if (event.pointerType !== 'mouse' || info.open) return;
+		if (event.pointerType !== 'mouse' || info.open) {
+			return;
+		}
 		openedByHover = true;
 		info.open = true;
 	});
 	info.addEventListener('pointerleave', (event) => {
-		if (event.pointerType === 'mouse' && openedByHover) close();
+		if (event.pointerType === 'mouse' && openedByHover) {
+			close();
+		}
 	});
 	info.querySelector('summary').addEventListener('click', (event) => {
-		if (!openedByHover) return;
+		if (!openedByHover) {
+			return;
+		}
 		openedByHover = false;
 		event.preventDefault();
 	});
@@ -309,12 +428,17 @@ export function enableEvaluationPeriodInfoDismissal(trends) {
 	});
 }
 
-/** Keep the chart and its summary in one column even inside a flex-row figure target. */
+/**
+ * Keep the chart and its summary in one column even inside a flex-row figure target.
+ * @param {*} plot
+ * @param {*} trends
+ */
 export function mountEvaluationPeriodTrends(plot, trends) {
 	const stack = plot.ownerDocument.createElement('div');
 	plot.classList.add(PINNED_PLOTLY_MODEBAR_CLASS);
 	stack.className = 'gd-evaluation-period-stack';
-	stack.style.cssText = 'position:relative;display:grid;grid-template-columns:minmax(0,1fr);width:100%;min-width:0;flex:0 0 100%;gap:.5rem';
+	stack.style.cssText =
+		'position:relative;display:grid;grid-template-columns:minmax(0,1fr);width:100%;min-width:0;flex:0 0 100%;gap:.5rem';
 	plot.before(stack);
 	if (trends.dataset.position === 'above') {
 		stack.append(trends, plot);

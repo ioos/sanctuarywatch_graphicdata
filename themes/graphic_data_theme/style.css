@@ -90,7 +90,10 @@ Adjust padding of page headers
 @media (max-width: 992px) {
   .site-name-logo-header{
     display: grid;
-    grid-template-columns: 1fr auto 1fr;
+    /* minmax(0, auto) lets the title column shrink so long titles wrap
+       instead of overflowing the screen; the outer 1fr columns keep the
+       title centered and reserve room for the menu toggler. */
+    grid-template-columns: 1fr minmax(0, auto) 1fr;
     column-gap: 15px;              /* ✅ always at least 5px between columns */
     align-items: left;
     width: 100%;
@@ -104,8 +107,16 @@ Adjust padding of page headers
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    text-align: center;
-    white-space: nowrap;
+    text-align: left;
+    white-space: normal;      /* allow long site titles to wrap on small screens */
+    overflow-wrap: anywhere;  /* break very long single words if needed */
+    min-width: 0;
+    max-width: 100%;
+    line-height: 1.2;
+  }
+
+  .site-name-logo-header .navbar-emblem{
+    flex-shrink: 0;           /* keep the logo from being squeezed by wrapped text */
   }
 
   .site-name-logo-header .navbar-toggler{

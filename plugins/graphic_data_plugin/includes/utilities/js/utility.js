@@ -18,6 +18,8 @@
  *   .then(() => console.log('Plotly loaded!'))
  *   .catch((error) => console.error('Failed to load Plotly:', error));
  */
+// Global helper for classic scripts; nothing in the plugin loads this file at present.
+// eslint-disable-next-line no-unused-vars
 function loadExternalScript(url) {
 	return new Promise((resolve, reject) => {
 		// Check if script is already loaded
@@ -51,13 +53,15 @@ function loadExternalScript(url) {
  * "figure_interactive_arguments" field.
  *
  * @function logFormFieldValues
- * @listens change
+ * Listens for `change` events.
  * @example
  * // Assuming you have the following HTML:
  * // <input type="text" name="plotFields" id="xAxisTitle" value="Date">
  * // <input type="hidden" name="figure_interactive_arguments" value="">
  * logFormFieldValues(); // After a change to one of the above plotFields, the hidden input will be updated
  */
+// Global helper for classic scripts; nothing in the plugin loads this file at present.
+// eslint-disable-next-line no-unused-vars
 function logFormFieldValues() {
 	const allFields = document.getElementsByName('plotFields');
 	const fieldValues = [];
@@ -75,8 +79,8 @@ function logFormFieldValues() {
  * form fields.
  *
  * @function fillFormFieldValues
- * @param          interactive_arguments
- * @param {string} elementID             - The ID of the form field to fill.
+ * @param {string} elementID            - The ID of the form field to fill.
+ * @param {string} interactiveArguments - JSON string of setting-name/value pairs.
  * @return {string|undefined} The value of the form field if found, or
  *   `undefined` if the field or its value is not found.
  * @example
@@ -85,14 +89,24 @@ function logFormFieldValues() {
  * // <input type="hidden" name="figure_interactive_arguments" value="[['xAxisTitle', 'Date'], ['yAxisTitle', 'Value']]">
  * const xAxisTitle = fillFormFieldValues('xAxisTitle'); // xAxisTitle will be set to "Date"
  */
-function fillFormFieldValues(elementID, interactive_arguments) {
+// Global helper for classic scripts; nothing in the plugin loads this file at present.
+// eslint-disable-next-line no-unused-vars
+function fillFormFieldValues(elementID, interactiveArguments) {
 	//const interactiveFields = document.getElementsByName("figure_interactive_arguments")[0].value;
-	interactiveFields = interactive_arguments;
+	const interactiveFields = interactiveArguments;
 	console.log('interactiveFields', interactiveFields);
-	if (interactiveFields != '' && interactiveFields != null) {
+	if (
+		interactiveFields !== '' &&
+		interactiveFields !== null &&
+		interactiveFields !== undefined
+	) {
 		const resultJSON = Object.fromEntries(JSON.parse(interactiveFields));
 
-		if (resultJSON[elementID] != undefined && resultJSON[elementID] != '') {
+		if (
+			resultJSON[elementID] !== null &&
+			resultJSON[elementID] !== undefined &&
+			resultJSON[elementID] !== ''
+		) {
 			return resultJSON[elementID];
 		}
 	}

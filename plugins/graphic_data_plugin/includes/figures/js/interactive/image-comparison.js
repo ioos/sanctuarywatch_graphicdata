@@ -7,19 +7,27 @@ export const COMPARISON_POSITIONS = [
 	['bottom', 'Bottom'],
 ];
 export const isComparisonSpec = (spec) =>
-	spec?.type === 'image-comparison' && spec.version === 1 && Array.isArray(spec.comparisons);
+	spec?.type === 'image-comparison' &&
+	spec.version === 1 &&
+	Array.isArray(spec.comparisons);
 const position = (value) =>
 	COMPARISON_POSITIONS.some(([key]) => key === value) ? value : 'center';
 
 export function buildComparisonSpec(argumentsValue) {
 	const fields = carouselSettings(argumentsValue);
-	const count = Math.max(1, Math.min(16, Math.trunc(Number(fields.ComparisonCount) || 1)));
+	const count = Math.max(
+		1,
+		Math.min(16, Math.trunc(Number(fields.ComparisonCount) || 1))
+	);
 	const comparisons = Array.from({ length: count }, (_, i) => {
 		const images = ['Left', 'Right'].map((side) => {
 			const prefix = `Comparison${i + 1}${side}`;
 			const src = String(fields[`${prefix}Url`] || '');
-			if (!/^(https?:\/\/|\/(?!\/))/.test(src))
-				throw new Error(`Choose the ${side.toLowerCase()} image for comparison ${i + 1}.`);
+			if (!/^(https?:\/\/|\/(?!\/))/.test(src)) {
+				throw new Error(
+					`Choose the ${side.toLowerCase()} image for comparison ${i + 1}.`
+				);
+			}
 			return {
 				attachmentId: Number(fields[`${prefix}AttachmentId`]) || null,
 				src,
@@ -36,15 +44,26 @@ export function buildComparisonSpec(argumentsValue) {
 	return { type: 'image-comparison', version: 1, comparisons };
 }
 
-/** Native range control provides keyboard access; dragging the image moves the same divider. */
-export async function mountImageComparison(target, spec, { label = 'Image comparison' } = {}) {
+/**
+ * Native range control provides keyboard access; dragging the image moves the same divider.
+ * @param {*}      target
+ * @param {*}      spec
+ * @param {Object} root0
+ * @param {*}      root0.label
+ */
+export async function mountImageComparison(
+	target,
+	spec,
+	{ label = 'Image comparison' } = {}
+) {
 	if (
 		!target ||
 		!isComparisonSpec(spec) ||
 		!spec.comparisons.length ||
 		spec.comparisons.length > 16
-	)
+	) {
 		throw new Error('The image comparison settings are invalid.');
+	}
 	target
 		.querySelectorAll('.gd-comparison-stack')
 		.forEach((node) => node.graphicDataComparison?.destroy());
@@ -77,14 +96,16 @@ export async function mountImageComparison(target, spec, { label = 'Image compar
 	root.append(style);
 	const stages = [];
 	for (const [index, pair] of spec.comparisons.entries()) {
-		if (!pair.left?.src || !pair.right?.src)
+		if (!pair.left?.src || !pair.right?.src) {
 			throw new Error(`Comparison ${index + 1} is missing an image.`);
+		}
 		const item = doc.createElement('div');
 		item.className = 'gd-comparison-item';
 		const stage = doc.createElement('div');
 		stage.className = 'gd-comparison-stage';
-		if (pair.left.width > 0 && pair.left.height > 0)
+		if (pair.left.width > 0 && pair.left.height > 0) {
 			stage.style.aspectRatio = `${pair.left.width} / ${pair.left.height}`;
+		}
 		const error = doc.createElement('p');
 		error.className = 'gd-comparison-error';
 		error.setAttribute('role', 'status');
@@ -132,33 +153,54 @@ export async function mountImageComparison(target, spec, { label = 'Image compar
 		range.max = '100';
 		range.step = '1';
 		range.value = '50';
-		range.setAttribute('aria-label', `Comparison ${index + 1}: amount of left image visible`);
+		range.setAttribute(
+			'aria-label',
+			`Comparison ${index + 1}: amount of left image visible`
+		);
 		function update(value) {
-			const percent = Math.round(Math.max(0, Math.min(100, Number(value) || 0)));
+			const percent = Math.round(
+				Math.max(0, Math.min(100, Number(value) || 0))
+			);
 			range.value = String(percent);
 			stage.style.setProperty('--gd-divider', `${percent}%`);
-			range.setAttribute('aria-valuetext', `${percent}% left image, ${100 - percent}% right image`);
+			range.setAttribute(
+				'aria-valuetext',
+				`${percent}% left image, ${100 - percent}% right image`
+			);
 		}
 		range.addEventListener('input', () => update(range.value));
 		update(50);
 		let pointer = null;
 		function move(event) {
 			const rect = stage.getBoundingClientRect();
-			if (rect.width) update(((event.clientX - rect.left) / rect.width) * 100);
+			if (rect.width) {
+				update(((event.clientX - rect.left) / rect.width) * 100);
+			}
 		}
 		stage.addEventListener('pointerdown', (event) => {
-			if (event.isPrimary === false || (event.button !== undefined && event.button !== 0)) return;
+			if (
+				event.isPrimary === false ||
+				(event.button !== undefined && event.button !== 0)
+			) {
+				return;
+			}
 			pointer = event.pointerId;
 			range.focus({ preventScroll: true });
 			stage.setPointerCapture?.(pointer);
 			move(event);
 		});
 		stage.addEventListener('pointermove', (event) => {
-			if (pointer !== null && event.pointerId === pointer) move(event);
+			if (pointer !== null && event.pointerId === pointer) {
+				move(event);
+			}
 		});
 		const release = (event) => {
-			if (event.pointerId !== pointer) return;
-			if (stage.hasPointerCapture?.(pointer)) stage.releasePointerCapture(pointer);
+			if (event.pointerId !== pointer) {
+				return;
+			}
+			if (stage.hasPointerCapture?.(pointer)) {
+				stage.releasePointerCapture(pointer);
+			}
 			pointer = null;
 		};
 		stage.addEventListener('pointerup', release);
@@ -196,24 +238,44 @@ export async function renderComparisonFigure({
 }) {
 	const fields = carouselSettings(interactiveArguments);
 	const editor =
-		Boolean(document.getElementsByName('figure_interactive_arguments')[0]) &&
-		/post(?:-new)?\.php/.test(location.pathname);
-	if (!(editor ? fields.graphType === COMPARISON_TYPE : isComparisonSpec(savedSpec))) return false;
-	const rendered = document.getElementsByName('figure_interactive_args_rendered')[0];
+		Boolean(
+			document.getElementsByName('figure_interactive_arguments')[0]
+		) && /post(?:-new)?\.php/.test(location.pathname);
+	if (
+		!(editor
+			? fields.graphType === COMPARISON_TYPE
+			: isComparisonSpec(savedSpec))
+	) {
+		return false;
+	}
+	const rendered = document.getElementsByName(
+		'figure_interactive_args_rendered'
+	)[0];
 	try {
 		if (
 			editor &&
-			Number(document.getElementById('secondaryGraphFields')?.dataset.preparingImages || 0) > 0
-		)
-			throw new Error('Please wait for the image display copies to finish preparing.');
+			Number(
+				document.getElementById('secondaryGraphFields')?.dataset
+					.preparingImages || 0
+			) > 0
+		) {
+			throw new Error(
+				'Please wait for the image display copies to finish preparing.'
+			);
+		}
 		const spec = editor ? buildComparisonSpec(fields) : savedSpec;
-		if (editor && rendered) rendered.value = JSON.stringify(spec);
+		if (editor && rendered) {
+			rendered.value = JSON.stringify(spec);
+		}
 		const target =
-			(targetDocument || document).getElementById(targetId) || document.getElementById(targetId);
+			(targetDocument || document).getElementById(targetId) ||
+			document.getElementById(targetId);
 		await mountImageComparison(target, spec, { label });
 		return true;
 	} catch (error) {
-		if (editor && rendered) rendered.value = '';
+		if (editor && rendered) {
+			rendered.value = '';
+		}
 		throw error;
 	}
 }

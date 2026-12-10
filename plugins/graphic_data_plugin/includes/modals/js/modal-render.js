@@ -1,7 +1,17 @@
 import { getModalTabOrder } from './tab-order.js';
 import { mountModalTopicPicker } from './modal-topic-picker.js';
-import { appendModalGoToTop, render_interactive_plots, render_tab_info } from '@graphic-data/figure-render';
-import {  is_mobile, slugify, createAccordionItem, getSceneData, child_obj as sharedChildObj } from '@graphic-data/scene-shared';
+import {
+	appendModalGoToTop,
+	renderInteractivePlots,
+	renderTabInfo,
+} from '@graphic-data/figure-render';
+import {
+	isMobile,
+	slugify,
+	createAccordionItem,
+	getSceneData,
+	childObj as sharedChildObj,
+} from '@graphic-data/scene-shared';
 
 let unmountTopicPicker;
 
@@ -10,415 +20,458 @@ let unmountTopicPicker;
  * The modal displays a title, tagline, and two sections of content (more info and images)
  * using accordions, along with dynamic tab content based on the modal's data.
  *
- * @param {string} key       - The key used to access specific child data in the `childObj` object,
- *                           which contains modal configuration and content details.
+ * @param {string} key      - The key used to access specific child data in the `childObj` object,
+ *                          which contains modal configuration and content details.
  *
- *                           This function performs the following steps:
- *                           1. Constructs the URL to fetch modal data based on the `modal_id` associated with the provided `key`.
- *                           2. Fetches modal data from the WordPress REST API.
- *                           3. Updates the modal title and tagline based on the fetched data.
- *                           4. Generates two accordion sections:
- *                           - A "More Info" section containing a list of items linked to URLs.
- *                           - A "Media" section containing a list of image links.
- *                           5. Dynamically creates tabs based on the number of tabs specified in the modal data.
- *                           6. Adjusts layout and classes for mobile and desktop views.
- *                           7. Traps focus within the modal dialog to improve accessibility.
+ *                          This function performs the following steps:
+ *                          1. Constructs the URL to fetch modal data based on the `modal_id` associated with the provided `key`.
+ *                          2. Fetches modal data from the WordPress REST API.
+ *                          3. Updates the modal title and tagline based on the fetched data.
+ *                          4. Generates two accordion sections:
+ *                          - A "More Info" section containing a list of items linked to URLs.
+ *                          - A "Media" section containing a list of image links.
+ *                          5. Dynamically creates tabs based on the number of tabs specified in the modal data.
+ *                          6. Adjusts layout and classes for mobile and desktop views.
+ *                          7. Traps focus within the modal dialog to improve accessibility.
  *
- *                           Usage:
- *                           Called in add_modal and table_of_contents; those functions iterate through keys of childObj(which has all the icons in a scene )
- * @param          obj
- * @param          modal_obj
+ *                          Usage:
+ *                          Called in add_modal and table_of_contents; those functions iterate through keys of childObj(which has all the icons in a scene )
+ * @param {*}      obj
+ * @param {*}      modalObj
  */
-export function render_modal(key, obj, modal_obj){
+export function renderModal(key, obj, modalObj) {
+	// Inline modals render in a same-origin iframe with its own stylesheets.
+	const hostDocument = window.frameElement?.ownerDocument;
+	if (hostDocument) {
+		const hostStyles = hostDocument.defaultView.getComputedStyle(
+			hostDocument.documentElement
+		);
+		for (const property of [
+			'--gd-modal-control-background',
+			'--gd-modal-control-text',
+		]) {
+			document.documentElement.style.setProperty(
+				property,
+				hostStyles.getPropertyValue(property).trim()
+			);
+		}
+	}
 
-    // Inline modals render in a same-origin iframe with its own stylesheets.
-    const hostDocument = window.frameElement?.ownerDocument;
-    if (hostDocument) {
-        const hostStyles = hostDocument.defaultView.getComputedStyle(hostDocument.documentElement);
-        for (const property of ['--gd-modal-control-background', '--gd-modal-control-text']) {
-            document.documentElement.style.setProperty(property, hostStyles.getPropertyValue(property).trim());
-        }
-    }
+	// Use the passed-in obj for admin preview; fall back to the shared child_obj on the front end.
+	const resolvedChildObj = obj !== undefined ? obj : sharedChildObj;
+	const id = resolvedChildObj[key].modal_id;
+	//console.log("MODAL ID", id);
 
-    // Use the passed-in obj for admin preview; fall back to the shared child_obj on the front end.
-    const resolvedChildObj = obj !== undefined ? obj : sharedChildObj;
-    let id = resolvedChildObj[key]['modal_id'];
-    //console.log("MODAL ID", id);
+	// Clear the previous modal's edit links immediately, including pending lookups.
+	const closeButton = document.getElementById('close');
+	const modalHeader =
+		closeButton?.parentElement ||
+		document.querySelector('#inline-modal .modal-header');
+	const editRequest = {};
+	if (modalHeader) {
+		if (closeButton && modalHeader.graphicDataCloseMargin !== undefined) {
+			closeButton.style.marginLeft = modalHeader.graphicDataCloseMargin;
+		}
+		modalHeader.graphicDataEditRequest = editRequest;
+		modalHeader.querySelector('.graphic-data-modal-edit-links')?.remove();
+	}
+	const editConfigElement = document.getElementById(
+		'graphic-data-figure-edit-config'
+	);
+	if (modalHeader && editConfigElement && id) {
+		const addModalEditLink = async () => {
+			try {
+				const config = JSON.parse(editConfigElement.textContent);
+				const url = new URL(config.url);
+				url.searchParams.set('action', 'graphic_data_modal_edit_link');
+				url.searchParams.set('nonce', config.nonce);
+				url.searchParams.set('post_id', id);
+				const response = await fetch(url, {
+					credentials: 'same-origin',
+					cache: 'no-store',
+				});
+				if (!response.ok) {
+					return;
+				}
+				const result = await response.json();
+				if (
+					!result.success ||
+					!result.data?.url ||
+					modalHeader.graphicDataEditRequest !== editRequest
+				) {
+					return;
+				}
 
-    // Clear the previous modal's edit links immediately, including pending lookups.
-    const closeButton = document.getElementById('close');
-    const modalHeader = closeButton?.parentElement || document.querySelector('#inline-modal .modal-header');
-    const editRequest = {};
-    if (modalHeader) {
-        if (closeButton && modalHeader.graphicDataCloseMargin !== undefined) {
-            closeButton.style.marginLeft = modalHeader.graphicDataCloseMargin;
-        }
-        modalHeader.graphicDataEditRequest = editRequest;
-        modalHeader.querySelector('.graphic-data-modal-edit-links')?.remove();
-    }
-    const editConfigElement = document.getElementById('graphic-data-figure-edit-config');
-    if (modalHeader && editConfigElement && id) {
-        const addModalEditLink = async () => {
-            try {
-                const config = JSON.parse(editConfigElement.textContent);
-                const url = new URL(config.url);
-                url.searchParams.set('action', 'graphic_data_modal_edit_link');
-                url.searchParams.set('nonce', config.nonce);
-                url.searchParams.set('post_id', id);
-                const response = await fetch(url, { credentials: 'same-origin', cache: 'no-store' });
-                if (!response.ok) return;
-                const result = await response.json();
-                if (!result.success || !result.data?.url ||
-                    modalHeader.graphicDataEditRequest !== editRequest) return;
-
-                const editLink = document.createElement('a');
-                editLink.className = 'graphic-data-edit-modal';
-                editLink.href = result.data.url;
-                editLink.target = config.linkTarget === '_top' ? '_top' : '_self';
-                editLink.title = 'Edit Modal';
-                editLink.innerHTML = `
+				const editLink = document.createElement('a');
+				editLink.className = 'graphic-data-edit-modal';
+				editLink.href = result.data.url;
+				editLink.target =
+					config.linkTarget === '_top' ? '_top' : '_self';
+				editLink.title = 'Edit Modal';
+				editLink.innerHTML = `
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"
                         aria-hidden="true" focusable="false">
                         <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/>
                     </svg>
                     <span>Edit Modal</span>
                 `;
-                editLink.style.cssText = 'display: inline-flex; align-items: center; gap: 4px; color: rgba(68, 68, 68, 0.55); text-decoration: none; font-size: 0.8em; white-space: nowrap;';
+				editLink.style.cssText =
+					'display: inline-flex; align-items: center; gap: 4px; color: rgba(68, 68, 68, 0.55); text-decoration: none; font-size: 0.8em; white-space: nowrap;';
 
-                const editLinks = document.createElement('div');
-                editLinks.className = 'graphic-data-modal-edit-links';
-                editLinks.style.cssText = 'display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 4px 12px; margin-left: auto; margin-right: 16px;';
-                editLinks.append(editLink);
-                if (result.data.figures_url) {
-                    const figuresLink = editLink.cloneNode(true);
-                    figuresLink.className = 'graphic-data-edit-all-figures';
-                    figuresLink.href = result.data.figures_url;
-                    figuresLink.title = 'Edit All Figures';
-                    figuresLink.querySelector('span').textContent = 'Edit All Figures';
-                    editLinks.append(figuresLink);
-                }
-                if (closeButton) {
-                    modalHeader.graphicDataCloseMargin = closeButton.style.marginLeft;
-                    closeButton.style.marginLeft = '0';
-                }
-                modalHeader.insertBefore(editLinks, closeButton);
-            } catch (error) {
-                console.error('Unable to check modal edit access:', error);
-            }
-        };
-        void addModalEditLink();
-    }
+				const editLinks = document.createElement('div');
+				editLinks.className = 'graphic-data-modal-edit-links';
+				editLinks.style.cssText =
+					'display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 4px 12px; margin-left: auto; margin-right: 16px;';
+				editLinks.append(editLink);
+				if (result.data.figures_url) {
+					const figuresLink = editLink.cloneNode(true);
+					figuresLink.className = 'graphic-data-edit-all-figures';
+					figuresLink.href = result.data.figures_url;
+					figuresLink.title = 'Edit All Figures';
+					figuresLink.querySelector('span').textContent =
+						'Edit All Figures';
+					editLinks.append(figuresLink);
+				}
+				if (closeButton) {
+					modalHeader.graphicDataCloseMargin =
+						closeButton.style.marginLeft;
+					closeButton.style.marginLeft = '0';
+				}
+				modalHeader.insertBefore(editLinks, closeButton);
+			} catch (error) {
+				console.error('Unable to check modal edit access:', error);
+			}
+		};
+		void addModalEditLink();
+	}
 
-    //function for rendering the modal content after fetching data
-    async function populateModalContent(modal_data, child_obj, key) {
-        // --- Title ---
-        let title = child_obj[key]['title'];  // or could be modal_data.title
-        let modal_title = document.getElementById("modal-title");
+	//function for rendering the modal content after fetching data
+	async function populateModalContent(modalData, childObj, iconKey) {
+		// --- Title ---
+		const title = childObj[iconKey].title; // or could be modal_data.title
+		const modalTitle = document.getElementById('modal-title');
 
-        // PREVIEW MODE: if title is empty, set to "No Modal Title Set"
-        if (window.location.href.includes('post.php')) {
-            let title_test = document.getElementById("title").value;
-            //console.log('title_test', title_test);
-            if (title_test === '' || title_test === null || title_test === undefined) {
-                modal_title.innerHTML = "No Modal Title Set";
-                modal_title.style.fontWeight = "bold";
-            } else {
-                modal_title.innerHTML = title;
-            }
-        }
-        // FRONTEND MODE: set title normally
-        if (!window.location.href.includes('post.php') || !window.location.href.includes("post-new.php")) {
-            modal_title.innerHTML = title;
-        }
-   
+		// PREVIEW MODE: if title is empty, set to "No Modal Title Set"
+		if (window.location.href.includes('post.php')) {
+			const titleTest = document.getElementById('title').value;
+			//console.log('title_test', title_test);
+			if (
+				titleTest === '' ||
+				titleTest === null ||
+				titleTest === undefined
+			) {
+				modalTitle.innerHTML = 'No Modal Title Set';
+				modalTitle.style.fontWeight = 'bold';
+			} else {
+				modalTitle.innerHTML = title;
+			}
+		}
+		// FRONTEND MODE: set title normally
+		if (
+			!window.location.href.includes('post.php') ||
+			!window.location.href.includes('post-new.php')
+		) {
+			modalTitle.innerHTML = title;
+		}
 
-        // --- Tagline container ---
-        const tagline_container = document.getElementById('tagline-container');
-        const rawTagline = String(modal_data["modal_tagline"] ?? '').trim();
-        const mobileModal = is_mobile();
-        const showTagline = !mobileModal && rawTagline !== '';
-        const taglineHtml = rawTagline ? '<p>' + rawTagline.replace(/(\r\n|\n){2}/g, '</p><p>') + '</p>' : '';
+		// --- Tagline container ---
+		const taglineContainer = document.getElementById('tagline-container');
+		const rawTagline = String(modalData.modal_tagline ?? '').trim();
+		const mobileModal = isMobile();
+		const showTagline = !mobileModal && rawTagline !== '';
+		const taglineHtml = rawTagline
+			? '<p>' + rawTagline.replace(/(\r\n|\n){2}/g, '</p><p>') + '</p>'
+			: '';
 
-        tagline_container.hidden = !showTagline;
-        tagline_container.innerHTML = showTagline ? taglineHtml : '';
+		taglineContainer.hidden = !showTagline;
+		taglineContainer.innerHTML = showTagline ? taglineHtml : '';
 
-        // --- Accordion container setup ---
-        let accordion_container = document.getElementById('accordion-container');
-        let acc = document.createElement("div");
-        acc.classList.add("accordion");
+		// --- Accordion container setup ---
+		const accordionContainer = document.getElementById(
+			'accordion-container'
+		);
+		const acc = document.createElement('div');
+		acc.classList.add('accordion');
 
-        let modal_info_entries = modal_data["modal_info_entries"];
-        let modal_photo_entries = modal_data["modal_photo_entries"];
+		const modalInfoEntries = modalData.modal_info_entries;
+		const modalPhotoEntries = modalData.modal_photo_entries;
 
-        if (mobileModal) {
-            accordion_container.setAttribute("class", "");
-        } else {
-            tagline_container.setAttribute("class", "");
-            accordion_container.setAttribute("class", "");
+		if (mobileModal) {
+			accordionContainer.setAttribute('class', '');
+		} else {
+			taglineContainer.setAttribute('class', '');
+			accordionContainer.setAttribute('class', '');
 
-            if (modal_info_entries != 0 || modal_photo_entries != 0) {
-                tagline_container.classList.add("col-9");
-                accordion_container.classList.add("col-3");
-            } else {
-                tagline_container.classList.add("col-12");
-                accordion_container.classList.add("d-none");
-            }
-        }
+			if (
+				Number(modalInfoEntries) !== 0 ||
+				Number(modalPhotoEntries) !== 0
+			) {
+				taglineContainer.classList.add('col-9');
+				accordionContainer.classList.add('col-3');
+			} else {
+				taglineContainer.classList.add('col-12');
+				accordionContainer.classList.add('d-none');
+			}
+		}
 
-        // --- Info Section ---
-        if (modal_info_entries != 0) {
-            let collapseListHTML = '<div><ul>';
-            for (let i = 1; i < 7; i++) {
-                let info_field = `modal_info${i}`;
-                let info_text = `modal_info_text${i}`;
-                let info_url = `modal_info_url${i}`;
+		// --- Info Section ---
+		if (Number(modalInfoEntries) !== 0) {
+			let collapseListHTML = '<div><ul>';
+			for (let i = 1; i < 7; i++) {
+				const infoField = `modal_info${i}`;
+				const infoText = `modal_info_text${i}`;
+				const infoUrl = `modal_info_url${i}`;
 
-                let modal_info_text = modal_data[info_field]?.[info_text] || '';
-                let modal_info_url = modal_data[info_field]?.[info_url] || '';
+				const modalInfoText = modalData[infoField]?.[infoText] || '';
+				const modalInfoUrl = modalData[infoField]?.[infoUrl] || '';
 
-                if (!modal_info_text && !modal_info_url) continue;
-                if (typeof window.new_tab_by_default === "undefined") {
-                    window.new_tab_by_default = false;
-                }
-		        if (true === getSceneData().newTabByDefault) {
-                    collapseListHTML += `<li><a href="${modal_info_url}" target="_blank">${modal_info_text}</a></li>`;
-                } else {
-                    collapseListHTML += `<li><a href="${modal_info_url}">${modal_info_text}</a></li>`;
-                }
-            }
-            collapseListHTML += '</ul></div>';
+				if (!modalInfoText && !modalInfoUrl) {
+					continue;
+				}
+				if (typeof window.new_tab_by_default === 'undefined') {
+					window.new_tab_by_default = false;
+				}
+				if (true === getSceneData().newTabByDefault) {
+					collapseListHTML += `<li><a href="${modalInfoUrl}" target="_blank">${modalInfoText}</a></li>`;
+				} else {
+					collapseListHTML += `<li><a href="${modalInfoUrl}">${modalInfoText}</a></li>`;
+				}
+			}
+			collapseListHTML += '</ul></div>';
 
-            let accordionItem1 = createAccordionItem(
-                "accordion-item-1", 
-                "accordion-header-1", 
-                "accordion-collapse-1", 
-                "More Info", 
-                collapseListHTML
-            );
-            acc.appendChild(accordionItem1);
-        }
+			const accordionItem1 = createAccordionItem(
+				'accordion-item-1',
+				'accordion-header-1',
+				'accordion-collapse-1',
+				'More Info',
+				collapseListHTML
+			);
+			acc.appendChild(accordionItem1);
+		}
 
-        // --- Photo Section ---
-        let modal_id = modal_data.id;
-        let collapsePhotoHTML = '<div><ul>';
+		// --- Photo Section ---
+		const modalId = modalData.id;
+		let collapsePhotoHTML = '<div><ul>';
 
-        if (modal_photo_entries != 0) {
-            for (let i = 1; i < 7; i++) {
-                let info_field = `modal_photo${i}`;
-                let info_text = `modal_photo_text${i}`;
-                let loc = `modal_photo_location${i}`;
+		if (Number(modalPhotoEntries) !== 0) {
+			for (let i = 1; i < 7; i++) {
+				const infoField = `modal_photo${i}`;
+				const infoText = `modal_photo_text${i}`;
+				const loc = `modal_photo_location${i}`;
 
-                let urlField = modal_data[info_field]?.[loc] === "External" 
-                    ? `modal_photo_url${i}` 
-                    : `modal_photo_internal${i}`;
+				const urlField =
+					modalData[infoField]?.[loc] === 'External'
+						? `modal_photo_url${i}`
+						: `modal_photo_internal${i}`;
 
-                let modal_info_text = modal_data[info_field]?.[info_text] || '';
-                let modal_info_url = modal_data[info_field]?.[urlField] || '';
+				const modalInfoText = modalData[infoField]?.[infoText] || '';
+				const modalInfoUrl = modalData[infoField]?.[urlField] || '';
 
-                if (!modal_info_text && !modal_info_url) continue;
+				if (!modalInfoText && !modalInfoUrl) {
+					continue;
+				}
 
-                collapsePhotoHTML += `<li><a href="${modal_info_url}" target="_blank">${modal_info_text}</a></li>`;
-            }
+				collapsePhotoHTML += `<li><a href="${modalInfoUrl}" target="_blank">${modalInfoText}</a></li>`;
+			}
 
-            collapsePhotoHTML += '</ul></div>';
+			collapsePhotoHTML += '</ul></div>';
 
-            let accordionItem2 = createAccordionItem(
-                "accordion-item-2",
-                "accordion-header-2",
-                "accordion-collapse-2",
-                "Media",
-                collapsePhotoHTML
-            );
-            acc.appendChild(accordionItem2);
-        }
+			const accordionItem2 = createAccordionItem(
+				'accordion-item-2',
+				'accordion-header-2',
+				'accordion-collapse-2',
+				'Media',
+				collapsePhotoHTML
+			);
+			acc.appendChild(accordionItem2);
+		}
 
-        // --- Tagline accordion for mobile ---
-        if (mobileModal && taglineHtml) {
-            let accordionItem3 = createAccordionItem(
-                "accordion-item-3",
-                "accordion-header-3",
-                "accordion-collapse-3",
-                "Tagline",
-                taglineHtml
-            );
-            acc.prepend(accordionItem3);
-        }
+		// --- Tagline accordion for mobile ---
+		if (mobileModal && taglineHtml) {
+			const accordionItem3 = createAccordionItem(
+				'accordion-item-3',
+				'accordion-header-3',
+				'accordion-collapse-3',
+				'Tagline',
+				taglineHtml
+			);
+			acc.prepend(accordionItem3);
+		}
 
-        // Append accordion
-        accordion_container.appendChild(acc);
+		// Append accordion
+		accordionContainer.appendChild(acc);
 
-        // --- Tabs ---
-        let num_tabs = Number(modal_data["modal_tab_number"]);
-        let first_tab_with_figures_found = false;
-        const tabOrder = getModalTabOrder(modal_data.modal_tab_order, num_tabs);
-        for (const i of tabOrder) {
-            let tab_key = `modal_tab_title${i}`;
-            let tab_title = modal_data[tab_key];
-            //console.log('tab_title', tab_title);
+		// --- Tabs ---
+		const numTabs = Number(modalData.modal_tab_number);
+		let firstTabWithFiguresFound = false;
+		const tabOrder = getModalTabOrder(modalData.modal_tab_order, numTabs);
+		for (const i of tabOrder) {
+			const tabKey = `modal_tab_title${i}`;
+			let tabTitle = modalData[tabKey];
+			//console.log('tab_title', tab_title);
 
-            if ((window.location.href.includes('post.php') || window.location.href.includes("post-new.php")) && (tab_title === '' || tab_title === null || tab_title === undefined)) {
-                tab_title = "No Tab Title Set";
-            }
+			if (
+				(window.location.href.includes('post.php') ||
+					window.location.href.includes('post-new.php')) &&
+				(tabTitle === '' || tabTitle === null || tabTitle === undefined)
+			) {
+				tabTitle = 'No Tab Title Set';
+			}
 
-            if (!window.location.href.includes('post.php') && !window.location.href.includes("post-new.php")) {
+			if (
+				!window.location.href.includes('post.php') &&
+				!window.location.href.includes('post-new.php')
+			) {
+				//Before we create tabs we are going to see which ones have figures and only create those by querying the restAPI.
+				//This step gets repeated in fetch_tab_info but with more parameters
+				const protocol = window.location.protocol;
+				const host = window.location.host;
+				const fetchURL =
+					protocol +
+					'//' +
+					host +
+					'/wp-json/wp/v2/figure?&per_page=24&order=asc&figure_modal=' +
+					modalId +
+					'&figure_tab=' +
+					i;
 
-                //Before we create tabs we are going to see which ones have figures and only create those by querying the restAPI.
-                //This step gets repeated in fetch_tab_info but with more parameters 
-                const protocol = window.location.protocol;
-                const host = window.location.host;
-                const fetchURL  =  protocol + "//" + host  + "/wp-json/wp/v2/figure?&per_page=24&order=asc&figure_modal=" + modal_id + "&figure_tab=" + i;
-                
-                try {
-                    const response = await fetch(fetchURL);
-                    const data = await response.json();
+				try {
+					const response = await fetch(fetchURL);
+					const data = await response.json();
 
-                    let all_figure_data =
-                        data.filter(
-                            figure =>
-                                Number(figure.figure_tab) === Number(i)
-                        );
+					let allFigureData = data.filter(
+						(figure) => Number(figure.figure_tab) === Number(i)
+					);
 
-                    all_figure_data =
-                        all_figure_data.filter(
-                            figure =>
-                                Number(figure.figure_modal) === Number(modal_id) &&
-                                String(figure.figure_published).toLowerCase() === 'published'
-                        );
+					allFigureData = allFigureData.filter(
+						(figure) =>
+							Number(figure.figure_modal) === Number(modalId) &&
+							String(figure.figure_published).toLowerCase() ===
+								'published'
+					);
 
-                    console.log(
-                        'all_figure_data1',
-                        all_figure_data
-                    );
+					console.log('all_figure_data1', allFigureData);
 
-                    let total_published_figures = 0;
+					let totalPublishedFigures = 0;
 
-                    for (
-                        let idx = 0;
-                        idx < all_figure_data.length;
-                        idx++
-                    ) {
-                        const figure_data =
-                            all_figure_data[idx];
+					for (let idx = 0; idx < allFigureData.length; idx++) {
+						const figureData = allFigureData[idx];
 
-                        const figure_published =
-                            figure_data['figure_published'];
+						const figurePublished = figureData.figure_published;
 
-                        if (figure_published == "published") {
-                            total_published_figures += 1;
-                        }
-                    }
+						if (figurePublished === 'published') {
+							totalPublishedFigures += 1;
+						}
+					}
 
-                    console.log(
-                        'total_published_figures',
-                        total_published_figures
-                    );
+					console.log(
+						'total_published_figures',
+						totalPublishedFigures
+					);
 
-                    //Do not create the tab if the tab has no published figures
-                    if (total_published_figures === 0) {
-                        continue;
-                    }
+					//Do not create the tab if the tab has no published figures
+					if (totalPublishedFigures === 0) {
+						continue;
+					}
 
-                    /*
-                    * Only the first tab encountered with published
-                    * figures receives true.
-                    */
-                    const is_first_tab_with_figures =
-                        !first_tab_with_figures_found;
+					/*
+					 * Only the first tab encountered with published
+					 * figures receives true.
+					 */
+					const isFirstTabWithFigures = !firstTabWithFiguresFound;
 
-                    if (is_first_tab_with_figures) {
-                        first_tab_with_figures_found = true;
-                    }
+					if (isFirstTabWithFigures) {
+						firstTabWithFiguresFound = true;
+					}
 
-                    console.log(
-                        'is_first_tab_with_figures',
-                        is_first_tab_with_figures
-                    );
+					console.log(
+						'is_first_tab_with_figures',
+						isFirstTabWithFigures
+					);
 
-                    create_tabs(
-                        i,
-                        tab_key,
-                        tab_title,
-                        title,
-                        modal_id,
-                        is_first_tab_with_figures
-                    );
+					createTabs(
+						i,
+						tabKey,
+						tabTitle,
+						title,
+						modalId,
+						isFirstTabWithFigures
+					);
 
-                    if (i === tabOrder[tabOrder.length - 1]) {
-                        let mdialog =
-                            document.querySelector(
-                                "#myModal > div"
-                            );
+					if (i === tabOrder[tabOrder.length - 1]) {
+						const mdialog =
+							document.querySelector('#myModal > div');
 
-                        trapFocus(mdialog);
-                    }
+						trapFocus(mdialog);
+					}
+				} catch (error) {
+					console.error('Error fetching data:', error);
+				}
+			} else {
+				/*
+				 * Only the first tab encountered with published
+				 * figures receives true.
+				 */
+				const isFirstTabWithFigures = i === tabOrder[0];
 
-                } catch (error) {
-                    console.error(
-                        'Error fetching data:',
-                        error
-                    );
-                }
-            } else {
-                /*
-                * Only the first tab encountered with published
-                * figures receives true.
-                */
-                const is_first_tab_with_figures = i === tabOrder[0];
+				console.log('is_first_tab_with_figures', isFirstTabWithFigures);
 
-                console.log('is_first_tab_with_figures', is_first_tab_with_figures);
+				createTabs(
+					i,
+					tabKey,
+					tabTitle,
+					title,
+					modalId,
+					isFirstTabWithFigures
+				);
 
-                create_tabs(
-                    i,
-                    tab_key,
-                    tab_title,
-                    title,
-                    modal_id,
-                    is_first_tab_with_figures
-                );
+				if (i === tabOrder[tabOrder.length - 1]) {
+					const mdialog = document.querySelector('#myModal > div');
 
-                if (i === tabOrder[tabOrder.length - 1]) {
-                    let mdialog =
-                        document.querySelector(
-                            "#myModal > div"
-                        );
+					trapFocus(mdialog);
+				}
+			}
+		}
 
-                    trapFocus(mdialog);
-                }
+		unmountTopicPicker?.();
+		const tabs = document.getElementById('myTab');
+		unmountTopicPicker = tabs ? mountModalTopicPicker(tabs) : undefined;
 
-            }
-        }
+		// Google Tags
+		document.dispatchEvent(
+			new CustomEvent('graphic-data:modalWindowLoaded', {
+				detail: { title, modal_id: modalId },
+			})
+		);
+	}
 
-        unmountTopicPicker?.();
-        const tabs = document.getElementById('myTab');
-        unmountTopicPicker = tabs ? mountModalTopicPicker(tabs) : undefined;
+	// Fetch modal data and populate content PREVIEW MODE vs FRONTEND MODE
+	if (
+		window.location.href.includes('post.php') ||
+		window.location.href.includes('post-new.php')
+	) {
+		const modalData = modalObj;
+		populateModalContent(modalData, resolvedChildObj, key);
+	}
 
-        // Google Tags
-        document.dispatchEvent( new CustomEvent( 'graphic-data:modalWindowLoaded', {
-            detail: { title, modal_id }
-        } ) );
-    }
-
-    // Fetch modal data and populate content PREVIEW MODE vs FRONTEND MODE
-    if (window.location.href.includes("post.php") || window.location.href.includes("post-new.php")) {
-        let modal_data = modal_obj;
-        populateModalContent(modal_data, resolvedChildObj, key);  
-    } 
-
-    // Fetch modal data and populate content FRONTEND MODE
-    if (!window.location.href.includes("post.php") && !window.location.href.includes("post-new.php")) {
-        const protocol = window.location.protocol;
-        const host = window.location.host;
-        const fetchURL  =  protocol + "//" + host  + `/wp-json/wp/v2/modal/${id}`;
-        fetch(fetchURL)
-            .then(response => response.json())
-            .then(data => {
-                let modal_data = data; //.find(modal => modal.id === id);
-                //('modal_data:', modal_data);
-                populateModalContent(modal_data, resolvedChildObj, key);
-            })  
-        .catch(error => console.error('Error fetching data:', error));
-    }
-    //dumpComputedCSS('.modal-dialog');
+	// Fetch modal data and populate content FRONTEND MODE
+	if (
+		!window.location.href.includes('post.php') &&
+		!window.location.href.includes('post-new.php')
+	) {
+		const protocol = window.location.protocol;
+		const host = window.location.host;
+		const fetchURL = protocol + '//' + host + `/wp-json/wp/v2/modal/${id}`;
+		fetch(fetchURL)
+			.then((response) => response.json())
+			.then((data) => {
+				const modalData = data; //.find(modal => modal.id === id);
+				//('modal_data:', modal_data);
+				populateModalContent(modalData, resolvedChildObj, key);
+			})
+			.catch((error) => console.error('Error fetching data:', error));
+	}
+	//dumpComputedCSS('.modal-dialog');
 }
 
 /**
@@ -462,26 +515,13 @@ export function render_modal(key, obj, modal_obj){
 //After removing tabs that do not contain content or do not contain published figures, we show only the tabs that have content and make the first one active
 export function initTabButtons() {
 	// Select all buttons inside nav-item elements
-	const navButtons = document.querySelectorAll('button.nav-link.tab-title');//document.querySelectorAll('.nav-item button');
-	
-    const activeButtons = [];
+	const navButtons = document.querySelectorAll('button.nav-link.tab-title'); //document.querySelectorAll('.nav-item button');
+
+	const activeButtons = [];
 	const inactiveButtons = [];
 
-
-    function moveActiveTabToEnd(e) {
-        const target = e?.target;
-        if (!(target instanceof Element)) return;
-        
-        const navItem = target.closest('.nav-item');
-        const nav = target.closest('.nav-tabs');
-        
-        if (!navItem || !nav) return;
-        nav.appendChild(navItem);
-    }
-    
-
 	// Check if any button is active (e.g., class 'active')
-	const anyActiveButton = Array.from(navButtons).some((button) => {
+	Array.from(navButtons).forEach((button) => {
 		const isActiveClass = button.classList.contains('active');
 
 		if (!isActiveClass) {
@@ -497,7 +537,7 @@ export function initTabButtons() {
 		}
 	});
 
-	if (activeButtons.length == 0) {
+	if (activeButtons.length === 0) {
 		// Activate the first one via Bootstrap API
 		if (inactiveButtons.length > 0) {
 			const firstButton = inactiveButtons[0];
@@ -506,8 +546,6 @@ export function initTabButtons() {
 		}
 	}
 }
-
-
 
 /**
  * Traps the focus within a specified modal element, ensuring that the user cannot tab out of it.
@@ -537,18 +575,18 @@ function trapFocus(modalElement) {
 			focusableElements[focusableElements.length - 1];
 
 		if (e.key === 'Tab' || e.keyCode === 9) {
+			const activeElement =
+				firstFocusableElement.ownerDocument.activeElement;
 			if (e.shiftKey) {
 				// shift + tab
-				if (document.activeElement === firstFocusableElement) {
+				if (activeElement === firstFocusableElement) {
 					lastFocusableElement.focus();
 					e.preventDefault();
 				}
-			} else {
+			} else if (activeElement === lastFocusableElement) {
 				// tab
-				if (document.activeElement === lastFocusableElement) {
-					firstFocusableElement.focus();
-					e.preventDefault();
-				}
+				firstFocusableElement.focus();
+				e.preventDefault();
 			}
 		}
 	}
@@ -582,8 +620,8 @@ function trapFocus(modalElement) {
  *
  * @param {HTMLElement} tabContentElement   - The HTML element where the individual tab content will be rendered.
  * @param {HTMLElement} tabContentContainer - The container element that holds all tab contents.
- * @param {string}      tab_label           - The label of the tab used to filter data. This parameter is currently unused
- * @param {string}      tab_id              - The ID of the tab, used to filter the figure data from the fetched results. Is a number but type is string, type casted when used
+ * @param {string}      tabLabel            - The label of the tab used to filter data. This parameter is currently unused
+ * @param {string}      tabId               - The ID of the tab, used to filter the figure data from the fetched results. Is a number but type is string, type casted when used
  *
  *                                          Function Workflow:
  *                                          1. Constructs the API URL to fetch figure data using the current page's protocol and host.
@@ -600,141 +638,207 @@ function trapFocus(modalElement) {
  *
  *                                          Usage:
  *                                          Called at the end of the create_tabs function
- * @param               modal_id
- * @param               buttonID
+ * @param {*}           modalId
+ * @param {*}           buttonID
+ * @param {*}           copyTabLinkButtonID
+ * @param {*}           tabTitle
  */
- function fetch_tab_info(tabContentElement, tabContentContainer, tab_label, tab_id, modal_id, buttonID, copyTabLinkButtonID, tab_title){
-    
-    const protocol = window.location.protocol;
-    const host = window.location.host;
-    const fetchURL  =  protocol + "//" + host  + "/wp-json/wp/v2/figure?&per_page=24&order=asc&figure_modal=" + modal_id + "&figure_tab=" + tab_id;
-    
-    return fetch(fetchURL)
-        .then(response => response.json())
-        .then(async (data) => {
+function fetchTabInfo(
+	tabContentElement,
+	tabContentContainer,
+	tabLabel,
+	tabId,
+	modalId,
+	buttonID,
+	copyTabLinkButtonID,
+	tabTitle
+) {
+	const protocol = window.location.protocol;
+	const host = window.location.host;
+	const fetchURL =
+		protocol +
+		'//' +
+		host +
+		'/wp-json/wp/v2/figure?&per_page=24&order=asc&figure_modal=' +
+		modalId +
+		'&figure_tab=' +
+		tabId;
 
-            let all_figure_data = data.filter(figure => Number(figure.figure_tab) === Number(tab_id));
-            all_figure_data = all_figure_data.filter(figure => Number(figure.figure_modal) === Number(modal_id) && String(figure.figure_published).toLowerCase() === 'published');
-            // //console.log('all_figure_data1', all_figure_data);
+	return fetch(fetchURL)
+		.then((response) => response.json())
+		.then(async (data) => {
+			let allFigureData = data.filter(
+				(figure) => Number(figure.figure_tab) === Number(tabId)
+			);
+			allFigureData = allFigureData.filter(
+				(figure) =>
+					Number(figure.figure_modal) === Number(modalId) &&
+					String(figure.figure_published).toLowerCase() ===
+						'published'
+			);
+			// //console.log('all_figure_data1', all_figure_data);
 
-            // // Sort with the following priority:
-            // // 1. figure_order (ascending; missing/invalid orders go last)
-            // // 2. figure_title (alphabetically by first letter, for figures with the same order)
-            // // 3. Maintain original order for figures with same order and title
+			// // Sort with the following priority:
+			// // 1. figure_order (ascending; missing/invalid orders go last)
+			// // 2. figure_title (alphabetically by first letter, for figures with the same order)
+			// // 3. Maintain original order for figures with same order and title
 
-            all_figure_data.sort((a, b) => {
-                // Convert order values to numbers (NaN-safe)
-                const orderA = Number(a.figure_order);
-                const orderB = Number(b.figure_order);
+			allFigureData.sort((a, b) => {
+				// Convert order values to numbers (NaN-safe)
+				const orderA = Number(a.figure_order);
+				const orderB = Number(b.figure_order);
 
-                const validA = !isNaN(orderA);
-                const validB = !isNaN(orderB);
+				const validA = !isNaN(orderA);
+				const validB = !isNaN(orderB);
 
-                // Normalize title strings
-                const titleA = (a.figure_title || '').trim().charAt(0).toLowerCase();
-                const titleB = (b.figure_title || '').trim().charAt(0).toLowerCase();
+				// Step 1: sort by figure_order (missing/invalid orders go last)
+				if (validA && validB && orderA !== orderB) {
+					return orderA - orderB;
+				}
+				if (validA && !validB) {
+					return -1;
+				}
+				if (!validA && validB) {
+					return 1;
+				}
 
-                // Step 1: sort by figure_order (missing/invalid orders go last)
-                if (validA && validB && orderA !== orderB) {
-                    return orderA - orderB;
-                }
-                if (validA && !validB) return -1;
-                if (!validA && validB) return 1;
+				// Normalize title strings
+				const titleA = (a.figure_title || '')
+					.trim()
+					.charAt(0)
+					.toLowerCase();
+				const titleB = (b.figure_title || '')
+					.trim()
+					.charAt(0)
+					.toLowerCase();
 
-                // Step 2: within the same order → sort alphabetically by first letter of title
-                return titleA.localeCompare(titleB);
-            });
-            //console.log('all_figure_data2', all_figure_data);
+				// Step 2: within the same order → sort alphabetically by first letter of title
+				return titleA.localeCompare(titleB);
+			});
+			//console.log('all_figure_data2', all_figure_data);
 
-            //filter: If # of figures contained in the buttonID is > 0 generally & the number of figures = published is > 0 in the buttonID, show the tab.
-            let total_published_figures = 0;
-            for (let idx = 0; idx < all_figure_data.length; idx++) {
-                const figure_data = all_figure_data[idx];
-                const figure_published = figure_data['figure_published'];
-                if (figure_published == "published") {
-                    total_published_figures += 1;
-                }
-            }
-            if (all_figure_data.length > 0 && total_published_figures > 0) {
-                const element = document.getElementById(buttonID);
-                if (element) {
-                    element.style.display = "block";
-                }
+			//filter: If # of figures contained in the buttonID is > 0 generally & the number of figures = published is > 0 in the buttonID, show the tab.
+			let totalPublishedFigures = 0;
+			for (let idx = 0; idx < allFigureData.length; idx++) {
+				const figureData = allFigureData[idx];
+				const figurePublished = figureData.figure_published;
+				if (figurePublished === 'published') {
+					totalPublishedFigures += 1;
+				}
+			}
+			if (allFigureData.length > 0 && totalPublishedFigures > 0) {
+				const element = document.getElementById(buttonID);
+				if (element) {
+					element.style.display = 'block';
+				}
 
-                // Container for links
-                // const modalLinkContainer = document.createElement("div");
-                // modalLinkContainer.style.display = "flex";
-                // modalLinkContainer.style.justifyContent = "center";
-                // modalLinkContainer.style.gap = "12px";
-                // modalLinkContainer.style.marginBottom = "1rem";
+				// Container for links
+				// const modalLinkContainer = document.createElement("div");
+				// modalLinkContainer.style.display = "flex";
+				// modalLinkContainer.style.justifyContent = "center";
+				// modalLinkContainer.style.gap = "12px";
+				// modalLinkContainer.style.marginBottom = "1rem";
 
-                // const number_of_figures_text = document.createElement('span');
-                // if (total_published_figures === 1) {
-                //     number_of_figures_text.textContent = `${total_published_figures} Figure Below`;
-                // } else {
-                //     number_of_figures_text.textContent = `${total_published_figures} Figures Below`;
+				// const number_of_figures_text = document.createElement('span');
+				// if (total_published_figures === 1) {
+				//     number_of_figures_text.textContent = `${total_published_figures} Figure Below`;
+				// } else {
+				//     number_of_figures_text.textContent = `${total_published_figures} Figures Below`;
 
-                // }
-                // number_of_figures_text.style.color = 'rgba(68, 68, 68, 0.65)';
-                // number_of_figures_text.style.marginLeft = '.2em';
-                // number_of_figures_text.style.fontSize = "0.8em";
-                // number_of_figures_text.style.color = "rgba(68, 68, 68, 0.55)";
-                // modalLinkContainer.textContent = "";
-                // modalLinkContainer.append(number_of_figures_text);
-                // tabContentElement.append(modalLinkContainer);
+				// }
+				// number_of_figures_text.style.color = 'rgba(68, 68, 68, 0.65)';
+				// number_of_figures_text.style.marginLeft = '.2em';
+				// number_of_figures_text.style.fontSize = "0.8em";
+				// number_of_figures_text.style.color = "rgba(68, 68, 68, 0.55)";
+				// modalLinkContainer.textContent = "";
+				// modalLinkContainer.append(number_of_figures_text);
+				// tabContentElement.append(modalLinkContainer);
+			} else {
+				const element = document.getElementById(buttonID);
+				//const element2 = document.getElementById(copyTabLinkButtonID);
+				if (element.style.display === 'none') {
+					// //console.log('buttonID', buttonID);
+					element.remove();
+					//element2.remove();
+				}
+			}
 
-            } else {
-                const element = document.getElementById(buttonID);
-                //const element2 = document.getElementById(copyTabLinkButtonID);
-                if (element.style.display == "none") {
-                    // //console.log('buttonID', buttonID);
-                    element.remove();
-                    //element2.remove();
-                }
-            }
+			const results = await Promise.allSettled(
+				allFigureData.map(async (figureData, idx) => {
+					let externalAlt = '';
+					let img = '';
+					if (figureData.figure_path === 'External') {
+						img = figureData.figure_external_url;
+						externalAlt = figureData.figure_external_alt;
+					} else {
+						img = figureData.figure_image;
+					}
 
-            const results = await Promise.allSettled(all_figure_data.map(async (figure_data, idx) => {
-                let external_alt = '';
-                let img = '';
-                if (figure_data['figure_path'] === 'External') {
-                    img = figure_data['figure_external_url'];
-                    external_alt = figure_data['figure_external_alt'];
-                } else {
-                    img = figure_data['figure_image'];
-                }
-
-                const info_obj = {
-                    figure_published: figure_data['figure_published'],
-                    postID: figure_data.id,
-                    scienceLink: figure_data["figure_science_info"]["figure_science_link_url"],
-                    scienceText: figure_data["figure_science_info"]["figure_science_link_text"],
-                    dataLink: figure_data["figure_data_info"]["figure_data_link_url"],
-                    dataText: figure_data["figure_data_info"]["figure_data_link_text"],
-                    imageLink: img,
-                    code: figure_data["figure_code"],
-                    iframeCode: figure_data["figure_iframe_code"],
-                    externalAlt: external_alt,
-                    shortCaption: figure_data["figure_caption_short"],
-                    longCaption: figure_data["figure_caption_long"],
-                    figureType: figure_data["figure_path"],
-                    figureTitle: figure_data["figure_title"],
-                    figure_title_alignment: figure_data.figure_title_alignment,
-                    figure_title_bold: figure_data.figure_title_bold,
-                    figure_title_large: figure_data.figure_title_large,
-                    figureInternalUrlCheckbox: figure_data["figure_internal_url_checkbox"],
-                    figureInternalUrl: figure_data["figure_internal_url"],
-                    figure_interactive_arguments: figure_data["figure_interactive_arguments"],
-                    figure_interactive_args_rendered: figure_data["figure_interactive_args_rendered"],
-                };
-                const target = await render_tab_info(tabContentElement, tabContentContainer, info_obj, idx, null, tab_id, tab_title, total_published_figures, true);
-                await render_interactive_plots(tabContentElement, info_obj, null, target);
-            }));
-            for (const result of results) {
-                if (result.status === 'rejected') console.error('Unable to render modal figure:', result.reason);
-            }
-            if (tabContentElement.isConnected) appendModalGoToTop(tabContentElement);
-        })
-        .catch(error => console.error('Error fetching data:', error));
+					const infoObj = {
+						figure_published: figureData.figure_published,
+						postID: figureData.id,
+						scienceLink:
+							figureData.figure_science_info
+								.figure_science_link_url,
+						scienceText:
+							figureData.figure_science_info
+								.figure_science_link_text,
+						dataLink:
+							figureData.figure_data_info.figure_data_link_url,
+						dataText:
+							figureData.figure_data_info.figure_data_link_text,
+						imageLink: img,
+						code: figureData.figure_code,
+						iframeCode: figureData.figure_iframe_code,
+						externalAlt,
+						shortCaption: figureData.figure_caption_short,
+						longCaption: figureData.figure_caption_long,
+						figureType: figureData.figure_path,
+						figureTitle: figureData.figure_title,
+						figure_title_alignment:
+							figureData.figure_title_alignment,
+						figure_title_bold: figureData.figure_title_bold,
+						figure_title_large: figureData.figure_title_large,
+						figureInternalUrlCheckbox:
+							figureData.figure_internal_url_checkbox,
+						figureInternalUrl: figureData.figure_internal_url,
+						figure_interactive_arguments:
+							figureData.figure_interactive_arguments,
+						figure_interactive_args_rendered:
+							figureData.figure_interactive_args_rendered,
+					};
+					const target = await renderTabInfo(
+						tabContentElement,
+						tabContentContainer,
+						infoObj,
+						idx,
+						null,
+						tabId,
+						tabTitle,
+						totalPublishedFigures,
+						true
+					);
+					await renderInteractivePlots(
+						tabContentElement,
+						infoObj,
+						null,
+						target
+					);
+				})
+			);
+			for (const result of results) {
+				if (result.status === 'rejected') {
+					console.error(
+						'Unable to render modal figure:',
+						result.reason
+					);
+				}
+			}
+			if (tabContentElement.isConnected) {
+				appendModalGoToTop(tabContentElement);
+			}
+		})
+		.catch((error) => console.error('Error fetching data:', error));
 }
 
 //create tabs
@@ -742,176 +846,204 @@ function trapFocus(modalElement) {
  * Creates and adds a new tab within modal window. Each tab is associated with specific content that is displayed when the tab is active.
  * The function also sets up event listeners for copying the tab link to the clipboard (modified permalink structure)
  *
- * @param {number} iter       - The index of the tab being created. This determines the order of the tabs. From render_modal, when iterating through all tabs
- * @param {string} tab_id     - The unique identifier for the tab, generated from the `tab_label`. It is sanitized to replace spaces and special characters.
- * @param {string} tab_label  - The label displayed on the tab, which the user clicks to activate the tab content.
- * @param {string} [title=""] - An optional title used to construct the IDs and classes associated with the tab. It is sanitized similarly to `tab_id`.
+ * @param {number} iter                  - The index of the tab being created. This determines the order of the tabs. From render_modal, when iterating through all tabs
+ * @param {string} tabId                 - The unique identifier for the tab, generated from the `tab_label`. It is sanitized to replace spaces and special characters.
+ * @param {string} tabLabel              - The label displayed on the tab, which the user clicks to activate the tab content.
+ * @param {string} [title=""]            - An optional title used to construct the IDs and classes associated with the tab. It is sanitized similarly to `tab_id`.
  *
- *                            Function Workflow:
- *                            1. Sanitizes `tab_id` and `title` by replacing spaces and special characters with underscores to create valid HTML IDs.
- *                            2. Constructs the target ID for the tab content and controls using the sanitized `title` and `tab_id`.
- *                            3. Creates a new navigation item for the tab, including setting the necessary attributes for Bootstrap styling and functionality.
- *                            4. Appends the new tab button to modal window
- *                            5. Creates a corresponding tab content pane and sets its attributes for proper display and accessibility.
- *                            6. Adds a "Copy Tab Link" button and link to the tab content that allows users to copy the tab's URL to the clipboard.
- *                            7. Sets event listeners for the tab button and link/button to handle copying the URL to the clipboard when clicked.
- *                            8. Updates the browser's hash in the URL to reflect the currently active tab when it is clicked based on what tab/figure is currently being displayed
- *                            9. Calls the `fetch_tab_info` function to fetch and display data relevant to the newly created tab.
+ *                                       Function Workflow:
+ *                                       1. Sanitizes `tab_id` and `title` by replacing spaces and special characters with underscores to create valid HTML IDs.
+ *                                       2. Constructs the target ID for the tab content and controls using the sanitized `title` and `tab_id`.
+ *                                       3. Creates a new navigation item for the tab, including setting the necessary attributes for Bootstrap styling and functionality.
+ *                                       4. Appends the new tab button to modal window
+ *                                       5. Creates a corresponding tab content pane and sets its attributes for proper display and accessibility.
+ *                                       6. Adds a "Copy Tab Link" button and link to the tab content that allows users to copy the tab's URL to the clipboard.
+ *                                       7. Sets event listeners for the tab button and link/button to handle copying the URL to the clipboard when clicked.
+ *                                       8. Updates the browser's hash in the URL to reflect the currently active tab when it is clicked based on what tab/figure is currently being displayed
+ *                                       9. Calls the `fetch_tab_info` function to fetch and display data relevant to the newly created tab.
  *
- *                            Error Handling:
- *                            - The function handles potential errors during clipboard writing by providing user feedback through alerts.
+ *                                       Error Handling:
+ *                                       - The function handles potential errors during clipboard writing by providing user feedback through alerts.
  *
- *                            Usage:
- *                            Called within render_modal -- each modal has a certain amount of tabs, iterate through each tab and create/render tab info, fix tab permalink
+ *                                       Usage:
+ *                                       Called within render_modal -- each modal has a certain amount of tabs, iterate through each tab and create/render tab info, fix tab permalink
  *
- * @param          modal_id
+ * @param {*}      modalId
+ * @param {*}      isFirstTabWithFigures
  */
-function create_tabs(iter, tab_id, tab_label, title = "", modal_id, is_first_tab_with_figures) {
+function createTabs(
+	iter,
+	tabId,
+	tabLabel,
+	title = '',
+	modalId,
+	isFirstTabWithFigures
+) {
+	//tab_id = tab_label.replace(/\s+/g, '_').replace(/[^a-zA-Z0-9_]/g, '_'); //instead of tab id, it should just be the index (figure_data)
+	//title = title.replace(/\s+/g, '_').replace(/[^a-zA-Z0-9_]/g, '_');
+	title = slugify(title);
+	tabId = iter;
 
-    //tab_id = tab_label.replace(/\s+/g, '_').replace(/[^a-zA-Z0-9_]/g, '_'); //instead of tab id, it should just be the index (figure_data)
-    //title = title.replace(/\s+/g, '_').replace(/[^a-zA-Z0-9_]/g, '_');
-    title  = slugify(title);
-    tab_id = iter;
+	const tabTarget = `#${title}-${tabId}-pane`;
+	const tabControls = `${title}-${tabId}-pane`;
 
-    let tab_target = `#${title}-${tab_id}-pane`;
-    let tab_controls = `${title}-${tab_id}-pane`;
+	const myTab = document.getElementById('myTab');
+	const navItem = document.createElement('li');
+	navItem.classList.add('nav-item');
+	navItem.setAttribute('role', 'presentation');
 
-    let myTab = document.getElementById('myTab');
-    let navItem = document.createElement("li");
-    navItem.classList.add("nav-item");
-    navItem.setAttribute("role", "presentation");
-    
-    const button = document.createElement('button');
-    button.classList.add('nav-link');
-    button.classList.add('tab-title');
+	const button = document.createElement('button');
+	button.classList.add('nav-link');
+	button.classList.add('tab-title');
 
-    // if (iter === 1) {
-    //     button.classList.add('active');
-    //     button.setAttribute('aria-selected', 'true');
-    // } else {
-    //     button.setAttribute('aria-selected', 'false');
-    // }
+	// if (iter === 1) {
+	//     button.classList.add('active');
+	//     button.setAttribute('aria-selected', 'true');
+	// } else {
+	//     button.setAttribute('aria-selected', 'false');
+	// }
 
-    if (is_first_tab_with_figures) {
-        button.classList.add('active');
-        button.setAttribute('aria-selected', 'true');
-    } else {
-        button.setAttribute('aria-selected', 'false');
-    }
+	if (isFirstTabWithFigures) {
+		button.classList.add('active');
+		button.setAttribute('aria-selected', 'true');
+	} else {
+		button.setAttribute('aria-selected', 'false');
+	}
 
-    button.id = `${title}-${tab_id}`;
-    //console.log(button.id);
-    button.setAttribute('data-bs-toggle', 'tab');
-    button.setAttribute('data-bs-target', tab_target);
-    button.setAttribute('type', 'button');
-    button.setAttribute('role', 'tab');
-    button.setAttribute('aria-controls', tab_controls);
-    button.textContent = tab_label;
+	button.id = `${title}-${tabId}`;
+	//console.log(button.id);
+	button.setAttribute('data-bs-toggle', 'tab');
+	button.setAttribute('data-bs-target', tabTarget);
+	button.setAttribute('type', 'button');
+	button.setAttribute('role', 'tab');
+	button.setAttribute('aria-controls', tabControls);
+	button.textContent = tabLabel;
 
-    if (window.location.href.includes('post.php') || window.location.href.includes("post-new.php")) {
-        button.style.display = "block";
-    } else {
-        button.style.display = "none";   //hide all tabs initially, will show only those that have published figures in fetch_tab_info
-    }
+	if (
+		window.location.href.includes('post.php') ||
+		window.location.href.includes('post-new.php')
+	) {
+		button.style.display = 'block';
+	} else {
+		button.style.display = 'none'; //hide all tabs initially, will show only those that have published figures in fetch_tab_info
+	}
 
-    navItem.appendChild(button);
-    myTab.appendChild(navItem);
+	navItem.appendChild(button);
+	myTab.appendChild(navItem);
 
-    let tabContentContainer = document.getElementById("myTabContent");
-    const tabContentElement = document.createElement('div');
-    tabContentElement.classList.add('tab-pane', 'fade');
+	const tabContentContainer = document.getElementById('myTabContent');
+	const tabContentElement = document.createElement('div');
+	tabContentElement.classList.add('tab-pane', 'fade');
 
+	// if (iter === 1) {
+	//     tabContentElement.classList.add('show', 'active');
+	// }
+	if (isFirstTabWithFigures) {
+		tabContentElement.classList.add('show', 'active');
+	}
 
-    // if (iter === 1) {
-    //     tabContentElement.classList.add('show', 'active');
-    // }
-    if (is_first_tab_with_figures) {
-        tabContentElement.classList.add('show', 'active');
-    }
-    
-    tabContentElement.id = tab_controls;
-    tabContentElement.setAttribute('role', 'tabpanel');
-    tabContentElement.setAttribute('aria-labelledby', `${title}-${tab_id}`);
-    tabContentElement.setAttribute('tabindex', '0');
-    tabContentElement.style.textAlign = "left";
+	tabContentElement.id = tabControls;
+	tabContentElement.setAttribute('role', 'tabpanel');
+	tabContentElement.setAttribute('aria-labelledby', `${title}-${tabId}`);
+	tabContentElement.setAttribute('tabindex', '0');
+	tabContentElement.style.textAlign = 'left';
 
-    tabContentContainer.appendChild(tabContentElement);
-    
-    let linkbutton = document.createElement("button");
-    linkbutton.id = `copytablinkbutton-${tab_id}`;
-    linkbutton.classList.add("btn", "btn-primary");
-    linkbutton.innerHTML = '<i class="fa-solid fa-copy"></i> Copy Tab Link';
-    linkbutton.type = "button"; 
-    linkbutton.setAttribute('style', 'margin-bottom: 7px', 'margin-top: 7px');
-    // linkbutton.style.marginLeft = "1%";
-    linkbutton.style.marginTop = "7px";
-    // tabContentElement.prepend(linkbutton);
+	tabContentContainer.appendChild(tabContentElement);
 
+	const linkbutton = document.createElement('button');
+	linkbutton.id = `copytablinkbutton-${tabId}`;
+	linkbutton.classList.add('btn', 'btn-primary');
+	linkbutton.innerHTML = '<i class="fa-solid fa-copy"></i> Copy Tab Link';
+	linkbutton.type = 'button';
+	linkbutton.setAttribute('style', 'margin-bottom: 7px', 'margin-top: 7px');
+	// linkbutton.style.marginLeft = "1%";
+	linkbutton.style.marginTop = '7px';
+	// tabContentElement.prepend(linkbutton);
 
-    // if (iter === 1) {
-    //     window.location.hash = `${title}/${tab_id}`; 
-    
-    //     linkbutton.addEventListener("click", (e) => {
-    //         e.preventDefault(); // Prevent the link from opening
-    //         writeClipboardText(`${window.location.origin}${window.location.pathname}#${title}/${tab_id}`);
-    //     });
-    // }
+	// if (iter === 1) {
+	//     window.location.hash = `${title}/${tab_id}`;
 
-    if (is_first_tab_with_figures) {
-        window.location.hash = `${title}/${tab_id}`; 
-    
-        linkbutton.addEventListener("click", (e) => {
-            e.preventDefault(); // Prevent the link from opening
-            writeClipboardText(`${window.location.origin}${window.location.pathname}#${title}/${tab_id}`);
-        });
-    }
+	//     linkbutton.addEventListener("click", (e) => {
+	//         e.preventDefault(); // Prevent the link from opening
+	//         writeClipboardText(`${window.location.origin}${window.location.pathname}#${title}/${tab_id}`);
+	//     });
+	// }
 
-    button.addEventListener('click', function() {
-        window.location.hash = `${title}/${tab_id}`; 
-       
-        linkbutton.addEventListener("click", (e) => {
-            e.preventDefault(); // Prevent the link from opening
-            writeClipboardText(`${window.location.origin}${window.location.pathname}#${title}/${tab_id}`);
-        });      
-        
-    });
-    async function writeClipboardText(text) {
-        try {
-            await navigator.clipboard.writeText(text);
-            alert('Link copied to clipboard!');
-        } catch (error) {
-            console.error('Failed to copy: ', error);
-            alert('Failed to copy link. Please try again.');
-        }
-    }
+	if (isFirstTabWithFigures) {
+		window.location.hash = `${title}/${tabId}`;
 
-    // Fetch tab info and render content is not in preview mode from admin side
-    // if (!window.location.href.includes('post.php')) {
-        //fetch_tab_info(tabContentElement, tabContentContainer, tab_label, tab_id, modal_id);
-    try {
-        (async () => {
-            await fetch_tab_info(tabContentElement, tabContentContainer, tab_label, tab_id, modal_id, button.id, linkbutton.id, title);
-        })();
-    } catch (error) {
-    }
+		linkbutton.addEventListener('click', (e) => {
+			e.preventDefault(); // Prevent the link from opening
+			writeClipboardText(
+				`${window.location.origin}${window.location.pathname}#${title}/${tabId}`
+			);
+		});
+	}
 
+	button.addEventListener('click', function () {
+		window.location.hash = `${title}/${tabId}`;
 
-    //Google tags triggers
-    try {
-        document.dispatchEvent( new CustomEvent( 'graphic-data:modalTabLoaded', {
-            detail: { tab_label, modal_id, tab_id }
-        } ) );
+		linkbutton.addEventListener('click', (e) => {
+			e.preventDefault(); // Prevent the link from opening
+			writeClipboardText(
+				`${window.location.origin}${window.location.pathname}#${title}/${tabId}`
+			);
+		});
+	});
+	async function writeClipboardText(text) {
+		try {
+			await navigator.clipboard.writeText(text);
+			// Intentional: tells the visitor why the action failed.
+			// eslint-disable-next-line no-alert
+			alert('Link copied to clipboard!');
+		} catch (error) {
+			console.error('Failed to copy: ', error);
+			// Intentional: tells the visitor why the action failed.
+			// eslint-disable-next-line no-alert
+			alert('Failed to copy link. Please try again.');
+		}
+	}
 
-        document.dispatchEvent( new CustomEvent( 'graphic-data:setupModalMoreInfoLinkTracking', {
-            detail: { modalID }
-        } ) );
+	// Fetch tab info and render content is not in preview mode from admin side
+	// if (!window.location.href.includes('post.php')) {
+	//fetch_tab_info(tabContentElement, tabContentContainer, tab_label, tab_id, modal_id);
+	try {
+		(async () => {
+			await fetchTabInfo(
+				tabContentElement,
+				tabContentContainer,
+				tabLabel,
+				tabId,
+				modalId,
+				button.id,
+				linkbutton.id,
+				title
+			);
+		})();
+	} catch (error) {}
 
-        document.dispatchEvent( new CustomEvent( 'graphic-data:setupModalImagesLinkTracking', {
-            detail: { modalID }
-        } ) );
-    } catch (error) {
-    }
-    
-    
+	//Google tags triggers
+	try {
+		document.dispatchEvent(
+			new CustomEvent('graphic-data:modalTabLoaded', {
+				detail: {
+					tab_label: tabLabel,
+					modal_id: modalId,
+					tab_id: tabId,
+				},
+			})
+		);
 
+		document.dispatchEvent(
+			new CustomEvent('graphic-data:setupModalMoreInfoLinkTracking', {
+				detail: { modalID: modalId },
+			})
+		);
+
+		document.dispatchEvent(
+			new CustomEvent('graphic-data:setupModalImagesLinkTracking', {
+				detail: { modalID: modalId },
+			})
+		);
+	} catch (error) {}
 }

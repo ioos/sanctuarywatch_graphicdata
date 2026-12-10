@@ -31,9 +31,9 @@ const instanceIcon = (
 	</svg>
 );
 
-registerBlockType( metadata.name, {
+registerBlockType(metadata.name, {
 	...metadata,
 	icon: instanceIcon,
 	edit: Edit,
 	save,
-} );
+});

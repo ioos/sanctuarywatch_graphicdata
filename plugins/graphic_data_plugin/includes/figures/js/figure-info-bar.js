@@ -45,58 +45,84 @@ export const FIGURE_INFO_BAR_CSS = `
 `;
 
 export function ensureFigureInfoBarStyles(doc) {
-    if (doc.getElementById('graphic-data-figure-info-bar-styles')) return;
-    const style = doc.createElement('style');
-    style.id = 'graphic-data-figure-info-bar-styles';
-    style.textContent = FIGURE_INFO_BAR_CSS;
-    doc.head.append(style);
+	if (doc.getElementById('graphic-data-figure-info-bar-styles')) {
+		return;
+	}
+	const style = doc.createElement('style');
+	style.id = 'graphic-data-figure-info-bar-styles';
+	style.textContent = FIGURE_INFO_BAR_CSS;
+	doc.head.append(style);
 }
 
 function addFigureLinkTooltip(link, text, id) {
-    if (typeof text !== 'string' || !text.trim()) return;
-    const doc = link.ownerDocument;
-    const tooltip = doc.createElement('span');
-    tooltip.id = id;
-    tooltip.className = 'figure-info-tooltip';
-    tooltip.setAttribute('role', 'tooltip');
-    tooltip.textContent = text.trim();
-    link.setAttribute('aria-describedby', id);
-    const anchor = doc.createElement('span');
-    anchor.className = 'figure-info-link-with-tooltip';
-    link.before(anchor);
-    anchor.append(link, tooltip);
+	if (typeof text !== 'string' || !text.trim()) {
+		return;
+	}
+	const doc = link.ownerDocument;
+	const tooltip = doc.createElement('span');
+	tooltip.id = id;
+	tooltip.className = 'figure-info-tooltip';
+	tooltip.setAttribute('role', 'tooltip');
+	tooltip.textContent = text.trim();
+	link.setAttribute('aria-describedby', id);
+	const anchor = doc.createElement('span');
+	anchor.className = 'figure-info-link-with-tooltip';
+	link.before(anchor);
+	anchor.append(link, tooltip);
 }
 
-export function createFigureResourceLinks(doc, baseURL, figureKey, { sourceURL, sourceText, dataURL, dataText }) {
-    const resources = doc.createElement('div');
-    resources.className = 'figure-info-resources';
-    for (const [label, href, hoverText, className, iconPath] of [
-        ['About', sourceURL, sourceText, 'figure-info-source', 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM12 11v5m0-8h.01'],
-        ['View Data', dataURL, dataText, 'figure-info-data', 'M3 4h18v16H3zM3 10h18M9 10v10M15 10v10'],
-    ]) {
-        if (typeof href !== 'string' || !href.trim()) continue;
-        let url;
-        try {
-            url = new URL(href, baseURL);
-        } catch {
-            continue;
-        }
-        if (url.protocol !== 'https:' && url.protocol !== 'http:') continue;
+export function createFigureResourceLinks(
+	doc,
+	baseURL,
+	figureKey,
+	{ sourceURL, sourceText, dataURL, dataText }
+) {
+	const resources = doc.createElement('div');
+	resources.className = 'figure-info-resources';
+	for (const [label, href, hoverText, className, iconPath] of [
+		[
+			'About',
+			sourceURL,
+			sourceText,
+			'figure-info-source',
+			'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM12 11v5m0-8h.01',
+		],
+		[
+			'View Data',
+			dataURL,
+			dataText,
+			'figure-info-data',
+			'M3 4h18v16H3zM3 10h18M9 10v10M15 10v10',
+		],
+	]) {
+		if (typeof href !== 'string' || !href.trim()) {
+			continue;
+		}
+		let url;
+		try {
+			url = new URL(href, baseURL);
+		} catch {
+			continue;
+		}
+		if (url.protocol !== 'https:' && url.protocol !== 'http:') {
+			continue;
+		}
 
-        const link = doc.createElement('a');
-        link.className = className;
-        link.href = url.href;
-        link.target = '_blank';
-        link.rel = 'noopener noreferrer';
-        link.style.cssText = 'display:inline-flex;align-items:center;gap:4px;text-decoration:none;font-size:.8em;white-space:nowrap';
-        link.style.color = FIGURE_INFO_COLOR;
-        link.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+		const link = doc.createElement('a');
+		link.className = className;
+		link.href = url.href;
+		link.target = '_blank';
+		link.rel = 'noopener noreferrer';
+		link.style.cssText =
+			'display:inline-flex;align-items:center;gap:4px;text-decoration:none;font-size:.8em;white-space:nowrap';
+		link.style.color = FIGURE_INFO_COLOR;
+		link.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
             stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
             <path d="${iconPath}"/>
         </svg>`;
-        link.append(label);
-        resources.append(link);
-        addFigureLinkTooltip(link, hoverText, `${className}-${figureKey}`);
-    }
-    return resources;
+		link.append(label);
+		resources.append(link);
+		addFigureLinkTooltip(link, hoverText, `${className}-${figureKey}`);
+	}
+	return resources;
 }

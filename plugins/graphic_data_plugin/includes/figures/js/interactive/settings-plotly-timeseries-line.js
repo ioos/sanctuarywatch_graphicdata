@@ -2,10 +2,6 @@
 const jsonColumns = {};
 let fieldValueSaved;
 
-const interactive_line_arguments_value = document.getElementById(
-	'interactive_line_arguments_editor'
-).value;
-
 //Hide the Line Graph (Time Series) Arguments Editor row on load
 document.addEventListener('DOMContentLoaded', function () {
 	const row = document
@@ -20,7 +16,7 @@ document.addEventListener('DOMContentLoaded', function () {
 async function loadJson(targetContainer) {
 	// Only build GUI if we actually have columns
 	const lengthJsonColumns = Object.keys(jsonColumns).length;
-	if (lengthJsonColumns == 0) {
+	if (lengthJsonColumns === 0) {
 		// Clear any existing GUI
 		const existing = document.getElementById('graphGUI');
 		if (existing && existing.parentNode) {
@@ -55,7 +51,7 @@ async function loadJson(targetContainer) {
 		// const iaEl = <?php echo json_encode($interactive_line_arguments_value); ?>;
 		const iaEl = document.getElementById('interactive_line_arguments_value')
 			.dataset.value;
-		const interactive_arguments = iaEl ? iaEl : '';
+		const interactiveArguments = iaEl ? iaEl : '';
 
 		//Restore saved selection (uses your own fill/log helpers)
 
@@ -83,21 +79,21 @@ async function loadJson(targetContainer) {
 
 		//Write button values is the fields do not have any saved values.
 		if (
-			(fieldValueSaved === undefined && interactive_arguments === '') ||
-			interactive_arguments === undefined
+			(fieldValueSaved === undefined && interactiveArguments === '') ||
+			interactiveArguments === undefined
 		) {
-			plotlyLineParameterFields(jsonColumns, interactive_arguments);
+			plotlyLineParameterFields(jsonColumns, interactiveArguments);
 			logFormFieldValues();
 		}
 
 		//Trigger secondaries if saved
 		if (fieldValueSaved !== undefined) {
-			secondaryGraphFields(interactive_arguments);
+			secondaryGraphFields(interactiveArguments);
 		}
 	}
 }
 
-function secondaryGraphFields(interactive_arguments) {
+function secondaryGraphFields(interactiveArguments) {
 	// Remove existing secondary fields wrapper if present
 	const secondaryGraphDiv = document.getElementById('secondaryGraphFields');
 	if (secondaryGraphDiv && secondaryGraphDiv.parentNode) {
@@ -105,7 +101,7 @@ function secondaryGraphFields(interactive_arguments) {
 	}
 
 	clearPreviousGraphFields();
-	plotlyLineParameterFields(jsonColumns, interactive_arguments);
+	plotlyLineParameterFields(jsonColumns, interactiveArguments);
 }
 
 function clearPreviousGraphFields() {
@@ -123,7 +119,7 @@ function clearPreviousGraphFields() {
  * "figure_interactive_arguments" field.
  *
  * @function logFormFieldValues
- * @listens change
+ * Listens for `change` events.
  * @example
  * // Assuming you have the following HTML:
  * // <input type="text" name="plotFields" id="xAxisTitle" value="Date">
@@ -162,13 +158,18 @@ function fillFormFieldValues(elementID) {
 		const interactiveFields = document.getElementById(
 			'interactive_line_arguments_value'
 		).dataset.value;
-		if (interactiveFields != '' && interactiveFields != null) {
+		if (
+			interactiveFields !== '' &&
+			interactiveFields !== null &&
+			interactiveFields !== undefined
+		) {
 			const resultJSON = Object.fromEntries(
 				JSON.parse(interactiveFields)
 			);
 			if (
-				resultJSON[elementID] != undefined &&
-				resultJSON[elementID] != ''
+				resultJSON[elementID] !== null &&
+				resultJSON[elementID] !== undefined &&
+				resultJSON[elementID] !== ''
 			) {
 				return resultJSON[elementID];
 			}
@@ -177,13 +178,18 @@ function fillFormFieldValues(elementID) {
 		const interactiveFields = document.getElementById(
 			'interactive_line_arguments_editor'
 		).value;
-		if (interactiveFields != '' && interactiveFields != null) {
+		if (
+			interactiveFields !== '' &&
+			interactiveFields !== null &&
+			interactiveFields !== undefined
+		) {
 			const resultJSON = Object.fromEntries(
 				JSON.parse(interactiveFields)
 			);
 			if (
-				resultJSON[elementID] != undefined &&
-				resultJSON[elementID] != ''
+				resultJSON[elementID] !== null &&
+				resultJSON[elementID] !== undefined &&
+				resultJSON[elementID] !== ''
 			) {
 				return resultJSON[elementID];
 			}
@@ -191,14 +197,10 @@ function fillFormFieldValues(elementID) {
 	}
 }
 
-function plotlyLineParameterFields(jsonColumns, interactive_arguments) {
+function plotlyLineParameterFields(lineColumns, interactiveArguments) {
 	const newDiv = document.createElement('div');
 	newDiv.id = 'secondaryGraphFields';
 	const targetElement = document.getElementById('graphGUI');
-
-	let newRow;
-	let newColumn1;
-	let newColumn2;
 
 	//Add checkboxes for showgrid
 	const features = ['showGrid', 'graphTicks'];
@@ -210,13 +212,13 @@ function plotlyLineParameterFields(jsonColumns, interactive_arguments) {
 		const feature = features[i];
 		const featureName = featureNames[i];
 
-		const newRow = document.createElement('div');
-		newRow.classList.add('row', 'fieldPadding');
+		const fieldRow = document.createElement('div');
+		fieldRow.classList.add('row', 'fieldPadding');
 
-		const newColumn1 = document.createElement('div');
-		newColumn1.classList.add('col-3');
-		const newColumn2 = document.createElement('div');
-		newColumn2.classList.add('col');
+		const fieldLabelColumn = document.createElement('div');
+		fieldLabelColumn.classList.add('col-3');
+		const fieldInputColumn = document.createElement('div');
+		fieldInputColumn.classList.add('col');
 
 		const label = document.createElement('label');
 		label.for = feature;
@@ -226,12 +228,12 @@ function plotlyLineParameterFields(jsonColumns, interactive_arguments) {
 		checkbox.id = feature;
 		checkbox.name = 'plotFields';
 
-		const fieldValueSaved = fillFormFieldValues(
+		const savedFieldValue = fillFormFieldValues(
 			checkbox.id,
-			interactive_arguments
+			interactiveArguments
 		);
-		checkbox.value = fieldValueSaved === 'on' ? 'on' : '';
-		checkbox.checked = fieldValueSaved === 'on';
+		checkbox.value = savedFieldValue === 'on' ? 'on' : '';
+		checkbox.checked = savedFieldValue === 'on';
 
 		// Toggle visibility dynamically
 		checkbox.addEventListener('change', function () {
@@ -239,10 +241,10 @@ function plotlyLineParameterFields(jsonColumns, interactive_arguments) {
 			logFormFieldValues();
 		});
 
-		newColumn1.appendChild(label);
-		newColumn2.appendChild(checkbox);
-		newRow.append(newColumn1, newColumn2);
-		newDiv.append(newRow);
+		fieldLabelColumn.appendChild(label);
+		fieldInputColumn.appendChild(checkbox);
+		fieldRow.append(fieldLabelColumn, fieldInputColumn);
+		newDiv.append(fieldRow);
 	}
 
 	//X Axis Date Format
@@ -266,17 +268,17 @@ function plotlyLineParameterFields(jsonColumns, interactive_arguments) {
 	});
 	fieldValueSaved = fillFormFieldValues(
 		selectXAxisFormat.id,
-		interactive_arguments
+		interactiveArguments
 	);
-	if (fieldValueSaved != undefined) {
+	if (fieldValueSaved !== null && fieldValueSaved !== undefined) {
 		selectXAxisFormat.value = fieldValueSaved;
 	}
 
-	newRow = document.createElement('div');
+	const newRow = document.createElement('div');
 	newRow.classList.add('row', 'fieldPadding');
-	newColumn1 = document.createElement('div');
+	const newColumn1 = document.createElement('div');
 	newColumn1.classList.add('col-3');
-	newColumn2 = document.createElement('div');
+	const newColumn2 = document.createElement('div');
 	newColumn2.classList.add('col');
 
 	newColumn1.appendChild(labelSelectXAxisFormat);
@@ -287,11 +289,11 @@ function plotlyLineParameterFields(jsonColumns, interactive_arguments) {
 	targetElement.appendChild(newDiv);
 
 	// Run display line fields
-	displayLineFields(14, jsonColumns, interactive_arguments); //set the number of lines here
+	displayLineFields(14, lineColumns, interactiveArguments); //set the number of lines here
 }
 
 // generate the form fields needed for users to indicate preferences for how a figure should appear
-function displayLineFields(numLines, jsonColumns, interactive_arguments) {
+function displayLineFields(numLines, lineColumns, interactiveArguments) {
 	const assignColumnsToPlot = document.getElementById('assignColumnsToPlot');
 	// If the element exists
 	if (assignColumnsToPlot) {
@@ -310,17 +312,16 @@ function displayLineFields(numLines, jsonColumns, interactive_arguments) {
 
 		fieldLabels.forEach((fieldLabel) => {
 			//Select the data source from dropdown menu
-			const labelSelectColumn = document.createElement('label');
 			//labelSelectColumn.for = fieldLabel[0];
 			//labelSelectColumn.innerHTML = fieldLabel[1];
-			const selectColumn = document.createElement('select');
 
 			let newRow = document.createElement('div');
 			newRow.classList.add('row', 'fieldPadding');
 
-			if (fieldLabel[0] != 'XAxis') {
+			let fieldLabelNumber;
+			if (fieldLabel[0] !== 'XAxis') {
 				fieldLabelNumber = parseInt(fieldLabel[0].slice(-1));
-				if (fieldLabelNumber % 2 != 0) {
+				if (fieldLabelNumber % 2 !== 0) {
 					newRow.classList.add('row', 'fieldBackgroundColor');
 				}
 			}
@@ -336,19 +337,19 @@ function displayLineFields(numLines, jsonColumns, interactive_arguments) {
 			newDiv.append(newRow);
 
 			// Add line label and color fields, line type, marker type, and marker size
-			if (fieldLabel[0] != 'XAxis') {
+			if (fieldLabel[0] !== 'XAxis') {
 				// Add line label field
 				newRow = document.createElement('div');
 				newRow.classList.add('row', 'fieldPadding');
 
-				if (fieldLabelNumber % 2 != 0) {
+				if (fieldLabelNumber % 2 !== 0) {
 					newRow.classList.add('row', 'fieldBackgroundColor');
 				}
 
 				// Add color field
 				newRow = document.createElement('div');
 				newRow.classList.add('row', 'fieldPadding');
-				if (fieldLabelNumber % 2 != 0) {
+				if (fieldLabelNumber % 2 !== 0) {
 					newRow.classList.add('row', 'fieldBackgroundColor');
 				}
 				newColumn1 = document.createElement('div');
@@ -365,9 +366,9 @@ function displayLineFields(numLines, jsonColumns, interactive_arguments) {
 				inputColor.type = 'color';
 				fieldValueSaved = fillFormFieldValues(
 					inputColor.id,
-					interactive_arguments
+					interactiveArguments
 				);
-				if (fieldValueSaved != undefined) {
+				if (fieldValueSaved !== null && fieldValueSaved !== undefined) {
 					inputColor.value = fieldValueSaved;
 				}
 				inputColor.addEventListener('change', function () {
@@ -382,7 +383,7 @@ function displayLineFields(numLines, jsonColumns, interactive_arguments) {
 				// Add lineType type dropdown
 				const lineTypeRow = document.createElement('div');
 				lineTypeRow.classList.add('row', 'fieldPadding');
-				if (fieldLabelNumber % 2 != 0) {
+				if (fieldLabelNumber % 2 !== 0) {
 					lineTypeRow.classList.add('fieldBackgroundColor');
 				}
 
@@ -416,7 +417,7 @@ function displayLineFields(numLines, jsonColumns, interactive_arguments) {
 
 				const lineTypeSaved = fillFormFieldValues(
 					lineTypeSelect.id,
-					interactive_arguments
+					interactiveArguments
 				);
 				if (lineTypeSaved) {
 					lineTypeSelect.value = lineTypeSaved;
@@ -431,7 +432,7 @@ function displayLineFields(numLines, jsonColumns, interactive_arguments) {
 				// Add marker type dropdown
 				const markerRow = document.createElement('div');
 				markerRow.classList.add('row', 'fieldPadding');
-				if (fieldLabelNumber % 2 != 0) {
+				if (fieldLabelNumber % 2 !== 0) {
 					markerRow.classList.add('fieldBackgroundColor');
 				}
 
@@ -470,7 +471,7 @@ function displayLineFields(numLines, jsonColumns, interactive_arguments) {
 
 				const markerSaved = fillFormFieldValues(
 					markerSelect.id,
-					interactive_arguments
+					interactiveArguments
 				);
 				if (markerSaved) {
 					markerSelect.value = markerSaved;
@@ -485,7 +486,7 @@ function displayLineFields(numLines, jsonColumns, interactive_arguments) {
 				// Add markerSize type dropdown
 				const markerSizeRow = document.createElement('div');
 				markerSizeRow.classList.add('row', 'fieldPadding');
-				if (fieldLabelNumber % 2 != 0) {
+				if (fieldLabelNumber % 2 !== 0) {
 					markerSizeRow.classList.add('fieldBackgroundColor');
 				}
 
@@ -513,7 +514,7 @@ function displayLineFields(numLines, jsonColumns, interactive_arguments) {
 
 				const markerSizeSaved = fillFormFieldValues(
 					markerSizeSelect.id,
-					interactive_arguments
+					interactiveArguments
 				);
 				if (markerSizeSaved) {
 					markerSizeSelect.value = markerSizeSaved;
@@ -526,7 +527,12 @@ function displayLineFields(numLines, jsonColumns, interactive_arguments) {
 				newDiv.append(markerSizeRow);
 
 				//Add checkboxes for error bars, standard deviation, mean, and percentiles
-				const features = ['RemoveLine','Legend', 'StdDev', 'ErrorBars'];
+				const features = [
+					'RemoveLine',
+					'Legend',
+					'StdDev',
+					'ErrorBars',
+				];
 				const featureNames = [
 					'Scatter Mode (Remove Line)',
 					'Add Line to Legend',
@@ -537,52 +543,51 @@ function displayLineFields(numLines, jsonColumns, interactive_arguments) {
 					const feature = features[i];
 					const featureName = featureNames[i];
 
-					const newRow = document.createElement('div');
-					newRow.classList.add('row', 'fieldPadding');
-					if (fieldLabelNumber % 2 != 0) {
-						newRow.classList.add('row', 'fieldBackgroundColor');
+					const fieldRow = document.createElement('div');
+					fieldRow.classList.add('row', 'fieldPadding');
+					if (fieldLabelNumber % 2 !== 0) {
+						fieldRow.classList.add('row', 'fieldBackgroundColor');
 					}
 
-					const newColumn1 = document.createElement('div');
-					newColumn1.classList.add('col-3');
-					const newColumn2 = document.createElement('div');
-					newColumn2.classList.add('col');
+					const fieldLabelColumn = document.createElement('div');
+					fieldLabelColumn.classList.add('col-3');
+					const fieldInputColumn = document.createElement('div');
+					fieldInputColumn.classList.add('col');
 
 					const label = document.createElement('label');
 					label.for = fieldLabel[0] + feature;
 					label.innerHTML = `${featureName}`;
-					newColumn1.appendChild(label);
+					fieldLabelColumn.appendChild(label);
 
-					if (feature == 'Legend' || feature == 'RemoveLine') {
+					if (feature === 'Legend' || feature === 'RemoveLine') {
 						const checkbox = document.createElement('input');
 						checkbox.type = 'checkbox';
 						checkbox.id = fieldLabel[0] + feature;
 						checkbox.name = 'plotFields';
 
-						const fieldValueSaved = fillFormFieldValues(
+						const savedFieldValue = fillFormFieldValues(
 							checkbox.id,
-							interactive_arguments
+							interactiveArguments
 						);
-						checkbox.value =
-						fieldValueSaved === 'on' ? 'on' : '';
-						checkbox.checked = fieldValueSaved === 'on';
+						checkbox.value = savedFieldValue === 'on' ? 'on' : '';
+						checkbox.checked = savedFieldValue === 'on';
 
 						// Toggle visibility dynamically
 						checkbox.addEventListener('change', function () {
 							checkbox.value = checkbox.checked ? 'on' : '';
 							logFormFieldValues();
 						});
-						newColumn2.appendChild(checkbox);
+						fieldInputColumn.appendChild(checkbox);
 					}
 
-					newRow.append(newColumn1, newColumn2);
-					newDiv.append(newRow);
+					fieldRow.append(fieldLabelColumn, fieldInputColumn);
+					newDiv.append(fieldRow);
 
 					// === Add dropdowns for feature-specific data ===
 					if (['Mean', 'ErrorBars', 'StdDev'].includes(feature)) {
 						const dropdownContainer = document.createElement('div');
 						dropdownContainer.classList.add('row', 'fieldPadding');
-						if (fieldLabelNumber % 2 != 0) {
+						if (fieldLabelNumber % 2 !== 0) {
 							dropdownContainer.classList.add(
 								'row',
 								'fieldBackgroundColor'
@@ -595,9 +600,10 @@ function displayLineFields(numLines, jsonColumns, interactive_arguments) {
 						dropdownInputCol.classList.add('col');
 
 						function createColorfield(labelText, inputId) {
-							const label = document.createElement('label');
-							label.textContent = labelText;
-							label.htmlFor = inputId; // Link label to input
+							const fieldLabelEl =
+								document.createElement('label');
+							fieldLabelEl.textContent = labelText;
+							fieldLabelEl.htmlFor = inputId; // Link label to input
 
 							const input = document.createElement('input'); // Correct element
 							input.type = 'color';
@@ -606,7 +612,7 @@ function displayLineFields(numLines, jsonColumns, interactive_arguments) {
 
 							const saved = fillFormFieldValues(
 								input.id,
-								interactive_arguments
+								interactiveArguments
 							);
 							if (saved) {
 								input.value = saved;
@@ -616,7 +622,7 @@ function displayLineFields(numLines, jsonColumns, interactive_arguments) {
 								'change',
 								logFormFieldValues
 							);
-							return { label, input };
+							return { label: fieldLabelEl, input };
 						}
 
 						const controls = [];

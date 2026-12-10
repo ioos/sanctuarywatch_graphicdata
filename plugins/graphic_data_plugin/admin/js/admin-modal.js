@@ -18,24 +18,24 @@ let hoverColor = 'red'; // hacky solution to solving problem of hoverColor in pr
 // Makes title text red if it ends with an asterisk in "exopite-sof-title" elements. Also adds a line giving the meaning of red text at top of form.
 document.addEventListener('DOMContentLoaded', redText);
 
-const opening_scene_info_entries = document.querySelector(
+const openingSceneInfoEntries = document.querySelector(
 	".range[data-depend-id='modal_info_entries']"
 ).value;
 displayEntries(
-	opening_scene_info_entries,
+	openingSceneInfoEntries,
 	".text-class[data-depend-id='modal_info_"
 );
-const opening_scene_photo_entries = document.querySelector(
+const openingScenePhotoEntries = document.querySelector(
 	".range[data-depend-id='modal_photo_entries']"
 ).value;
 displayEntries(
-	opening_scene_photo_entries,
+	openingScenePhotoEntries,
 	".text-class[data-depend-id='modal_photo_"
 );
 
-const opening_tab_entries =
+const openingTabEntries =
 	document.getElementsByName('modal_tab_number')[0].value;
-displayTabEntries(opening_tab_entries);
+displayTabEntries(openingTabEntries);
 
 // used by modal_scene_change function to determine if the page has just loaded
 let isPageLoad = true;
@@ -50,8 +50,8 @@ window.onload = function () {
 
 iconFunction();
 modalWindow();
-modal_scene_change();
-modal_location_change();
+modalSceneChange();
+modalLocationChange();
 hideIconSection();
 
 /**
@@ -76,7 +76,7 @@ hideIconSection();
  * // Hide the Icon Section field if there are no sections to select:
  * hideIconSection();
  *
- * @global
+ * Globals:
  * - Assumes the existence of a select element named "icon_toc_section" in the DOM.
  */
 // If a given Scene does not have any sections, then let's hide the Icon Section field in the modal page
@@ -114,7 +114,7 @@ function hideIconSection() {
  * // Show or hide the photo fields for the first photo entry based on user selection:
  * displayModalPhotoPath(1);
  *
- * @global
+ * Globals:
  * - Assumes the existence of form fields named "modal_photo{n}[modal_photo_location{n}]", "modal_photo{n}[modal_photo_url{n}]", and
  *   elements with data-depend-id="modal_photo_internal{n}" in the DOM, where {n} is the field number.
  */
@@ -133,11 +133,11 @@ function displayModalPhotoPath(fieldNumber) {
 	const urlElement =
 		'modal_photo' + fieldNumber + '[modal_photo_url' + fieldNumber + ']';
 	const urlField = document.getElementsByName(urlElement)[0];
-	if (targetLocation.value == 'Internal') {
+	if (targetLocation.value === 'Internal') {
 		urlField.value = '';
 		urlField.parentElement.parentElement.style.display = 'none';
 		imageField.parentElement.parentElement.style.display = 'block';
-	} else if (targetLocation.value == 'External') {
+	} else if (targetLocation.value === 'External') {
 		imageField.children[1].value = '';
 		imageField.children[0].children[0].children[1].src = '';
 		imageField.children[0].classList.add('hidden');
@@ -168,10 +168,10 @@ function displayModalPhotoPath(fieldNumber) {
  *     });
  * }
  *
- * @requires
+ * Requires:
  * - displayModalPhotoPath: Function that toggles visibility of photo URL and internal upload fields for a given entry.
  *
- * @global
+ * Globals:
  * - Assumes the existence of select elements named "modal_photo{n}[modal_photo_location{n}]" in the DOM, where {n} is 1–6.
  */
 for (let i = 1; i < 7; i++) {
@@ -207,18 +207,17 @@ for (let i = 1; i < 7; i++) {
  * // Update the "icon_scene_out" dropdown when the location or scene changes:
  * iconSceneOutDropdown();
  *
- * @global
+ * Globals:
  * - Assumes the existence of select elements named "modal_location", "icon_scene_out", and "modal_scene" in the DOM.
  * - Requires the WordPress REST API to be available and accessible.
  */
 function iconSceneOutDropdown() {
-	const modal_location =
-		document.getElementsByName('modal_location')[0].value;
+	const modalLocation = document.getElementsByName('modal_location')[0].value;
 	const iconSceneOut = document.getElementsByName('icon_scene_out')[0];
 	iconSceneOut.innerHTML = '';
 
 	const modalScene = document.getElementsByName('modal_scene')[0].value;
-	if (modalScene != '') {
+	if (modalScene !== '') {
 		//     const modal_location_no_space = urlifyRecursiveFunc(modal_location);
 		const protocol = window.location.protocol;
 		const host = window.location.host;
@@ -227,7 +226,7 @@ function iconSceneOutDropdown() {
 			'//' +
 			host +
 			'/wp-json/wp/v2/scene?_fields=title,id&orderby=title&order=asc&per_page=100&scene_location=' +
-			modal_location;
+			modalLocation;
 		fetch(restURL)
 			.then((response) => response.json())
 			.then((data) => {
@@ -237,11 +236,11 @@ function iconSceneOutDropdown() {
 				option.selected = true;
 				iconSceneOut.appendChild(option);
 				data.forEach((element) => {
-					if (element.id != modalScene) {
-						const option = document.createElement('option');
-						option.value = element.id;
-						option.text = element.title.rendered;
-						iconSceneOut.appendChild(option);
+					if (String(element.id) !== String(modalScene)) {
+						const optionEl = document.createElement('option');
+						optionEl.value = element.id;
+						optionEl.text = element.title.rendered;
+						iconSceneOut.appendChild(optionEl);
 					}
 				});
 			})
@@ -275,7 +274,7 @@ function iconSceneOutDropdown() {
  * // Update the modal form fields when the icon function changes:
  * modalWindow();
  *
- * @global
+ * Globals:
  * - Assumes the existence of form fields named "icon_function", "icon_external_url", "icon_scene_out", "modal_tagline",
  *   "modal_info_entries", "modal_photo_entries", "modal_tab_number", and elements with class "modal_preview" in the DOM.
  * - Assumes the existence of helper functions `displayTabEntries` and `displayEntries`.
@@ -385,7 +384,7 @@ function modalWindow() {
  * // Update the icon-related fields when the icon function changes:
  * iconFunction();
  *
- * @global
+ * Globals:
  * - Assumes the existence of form fields named "icon_function", "icon_external_url", and "icon_scene_out" in the DOM.
  * - Assumes the existence of the `modalWindow` function.
  */
@@ -446,16 +445,23 @@ function iconFunction() {
 	modalWindow();
 }
 
-/** Keep tab identities and titles intact while changing presentation order. */
-function displayTabEntries(entry_number) {
+/**
+ * Keep tab identities and titles intact while changing presentation order.
+ * @param {*} entryNumber
+ */
+function displayTabEntries(entryNumber) {
 	const orderField = document.getElementsByName('modal_tab_order')[0];
 	const order = getModalTabOrder(orderField?.value);
-	const active = order.filter((id) => id <= Number(entry_number));
-	if (orderField) orderField.value = order.join(',');
-	const rows = order.map((id) => {
-		const input = document.getElementsByName(`modal_tab_title${id}`)[0];
-		return { id, input, row: input?.closest('.exopite-sof-field') };
-	}).filter(({ row }) => row);
+	const active = order.filter((id) => id <= Number(entryNumber));
+	if (orderField) {
+		orderField.value = order.join(',');
+	}
+	const rows = order
+		.map((id) => {
+			const input = document.getElementsByName(`modal_tab_title${id}`)[0];
+			return { id, input, row: input?.closest('.exopite-sof-field') };
+		})
+		.filter(({ row }) => row);
 	// Reorder the existing field wrappers; keep the framework's DOM structure.
 	const anchor = document.createComment('modal tab fields');
 	rows[0]?.row.before(anchor);
@@ -469,12 +475,18 @@ function displayTabEntries(entry_number) {
 			if (!orderLabel) {
 				orderLabel = document.createElement('span');
 				orderLabel.className = 'modal-tab-display-order';
-				orderLabel.style.cssText = 'display: inline-block; margin-left: 16px; color: #50575e; font-weight: 400;';
+				orderLabel.style.cssText =
+					'display: inline-block; margin-left: 16px; color: #50575e; font-weight: 400;';
 				heading.appendChild(orderLabel);
 			}
-			orderLabel.textContent = position >= 0 ? `Display order: ${position + 1} of ${active.length}` : '';
+			orderLabel.textContent =
+				position >= 0
+					? `Display order: ${position + 1} of ${active.length}`
+					: '';
 		}
-		if (!orderField) return;
+		if (!orderField) {
+			return;
+		}
 		let controls = row.querySelector('.modal-tab-move-controls');
 		if (!controls) {
 			controls = document.createElement('div');
@@ -487,26 +499,39 @@ function displayTabEntries(entry_number) {
 				button.textContent = direction < 0 ? 'Move Up' : 'Move Down';
 				button.style.marginRight = '8px';
 				button.addEventListener('click', () => {
-					const current = getModalTabOrder(orderField.value);
-					const count = document.getElementsByName('modal_tab_number')[0].value;
+					const count =
+						document.getElementsByName('modal_tab_number')[0].value;
 					const visible = getModalTabOrder(orderField.value, count);
 					const neighbor = visible[visible.indexOf(id) + direction];
-					if (!neighbor) return;
-					const from = current.indexOf(id), to = current.indexOf(neighbor);
+					if (!neighbor) {
+						return;
+					}
+					const current = getModalTabOrder(orderField.value);
+					const from = current.indexOf(id),
+						to = current.indexOf(neighbor);
 					[current[from], current[to]] = [current[to], current[from]];
 					orderField.value = current.join(',');
-					orderField.dispatchEvent(new Event('change', { bubbles: true }));
+					orderField.dispatchEvent(
+						new Event('change', { bubbles: true })
+					);
 					displayTabEntries(count);
-					(button.disabled ? controls.querySelector('button:not(:disabled)') : button)?.focus();
+					(button.disabled
+						? controls.querySelector('button:not(:disabled)')
+						: button
+					)?.focus();
 				});
 				controls.appendChild(button);
 			});
 			input.after(controls);
 		}
 		controls.children[0].disabled = position <= 0;
-		controls.children[1].disabled = position < 0 || position === active.length - 1;
+		controls.children[1].disabled =
+			position < 0 || position === active.length - 1;
 		Array.from(controls.children).forEach((button) => {
-			button.setAttribute('aria-label', `${button.textContent}: Tab ${id}`);
+			button.setAttribute(
+				'aria-label',
+				`${button.textContent}: Tab ${id}`
+			);
 		});
 	});
 	anchor.remove();
@@ -535,7 +560,7 @@ function displayTabEntries(entry_number) {
  * // Populate the modal_scene dropdown with two scenes:
  * modalSceneDropdown([[1, "Scene One"], [2, "Scene Two"]]);
  *
- * @global
+ * Globals:
  * - Assumes the existence of a select element named "modal_scene" in the DOM.
  */
 function modalSceneDropdown(dropdownElements = []) {
@@ -583,7 +608,7 @@ function modalSceneDropdown(dropdownElements = []) {
  * // Populate the modal_icons dropdown with three icons:
  * modalIconsDropdown(["icon1", "icon2", "icon3"]);
  *
- * @global
+ * Globals:
  * - Assumes the existence of a select element named "modal_icons" in the DOM.
  */
 function modalIconsDropdown(dropdownElements = []) {
@@ -600,7 +625,7 @@ function modalIconsDropdown(dropdownElements = []) {
 			const option = document.createElement('option');
 			option.value = dropdownElements[i];
 			option.text = dropdownElements[i];
-			if (option.value == currentFieldValue) {
+			if (String(option.value) === String(currentFieldValue)) {
 				option.selected = true;
 			}
 			iconsDropdown.appendChild(option);
@@ -670,14 +695,14 @@ function urlifyRecursiveFunc(str) {
  * // Typically used as an event handler for the "modal_location" select field:
  * document.querySelector('select[name="modal_location"]').addEventListener("change", modal_location_change);
  *
- * @global
+ * Globals:
  * - Assumes the existence of select elements named "modal_location", "icon_toc_section", "modal_scene", and "modal_icons" in the DOM.
  * - Assumes the existence of the helper function urlifyRecursiveFunc for URL encoding.
  * - Requires the WordPress REST API to be available and accessible.
  * - Uses the global variable isPageLoad to determine if the page is in its initial load state.
  */
-function modal_location_change() {
-	if (isPageLoad == false) {
+function modalLocationChange() {
+	if (isPageLoad === false) {
 		// let's remove all options from the Icon Section field and make it invisible
 		const sectionField = document.getElementsByName('icon_toc_section')[0];
 		sectionField.innerHTML = '';
@@ -691,11 +716,11 @@ function modal_location_change() {
 			// Remove the scene window
 			previewWindow.parentNode.removeChild(previewWindow);
 		}
-		const modal_location = document.querySelector(
+		const modalLocation = document.querySelector(
 			'select[name="modal_location"]'
 		).value;
-		if (modal_location != ' ' && modal_location != '') {
-			const modal_location_no_space = urlifyRecursiveFunc(modal_location);
+		if (modalLocation !== ' ' && modalLocation !== '') {
+			const modalLocationNoSpace = urlifyRecursiveFunc(modalLocation);
 			const protocol = window.location.protocol;
 			const host = window.location.host;
 			const restURL =
@@ -703,7 +728,7 @@ function modal_location_change() {
 				'//' +
 				host +
 				'/wp-json/wp/v2/scene?_fields=title,id,scene_location&orderby=title&order=asc&per_page=100&scene_location=' +
-				modal_location_no_space;
+				modalLocationNoSpace;
 			fetch(restURL)
 				.then((response) => response.json())
 				.then((data) => {
@@ -759,7 +784,7 @@ function modal_location_change() {
  * // Update the section dropdown when the scene changes:
  * modal_section_options();
  *
- * @global
+ * Globals:
  * - Assumes the existence of select elements named "modal_scene" and "icon_toc_section" in the DOM.
  * - Assumes the existence of an input named "post_ID" for the modal post ID.
  * - Requires the WordPress REST API to be available and accessible.
@@ -767,7 +792,7 @@ function modal_location_change() {
  */
 // Change the options for the select field with the name icon_toc_section when the scene changes.
 // This is done to reflect the sections associated with the new scene
-function modal_section_options() {
+function modalSectionOptions() {
 	const sceneID = document.getElementsByName('modal_scene')[0].value;
 	const modalSection = document.getElementsByName('icon_toc_section')[0];
 	modalSection.innerHTML = '';
@@ -794,18 +819,18 @@ function modal_section_options() {
 		.then((data) => {
 			const sceneTocStyle = data.scene_toc_style;
 			const sceneSectionNumber = parseInt(data.scene_section_number);
-			if (sceneTocStyle != 'list' && sceneSectionNumber > 0) {
+			if (sceneTocStyle !== 'list' && sceneSectionNumber > 0) {
 				const option = document.createElement('option');
 				option.text = '';
 				option.value = '';
 				modalSection.add(option);
 
 				for (let j = 1; j <= sceneSectionNumber; j++) {
-					const option = document.createElement('option');
-					option.value = j;
-					option.text =
+					const optionEl = document.createElement('option');
+					optionEl.value = j;
+					optionEl.text =
 						data['scene_section' + j]['scene_section_title' + j];
-					modalSection.add(option);
+					modalSection.add(optionEl);
 				}
 
 				// let's set the value of the icon_toc_section field to the value of the icon_toc_section field in the database
@@ -821,11 +846,12 @@ function modal_section_options() {
 						'?_fields=id,icon_toc_section';
 					fetch(restURL2)
 						.then((response) => response.json())
-						.then((data) => {
-							const iconTocSection = data.icon_toc_section;
+						.then((sectionData) => {
+							const iconTocSection = sectionData.icon_toc_section;
 							if (
-								iconTocSection != null &&
-								iconTocSection != ''
+								iconTocSection !== null &&
+								iconTocSection !== undefined &&
+								iconTocSection !== ''
 							) {
 								modalSection.value = iconTocSection;
 							}
@@ -872,14 +898,14 @@ function modal_section_options() {
  * // Typically used as an event handler for the "modal_scene" select field:
  * document.querySelector('select[name="modal_scene"]').addEventListener("change", modal_scene_change);
  *
- * @global
+ * Globals:
  * - Assumes the existence of select elements named "modal_scene", "icon_scene_out", "icon_toc_section", and "modal_icons" in the DOM.
  * - Assumes the existence of the helper functions iconSceneOutDropdown, modal_section_options, and modalIconsDropdown.
  * - Uses the global variable isPageLoad to determine if the page is in its initial load state.
  * - Uses the global variable hoverColor for icon highlight color.
  * - Requires the WordPress REST API to be available and accessible.
  */
-function modal_scene_change() {
+function modalSceneChange() {
 	// Let's remove the preview window if it already exists
 	const previewWindow = document.getElementById('preview_window');
 	// If the element exists
@@ -890,12 +916,17 @@ function modal_scene_change() {
 
 	const sceneID = document.querySelector("select[name='modal_scene']").value;
 
-	if (sceneID != ' ' && sceneID != '' && sceneID != null) {
+	if (
+		sceneID !== ' ' &&
+		sceneID !== '' &&
+		sceneID !== null &&
+		sceneID !== undefined
+	) {
 		if (!isPageLoad) {
 			iconSceneOutDropdown();
 		}
 
-		modal_section_options();
+		modalSectionOptions();
 
 		const newDiv = document.createElement('div');
 		newDiv.id = 'preview_window';
@@ -940,7 +971,7 @@ function modal_scene_change() {
 			.then((response) => response.json())
 			.then((svgJson) => {
 				const svgUrl = svgJson.scene_infographic;
-				if (svgUrl == '') {
+				if (svgUrl === '') {
 					imageColumn.innerHTML = 'No infographic for scene';
 					modalIconsDropdown([]);
 				} else {
@@ -958,12 +989,16 @@ function modal_scene_change() {
 								.getElementById('previewSvg')
 								.setAttribute('width', width);
 
-							if (isPageLoad == true) {
+							if (isPageLoad === true) {
 								const iconValue =
 									document.getElementsByName('modal_icons')[0]
 										.value;
 
-								if (iconValue != null && iconValue != '') {
+								if (
+									iconValue !== null &&
+									iconValue !== undefined &&
+									iconValue !== ''
+								) {
 									const svgIcons =
 										imageColumn.querySelector(
 											'g[id="icons"]'
@@ -1006,7 +1041,7 @@ function modal_scene_change() {
 								});
 								sublayers = sublayers.sort();
 							}
-							if (isPageLoad == false) {
+							if (isPageLoad === false) {
 								modalIconsDropdown(sublayers);
 							}
 						});
@@ -1047,22 +1082,22 @@ function modal_scene_change() {
  * // Typically used as an event handler for the "modal_icons" select field:
  * document.querySelector('select[name="modal_icons"]').addEventListener("change", modal_icons_change);
  *
- * @global
+ * Globals:
  * - Assumes the existence of a select element named "modal_icons" and an SVG element with id "previewSvg" in the DOM.
  * - Assumes the existence of a group element with id "icons" inside the SVG.
  * - Uses the global variable hoverColor for the highlight color.
  * - Requires the WordPress REST API to be available and accessible.
  */
-function modal_icons_change() {
+function modalIconsChange() {
 	const iconValue = document.getElementsByName('modal_icons')[0].value;
-	if (iconValue != null && iconValue != ' ') {
+	if (iconValue !== null && iconValue !== undefined && iconValue !== ' ') {
 		const svg = document.getElementById('previewSvg');
 
 		const svgIcons = svg.getElementById('icons');
 
 		const subElementsCheck = svgIcons.querySelectorAll('*');
 		subElementsCheck.forEach((subElementCheck) => {
-			if (subElementCheck.id == 'icon_highlight') {
+			if (subElementCheck.id === 'icon_highlight') {
 				subElementCheck.remove();
 			}
 		});
@@ -1092,7 +1127,7 @@ function modal_icons_change() {
 					}
 				}
 
-				if (iconValue != '') {
+				if (iconValue !== '') {
 					const svgIconTarget = svgIcons.querySelector(
 						'g[id="' + iconValue + '"]'
 					);
@@ -1136,20 +1171,20 @@ function modal_icons_change() {
  * // This code is typically run on page load to initialize all event listeners:
  * // (No function call needed; runs as part of the script.)
  *
- * @global
+ * Globals:
  * - Assumes the existence of select elements and range inputs with appropriate names and data attributes in the DOM.
  * - Assumes the existence of helper functions: modal_location_change, modal_scene_change, modal_icons_change, iconFunction,
  *   displayTabEntries, and displayEntries.
  */
 document
 	.querySelector('select[name="modal_location"]')
-	.addEventListener('change', modal_location_change);
+	.addEventListener('change', modalLocationChange);
 document
 	.querySelector('select[name="modal_scene"]')
-	.addEventListener('change', modal_scene_change);
+	.addEventListener('change', modalSceneChange);
 document
 	.querySelector('select[name="modal_icons"]')
-	.addEventListener('change', modal_icons_change);
+	.addEventListener('change', modalIconsChange);
 document
 	.querySelector('select[name="icon_function"]')
 	.addEventListener('change', iconFunction);
@@ -1157,9 +1192,9 @@ document
 document
 	.querySelector(".range[data-depend-id='modal_tab_number']")
 	.addEventListener('change', function () {
-		const opening_tab_entries =
+		const tabEntryCount =
 			document.getElementsByName('modal_tab_number')[0].value;
-		displayTabEntries(opening_tab_entries);
+		displayTabEntries(tabEntryCount);
 	});
 
 // Add on change event handlers to the two "modal tab number" entry fields
@@ -1167,16 +1202,16 @@ const modalTabRangeElement = document.querySelector(
 	".range[data-depend-id='modal_tab_number']"
 );
 modalTabRangeElement.addEventListener('change', function () {
-	const opening_tab_entries =
+	const tabEntryCount =
 		document.getElementsByName('modal_tab_number')[0].value;
-	displayTabEntries(opening_tab_entries);
+	displayTabEntries(tabEntryCount);
 });
 
 const modalTabRangeElement2 = modalTabRangeElement.nextElementSibling;
 modalTabRangeElement2.addEventListener('change', function () {
-	const opening_tab_entries2 =
+	const openingTabEntries2 =
 		document.getElementsByName('modal_tab_number')[0].value;
-	displayTabEntries(opening_tab_entries2);
+	displayTabEntries(openingTabEntries2);
 });
 
 // Add on change event handlers to the two "modal info number" entry fields
@@ -1184,18 +1219,18 @@ const modalInfoRangeElement = document.querySelector(
 	".range[data-depend-id='modal_info_entries']"
 );
 modalInfoRangeElement.addEventListener('change', function () {
-	const number_of_modal_info_entries = modalInfoRangeElement.value;
+	const numberOfModalInfoEntries = modalInfoRangeElement.value;
 	displayEntries(
-		number_of_modal_info_entries,
+		numberOfModalInfoEntries,
 		".text-class[data-depend-id='modal_info_"
 	);
 });
 
 const modalInfoRangeElement2 = modalInfoRangeElement.nextElementSibling;
 modalInfoRangeElement2.addEventListener('change', function () {
-	const number_of_modal_info_entries2 = modalInfoRangeElement2.value;
+	const numberOfModalInfoEntries2 = modalInfoRangeElement2.value;
 	displayEntries(
-		number_of_modal_info_entries2,
+		numberOfModalInfoEntries2,
 		".text-class[data-depend-id='modal_info_"
 	);
 });
@@ -1205,18 +1240,18 @@ const modalPhotoRangeElement = document.querySelector(
 	".range[data-depend-id='modal_photo_entries']"
 );
 modalPhotoRangeElement.addEventListener('change', function () {
-	const number_of_modal_photo_entries = modalPhotoRangeElement.value;
+	const numberOfModalPhotoEntries = modalPhotoRangeElement.value;
 	displayEntries(
-		number_of_modal_photo_entries,
+		numberOfModalPhotoEntries,
 		".text-class[data-depend-id='modal_photo_"
 	);
 });
 
 const modalPhotoRangeElement2 = modalPhotoRangeElement.nextElementSibling;
 modalPhotoRangeElement2.addEventListener('change', function () {
-	const number_of_modal_photo_entries2 = modalPhotoRangeElement2.value;
+	const numberOfModalPhotoEntries2 = modalPhotoRangeElement2.value;
 	displayEntries(
-		number_of_modal_photo_entries2,
+		numberOfModalPhotoEntries2,
 		".text-class[data-depend-id='modal_photo_"
 	);
 });

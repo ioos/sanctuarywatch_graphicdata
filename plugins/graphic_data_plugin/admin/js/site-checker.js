@@ -10,7 +10,7 @@
  *   3. Fans each per-URL result back out across every (post, field)
  *      occurrence and renders a report grouped by post.
  *
- * Communicates with the PHP class {@link Graphic_Data_Site_Checker} via
+ * Communicates with the PHP class `Graphic_Data_Site_Checker` via
  * admin-ajax.php using the actions `graphic_data_gather_urls` and
  * `graphic_data_check_url_batch`, both guarded by the shared nonce injected
  * on `window.graphicDataSiteChecker`.
@@ -60,13 +60,13 @@
  * to render each row of the broken-links report.
  *
  * @typedef {Object} BrokenLinkRow
- * @property {number} post_id
- * @property {string} post_title
- * @property {string} post_type
- * @property {string} edit_link
- * @property {string} meta_key
- * @property {string} field_label
- * @property {string} url
+ * @property {number} post_id     ID of the post that contains the URL.
+ * @property {string} post_title  Title of that post.
+ * @property {string} post_type   Post type of that post.
+ * @property {string} edit_link   Link to the post's edit screen.
+ * @property {string} meta_key    Meta key of the field that holds the URL.
+ * @property {string} field_label Human-readable label of that field.
+ * @property {string} url         The URL that was checked.
  * @property {number} status      HTTP status code, or 0 on transport failure.
  * @property {string} error       Error message when the request could not complete.
  */
@@ -352,22 +352,25 @@ async function ajax(action, params = {}) {
  * @return {string} HTML-escaped string.
  */
 function escapeHtml(input) {
-	return String(input == null ? '' : input).replace(/[&<>"']/g, (c) => {
-		switch (c) {
-			case '&':
-				return '&amp;';
-			case '<':
-				return '&lt;';
-			case '>':
-				return '&gt;';
-			case '"':
-				return '&quot;';
-			case "'":
-				return '&#39;';
-			default:
-				return c;
+	return String(input === null || input === undefined ? '' : input).replace(
+		/[&<>"']/g,
+		(c) => {
+			switch (c) {
+				case '&':
+					return '&amp;';
+				case '<':
+					return '&lt;';
+				case '>':
+					return '&gt;';
+				case '"':
+					return '&quot;';
+				case "'":
+					return '&#39;';
+				default:
+					return c;
+			}
 		}
-	});
+	);
 }
 
 /**

@@ -1,8 +1,11 @@
 import { COMPARISON_TYPE } from '../../includes/figures/js/interactive/image-comparison.js';
 import { CAROUSEL_TYPE } from '../../includes/figures/js/interactive/image-carousel.js';
-import { render_modal } from '@graphic-data/modal-render';
-import { render_interactive_plots, render_tab_info } from '@graphic-data/figure-render';
-import { make_title, loadSVG } from '@graphic-data/scene-render';
+import { renderModal } from '@graphic-data/modal-render';
+import {
+	renderInteractivePlots,
+	renderTabInfo,
+} from '@graphic-data/figure-render';
+import { makeTitle, loadSVG } from '@graphic-data/scene-render';
 import { TABULATOR_GRAPH_TYPE } from '@graphic-data/tabulator-table';
 import { LEAFLET_MAP_GRAPH_TYPE } from '../../includes/figures/js/interactive/leaflet-map.js';
 import { createFigureHtml } from '@graphic-data/figure-html';
@@ -10,16 +13,22 @@ import { clickUpdateButton } from '@graphic-data/admin-utility';
 
 // graphicDataSceneData is used by the preview handlers to pass form data to
 // make_title() / scene-render.js. Keep on window so scene-render can read it.
-if ( typeof window.graphicDataSceneData === 'undefined' ) {
-    window.graphicDataSceneData = {};
+if (typeof window.graphicDataSceneData === 'undefined') {
+	window.graphicDataSceneData = {};
 }
 const graphicDataSceneData = window.graphicDataSceneData;
 
 // FIGURES Admin error handling for missing figure data in preview mode. Operates in figure-render.js
-document.addEventListener( 'graphic-data:figurePreviewError', ( e ) => {
-    const { tabContentElement: divID, figureType } = e.detail;
+document.addEventListener('graphic-data:figurePreviewError', (e) => {
+	const { tabContentElement: divID, figureType } = e.detail;
 	if (figureType === 'Interactive') {
-        if ([CAROUSEL_TYPE, COMPARISON_TYPE].includes(document.getElementById('graphType')?.value)) return;
+		if (
+			[CAROUSEL_TYPE, COMPARISON_TYPE].includes(
+				document.getElementById('graphType')?.value
+			)
+		) {
+			return;
+		}
 		//Preview error message in admin
 
 		let fileInputElement;
@@ -46,7 +55,8 @@ document.addEventListener( 'graphic-data:figurePreviewError', ( e ) => {
 		} catch {}
 
 		if (
-			( (window.location.href.includes('post.php') || window.location.href.includes('post-new.php')) &&
+			((window.location.href.includes('post.php') ||
+				window.location.href.includes('post-new.php')) &&
 				(fileInputElement === '' ||
 					graphTypeInputElement === 'None')) ||
 			lineTypeInputElement === 'None' ||
@@ -68,7 +78,10 @@ document.addEventListener( 'graphic-data:figurePreviewError', ( e ) => {
 				divID.appendChild(errorMessageSummary);
 			}
 		}
-	} else if (window.location.href.includes('post.php') || window.location.href.includes('post-new.php')) {
+	} else if (
+		window.location.href.includes('post.php') ||
+		window.location.href.includes('post-new.php')
+	) {
 		setTimeout(() => {
 			const figure = document.querySelector('#myTabContent .figure');
 			figure.remove();
@@ -91,9 +104,7 @@ document.addEventListener( 'graphic-data:figurePreviewError', ( e ) => {
 			codeDiv.remove();
 		}
 	}
-} );
-
-
+});
 
 /**
  * Waits for a Plotly graph to finish rendering in the WordPress admin.
@@ -202,7 +213,7 @@ function waitForPlotlyToFinish(timeoutMs = 10000) {
 		observer.observe(document.body, {
 			childList: true,
 			subtree: true,
-			characterData: true
+			characterData: true,
 		});
 	});
 }
@@ -224,31 +235,49 @@ function waitForPlotlyToFinish(timeoutMs = 10000) {
 // );
 
 // We're going to iterate through all the types of buttons (preview and save) on the admin screen and have different behaviors when a button is clicked
-let postID = document.querySelector('[name="post_id"], [name="post_ID"]').value;
-let postType = document.querySelector('[name="post_type"]').value;
+const postID = document.querySelector(
+	'[name="post_id"], [name="post_ID"]'
+).value;
+const postType = document.querySelector('[name="post_type"]').value;
 
 // Reuse the existing preview handlers so toolbar previews include unsaved fields.
 document.addEventListener('click', (event) => {
-	const toolbarLink = event.target.closest('#wp-admin-bar-graphic-data-preview a, #wp-admin-bar-graphic-data-preview-mobile a');
-	if (!toolbarLink) return;
+	const toolbarLink = event.target.closest(
+		'#wp-admin-bar-graphic-data-preview a, #wp-admin-bar-graphic-data-preview-mobile a'
+	);
+	if (!toolbarLink) {
+		return;
+	}
 	event.preventDefault();
-	if (!['scene', 'modal', 'figure'].includes(postType)) return;
-	const suffix = toolbarLink.closest('#wp-admin-bar-graphic-data-preview-mobile') ? '_mobile' : '';
-	const previewButton = document.querySelector(`[data-depend-id="${postType}_preview${suffix}"]`);
+	if (!['scene', 'modal', 'figure'].includes(postType)) {
+		return;
+	}
+	const suffix = toolbarLink.closest(
+		'#wp-admin-bar-graphic-data-preview-mobile'
+	)
+		? '_mobile'
+		: '';
+	const previewButton = document.querySelector(
+		`[data-depend-id="${postType}_preview${suffix}"]`
+	);
 	if (previewButton) {
 		previewButton.click();
 	}
 });
-let previewFigureOrModalElements; 
+let previewFigureOrModalElements;
 
 //Define our post type and the id so we can use it later in the save process for the html
 if (postType === 'figure') {
-	//with publish included in the list for saving graphs. 
-	previewFigureOrModalElements = document.querySelectorAll('[data-depend-id="modal_preview"], [data-depend-id="modal_preview_mobile"],[data-depend-id="figure_preview_mobile"],[data-depend-id="figure_preview"],[id="publish"]');
-} 
+	//with publish included in the list for saving graphs.
+	previewFigureOrModalElements = document.querySelectorAll(
+		'[data-depend-id="modal_preview"], [data-depend-id="modal_preview_mobile"],[data-depend-id="figure_preview_mobile"],[data-depend-id="figure_preview"],[id="publish"]'
+	);
+}
 if (postType === 'modal') {
-    previewFigureOrModalElements = document.querySelectorAll('[data-depend-id="modal_preview"], [data-depend-id="modal_preview_mobile"]');
-} 
+	previewFigureOrModalElements = document.querySelectorAll(
+		'[data-depend-id="modal_preview"], [data-depend-id="modal_preview_mobile"]'
+	);
+}
 // If no button exist then previewFigureOrModalElements is an empty list.
 if (!previewFigureOrModalElements) {
 	previewFigureOrModalElements = [];
@@ -263,7 +292,9 @@ function removeExistingPreviews() {
 	clearTimeout(previewShowTimer);
 	['myModal', 'mobileModal', 'sceneModal'].forEach((id) => {
 		const modal = document.getElementById(id);
-		if (!modal) return;
+		if (!modal) {
+			return;
+		}
 		const instance = window.bootstrap?.Modal.getInstance(modal);
 		instance?.hide();
 		instance?.dispose();
@@ -271,7 +302,9 @@ function removeExistingPreviews() {
 	});
 	// Recover orphan backdrops left by older preview instances as well.
 	if (!document.querySelector('.modal.show')) {
-		document.querySelectorAll('.modal-backdrop').forEach((backdrop) => backdrop.remove());
+		document
+			.querySelectorAll('.modal-backdrop')
+			.forEach((backdrop) => backdrop.remove());
 		document.body.classList.remove('modal-open');
 	}
 }
@@ -321,15 +354,14 @@ if (previewFigureOrModalElements.length > 0) {
 
 			document.body.insertAdjacentHTML('beforeend', markup);
 
-
 			const modalEl2 = document.getElementById('myModal');
 			const dialog2 = modalEl2?.querySelector('.modal-dialog');
-			
+
 			//if we hit the save button, we do not want to show the modal window with the graph.
 			if (el.id === 'publish') {
 				dialog2.style.setProperty('visibility', 'hidden', 'important');
 			}
-			
+
 			// Apply mobile preview sizing ONLY for mobile preview trigger
 			if (
 				el.getAttribute('data-depend-id') === 'modal_preview_mobile' ||
@@ -340,10 +372,14 @@ if (previewFigureOrModalElements.length > 0) {
 					modalEl2.classList.add('gd-mobile-modal-preview');
 				}
 				if (dialog2) {
-					const isFigurePreview = el.getAttribute('data-depend-id') === 'figure_preview_mobile';
+					const isFigurePreview =
+						el.getAttribute('data-depend-id') ===
+						'figure_preview_mobile';
 					dialog2.style.minWidth = isFigurePreview ? '0' : '22%';
 					dialog2.style.width = '350px';
-					if (isFigurePreview) dialog2.style.maxWidth = 'calc(100% - 2rem)';
+					if (isFigurePreview) {
+						dialog2.style.maxWidth = 'calc(100% - 2rem)';
+					}
 					dialog2.style.paddingTop = '2%';
 				}
 			}
@@ -357,13 +393,15 @@ if (previewFigureOrModalElements.length > 0) {
 				document.getElementById('sw-modal-accordion-btn-css')?.remove();
 			}
 
-
 			// Wait for DOM update, then show the modal (Bootstrap 5 API)
 			previewShowTimer = setTimeout(() => {
 				const modalEl = modalEl2;
-				if (!modalEl?.isConnected) return;
+				if (!modalEl?.isConnected) {
+					return;
+				}
 				if (typeof bootstrap !== 'undefined') {
-					const modalInstance = bootstrap.Modal.getOrCreateInstance(modalEl);
+					const modalInstance =
+						bootstrap.Modal.getOrCreateInstance(modalEl);
 					modalInstance.show();
 				} else {
 					console.warn(
@@ -394,50 +432,52 @@ if (previewFigureOrModalElements.length > 0) {
 				);
 
 				// --- COUNT INFO + PHOTO ENTRIES ---
-				let modal_info_entries = 0;
-				let modal_photo_entries = 0;
-				const modal_info_elements = [];
-				const modal_photo_elements = [];
+				let modalInfoEntries = 0;
+				let modalPhotoEntries = 0;
+				const modalInfoElements = [];
+				const modalPhotoElements = [];
 
 				for (let i = 1; i < 7; i++) {
-					const photo_text =
+					const photoText =
 						document.getElementsByName(
 							`modal_photo${i}[modal_photo_text${i}]`
 						)[0]?.value || '';
-					const photo_url =
+					const photoUrl =
 						document.getElementsByName(
 							`modal_photo${i}[modal_photo_url${i}]`
 						)[0]?.value || '';
-					const info_text =
+					const infoText =
 						document.getElementsByName(
 							`modal_info${i}[modal_info_text${i}]`
 						)[0]?.value || '';
-					const info_url =
+					const infoUrl =
 						document.getElementsByName(
 							`modal_info${i}[modal_info_url${i}]`
 						)[0]?.value || '';
 
-					if (photo_text !== '' || photo_url !== '') {
-						modal_photo_entries++;
-						modal_photo_elements.push(i);
+					if (photoText !== '' || photoUrl !== '') {
+						modalPhotoEntries++;
+						modalPhotoElements.push(i);
 					}
-					if (info_text !== '' || info_url !== '') {
-						modal_info_entries++;
-						modal_info_elements.push(i);
+					if (infoText !== '' || infoUrl !== '') {
+						modalInfoEntries++;
+						modalInfoElements.push(i);
 					}
 				}
 
 				// --- BUILD STRUCTURED OBJECT ---
-				const modal_data = {
+				const modalData = {
 					id: 0, // you can fill in dynamically later
 					slug: modalTitle.toLowerCase().replace(/\s+/g, '-'),
 					type: 'modal',
 					title: { rendered: modalTitle },
 					modal_tagline: modalTagline,
-					modal_info_entries,
-					modal_photo_entries,
+					modal_info_entries: modalInfoEntries,
+					modal_photo_entries: modalPhotoEntries,
 					modal_tab_number: modalTabNumber,
-					modal_tab_order: document.getElementsByName('modal_tab_order')[0]?.value || '',
+					modal_tab_order:
+						document.getElementsByName('modal_tab_order')[0]
+							?.value || '',
 					icon_function: 'Modal',
 					modal_icon_order: '1',
 					icon_toc_section: '1',
@@ -449,98 +489,113 @@ if (previewFigureOrModalElements.length > 0) {
 
 				// --- ADD INFO + PHOTO OBJECTS ---
 				for (let i = 1; i <= 6; i++) {
-					const info_text =
+					const infoText =
 						document.getElementsByName(
 							`modal_info${i}[modal_info_text${i}]`
 						)[0]?.value || '';
-					const info_url =
+					const infoUrl =
 						document.getElementsByName(
 							`modal_info${i}[modal_info_url${i}]`
 						)[0]?.value || '';
-					modal_data[`modal_info${i}`] = {
-						[`modal_info_text${i}`]: info_text,
-						[`modal_info_url${i}`]: info_url,
+					modalData[`modal_info${i}`] = {
+						[`modal_info_text${i}`]: infoText,
+						[`modal_info_url${i}`]: infoUrl,
 					};
 
-					const photo_text =
+					const photoText =
 						document.getElementsByName(
 							`modal_photo${i}[modal_photo_text${i}]`
 						)[0]?.value || '';
-					const photo_url =
+					const photoUrl =
 						document.getElementsByName(
 							`modal_photo${i}[modal_photo_url${i}]`
 						)[0]?.value || '';
-					const photo_internal =
+					const photoInternal =
 						document.getElementsByName(
 							`modal_photo${i}[modal_photo_internal${i}]`
 						)[0]?.value || '';
-					const photo_loc =
+					const photoLoc =
 						document.getElementsByName(
 							`modal_photo${i}[modal_photo_location${i}]`
 						)[0]?.value || 'External';
 
-					modal_data[`modal_photo${i}`] = {
-						[`modal_photo_location${i}`]: photo_loc,
-						[`modal_photo_text${i}`]: photo_text,
-						[`modal_photo_url${i}`]: photo_url,
-						[`modal_photo_internal${i}`]: photo_internal,
+					modalData[`modal_photo${i}`] = {
+						[`modal_photo_location${i}`]: photoLoc,
+						[`modal_photo_text${i}`]: photoText,
+						[`modal_photo_url${i}`]: photoUrl,
+						[`modal_photo_internal${i}`]: photoInternal,
 					};
 				}
 
 				// --- ADD TAB TITLES ---
 				for (let i = 1; i <= modalTabNumber; i++) {
-					const tab_title =
+					const tabTitle =
 						document.getElementsByName(`modal_tab_title${i}`)[0]
 							?.value || '';
-					modal_data[`modal_tab_title${i}`] = tab_title;
+					modalData[`modal_tab_title${i}`] = tabTitle;
 				}
 
 				// --- WRAP IN OUTER OBJECT USING ICON AS KEY ---
-				const child_obj = {
+				const childObj = {
 					[iconSelected]: {
 						title: modalTitle,
 						modal: true,
 						original_name: iconSelected,
 						modal_id: 0,
-						modal_data,
+						modal_data: modalData,
 					},
 				};
 
-
-				render_modal(iconSelected, child_obj, modal_data);
-
+				renderModal(iconSelected, childObj, modalData);
 			}
 
 			// --- GATHER FIGURE DATA FROM FORM FIELDS ---
 			if (hasFigurePreview !== null && hasFigurePreview.length > 0) {
-				document.getElementById('secondaryGraphFields')?.syncCaptionEditors?.();
+				document
+					.getElementById('secondaryGraphFields')
+					?.syncCaptionEditors?.();
 
 				// we're going to pause the save if we're saving a figure to allow for it to load.
-				const figureType = document.getElementsByName('figure_path')[0]?.value;
+				const figureType =
+					document.getElementsByName('figure_path')[0]?.value;
 
-				const existingFileName = document.getElementById('existing-file-name')?.value.trim() || '';
-                const isImageFigure = [CAROUSEL_TYPE, COMPARISON_TYPE].includes(document.getElementById('graphType')?.value);
+				const existingFileName =
+					document
+						.getElementById('existing-file-name')
+						?.value.trim() || '';
+				const isImageFigure = [CAROUSEL_TYPE, COMPARISON_TYPE].includes(
+					document.getElementById('graphType')?.value
+				);
 				//console.log('existingFileName', existingFileName);
 
-				const status = document.querySelector('[name="figure_published"]')?.value;
-				
+				const status = document.querySelector(
+					'[name="figure_published"]'
+				)?.value;
 
 				if (el.id === 'publish') {
-
 					/*
-					* File deletion successfully completed and
-					* deleteUploadedFile() is triggering the Update.
-					* Allow the normal WordPress save to continue.
-					*/
+					 * File deletion successfully completed and
+					 * deleteUploadedFile() is triggering the Update.
+					 * Allow the normal WordPress save to continue.
+					 */
 					if (window.fileDeleteSaveInProgress === true) {
 						return;
 					}
 
-					if (figureType === "Interactive" && !isImageFigure && window.location.href.includes('post-new.php')) {
+					if (
+						figureType === 'Interactive' &&
+						!isImageFigure &&
+						window.location.href.includes('post-new.php')
+					) {
 						return;
 					}
 
-					if (figureType === "Interactive" && window.location.href.includes('post.php') && existingFileName === '' && !isImageFigure) {
+					if (
+						figureType === 'Interactive' &&
+						window.location.href.includes('post.php') &&
+						existingFileName === '' &&
+						!isImageFigure
+					) {
 						if (status === 'draft') {
 							event.preventDefault();
 							try {
@@ -550,60 +605,77 @@ if (previewFigureOrModalElements.length > 0) {
 						return;
 					}
 
-					if (figureType === "Interactive" && window.location.href.includes('post.php') && existingFileName !== '') {
-						
-						const graphType = document.getElementById('graphType')?.value;
+					if (
+						figureType === 'Interactive' &&
+						window.location.href.includes('post.php') &&
+						existingFileName !== ''
+					) {
+						const graphType =
+							document.getElementById('graphType')?.value;
 
 						if (graphType === 'None') {
 							return;
 						}
 					}
 
-					if (figureType === "Interactive" && window.location.href.includes('post.php') && existingFileName === '') {
-						
-						const graphType = document.getElementById('graphType')?.value;
+					if (
+						figureType === 'Interactive' &&
+						window.location.href.includes('post.php') &&
+						existingFileName === ''
+					) {
+						const graphType =
+							document.getElementById('graphType')?.value;
 
 						if (graphType === 'None') {
 							return;
 						}
 					}
 
-					if (status === 'draft' && !window.location.href.includes('post-new.php')) {
-
+					if (
+						status === 'draft' &&
+						!window.location.href.includes('post-new.php')
+					) {
 						event.preventDefault();
 
 						const protocol = window.location.protocol;
 						const host = window.location.host;
-						const figureFetchURL  =  protocol + "//" + host  + "/wp-json/wp/v2/figure/" + postID + "?_fields=uploaded_html_file";
+						const figureFetchURL =
+							protocol +
+							'//' +
+							host +
+							'/wp-json/wp/v2/figure/' +
+							postID +
+							'?_fields=uploaded_html_file';
 						const figureResponse = await fetch(figureFetchURL);
 						const figureData = await figureResponse.json();
-						const uploaded_html_file = figureData.uploaded_html_file;
+						const uploadedHtmlFile = figureData.uploaded_html_file;
 						// console.log('uploaded_html_file', uploaded_html_file);
-						if ( typeof uploaded_html_file === 'string' && uploaded_html_file.trim() !== '') {
+						if (
+							typeof uploadedHtmlFile === 'string' &&
+							uploadedHtmlFile.trim() !== ''
+						) {
 							await deleteFigureHtmlFiles();
 							return;
-						} else {
-							// No file to delete, so proceed with the normal save.
-							saveWithoutFigureChecks();
-							return;
 						}
-
-
-					}
-
-					if (status === 'draft' && window.location.href.includes('post-new.php')) {
+						// No file to delete, so proceed with the normal save.
+						saveWithoutFigureChecks();
 						return;
 					}
 
+					if (
+						status === 'draft' &&
+						window.location.href.includes('post-new.php')
+					) {
+						return;
+					}
 
 					console.log('event.preventDefault() triggered');
 					event.preventDefault();
-
 				}
 
 				//MODAL PREVIEW LOGIC
 				const iconSelected = 'ExampleKey';
-				const modal_data = {
+				const modalData = {
 					id: 0,
 					slug: 'Example Modal Title',
 					type: 'modal',
@@ -667,26 +739,29 @@ if (previewFigureOrModalElements.length > 0) {
 					modal_tab_title1: 'Example Modal Tab',
 				};
 
-				const child_obj = {
+				const childObj = {
 					[iconSelected]: {
 						title: 'Example Modal Title',
 						modal: true,
 						original_name: 'Example Modal Title',
 						modal_id: 0,
-						modal_data,
+						modal_data: modalData,
 					},
 				};
 
-				render_modal(iconSelected, child_obj, modal_data);
+				renderModal(iconSelected, childObj, modalData);
 
 				//FIGURE PREVIEW LOGIC
-				const info_obj = {
+				const infoObj = {
 					figure_published:
 						document.getElementsByName('figure_published')[0]
 							?.value,
 					postID: document.getElementsByName('post_ID')[0]?.value,
 					status: 'full_figure',
-					isFigurePreview: ['figure_preview', 'figure_preview_mobile'].includes(el.getAttribute('data-depend-id')),
+					isFigurePreview: [
+						'figure_preview',
+						'figure_preview_mobile',
+					].includes(el.getAttribute('data-depend-id')),
 					scienceLink: document.getElementsByName(
 						'figure_science_info[figure_science_link_url]'
 					)[0]?.value,
@@ -701,8 +776,14 @@ if (previewFigureOrModalElements.length > 0) {
 						'figure_data_info[figure_data_link_text]'
 					)[0]?.value,
 
-                    figureInternalUrlCheckbox: document.querySelector('[name="figure_internal_url_checkbox"]')?.checked ? 'yes' : '',
-                    figureInternalUrl: document.querySelector('[name="figure_internal_url"]')?.value || '',
+					figureInternalUrlCheckbox: document.querySelector(
+						'[name="figure_internal_url_checkbox"]'
+					)?.checked
+						? 'yes'
+						: '',
+					figureInternalUrl:
+						document.querySelector('[name="figure_internal_url"]')
+							?.value || '',
 					imageLink: (function () {
 						const type =
 							document.getElementsByName('figure_path')[0]?.value;
@@ -734,88 +815,116 @@ if (previewFigureOrModalElements.length > 0) {
 						document.getElementsByName('figure_path')[0]?.value,
 					figureTitle:
 						document.getElementsByName('figure_title')[0]?.value,
-					figure_title_alignment:
-						document.querySelector('[name="figure_title_alignment"]')?.value,
-					figure_title_bold:
-						document.querySelector('[name="figure_title_bold"]:checked')?.value,
-					figure_title_large:
-						document.querySelector('[name="figure_title_large"]:checked')?.value,
+					figure_title_alignment: document.querySelector(
+						'[name="figure_title_alignment"]'
+					)?.value,
+					figure_title_bold: document.querySelector(
+						'[name="figure_title_bold"]:checked'
+					)?.value,
+					figure_title_large: document.querySelector(
+						'[name="figure_title_large"]:checked'
+					)?.value,
 
 					figure_interactive_arguments: document.getElementsByName(
 						'figure_interactive_arguments'
 					)[0]?.value,
 
-					figure_interactive_args_rendered: document.getElementsByName(
-						'figure_interactive_args_rendered'
-					)[0]?.value,
+					figure_interactive_args_rendered:
+						document.getElementsByName(
+							'figure_interactive_args_rendered'
+						)[0]?.value,
 				};
 
-				info_obj.shortCaption = getWordPressEditorContent('figure_caption_short');
-				info_obj.longCaption = getWordPressEditorContent('figure_caption_long');
+				infoObj.shortCaption = getWordPressEditorContent(
+					'figure_caption_short'
+				);
+				infoObj.longCaption = getWordPressEditorContent(
+					'figure_caption_long'
+				);
 
-				const info_obj_figure_only = {
+				const infoObjFigureOnly = {
 					figure_published:
-						document.getElementsByName('figure_published')[0]?.value ?? '',
-				
+						document.getElementsByName('figure_published')[0]
+							?.value ?? '',
+
 					postID:
 						document.getElementsByName('post_ID')[0]?.value ?? '',
-				
+
 					status: 'figure_only',
-				
+
 					scienceLink: '',
 					scienceText: '',
 					dataLink: '',
 					dataText: '',
-				
-                    figureInternalUrlCheckbox: document.querySelector('[name="figure_internal_url_checkbox"]')?.checked ? 'yes' : '',
-                    figureInternalUrl: document.querySelector('[name="figure_internal_url"]')?.value || '',
+
+					figureInternalUrlCheckbox: document.querySelector(
+						'[name="figure_internal_url_checkbox"]'
+					)?.checked
+						? 'yes'
+						: '',
+					figureInternalUrl:
+						document.querySelector('[name="figure_internal_url"]')
+							?.value || '',
 					imageLink: (function () {
 						const type =
-							document.getElementsByName('figure_path')[0]?.value ?? '';
-				
+							document.getElementsByName('figure_path')[0]
+								?.value ?? '';
+
 						if (type === 'Internal') {
 							return (
-								document.getElementsByName('figure_image')[0]?.value ?? ''
+								document.getElementsByName('figure_image')[0]
+									?.value ?? ''
 							);
 						}
-				
+
 						if (type === 'External') {
 							return (
-								document.getElementsByName('figure_external_url')[0]?.value ?? ''
+								document.getElementsByName(
+									'figure_external_url'
+								)[0]?.value ?? ''
 							);
 						}
-				
+
 						return ''; // No image for Interactive or Code
 					})(),
-				
+
 					code:
-						document.getElementsByName('figure_code')[0]?.value ?? '',
-				
+						document.getElementsByName('figure_code')[0]?.value ??
+						'',
+
 					externalAlt:
-						document.getElementsByName('figure_external_alt')[0]?.value ?? '',
-				
+						document.getElementsByName('figure_external_alt')[0]
+							?.value ?? '',
+
 					shortCaption: '',
 					longCaption: '',
-				
+
 					figureType:
-						document.getElementsByName('figure_path')[0]?.value ?? '',
-				
-					figureTitle:
-						document.getElementsByName('figure_title')[0]?.value ?? '',
-					figure_title_alignment:
-						document.querySelector('[name="figure_title_alignment"]')?.value,
-					figure_title_bold:
-						document.querySelector('[name="figure_title_bold"]:checked')?.value,
-					figure_title_large:
-						document.querySelector('[name="figure_title_large"]:checked')?.value,
-				
-					figure_interactive_arguments:
-						document.getElementsByName('figure_interactive_arguments')[0]?.value ??
+						document.getElementsByName('figure_path')[0]?.value ??
 						'',
-				
+
+					figureTitle:
+						document.getElementsByName('figure_title')[0]?.value ??
+						'',
+					figure_title_alignment: document.querySelector(
+						'[name="figure_title_alignment"]'
+					)?.value,
+					figure_title_bold: document.querySelector(
+						'[name="figure_title_bold"]:checked'
+					)?.value,
+					figure_title_large: document.querySelector(
+						'[name="figure_title_large"]:checked'
+					)?.value,
+
+					figure_interactive_arguments:
+						document.getElementsByName(
+							'figure_interactive_arguments'
+						)[0]?.value ?? '',
+
 					figure_interactive_args_rendered:
-						document.getElementsByName('figure_interactive_args_rendered')[0]
-							?.value ?? '',
+						document.getElementsByName(
+							'figure_interactive_args_rendered'
+						)[0]?.value ?? '',
 				};
 
 				const tabContentContainer =
@@ -825,42 +934,59 @@ if (previewFigureOrModalElements.length > 0) {
 				);
 				const idx = 0; // Since we are only rendering one figure here, index is 0
 				(async () => {
-
-
-					//When saving a form on the admin side, have the save wait until the graph is loaded.	
-					const tabInfoResult = await render_tab_info(
+					//When saving a form on the admin side, have the save wait until the graph is loaded.
+					const tabInfoResult = await renderTabInfo(
 						tabContentElement,
 						tabContentContainer,
-						info_obj,
+						infoObj,
 						idx
 					);
 
 					//Render the interactive plots, this function also saves the figure_interactive_args_rendered to the field
-					await render_interactive_plots(tabContentContainer, info_obj, null, tabInfoResult);
-
+					await renderInteractivePlots(
+						tabContentContainer,
+						infoObj,
+						null,
+						tabInfoResult
+					);
 
 					if (el.id === 'publish') {
-
-						if (figureType === "Interactive" && !isImageFigure && window.location.href.includes('post-new.php')) {
-						return;
+						if (
+							figureType === 'Interactive' &&
+							!isImageFigure &&
+							window.location.href.includes('post-new.php')
+						) {
+							return;
 						}
 
-						if (figureType === "Interactive" && window.location.href.includes('post.php') && existingFileName === '' && !isImageFigure) {
-						return;
+						if (
+							figureType === 'Interactive' &&
+							window.location.href.includes('post.php') &&
+							existingFileName === '' &&
+							!isImageFigure
+						) {
+							return;
 						}
 
-						if (figureType === "Interactive" && window.location.href.includes('post.php') && existingFileName !== '') {
-							
-							const graphType = document.getElementById('graphType')?.value;
+						if (
+							figureType === 'Interactive' &&
+							window.location.href.includes('post.php') &&
+							existingFileName !== ''
+						) {
+							const graphType =
+								document.getElementById('graphType')?.value;
 
 							if (graphType === 'None') {
 								return;
 							}
 						}
 
-						if (figureType === "Interactive" && window.location.href.includes('post.php')) {
-							
-							const graphType = document.getElementById('graphType')?.value;
+						if (
+							figureType === 'Interactive' &&
+							window.location.href.includes('post.php')
+						) {
+							const graphType =
+								document.getElementById('graphType')?.value;
 
 							if (graphType === 'None') {
 								return;
@@ -872,13 +998,16 @@ if (previewFigureOrModalElements.length > 0) {
 						}
 
 						//console.log('generateAndSaveFigureFromPreview triggered');
-						generateAndSaveFigureFromPreview(el, info_obj, info_obj_figure_only);
+						generateAndSaveFigureFromPreview(
+							el,
+							infoObj,
+							infoObjFigureOnly
+						);
 					}
-							
 				})().catch((error) => {
-                    console.error('Figure preview failed:', error);
-                    alert(error.message || 'The figure could not be prepared.');
-                });
+					console.error('Figure preview failed:', error);
+					alert(error.message || 'The figure could not be prepared.');
+				});
 			}
 		});
 	});
@@ -888,7 +1017,6 @@ if (previewFigureOrModalElements.length > 0) {
 if (previewFigureOrModalElements.length > 0) {
 	previewFigureOrModalElements.forEach((el) => {
 		el.addEventListener('click', async function () {
-
 			// Only inject CSS if not already loaded
 			if (
 				!document.getElementById('theme-css1') &&
@@ -901,10 +1029,22 @@ if (previewFigureOrModalElements.length > 0) {
 					const css1 = document.createElement('link');
 					css1.id = 'theme-css1';
 					css1.rel = 'stylesheet';
-					const config = document.getElementById('wp-script-module-data-@graphic-data/admin-preview-buttons');
-					const { desktopModalStylesVersion } = JSON.parse(config?.textContent ?? '{}');
-					const stylesheet = new URL('../css/modal_desktop_modal-dialog.css', import.meta.url);
-					if (desktopModalStylesVersion) stylesheet.searchParams.set('ver', desktopModalStylesVersion);
+					const config = document.getElementById(
+						'wp-script-module-data-@graphic-data/admin-preview-buttons'
+					);
+					const { desktopModalStylesVersion } = JSON.parse(
+						config?.textContent ?? '{}'
+					);
+					const stylesheet = new URL(
+						'../css/modal_desktop_modal-dialog.css',
+						import.meta.url
+					);
+					if (desktopModalStylesVersion) {
+						stylesheet.searchParams.set(
+							'ver',
+							desktopModalStylesVersion
+						);
+					}
 					css1.href = stylesheet.href;
 					document.head.appendChild(css1);
 				}
@@ -922,7 +1062,6 @@ if (previewFigureOrModalElements.length > 0) {
 					css2.href = `${window.location.origin}/wp-content/plugins/graphic_data_plugin/admin/css/modal_mobile_modal-dialog.css`;
 					document.head.appendChild(css2);
 				}
-
 			}
 		});
 	});
@@ -1002,7 +1141,7 @@ function buildScenePayloadFromForm() {
 	return payload;
 }
 
-function openSceneInModal(el) {
+function openSceneInModal() {
 	// Obtain the modal body element injected by the click handler
 	const sceneModalBody = document.getElementById('sceneModalBody');
 	if (!sceneModalBody) {
@@ -1011,8 +1150,7 @@ function openSceneInModal(el) {
 	}
 
 	// -- INJECT MODAL HTML MARKUP to sceneModalBody---
-	let markup;
-	markup = `
+	const markup = `
         <div id="entire_thing">  
         <div id="title-container" ></div>
         <div id="mobile-view-image"></div>
@@ -1067,7 +1205,7 @@ function openSceneInModal(el) {
  * // This code is typically run on page load to enable scene preview functionality:
  * document.querySelector('[data-depend-id="scene_preview"]').addEventListener('click', ...);
  *
- * @global
+ * Globals:
  * - Assumes the existence of form fields named "title", "scene_tagline", "scene_info{n}[scene_info_text{n}]", "scene_info{n}[scene_info_url{n}]",
  *   "scene_photo{n}[scene_photo_text{n}]", "scene_photo{n}[scene_photo_url{n}]", "scene_infographic", "scene_hover_color", and "scene_location" in the DOM.
  * - Assumes the existence of the helper functions createAccordion and resizeSvg.
@@ -1130,7 +1268,9 @@ if (previewSceneElements.length > 0) {
 
 			// Wait for DOM update, then show the modal (Bootstrap 5 API)
 			previewShowTimer = setTimeout(() => {
-				if (!modalEl?.isConnected) return;
+				if (!modalEl?.isConnected) {
+					return;
+				}
 				if (typeof bootstrap !== 'undefined') {
 					const modalInstance =
 						bootstrap.Modal.getOrCreateInstance(modalEl);
@@ -1148,17 +1288,17 @@ if (previewSceneElements.length > 0) {
 			try {
 				openSceneInModal(el);
 				graphicDataSceneData.titleArr = buildScenePayloadFromForm();
-				if (graphicDataSceneData.titleArr.post_title == '') {
+				if (graphicDataSceneData.titleArr.post_title === '') {
 					graphicDataSceneData.titleArr.post_title =
 						'No Scene Title Entered.';
 				}
-				await make_title();
+				await makeTitle();
 				url = graphicDataSceneData.titleArr.scene_infographic;
 			} catch (e) {
 				console.error('Preview error:', e);
 			}
 
-			if (url != '') {
+			if (url !== '') {
 				loadSVG(url, 'svg1');
 			}
 			if (url === '') {
@@ -1218,25 +1358,34 @@ function removePreviewStyles() {
 
 // Capture runs before the existing button handlers inject the selected mode's CSS.
 // Toolbar actions click these same controls, so both entry points stay identical.
-document.addEventListener('click', (event) => {
-	if (event.target.closest(
-		'[data-depend-id="scene_preview"], [data-depend-id="scene_preview_mobile"], ' +
-		'[data-depend-id="modal_preview"], [data-depend-id="modal_preview_mobile"], ' +
-		'[data-depend-id="figure_preview"], [data-depend-id="figure_preview_mobile"]'
-	)) {
-		removePreviewStyles();
-	}
-}, true);
+document.addEventListener(
+	'click',
+	(event) => {
+		if (
+			event.target.closest(
+				'[data-depend-id="scene_preview"], [data-depend-id="scene_preview_mobile"], ' +
+					'[data-depend-id="modal_preview"], [data-depend-id="modal_preview_mobile"], ' +
+					'[data-depend-id="figure_preview"], [data-depend-id="figure_preview_mobile"]'
+			)
+		) {
+			removePreviewStyles();
+		}
+	},
+	true
+);
 
 // Bootstrap emits this for Close, Escape, backdrop clicks, and programmatic hide.
 // Closing the auxiliary full-image modal must not strip an open preview's CSS.
 document.addEventListener('hidden.bs.modal', (event) => {
-	if (!['myModal', 'sceneModal'].includes(event.target.id)) return;
-	if (document.querySelector('#myModal.show, #sceneModal.show')) return;
+	if (!['myModal', 'sceneModal'].includes(event.target.id)) {
+		return;
+	}
+	if (document.querySelector('#myModal.show, #sceneModal.show')) {
+		return;
+	}
 	removePreviewStyles();
 	window.mobileBool = false;
 });
-
 
 //________________________________________________________________________________________
 
@@ -1251,34 +1400,25 @@ document.addEventListener('hidden.bs.modal', (event) => {
  * @return {string} Current editor HTML.
  */
 function getWordPressEditorContent(editorID) {
-	const editor =
-		window.tinymce?.get(editorID);
+	const editor = window.tinymce?.get(editorID);
 
-	if (
-		editor &&
-		editor.initialized &&
-		!editor.isHidden()
-	) {
+	if (editor && editor.initialized && !editor.isHidden()) {
 		return editor.getContent({
-			format: 'html'
+			format: 'html',
 		});
 	}
 
-	return (
-		document.getElementById(editorID)?.value ??
-		''
-	);
+	return document.getElementById(editorID)?.value ?? '';
 }
 
 //________________________________________________________________________________________
 
-const pendingFigureHtmlSaveKey =
-	'graphic-data-pending-figure-html-save';
+const pendingFigureHtmlSaveKey = 'graphic-data-pending-figure-html-save';
 
 /**
  * Checks whether the current page is the new Figure screen.
  *
- * @return {boolean}
+ * @return {boolean} True on the new Figure screen.
  */
 function isNewFigurePostPage() {
 	const url = new URL(window.location.href);
@@ -1295,7 +1435,7 @@ function isNewFigurePostPage() {
  * Expected URL:
  * post.php?post=379&action=edit
  *
- * @return {number|null}
+ * @return {number|null} The post ID, or null when the URL has none.
  */
 function getFigurePostIDFromURL() {
 	const url = new URL(window.location.href);
@@ -1304,16 +1444,13 @@ function getFigurePostIDFromURL() {
 		return null;
 	}
 
-	const postID = Number.parseInt(
-		url.searchParams.get('post'),
-		10
-	);
+	const figurePostID = Number.parseInt(url.searchParams.get('post'), 10);
 
-	if (!Number.isInteger(postID) || postID <= 0) {
+	if (!Number.isInteger(figurePostID) || figurePostID <= 0) {
 		return null;
 	}
 
-	return postID;
+	return figurePostID;
 }
 
 /**
@@ -1327,21 +1464,16 @@ function getFigurePostIDFromURL() {
  *
  * Existing figures generate the HTML immediately before saving.
  *
- * @param {HTMLElement} el WordPress publish/update button.
- * @param {Object} info_obj Figure information.
+ * @param {HTMLElement} el       WordPress publish/update button.
+ * @param {Object}      infoObj  Figure information.
  *
+ * @param {*}           infoObj2
  * @return {Promise<void>}
  */
-async function generateAndSaveFigureFromPreview(
-	el,
-	info_obj,
-	info_obj2
-) {
+async function generateAndSaveFigureFromPreview(el, infoObj, infoObj2) {
 	const publishButton = el;
-	const figureType = info_obj['figureType'];
+	const figureType = infoObj.figureType;
 	const postForm = document.getElementById('post');
-
-	const status = info_obj['figure_published'];
 
 	// const newPostPage = isNewFigurePostPage();
 	// const postID = getFigurePostIDFromURL();
@@ -1355,36 +1487,31 @@ async function generateAndSaveFigureFromPreview(
 	// 	Boolean(postID);
 
 	const newPostPage = isNewFigurePostPage();
-	const postID = getFigurePostIDFromURL();
+	const figurePostID = getFigurePostIDFromURL();
 
-	const pendingFigureHtmlSave =
-		sessionStorage.getItem(
-			pendingFigureHtmlSaveKey
-		);
+	const pendingFigureHtmlSave = sessionStorage.getItem(
+		pendingFigureHtmlSaveKey
+	);
 
 	const isFinishingInitialSave =
-		Boolean(pendingFigureHtmlSave) &&
-		Boolean(postID);
+		Boolean(pendingFigureHtmlSave) && Boolean(figurePostID);
 
 	/*
-	* Restore the objects saved before WordPress redirected from
-	* post-new.php to post.php.
-	*/
+	 * Restore the objects saved before WordPress redirected from
+	 * post-new.php to post.php.
+	 */
 	if (isFinishingInitialSave) {
 		try {
-			const pendingData =
-				JSON.parse(pendingFigureHtmlSave);
+			const pendingData = JSON.parse(pendingFigureHtmlSave);
 
-			info_obj =
-				pendingData.info_obj ?? info_obj;
+			infoObj = pendingData.info_obj ?? infoObj;
 
-			info_obj2 =
-				pendingData.info_obj2 ?? info_obj2;
+			infoObj2 = pendingData.info_obj2 ?? infoObj2;
 		} catch (error) {
 			throw new Error(
 				'The pending figure information could not be restored.',
 				{
-					cause: error
+					cause: error,
 				}
 			);
 		}
@@ -1406,54 +1533,37 @@ async function generateAndSaveFigureFromPreview(
 		return button.textContent;
 	}
 
-	function restorePublishButton(
-		button,
-		originalText,
-		spinner
-	) {
+	function restorePublishButton(button, originalText, spinner) {
 		button.disabled = false;
 
-		setButtonText(
-			button,
-			originalText
-		);
+		setButtonText(button, originalText);
 
 		spinner.classList.remove('is-active');
 	}
 
 	if (!postForm) {
-		throw new Error(
-			'The WordPress post form was not found.'
-		);
+		throw new Error('The WordPress post form was not found.');
 	}
 
-	const originalButtonText =
-		getButtonText(publishButton);
+	const originalButtonText = getButtonText(publishButton);
 
 	/*
 	 * Use the existing WordPress spinner or create one.
 	 */
-	let spinner =
-		publishButton.parentElement
-			?.querySelector('.spinner');
+	let spinner = publishButton.parentElement?.querySelector('.spinner');
 
 	if (!spinner) {
 		spinner = document.createElement('span');
 		spinner.className = 'spinner';
 
-		publishButton.insertAdjacentElement(
-			'afterend',
-			spinner
-		);
+		publishButton.insertAdjacentElement('afterend', spinner);
 	}
 
 	publishButton.disabled = true;
 
 	setButtonText(
 		publishButton,
-		isFinishingInitialSave
-			? 'Generating figure HTML…'
-			: 'Preparing figure…'
+		isFinishingInitialSave ? 'Generating figure HTML…' : 'Preparing figure…'
 	);
 
 	spinner.classList.add('is-active');
@@ -1467,16 +1577,14 @@ async function generateAndSaveFigureFromPreview(
 		 * Interactive figures need the Plotly JSON.
 		 */
 		if (figureType === 'Interactive') {
-			const renderedTextarea =
-				document.querySelector(
-					'textarea[data-depend-id="' +
+			const renderedTextarea = document.querySelector(
+				'textarea[data-depend-id="' +
 					'figure_interactive_args_rendered"]'
-				);
+			);
 
 			if (!renderedTextarea) {
 				throw new Error(
-					'figure_interactive_args_rendered ' +
-					'was not found.'
+					'figure_interactive_args_rendered ' + 'was not found.'
 				);
 			}
 
@@ -1512,24 +1620,19 @@ async function generateAndSaveFigureFromPreview(
 				await waitForPlotlyToFinish();
 			}
 
-			const renderedValue =
-				renderedTextarea.value?.trim();
+			const renderedValue = renderedTextarea.value?.trim();
 
 			if (!renderedValue) {
-				throw new Error(
-					'No rendered interactive figure was found.'
-				);
+				throw new Error('No rendered interactive figure was found.');
 			}
 
 			try {
-				renderedValueJSON =
-					JSON.parse(renderedValue);
+				renderedValueJSON = JSON.parse(renderedValue);
 			} catch (error) {
 				throw new Error(
-					'The rendered interactive figure could not ' +
-					'be parsed.',
+					'The rendered interactive figure could not ' + 'be parsed.',
 					{
-						cause: error
+						cause: error,
 					}
 				);
 			}
@@ -1543,21 +1646,16 @@ async function generateAndSaveFigureFromPreview(
 		 * submit WordPress normally. WordPress will reload the browser
 		 * at post.php?post=NUMBER&action=edit.
 		 */
-		if (newPostPage && !postID) {
+		if (newPostPage && !figurePostID) {
 			sessionStorage.setItem(
 				pendingFigureHtmlSaveKey,
 				JSON.stringify({
-					info_obj,
-					info_obj2
+					info_obj: infoObj,
+					info_obj2: infoObj2,
 				})
 			);
 
-
-			restorePublishButton(
-				publishButton,
-				originalButtonText,
-				spinner
-			);
+			restorePublishButton(publishButton, originalButtonText, spinner);
 
 			/*
 			 * requestSubmit() submits the form without generating
@@ -1580,10 +1678,8 @@ async function generateAndSaveFigureFromPreview(
 		/*
 		 * The HTML file must never be created without a valid post ID.
 		 */
-		if (!postID) {
-			throw new Error(
-				'The figure post ID could not be determined.'
-			);
+		if (!figurePostID) {
+			throw new Error('The figure post ID could not be determined.');
 		}
 
 		/*
@@ -1594,30 +1690,23 @@ async function generateAndSaveFigureFromPreview(
 		 */
 		const rootURL = window.location.origin;
 
-
 		//First object file with full figure context
 
-		const figureIframeGenerator =
-			await createFigureHtml(
-				renderedValueJSON,
-				postID,
-				rootURL,
-				info_obj,
-				figureType
-			);
+		const figureIframeGenerator = await createFigureHtml(
+			renderedValueJSON,
+			figurePostID,
+			rootURL,
+			infoObj,
+			figureType
+		);
 
-		const iframeCodeBox =
-			document.querySelector(
-				'textarea[data-depend-id="' +
-				'figure_iframe_code"]'
-			);
+		const iframeCodeBox = document.querySelector(
+			'textarea[data-depend-id="' + 'figure_iframe_code"]'
+		);
 
 		if (!iframeCodeBox) {
-			throw new Error(
-				'figure_iframe_code was not found.'
-			);
+			throw new Error('figure_iframe_code was not found.');
 		}
-
 
 		iframeCodeBox.value = figureIframeGenerator.figIframeHtmlPath;
 
@@ -1626,13 +1715,13 @@ async function generateAndSaveFigureFromPreview(
 		 */
 		iframeCodeBox.dispatchEvent(
 			new Event('input', {
-				bubbles: true
+				bubbles: true,
 			})
 		);
 
 		iframeCodeBox.dispatchEvent(
 			new Event('change', {
-				bubbles: true
+				bubbles: true,
 			})
 		);
 
@@ -1642,32 +1731,27 @@ async function generateAndSaveFigureFromPreview(
 			figureIframeGenerator.figIframeHtml,
 			`${figureIframeGenerator.figIframeHtmlFileName}.html`,
 			figureIframeGenerator.figIframeHtmlPath,
-			postID
+			figurePostID
 		);
 
 		// console.log('generateAndSaveFigureFromPreview not completed 4');
 
 		//Second object with figure and title only
 
-		const figureIframeGenerator2 =
-			await createFigureHtml(
-				renderedValueJSON,
-				postID,
-				rootURL,
-				info_obj2,
-				figureType
-			);
+		const figureIframeGenerator2 = await createFigureHtml(
+			renderedValueJSON,
+			figurePostID,
+			rootURL,
+			infoObj2,
+			figureType
+		);
 
-			const iframeCodeBox2 =
-			document.querySelector(
-				'textarea[data-depend-id="' +
-				'figure_iframe_code"]'
-			);
+		const iframeCodeBox2 = document.querySelector(
+			'textarea[data-depend-id="' + 'figure_iframe_code"]'
+		);
 
 		if (!iframeCodeBox2) {
-			throw new Error(
-				'figure_iframe_code was not found.'
-			);
+			throw new Error('figure_iframe_code was not found.');
 		}
 
 		// iframeCodeBox2.value =
@@ -1692,18 +1776,15 @@ async function generateAndSaveFigureFromPreview(
 			figureIframeGenerator2.figIframeHtml,
 			`${figureIframeGenerator2.figIframeHtmlFileName}.html`,
 			figureIframeGenerator2.figIframeHtmlPath,
-			postID
+			figurePostID
 		);
-
 
 		/*
 		 * Remove the flag before the second submission. Otherwise,
 		 * the next reload would trigger another save.
 		 */
 		// console.log('generateAndSaveFigureFromPreview not completed 5');
-		sessionStorage.removeItem(
-			pendingFigureHtmlSaveKey
-		);
+		sessionStorage.removeItem(pendingFigureHtmlSaveKey);
 
 		/*
 		 * Allow input/change handlers to finish.
@@ -1714,46 +1795,37 @@ async function generateAndSaveFigureFromPreview(
 
 		// console.log('generateAndSaveFigureFromPreview not completed 6');
 
-		restorePublishButton(
-			publishButton,
-			originalButtonText,
-			spinner
-		);
+		restorePublishButton(publishButton, originalButtonText, spinner);
 
 		/*
 		 * Submit without creating another click event.
 		 */
 		//console.log('generateAndSaveFigureFromPreview not completed 7');
-		postForm.requestSubmit(
-			publishButton
-		);
+		postForm.requestSubmit(publishButton);
 		//console.log('generateAndSaveFigureFromPreview completed');
 	} catch (error) {
-		console.error(
-			'Figure preparation failed:',
-			error
-		);
+		console.error('Figure preparation failed:', error);
 
-		restorePublishButton(
-			publishButton,
-			originalButtonText,
-			spinner
-		);
+		restorePublishButton(publishButton, originalButtonText, spinner);
 
-        // A failed image-figure export must not silently publish a stale specification.
-        if ([CAROUSEL_TYPE, COMPARISON_TYPE].includes(document.getElementById('graphType')?.value)) {
-            alert(error.message || 'The image figure could not be prepared for saving.');
-            return;
-        }
+		// A failed image-figure export must not silently publish a stale specification.
+		if (
+			[CAROUSEL_TYPE, COMPARISON_TYPE].includes(
+				document.getElementById('graphType')?.value
+			)
+		) {
+			alert(
+				error.message ||
+					'The image figure could not be prepared for saving.'
+			);
+			return;
+		}
 
 		if (!window.location.href.includes('post-new.php')) {
 			alert(
 				'The figure could not be prepared for saving. Please be sure valid selections have been made to display your data.'
 			);
-			postForm.requestSubmit(
-				publishButton
-			);
-
+			postForm.requestSubmit(publishButton);
 		}
 	}
 }
@@ -1770,60 +1842,43 @@ async function generateAndSaveFigureFromPreview(
  * post.php?post=NUMBER&action=edit
  */
 window.addEventListener('load', async function () {
-	const pendingSaveJSON =
-		sessionStorage.getItem(
-			pendingFigureHtmlSaveKey
-		);
+	const pendingSaveJSON = sessionStorage.getItem(pendingFigureHtmlSaveKey);
 
 	if (!pendingSaveJSON) {
 		return;
 	}
 
-	const postID = getFigurePostIDFromURL();
+	const figurePostID = getFigurePostIDFromURL();
 
-	if (!postID) {
+	if (!figurePostID) {
 		return;
 	}
 
 	let pendingSave;
 
 	try {
-		pendingSave =
-			JSON.parse(pendingSaveJSON);
+		pendingSave = JSON.parse(pendingSaveJSON);
 	} catch (error) {
 		console.error(
-			'The pending figure-save information ' +
-			'could not be parsed:',
+			'The pending figure-save information ' + 'could not be parsed:',
 			error
 		);
 
-		sessionStorage.removeItem(
-			pendingFigureHtmlSaveKey
-		);
+		sessionStorage.removeItem(pendingFigureHtmlSaveKey);
 
 		return;
 	}
 
-	const publishButton =
-		document.getElementById('publish');
+	const publishButton = document.getElementById('publish');
 
-	if (
-		!publishButton ||
-		!pendingSave.info_obj
-	) {
+	if (!publishButton || !pendingSave.info_obj) {
 		return;
 	}
 
-	await generateAndSaveFigureFromPreview(
-		publishButton,
-		pendingSave.info_obj
-	);
+	await generateAndSaveFigureFromPreview(publishButton, pendingSave.info_obj);
 });
 
-
-
 export { createFigureHtml } from '@graphic-data/figure-html';
-
 
 /**
  * Clicks Update and lets the normal WordPress save run, skipping the figure
@@ -1854,20 +1909,19 @@ function saveWithoutFigureChecks() {
  * custom_file_delete
  */
 export async function deleteFigureHtmlFiles() {
-
 	const postIdInput = document.querySelector(
 		'[name="post_id"], [name="post_ID"]'
 	);
 
 	if (!postIdInput || !postIdInput.value) {
-		alert("Error: Post ID is missing in the form!");
+		alert('Error: Post ID is missing in the form!');
 		return;
 	}
 
 	const figureNonceInput = document.querySelector('[name="figure_nonce"]');
 
 	if (!figureNonceInput || !figureNonceInput.value) {
-		alert("Error: figure_nonce is missing in the form!");
+		alert('Error: figure_nonce is missing in the form!');
 		return;
 	}
 
@@ -1875,30 +1929,27 @@ export async function deleteFigureHtmlFiles() {
 
 	const fileNames = [
 		`figure-${postId}_figure_only.html`,
-		`figure-${postId}.html`
+		`figure-${postId}.html`,
 	];
 
-	const ajaxUrl = window.location.origin + "/wp-admin/admin-ajax.php";
+	const ajaxUrl = window.location.origin + '/wp-admin/admin-ajax.php';
 
 	try {
 		const results = await Promise.all(
 			fileNames.map(async (fileName) => {
 				const formData = new FormData();
 
-				formData.append("action", "custom_file_delete");
-				formData.append("post_id", postId);
-				formData.append("file_name", fileName);
-				formData.append(
-					"figure_nonce",
-					figureNonceInput.value
-				);
+				formData.append('action', 'custom_file_delete');
+				formData.append('post_id', postId);
+				formData.append('file_name', fileName);
+				formData.append('figure_nonce', figureNonceInput.value);
 
 				//console.log(`Deleting: ${fileName}`);
 
 				const response = await fetch(ajaxUrl, {
-					method: "POST",
+					method: 'POST',
 					body: formData,
-					credentials: "same-origin"
+					credentials: 'same-origin',
 				});
 
 				const text = await response.text();
@@ -1910,22 +1961,21 @@ export async function deleteFigureHtmlFiles() {
 				} catch (error) {
 					throw new Error(
 						`Server did not return valid JSON while deleting ${fileName}. ` +
-						`Raw response: ${text}`
+							`Raw response: ${text}`
 					);
 				}
 
 				if (!response.ok) {
 					throw new Error(
 						data?.data?.message ||
-						data?.message ||
-						`Delete request failed for ${fileName}.`
+							data?.message ||
+							`Delete request failed for ${fileName}.`
 					);
 				}
 
 				if (!data.success) {
 					throw new Error(
-						data?.data?.message ||
-						`Could not delete ${fileName}.`
+						data?.data?.message || `Could not delete ${fileName}.`
 					);
 				}
 
@@ -1936,7 +1986,7 @@ export async function deleteFigureHtmlFiles() {
 
 				return {
 					fileName,
-					data
+					data,
 				};
 			})
 		);
@@ -1948,21 +1998,14 @@ export async function deleteFigureHtmlFiles() {
 		saveWithoutFigureChecks();
 
 		return results;
-
 	} catch (error) {
-		console.error(
-			"Error deleting figure HTML files:",
-			error
-		);
+		console.error('Error deleting figure HTML files:', error);
 
-		alert(
-			"Delete failed. " + error.message
-		);
+		alert('Delete failed. ' + error.message);
 
 		throw error;
 	}
 }
-
 
 /**
  * Uploads an HTML string to the server as a file via the WordPress AJAX API.
@@ -1971,60 +2014,65 @@ export async function deleteFigureHtmlFiles() {
  * the `custom_file_upload` action. Requires a `[name="figure_nonce"]` input to be present
  * in the DOM; alerts and returns early if it is missing.
  *
- * @param {string} htmlContent - The raw HTML string to save.
- * @param {string} fileName - The filename (including extension) to use when creating the uploaded file.
- * @param {string|number} postId - The WordPress post ID to associate the uploaded file with.
- * @returns {Promise<Object>|undefined} Resolves with the parsed JSON response from the server on
+ * @param {string}        htmlContent - The raw HTML string to save.
+ * @param {string}        fileName    - The filename (including extension) to use when creating the uploaded file.
+ * @param {*}             filePath
+ * @param {string|number} postId      - The WordPress post ID to associate the uploaded file with.
+ * @return {Promise<Object>|undefined} Resolves with the parsed JSON response from the server on
  *   success or failure (`result.success` indicates outcome), or `undefined` if the nonce is missing.
  * @throws {Error} Rejects if the `fetch` call itself fails (network error, etc.).
  */
-export async function saveHtmlToServer(htmlContent, fileName, filePath, postId) {
+export async function saveHtmlToServer(
+	htmlContent,
+	fileName,
+	filePath,
+	postId
+) {
 	// Send the HTML content and filename to the server via AJAX
 
-
 	const htmlBlob = new Blob([htmlContent], {
-		type: "text/html"
-	  });
-	
+		type: 'text/html',
+	});
+
 	const htmlFile = new File([htmlBlob], fileName, {
-	type: "text/html"
+		type: 'text/html',
 	});
 
 	const figureNonceInput = document.querySelector('[name="figure_nonce"]');
 	if (!figureNonceInput || !figureNonceInput.value) {
-		alert("Error: figure_nonce is missing in the form!");
+		alert('Error: figure_nonce is missing in the form!');
 		return;
 	}
-	
+
 	const formData = new FormData();
 
 	// Must match your WP AJAX action hook
-	formData.append("action", "custom_file_upload");
+	formData.append('action', 'custom_file_upload');
 
 	// Must match your PHP expected fields
-	formData.append("post_id", postId);
-	formData.append("figure_nonce", figureNonceInput.value);
-	formData.append("uploaded_file", htmlFile);
+	formData.append('post_id', postId);
+	formData.append('figure_nonce', figureNonceInput.value);
+	formData.append('uploaded_file', htmlFile);
 
-	const ajaxUrl = window.location.origin + "/wp-admin/admin-ajax.php";
+	const ajaxUrl = window.location.origin + '/wp-admin/admin-ajax.php';
 
 	return fetch(ajaxUrl, {
-		method: "POST",
+		method: 'POST',
 		body: formData,
-		credentials: "same-origin"
+		credentials: 'same-origin',
 	})
 		.then((response) => response.json())
 		.then((result) => {
-		if (!result.success) {
-			console.error("HTML upload failed:", result.data);
-			return result;
-		}
+			if (!result.success) {
+				console.error('HTML upload failed:', result.data);
+				return result;
+			}
 
-		console.log("HTML uploaded successfully:", result.data);
-		return result;
+			console.log('HTML uploaded successfully:', result.data);
+			return result;
 		})
 		.catch((error) => {
-		console.error("AJAX error uploading HTML:", error);
-		throw error;
+			console.error('AJAX error uploading HTML:', error);
+			throw error;
 		});
 }

@@ -1,8 +1,8 @@
 import apiFetch from '@wordpress/api-fetch';
 import { __ } from '@wordpress/i18n';
 import {
-	render_interactive_plots,
-	render_tab_info,
+	renderInteractivePlots,
+	renderTabInfo,
 } from '@graphic-data/figure-render';
 
 function formatFigureMeta(meta = {}, figureId) {
@@ -49,23 +49,30 @@ function focusLinkedFigure(block, figureId) {
 }
 
 async function renderFigureBlock(block) {
-	if (block.dataset.rendering === 'true' || block.dataset.rendered === 'true') {
+	if (
+		block.dataset.rendering === 'true' ||
+		block.dataset.rendered === 'true'
+	) {
 		return;
 	}
 
 	const figureId = Number(block.dataset.figureId || 0);
-	const figureHeight = Math.max(Number(block.dataset.figureHeight || 0), 0);
 
 	if (!figureId) {
 		return;
 	}
+
+	const figureHeight = Math.max(Number(block.dataset.figureHeight || 0), 0);
 
 	block.dataset.rendering = 'true';
 	block.setAttribute('aria-busy', 'true');
 	const loading = document.createElement('span');
 	loading.className = 'graphic-data-loading-circle';
 	loading.setAttribute('role', 'status');
-	loading.setAttribute('aria-label', __('Loading figure', 'graphic-data-plugin'));
+	loading.setAttribute(
+		'aria-label',
+		__('Loading figure', 'graphic-data-plugin')
+	);
 	block.prepend(loading);
 
 	try {
@@ -85,7 +92,7 @@ async function renderFigureBlock(block) {
 
 		targetDiv.innerHTML = '';
 
-		const interactiveTargetId = await render_tab_info(
+		const interactiveTargetId = await renderTabInfo(
 			targetDiv,
 			block,
 			infoObj,
@@ -98,7 +105,7 @@ async function renderFigureBlock(block) {
 
 		const figureContainer = targetDiv.querySelector('.figure');
 
-		await render_interactive_plots(
+		await renderInteractivePlots(
 			figureContainer,
 			infoObj,
 			document,
@@ -112,21 +119,31 @@ async function renderFigureBlock(block) {
 		});
 
 		const plotDiv = targetDiv.querySelector('.js-plotly-plot');
-		const figureMedia = targetDiv.querySelector('.figure > img, .figure > video');
+		const figureMedia = targetDiv.querySelector(
+			'.figure > img, .figure > video'
+		);
 
 		if (figureMedia && figureHeight > 0) {
 			figureMedia.style.height = `${figureHeight}px`;
 			figureMedia.style.objectFit = 'contain';
 		}
 
-
-        const comparison = targetDiv.querySelector('.gd-comparison-stack')?.graphicDataComparison;
-        if (comparison && figureHeight > 0) comparison.setHeight(figureHeight);
-        const carousel = targetDiv.querySelector('.gd-carousel')?.graphicDataCarousel;
-        if (carousel && figureHeight > 0) carousel.setHeight(figureHeight);
+		const comparison = targetDiv.querySelector(
+			'.gd-comparison-stack'
+		)?.graphicDataComparison;
+		if (comparison && figureHeight > 0) {
+			comparison.setHeight(figureHeight);
+		}
+		const carousel =
+			targetDiv.querySelector('.gd-carousel')?.graphicDataCarousel;
+		if (carousel && figureHeight > 0) {
+			carousel.setHeight(figureHeight);
+		}
 
 		// Tabulator tables: apply the block's fixed height, if any.
-		const tableHandle = targetDiv.querySelector('.graphic-data-tabulator')?.graphicDataTable;
+		const tableHandle = targetDiv.querySelector(
+			'.graphic-data-tabulator'
+		)?.graphicDataTable;
 		if (tableHandle && figureHeight > 0) {
 			tableHandle.setHeight(figureHeight);
 		}
@@ -162,11 +179,15 @@ async function renderFigureBlock(block) {
 			let previousWidth = block.clientWidth;
 			const resizeObserver = new ResizeObserver(() => {
 				const nextWidth = block.clientWidth;
-				if (!nextWidth || nextWidth === previousWidth) return;
+				if (!nextWidth || nextWidth === previousWidth) {
+					return;
+				}
 				previousWidth = nextWidth;
 
 				const currentPlot = targetDiv.querySelector('.js-plotly-plot');
-				if (!currentPlot || !window.Plotly) return;
+				if (!currentPlot || !window.Plotly) {
+					return;
+				}
 
 				window.Plotly.Plots?.resize?.(currentPlot);
 				window.Plotly.relayout?.(currentPlot, {

@@ -17,7 +17,10 @@ replaceFieldValuesWithTransientValues();
 writeCookieValuesToInstanceFields();
 
 // Move the post title into the form so it looks like the other fields.
-moveTitleIntoFormFields('Instance Title*', 'What is the title of the instance?');
+moveTitleIntoFormFields(
+	'Instance Title*',
+	'What is the title of the instance?'
+);
 
 // Makes title text red if it ends with an asterisk in "exopite-sof-title" elements. Also adds a line giving the meaning of red text at top of form.
 document.addEventListener('DOMContentLoaded', redText);
@@ -59,30 +62,30 @@ function displayFooterEntries() {
 		'instance_footer_columns'
 	)[0].value;
 	for (let i = 3; i > footerColumnNumber; i--) {
-		const target_text_title =
+		const targetTextTitle =
 			'instance_footer_column' +
 			i +
 			'[instance_footer_column_title' +
 			i +
 			']';
-		const target_text_title_div =
-			document.getElementsByName(target_text_title)[0];
-		target_text_title_div.value = '';
-		const target_text_content =
+		const targetTextTitleDiv =
+			document.getElementsByName(targetTextTitle)[0];
+		targetTextTitleDiv.value = '';
+		const targetTextContent =
 			'instance_footer_column' +
 			i +
 			'[instance_footer_column_content' +
 			i +
 			']';
-		const target_text_content_div =
-			document.getElementsByName(target_text_content)[0];
+		const targetTextContentDiv =
+			document.getElementsByName(targetTextContent)[0];
 
 		// Update the hidden textarea
-		target_text_content_div.value = '';
+		targetTextContentDiv.value = '';
 
 		// Find the corresponding visual editor
 		// Look for the .trumbowyg-editor that's a sibling of this textarea
-		const trumbowygBox = target_text_content_div.closest('.trumbowyg-box');
+		const trumbowygBox = targetTextContentDiv.closest('.trumbowyg-box');
 		const visualEditor = trumbowygBox
 			? trumbowygBox.querySelector(
 					'.trumbowyg-editor[contenteditable="true"]'
@@ -95,20 +98,20 @@ function displayFooterEntries() {
 			visualEditor.dispatchEvent(new Event('input', { bubbles: true }));
 			visualEditor.dispatchEvent(new Event('keyup', { bubbles: true }));
 		}
-		target_text_title_div.parentElement.parentElement.parentElement.parentElement.parentElement.parentElement.parentElement.style.display =
+		targetTextTitleDiv.parentElement.parentElement.parentElement.parentElement.parentElement.parentElement.parentElement.style.display =
 			'none';
 	}
 
 	for (let i = 1; i <= footerColumnNumber; i++) {
-		const target_text_title =
+		const targetTextTitle =
 			'instance_footer_column' +
 			i +
 			'[instance_footer_column_title' +
 			i +
 			']';
-		const target_text_title_div =
-			document.getElementsByName(target_text_title)[0];
-		target_text_title_div.parentElement.parentElement.parentElement.parentElement.parentElement.parentElement.parentElement.style.display =
+		const targetTextTitleDiv =
+			document.getElementsByName(targetTextTitle)[0];
+		targetTextTitleDiv.parentElement.parentElement.parentElement.parentElement.parentElement.parentElement.parentElement.style.display =
 			'block';
 	}
 }

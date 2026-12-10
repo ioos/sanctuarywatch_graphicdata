@@ -1,13 +1,15 @@
 import { useState, useEffect, useRef } from '@wordpress/element';
 import { InspectorControls, useBlockProps } from '@wordpress/block-editor';
 import apiFetch from '@wordpress/api-fetch';
-import { producePlotlyLineFigure } from '@graphic-data/plotly-timeseries-line';
-import { producePlotlyBarFigure } from '@graphic-data/plotly-bar';
-import { render_tab_info } from '@graphic-data/figure-render';
-import { render_interactive_plots } from '@graphic-data/figure-render';
+import '@graphic-data/plotly-timeseries-line';
+import '@graphic-data/plotly-bar';
+import {
+	renderTabInfo,
+	renderInteractivePlots,
+} from '@graphic-data/figure-render';
 import { ensureTabulatorStyles } from '@graphic-data/tabulator-table';
 import { ensureLeafletStyles } from '../../../includes/figures/js/interactive/leaflet-map.js';
-import { is_mobile } from '@graphic-data/scene-shared';
+import '@graphic-data/scene-shared';
 import PostPicker, { usePosts, getPostTitle } from '../../shared/post-picker';
 
 import {
@@ -22,40 +24,6 @@ import {
 } from '@wordpress/components';
 
 import { __ } from '@wordpress/i18n';
-
-/**
- * Small helper to remove HTML from WP-rendered post titles.
- *
- * WordPress REST titles often come back as:
- * {
- *   rendered: "My <em>Title</em>"
- * }
- *
- * The dropdown needs plain text.
- */
-function stripHTML(value = '') {
-	return String(value).replace(/(<([^>]+)>)/gi, '');
-}
-
-/**
- * The Plotly function expects interactive_arguments.
- *
- * In your current setup, figure_interactive_arguments is probably a JSON string
- * saved in post meta. This helper allows it to work whether REST returns a
- * string or an object.
- */
-function normalizeInteractiveArguments(value) {
-	if (!value) {
-		return '';
-	}
-
-	if (typeof value === 'string') {
-		return value;
-	}
-
-	return JSON.stringify(value);
-}
-
 
 const figurePreviewStylePromises = new WeakMap();
 
@@ -73,7 +41,9 @@ function extractBlockStyles(cssText) {
 }
 
 function ensureFigureEditorStyles(rootDocument) {
-	if (!rootDocument) return Promise.resolve();
+	if (!rootDocument) {
+		return Promise.resolve();
+	}
 
 	const styleId = 'graphic-data-figure-editor-styles';
 
@@ -85,8 +55,7 @@ function ensureFigureEditorStyles(rootDocument) {
 		return figurePreviewStylePromises.get(rootDocument);
 	}
 
-	const pluginCssRoot =
-		`${window.location.origin}/wp-content/plugins/graphic_data_plugin/admin/css`;
+	const pluginCssRoot = `${window.location.origin}/wp-content/plugins/graphic_data_plugin/admin/css`;
 	const sources = [
 		{
 			url: `${pluginCssRoot}/modal_desktop_modal-dialog.css`,
@@ -114,7 +83,9 @@ function ensureFigureEditorStyles(rootDocument) {
 			.filter(Boolean)
 			.join('\n\n');
 
-		if (!css || rootDocument.getElementById(styleId)) return;
+		if (!css || rootDocument.getElementById(styleId)) {
+			return;
+		}
 
 		const style = rootDocument.createElement('style');
 		style.id = styleId;
@@ -138,6 +109,10 @@ function ensureFigureEditorStyles(rootDocument) {
  * 4. Create a real DOM target div inside the block.
  * 5. Pass that target div ID, interactive arguments, and figure ID into
  *    producePlotlyLineFigure().
+ * @param {Object} root0
+ * @param {*}      root0.attributes
+ * @param {*}      root0.setAttributes
+ * @param {*}      root0.clientId
  */
 export default function Edit({ attributes, setAttributes, clientId }) {
 	/**
@@ -222,25 +197,13 @@ export default function Edit({ attributes, setAttributes, clientId }) {
 	const figuresAreLoading =
 		figures === null || typeof figures === 'undefined';
 
-	const selectedFigure = Array.isArray(figures)
-		? figures.find((figure) => Number(figure.id) === Number(figureId))
-		: null;
-
-	const selectedFigureTitle = selectedFigure?.title?.rendered
-		? stripHTML(selectedFigure.title.rendered)
-		: figureId
-			? `Figure ${figureId}`
-			: '';
-
-
-
 	/**
 	 * Convert Figure CPT posts into SelectControl options.
 	 */
 
 	const figurePathOptions = [
 		{
-			label: __('Filter by Figure Type...', 'graphic-data-plugin'),
+			label: __('Filter by Figure Type…', 'graphic-data-plugin'),
 			value: 0,
 		},
 		{
@@ -261,17 +224,25 @@ export default function Edit({ attributes, setAttributes, clientId }) {
 		},
 	];
 
-	const figuresOfType = Array.isArray(figures) && figurePathFilter !== 0 && figurePathFilter !== '0'
-		? figures.filter((figure) => figure.figure_path === figurePathFilter)
-		: figures;
-
+	const figuresOfType =
+		Array.isArray(figures) &&
+		figurePathFilter !== 0 &&
+		figurePathFilter !== '0'
+			? figures.filter(
+					(figure) => figure.figure_path === figurePathFilter
+				)
+			: figures;
 
 	useEffect(() => {
-		if (instanceId) return;
-	
-		const cleanClientId = String(clientId || '')
-			.replace(/[^a-zA-Z0-9_-]/g, '');
-	
+		if (instanceId) {
+			return;
+		}
+
+		const cleanClientId = String(clientId || '').replace(
+			/[^a-zA-Z0-9_-]/g,
+			''
+		);
+
 		setAttributes({
 			instanceId:
 				cleanClientId ||
@@ -317,22 +288,31 @@ export default function Edit({ attributes, setAttributes, clientId }) {
 			method: 'GET',
 		})
 			.then((response) => {
-				if (!isCurrentRequest) return;
+				if (!isCurrentRequest) {
+					return;
+				}
 
 				console.log('Loaded selected figure REST meta:', response);
 				setMeta(response || {});
 			})
 			.catch((error) => {
-				if (!isCurrentRequest) return;
+				if (!isCurrentRequest) {
+					return;
+				}
 
-				console.error('Failed to load selected figure REST meta:', error);
+				console.error(
+					'Failed to load selected figure REST meta:',
+					error
+				);
 				setErrorMessage(
 					error?.message ||
 						'Failed to load the selected figure metadata.'
 				);
 			})
 			.finally(() => {
-				if (!isCurrentRequest) return;
+				if (!isCurrentRequest) {
+					return;
+				}
 
 				setIsLoadingMeta(false);
 			});
@@ -416,10 +396,11 @@ export default function Edit({ attributes, setAttributes, clientId }) {
 		 *
 		 * So we keep that same pattern.
 		 */
-		const safeInstanceId = String(instanceId || clientId || '')
-			.replace(/[^a-zA-Z0-9_-]/g, '');
-		const targetFigureElement =
-			`targetFigureElement_${safeInstanceId || 'block'}_${figureId}`;
+		const safeInstanceId = String(instanceId || clientId || '').replace(
+			/[^a-zA-Z0-9_-]/g,
+			''
+		);
+		const targetFigureElement = `targetFigureElement_${safeInstanceId || 'block'}_${figureId}`;
 
 		const targetDocument = previewElement.ownerDocument;
 		const editorStylesPromise = ensureFigureEditorStyles(targetDocument);
@@ -460,11 +441,11 @@ export default function Edit({ attributes, setAttributes, clientId }) {
 
 		const targetDiv = renderDocument.createElement('div');
 		targetDiv.id = targetFigureElement;
-		targetDiv.className = 'targetFigureElement graphic-data-block-plotly-target';
+		targetDiv.className =
+			'targetFigureElement graphic-data-block-plotly-target';
 		targetDiv.dataset.figureId = String(figureId);
 		targetDiv.style.width = '100%';
 		containerDiv.appendChild(targetDiv);
-
 
 		async function renderFigureInsideBlock() {
 			setIsRenderingPlot(true);
@@ -473,61 +454,72 @@ export default function Edit({ attributes, setAttributes, clientId }) {
 			try {
 				await editorStylesPromise;
 
-				function formatFigureMeta(meta = {}, figureId) {
+				function formatFigureMeta(figureMeta = {}, metaFigureId) {
 					return {
-						code: meta.figure_code || '',
-						figure_iframe_code: meta.figure_iframe_code || '',
-						dataLink: meta.figure_data_link_url || '',
-						dataText: meta.figure_data_link_text || '',
-						externalAlt: meta.figure_external_alt || '',
-						figureTitle: meta.figure_title || '',
-						figure_title_alignment: meta.figure_title_alignment,
-						figure_title_bold: meta.figure_title_bold,
-						figure_title_large: meta.figure_title_large,
-						figureType: meta.figure_path || '',
+						code: figureMeta.figure_code || '',
+						figure_iframe_code: figureMeta.figure_iframe_code || '',
+						dataLink: figureMeta.figure_data_link_url || '',
+						dataText: figureMeta.figure_data_link_text || '',
+						externalAlt: figureMeta.figure_external_alt || '',
+						figureTitle: figureMeta.figure_title || '',
+						figure_title_alignment:
+							figureMeta.figure_title_alignment,
+						figure_title_bold: figureMeta.figure_title_bold,
+						figure_title_large: figureMeta.figure_title_large,
+						figureType: figureMeta.figure_path || '',
 						figure_interactive_arguments:
-							typeof meta.figure_interactive_arguments === 'string'
-								? meta.figure_interactive_arguments
-								: JSON.stringify(meta.figure_interactive_arguments || []),
-						figure_interactive_args_rendered: meta.figure_interactive_args_rendered || '',
-						figure_published: meta.figure_published || '',
+							typeof figureMeta.figure_interactive_arguments ===
+							'string'
+								? figureMeta.figure_interactive_arguments
+								: JSON.stringify(
+										figureMeta.figure_interactive_arguments ||
+											[]
+									),
+						figure_interactive_args_rendered:
+							figureMeta.figure_interactive_args_rendered || '',
+						figure_published: figureMeta.figure_published || '',
 						imageLink:
-							meta.figure_path === 'External'
-								? meta.figure_external_url || ''
-								: meta.figure_image || '',
-						longCaption: meta.figure_caption_long || '',
-						postID: Number(figureId || meta.id || meta.postID || 0),
-						scienceLink: meta.figure_science_link_url || '',
-						scienceText: meta.figure_science_link_text || '',
-						shortCaption: meta.figure_caption_short || '',
+							figureMeta.figure_path === 'External'
+								? figureMeta.figure_external_url || ''
+								: figureMeta.figure_image || '',
+						longCaption: figureMeta.figure_caption_long || '',
+						postID: Number(
+							metaFigureId ||
+								figureMeta.id ||
+								figureMeta.postID ||
+								0
+						),
+						scienceLink: figureMeta.figure_science_link_url || '',
+						scienceText: figureMeta.figure_science_link_text || '',
+						shortCaption: figureMeta.figure_caption_short || '',
 					};
 				}
 
-				const info_obj = formatFigureMeta(meta, figureId);
+				const infoObj = formatFigureMeta(meta, figureId);
 
 				const interactiveTargetId = await Promise.resolve(
-
 					// render_tab_info(tabContentElement, tabContentContainer, info_obj, idx, isBlock, tab_id, tab_title, total_published_figures);
-					render_tab_info(
+					renderTabInfo(
 						targetDiv,
 						containerDiv,
-						info_obj,
+						infoObj,
 						1,
 						true,
 						null,
 						null,
 						1
-					),
+					)
 				);
 
-				if (info_obj.figureType === 'Interactive') {
-					const figureContainer =
-						renderDocument.getElementById(`figure-${figureId}`);
+				if (infoObj.figureType === 'Interactive') {
+					const figureContainer = renderDocument.getElementById(
+						`figure-${figureId}`
+					);
 
 					await Promise.resolve(
-						render_interactive_plots(
+						renderInteractivePlots(
 							figureContainer,
-							info_obj,
+							infoObj,
 							renderDocument,
 							interactiveTargetId
 						)
@@ -540,16 +532,25 @@ export default function Edit({ attributes, setAttributes, clientId }) {
 					stagingHost = null;
 				}
 
-
-        const comparison = containerDiv.querySelector('.gd-comparison-stack')?.graphicDataComparison;
-        if (comparison && normalizedHeight > 0) comparison.setHeight(normalizedHeight);
-        const carousel = containerDiv.querySelector('.gd-carousel')?.graphicDataCarousel;
-        if (carousel && normalizedHeight > 0) carousel.setHeight(normalizedHeight);
+				const comparison = containerDiv.querySelector(
+					'.gd-comparison-stack'
+				)?.graphicDataComparison;
+				if (comparison && normalizedHeight > 0) {
+					comparison.setHeight(normalizedHeight);
+				}
+				const carousel =
+					containerDiv.querySelector(
+						'.gd-carousel'
+					)?.graphicDataCarousel;
+				if (carousel && normalizedHeight > 0) {
+					carousel.setHeight(normalizedHeight);
+				}
 
 				// Tabulator tables: their stylesheet does not move with them into the
 				// editor iframe, so add it there, then redraw at the final size.
-				const tableHandle = containerDiv.querySelector('.graphic-data-tabulator')
-					?.graphicDataTable;
+				const tableHandle = containerDiv.querySelector(
+					'.graphic-data-tabulator'
+				)?.graphicDataTable;
 				if (tableHandle) {
 					await ensureTabulatorStyles(targetDocument);
 					if (normalizedHeight > 0) {
@@ -581,15 +582,16 @@ export default function Edit({ attributes, setAttributes, clientId }) {
 						window.requestAnimationFrame(resolve);
 					});
 				});
-				
-				const targetElement = targetDocument.getElementById(targetFigureElement);
-				
+
+				const targetElement =
+					targetDocument.getElementById(targetFigureElement);
+
 				const plotDiv = targetElement?.querySelector('.js-plotly-plot');
-				
+
 				if (plotDiv && window.Plotly?.Plots?.resize) {
 					window.Plotly.Plots.resize(plotDiv);
 				}
-				
+
 				if (plotDiv && targetElement && window.Plotly?.relayout) {
 					const plotlyLayout = {
 						autosize: true,
@@ -614,7 +616,9 @@ export default function Edit({ attributes, setAttributes, clientId }) {
 					let previousWidth = previewElement.clientWidth;
 					blockResizeObserver = new ResizeObserver(() => {
 						const nextWidth = previewElement.clientWidth;
-						if (!nextWidth || nextWidth === previousWidth) return;
+						if (!nextWidth || nextWidth === previousWidth) {
+							return;
+						}
 						previousWidth = nextWidth;
 
 						window.Plotly?.Plots?.resize?.(plotDiv);
@@ -630,17 +634,23 @@ export default function Edit({ attributes, setAttributes, clientId }) {
 					});
 					blockResizeObserver.observe(previewElement);
 				}
-
 			} catch (error) {
-				if (!isCurrentRender) return;
+				if (!isCurrentRender) {
+					return;
+				}
 
-				console.error('Failed to render Plotly figure in block:', error);
+				console.error(
+					'Failed to render Plotly figure in block:',
+					error
+				);
 				setErrorMessage(
 					error?.message ||
 						'Failed to render the selected Plotly figure.'
 				);
 			} finally {
-				if (!isCurrentRender) return;
+				if (!isCurrentRender) {
+					return;
+				}
 
 				setIsRenderingPlot(false);
 			}
@@ -648,16 +658,15 @@ export default function Edit({ attributes, setAttributes, clientId }) {
 
 		renderFigureInsideBlock();
 
-
 		return () => {
 			isCurrentRender = false;
 			blockResizeObserver?.disconnect();
 			stagingHost?.remove();
 
-		// 	/**
-		// 	 * Optional cleanup if Plotly is available on window.
-		// 	 * This helps avoid stale Plotly instances inside the editor.
-		// 	 */
+			// 	/**
+			// 	 * Optional cleanup if Plotly is available on window.
+			// 	 * This helps avoid stale Plotly instances inside the editor.
+			// 	 */
 			const renderedPlot = targetDocument
 				.getElementById(targetFigureElement)
 				?.querySelector('.js-plotly-plot');
@@ -665,6 +674,8 @@ export default function Edit({ attributes, setAttributes, clientId }) {
 				window.Plotly.purge(renderedPlot);
 			}
 		};
+		// Only the listed meta fields affect the rendered figure; clientId is stable for a block.
+		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [
 		figureId,
 		instanceId,
@@ -690,7 +701,9 @@ export default function Edit({ attributes, setAttributes, clientId }) {
 						min="0"
 						value={normalizedWidth}
 						onChange={(value) =>
-							setAttributes({ figureWidth: Math.max(Number(value) || 0, 0) })
+							setAttributes({
+								figureWidth: Math.max(Number(value) || 0, 0),
+							})
 						}
 					/>
 
@@ -703,27 +716,50 @@ export default function Edit({ attributes, setAttributes, clientId }) {
 							{ label: 'rem', value: 'rem' },
 							{ label: 'vw', value: 'vw' },
 						]}
-						onChange={(value) => setAttributes({ figureWidthUnit: value })}
+						onChange={(value) =>
+							setAttributes({ figureWidthUnit: value })
+						}
 					/>
 
 					<ToggleControl
-						label={__('Use desktop width on mobile', 'graphic-data-plugin')}
-						help={__('Mobile width applies at screen widths of 768px or less.', 'graphic-data-plugin')}
+						label={__(
+							'Use desktop width on mobile',
+							'graphic-data-plugin'
+						)}
+						help={__(
+							'Mobile width applies at screen widths of 768px or less.',
+							'graphic-data-plugin'
+						)}
 						checked={!figureMobileWidthEnabled}
-						onChange={(value) => setAttributes({ figureMobileWidthEnabled: !value })}
+						onChange={(value) =>
+							setAttributes({ figureMobileWidthEnabled: !value })
+						}
 					/>
 
 					{figureMobileWidthEnabled && (
 						<>
 							<TextControl
-								label={__('Mobile width', 'graphic-data-plugin')}
+								label={__(
+									'Mobile width',
+									'graphic-data-plugin'
+								)}
 								type="number"
 								min="0"
 								value={normalizedMobileWidth}
-								onChange={(value) => setAttributes({ figureMobileWidth: Math.max(Number(value) || 0, 0) })}
+								onChange={(value) =>
+									setAttributes({
+										figureMobileWidth: Math.max(
+											Number(value) || 0,
+											0
+										),
+									})
+								}
 							/>
 							<SelectControl
-								label={__('Mobile width unit', 'graphic-data-plugin')}
+								label={__(
+									'Mobile width unit',
+									'graphic-data-plugin'
+								)}
 								value={figureMobileWidthUnit}
 								options={[
 									{ label: '%', value: '%' },
@@ -731,42 +767,70 @@ export default function Edit({ attributes, setAttributes, clientId }) {
 									{ label: 'rem', value: 'rem' },
 									{ label: 'vw', value: 'vw' },
 								]}
-								onChange={(value) => setAttributes({ figureMobileWidthUnit: value })}
+								onChange={(value) =>
+									setAttributes({
+										figureMobileWidthUnit: value,
+									})
+								}
 							/>
 						</>
 					)}
 
 					<TextControl
 						label={__('Maximum width (px)', 'graphic-data-plugin')}
-						help={__('Use 0 for no maximum.', 'graphic-data-plugin')}
+						help={__(
+							'Use 0 for no maximum.',
+							'graphic-data-plugin'
+						)}
 						type="number"
 						min="0"
 						value={normalizedMaxWidth}
 						onChange={(value) =>
-							setAttributes({ figureMaxWidth: Math.max(Number(value) || 0, 0) })
+							setAttributes({
+								figureMaxWidth: Math.max(Number(value) || 0, 0),
+							})
 						}
 					/>
 
 					<TextControl
 						label={__('Height (px)', 'graphic-data-plugin')}
-						help={__('Use 0 for automatic height.', 'graphic-data-plugin')}
+						help={__(
+							'Use 0 for automatic height.',
+							'graphic-data-plugin'
+						)}
 						type="number"
 						min="0"
 						value={normalizedHeight}
 						onChange={(value) =>
-							setAttributes({ figureHeight: Math.max(Number(value) || 0, 0) })
+							setAttributes({
+								figureHeight: Math.max(Number(value) || 0, 0),
+							})
 						}
 					/>
 
 					<SelectControl
-						label={__('Horizontal alignment', 'graphic-data-plugin')}
+						label={__(
+							'Horizontal alignment',
+							'graphic-data-plugin'
+						)}
 						value={figureAlignment}
 						options={[
-							{ label: __('Left', 'graphic-data-plugin'), value: 'left' },
-							{ label: __('Center', 'graphic-data-plugin'), value: 'center' },
-							{ label: __('Right', 'graphic-data-plugin'), value: 'right' },
+							{
+								label: __('Left', 'graphic-data-plugin'),
+								value: 'left',
+							},
+							{
+								label: __('Center', 'graphic-data-plugin'),
+								value: 'center',
+							},
+							{
+								label: __('Right', 'graphic-data-plugin'),
+								value: 'right',
+							},
 						]}
-						onChange={(value) => setAttributes({ figureAlignment: value })}
+						onChange={(value) =>
+							setAttributes({ figureAlignment: value })
+						}
 					/>
 
 					<Button
@@ -796,7 +860,9 @@ export default function Edit({ attributes, setAttributes, clientId }) {
 					<ColorPalette
 						value={figureBackgroundColor}
 						onChange={(value) =>
-							setAttributes({ figureBackgroundColor: value || 'transparent' })
+							setAttributes({
+								figureBackgroundColor: value || 'transparent',
+							})
 						}
 						clearable
 					/>
@@ -804,7 +870,9 @@ export default function Edit({ attributes, setAttributes, clientId }) {
 					<ToggleControl
 						label={__('Show border', 'graphic-data-plugin')}
 						checked={figureBorderEnabled}
-						onChange={(value) => setAttributes({ figureBorderEnabled: value })}
+						onChange={(value) =>
+							setAttributes({ figureBorderEnabled: value })
+						}
 					/>
 
 					{figureBorderEnabled && (
@@ -813,15 +881,25 @@ export default function Edit({ attributes, setAttributes, clientId }) {
 							<ColorPalette
 								value={figureBorderColor}
 								onChange={(value) =>
-									setAttributes({ figureBorderColor: value || '#000000' })
+									setAttributes({
+										figureBorderColor: value || '#000000',
+									})
 								}
 							/>
 
 							<RangeControl
-								label={__('Border thickness (px)', 'graphic-data-plugin')}
+								label={__(
+									'Border thickness (px)',
+									'graphic-data-plugin'
+								)}
 								value={normalizedBorderWidth}
 								onChange={(value) =>
-									setAttributes({ figureBorderWidth: Math.max(Number(value) || 0, 0) })
+									setAttributes({
+										figureBorderWidth: Math.max(
+											Number(value) || 0,
+											0
+										),
+									})
 								}
 								min={0}
 								max={20}
@@ -833,7 +911,12 @@ export default function Edit({ attributes, setAttributes, clientId }) {
 						label={__('Corner radius (px)', 'graphic-data-plugin')}
 						value={normalizedBorderRadius}
 						onChange={(value) =>
-							setAttributes({ figureBorderRadius: Math.max(Number(value) || 0, 0) })
+							setAttributes({
+								figureBorderRadius: Math.max(
+									Number(value) || 0,
+									0
+								),
+							})
 						}
 						min={0}
 						max={100}
@@ -843,7 +926,9 @@ export default function Edit({ attributes, setAttributes, clientId }) {
 						label={__('Inner padding (px)', 'graphic-data-plugin')}
 						value={normalizedPadding}
 						onChange={(value) =>
-							setAttributes({ figurePadding: Math.max(Number(value) || 0, 0) })
+							setAttributes({
+								figurePadding: Math.max(Number(value) || 0, 0),
+							})
 						}
 						min={0}
 						max={100}
@@ -872,7 +957,7 @@ export default function Edit({ attributes, setAttributes, clientId }) {
 					marginBottom: '16px',
 				}}
 			>
-				<label
+				<div
 					className="graphic-data-figure-path-selector"
 					style={{
 						display: 'block',
@@ -882,11 +967,12 @@ export default function Edit({ attributes, setAttributes, clientId }) {
 						fontSize: '14px',
 						fontWeight: '600',
 						lineHeight: '1.4',
-						fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif',
-						}}
+						fontFamily:
+							'-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif',
+					}}
 				>
 					{__('Graphic Data - Figure', 'graphic-data-plugin')}
-				</label>
+				</div>
 			</div>
 
 			<div
@@ -937,11 +1023,15 @@ export default function Edit({ attributes, setAttributes, clientId }) {
 					label={__('Figure', 'graphic-data-plugin')}
 					posts={figuresOfType}
 					value={figureId}
-					getLabel={(figure) => `${figure.figure_path} (id:${figure.id}) - ${getPostTitle(figure)}`}
+					getLabel={(figure) =>
+						`${figure.figure_path} (id:${figure.id}) - ${getPostTitle(figure)}`
+					}
 					onChange={(nextFigureId) => {
 						// Choosing the figure already shown must not clear its preview:
 						// figureId would not change, so nothing would render it again.
-						if (nextFigureId === Number(figureId)) return;
+						if (nextFigureId === Number(figureId)) {
+							return;
+						}
 
 						setAttributes({
 							figureId: nextFigureId,
@@ -963,13 +1053,21 @@ export default function Edit({ attributes, setAttributes, clientId }) {
 
 			{isLoadingMeta && (
 				<div className="graphic-data-figure-loading">
-					<span className="graphic-data-loading-circle" role="status" aria-label="Loading figure" />
+					<span
+						className="graphic-data-loading-circle"
+						role="status"
+						aria-label="Loading figure"
+					/>
 				</div>
 			)}
 
 			{isRenderingPlot && (
 				<div className="graphic-data-figure-rendering">
-					<span className="graphic-data-loading-circle" role="status" aria-label="Loading figure" />
+					<span
+						className="graphic-data-loading-circle"
+						role="status"
+						aria-label="Loading figure"
+					/>
 				</div>
 			)}
 
@@ -981,9 +1079,9 @@ export default function Edit({ attributes, setAttributes, clientId }) {
 
 			{!figureId && !figuresAreLoading && (
 				<Notice status="info" isDismissible={false}>
-					Select a Graphic Data "Figure" to render it in this block. If you
-					filter by figure type and do not see any figures listed in the drop
-					down menu above, you will need to{' '}
+					Select a Graphic Data &quot;Figure&quot; to render it in
+					this block. If you filter by figure type and do not see any
+					figures listed in the drop down menu above, you will need to{' '}
 					<a
 						href="/wp-admin/post-new.php?post_type=figure"
 						target="_blank"
@@ -995,26 +1093,29 @@ export default function Edit({ attributes, setAttributes, clientId }) {
 				</Notice>
 			)}
 
-				<div
-					ref={previewRef}
-					className="graphic-data-figure-preview"
-					style={{
-						'--graphic-data-figure-width': `${normalizedWidth}${figureWidthUnit}`,
-						'--graphic-data-figure-mobile-width': figureMobileWidthEnabled
+			<div
+				ref={previewRef}
+				className="graphic-data-figure-preview"
+				style={{
+					'--graphic-data-figure-width': `${normalizedWidth}${figureWidthUnit}`,
+					'--graphic-data-figure-mobile-width':
+						figureMobileWidthEnabled
 							? `${normalizedMobileWidth}${figureMobileWidthUnit}`
 							: `${normalizedWidth}${figureWidthUnit}`,
-						maxWidth:
-							normalizedMaxWidth > 0 ? `${normalizedMaxWidth}px` : 'none',
-						backgroundColor: figureBackgroundColor || 'transparent',
-						border: figureBorderEnabled
-							? `${normalizedBorderWidth}px solid ${figureBorderColor || '#000000'}`
+					maxWidth:
+						normalizedMaxWidth > 0
+							? `${normalizedMaxWidth}px`
 							: 'none',
-						borderRadius: `${normalizedBorderRadius}px`,
-						padding: `${normalizedPadding}px`,
-						boxSizing: 'border-box',
-						overflow: normalizedBorderRadius > 0 ? 'hidden' : 'visible',
-						...horizontalMargins,
-					}}
+					backgroundColor: figureBackgroundColor || 'transparent',
+					border: figureBorderEnabled
+						? `${normalizedBorderWidth}px solid ${figureBorderColor || '#000000'}`
+						: 'none',
+					borderRadius: `${normalizedBorderRadius}px`,
+					padding: `${normalizedPadding}px`,
+					boxSizing: 'border-box',
+					overflow: normalizedBorderRadius > 0 ? 'hidden' : 'visible',
+					...horizontalMargins,
+				}}
 				// style={{
 				// 	width: '100%',
 				// 	maxWidth: 'none',
@@ -1659,7 +1760,7 @@ export default function Edit({ attributes, setAttributes, clientId }) {
 
 // 	useEffect(() => {
 // 		if (!figureId) return;
-	
+
 // 		apiFetch({
 // 			path: `/graphic-data/v1/figure/${figureId}`,
 // 			method: 'GET',
@@ -1682,9 +1783,9 @@ export default function Edit({ attributes, setAttributes, clientId }) {
 
 // 	async function saveFigureMeta() {
 // 		if (!figureId) return;
-	
+
 // 		setIsSaving(true);
-	
+
 // 		try {
 // 			const payload = {
 // 				figure_published: meta.figure_published || 'draft',
@@ -1693,7 +1794,7 @@ export default function Edit({ attributes, setAttributes, clientId }) {
 // 				figure_modal: meta.figure_modal || '',
 // 				figure_tab: meta.figure_tab || '',
 // 				figure_order: Number(meta.figure_order || 1),
-	
+
 // 				figure_path: meta.figure_path || 'Internal',
 // 				figure_title: meta.figure_title || '',
 // 				figure_image: meta.figure_image || '',
@@ -1705,7 +1806,7 @@ export default function Edit({ attributes, setAttributes, clientId }) {
 // 					meta.figure_interactive_arguments || '',
 // 				figure_caption_short: meta.figure_caption_short || '',
 // 				figure_caption_long: meta.figure_caption_long || '',
-	
+
 // 				// These are flattened in React but saved as Exopite-compatible arrays in PHP.
 // 				figure_science_link_text:
 // 					meta.figure_science_link_text || '',
@@ -1716,19 +1817,19 @@ export default function Edit({ attributes, setAttributes, clientId }) {
 // 				figure_data_link_url:
 // 					meta.figure_data_link_url || '',
 // 			};
-	
+
 // 			const response = await apiFetch({
 // 				path: `/graphic-data/v1/figure/${figureId}`,
 // 				method: 'POST',
 // 				data: payload,
 // 			});
-	
+
 // 			console.log('Saved custom figure meta:', response);
 // 			setMeta(response || payload);
 // 		} catch (e) {
 // 			console.error('Figure meta save failed:', e);
 // 		}
-	
+
 // 		setIsSaving(false);
 // 	}
 
@@ -2075,7 +2176,6 @@ export default function Edit({ attributes, setAttributes, clientId }) {
 // 		</div>
 // 	);
 // }
-
 
 //_________________________________________________1
 

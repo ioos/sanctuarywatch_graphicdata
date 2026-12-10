@@ -16,7 +16,6 @@ import {
 
 import { __ } from '@wordpress/i18n';
 
-
 export default function Edit({ attributes, setAttributes, clientId }) {
 	const {
 		modalId = 0,
@@ -48,40 +47,64 @@ export default function Edit({ attributes, setAttributes, clientId }) {
 		right: { marginLeft: 'auto', marginRight: '0' },
 	}[modalAlignment] || { marginLeft: 'auto', marginRight: 'auto' };
 
-
-	const blockProps = useBlockProps({ className: 'graphic-data-insert-modal-block' });
+	const blockProps = useBlockProps({
+		className: 'graphic-data-insert-modal-block',
+	});
 	const previewRef = useRef(null);
 	const [isLoading, setIsLoading] = useState(false);
 	const [mobilePreview, setMobilePreview] = useState(false);
 	const [errorMessage, setErrorMessage] = useState('');
 	const modals = usePosts('modal');
-	const modalsAreLoading = modals == null;
+	const modalsAreLoading = modals === null || modals === undefined;
 
 	useEffect(() => {
-		if (!instanceId) setAttributes({ instanceId: clientId });
+		if (!instanceId) {
+			setAttributes({ instanceId: clientId });
+		}
 	}, [instanceId, clientId, setAttributes]);
 
 	// Shared with view.js, including transparent Plotly plots and modebar groups.
-	useEffect(() => mountInlineModal(previewRef.current, modalId, {
-		height: normalizedHeight,
-		previewMode: mobilePreview ? 'mobile' : 'desktop',
-		selectedTabBackgroundColor: modalSelectedTabBackgroundColor,
-		unselectedTabBackgroundColor: modalUnselectedTabBackgroundColor,
-		onLoading: setIsLoading,
-		onError: setErrorMessage,
-	}), [modalId, normalizedHeight, modalSelectedTabBackgroundColor, modalUnselectedTabBackgroundColor, mobilePreview]);
+	useEffect(
+		() =>
+			mountInlineModal(previewRef.current, modalId, {
+				height: normalizedHeight,
+				previewMode: mobilePreview ? 'mobile' : 'desktop',
+				selectedTabBackgroundColor: modalSelectedTabBackgroundColor,
+				unselectedTabBackgroundColor: modalUnselectedTabBackgroundColor,
+				onLoading: setIsLoading,
+				onError: setErrorMessage,
+			}),
+		[
+			modalId,
+			normalizedHeight,
+			modalSelectedTabBackgroundColor,
+			modalUnselectedTabBackgroundColor,
+			mobilePreview,
+		]
+	);
 
 	return (
 		<div {...blockProps}>
 			<InspectorControls>
-				<PanelBody title={__('Modal preview', 'graphic-data-plugin')} initialOpen={true}>
+				<PanelBody
+					title={__('Modal preview', 'graphic-data-plugin')}
+					initialOpen={true}
+				>
 					<ToggleControl
 						label={__('Mobile preview', 'graphic-data-plugin')}
 						checked={mobilePreview}
 						onChange={setMobilePreview}
-						help={mobilePreview
-							? __('Shows mobile styling at the current block width. Preview only.', 'graphic-data-plugin')
-							: __('Keeps desktop styling even in a narrow editor. The published page stays responsive.', 'graphic-data-plugin')}
+						help={
+							mobilePreview
+								? __(
+										'Shows mobile styling at the current block width. Preview only.',
+										'graphic-data-plugin'
+									)
+								: __(
+										'Keeps desktop styling even in a narrow editor. The published page stays responsive.',
+										'graphic-data-plugin'
+									)
+						}
 					/>
 				</PanelBody>
 				<PanelBody
@@ -94,7 +117,9 @@ export default function Edit({ attributes, setAttributes, clientId }) {
 						min="0"
 						value={normalizedWidth}
 						onChange={(value) =>
-							setAttributes({ modalWidth: Math.max(Number(value) || 0, 0) })
+							setAttributes({
+								modalWidth: Math.max(Number(value) || 0, 0),
+							})
 						}
 					/>
 
@@ -107,40 +132,66 @@ export default function Edit({ attributes, setAttributes, clientId }) {
 							{ label: 'rem', value: 'rem' },
 							{ label: 'vw', value: 'vw' },
 						]}
-						onChange={(value) => setAttributes({ modalWidthUnit: value })}
+						onChange={(value) =>
+							setAttributes({ modalWidthUnit: value })
+						}
 					/>
 
 					<TextControl
 						label={__('Maximum width (px)', 'graphic-data-plugin')}
-						help={__('Use 0 for no maximum.', 'graphic-data-plugin')}
+						help={__(
+							'Use 0 for no maximum.',
+							'graphic-data-plugin'
+						)}
 						type="number"
 						min="0"
 						value={normalizedMaxWidth}
 						onChange={(value) =>
-							setAttributes({ modalMaxWidth: Math.max(Number(value) || 0, 0) })
+							setAttributes({
+								modalMaxWidth: Math.max(Number(value) || 0, 0),
+							})
 						}
 					/>
 
 					<TextControl
 						label={__('Height (px)', 'graphic-data-plugin')}
-						help={__('Use 0 for automatic height.', 'graphic-data-plugin')}
+						help={__(
+							'Use 0 for automatic height.',
+							'graphic-data-plugin'
+						)}
 						type="number"
 						min="0"
 						value={normalizedHeight}
 						onChange={(value) =>
-							setAttributes({ modalHeight: Math.max(Number(value) || 0, 0) })
+							setAttributes({
+								modalHeight: Math.max(Number(value) || 0, 0),
+							})
 						}
 					/>
 
 					<SelectControl
-						label={__('Horizontal alignment', 'graphic-data-plugin')}
+						label={__(
+							'Horizontal alignment',
+							'graphic-data-plugin'
+						)}
 						value={modalAlignment}
 						options={[
-							{ label: __('Left', 'graphic-data-plugin'), value: 'left' },
-							{ label: __('Center', 'graphic-data-plugin'), value: 'center' },
-							{ label: __('Right', 'graphic-data-plugin'), value: 'right' },
+							{
+								label: __('Left', 'graphic-data-plugin'),
+								value: 'left',
+							},
+							{
+								label: __('Center', 'graphic-data-plugin'),
+								value: 'center',
+							},
+							{
+								label: __('Right', 'graphic-data-plugin'),
+								value: 'right',
+							},
 						]}
-						onChange={(value) => setAttributes({ modalAlignment: value })}
+						onChange={(value) =>
+							setAttributes({ modalAlignment: value })
+						}
 					/>
 
 					<Button
@@ -167,29 +218,53 @@ export default function Edit({ attributes, setAttributes, clientId }) {
 					<ColorPalette
 						value={modalBackgroundColor}
 						onChange={(value) =>
-							setAttributes({ modalBackgroundColor: value || 'transparent' })
+							setAttributes({
+								modalBackgroundColor: value || 'transparent',
+							})
 						}
 						clearable
 					/>
 
-					<p>{__('Selected tab background color', 'graphic-data-plugin')}</p>
+					<p>
+						{__(
+							'Selected tab background color',
+							'graphic-data-plugin'
+						)}
+					</p>
 					<ColorPalette
 						value={modalSelectedTabBackgroundColor}
-						onChange={(value) => setAttributes({ modalSelectedTabBackgroundColor: value || 'transparent' })}
+						onChange={(value) =>
+							setAttributes({
+								modalSelectedTabBackgroundColor:
+									value || 'transparent',
+							})
+						}
 						clearable
 					/>
 
-					<p>{__('Unselected tab background color', 'graphic-data-plugin')}</p>
+					<p>
+						{__(
+							'Unselected tab background color',
+							'graphic-data-plugin'
+						)}
+					</p>
 					<ColorPalette
 						value={modalUnselectedTabBackgroundColor}
-						onChange={(value) => setAttributes({ modalUnselectedTabBackgroundColor: value || 'transparent' })}
+						onChange={(value) =>
+							setAttributes({
+								modalUnselectedTabBackgroundColor:
+									value || 'transparent',
+							})
+						}
 						clearable
 					/>
 
 					<ToggleControl
 						label={__('Show border', 'graphic-data-plugin')}
 						checked={modalBorderEnabled}
-						onChange={(value) => setAttributes({ modalBorderEnabled: value })}
+						onChange={(value) =>
+							setAttributes({ modalBorderEnabled: value })
+						}
 					/>
 
 					{modalBorderEnabled && (
@@ -198,15 +273,25 @@ export default function Edit({ attributes, setAttributes, clientId }) {
 							<ColorPalette
 								value={modalBorderColor}
 								onChange={(value) =>
-									setAttributes({ modalBorderColor: value || '#000000' })
+									setAttributes({
+										modalBorderColor: value || '#000000',
+									})
 								}
 							/>
 
 							<RangeControl
-								label={__('Border thickness (px)', 'graphic-data-plugin')}
+								label={__(
+									'Border thickness (px)',
+									'graphic-data-plugin'
+								)}
 								value={normalizedBorderWidth}
 								onChange={(value) =>
-									setAttributes({ modalBorderWidth: Math.max(Number(value) || 0, 0) })
+									setAttributes({
+										modalBorderWidth: Math.max(
+											Number(value) || 0,
+											0
+										),
+									})
 								}
 								min={0}
 								max={20}
@@ -218,7 +303,12 @@ export default function Edit({ attributes, setAttributes, clientId }) {
 						label={__('Corner radius (px)', 'graphic-data-plugin')}
 						value={normalizedBorderRadius}
 						onChange={(value) =>
-							setAttributes({ modalBorderRadius: Math.max(Number(value) || 0, 0) })
+							setAttributes({
+								modalBorderRadius: Math.max(
+									Number(value) || 0,
+									0
+								),
+							})
 						}
 						min={0}
 						max={100}
@@ -228,7 +318,9 @@ export default function Edit({ attributes, setAttributes, clientId }) {
 						label={__('Inner padding (px)', 'graphic-data-plugin')}
 						value={normalizedPadding}
 						onChange={(value) =>
-							setAttributes({ modalPadding: Math.max(Number(value) || 0, 0) })
+							setAttributes({
+								modalPadding: Math.max(Number(value) || 0, 0),
+							})
 						}
 						min={0}
 						max={100}
@@ -240,7 +332,8 @@ export default function Edit({ attributes, setAttributes, clientId }) {
 							setAttributes({
 								modalBackgroundColor: 'transparent',
 								modalSelectedTabBackgroundColor: '#ffffff',
-								modalUnselectedTabBackgroundColor: 'transparent',
+								modalUnselectedTabBackgroundColor:
+									'transparent',
 								modalBorderEnabled: false,
 								modalBorderColor: '#000000',
 								modalBorderWidth: 1,
@@ -265,36 +358,54 @@ export default function Edit({ attributes, setAttributes, clientId }) {
 					{__('No published modals found.', 'graphic-data-plugin')}
 				</Notice>
 			)}
-			{isLoading && <span className="graphic-data-loading-circle" role="status" aria-label={__('Loading', 'graphic-data-plugin')} />}
-			{errorMessage && <Notice status="error" isDismissible={false}>{errorMessage}</Notice>}
+			{isLoading && (
+				<span
+					className="graphic-data-loading-circle"
+					role="status"
+					aria-label={__('Loading', 'graphic-data-plugin')}
+				/>
+			)}
+			{errorMessage && (
+				<Notice status="error" isDismissible={false}>
+					{errorMessage}
+				</Notice>
+			)}
 			{!modalId && !modalsAreLoading && (
 				<Notice status="info" isDismissible={false}>
-					{__('Select a modal to display its content and figures inline.', 'graphic-data-plugin')}{' '}
-					<a href="/wp-admin/post-new.php?post_type=modal" target="_blank" rel="noreferrer">
+					{__(
+						'Select a modal to display its content and figures inline.',
+						'graphic-data-plugin'
+					)}{' '}
+					<a
+						href="/wp-admin/post-new.php?post_type=modal"
+						target="_blank"
+						rel="noreferrer"
+					>
 						{__('Create a New Modal', 'graphic-data-plugin')}
 					</a>
 				</Notice>
 			)}
 
-				<div
-					ref={previewRef}
-					className="graphic-data-modal-preview"
-					style={{
-						width: `${normalizedWidth}${modalWidthUnit}`,
-						maxWidth:
-							normalizedMaxWidth > 0 ? `${normalizedMaxWidth}px` : 'none',
-						backgroundColor: modalBackgroundColor || 'transparent',
-						border: modalBorderEnabled
-							? `${normalizedBorderWidth}px solid ${modalBorderColor || '#000000'}`
+			<div
+				ref={previewRef}
+				className="graphic-data-modal-preview"
+				style={{
+					width: `${normalizedWidth}${modalWidthUnit}`,
+					maxWidth:
+						normalizedMaxWidth > 0
+							? `${normalizedMaxWidth}px`
 							: 'none',
-						borderRadius: `${normalizedBorderRadius}px`,
-						padding: `${normalizedPadding}px`,
-						boxSizing: 'border-box',
-						overflow: normalizedBorderRadius > 0 ? 'hidden' : 'visible',
-						...horizontalMargins,
-					}}
+					backgroundColor: modalBackgroundColor || 'transparent',
+					border: modalBorderEnabled
+						? `${normalizedBorderWidth}px solid ${modalBorderColor || '#000000'}`
+						: 'none',
+					borderRadius: `${normalizedBorderRadius}px`,
+					padding: `${normalizedPadding}px`,
+					boxSizing: 'border-box',
+					overflow: normalizedBorderRadius > 0 ? 'hidden' : 'visible',
+					...horizontalMargins,
+				}}
 			/>
 		</div>
 	);
 }
-

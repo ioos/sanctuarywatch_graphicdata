@@ -19,9 +19,16 @@ import {
 	createEvaluationPeriodTrends,
 	enableEvaluationPeriodInfoDismissal,
 } from '../../includes/figures/js/interactive/evaluation-period-trends.js';
-import { createFigureResourceLinks, FIGURE_INFO_TOOLTIP_CSS } from '../../includes/figures/js/figure-info-bar.js';
+import {
+	createFigureResourceLinks,
+	FIGURE_INFO_TOOLTIP_CSS,
+} from '../../includes/figures/js/figure-info-bar.js';
 import { enableFigureImageViewer } from '../../includes/figures/js/image-viewer.js';
-import { PINNED_PLOTLY_MODEBAR_CLASS, PINNED_PLOTLY_MODEBAR_CSS, placePlotlyLegend } from '../../includes/figures/js/interactive/plotly-utility.js';
+import {
+	PINNED_PLOTLY_MODEBAR_CLASS,
+	PINNED_PLOTLY_MODEBAR_CSS,
+	placePlotlyLegend,
+} from '../../includes/figures/js/interactive/plotly-utility.js';
 import { isComparisonSpec } from '../../includes/figures/js/interactive/image-comparison.js';
 import { isCarouselSpec } from '../../includes/figures/js/interactive/image-carousel.js';
 import { isTabulatorSpec } from '@graphic-data/tabulator-table';
@@ -34,7 +41,8 @@ import { isLeafletMapSpec } from '../../includes/figures/js/interactive/leaflet-
  * the source file on the computer that ran the build.
  */
 const moduleUrl = (file) =>
-	new URL(`../../includes/figures/js/interactive/${file}`, import.meta.url).pathname;
+	new URL(`../../includes/figures/js/interactive/${file}`, import.meta.url)
+		.pathname;
 const LEAFLET_MAP_MODULE_URL = moduleUrl('leaflet-map.js');
 const COMPARISON_MODULE_URL = moduleUrl('image-comparison.js');
 const CAROUSEL_MODULE_URL = moduleUrl('image-carousel.js');
@@ -82,11 +90,11 @@ function getSiteTitle() {
  * Rich-text captions, custom CSS, and code figures are inserted as HTML.
  * These values should be sanitized or restricted appropriately in WordPress.
  *
- * @param {Object|null} savedFigure Saved Plotly figure data.
- * @param {number|string} figureID WordPress figure post ID.
- * @param {string} rootURL Primary website root URL.
- * @param {Object} info_obj Figure content and metadata.
- * @param {string} figureType Interactive, Internal, External, or Code.
+ * @param {Object|null}   savedFigure Saved Plotly figure data.
+ * @param {number|string} figureID    WordPress figure post ID.
+ * @param {string}        rootURL     Primary website root URL.
+ * @param {Object}        infoObj     Figure content and metadata.
+ * @param {string}        figureType  Interactive, Internal, External, or Code.
  *
  * @return {Promise<Object>} Generated HTML and iframe information.
  */
@@ -94,26 +102,26 @@ export async function createFigureHtml(
 	savedFigure,
 	figureID,
 	rootURL,
-	info_obj = {},
+	infoObj = {},
 	figureType = 'Interactive'
 ) {
 	/**
 	 * Returns the first populated property found in info_obj.
 	 *
-	 * @param {string[]} keys Property names to check.
-	 * @param {*} fallback Default value.
+	 * @param {string[]} keys     Property names to check.
+	 * @param {*}        fallback Default value.
 	 *
 	 * @return {*} First populated value or fallback.
 	 */
 	function getInfoValue(keys, fallback = '') {
 		for (const key of keys) {
 			if (
-				Object.prototype.hasOwnProperty.call(info_obj, key) &&
-				info_obj[key] !== null &&
-				info_obj[key] !== undefined &&
-				info_obj[key] !== ''
+				Object.prototype.hasOwnProperty.call(infoObj, key) &&
+				infoObj[key] !== null &&
+				infoObj[key] !== undefined &&
+				infoObj[key] !== ''
 			) {
-				return info_obj[key];
+				return infoObj[key];
 			}
 		}
 
@@ -139,7 +147,7 @@ export async function createFigureHtml(
 	/**
 	 * Validates a URL before inserting it into an href attribute.
 	 *
-	 * @param {*} value URL value.
+	 * @param {*}      value    URL value.
 	 * @param {string} fallback Fallback URL.
 	 *
 	 * @return {string} Escaped safe URL.
@@ -151,20 +159,17 @@ export async function createFigureHtml(
 			return escapeHtml(fallback);
 		}
 
-		const allowedUrl =
-			/^(https?:|mailto:|tel:|\/|#|\.\/|\.\.\/)/i.test(url);
-
-		return escapeHtml(
-			allowedUrl
-				? url
-				: fallback
+		const allowedUrl = /^(https?:|mailto:|tel:|\/|#|\.\/|\.\.\/)/i.test(
+			url
 		);
+
+		return escapeHtml(allowedUrl ? url : fallback);
 	}
 
 	/**
 	 * Validates a URL before inserting it into an image src attribute.
 	 *
-	 * @param {*} value Image URL.
+	 * @param {*}      value    Image URL.
 	 * @param {string} fallback Fallback image URL.
 	 *
 	 * @return {string} Escaped safe image URL.
@@ -177,15 +182,9 @@ export async function createFigureHtml(
 		}
 
 		const allowedUrl =
-			/^(https?:|\/\/|blob:|data:image\/|\/|\.\/|\.\.\/)/i.test(
-				url
-			);
+			/^(https?:|\/\/|blob:|data:image\/|\/|\.\/|\.\.\/)/i.test(url);
 
-		return escapeHtml(
-			allowedUrl
-				? url
-				: fallback
-		);
+		return escapeHtml(allowedUrl ? url : fallback);
 	}
 
 	/**
@@ -196,28 +195,21 @@ export async function createFigureHtml(
 	 * @return {string} Serialized JavaScript value.
 	 */
 	function serializeForScript(value) {
-		return JSON
-			.stringify(value)
-			.replace(/<\/script/gi, '<\\/script');
+		return JSON.stringify(value).replace(/<\/script/gi, '<\\/script');
 	}
 
 	/**
 	 * Creates an optional source or data link.
 	 *
-	 * @param {Object} options Link options.
-	 * @param {string} options.url Link URL.
-	 * @param {string} options.text Link text.
-	 * @param {string} options.icon Display icon.
+	 * @param {Object} options           Link options.
+	 * @param {string} options.url       Link URL.
+	 * @param {string} options.text      Link text.
+	 * @param {string} options.icon      Display icon.
 	 * @param {string} options.className Additional CSS class.
 	 *
 	 * @return {string} Link HTML or an empty string.
 	 */
-	function buildInformationLink({
-		url,
-		text,
-		icon,
-		className
-	}) {
+	function buildInformationLink({ url, text, icon, className }) {
 		if (!url) {
 			return '';
 		}
@@ -241,25 +233,22 @@ export async function createFigureHtml(
 		.trim()
 		.replace(/\/+$/, '');
 
-
 	const normalizedFigureURL = `${rootURL}/f/${figureID}`
 		.trim()
 		.replace(/\/+$/, '');
 
-
 	const siteTitle = getSiteTitle();
-
 
 	let figIframeHtmlFileName;
 	let figIframeHtmlPath;
-	if (info_obj['status'] === 'full_figure') {
+	if (infoObj.status === 'full_figure') {
 		figIframeHtmlFileName = `figure-${normalizedFigureID}`;
 		figIframeHtmlPath =
 			`${normalizedRootURL}/wp-content/data/` +
 			`figure_${normalizedFigureID}/` +
 			`${figIframeHtmlFileName}.html`;
 	}
-	if (info_obj['status'] === 'figure_only') {
+	if (infoObj.status === 'figure_only') {
 		figIframeHtmlFileName = `figure-${normalizedFigureID}_figure_only`;
 		figIframeHtmlPath =
 			`${normalizedRootURL}/wp-content/data/` +
@@ -267,33 +256,28 @@ export async function createFigureHtml(
 			`${figIframeHtmlFileName}.html`;
 	}
 
-	const figureContentElementID =
-		`figure-content-${normalizedFigureID}`;
+	const figureContentElementID = `figure-content-${normalizedFigureID}`;
 
-	const iframeElementID =
-		`figure-iframe-${normalizedFigureID}`;
+	const iframeElementID = `figure-iframe-${normalizedFigureID}`;
 
 	/*
 	 * General figure information.
 	 */
 	const alignment = getInfoValue(['figure_title_alignment']);
-	const titleAlignment = ['left', 'right'].includes(alignment) ? alignment : 'center';
-	const titleWeight = getInfoValue(['figure_title_bold']) === 'yes' ? '700' : '500';
-	const titleSize = getInfoValue(['figure_title_large']) === 'yes' ? '1.25rem' : '1rem';
+	const titleAlignment = ['left', 'right'].includes(alignment)
+		? alignment
+		: 'center';
+	const titleWeight =
+		getInfoValue(['figure_title_bold']) === 'yes' ? '700' : '500';
+	const titleSize =
+		getInfoValue(['figure_title_large']) === 'yes' ? '1.25rem' : '1rem';
 	const figureTitle = getInfoValue(
-		[
-			'figureTitle',
-			'figure_title',
-			'title'
-		],
+		['figureTitle', 'figure_title', 'title'],
 		``
 	);
 
 	const requestedFigureType = getInfoValue(
-		[
-			'figureType',
-			'figure_type'
-		],
+		['figureType', 'figure_type'],
 		figureType
 	);
 
@@ -301,14 +285,12 @@ export async function createFigureHtml(
 		interactive: 'Interactive',
 		internal: 'Internal',
 		external: 'External',
-		code: 'Code'
+		code: 'Code',
 	};
 
 	const normalizedFigureType =
 		supportedFigureTypes[
-			String(requestedFigureType)
-				.trim()
-				.toLowerCase()
+			String(requestedFigureType).trim().toLowerCase()
 		] || String(requestedFigureType).trim();
 
 	/*
@@ -320,17 +302,15 @@ export async function createFigureHtml(
 		'sourceLink',
 		'sourceURL',
 		'figureScienceLink',
-		'figure_science_link_url'
+		'figure_science_link_url',
 	]);
 
-	const sourceText = getInfoValue(
-		[
-			'scienceText',
-			'sourceText',
-			'figureScienceLinkText',
-			'figure_science_link_text'
-		]
-	);
+	const sourceText = getInfoValue([
+		'scienceText',
+		'sourceText',
+		'figureScienceLinkText',
+		'figure_science_link_text',
+	]);
 
 	/*
 	 * Data link.
@@ -339,16 +319,14 @@ export async function createFigureHtml(
 		'dataLink',
 		'dataURL',
 		'figureDataLink',
-		'figure_data_link_url'
+		'figure_data_link_url',
 	]);
 
-	const dataText = getInfoValue(
-		[
-			'dataText',
-			'figureDataLinkText',
-			'figure_data_link_text'
-		]
-	);
+	const dataText = getInfoValue([
+		'dataText',
+		'figureDataLinkText',
+		'figure_data_link_text',
+	]);
 
 	/*
 	 * Captions.
@@ -358,7 +336,7 @@ export async function createFigureHtml(
 		'shortCaption',
 		'captionShort',
 		'figureCaptionShort',
-		'figure_caption_short'
+		'figure_caption_short',
 	]);
 
 	const longCaption = getInfoValue([
@@ -366,7 +344,7 @@ export async function createFigureHtml(
 		'longCaption',
 		'captionLong',
 		'figureCaptionLong',
-		'figure_caption_long'
+		'figure_caption_long',
 	]);
 
 	/*
@@ -382,7 +360,7 @@ export async function createFigureHtml(
 		'externalURL',
 		'externalUrl',
 		'figureExternalURL',
-		'figure_external_url'
+		'figure_external_url',
 	]);
 
 	const imageAlt = getInfoValue([
@@ -391,7 +369,7 @@ export async function createFigureHtml(
 		'imageAlt',
 		'image_alt',
 		'figureExternalAlt',
-		'figure_external_alt'
+		'figure_external_alt',
 	]);
 
 	/*
@@ -402,7 +380,7 @@ export async function createFigureHtml(
 		'embedCode',
 		'embed_code',
 		'figureCode',
-		'figure_code'
+		'figure_code',
 	]);
 
 	/*
@@ -411,14 +389,10 @@ export async function createFigureHtml(
 	const desktopCSS = getInfoValue([
 		'desktopCSS',
 		'desktopCss',
-		'desktop_css'
+		'desktop_css',
 	]);
 
-	const mobileCSS = getInfoValue([
-		'mobileCSS',
-		'mobileCss',
-		'mobile_css'
-	]);
+	const mobileCSS = getInfoValue(['mobileCSS', 'mobileCss', 'mobile_css']);
 
 	/**
 	 * Creates the image markup for Internal and External figures.
@@ -432,11 +406,9 @@ export async function createFigureHtml(
 	 * @return {string} Image markup and supporting script.
 	 */
 	function buildImageFigureHTML(imageType) {
-		const imageElementID =
-			`img_${normalizedFigureID}`;
+		const imageElementID = `img_${normalizedFigureID}`;
 
-		const errorElementID =
-			`${imageElementID}-error`;
+		const errorElementID = `${imageElementID}-error`;
 
 		if (!imageURL) {
 			return `
@@ -450,23 +422,30 @@ export async function createFigureHtml(
 			`;
 		}
 
-        // Include the optional website link in both saved HTML variants.
-        let imageDestination = '';
-        if (imageType === 'Internal' && info_obj.figureInternalUrlCheckbox === 'yes') {
-            try {
-                const destination = new URL(String(info_obj.figureInternalUrl || '').trim());
-                if (['https:', 'http:'].includes(destination.protocol)) {
-                    imageDestination = destination.href;
-                }
-            } catch { /* Leave an invalid or missing destination unlinked. */ }
-        }
-
-        const useImageViewer = imageType === 'External' ||
-            (imageType === 'Internal' && info_obj.figureInternalUrlCheckbox !== 'yes');
-
-		const shouldRetrieveAltText =
+		// Include the optional website link in both saved HTML variants.
+		let imageDestination = '';
+		if (
 			imageType === 'Internal' &&
-			!imageAlt;
+			infoObj.figureInternalUrlCheckbox === 'yes'
+		) {
+			try {
+				const destination = new URL(
+					String(infoObj.figureInternalUrl || '').trim()
+				);
+				if (['https:', 'http:'].includes(destination.protocol)) {
+					imageDestination = destination.href;
+				}
+			} catch {
+				/* Leave an invalid or missing destination unlinked. */
+			}
+		}
+
+		const useImageViewer =
+			imageType === 'External' ||
+			(imageType === 'Internal' &&
+				infoObj.figureInternalUrlCheckbox !== 'yes');
+
+		const shouldRetrieveAltText = imageType === 'Internal' && !imageAlt;
 
 		return `
 			<div class="figure-image-container">
@@ -577,9 +556,7 @@ export async function createFigureHtml(
 						shouldRetrieveAltText
 							? `
 								const siteRoot =
-									${serializeForScript(
-										normalizedRootURL
-									)};
+									${serializeForScript(normalizedRootURL)};
 
 								const altTextEndpoint =
 									siteRoot +
@@ -643,15 +620,11 @@ export async function createFigureHtml(
 	function buildInteractiveFigureHTML() {
 		const cleanFigure = {
 			data: savedFigure?.data || [],
-			layout: JSON.parse(
-				JSON.stringify(
-					savedFigure?.layout || {}
-				)
-			),
+			layout: JSON.parse(JSON.stringify(savedFigure?.layout || {})),
 			config: {
 				...(savedFigure?.config || {}),
-				responsive: true
-			}
+				responsive: true,
+			},
 		};
 
 		delete cleanFigure.layout.width;
@@ -659,17 +632,13 @@ export async function createFigureHtml(
 
 		cleanFigure.layout.autosize = true;
 
-		const figureJSON =
-			serializeForScript(cleanFigure);
+		const figureJSON = serializeForScript(cleanFigure);
 
-		const targetIDJSON =
-			serializeForScript(
-				figureContentElementID
-			);
+		const targetIDJSON = serializeForScript(figureContentElementID);
 
 		const trends = createEvaluationPeriodTrends(
 			document,
-			info_obj.figure_interactive_arguments,
+			infoObj.figure_interactive_arguments,
 			figureContentElementID
 		);
 
@@ -716,8 +685,12 @@ export async function createFigureHtml(
 						return;
 					}
 
-					${trends ? `const trends = chart.${trendsAbove ? 'previousElementSibling' : 'nextElementSibling'};
-					(${enableEvaluationPeriodInfoDismissal.toString()})(trends);` : ''}
+					${
+						trends
+							? `const trends = chart.${trendsAbove ? 'previousElementSibling' : 'nextElementSibling'};
+					(${enableEvaluationPeriodInfoDismissal.toString()})(trends);`
+							: ''
+					}
 
 					function resizePlot() {
 						if (
@@ -860,9 +833,9 @@ export async function createFigureHtml(
 		`;
 	}
 
-    /** Export the native comparison renderer without external script dependencies. */
-    function buildComparisonFigureHTML() {
-        return `<div id="${escapeHtml(figureContentElementID)}"></div>
+	/** Export the native comparison renderer without external script dependencies. */
+	function buildComparisonFigureHTML() {
+		return `<div id="${escapeHtml(figureContentElementID)}"></div>
             <script type="module">
                 import { mountImageComparison } from ${serializeForScript(COMPARISON_MODULE_URL)};
                 const target = document.getElementById(${serializeForScript(figureContentElementID)});
@@ -870,11 +843,11 @@ export async function createFigureHtml(
                     .catch(error => { target.textContent = 'The image comparison could not be loaded.'; console.error(error); })
                     .finally(() => window.graphicDataFigureEmbed?.sendHeight?.());
             </script>`;
-    }
+	}
 
-    /** Export the same carousel renderer used by blocks and previews. */
-    function buildCarouselFigureHTML() {
-        return `<div id="${escapeHtml(figureContentElementID)}"></div>
+	/** Export the same carousel renderer used by blocks and previews. */
+	function buildCarouselFigureHTML() {
+		return `<div id="${escapeHtml(figureContentElementID)}"></div>
             <script type="module">
                 import { mountImageCarousel } from ${serializeForScript(CAROUSEL_MODULE_URL)};
                 const target = document.getElementById(${serializeForScript(figureContentElementID)});
@@ -882,8 +855,7 @@ export async function createFigureHtml(
                     .catch(error => { target.textContent = 'The image carousel could not be loaded.'; console.error(error); })
                     .finally(() => window.graphicDataFigureEmbed?.sendHeight?.());
             </script>`;
-    }
-
+	}
 
 	/**
 	 * Creates the markup for a Tabulator table figure.
@@ -896,10 +868,7 @@ export async function createFigureHtml(
 	 */
 
 	function buildTabulatorFigureHTML() {
-		const targetIDJSON =
-			serializeForScript(
-				figureContentElementID
-			);
+		const targetIDJSON = serializeForScript(figureContentElementID);
 
 		return `
 			<div
@@ -995,11 +964,9 @@ export async function createFigureHtml(
 	 * @return {string} Code target and executable injection script.
 	 */
 	function buildCodeFigureHTML() {
-		const codeElementID =
-			`code-display-window-${normalizedFigureID}`;
+		const codeElementID = `code-display-window-${normalizedFigureID}`;
 
-		const codeJSON =
-			serializeForScript(embedCode || '');
+		const codeJSON = serializeForScript(embedCode || '');
 
 		return `
 			<div
@@ -1236,25 +1203,21 @@ export async function createFigureHtml(
 	function insertTheFigureIntoHTML() {
 		switch (normalizedFigureType) {
 			case 'Internal':
-				return buildImageFigureHTML(
-					'Internal'
-				);
+				return buildImageFigureHTML('Internal');
 
 			case 'External':
-				return buildImageFigureHTML(
-					'External'
-				);
+				return buildImageFigureHTML('External');
 
 			case 'Code':
 				return buildCodeFigureHTML();
 
 			case 'Interactive':
 				if (isComparisonSpec(savedFigure)) {
-                    return buildComparisonFigureHTML();
-                }
+					return buildComparisonFigureHTML();
+				}
 				if (isCarouselSpec(savedFigure)) {
-                    return buildCarouselFigureHTML();
-                }
+					return buildCarouselFigureHTML();
+				}
 				if (isTabulatorSpec(savedFigure)) {
 					return buildTabulatorFigureHTML();
 				}
@@ -1276,21 +1239,19 @@ export async function createFigureHtml(
 		}
 	}
 
-	const sourceLinkHTML =
-		buildInformationLink({
-			url: sourceURL,
-			text: sourceText || 'Source',
-			icon: '\u{1F4CB}',
-			className: 'source-link'
-		});
+	const sourceLinkHTML = buildInformationLink({
+		url: sourceURL,
+		text: sourceText || 'Source',
+		icon: '\u{1F4CB}',
+		className: 'source-link',
+	});
 
-	const dataLinkHTML =
-		buildInformationLink({
-			url: dataURL,
-			text: dataText || 'Data',
-			icon: '\u{1F4C1}',
-			className: 'data-link'
-		});
+	const dataLinkHTML = buildInformationLink({
+		url: dataURL,
+		text: dataText || 'Data',
+		icon: '\u{1F4C1}',
+		className: 'data-link',
+	});
 
 	const informationBarHTML =
 		sourceLinkHTML || dataLinkHTML
@@ -1307,11 +1268,19 @@ export async function createFigureHtml(
 			`
 			: '';
 
-	const fullFigure = info_obj.status === 'full_figure';
+	const fullFigure = infoObj.status === 'full_figure';
 	const figureResources = fullFigure
-		? createFigureResourceLinks(document, normalizedRootURL ? normalizedRootURL + '/' : document.baseURI, normalizedFigureID, {
-			sourceURL, sourceText, dataURL, dataText,
-		})
+		? createFigureResourceLinks(
+				document,
+				normalizedRootURL ? normalizedRootURL + '/' : document.baseURI,
+				normalizedFigureID,
+				{
+					sourceURL,
+					sourceText,
+					dataURL,
+					dataText,
+				}
+			)
 		: null;
 	for (const link of figureResources?.querySelectorAll('a') ?? []) {
 		link.classList.add('figure-footer-link');
@@ -1327,31 +1296,29 @@ export async function createFigureHtml(
 	const figureFooterLinksHTML = figureResources?.childElementCount
 		? `<div class="figure-footer-resources">${figureResources.outerHTML}${visitSiteLinkHTML}</div>`
 		: visitSiteLinkHTML;
-	const legacyInformationBarHTML = fullFigure && informationBarHTML
-		? `<!-- ${informationBarHTML.replace(/--/g, '&#45;&#45;')} -->`
-		: informationBarHTML;
+	const legacyInformationBarHTML =
+		fullFigure && informationBarHTML
+			? `<!-- ${informationBarHTML.replace(/--/g, '&#45;&#45;')} -->`
+			: informationBarHTML;
 
-	const shortCaptionHTML =
-		shortCaption
-			? `
+	const shortCaptionHTML = shortCaption
+		? `
 				<div class="caption figure-caption-short">
 					${shortCaption}
 				</div>
 			`
-			: '';
+		: '';
 
-	const longCaptionHTML =
-		longCaption
-			? `
+	const longCaptionHTML = longCaption
+		? `
 				<div class="caption figure-caption-long">
 					${longCaption}
 				</div>
 			`
-			: '';
+		: '';
 
-	const longCaptionContainerHTML =
-		longCaptionHTML
-			? `
+	const longCaptionContainerHTML = longCaptionHTML
+		? `
 				<details class="figure-long-caption-container">
 					<summary class="figure-long-caption-toggle">
 						More Details
@@ -1362,15 +1329,13 @@ export async function createFigureHtml(
 					</div>
 				</details>
 			`
-			: '';
+		: '';
 
-	const figureContentHTML =
-		insertTheFigureIntoHTML();
+	const figureContentHTML = insertTheFigureIntoHTML();
 
-	const figureTypeClass =
-		String(normalizedFigureType)
-			.toLowerCase()
-			.replace(/[^a-z0-9_-]/g, '-');
+	const figureTypeClass = String(normalizedFigureType)
+		.toLowerCase()
+		.replace(/[^a-z0-9_-]/g, '-');
 
 	const figIframeHtml = `
 		<!doctype html>
@@ -1833,12 +1798,8 @@ export async function createFigureHtml(
 					</header>
 
 					<section
-						class="figure-content-wrapper figure-content-${escapeHtml(
-							figureTypeClass
-						)}"
-						aria-label="${escapeHtml(
-							`${normalizedFigureType} figure`
-						)}"
+						class="figure-content-wrapper figure-content-${escapeHtml(figureTypeClass)}"
+						aria-label="${escapeHtml(`${normalizedFigureType} figure`)}"
 					>
 						${figureContentHTML}
 					</section>
@@ -1936,6 +1897,6 @@ export async function createFigureHtml(
 		figIframeHtml,
 		figIframeHtmlFileName,
 		figIframeHtmlPath,
-		figIframeCode
+		figIframeCode,
 	};
 }

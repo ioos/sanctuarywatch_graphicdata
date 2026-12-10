@@ -31,11 +31,14 @@ export default function Edit({ attributes, setAttributes, name }) {
 	const normalizedWidth = Math.max(Number(instanceWidth) || 0, 0);
 	const normalizedMaxWidth = Math.max(Number(instanceMaxWidth) || 0, 0);
 
-	const blockProps = useBlockProps({ className: 'graphic-data-insert-instance-block' });
+	const blockProps = useBlockProps({
+		className: 'graphic-data-insert-instance-block',
+	});
 	const instances = usePosts('instance');
-	const instancesAreLoading = instances == null;
+	const instancesAreLoading = instances === null || instances === undefined;
 	const getInstanceLabel = (instance) => {
-		const status = STATUS_LABELS[instance.instance_status] || STATUS_LABELS.Draft;
+		const status =
+			STATUS_LABELS[instance.instance_status] || STATUS_LABELS.Draft;
 		return `(id:${instance.id}) - ${getPostTitle(instance)} [${status}]`;
 	};
 	const selectedInstance = Array.isArray(instances)
@@ -56,7 +59,9 @@ export default function Edit({ attributes, setAttributes, name }) {
 						min="0"
 						value={normalizedWidth}
 						onChange={(value) =>
-							setAttributes({ instanceWidth: Math.max(Number(value) || 0, 0) })
+							setAttributes({
+								instanceWidth: Math.max(Number(value) || 0, 0),
+							})
 						}
 					/>
 
@@ -69,29 +74,53 @@ export default function Edit({ attributes, setAttributes, name }) {
 							{ label: 'rem', value: 'rem' },
 							{ label: 'vw', value: 'vw' },
 						]}
-						onChange={(value) => setAttributes({ instanceWidthUnit: value })}
+						onChange={(value) =>
+							setAttributes({ instanceWidthUnit: value })
+						}
 					/>
 
 					<TextControl
 						label={__('Maximum width (px)', 'graphic-data-plugin')}
-						help={__('Use 0 for no maximum.', 'graphic-data-plugin')}
+						help={__(
+							'Use 0 for no maximum.',
+							'graphic-data-plugin'
+						)}
 						type="number"
 						min="0"
 						value={normalizedMaxWidth}
 						onChange={(value) =>
-							setAttributes({ instanceMaxWidth: Math.max(Number(value) || 0, 0) })
+							setAttributes({
+								instanceMaxWidth: Math.max(
+									Number(value) || 0,
+									0
+								),
+							})
 						}
 					/>
 
 					<SelectControl
-						label={__('Horizontal alignment', 'graphic-data-plugin')}
+						label={__(
+							'Horizontal alignment',
+							'graphic-data-plugin'
+						)}
 						value={instanceAlignment}
 						options={[
-							{ label: __('Left', 'graphic-data-plugin'), value: 'left' },
-							{ label: __('Center', 'graphic-data-plugin'), value: 'center' },
-							{ label: __('Right', 'graphic-data-plugin'), value: 'right' },
+							{
+								label: __('Left', 'graphic-data-plugin'),
+								value: 'left',
+							},
+							{
+								label: __('Center', 'graphic-data-plugin'),
+								value: 'center',
+							},
+							{
+								label: __('Right', 'graphic-data-plugin'),
+								value: 'right',
+							},
 						]}
-						onChange={(value) => setAttributes({ instanceAlignment: value })}
+						onChange={(value) =>
+							setAttributes({ instanceAlignment: value })
+						}
 					/>
 
 					<Button
@@ -124,15 +153,25 @@ export default function Edit({ attributes, setAttributes, name }) {
 			)}
 			{!instancePostId && !instancesAreLoading && (
 				<Notice status="info" isDismissible={false}>
-					{__('Select an instance to display its tile.', 'graphic-data-plugin')}{' '}
-					<a href="/wp-admin/post-new.php?post_type=instance" target="_blank" rel="noreferrer">
+					{__(
+						'Select an instance to display its tile.',
+						'graphic-data-plugin'
+					)}{' '}
+					<a
+						href="/wp-admin/post-new.php?post_type=instance"
+						target="_blank"
+						rel="noreferrer"
+					>
 						{__('Create a New Instance', 'graphic-data-plugin')}
 					</a>
 				</Notice>
 			)}
 			{selectedInstance && selectedStatus === 'Draft' && (
 				<Notice status="warning" isDismissible={false}>
-					{__('This instance is a draft, so its tile is hidden on the published page. Set the instance status to "Coming soon" or "Published" to show it.', 'graphic-data-plugin')}
+					{__(
+						'This instance is a draft, so its tile is hidden on the published page. Set the instance status to "Coming soon" or "Published" to show it.',
+						'graphic-data-plugin'
+					)}
 				</Notice>
 			)}
 			{!!instancePostId && selectedStatus !== 'Draft' && (

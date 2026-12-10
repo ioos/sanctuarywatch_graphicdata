@@ -90,7 +90,10 @@ function escapeHtml(value) {
 		.replace(/'/g, '&#39;');
 }
 
-/** Turns "Proxima_Centuri_B" into "Proxima Centuri B". */
+/**
+ * Turns "Proxima_Centuri_B" into "Proxima Centuri B".
+ * @param {*} columnName
+ */
 export function defaultColumnTitle(columnName) {
 	return String(columnName).replace(/_/g, ' ').trim();
 }
@@ -110,7 +113,7 @@ function isNumericValue(value) {
  * into a plain object. Accepts an object as well.
  *
  * @param {string|Array|Object} interactiveArguments
- * @return {Object}
+ * @return {Object} The settings as a plain object.
  */
 export function parseInteractiveArguments(interactiveArguments) {
 	if (!interactiveArguments) {
@@ -129,7 +132,9 @@ export function parseInteractiveArguments(interactiveArguments) {
 	}
 	try {
 		const parsed = JSON.parse(text);
-		return Array.isArray(parsed) ? Object.fromEntries(parsed) : parsed || {};
+		return Array.isArray(parsed)
+			? Object.fromEntries(parsed)
+			: parsed || {};
 	} catch {
 		return {};
 	}
@@ -139,14 +144,14 @@ export function parseInteractiveArguments(interactiveArguments) {
  * True when a parsed figure_interactive_args_rendered value is a table spec.
  *
  * @param {*} spec
- * @return {boolean}
+ * @return {boolean} True when the value is a table spec.
  */
 export function isTabulatorSpec(spec) {
 	return Boolean(
 		spec &&
-			typeof spec === 'object' &&
-			spec.type === TABULATOR_SPEC_TYPE &&
-			Array.isArray(spec.columns)
+		typeof spec === 'object' &&
+		spec.type === TABULATOR_SPEC_TYPE &&
+		Array.isArray(spec.columns)
 	);
 }
 
@@ -155,7 +160,7 @@ export function isTabulatorSpec(spec) {
  * "wp-content") into a site-relative URL.
  *
  * @param {string} uploadedPath
- * @return {string}
+ * @return {string} The site-relative URL.
  */
 export function uploadedPathToUrl(uploadedPath) {
 	const path = String(uploadedPath || '');
@@ -174,14 +179,19 @@ export function uploadedPathToUrl(uploadedPath) {
  * - GeoJSON FeatureCollection: one row per feature, from its properties
  *
  * @param {*} fileContents
- * @return {Object[]}
+ * @return {Object[]} The table rows.
  */
 export function dataFileToRows(fileContents) {
 	if (Array.isArray(fileContents)) {
 		return fileContents;
 	}
-	if (fileContents?.type === 'FeatureCollection' && Array.isArray(fileContents.features)) {
-		return fileContents.features.map((feature) => ({ ...(feature?.properties || {}) }));
+	if (
+		fileContents?.type === 'FeatureCollection' &&
+		Array.isArray(fileContents.features)
+	) {
+		return fileContents.features.map((feature) => ({
+			...(feature?.properties || {}),
+		}));
 	}
 
 	const columns = fileContents?.data;
@@ -195,14 +205,18 @@ export function dataFileToRows(fileContents) {
 	const keys = Object.keys(columns);
 	const rowCount = Math.max(
 		0,
-		...keys.map((key) => (Array.isArray(columns[key]) ? columns[key].length : 0))
+		...keys.map((key) =>
+			Array.isArray(columns[key]) ? columns[key].length : 0
+		)
 	);
 
 	const rows = new Array(rowCount);
 	for (let i = 0; i < rowCount; i++) {
 		const row = {};
 		keys.forEach((key) => {
-			const value = Array.isArray(columns[key]) ? columns[key][i] : undefined;
+			const value = Array.isArray(columns[key])
+				? columns[key][i]
+				: undefined;
 			row[key] = value === undefined ? null : value;
 		});
 		rows[i] = row;
@@ -210,12 +224,17 @@ export function dataFileToRows(fileContents) {
 	return rows;
 }
 
-/** Fetches and parses the data file for a table. */
+/**
+ * Fetches and parses the data file for a table.
+ * @param {*} dataUrl
+ */
 async function fetchTableRows(dataUrl) {
 	const url = new URL(dataUrl, window.location.origin);
 	const response = await fetch(url.toString());
 	if (!response.ok) {
-		throw new Error(`Unable to load table data (${response.status}): ${url}`);
+		throw new Error(
+			`Unable to load table data (${response.status}): ${url}`
+		);
 	}
 	return dataFileToRows(await response.json());
 }
@@ -224,7 +243,9 @@ async function fetchTableRows(dataUrl) {
 function getRestNonce() {
 	try {
 		const moduleData = JSON.parse(
-			document.getElementById('wp-script-module-data-@graphic-data/file-upload')?.textContent ?? '{}'
+			document.getElementById(
+				'wp-script-module-data-@graphic-data/file-upload'
+			)?.textContent ?? '{}'
 		);
 		if (moduleData.nonce) {
 			return moduleData.nonce;
@@ -247,9 +268,15 @@ export async function fetchFigureDataUrl(figureId) {
 	);
 	const body = await response.json();
 	if (!response.ok) {
-		throw new Error(body?.message || `Unable to load figure ${figureId} (${response.status}).`);
+		throw new Error(
+			body?.message ||
+				`Unable to load figure ${figureId} (${response.status}).`
+		);
 	}
-	if (typeof body.uploaded_path_json !== 'string' || body.uploaded_path_json.trim() === '') {
+	if (
+		typeof body.uploaded_path_json !== 'string' ||
+		body.uploaded_path_json.trim() === ''
+	) {
 		throw new Error(`Figure ${figureId} has no uploaded data file.`);
 	}
 	return uploadedPathToUrl(body.uploaded_path_json);
@@ -280,7 +307,9 @@ export function ensureTabulatorStyles(targetDocument = document) {
 		return stylePromises.get(targetDocument);
 	}
 
-	let link = targetDocument.querySelector('link[data-graphic-data-tabulator]');
+	let link = targetDocument.querySelector(
+		'link[data-graphic-data-tabulator]'
+	);
 	let promise;
 	if (link) {
 		promise = Promise.resolve();
@@ -358,7 +387,12 @@ export function resolveColumnOrder(savedOrder, columnCount) {
 		.split(',')
 		.map((part) => Number.parseInt(part, 10))
 		.forEach((position) => {
-			if (Number.isInteger(position) && position >= 0 && position < columnCount && !order.includes(position)) {
+			if (
+				Number.isInteger(position) &&
+				position >= 0 &&
+				position < columnCount &&
+				!order.includes(position)
+			) {
 				order.push(position);
 			}
 		});
@@ -373,19 +407,28 @@ export function resolveColumnOrder(savedOrder, columnCount) {
 /**
  * Builds a table spec from the admin settings.
  *
- * @param {Object|string|Array} settings     Parsed or raw figure_interactive_arguments.
- * @param {string[]}            columnNames  Column names in data-file order.
+ * @param {Object|string|Array} settings         Parsed or raw figure_interactive_arguments.
+ * @param {string[]}            columnNames      Column names in data-file order.
  * @param {Object}              context
- * @param {string}              context.dataUrl   Site-relative URL of the data file.
- * @param {number|string}       context.figureId  Figure post ID.
- * @param {Object[]}            [context.rows]    Rows, used to detect numeric columns.
+ * @param {string}              context.dataUrl  Site-relative URL of the data file.
+ * @param {number|string}       context.figureId Figure post ID.
+ * @param {Object[]}            [context.rows]   Rows, used to detect numeric columns.
  * @return {Object} Table spec.
  */
-export function buildTabulatorSpec(settings, columnNames, { dataUrl, figureId, rows = [] } = {}) {
-	const values = { ...TABLE_DEFAULTS, ...parseInteractiveArguments(settings) };
+export function buildTabulatorSpec(
+	settings,
+	columnNames,
+	{ dataUrl, figureId, rows = [] } = {}
+) {
+	const values = {
+		...TABLE_DEFAULTS,
+		...parseInteractiveArguments(settings),
+	};
 	const valueOf = (id, fallback = '') => {
 		const value = values[id];
-		return value === undefined || value === null || value === '' ? fallback : String(value);
+		return value === undefined || value === null || value === ''
+			? fallback
+			: String(value);
 	};
 
 	const sample = rows.slice(0, 200);
@@ -393,13 +436,18 @@ export function buildTabulatorSpec(settings, columnNames, { dataUrl, figureId, r
 	const headerFilters = valueOf(TABLE_FIELD.headerFilters) === 'Yes';
 
 	const columns = [];
-	resolveColumnOrder(valueOf(TABLE_FIELD.columnOrder), columnNames.length).forEach((index) => {
+	resolveColumnOrder(
+		valueOf(TABLE_FIELD.columnOrder),
+		columnNames.length
+	).forEach((index) => {
 		const field = columnNames[index];
 		if (valueOf(tableColumnField.show(index), 'Show') === 'Hide') {
 			return;
 		}
 
-		const present = sample.map((row) => row?.[field]).filter((v) => v !== null && v !== undefined && v !== '');
+		const present = sample
+			.map((row) => row?.[field])
+			.filter((v) => v !== null && v !== undefined && v !== '');
 		const numeric = present.length > 0 && present.every(isNumericValue);
 
 		let format = valueOf(tableColumnField.format(index), 'auto');
@@ -408,11 +456,17 @@ export function buildTabulatorSpec(settings, columnNames, { dataUrl, figureId, r
 		}
 
 		const decimalsText = valueOf(tableColumnField.decimals(index));
-		const decimals = decimalsText === '' ? null : Math.max(0, Math.min(10, parseInt(decimalsText, 10) || 0));
+		const decimals =
+			decimalsText === ''
+				? null
+				: Math.max(0, Math.min(10, parseInt(decimalsText, 10) || 0));
 
 		columns.push({
 			field,
-			title: valueOf(tableColumnField.title(index), defaultColumnTitle(field)),
+			title: valueOf(
+				tableColumnField.title(index),
+				defaultColumnTitle(field)
+			),
 			format,
 			decimals: format === 'number' ? decimals : null,
 			headerFilter: headerFilters,
@@ -421,7 +475,10 @@ export function buildTabulatorSpec(settings, columnNames, { dataUrl, figureId, r
 	});
 
 	const pageSizeText = valueOf(TABLE_FIELD.pageSize, 'All');
-	const pageSize = pageSizeText === 'All' ? 0 : Math.max(1, parseInt(pageSizeText, 10) || 25);
+	const pageSize =
+		pageSizeText === 'All'
+			? 0
+			: Math.max(1, parseInt(pageSizeText, 10) || 25);
 
 	return {
 		type: TABULATOR_SPEC_TYPE,
@@ -431,8 +488,14 @@ export function buildTabulatorSpec(settings, columnNames, { dataUrl, figureId, r
 		columns,
 		table: {
 			pageSize,
-			layout: valueOf(TABLE_FIELD.layout) === 'fitColumns' ? 'fitColumns' : 'fitDataStretch',
-			narrow: valueOf(TABLE_FIELD.narrow) === 'collapse' ? 'collapse' : 'scroll',
+			layout:
+				valueOf(TABLE_FIELD.layout) === 'fitColumns'
+					? 'fitColumns'
+					: 'fitDataStretch',
+			narrow:
+				valueOf(TABLE_FIELD.narrow) === 'collapse'
+					? 'collapse'
+					: 'scroll',
 			download: valueOf(TABLE_FIELD.download) === 'Yes',
 		},
 	};
@@ -451,7 +514,7 @@ function numberFormatter(decimals) {
 					minimumFractionDigits: decimals,
 					maximumFractionDigits: decimals,
 					useGrouping: false,
-			  });
+				});
 
 	return (cell) => {
 		const value = cell.getValue();
@@ -477,7 +540,10 @@ function toTabulatorColumns(spec) {
 			hozAlign: 'left',
 			headerHozAlign: 'left',
 			// Field names may contain dots; never treat them as nested paths.
-			formatter: column.format === 'number' ? numberFormatter(column.decimals) : 'plaintext',
+			formatter:
+				column.format === 'number'
+					? numberFormatter(column.decimals)
+					: 'plaintext',
 		};
 
 		if (column.format === 'number') {
@@ -498,7 +564,8 @@ function toTabulatorColumns(spec) {
 
 		if (collapse) {
 			// Keep the first column visible; collapse the others from right to left.
-			definition.responsive = index === 0 ? 0 : spec.columns.length - index;
+			definition.responsive =
+				index === 0 ? 0 : spec.columns.length - index;
 		}
 
 		return definition;
@@ -511,7 +578,10 @@ function resolveDataUrl(spec, figureId) {
 	// but its data file has been copied into its own folder.
 	const currentId = Number(figureId) || 0;
 	if (currentId && spec.figureId && currentId !== spec.figureId) {
-		dataUrl = dataUrl.replace(`/figure_${spec.figureId}/`, `/figure_${currentId}/`);
+		dataUrl = dataUrl.replace(
+			`/figure_${spec.figureId}/`,
+			`/figure_${currentId}/`
+		);
 	}
 	return dataUrl;
 }
@@ -519,17 +589,18 @@ function resolveDataUrl(spec, figureId) {
 /**
  * Renders a table spec into an element.
  *
- * @param {HTMLElement|string} target          Element, or the ID of the element, to render into.
- * @param {Object}             spec            Table spec from buildTabulatorSpec().
+ * @param {HTMLElement|string} target             Element, or the ID of the element, to render into.
+ * @param {Object}             spec               Table spec from buildTabulatorSpec().
  * @param {Object}             [options]
- * @param {Object[]}           [options.rows]      Rows, if already loaded.
- * @param {string}             [options.dataUrl]   Overrides spec.dataUrl.
- * @param {number|string}      [options.figureId]  Current figure ID, used for duplicated figures.
- * @param {string}             [options.label]     Accessible name for the table.
+ * @param {Object[]}           [options.rows]     Rows, if already loaded.
+ * @param {string}             [options.dataUrl]  Overrides spec.dataUrl.
+ * @param {number|string}      [options.figureId] Current figure ID, used for duplicated figures.
+ * @param {string}             [options.label]    Accessible name for the table.
  * @return {Promise<Object>} Handle with table, resize(), setHeight() and destroy().
  */
 export async function mountTabulatorTable(target, spec, options = {}) {
-	const host = typeof target === 'string' ? document.getElementById(target) : target;
+	const host =
+		typeof target === 'string' ? document.getElementById(target) : target;
 	if (!host) {
 		throw new Error('Table target element was not found.');
 	}
@@ -541,7 +612,9 @@ export async function mountTabulatorTable(target, spec, options = {}) {
 		loadTabulator(),
 		options.rows
 			? Promise.resolve(options.rows)
-			: fetchTableRows(options.dataUrl || resolveDataUrl(spec, options.figureId)),
+			: fetchTableRows(
+					options.dataUrl || resolveDataUrl(spec, options.figureId)
+				),
 	]);
 
 	// The host may live in another document, such as an iframe.
@@ -555,7 +628,8 @@ export async function mountTabulatorTable(target, spec, options = {}) {
 	if (spec.table?.download) {
 		const toolbar = document.createElement('div');
 		toolbar.className = 'graphic-data-tabulator-toolbar';
-		toolbar.style.cssText = 'display:flex;justify-content:flex-end;margin-bottom:6px;';
+		toolbar.style.cssText =
+			'display:flex;justify-content:flex-end;margin-bottom:6px;';
 		downloadButton = document.createElement('button');
 		downloadButton.type = 'button';
 		downloadButton.className = 'graphic-data-tabulator-download';
@@ -583,7 +657,8 @@ export async function mountTabulatorTable(target, spec, options = {}) {
 		nestedFieldSeparator: false,
 		placeholder: 'No data available',
 		// Render every row for small tables so all of them are in the DOM for assistive technology.
-		renderVertical: rows.length <= BASIC_RENDER_ROW_LIMIT ? 'basic' : 'virtual',
+		renderVertical:
+			rows.length <= BASIC_RENDER_ROW_LIMIT ? 'basic' : 'virtual',
 	};
 
 	if (pageSize > 0) {
@@ -603,7 +678,9 @@ export async function mountTabulatorTable(target, spec, options = {}) {
 
 	if (downloadButton) {
 		const fileName = `figure-${options.figureId || spec.figureId || 'table'}.csv`;
-		downloadButton.addEventListener('click', () => table.download('csv', fileName));
+		downloadButton.addEventListener('click', () =>
+			table.download('csv', fileName)
+		);
 	}
 
 	// Tables built inside a hidden tab have no width. Redraw whenever the
@@ -656,7 +733,9 @@ async function waitForElement(id, timeout = 15000, interval = 100) {
 }
 
 function writeRenderedField(value) {
-	const field = document.getElementsByName('figure_interactive_args_rendered')[0];
+	const field = document.getElementsByName(
+		'figure_interactive_args_rendered'
+	)[0];
 	if (field) {
 		field.value = value;
 	}
@@ -667,11 +746,16 @@ function writeRenderedField(value) {
  *
  * @param {number|string} figureId
  * @param {string|Object} interactiveArguments
- * @return {Promise<{spec: Object, rows: Object[]}>}
+ * @return {Promise<{spec: Object, rows: Object[]}>} The table spec and its rows.
  */
-export async function buildTabulatorSpecForFigure(figureId, interactiveArguments) {
+export async function buildTabulatorSpecForFigure(
+	figureId,
+	interactiveArguments
+) {
 	const dataUrl = await fetchFigureDataUrl(figureId);
-	const response = await fetch(new URL(dataUrl, window.location.origin).toString());
+	const response = await fetch(
+		new URL(dataUrl, window.location.origin).toString()
+	);
 	if (!response.ok) {
 		throw new Error(`Unable to load table data (${response.status}).`);
 	}
@@ -685,7 +769,11 @@ export async function buildTabulatorSpecForFigure(figureId, interactiveArguments
 		columnNames = Object.keys(rows[0] || {});
 	}
 
-	const spec = buildTabulatorSpec(interactiveArguments, columnNames, { dataUrl, figureId, rows });
+	const spec = buildTabulatorSpec(interactiveArguments, columnNames, {
+		dataUrl,
+		figureId,
+		rows,
+	});
 	return { spec, rows };
 }
 
@@ -698,17 +786,24 @@ export async function buildTabulatorSpecForFigure(figureId, interactiveArguments
  * - Everywhere else, a saved table spec is rendered as is.
  *
  * @param {Object}      args
- * @param {string}      args.targetId              ID of the element to render into.
- * @param {number}      args.postID                Figure post ID.
- * @param {string}      args.interactiveArguments  figure_interactive_arguments.
- * @param {Object|null} args.savedSpec             Parsed figure_interactive_args_rendered.
- * @param {string}      [args.label]               Accessible name for the table.
+ * @param {string}      args.targetId             ID of the element to render into.
+ * @param {number}      args.postID               Figure post ID.
+ * @param {string}      args.interactiveArguments figure_interactive_arguments.
+ * @param {Object|null} args.savedSpec            Parsed figure_interactive_args_rendered.
+ * @param {string}      [args.label]              Accessible name for the table.
  * @return {Promise<boolean>} True when the figure is a table and was handled.
  */
-export async function renderTabulatorFigure({ targetId, postID, interactiveArguments, savedSpec, label }) {
+export async function renderTabulatorFigure({
+	targetId,
+	postID,
+	interactiveArguments,
+	savedSpec,
+	label,
+}) {
 	const settings = parseInteractiveArguments(interactiveArguments);
 	const editor = isEditorScreen();
-	const rebuildFromSettings = editor && settings.graphType === TABULATOR_GRAPH_TYPE;
+	const rebuildFromSettings =
+		editor && settings.graphType === TABULATOR_GRAPH_TYPE;
 
 	if (!rebuildFromSettings && !(!editor && isTabulatorSpec(savedSpec))) {
 		return false;
@@ -721,15 +816,24 @@ export async function renderTabulatorFigure({ targetId, postID, interactiveArgum
 		let spec = savedSpec;
 		let rows;
 		if (rebuildFromSettings) {
-			({ spec, rows } = await buildTabulatorSpecForFigure(postID, settings));
+			({ spec, rows } = await buildTabulatorSpecForFigure(
+				postID,
+				settings
+			));
 			writeRenderedField(JSON.stringify(spec, null, 2));
 		}
 
-		await mountTabulatorTable(target, spec, { rows, figureId: postID, label });
+		await mountTabulatorTable(target, spec, {
+			rows,
+			figureId: postID,
+			label,
+		});
 
 		if (!editor) {
 			document.dispatchEvent(
-				new CustomEvent('graphic-data:figureTableLoaded', { detail: { title: label, postID } })
+				new CustomEvent('graphic-data:figureTableLoaded', {
+					detail: { title: label, postID },
+				})
 			);
 		}
 	} catch (error) {

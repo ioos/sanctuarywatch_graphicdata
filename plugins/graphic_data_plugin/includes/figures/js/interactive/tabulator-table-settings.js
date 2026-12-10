@@ -7,7 +7,10 @@
  * through figure_interactive_arguments, exactly like the Plotly settings.
  */
 
-import { logFormFieldValues, fillFormFieldValues } from '@graphic-data/plotly-utility';
+import {
+	logFormFieldValues,
+	fillFormFieldValues,
+} from '@graphic-data/plotly-utility';
 import {
 	TABLE_FIELD,
 	TABLE_DEFAULTS,
@@ -21,7 +24,7 @@ function savedOrDefault(id, fallback) {
 	if (saved !== undefined) {
 		return saved;
 	}
-	return fallback !== undefined ? fallback : TABLE_DEFAULTS[id] ?? '';
+	return fallback !== undefined ? fallback : (TABLE_DEFAULTS[id] ?? '');
 }
 
 function makeRow(labelText, labelFor) {
@@ -62,7 +65,10 @@ function makeSelect(id, options, fallback) {
 	return select;
 }
 
-function makeInput(id, { type = 'text', fallback = '', placeholder = '', size, min, max } = {}) {
+function makeInput(
+	id,
+	{ type = 'text', fallback = '', placeholder = '', size, min, max } = {}
+) {
 	const input = document.createElement('input');
 	input.id = id;
 	input.name = 'plotFields';
@@ -142,7 +148,8 @@ function buildColumnsGrid(columnNames) {
 		orderInput.value = rows.map((row) => row.dataset.columnIndex).join(',');
 		rows.forEach((row, position) => {
 			row.querySelector('[data-move="up"]').disabled = position === 0;
-			row.querySelector('[data-move="down"]').disabled = position === rows.length - 1;
+			row.querySelector('[data-move="down"]').disabled =
+				position === rows.length - 1;
 		});
 		if (save) {
 			logFormFieldValues();
@@ -161,7 +168,9 @@ function buildColumnsGrid(columnNames) {
 
 		// Keep keyboard focus on the moved row.
 		const target = button.disabled
-			? row.querySelector(`[data-move="${direction < 0 ? 'down' : 'up'}"]`)
+			? row.querySelector(
+					`[data-move="${direction < 0 ? 'down' : 'up'}"]`
+				)
 			: button;
 		target.focus();
 
@@ -169,7 +178,10 @@ function buildColumnsGrid(columnNames) {
 		announcer.textContent = `${row.dataset.columnName} moved to position ${position} of ${body.children.length}.`;
 	}
 
-	const order = resolveColumnOrder(savedOrDefault(TABLE_FIELD.columnOrder, ''), columnNames.length);
+	const order = resolveColumnOrder(
+		savedOrDefault(TABLE_FIELD.columnOrder, ''),
+		columnNames.length
+	);
 
 	order.forEach((index) => {
 		const columnName = columnNames[index];
@@ -193,10 +205,14 @@ function buildColumnsGrid(columnNames) {
 		nameCell.textContent = columnName;
 		tr.appendChild(nameCell);
 
-		const show = makeSelect(tableColumnField.show(index), [
-			['Show', 'Show'],
-			['Hide', 'Hide'],
-		], 'Show');
+		const show = makeSelect(
+			tableColumnField.show(index),
+			[
+				['Show', 'Show'],
+				['Hide', 'Hide'],
+			],
+			'Show'
+		);
 		show.setAttribute('aria-label', `Show column ${columnName}`);
 		// Wide enough for "Show" / "Hide" plus the dropdown arrow.
 		show.style.minWidth = '5.5em';
@@ -209,11 +225,15 @@ function buildColumnsGrid(columnNames) {
 		title.style.width = '100%';
 		title.style.minWidth = '6em';
 
-		const format = makeSelect(tableColumnField.format(index), [
-			['auto', 'Automatic'],
-			['text', 'Text'],
-			['number', 'Number'],
-		], 'auto');
+		const format = makeSelect(
+			tableColumnField.format(index),
+			[
+				['auto', 'Automatic'],
+				['text', 'Text'],
+				['number', 'Number'],
+			],
+			'auto'
+		);
 		format.setAttribute('aria-label', `Format for ${columnName}`);
 		// Wide enough for "Automatic" plus the dropdown arrow.
 		format.style.minWidth = '7.5em';

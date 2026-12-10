@@ -57,7 +57,7 @@ class Graphic_Data_Utility {
 		?>
 		<script>
 		jQuery( document ).on( 'tinymce-editor-setup', function( event, editor ) {
-			let allowedFields = [
+			const allowedFields = [
 				'instance_footer_column_content1',
 				'instance_footer_column_content2',
 				'instance_footer_column_content3',
@@ -74,14 +74,16 @@ class Graphic_Data_Utility {
 				allowedFields.push( 'aboutBoxMain' + i , 'aboutBoxDetail' + i )
 			}
 
-			if ( ! allowedFields.includes( editor.settings.id ) ) return;
+			if ( ! allowedFields.includes( editor.settings.id ) ) {
+				return;
+			}
 
 			editor.settings.toolbar1 = 'bold,italic,underline,link,unlink,bullist,numlist';
 			editor.settings.toolbar2 = '';
 
 			editor.on( 'init', function() {
-				var doc = this.getDoc();
-				var style = doc.createElement( 'style' );
+				const doc = this.getDoc();
+				const style = doc.createElement( 'style' );
 				style.textContent = 'body { font-family: Arial, Helvetica, sans-serif !important; }';
 				doc.head.appendChild( style );
 			} );

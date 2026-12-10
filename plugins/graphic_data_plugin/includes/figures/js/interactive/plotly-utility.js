@@ -21,16 +21,25 @@ export const PINNED_PLOTLY_MODEBAR_CSS = `
 
 export function pinPlotlyModebar(plot, figurePreview = false) {
 	plot.classList.add(PINNED_PLOTLY_MODEBAR_CLASS);
-	if (figurePreview) plot.classList.add('gd-plotly-figure-preview');
+	if (figurePreview) {
+		plot.classList.add('gd-plotly-figure-preview');
+	}
 	const doc = plot.ownerDocument;
-	if (doc.getElementById('gd-pinned-plotly-modebar-styles')) return;
+	if (doc.getElementById('gd-pinned-plotly-modebar-styles')) {
+		return;
+	}
 	const style = doc.createElement('style');
 	style.id = 'gd-pinned-plotly-modebar-styles';
 	style.textContent = PINNED_PLOTLY_MODEBAR_CSS;
 	doc.head.append(style);
 }
 
-/** Position the legend with room for the modebar and preserve the plotting area. */
+/**
+ * Position the legend with room for the modebar and preserve the plotting area.
+ * @param {*} plot
+ * @param {*} plotly
+ * @param {*} legendBelow
+ */
 export function placePlotlyLegend(plot, plotly, legendBelow = false) {
 	const view = plot.ownerDocument.defaultView;
 	const originalTopMargin = plot.layout?.margin?.t ?? 60;
@@ -44,12 +53,21 @@ export function placePlotlyLegend(plot, plotly, legendBelow = false) {
 	let updating = false;
 
 	const schedule = () => {
-		if (!frame) frame = view.requestAnimationFrame(update);
+		if (!frame) {
+			frame = view.requestAnimationFrame(update);
+		}
 	};
 	const update = () => {
 		frame = undefined;
 		const chartWidth = plot.clientWidth;
-		if (!plot.isConnected || !chartWidth || !plot.clientHeight || updating) return;
+		if (
+			!plot.isConnected ||
+			!chartWidth ||
+			!plot.clientHeight ||
+			updating
+		) {
+			return;
+		}
 
 		// The block can set a new chart height after Plotly finishes rendering.
 		const layoutHeight = plot.layout?.height;
@@ -58,7 +76,9 @@ export function placePlotlyLegend(plot, plotly, legendBelow = false) {
 		}
 		if (plot.style.height !== inlineHeight) {
 			inlineHeight = plot.style.height;
-			if (inlineHeight.endsWith('px')) baseHeight = parseFloat(inlineHeight);
+			if (inlineHeight.endsWith('px')) {
+				baseHeight = parseFloat(inlineHeight);
+			}
 		}
 		baseHeight ??= plot.clientHeight;
 
@@ -66,41 +86,60 @@ export function placePlotlyLegend(plot, plotly, legendBelow = false) {
 		const legendHeight = Math.ceil(legendBox?.getBBox().height ?? 0);
 		const modebarHeight = plot.querySelector('.modebar')?.offsetHeight ?? 0;
 		const modebarSpace = Math.max(36, modebarHeight + 12);
-		const topMargin = !legendBelow && legendHeight
-			? Math.max(originalTopMargin, modebarSpace + legendHeight + legendGap)
-			: Math.max(originalTopMargin, modebarHeight + legendGap);
-		const bottomMargin = originalBottomMargin + (legendBelow && legendHeight ? legendHeight + 2 * legendGap : 0);
-		const chartHeight = Math.ceil(baseHeight + (topMargin - originalTopMargin) + (bottomMargin - originalBottomMargin));
-		const legendY = legendBelow ? legendGap / chartHeight : 1 - modebarSpace / chartHeight;
+		const topMargin =
+			!legendBelow && legendHeight
+				? Math.max(
+						originalTopMargin,
+						modebarSpace + legendHeight + legendGap
+					)
+				: Math.max(originalTopMargin, modebarHeight + legendGap);
+		const bottomMargin =
+			originalBottomMargin +
+			(legendBelow && legendHeight ? legendHeight + 2 * legendGap : 0);
+		const chartHeight = Math.ceil(
+			baseHeight +
+				(topMargin - originalTopMargin) +
+				(bottomMargin - originalBottomMargin)
+		);
+		const legendY = legendBelow
+			? legendGap / chartHeight
+			: 1 - modebarSpace / chartHeight;
 		plot.style.minHeight = chartHeight + 'px';
 
 		const legend = plot.layout?.legend;
 		if (
 			plot.layout?.width === chartWidth &&
 			layoutHeight === chartHeight &&
-			plot.layout?.margin?.t === topMargin && plot.layout?.margin?.b === bottomMargin &&
-			legend?.yref === 'container' && legend.yanchor === legendAnchor && legend.y === legendY
+			plot.layout?.margin?.t === topMargin &&
+			plot.layout?.margin?.b === bottomMargin &&
+			legend?.yref === 'container' &&
+			legend.yanchor === legendAnchor &&
+			legend.y === legendY
 		) {
 			return;
 		}
 
 		updating = true;
 		expandedHeight = chartHeight;
-		Promise.resolve(plotly.relayout(plot, {
-			width: chartWidth,
-			height: chartHeight,
-			'margin.t': topMargin,
-			'margin.b': bottomMargin,
-			'legend.yref': 'container',
-			'legend.yanchor': legendAnchor,
-			'legend.y': legendY,
-		})).then(() => {
-			updating = false;
-			schedule();
-		}).catch((error) => {
-			updating = false;
-			console.error('Unable to place the chart legend:', error);
-		});
+		Promise.resolve(
+			plotly.relayout(plot, {
+				width: chartWidth,
+				height: chartHeight,
+				'margin.t': topMargin,
+				'margin.b': bottomMargin,
+				'legend.yref': 'container',
+				'legend.yanchor': legendAnchor,
+				'legend.y': legendY,
+			})
+		)
+			.then(() => {
+				updating = false;
+				schedule();
+			})
+			.catch((error) => {
+				updating = false;
+				console.error('Unable to place the chart legend:', error);
+			});
 	};
 
 	plot.on?.('plotly_afterplot', schedule);
@@ -110,31 +149,45 @@ export function placePlotlyLegend(plot, plotly, legendBelow = false) {
 	});
 	if (view.ResizeObserver) {
 		const observer = new view.ResizeObserver(() => {
-			if (plot.isConnected) schedule();
-			else observer.disconnect();
+			if (plot.isConnected) {
+				schedule();
+			} else {
+				observer.disconnect();
+			}
 		});
 		observer.observe(plot);
 	}
 	schedule();
 }
 
-/** Fetch figure metadata with the editor's REST nonce when available. */
+/**
+ * Fetch figure metadata with the editor's REST nonce when available.
+ * @param {*} figureID
+ */
 export async function fetchFigureUploadMetadata(figureID) {
-    const moduleData = JSON.parse(
-        document.getElementById('wp-script-module-data-@graphic-data/file-upload')?.textContent ?? '{}'
-    );
-    const response = await fetch(
-        `${window.location.origin}/wp-json/wp/v2/figure/${figureID}?_fields=uploaded_path_json`,
-        { headers: moduleData.nonce ? { 'X-WP-Nonce': moduleData.nonce } : {} }
-    );
-    const data = await response.json();
-    if (!response.ok) {
-        throw new Error(data.message || `Unable to load Figure ${figureID} (${response.status}).`);
-    }
-    if (typeof data.uploaded_path_json !== 'string' || !data.uploaded_path_json.trim()) {
-        throw new Error(`Figure ${figureID} has no uploaded JSON file path.`);
-    }
-    return data;
+	const moduleData = JSON.parse(
+		document.getElementById(
+			'wp-script-module-data-@graphic-data/file-upload'
+		)?.textContent ?? '{}'
+	);
+	const response = await fetch(
+		`${window.location.origin}/wp-json/wp/v2/figure/${figureID}?_fields=uploaded_path_json`,
+		{ headers: moduleData.nonce ? { 'X-WP-Nonce': moduleData.nonce } : {} }
+	);
+	const data = await response.json();
+	if (!response.ok) {
+		throw new Error(
+			data.message ||
+				`Unable to load Figure ${figureID} (${response.status}).`
+		);
+	}
+	if (
+		typeof data.uploaded_path_json !== 'string' ||
+		!data.uploaded_path_json.trim()
+	) {
+		throw new Error(`Figure ${figureID} has no uploaded JSON file path.`);
+	}
+	return data;
 }
 
 // Needed to ensure Plotly is only loaded once
@@ -389,7 +442,7 @@ export function loadExternalScript(url) {
  * "figure_interactive_arguments" field.
  *
  * @function logFormFieldValues
- * @listens change
+ * Listens for `change` events.
  * @example
  * // Assuming you have the following HTML:
  * // <input type="text" name="plotFields" id="xAxisTitle" value="Date">
@@ -397,25 +450,40 @@ export function loadExternalScript(url) {
  * logFormFieldValues(); // After a change to one of the above plotFields, the hidden input will be updated
  */
 export function logFormFieldValues() {
-    // TinyMCE content may be newer than its backing textarea (e.g. just before preview).
-    document.querySelectorAll('textarea[data-carousel-rich-caption]').forEach((field) => {
-        const editor = window.tinymce?.get(field.id);
-        // TinyMCE registers instances before their content has finished loading.
-        if (editor?.initialized && !editor.isHidden()) field.value = editor.getContent();
-    });
+	// TinyMCE content may be newer than its backing textarea (e.g. just before preview).
+	document
+		.querySelectorAll('textarea[data-carousel-rich-caption]')
+		.forEach((field) => {
+			const editor = window.tinymce?.get(field.id);
+			// TinyMCE registers instances before their content has finished loading.
+			if (editor?.initialized && !editor.isHidden()) {
+				field.value = editor.getContent();
+			}
+		});
 	const allFields = document.getElementsByName('plotFields');
 	const fieldValues = [];
-    // Preserve inactive image-figure rows if their settings UI is temporarily unmounted.
-    try {
-        const saved = JSON.parse(document.getElementsByName('figure_interactive_arguments')[0].value || '[]');
-        const currentIds = new Set(Array.from(allFields, (field) => field.id));
-        saved.forEach(([id, value]) => { if (/^(Carousel|Comparison)/.test(id) && !currentIds.has(id)) fieldValues.push([id, value]); });
-    } catch { /* New figures have no saved settings. */ }
+	// Preserve inactive image-figure rows if their settings UI is temporarily unmounted.
+	try {
+		const saved = JSON.parse(
+			document.getElementsByName('figure_interactive_arguments')[0]
+				.value || '[]'
+		);
+		const currentIds = new Set(Array.from(allFields, (field) => field.id));
+		saved.forEach(([id, value]) => {
+			if (/^(Carousel|Comparison)/.test(id) && !currentIds.has(id)) {
+				fieldValues.push([id, value]);
+			}
+		});
+	} catch {
+		/* New figures have no saved settings. */
+	}
 	allFields.forEach((uniqueField) => {
 		fieldValues.push([uniqueField.id, uniqueField.value]);
 	});
 	document.getElementsByName('figure_interactive_arguments')[0].value =
-		JSON.stringify(fieldValues).replace(/</g, '\\u003c').replace(/>/g, '\\u003e');
+		JSON.stringify(fieldValues)
+			.replace(/</g, '\\u003c')
+			.replace(/>/g, '\\u003e');
 }
 
 /**
@@ -444,141 +512,151 @@ export function fillFormFieldValues(elementID) {
 		interactiveFields = interactiveFields.replace(/\\/g, '');
 	}
 
-	if (interactiveFields != '' && interactiveFields != null) {
+	if (
+		interactiveFields !== '' &&
+		interactiveFields !== null &&
+		interactiveFields !== undefined
+	) {
 		const resultJSON = Object.fromEntries(JSON.parse(interactiveFields));
 
-		if (resultJSON[elementID] != undefined && resultJSON[elementID] != '') {
+		if (
+			resultJSON[elementID] !== null &&
+			resultJSON[elementID] !== undefined &&
+			resultJSON[elementID] !== ''
+		) {
 			return resultJSON[elementID];
 		}
 	}
 }
 
-
-
 /**
  * Create a Plotly toolbar button that toggles full-screen viewing.
  *
  * Pass the Plotly instance used to render the chart.
+ * @param {*} Plotly
  */
 export function createFullscreenButton(Plotly) {
-    let active = false;
+	let active = false;
 
-    return {
-        name: 'Toggle full screen',
+	return {
+		name: 'Toggle full screen',
 
-        icon: {
-            width: 24,
-            height: 24,
-            path: [
-                'M3 3H10V5H5V10H3Z',
-                'M14 3H21V10H19V5H14Z',
-                'M21 14V21H14V19H19V14Z',
-                'M10 21H3V14H5V19H10Z',
-            ].join(' '),
-        },
+		icon: {
+			width: 24,
+			height: 24,
+			path: [
+				'M3 3H10V5H5V10H3Z',
+				'M14 3H21V10H19V5H14Z',
+				'M21 14V21H14V19H19V14Z',
+				'M10 21H3V14H5V19H10Z',
+			].join(' '),
+		},
 
-        click: async function (gd) {
-            const doc = gd.ownerDocument;
-            const win = doc.defaultView;
+		async click(gd) {
+			const doc = gd.ownerDocument;
+			const win = doc.defaultView;
 
-            // Clicking the button again exits full screen.
-            if (doc.fullscreenElement === gd) {
-                await doc.exitFullscreen();
-                return;
-            }
+			// Clicking the button again exits full screen.
+			if (doc.fullscreenElement === gd) {
+				await doc.exitFullscreen();
+				return;
+			}
 
-            if (active) return;
+			if (active) {
+				return;
+			}
 
-            if (!doc.fullscreenEnabled || !gd.requestFullscreen) {
-                console.warn('Full-screen viewing is unavailable here.');
-                return;
-            }
+			if (!doc.fullscreenEnabled || !gd.requestFullscreen) {
+				console.warn('Full-screen viewing is unavailable here.');
+				return;
+			}
 
-            active = true;
+			active = true;
 
-            const originalStyle = gd.getAttribute('style');
-            const originalLayout = {
-                width: gd.layout.width ?? null,
-                height: gd.layout.height ?? null,
-                autosize: gd.layout.autosize ?? true,
-            };
+			const originalStyle = gd.getAttribute('style');
+			const originalLayout = {
+				width: gd.layout.width ?? null,
+				height: gd.layout.height ?? null,
+				autosize: gd.layout.autosize ?? true,
+			};
 
-            let entered = false;
-            let restored = false;
-            let resizeFrame;
+			let entered = false;
+			let restored = false;
+			let resizeFrame;
 
-            function resizeChart() {
-                win.cancelAnimationFrame(resizeFrame);
+			function resizeChart() {
+				win.cancelAnimationFrame(resizeFrame);
 
-                resizeFrame = win.requestAnimationFrame(() => {
-                    if (doc.fullscreenElement !== gd) return;
+				resizeFrame = win.requestAnimationFrame(() => {
+					if (doc.fullscreenElement !== gd) {
+						return;
+					}
 
-                    Plotly.relayout(gd, {
-                        width: gd.clientWidth,
-                        height: gd.clientHeight,
-                    }).catch(console.error);
-                });
-            }
+					Plotly.relayout(gd, {
+						width: gd.clientWidth,
+						height: gd.clientHeight,
+					}).catch(console.error);
+				});
+			}
 
-            async function restoreChart() {
-                if (restored) return;
-                restored = true;
+			async function restoreChart() {
+				if (restored) {
+					return;
+				}
+				restored = true;
 
-                win.cancelAnimationFrame(resizeFrame);
-                win.removeEventListener('resize', resizeChart);
-                doc.removeEventListener('fullscreenchange', onFullscreenChange);
+				win.cancelAnimationFrame(resizeFrame);
+				win.removeEventListener('resize', resizeChart);
+				doc.removeEventListener('fullscreenchange', onFullscreenChange);
 
-                if (originalStyle === null) {
-                    gd.removeAttribute('style');
-                } else {
-                    gd.setAttribute('style', originalStyle);
-                }
+				if (originalStyle === null) {
+					gd.removeAttribute('style');
+				} else {
+					gd.setAttribute('style', originalStyle);
+				}
 
-                try {
-                    await Plotly.relayout(gd, originalLayout);
+				try {
+					await Plotly.relayout(gd, originalLayout);
 
-                    if (originalLayout.autosize) {
-                        await Plotly.Plots.resize(gd);
-                    }
-                } catch (error) {
-                    console.error('Could not restore chart size:', error);
-                } finally {
-                    active = false;
-                }
-            }
+					if (originalLayout.autosize) {
+						await Plotly.Plots.resize(gd);
+					}
+				} catch (error) {
+					console.error('Could not restore chart size:', error);
+				} finally {
+					active = false;
+				}
+			}
 
-            function onFullscreenChange() {
-                if (doc.fullscreenElement === gd) {
-                    entered = true;
+			function onFullscreenChange() {
+				if (doc.fullscreenElement === gd) {
+					entered = true;
 
-                    gd.style.setProperty('width', '100vw', 'important');
-                    gd.style.setProperty('height', '100vh', 'important');
-                    gd.style.setProperty('max-width', 'none', 'important');
-                    gd.style.setProperty('max-height', 'none', 'important');
-                    gd.style.setProperty('margin', '0', 'important');
-                    gd.style.setProperty('background-color', '#fff');
+					gd.style.setProperty('width', '100vw', 'important');
+					gd.style.setProperty('height', '100vh', 'important');
+					gd.style.setProperty('max-width', 'none', 'important');
+					gd.style.setProperty('max-height', 'none', 'important');
+					gd.style.setProperty('margin', '0', 'important');
+					gd.style.setProperty('background-color', '#fff');
 
-                    resizeChart();
-                } else if (entered) {
-                    void restoreChart();
-                }
-            }
+					resizeChart();
+				} else if (entered) {
+					void restoreChart();
+				}
+			}
 
-            doc.addEventListener('fullscreenchange', onFullscreenChange);
-            win.addEventListener('resize', resizeChart);
+			doc.addEventListener('fullscreenchange', onFullscreenChange);
+			win.addEventListener('resize', resizeChart);
 
-            try {
-                await gd.requestFullscreen();
-            } catch (error) {
-                await restoreChart();
-                console.error('Could not open full-screen chart:', error);
-            }
-        },
-    };
+			try {
+				await gd.requestFullscreen();
+			} catch (error) {
+				await restoreChart();
+				console.error('Could not open full-screen chart:', error);
+			}
+		},
+	};
 }
-
-
-
 
 /**
  * Builds an inline HTML snippet that renders a Plotly figure directly in a page (not inside an iframe).
@@ -589,9 +667,9 @@ export function createFullscreenButton(Plotly) {
  * from the layout so the chart fills its container responsively.
  *
  * @param {Object} savedFigure - Plotly figure object with `data`, `layout`, and `config` properties.
- * @param {string} embedID - Unique element ID for the chart `<div>`. A wrapper `<div>` with ID
- *   `${embedID}-wrap` is also created around it.
- * @returns {string} An HTML string containing the wrapper div and self-executing script tag, ready
+ * @param {string} embedID     - Unique element ID for the chart `<div>`. A wrapper `<div>` with ID
+ *                             `${embedID}-wrap` is also created around it.
+ * @return {string} An HTML string containing the wrapper div and self-executing script tag, ready
  *   to be injected into a page.
  */
 // export function buildPlotlySnippetEmbedCode(savedFigure, embedID) {
@@ -600,27 +678,27 @@ export function createFullscreenButton(Plotly) {
 // 	  layout: JSON.parse(JSON.stringify(savedFigure.layout || {})),
 // 	  config: savedFigure.config || {}
 // 	};
-  
+
 // 	delete cleanFigure.layout.width;
 // 	delete cleanFigure.layout.height;
-  
+
 // 	cleanFigure.layout.autosize = true;
 // 	cleanFigure.config.responsive = true;
-  
+
 // 	const jsonString = JSON
 // 	  .stringify(cleanFigure)
 // 	  .replace(/<\/script/gi, "<\\/script");
-  
+
 // 	return `
 // 	<div id="${embedID}-wrap" style="width:100%; min-height:400px; height:500px; position:relative;">
 // 		<div id="${embedID}" style="width:100%; height:100%; min-height:400px;"></div>
 // 	</div>
-	
+
 // 	<script>
 // 	(function () {
 // 		const fig = ${jsonString};
 // 		const target = document.getElementById("${embedID}");
-	
+
 // 		function renderPlot() {
 // 		const target2 = document.getElementById("${embedID}");
 
@@ -670,6 +748,3 @@ export function createFullscreenButton(Plotly) {
 // 	</script>
 // 	`;
 // }
-
-
-

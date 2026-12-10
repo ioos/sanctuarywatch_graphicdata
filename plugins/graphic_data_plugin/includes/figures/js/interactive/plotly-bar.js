@@ -1,121 +1,174 @@
 import {
-    fetchFigureUploadMetadata,
-    loadPlotlyScript,
-    waitForElementById,
-    pinPlotlyModebar,
-    placePlotlyLegend,
-    computeStandardDeviation,
-    computePercentile,
-    logFormFieldValues,
-    fillFormFieldValues,
-	createFullscreenButton,
+	fetchFigureUploadMetadata,
+	loadPlotlyScript,
+	waitForElementById,
+	pinPlotlyModebar,
+	placePlotlyLegend,
+	computeStandardDeviation,
+	computePercentile,
+	logFormFieldValues,
+	fillFormFieldValues,
 } from '@graphic-data/plotly-utility';
 import {
-    createEvaluationPeriodTransparencyField,
-    evaluationPeriodColors,
-    EVALUATION_PERIOD_FILL_TRANSPARENCY,
+	createEvaluationPeriodTransparencyField,
+	evaluationPeriodColors,
+	EVALUATION_PERIOD_FILL_TRANSPARENCY,
 } from './evaluation-period-trends.js';
 
 const _barDataEl = document.getElementById(
-    'wp-script-module-data-@graphic-data/plotly-bar'
+	'wp-script-module-data-@graphic-data/plotly-bar'
 );
 let _barDefaults = {};
-if ( _barDataEl?.textContent ) {
-    try { _barDefaults = JSON.parse( _barDataEl.textContent ); } catch {}
+if (_barDataEl?.textContent) {
+	try {
+		_barDefaults = JSON.parse(_barDataEl.textContent);
+	} catch {}
 }
 
 function getBarAxisType(columnXHeader, plotlyX) {
-    const xValues = (plotlyX || []).filter(
-        value => value != null && String(value).trim() !== ''
-    );
+	const xValues = (plotlyX || []).filter(
+		(value) =>
+			value !== null && value !== undefined && String(value).trim() !== ''
+	);
 
-    const isNumeric = xValues.length > 0 && xValues.every(
-        value => Number.isFinite(Number(value))
-    );
+	const isNumeric =
+		xValues.length > 0 &&
+		xValues.every((value) => Number.isFinite(Number(value)));
 
-    const isDate = xValues.length > 0 && xValues.every(
-        value =>
-            typeof value === 'string' &&
-            /^\d{4}-\d{2}-\d{2}(?:[T ].*)?$/.test(value) &&
-            !Number.isNaN(Date.parse(value))
-    );
+	const isDate =
+		xValues.length > 0 &&
+		xValues.every(
+			(value) =>
+				typeof value === 'string' &&
+				/^\d{4}-\d{2}-\d{2}(?:[T ].*)?$/.test(value) &&
+				!Number.isNaN(Date.parse(value))
+		);
 
-    if (columnXHeader === 'None') {
-        return 'category';
-    } else if (isNumeric) {
-        return 'linear';
-    } else if (isDate) {
-        return 'date';
-    }
-    return 'category';
+	if (columnXHeader === 'None') {
+		return 'category';
+	} else if (isNumeric) {
+		return 'linear';
+	} else if (isDate) {
+		return 'date';
+	}
+	return 'category';
 }
 
 function getBarDisplayAxisType(figureArguments, dataToBePlotted) {
-    const columnXHeader = figureArguments['XAxis'];
-    const groupsByCategory = Array.from(
-        { length: Number(figureArguments['NumberOfBars']) },
-        (_, index) => figureArguments[`Bar${index + 1}Stacked`] === 'on'
-    ).some(Boolean);
+	const columnXHeader = figureArguments.XAxis;
+	const groupsByCategory = Array.from(
+		{ length: Number(figureArguments.NumberOfBars) },
+		(_, index) => figureArguments[`Bar${index + 1}Stacked`] === 'on'
+	).some(Boolean);
 
-    if (columnXHeader === 'None' || groupsByCategory) return 'category';
-    switch (figureArguments.XAxisDataType) {
-        case 'number': return 'linear';
-        case 'year':
-        case 'date': return 'date';
-        case 'category': return 'category';
-        default: return getBarAxisType(columnXHeader, dataToBePlotted[columnXHeader]);
-    }
+	if (columnXHeader === 'None' || groupsByCategory) {
+		return 'category';
+	}
+	switch (figureArguments.XAxisDataType) {
+		case 'number':
+			return 'linear';
+		case 'year':
+		case 'date':
+			return 'date';
+		case 'category':
+			return 'category';
+		default:
+			return getBarAxisType(
+				columnXHeader,
+				dataToBePlotted[columnXHeader]
+			);
+	}
 }
 
 function normalizeBarDate(value) {
-    if (value == null || String(value).trim() === '') return null;
-    const text = String(value).trim();
-    if (/^\d{4}$/.test(text)) return text + '-01-01';
-    if (/^\d{4}-\d{2}$/.test(text)) return text + '-01';
-    return text;
+	if (value === null || value === undefined || String(value).trim() === '') {
+		return null;
+	}
+	const text = String(value).trim();
+	if (/^\d{4}$/.test(text)) {
+		return text + '-01-01';
+	}
+	if (/^\d{4}-\d{2}$/.test(text)) {
+		return text + '-01';
+	}
+	return text;
 }
 
 function getBarAxisOptions(args, data) {
-    const type = getBarDisplayAxisType(args, data);
-    if (args.XAxisDataType === 'category') return { type, categoryorder: 'trace' };
-    if (!['date', 'year'].includes(args.XAxisDataType) || type !== 'date') return { type };
-    const formats = { YYYY: '%Y', 'YYYY-MM': '%Y-%m', 'YYYY-MM-DD': '%Y-%m-%d' };
-    const format = args.XAxisFormat || 'YYYY';
-    const result = { type, tickformat: formats[format] || '', hoverformat: formats[format] || '' };
-    const values = (data[args.XAxis] || []).concat([args.XAxisLowBound, args.XAxisHighBound])
-        .map(normalizeBarDate).filter(Boolean).map(value => Date.parse(value)).filter(Number.isFinite);
-    let low = Infinity, high = -Infinity;
-    for (const value of values) { low = Math.min(low, value); high = Math.max(high, value); }
-    const span = values.length ? Math.max(0, high - low) : 0;
-    if (format === 'YYYY') {
-        result.tickmode = 'linear';
-        result.dtick = 'M' + (12 * Math.max(1, Math.ceil(span / (365.25 * 86400000 * 8))));
-        result.tick0 = '2000-01-01';
-    } else if (format === 'YYYY-MM') {
-        result.tickmode = 'linear';
-        result.dtick = 'M' + Math.max(1, Math.ceil(span / (30.4375 * 86400000 * 8)));
-        result.tick0 = '2000-01-01';
-    } else if (format === 'YYYY-MM-DD') {
-        result.tickmode = 'linear';
-        result.dtick = Math.max(1, Math.ceil(span / (86400000 * 8))) * 86400000;
-        result.tick0 = '2000-01-01';
-    }
-    if (args.XAxisLowBound && args.XAxisHighBound) {
-        result.range = [normalizeBarDate(args.XAxisLowBound), normalizeBarDate(args.XAxisHighBound)];
-    }
-    return result;
+	const type = getBarDisplayAxisType(args, data);
+	if (args.XAxisDataType === 'category') {
+		return { type, categoryorder: 'trace' };
+	}
+	if (!['date', 'year'].includes(args.XAxisDataType) || type !== 'date') {
+		return { type };
+	}
+	const formats = {
+		YYYY: '%Y',
+		'YYYY-MM': '%Y-%m',
+		'YYYY-MM-DD': '%Y-%m-%d',
+	};
+	const format = args.XAxisFormat || 'YYYY';
+	const result = {
+		type,
+		tickformat: formats[format] || '',
+		hoverformat: formats[format] || '',
+	};
+	const values = (data[args.XAxis] || [])
+		.concat([args.XAxisLowBound, args.XAxisHighBound])
+		.map(normalizeBarDate)
+		.filter(Boolean)
+		.map((value) => Date.parse(value))
+		.filter(Number.isFinite);
+	let low = Infinity,
+		high = -Infinity;
+	for (const value of values) {
+		low = Math.min(low, value);
+		high = Math.max(high, value);
+	}
+	const span = values.length ? Math.max(0, high - low) : 0;
+	if (format === 'YYYY') {
+		result.tickmode = 'linear';
+		result.dtick =
+			'M' + 12 * Math.max(1, Math.ceil(span / (365.25 * 86400000 * 8)));
+		result.tick0 = '2000-01-01';
+	} else if (format === 'YYYY-MM') {
+		result.tickmode = 'linear';
+		result.dtick =
+			'M' + Math.max(1, Math.ceil(span / (30.4375 * 86400000 * 8)));
+		result.tick0 = '2000-01-01';
+	} else if (format === 'YYYY-MM-DD') {
+		result.tickmode = 'linear';
+		result.dtick = Math.max(1, Math.ceil(span / (86400000 * 8))) * 86400000;
+		result.tick0 = '2000-01-01';
+	}
+	if (args.XAxisLowBound && args.XAxisHighBound) {
+		result.range = [
+			normalizeBarDate(args.XAxisLowBound),
+			normalizeBarDate(args.XAxisHighBound),
+		];
+	}
+	return result;
 }
 
-function buildBarHover({ categoryLabel, categoryValue, seriesLabel, valueLabel }) {
-    const lines = [];
-    if (categoryLabel && categoryValue != null) {
-        lines.push(`${categoryLabel}: ${categoryValue}`);
-    }
-    if (seriesLabel) {
-        lines.push(`Series: ${seriesLabel}`);
-    }
-    lines.push(`${valueLabel || 'Value'}: %{y}`);
-    return lines.join('<br>') + '<extra></extra>';
+function buildBarHover({
+	categoryLabel,
+	categoryValue,
+	seriesLabel,
+	valueLabel,
+}) {
+	const lines = [];
+	if (
+		categoryLabel &&
+		categoryValue !== null &&
+		categoryValue !== undefined
+	) {
+		lines.push(`${categoryLabel}: ${categoryValue}`);
+	}
+	if (seriesLabel) {
+		lines.push(`Series: ${seriesLabel}`);
+	}
+	lines.push(`${valueLabel || 'Value'}: %{y}`);
+	return lines.join('<br>') + '<extra></extra>';
 }
 
 /**
@@ -160,157 +213,172 @@ function buildBarHover({ categoryLabel, categoryValue, seriesLabel, valueLabel }
  *
  * @return {void}
  */
-function injectOverlays(plotDiv, layout, mainDataTraces, figureArguments, dataToBePlotted) {
-    if (!plotDiv || !layout || !layout.yaxis || !layout.yaxis.range) {
-        console.warn("[Overlay] Missing layout or y-axis range");
-        return;
-    }
+function injectOverlays(
+	plotDiv,
+	layout,
+	mainDataTraces,
+	figureArguments,
+	dataToBePlotted
+) {
+	if (!plotDiv || !layout || !layout.yaxis || !layout.yaxis.range) {
+		console.warn('[Overlay] Missing layout or y-axis range');
+		return;
+	}
 
-    const columnXHeader = figureArguments['XAxis'];
-    const plotlyX = dataToBePlotted[columnXHeader];
+	const columnXHeader = figureArguments.XAxis;
+	const plotlyX = dataToBePlotted[columnXHeader];
 
-    layout.xaxis = layout.xaxis || {};
-    Object.assign(layout.xaxis, getBarAxisOptions(figureArguments, dataToBePlotted));
+	layout.xaxis = layout.xaxis || {};
+	Object.assign(
+		layout.xaxis,
+		getBarAxisOptions(figureArguments, dataToBePlotted)
+	);
 
-    const dateFormat = figureArguments['XAxisFormat'];
-    let xHoverFormat = '';
+	const dateFormat = figureArguments.XAxisFormat;
+	let xHoverFormat = '';
 
-    switch (dateFormat) {
-    case 'YYYY':
-        xHoverFormat = '%Y';
-        break;
-    case 'YYYY-MM':
-        xHoverFormat = '%Y-%m';
-        break;
-    case 'YYYY-MM-DD':
-        xHoverFormat = '%Y-%m-%d';
-        break;
-    default:
-        xHoverFormat = ''; // fallback to raw
-    }
-    const xHoverValue = layout.xaxis.type === 'date' && xHoverFormat ? `%{x|${xHoverFormat}}` : `%{x}`;
+	switch (dateFormat) {
+		case 'YYYY':
+			xHoverFormat = '%Y';
+			break;
+		case 'YYYY-MM':
+			xHoverFormat = '%Y-%m';
+			break;
+		case 'YYYY-MM-DD':
+			xHoverFormat = '%Y-%m-%d';
+			break;
+		default:
+			xHoverFormat = ''; // fallback to raw
+	}
+	const xHoverValue =
+		layout.xaxis.type === 'date' && xHoverFormat
+			? `%{x|${xHoverFormat}}`
+			: `%{x}`;
 
+	layout.yaxis = layout.yaxis || {};
+	layout.yaxis.type = 'linear';
 
-    layout.yaxis = layout.yaxis || {};
-    layout.yaxis.type = 'linear';
+	const [yMin, yMax] = layout.yaxis.range || [0, 1];
+	const overlays = [];
 
-    const [yMin, yMax] = layout.yaxis.range || [0, 1];
-    const overlays = [];  
+	// === Evaluation Period ===
+	if (figureArguments.EvaluationPeriod === 'on') {
+		const start = figureArguments.EvaluationPeriodStartDate;
+		const end = figureArguments.EvaluationPeriodEndDate;
+		const { tint: fillColor } = evaluationPeriodColors(figureArguments);
+		const EvalDisplayText = figureArguments.EvaluationPeriodText;
 
-    // === Evaluation Period ===
-    if (figureArguments['EvaluationPeriod'] === 'on') {
-        let start = figureArguments['EvaluationPeriodStartDate'];
-        let end = figureArguments['EvaluationPeriodEndDate'];
-        const startDate = new Date(start).toLocaleDateString();
-        const endDate = new Date(end).toLocaleDateString();     
-        const { tint: fillColor } = evaluationPeriodColors(figureArguments);
-        const EvalDisplayText = figureArguments['EvaluationPeriodText'];
+		overlays.push({
+			x: [start, end, end, start],
+			y: [yMax, yMax, yMin, yMin],
+			fill: 'toself',
+			fillcolor: fillColor,
+			type: 'scatter',
+			mode: 'lines',
+			line: { color: fillColor, width: 0 },
+			// hoverinfo: EvalDisplayText,
+			// hovertemplate:
+			// `${startDate}<br>` +
+			// `${endDate}<extra></extra>`,
+			name: EvalDisplayText,
+			showlegend: true,
+			yaxis: 'y',
+			xaxis: 'x',
+		});
+	}
 
-        overlays.push({
-            x: [start, end, end, start],
-            y: [yMax, yMax, yMin, yMin],
-            fill: 'toself',
-            fillcolor: fillColor,
-            type: 'scatter',
-            mode: 'lines',
-            line: { color: fillColor, width: 0 },
-            // hoverinfo: EvalDisplayText,
-            // hovertemplate:
-            // `${startDate}<br>` +
-            // `${endDate}<extra></extra>`,
-            name: EvalDisplayText,
-            showlegend: true,
-            yaxis: 'y',
-            xaxis: 'x'
-        });
+	for (let i = 0; i <= Number(figureArguments.EventMarkersField); i++) {
+		// === Event Markers ===
+		if (figureArguments.EventMarkers === 'on') {
+			const axisType = figureArguments[`EventMarkersEventAxis${i}`];
+			const label = figureArguments[`EventMarkersEventText${i}`];
+			const color =
+				figureArguments[`EventMarkersEventColor${i}`] || '#000';
+			const lineType =
+				figureArguments[`EventMarkersLineType${i}`] || 'solid';
 
-    }
+			if (axisType === 'x') {
+				const date = figureArguments[`EventMarkersEventDate${i}`];
+				overlays.push({
+					x: [date, date],
+					y: [yMin, yMax],
+					type: 'scatter',
+					mode: 'lines',
+					line: { color, width: 2, dash: lineType },
+					name: label,
+					showlegend: true,
+					yaxis: 'y',
+					xaxis: 'x',
+					hovertemplate: `${label}: ${xHoverValue}<extra></extra>`,
+					//hoverinfo: `x`,
+				});
+			}
+			if (axisType === 'y') {
+				const yValue = parseFloat(
+					figureArguments[`EventMarkersEventYValue${i}`],
+					10
+				);
+				const yArray = Array(plotlyX.length).fill(yValue);
 
-    for (let i = 0; i <= Number(figureArguments['EventMarkersField']); i++) {
-        // === Event Markers ===
-        if (figureArguments[`EventMarkers`] === 'on') {
-            let axisType = figureArguments[`EventMarkersEventAxis${i}`];
-            const label = figureArguments[`EventMarkersEventText${i}`];
-            const color = figureArguments[`EventMarkersEventColor${i}`] || '#000';
-			const lineType = figureArguments[`EventMarkersLineType${i}`] || 'solid';
+				overlays.push({
+					x: plotlyX,
+					y: yArray,
+					type: 'scatter',
+					mode: 'lines',
+					line: { color, width: 2, dash: lineType },
+					name: label,
+					showlegend: true,
+					yaxis: 'y',
+					xaxis: 'x',
+					//hoverinfo: `${label} y`,
+					hovertemplate: `${label}: %{y}<extra></extra>`,
+				});
+			}
 
-            if (axisType === 'x') {
-                let date = figureArguments[`EventMarkersEventDate${i}`];
-                overlays.push({
-                    x: [date, date],
-                    y: [yMin, yMax],
-                    type: 'scatter',
-                    mode: 'lines',
-                    line: { color, width: 2, dash: lineType, },
-                    name: label,
-                    showlegend: true,
-                    yaxis: 'y',
-                    xaxis: 'x',
-                    hovertemplate: `${label}: ${xHoverValue}<extra></extra>`,
-                    //hoverinfo: `x`,
-                });
-            }
-            if (axisType === 'y') {
-                let yValue = parseFloat(figureArguments[`EventMarkersEventYValue${i}`], 10);
-                const yArray = Array(plotlyX.length).fill(yValue);
-
-                overlays.push({
-                    x: plotlyX,
-                    y: yArray,
-                    type: 'scatter',
-                    mode: 'lines',
-                    line: { color, width: 2, dash: lineType, },
-                    name: label,
-                    showlegend: true,
-                    yaxis: 'y',
-                    xaxis: 'x',
-                    //hoverinfo: `${label} y`,
-                    hovertemplate: `${label}: %{y}<extra></extra>`,
-                });
-            }
-
-            if (axisType === 'x') {
-                let date = figureArguments[`EventMarkersEventDate${i}`];
-                layout.shapes = layout.shapes || [];
-                layout.shapes.push({
-                    type: 'line',
-                    xref: 'x',
-                    yref: 'paper',   // "paper" makes it stretch top-to-bottom
-                    x0: date,
-                    x1: date,
-                    y0: 0,           // bottom edge of the plotting area
-                    y1: 1,           // top edge of the plotting area
-                    line: {
-                        color: color,
-                        width: 2,
-                        dash: lineType,
-                    }
-                });
-            }
-            if (axisType === 'y') {
-                let yValue = parseFloat(figureArguments[`EventMarkersEventYValue${i}`], 10);
-                // const yArray = Array(plotlyX.length).fill(yValue);
-                layout.shapes = layout.shapes || [];
-                layout.shapes.push({
-                    type: 'line',
-                    xref: 'paper',  // "paper" means 0–1 relative to full width
-                    yref: 'y',
-                    x0: 0,          // start at left edge of plot
-                    x1: 1,          // end at right edge of plot
-                    y0: yValue,
-                    y1: yValue,
-                    line: {
-                        color: color,
-                        width: 2,
+			if (axisType === 'x') {
+				const date = figureArguments[`EventMarkersEventDate${i}`];
+				layout.shapes = layout.shapes || [];
+				layout.shapes.push({
+					type: 'line',
+					xref: 'x',
+					yref: 'paper', // "paper" makes it stretch top-to-bottom
+					x0: date,
+					x1: date,
+					y0: 0, // bottom edge of the plotting area
+					y1: 1, // top edge of the plotting area
+					line: {
+						color,
+						width: 2,
 						dash: lineType,
-                    }
-                });
-            }
-        }
-        
-    }
-    return Plotly.react(plotDiv, [...overlays, ...mainDataTraces], layout);
-    //Plotly.react(plotDiv, [...mainDataTraces, ...overlays], layout);
+					},
+				});
+			}
+			if (axisType === 'y') {
+				const yValue = parseFloat(
+					figureArguments[`EventMarkersEventYValue${i}`],
+					10
+				);
+				// const yArray = Array(plotlyX.length).fill(yValue);
+				layout.shapes = layout.shapes || [];
+				layout.shapes.push({
+					type: 'line',
+					xref: 'paper', // "paper" means 0–1 relative to full width
+					yref: 'y',
+					x0: 0, // start at left edge of plot
+					x1: 1, // end at right edge of plot
+					y0: yValue,
+					y1: yValue,
+					line: {
+						color,
+						width: 2,
+						dash: lineType,
+					},
+				});
+			}
+		}
+	}
+	return Plotly.react(plotDiv, [...overlays, ...mainDataTraces], layout);
+	//Plotly.react(plotDiv, [...mainDataTraces, ...overlays], layout);
 }
 
 /**
@@ -323,9 +391,9 @@ function injectOverlays(plotDiv, layout, mainDataTraces, figureArguments, dataTo
  *
  * @async
  * @function producePlotlyBarFigure
- * @param {string}        targetFigureElement                        - The ID of the target HTML element where the chart will be appended.
- * @param {string}        interactive_arguments                      - A JSON string containing the configuration arguments for the chart.
- * @param {string|null}   postID                                     - The WordPress post ID. If null, the function attempts to retrieve the post ID from the admin interface.
+ * @param {string}      targetFigureElement  - The ID of the target HTML element where the chart will be appended.
+ * @param {string}      interactiveArguments - A JSON string containing the configuration arguments for the chart.
+ * @param {string|null} postID               - The WordPress post ID. If null, the function attempts to retrieve the post ID from the admin interface.
  *
  * @throws {Error} Throws an error if there is an issue with network requests or data processing.
  *
@@ -355,97 +423,109 @@ function injectOverlays(plotDiv, layout, mainDataTraces, figureArguments, dataTo
  *
  * @see {@link https://plotly.com/javascript/} for more information about Plotly.
  *
- * @param {Object}        figureArguments                            - Parsed configuration arguments for the chart.
- * @param {number}        figureArguments.NumberOfBars               - The number of bars to display in the chart.
- * @param {string}        figureArguments.XAxis                      - The column name for the X-axis data.
- * @param {string}        figureArguments.YAxisTitle                 - The title for the Y-axis.
- * @param {string}        figureArguments.showGrid                   - Whether to show grid lines ("on" or "off").
- * @param {string}        figureArguments.graphTicks                 - Whether to show graph ticks ("on" or "off").
- * @param {string}        figureArguments.StackedBarColumns          - Whether bars should be stacked ("on" or "off").
- * @param {string}        figureArguments.Bar{n}                     - The column name for the Y-axis data of the nth bar.
- * @param {string}        figureArguments.Bar{n}Color                - The color of the nth bar.
- * @param {string}        figureArguments.Bar{n}Title                - The title of the nth bar.
- * @param {string}        figureArguments.Bar{n}Stacked              - Whether the nth bar is stacked ("on" or "off").
- * @param {string}        figureArguments.Bar{n}Legend               - Whether to show the legend for the nth bar ("on" or "off").
- * @param {string}        figureArguments.Bar{n}FillType             - The fill pattern for the nth bar.
- * @param {string}        figureArguments.Bar{n}Percentiles          - Whether to show percentiles for the nth bar ("on" or "off").
- * @param {string}        figureArguments.Bar{n}Mean                 - Whether to show the mean line for the nth bar ("on" or "off").
- * @param {string}        figureArguments.Bar{n}MeanField            - The column name for the mean values of the nth bar.
- * @param {string}        figureArguments.Bar{n}ErrorBars            - Whether to show error bars for the nth bar ("on" or "off").
- * @param {string}        figureArguments.Bar{n}ErrorBarsInputValues - The column name for error bar values or "auto".
- * @param {string}        figureArguments.Bar{n}ErrorBarsType        - "symmetric" (default) or "asymmetric".
- * @param {string}        figureArguments.Bar{n}ErrorBarsUpperInputValues - Upper error distances column or "auto".
- * @param {string}        figureArguments.Bar{n}ErrorBarsLowerInputValues - Lower error distances column or "auto".
- * @param {string}        figureArguments.Bar{n}ErrorBarsColor       - The color of the error bars for the nth bar.
+ * @param {Document}    [targetDocument]     - The document to render into. Defaults to `document`.
+ * @param {string}      [plotlyDivID]        - Optional ID for the Plotly div.
  *
- * @param {Object}        layout                                     - The layout configuration for the Plotly chart.
- * @param {string}        layout.barmode                             - The bar mode ("stack" or "group").
- * @param {Object}        layout.xaxis                               - Configuration for the X-axis.
- * @param {Object}        layout.yaxis                               - Configuration for the Y-axis.
- * @param {Object}        layout.legend                              - Configuration for the chart legend.
+ *                                           Settings read from `interactiveArguments` (N is the bar number):
+ *                                           - `NumberOfBars` (number): The number of bars to display in the chart.
+ *                                           - `XAxis` (string): The column name for the X-axis data.
+ *                                           - `YAxisTitle` (string): The title for the Y-axis.
+ *                                           - `showGrid` (string): Whether to show grid lines ("on" or "off").
+ *                                           - `graphTicks` (string): Whether to show graph ticks ("on" or "off").
+ *                                           - `StackedBarColumns` (string): Whether bars should be stacked ("on" or "off").
+ *                                           - `BarN` (string): The column name for the Y-axis data of the nth bar.
+ *                                           - `BarNColor` (string): The color of the nth bar.
+ *                                           - `BarNTitle` (string): The title of the nth bar.
+ *                                           - `BarNStacked` (string): Whether the nth bar is stacked ("on" or "off").
+ *                                           - `BarNLegend` (string): Whether to show the legend for the nth bar ("on" or "off").
+ *                                           - `BarNFillType` (string): The fill pattern for the nth bar.
+ *                                           - `BarNPercentiles` (string): Whether to show percentiles for the nth bar ("on" or "off").
+ *                                           - `BarNMean` (string): Whether to show the mean line for the nth bar ("on" or "off").
+ *                                           - `BarNMeanField` (string): The column name for the mean values of the nth bar.
+ *                                           - `BarNErrorBars` (string): Whether to show error bars for the nth bar ("on" or "off").
+ *                                           - `BarNErrorBarsInputValues` (string): The column name for error bar values or "auto".
+ *                                           - `BarNErrorBarsType` (string): "symmetric" (default) or "asymmetric".
+ *                                           - `BarNErrorBarsUpperInputValues` (string): Upper error distances column or "auto".
+ *                                           - `BarNErrorBarsLowerInputValues` (string): Lower error distances column or "auto".
+ *                                           - `BarNErrorBarsColor` (string): The color of the error bars for the nth bar.
  *
- * @param {Object}        config                                     - The rendering configuration for the Plotly chart.
- * @param {boolean}       config.responsive                          - Whether the chart is responsive to window resizing.
- * @param {string}        config.renderer                            - The rendering mode ("svg" or "webgl").
- * @param {boolean}       config.displayModeBar                      - Whether to display the mode bar.
- * @param {Array<string>} config.modeBarButtonsToRemove              - List of mode bar buttons to remove.
+ *                                           Plotly layout built here:
+ *                                           - `barmode` (string): The bar mode ("stack" or "group").
+ *                                           - `xaxis` (Object): Configuration for the X-axis.
+ *                                           - `yaxis` (Object): Configuration for the Y-axis.
+ *                                           - `legend` (Object): Configuration for the chart legend.
+ *
+ *                                           Plotly config built here:
+ *                                           - `responsive` (boolean): Whether the chart is responsive to window resizing.
+ *                                           - `renderer` (string): The rendering mode ("svg" or "webgl").
+ *                                           - `displayModeBar` (boolean): Whether to display the mode bar.
+ *                                           - `modeBarButtonsToRemove` (Array<string>): List of mode bar buttons to remove.
  */
-export async function producePlotlyBarFigure(targetFigureElement, interactive_arguments, postID, targetDocument = document, plotlyDivID){
-    try {
+export async function producePlotlyBarFigure(
+	targetFigureElement,
+	interactiveArguments,
+	postID,
+	targetDocument = document,
+	plotlyDivID
+) {
+	try {
 		const renderDocument = targetDocument || document;
-        await loadPlotlyScript(); // ensures Plotly is ready
+		await loadPlotlyScript(); // ensures Plotly is ready
 
-        const rawField = interactive_arguments;
-        const figureArguments = Object.fromEntries(JSON.parse(rawField));
-        const rootURL = window.location.origin;
+		const rawField = interactiveArguments;
+		const figureArguments = Object.fromEntries(JSON.parse(rawField));
+		const rootURL = window.location.origin;
 		let figureID = '';
 
-        //Rest call to get uploaded_path_json
-        if (postID == null) {
-            // ADMIN SIDE POST ID GRAB
-            figureID = document.getElementsByName("post_ID")[0].value;
-            ////console.log("figureID ADMIN:", figureID);
-        }
-        if (postID != null) {
-            // THEME SIDE POST ID GRAB
-            figureID = postID;
-            ////console.log("figureID THEME:", figureID);
-        }
+		//Rest call to get uploaded_path_json
+		if (postID === null || postID === undefined) {
+			// ADMIN SIDE POST ID GRAB
+			figureID = document.getElementsByName('post_ID')[0].value;
+			////console.log("figureID ADMIN:", figureID);
+		}
+		if (postID !== null && postID !== undefined) {
+			// THEME SIDE POST ID GRAB
+			figureID = postID;
+			////console.log("figureID THEME:", figureID);
+		}
 
-        // in fetch_tab_info in script.js, await render_tab_info & await new Promise were added to give each run of producePlotlyBarFigure a chance to finish running before the next one kicked off
-        // producePlotlyBarFigure used to fail here because the script was running before the previous iteration finished. 
-        const data = await fetchFigureUploadMetadata(figureID);
-        const uploaded_path_json = data.uploaded_path_json;
+		// in fetch_tab_info in script.js, await render_tab_info & await new Promise were added to give each run of producePlotlyBarFigure a chance to finish running before the next one kicked off
+		// producePlotlyBarFigure used to fail here because the script was running before the previous iteration finished.
+		const data = await fetchFigureUploadMetadata(figureID);
+		const uploadedPathJson = data.uploaded_path_json;
 
-        const restOfURL = "/wp-content" + uploaded_path_json.split("wp-content")[1];
-        const finalURL = rootURL + restOfURL;
-        
-        const rawResponse = await fetch(finalURL);
-        if (!rawResponse.ok) {
-            throw new Error('Network response was not ok');
-        }
-        
-        const responseJson = await rawResponse.json();
-        const dataToBePlotted = responseJson.data;
-        if (['date', 'year'].includes(figureArguments.XAxisDataType) && Array.isArray(dataToBePlotted[figureArguments.XAxis])) {
-            dataToBePlotted[figureArguments.XAxis] = dataToBePlotted[figureArguments.XAxis].map(normalizeBarDate);
-        }
+		const restOfURL =
+			'/wp-content' + uploadedPathJson.split('wp-content')[1];
+		const finalURL = rootURL + restOfURL;
 
+		const rawResponse = await fetch(finalURL);
+		if (!rawResponse.ok) {
+			throw new Error('Network response was not ok');
+		}
 
-        //Important for blocks to work - We need one to work with the document from the block and one for the regular document the function normally runs in.
+		const responseJson = await rawResponse.json();
+		const dataToBePlotted = responseJson.data;
+		if (
+			['date', 'year'].includes(figureArguments.XAxisDataType) &&
+			Array.isArray(dataToBePlotted[figureArguments.XAxis])
+		) {
+			dataToBePlotted[figureArguments.XAxis] =
+				dataToBePlotted[figureArguments.XAxis].map(normalizeBarDate);
+		}
+
+		//Important for blocks to work - We need one to work with the document from the block and one for the regular document the function normally runs in.
 		let newDiv;
 		if (!targetDocument) {
-        	newDiv = document.createElement('div');
+			newDiv = document.createElement('div');
 		}
 		if (targetDocument) {
-        	newDiv = renderDocument.createElement('div');
+			newDiv = renderDocument.createElement('div');
 		}
 
-        newDiv.id = plotlyDivID
-        newDiv.classList.add("container", `figure_interactive${figureID}`);
+		newDiv.id = plotlyDivID;
+		newDiv.classList.add('container', `figure_interactive${figureID}`);
 
-		
-		let targetElement = await waitForElementById(targetFigureElement);
+		const targetElement = await waitForElementById(targetFigureElement);
 		targetElement.appendChild(newDiv);
 		// let targetElement;
 		// if (!targetDocument) {
@@ -456,133 +536,169 @@ export async function producePlotlyBarFigure(targetFigureElement, interactive_ar
 		// 	targetElement = renderDocument.getElementById(targetFigureElement);
 		// 	targetElement.appendChild(newDiv);
 		// }
-		
-		const numBars = figureArguments['NumberOfBars'];
 
 		let plotlyX;
 		let plotlyY;
-		let columnXHeader;
-		let columnYHeader;
-		let targetBarColumn;
-		let singleBarPlotly;
-		let allBarsPlotly = [];
-		let shapesForLayout = [];
+		const allBarsPlotly = [];
 
-		const barStackedByX = figureArguments['StackedBarColumns'] === 'on';
+		const barStackedByX = figureArguments.StackedBarColumns === 'on';
 
 		//Shows the grid lines if it is set to 'on' in the figure arguments
-		const showGrid = figureArguments['showGrid'];
-		if (showGrid === 'on') {
-			var showGridBool = true;     
-		} else {
-			var showGridBool = false;     
-		}
+		const showGrid = figureArguments.showGrid;
+		const showGridBool = showGrid === 'on';
 
 		//Shows the graph ticks on the outside if it is set to 'on' in the figure arguments
-		const graphTicks = figureArguments['graphTicks'];
-		if (graphTicks === 'on') {
-			var graphTickModeBool = '';
-			var graphTickPositionBool = '';       
-		} else {
-			var graphTickModeBool = 'auto';
-			var graphTickPositionBool = 'outside';    
-		}
+		const graphTicks = figureArguments.graphTicks;
+		const graphTickModeBool = graphTicks === 'on' ? '' : 'auto';
+		const graphTickPositionBool = graphTicks === 'on' ? '' : 'outside';
 
-		for (let i = 1; i <= figureArguments['NumberOfBars']; i++) {
-
+		for (let i = 1; i <= figureArguments.NumberOfBars; i++) {
 			try {
 				const targetBarColumn = 'Bar' + i;
-				const columnXHeader = figureArguments['XAxis'];
+				const columnXHeader = figureArguments.XAxis;
 				const columnYHeader = figureArguments[targetBarColumn];
 
 				const isStacked = figureArguments[targetBarColumn + 'Stacked'];
-				const StackedSeparatorColor = figureArguments[targetBarColumn + 'StackedSeparatorLineColor'];
+				const StackedSeparatorColor =
+					figureArguments[
+						targetBarColumn + 'StackedSeparatorLineColor'
+					];
 				const showLegend = figureArguments[targetBarColumn + 'Legend'];
 				const showLegendBool = showLegend === 'on';
 				const fillType = figureArguments[targetBarColumn + 'FillType'];
 
-
-				const dateFormat = figureArguments['XAxisFormat'];
+				const dateFormat = figureArguments.XAxisFormat;
 				let xHoverFormat = '';
 
 				switch (dateFormat) {
-				case 'YYYY':
-					xHoverFormat = '%Y';
-					break;
-				case 'YYYY-MM':
-					xHoverFormat = '%Y-%m';
-					break;
-				case 'YYYY-MM-DD':
-					xHoverFormat = '%Y-%m-%d';
-					break;
-				default:
-					xHoverFormat = ''; // fallback to raw
+					case 'YYYY':
+						xHoverFormat = '%Y';
+						break;
+					case 'YYYY-MM':
+						xHoverFormat = '%Y-%m';
+						break;
+					case 'YYYY-MM-DD':
+						xHoverFormat = '%Y-%m-%d';
+						break;
+					default:
+						xHoverFormat = ''; // fallback to raw
 				}
-				const categoryType = getBarDisplayAxisType(figureArguments, dataToBePlotted);
+				const categoryType = getBarDisplayAxisType(
+					figureArguments,
+					dataToBePlotted
+				);
 				const useDateHover = categoryType === 'date' && xHoverFormat;
-				const xHoverValue = useDateHover ? `%{x|${xHoverFormat}}` : '%{x}';
+				const xHoverValue = useDateHover
+					? `%{x|${xHoverFormat}}`
+					: '%{x}';
 				const hoverLabels = {
-					categoryLabel: columnXHeader === 'None' ? null : figureArguments['XAxisTitle'] || columnXHeader,
-					seriesLabel: figureArguments[targetBarColumn + 'Title'] || columnYHeader,
-					valueLabel: figureArguments['YAxisTitle'],
+					categoryLabel:
+						columnXHeader === 'None'
+							? null
+							: figureArguments.XAxisTitle || columnXHeader,
+					seriesLabel:
+						figureArguments[targetBarColumn + 'Title'] ||
+						columnYHeader,
+					valueLabel: figureArguments.YAxisTitle,
 				};
 
 				//console.log('fillType', fillType);
 
 				function lightenColor(hex, factor = 0.2) {
 					const rgb = parseInt(hex.slice(1), 16);
-					const r = Math.min(255, Math.floor(((rgb >> 16) & 0xff) + 255 * factor));
-					const g = Math.min(255, Math.floor(((rgb >> 8) & 0xff) + 255 * factor));
-					const b = Math.min(255, Math.floor((rgb & 0xff) + 255 * factor));
+					const r = Math.min(
+						255,
+						// Bit shifts unpack the RGB channels of a hex color.
+						// eslint-disable-next-line no-bitwise
+						Math.floor(((rgb >> 16) & 0xff) + 255 * factor)
+					);
+					const g = Math.min(
+						255,
+						// Bit shifts unpack the RGB channels of a hex color.
+						// eslint-disable-next-line no-bitwise
+						Math.floor(((rgb >> 8) & 0xff) + 255 * factor)
+					);
+					const b = Math.min(
+						255,
+						// Bit shifts unpack the RGB channels of a hex color.
+						// eslint-disable-next-line no-bitwise
+						Math.floor((rgb & 0xff) + 255 * factor)
+					);
 					return `rgb(${r},${g},${b})`;
 				}
 
 				// === CASE: Individual Bar Column Stacking ===
 				if (isStacked === 'on' && columnXHeader !== 'None') {
-					console.log('// === CASE: Individual Bar Column Stacking ===');
+					console.log(
+						'// === CASE: Individual Bar Column Stacking ==='
+					);
 					const categories = dataToBePlotted[columnXHeader];
-					const values = dataToBePlotted[columnYHeader].map(val => parseFloat(val));
+					const values = dataToBePlotted[columnYHeader].map((val) =>
+						parseFloat(val)
+					);
 					const groupMap = {};
 					categories.forEach((cat, idx) => {
-						if (!groupMap[cat]) groupMap[cat] = 0;
+						if (!groupMap[cat]) {
+							groupMap[cat] = 0;
+						}
 						groupMap[cat] += !isNaN(values[idx]) ? values[idx] : 0;
 					});
 
-					const xValue = figureArguments[targetBarColumn + 'Title'] || `Bar ${i}`;
-					Object.entries(groupMap).forEach(([stackCategory, val], j) => {
-						allBarsPlotly.push({
-							x: [xValue],
-							y: [val],
-							type: 'bar',
-							name: `${stackCategory} ${xValue}`,
-							showlegend: showLegendBool,
-							marker: {
-								color: lightenColor(figureArguments[targetBarColumn + 'Color'], j * 0.05),
-								line: {
-									width: 1,
-									color: StackedSeparatorColor
+					const xValue =
+						figureArguments[targetBarColumn + 'Title'] ||
+						`Bar ${i}`;
+					Object.entries(groupMap).forEach(
+						([stackCategory, val], j) => {
+							allBarsPlotly.push({
+								x: [xValue],
+								y: [val],
+								type: 'bar',
+								name: `${stackCategory} ${xValue}`,
+								showlegend: showLegendBool,
+								marker: {
+									color: lightenColor(
+										figureArguments[
+											targetBarColumn + 'Color'
+										],
+										j * 0.05
+									),
+									line: {
+										width: 1,
+										color: StackedSeparatorColor,
+									},
+									pattern: {
+										shape: fillType,
+										size: 4,
+										solidity: 0.5,
+									},
 								},
-								pattern: { shape: fillType, size: 4, solidity: 0.5 }
-							},
-							//hovertemplate: `${columnXHeader}: ${stackCategory}`
+								//hovertemplate: `${columnXHeader}: ${stackCategory}`
 								customdata: [stackCategory],
 								hovertemplate: buildBarHover({
 									...hoverLabels,
 									categoryLabel: columnXHeader,
-									categoryValue: useDateHover ? `%{customdata|${xHoverFormat}}` : '%{customdata}',
-								})
-
-						});
-					});
+									categoryValue: useDateHover
+										? `%{customdata|${xHoverFormat}}`
+										: '%{customdata}',
+								}),
+							});
+						}
+					);
 				}
 
 				// === CASE: Single Bar (no X axis) ===
 				else if (columnXHeader === 'None') {
 					console.log(' // === CASE: Single Bar (no X axis) ===');
-					plotlyX = [figureArguments[targetBarColumn + 'Title'] || `Bar ${i}`];
-					let sumY = dataToBePlotted[columnYHeader].map(val => parseFloat(val)).filter(val => !isNaN(val)).reduce((a, b) => a + b, 0);
+					plotlyX = [
+						figureArguments[targetBarColumn + 'Title'] ||
+							`Bar ${i}`,
+					];
+					const sumY = dataToBePlotted[columnYHeader]
+						.map((val) => parseFloat(val))
+						.filter((val) => !isNaN(val))
+						.reduce((a, b) => a + b, 0);
 					plotlyY = [sumY];
-					
+
 					console.log('plotlyX:', plotlyX);
 					console.log('plotlyY:', plotlyY);
 
@@ -600,15 +716,20 @@ export async function producePlotlyBarFigure(targetFigureElement, interactive_ar
 					// });
 				}
 
-
 				// === CASE: Stacked across columns by X axis ===
 				else if (barStackedByX && columnXHeader !== 'None') {
-					console.log(' // === CASE: Stacked across columns by X axis ===');
+					console.log(
+						' // === CASE: Stacked across columns by X axis ==='
+					);
 					const categories = dataToBePlotted[columnXHeader];
-					const values = dataToBePlotted[columnYHeader].map(val => parseFloat(val));
+					const values = dataToBePlotted[columnYHeader].map((val) =>
+						parseFloat(val)
+					);
 					const groupMap = {};
 					categories.forEach((cat, idx) => {
-						if (!groupMap[cat]) groupMap[cat] = 0;
+						if (!groupMap[cat]) {
+							groupMap[cat] = 0;
+						}
 						groupMap[cat] += !isNaN(values[idx]) ? values[idx] : 0;
 					});
 
@@ -631,12 +752,18 @@ export async function producePlotlyBarFigure(targetFigureElement, interactive_ar
 
 				// === CASE: Separate columns side-by-side per bar ===
 				else {
-					console.log('// === CASE: Separate columns side-by-side per bar ===');
+					console.log(
+						'// === CASE: Separate columns side-by-side per bar ==='
+					);
 					const categories = dataToBePlotted[columnXHeader];
-					const values = dataToBePlotted[columnYHeader].map(val => parseFloat(val));
+					const values = dataToBePlotted[columnYHeader].map((val) =>
+						parseFloat(val)
+					);
 					const groupMap = {};
 					categories.forEach((cat, idx) => {
-						if (!groupMap[cat]) groupMap[cat] = 0;
+						if (!groupMap[cat]) {
+							groupMap[cat] = 0;
+						}
 						groupMap[cat] += !isNaN(values[idx]) ? values[idx] : 0;
 					});
 
@@ -644,8 +771,6 @@ export async function producePlotlyBarFigure(targetFigureElement, interactive_ar
 					////console.log(plotlyX);
 					plotlyY = Object.values(groupMap);
 					////console.log(plotlyY);
-
-
 
 					// allBarsPlotly.push({
 					//     x: plotlyX,
@@ -659,18 +784,19 @@ export async function producePlotlyBarFigure(targetFigureElement, interactive_ar
 					//     hovertemplate: `${figureArguments['XAxisTitle']}: %{x}<br>${figureArguments['YAxisTitle']}: %{y}`
 					// });
 				}
-				
-				//Percentiles and Mean lines
-				const showPercentiles = figureArguments[targetBarColumn + 'Percentiles'];
-				const showMean = figureArguments[targetBarColumn + 'Mean'];
-				const showMean_ValuesOpt = figureArguments[targetBarColumn + 'MeanField'];
-				if (showPercentiles === 'on' || showMean === 'on') {
 
+				//Percentiles and Mean lines
+				const showPercentiles =
+					figureArguments[targetBarColumn + 'Percentiles'];
+				const showMean = figureArguments[targetBarColumn + 'Mean'];
+				const showMeanValuesOpt =
+					figureArguments[targetBarColumn + 'MeanField'];
+				if (showPercentiles === 'on' || showMean === 'on') {
 					//Calculate Percentiles (Auto Calculated) based on dataset Y-axis values
 					//Do we want to be able to set high and low bounds per point here? (That wouldn't make sense to me)
 					const p10 = computePercentile(plotlyY, 10);
 					const p90 = computePercentile(plotlyY, 90);
-					const filteredX = plotlyX.filter(item => item !== "");
+					const filteredX = plotlyX.filter((item) => item !== '');
 					const xMinPercentile = Math.min(...filteredX);
 					const xMaxPercentile = Math.max(...filteredX);
 					if (showPercentiles === 'on') {
@@ -678,112 +804,156 @@ export async function producePlotlyBarFigure(targetFigureElement, interactive_ar
 							x: [xMinPercentile, xMaxPercentile],
 							y: [p10, p10],
 							mode: 'lines',
-							line: { dash: 'dot', color: figureArguments[targetBarColumn + 'Color'] + '60'},
+							line: {
+								dash: 'dot',
+								color:
+									figureArguments[targetBarColumn + 'Color'] +
+									'60',
+							},
 							name: `${figureArguments[targetBarColumn + 'Title']} 10th Percentile (Bottom)`,
 							type: 'scatter',
 							visible: true,
-							showlegend: false
+							showlegend: false,
 						});
 						allBarsPlotly.push({
 							x: [xMinPercentile, xMaxPercentile],
 							y: [p90, p90],
 							mode: 'lines',
-							line: { dash: 'dot', color: figureArguments[targetBarColumn + 'Color'] + '60'},
+							line: {
+								dash: 'dot',
+								color:
+									figureArguments[targetBarColumn + 'Color'] +
+									'60',
+							},
 							name: `${figureArguments[targetBarColumn + 'Title']} 10th & 90th Percentile`,
 							type: 'scatter',
 							visible: true,
-							showlegend: showLegendBool
+							showlegend: showLegendBool,
 						});
 					}
 
 					// Calculate mean
 
 					//Calculate mean (Auto Calculated) based on dataset Y-axis values
-					if (showMean_ValuesOpt === 'auto' && showMean === 'on') {
+					if (showMeanValuesOpt === 'auto' && showMean === 'on') {
 						// const mean = plotlyY.reduce((a, b) => a + b, 0) / plotlyY.length;
-						let plotlyYSafeArray = plotlyY.map(value => value === "NA" ? 0 : value);
-						let plotlyYSafeArrayLength = plotlyY.filter(value => value !== null && value !== "NA").length;
-						const mean = plotlyYSafeArray.reduce((a, b) => a + b, 0) / plotlyYSafeArrayLength;
-						const filteredX = plotlyX.filter(item => item !== "");
-						
+						const plotlyYSafeArray = plotlyY.map((value) =>
+							value === 'NA' ? 0 : value
+						);
+						const plotlyYSafeArrayLength = plotlyY.filter(
+							(value) => value !== null && value !== 'NA'
+						).length;
+						const mean =
+							plotlyYSafeArray.reduce((a, b) => a + b, 0) /
+							plotlyYSafeArrayLength;
+						const nonEmptyX = plotlyX.filter((item) => item !== '');
+
 						let xMin;
 						let xMax;
-						xMin = Math.min(...filteredX);
-						xMax = Math.max(...filteredX);
+						xMin = Math.min(...nonEmptyX);
+						xMax = Math.max(...nonEmptyX);
 						if (isNaN(xMin) || isNaN(xMax)) {
-							xMin = new Date(filteredX[0]);
-							xMax = new Date(filteredX[filteredX.length - 1]);
+							xMin = new Date(nonEmptyX[0]);
+							xMax = new Date(nonEmptyX[nonEmptyX.length - 1]);
 						}
 
 						allBarsPlotly.push({
 							x: [xMin, xMax],
 							y: [mean, mean],
 							mode: 'lines',
-							line: { dash: 'solid', color: figureArguments[targetBarColumn + 'Color'] + '60'},
+							line: {
+								dash: 'solid',
+								color:
+									figureArguments[targetBarColumn + 'Color'] +
+									'60',
+							},
 							name: `${figureArguments[targetBarColumn + 'Title']} Mean`,
 							type: 'scatter',
 							visible: true,
-							showlegend: showLegendBool
+							showlegend: showLegendBool,
 						});
 					}
 					//Get mean from the spreadsheet (values imported from spreadsheet per point in dataset)
-					if (showMean_ValuesOpt != 'auto' && showMean === 'on') {
-						const ExistingMeanValue = dataToBePlotted[showMean_ValuesOpt].filter(item => item !== "");
-						const mean = ExistingMeanValue.reduce((a, b) => a + b, 0) / ExistingMeanValue.length;
-						const filteredX = plotlyX.filter(item => item !== "");
-						
+					if (showMeanValuesOpt !== 'auto' && showMean === 'on') {
+						const ExistingMeanValue = dataToBePlotted[
+							showMeanValuesOpt
+						].filter((item) => item !== '');
+						const mean =
+							ExistingMeanValue.reduce((a, b) => a + b, 0) /
+							ExistingMeanValue.length;
+						const nonEmptyX = plotlyX.filter((item) => item !== '');
+
 						let xMin;
 						let xMax;
-						xMin = Math.min(...filteredX);
-						xMax = Math.max(...filteredX);
+						xMin = Math.min(...nonEmptyX);
+						xMax = Math.max(...nonEmptyX);
 						if (isNaN(xMin) || isNaN(xMax)) {
-							xMin = new Date(filteredX[0]);
-							xMax = new Date(filteredX[filteredX.length - 1]);
+							xMin = new Date(nonEmptyX[0]);
+							xMax = new Date(nonEmptyX[nonEmptyX.length - 1]);
 						}
-						
+
 						allBarsPlotly.push({
 							x: [xMin, xMax],
 							y: [mean, mean],
 							mode: 'lines',
-							line: { dash: 'solid', color: figureArguments[targetBarColumn + 'Color'] + '60'},
+							line: {
+								dash: 'solid',
+								color:
+									figureArguments[targetBarColumn + 'Color'] +
+									'60',
+							},
 							name: `${figureArguments[targetBarColumn + 'Title']} Mean`,
 							type: 'scatter',
 							visible: true,
-							showlegend: showLegendBool
+							showlegend: showLegendBool,
 						});
 					}
 				}
 				// Error values are distances above and below each data point.
-				const showError = figureArguments[targetBarColumn + 'ErrorBars'];
-				const asymmetricError = figureArguments[targetBarColumn + 'ErrorBarsType'] === 'asymmetric';
-				let error_y;
+				const showError =
+					figureArguments[targetBarColumn + 'ErrorBars'];
+				const asymmetricError =
+					figureArguments[targetBarColumn + 'ErrorBarsType'] ===
+					'asymmetric';
+				let errorY;
 				if (showError === 'on') {
 					const readErrorValues = (field) => {
-						const column = figureArguments[targetBarColumn + field] || 'auto';
+						const column =
+							figureArguments[targetBarColumn + field] || 'auto';
 						if (column === 'auto') {
-							return new Array(plotlyY.length).fill(computeStandardDeviation(plotlyY));
+							return new Array(plotlyY.length).fill(
+								computeStandardDeviation(plotlyY)
+							);
 						}
-						return (dataToBePlotted[column] || []).map(val => parseFloat(val));
+						return (dataToBePlotted[column] || []).map((val) =>
+							parseFloat(val)
+						);
 					};
-					error_y = {
+					errorY = {
 						type: 'data',
 						visible: true,
-						color: figureArguments[targetBarColumn + 'ErrorBarsColor'] || '#000',
+						color:
+							figureArguments[
+								targetBarColumn + 'ErrorBarsColor'
+							] || '#000',
 						thickness: 1,
-						width: 5
+						width: 5,
 					};
 					if (asymmetricError) {
 						// Separate error distances above and below the line.
-						error_y.symmetric = false;
-						error_y.array = readErrorValues('ErrorBarsUpperInputValues');
-						error_y.arrayminus = readErrorValues('ErrorBarsLowerInputValues');
+						errorY.symmetric = false;
+						errorY.array = readErrorValues(
+							'ErrorBarsUpperInputValues'
+						);
+						errorY.arrayminus = readErrorValues(
+							'ErrorBarsLowerInputValues'
+						);
 					} else {
 						// Use the same error distance in both directions (also for older saved figures).
-						error_y.symmetric = true;
-						error_y.array = readErrorValues('ErrorBarsInputValues');
+						errorY.symmetric = true;
+						errorY.array = readErrorValues('ErrorBarsInputValues');
 					}
 				}
-
 
 				if (!(isStacked === 'on' && columnXHeader !== 'None')) {
 					const trace = {
@@ -794,130 +964,153 @@ export async function producePlotlyBarFigure(targetFigureElement, interactive_ar
 						showlegend: showLegendBool,
 						marker: {
 							color: figureArguments[targetBarColumn + 'Color'],
-							pattern: { shape: fillType, size: 4, solidity: 0.5 }
+							pattern: {
+								shape: fillType,
+								size: 4,
+								solidity: 0.5,
+							},
 						},
 						//hovertemplate: `${figureArguments['XAxisTitle'] || ''}: %{x}<br>${figureArguments['YAxisTitle'] || ''}: %{y}`,
-							hovertemplate: buildBarHover({ ...hoverLabels, categoryValue: xHoverValue }),
-						...(error_y ? { error_y } : {})
+						hovertemplate: buildBarHover({
+							...hoverLabels,
+							categoryValue: xHoverValue,
+						}),
+						...(errorY ? { error_y: errorY } : {}),
 					};
 					allBarsPlotly.push(trace);
 				}
 			} catch {
 				return;
-			}            
+			}
 		}
 
 		// Set layout barmode based on stacked column option
-		var layout = {
+		const layout = {
 			barmode: barStackedByX ? 'stack' : 'group',
-				xaxis: {
-					type: getBarDisplayAxisType(figureArguments, dataToBePlotted),
-					title: { text: figureArguments['XAxisTitle'] || '' },
+			xaxis: {
+				type: getBarDisplayAxisType(figureArguments, dataToBePlotted),
+				title: { text: figureArguments.XAxisTitle || '' },
 				linecolor: 'black',
 				linewidth: 1,
-				tickmode: 'array',
 				tickangle: -45,
 				automargin: true,
-				range: [figureArguments['XAxisLowBound'], figureArguments['XAxisHighBound']],
+				range: [
+					figureArguments.XAxisLowBound,
+					figureArguments.XAxisHighBound,
+				],
 				tickmode: graphTickModeBool,
 				ticks: graphTickPositionBool,
-                ...getBarAxisOptions(figureArguments, dataToBePlotted)
+				...getBarAxisOptions(figureArguments, dataToBePlotted),
 			},
 			yaxis: {
-				title: { text: figureArguments['YAxisTitle'] || '' },
+				title: { text: figureArguments.YAxisTitle || '' },
 				linecolor: 'black',
 				linewidth: 1,
 				rangemode: 'tozero',
-				autorange: figureArguments['YAxisLowBound'] === '' && figureArguments['YAxisHighBound'] === '' ? true : false,
-				range: (
-					figureArguments['YAxisLowBound'] !== '' && figureArguments['YAxisHighBound'] !== ''
-					? [parseFloat(figureArguments['YAxisLowBound']), parseFloat(figureArguments['YAxisHighBound'])]
-					: undefined
-				),
+				autorange:
+					figureArguments.YAxisLowBound === '' &&
+					figureArguments.YAxisHighBound === ''
+						? true
+						: false,
+				range:
+					figureArguments.YAxisLowBound !== '' &&
+					figureArguments.YAxisHighBound !== ''
+						? [
+								parseFloat(figureArguments.YAxisLowBound),
+								parseFloat(figureArguments.YAxisHighBound),
+							]
+						: undefined,
 				tickmode: graphTickModeBool,
 				ticks: graphTickPositionBool,
-				showgrid: showGridBool
+				showgrid: showGridBool,
 			},
 			legend: {
 				orientation: 'h',
 				y: 1.1,
 				x: 0.5,
 				xanchor: 'center',
-				yanchor: 'bottom'
+				yanchor: 'bottom',
 			},
 			autosize: true,
 			margin: { t: 60, b: 60, l: 60, r: 60 },
-			cliponaxis: true
+			cliponaxis: true,
 		};
-					
 
 		const config = {
-		responsive: true,  // This makes the plot resize with the browser window
-		renderer: 'svg',
-		displayModeBar: true,
-		displaylogo: false,
-		modeBarButtonsToRemove: [
-			'zoom2d', 'lasso2d', 'autoScale2d',
-			'hoverClosestCartesian', 'hoverCompareCartesian' //'toImage', 'resetScale2d', 'select2d'
-		],
-		// modeBarButtonsToAdd: [
-		// 	createFullscreenButton(Plotly),
-		// ],
-
+			responsive: true, // This makes the plot resize with the browser window
+			renderer: 'svg',
+			displayModeBar: true,
+			displaylogo: false,
+			modeBarButtonsToRemove: [
+				'zoom2d',
+				'lasso2d',
+				'autoScale2d',
+				'hoverClosestCartesian',
+				'hoverCompareCartesian', //'toImage', 'resetScale2d', 'select2d'
+			],
+			// modeBarButtonsToAdd: [
+			// 	createFullscreenButton(Plotly),
+			// ],
 		};
 
 		// Set up the plotlyDiv (The div the the plot will be rendered in)
-		let plotDiv = document.getElementById(plotlyDivID);
+		const plotDiv = document.getElementById(plotlyDivID);
 		// let plotDiv;
 		// if (!targetDocument) {
 		// 	plotDiv = document.getElementById(plotlyDivID);
 		// }
 		// if (targetDocument) {
 		// 	plotDiv = renderDocument.getElementById(plotlyDivID);
-		// }      
+		// }
 		pinPlotlyModebar(plotDiv);
-		plotDiv.style.setProperty("width", "100%", "important");
-		plotDiv.style.setProperty("max-width", "none", "important");
+		plotDiv.style.setProperty('width', '100%', 'important');
+		plotDiv.style.setProperty('max-width', 'none', 'important');
 
-						
 		// Create the plot with all lines
-		//Plotly.newPlot(plotlyDivID, allBarsPlotly, layout, config);  
+		//Plotly.newPlot(plotlyDivID, allBarsPlotly, layout, config);
 
 		try {
-						
 			// Create the plot with all lines
-			await Plotly.newPlot(plotDiv, allBarsPlotly, layout, config).then(() => {
-				// After the plot is created, inject overlays if any, this is here because you can only get overlays that span the entire yaxis after the graph has been rendered.
-				// You need the specific values for the entire yaxis
-				return injectOverlays(plotDiv, layout, allBarsPlotly, figureArguments, dataToBePlotted);
-			});
+			await Plotly.newPlot(plotDiv, allBarsPlotly, layout, config).then(
+				() => {
+					// After the plot is created, inject overlays if any, this is here because you can only get overlays that span the entire yaxis after the graph has been rendered.
+					// You need the specific values for the entire yaxis
+					return injectOverlays(
+						plotDiv,
+						layout,
+						allBarsPlotly,
+						figureArguments,
+						dataToBePlotted
+					);
+				}
+			);
 			Plotly.Plots.resize(plotDiv);
-
 
 			const savedFigure = {
 				data: plotDiv.data,
 				layout: plotDiv.layout,
-				config: config
+				config,
 			};
 
 			//When the graph is rendered in preview save the full arguments into the field.
 			if (window.location.href.includes('post.php')) {
 				//Save the plotly figure as an html file.
-					const figure_interactive_args_rendered = document.querySelector('textarea[data-depend-id="figure_interactive_args_rendered"]');
-					figure_interactive_args_rendered.value = JSON.stringify(savedFigure, null, 2);
-
+				const figureInteractiveArgsRendered = document.querySelector(
+					'textarea[data-depend-id="figure_interactive_args_rendered"]'
+				);
+				figureInteractiveArgsRendered.value = JSON.stringify(
+					savedFigure,
+					null,
+					2
+				);
 			}
 			// Also returned, for building bulk-imported figures on the Content Transfer page.
 			placePlotlyLegend(plotDiv, Plotly);
 			return savedFigure;
-		} catch {
-			return;
-		}
-
-
-    } catch (error) {
-        console.error('Error loading scripts:', error);
-    }
+		} catch {}
+	} catch (error) {
+		console.error('Error loading scripts:', error);
+	}
 }
 
 /**
@@ -946,11 +1139,11 @@ export async function producePlotlyBarFigure(targetFigureElement, interactive_ar
  * @throws {Error} This function does not throw errors but may fail silently if
  * required DOM elements are not present.
  *
- * @global
+ * Globals:
  * - `argumentsDefaultsBar` (optional): A global object containing default arguments
  *   for the interactive bar chart.
  *
- * @helper
+ * Helpers:
  * - `safeParseJSON(s)`: Safely parses a JSON string, returning `null` if parsing fails.
  * - `pairsToObject(pairs)`: Converts an array of key-value pairs to an object.
  * - `kvStringToObject(str)`: Converts a key-value string to an object.
@@ -959,13 +1152,13 @@ export async function producePlotlyBarFigure(targetFigureElement, interactive_ar
  * - `objectToPairsPreserveOrder(obj, currentPairs)`: Converts an object to an array of key-value pairs,
  *   preserving the order of keys from the current pairs.
  *
- * @DOM
+ * DOM:
  * - Reads the value of the "figure_interactive_arguments" field.
  * - Reads the value of the "NumberOfBars" input field to determine the number of bars.
  * - Writes the merged arguments back to the "figure_interactive_arguments" field.
  * - Calls `displayBarFields` to update the bar fields in the UI.
  *
- * @variables
+ * Variables:
  * - `field`: The DOM element representing the "figure_interactive_arguments" field.
  * - `currentStr`: The current value of the "figure_interactive_arguments" field.
  * - `defaultsStr`: The default arguments for the interactive bar chart.
@@ -1083,7 +1276,11 @@ function loadDefaultInteractiveBarArguments(jsonColumns) {
 			const isWithinBars = barPrefixes.some((prefix) =>
 				key.startsWith(prefix)
 			);
-			if (isWithinBars && key in defaultsObj && !/^Bar\d+Stacked$/.test(key)) {
+			if (
+				isWithinBars &&
+				key in defaultsObj &&
+				!/^Bar\d+Stacked$/.test(key)
+			) {
 				currentObj[key] = defaultsObj[key];
 			}
 		}
@@ -1098,16 +1295,16 @@ function loadDefaultInteractiveBarArguments(jsonColumns) {
 	const mergedPairs = objectToPairsPreserveOrder(currentObj, currentPairs);
 
 	// Write back EXACTLY as array-of-pairs JSON
-	const mergedPairs_string = JSON.stringify(mergedPairs);
+	const mergedPairsString = JSON.stringify(mergedPairs);
 
 	//console.log('interactive_arguments', currentStr);
 	//console.log('default_interactive_arguments', defaultsStr);
 	//console.log('mergedPairs_string', mergedPairs_string);
 
 	document.getElementsByName('figure_interactive_arguments')[0].value =
-		mergedPairs_string;
+		mergedPairsString;
 
-	displayBarFields(numberOfBars, jsonColumns, mergedPairs_string);
+	displayBarFields(numberOfBars, jsonColumns, mergedPairsString);
 }
 
 /**
@@ -1120,8 +1317,8 @@ function loadDefaultInteractiveBarArguments(jsonColumns) {
  * to update the underlying data model when fields are changed.
  *
  * @function plotlyBarParameterFields
- * @param {Object} jsonColumns           - An object representing available data columns, where keys are column identifiers and values are column names.
- * @param {Object} interactive_arguments - An object or JSON string containing previously saved form field values, used to prepopulate the GUI fields.
+ * @param {Object} jsonColumns          - An object representing available data columns, where keys are column identifiers and values are column names.
+ * @param {Object} interactiveArguments - An object or JSON string containing previously saved form field values, used to prepopulate the GUI fields.
  *
  * @description
  * The function performs the following steps:
@@ -1139,12 +1336,12 @@ function loadDefaultInteractiveBarArguments(jsonColumns) {
  * - Updates the value of the hidden input field named 'figure_interactive_arguments' when any field is changed.
  * - Calls `displayBarFields` to update bar-specific fields dynamically.
  *
- * @requires
+ * Requires:
  * - fillFormFieldValues: Function to retrieve saved values for form fields.
  * - logFormFieldValues: Function to update the hidden input with current form values.
  * - displayBarFields: Function to generate bar-specific configuration fields.
  *
- * @listens change - Updates the hidden input and UI when any field is changed.
+ * Listens for `change` events: updates the hidden input and UI when any field is changed.
  *
  * @example
  * // Example usage:
@@ -1152,288 +1349,326 @@ function loadDefaultInteractiveBarArguments(jsonColumns) {
  * const interactive_arguments = { XAxisTitle: "Year", NumberOfBars: 2 };
  * plotlyBarParameterFields(jsonColumns, interactive_arguments);
  *
- * @global
+ * Globals:
  * - Assumes the existence of a DOM element with ID 'graphGUI'.
  * - Assumes the existence of a hidden input named 'figure_interactive_arguments'.
  */
-function plotlyBarParameterFields(jsonColumns, interactive_arguments){
+function plotlyBarParameterFields(jsonColumns, interactiveArguments) {
+	const newDiv = document.createElement('div');
+	newDiv.id = 'secondaryGraphFields';
+	const targetElement = document.getElementById('graphGUI');
 
-  let newDiv = document.createElement("div");
-  newDiv.id = 'secondaryGraphFields';
-  const targetElement = document.getElementById('graphGUI');
+	let newRow;
+	let newColumn1;
+	let newColumn2;
 
-  let newRow;
-  let newColumn1;
-  let newColumn2;
+	//Add checkboxes for showgrid and graphTicks
+	const features = ['showGrid', 'graphTicks'];
+	const featureNames = [
+		'Show X&Y Lines on Grid',
+		'Remove Outside Graph Ticks',
+	];
+	for (let i = 0; i < features.length; i++) {
+		const feature = features[i];
+		const featureName = featureNames[i];
 
-  //Add checkboxes for showgrid and graphTicks
-    const features = ["showGrid", "graphTicks"];
-    const featureNames = ["Show X&Y Lines on Grid", "Remove Outside Graph Ticks"];
-    for (let i = 0; i < features.length; i++) {
-        const feature = features[i];
-        const featureName = featureNames[i];
+		const fieldRow = document.createElement('div');
+		fieldRow.classList.add('row', 'fieldPadding');
 
-        let newRow = document.createElement("div");
-        newRow.classList.add("row", "fieldPadding");
+		const fieldLabelColumn = document.createElement('div');
+		fieldLabelColumn.classList.add('col-3');
+		const fieldInputColumn = document.createElement('div');
+		fieldInputColumn.classList.add('col');
 
-        let newColumn1 = document.createElement("div");
-        newColumn1.classList.add("col-3");
-        let newColumn2 = document.createElement("div");
-        newColumn2.classList.add("col");
+		const label = document.createElement('label');
+		label.for = feature;
+		label.innerHTML = `${featureName}`;
+		const checkbox = document.createElement('input');
+		checkbox.type = 'checkbox';
+		checkbox.id = feature;
+		checkbox.name = 'plotFields';
 
-        let label = document.createElement("label");
-        label.for = feature;
-        label.innerHTML = `${featureName}`;
-        let checkbox = document.createElement("input");
-        checkbox.type = "checkbox";
-        checkbox.id = feature;
-        checkbox.name = "plotFields";
+		const fieldValueSaved = fillFormFieldValues(
+			checkbox.id,
+			interactiveArguments
+		);
+		checkbox.value = fieldValueSaved === 'on' ? 'on' : '';
+		checkbox.checked = fieldValueSaved === 'on';
 
-        let fieldValueSaved = fillFormFieldValues(checkbox.id, interactive_arguments);
-        checkbox.value = fieldValueSaved === 'on' ? 'on' : "";
-        checkbox.checked = fieldValueSaved === 'on';
+		// Toggle visibility dynamically
+		checkbox.addEventListener('change', function () {
+			checkbox.value = checkbox.checked ? 'on' : '';
+			logFormFieldValues();
+		});
 
-        // Toggle visibility dynamically
-        checkbox.addEventListener('change', function () {
-            checkbox.value = checkbox.checked ? 'on' : "";
-            logFormFieldValues();
-        });
+		fieldLabelColumn.appendChild(label);
+		fieldInputColumn.appendChild(checkbox);
+		fieldRow.append(fieldLabelColumn, fieldInputColumn);
+		newDiv.append(fieldRow);
 
-        newColumn1.appendChild(label);
-        newColumn2.appendChild(checkbox);
-        newRow.append(newColumn1, newColumn2);
-        newDiv.append(newRow);
-
-        if (feature === "graphTicks") {
-            newRow.style.display = "none";
-        } else {
-            newRow.dataset.barAxisControl = "grid-lines";
-        }
-        
-    }
-
-  // Create input fields for X and Y Axis Titles
-  const axisTitleArray = ["X", "Y"];
-
-  axisTitleArray.forEach((axisTitle) => {
-	newRow = document.createElement("div");
-	newRow.classList.add("row", "fieldPadding");
-    newRow.dataset.barAxisControl = axisTitle === "X" ? "options" : "y-options";
-	newColumn1 = document.createElement("div");
-	newColumn1.classList.add("col-3");   
-	const axisHeading = document.createElement("div");
-	axisHeading.textContent = axisTitle + " Axis Options";
-	axisHeading.style.cssText = "font-weight: 540; font-size: 1rem; margin-top: 15px";
-	newColumn1.appendChild(axisHeading);
-	newRow.appendChild(newColumn1);
-	newDiv.appendChild(newRow);
-
-	newRow = document.createElement("div");
-	newRow.classList.add("row", "fieldPadding");
-	newRow.dataset.barAxisControl = axisTitle === "X" ? "options" : "y-options";
-	newColumn1 = document.createElement("div");
-	newColumn1.classList.add("col-3");
-	newColumn2 = document.createElement("div");
-	newColumn2.classList.add("col");
-
-	let labelInputAxisTitle = document.createElement("label");
-	labelInputAxisTitle.htmlFor = axisTitle + "AxisTitle";
-	labelInputAxisTitle.textContent = "Title";
-
-	let inputAxisTitle = document.createElement("input");
-	inputAxisTitle.id = axisTitle + "AxisTitle";
-	inputAxisTitle.name = "plotFields";
-	inputAxisTitle.size = "70";
-	inputAxisTitle.classList.add("gd-chart-title-input");
-	newColumn2.classList.add("gd-chart-title-column");
-	let fieldValueSaved = fillFormFieldValues(inputAxisTitle.id, interactive_arguments);
-	if (fieldValueSaved != undefined){
-		inputAxisTitle.value = fieldValueSaved;
+		if (feature === 'graphTicks') {
+			fieldRow.style.display = 'none';
+		} else {
+			fieldRow.dataset.barAxisControl = 'grid-lines';
+		}
 	}
-	inputAxisTitle.addEventListener('change', function() {
+
+	// Create input fields for X and Y Axis Titles
+	const axisTitleArray = ['X', 'Y'];
+
+	axisTitleArray.forEach((axisTitle) => {
+		newRow = document.createElement('div');
+		newRow.classList.add('row', 'fieldPadding');
+		newRow.dataset.barAxisControl =
+			axisTitle === 'X' ? 'options' : 'y-options';
+		newColumn1 = document.createElement('div');
+		newColumn1.classList.add('col-3');
+		const axisHeading = document.createElement('div');
+		axisHeading.textContent = axisTitle + ' Axis Options';
+		axisHeading.style.cssText =
+			'font-weight: 540; font-size: 1rem; margin-top: 15px';
+		newColumn1.appendChild(axisHeading);
+		newRow.appendChild(newColumn1);
+		newDiv.appendChild(newRow);
+
+		newRow = document.createElement('div');
+		newRow.classList.add('row', 'fieldPadding');
+		newRow.dataset.barAxisControl =
+			axisTitle === 'X' ? 'options' : 'y-options';
+		newColumn1 = document.createElement('div');
+		newColumn1.classList.add('col-3');
+		newColumn2 = document.createElement('div');
+		newColumn2.classList.add('col');
+
+		const labelInputAxisTitle = document.createElement('label');
+		labelInputAxisTitle.htmlFor = axisTitle + 'AxisTitle';
+		labelInputAxisTitle.textContent = 'Title';
+
+		const inputAxisTitle = document.createElement('input');
+		inputAxisTitle.id = axisTitle + 'AxisTitle';
+		inputAxisTitle.name = 'plotFields';
+		inputAxisTitle.size = '70';
+		inputAxisTitle.classList.add('gd-chart-title-input');
+		newColumn2.classList.add('gd-chart-title-column');
+		let fieldValueSaved = fillFormFieldValues(
+			inputAxisTitle.id,
+			interactiveArguments
+		);
+		if (fieldValueSaved !== null && fieldValueSaved !== undefined) {
+			inputAxisTitle.value = fieldValueSaved;
+		}
+		inputAxisTitle.addEventListener('change', function () {
+			logFormFieldValues();
+		});
+
+		newColumn1.appendChild(labelInputAxisTitle);
+		newColumn2.appendChild(inputAxisTitle);
+		newRow.append(newColumn1, newColumn2);
+		newDiv.append(newRow);
+
+		const rangeBound = ['Low', 'High'];
+		newRow = document.createElement('div');
+		newRow.classList.add('row', 'fieldPadding');
+		newRow.dataset.barAxisControl =
+			axisTitle === 'X' ? 'options' : 'y-options';
+		newColumn1 = document.createElement('div');
+		newColumn1.classList.add('col-3');
+		newColumn2 = document.createElement('div');
+		newColumn2.classList.add('col');
+
+		const boundsWrapper = document.createElement('div');
+		boundsWrapper.classList.add('row');
+
+		rangeBound.forEach((bound) => {
+			const boundColumn = document.createElement('div');
+			boundColumn.classList.add('col');
+			if (axisTitle === 'X') {
+				boundColumn.style.paddingLeft = '0';
+			}
+
+			const inputBound = document.createElement('input');
+			inputBound.id = axisTitle + 'Axis' + bound + 'Bound';
+			inputBound.name = 'plotFields';
+			inputBound.type = 'number';
+
+			const labelBound = document.createElement('label');
+			labelBound.for = axisTitle + bound + 'Bound';
+			labelBound.innerHTML = bound + ' Bound (both required)';
+
+			fieldValueSaved = fillFormFieldValues(
+				inputBound.id,
+				interactiveArguments
+			);
+			if (fieldValueSaved !== null && fieldValueSaved !== undefined) {
+				inputBound.value = fieldValueSaved;
+			}
+
+			inputBound.addEventListener('change', function () {
+				logFormFieldValues();
+			});
+
+			boundColumn.append(
+				labelBound,
+				document.createElement('br'),
+				inputBound
+			);
+
+			boundsWrapper.appendChild(boundColumn);
+		});
+		newColumn2.appendChild(boundsWrapper);
+		newRow.append(newColumn1, newColumn2);
+		newDiv.append(newRow);
+	});
+
+	// Create select field for number of lines to be plotted
+	const labelSelectNumberBars = document.createElement('label');
+	labelSelectNumberBars.for = 'NumberOfBars';
+	labelSelectNumberBars.innerHTML = 'Number of Bars to Be Plotted';
+	const selectNumberBars = document.createElement('select');
+	selectNumberBars.id = 'NumberOfBars';
+	selectNumberBars.name = 'plotFields';
+	selectNumberBars.addEventListener('change', function () {
+		const arrangement = document.getElementById('BarArrangement')?.value;
+		logFormFieldValues();
+		displayBarFields(
+			selectNumberBars.value,
+			jsonColumns,
+			interactiveArguments,
+			arrangement
+		);
+	});
+	selectNumberBars.addEventListener('change', function () {
 		logFormFieldValues();
 	});
 
-	newColumn1.appendChild(labelInputAxisTitle);
-	newColumn2.appendChild(inputAxisTitle);
-	newRow.append(newColumn1, newColumn2);
-	newDiv.append(newRow);    
-  
-	const rangeBound =["Low", "High"];
-	newRow = document.createElement("div");
-	newRow.classList.add("row", "fieldPadding");
-    newRow.dataset.barAxisControl = axisTitle === "X" ? "options" : "y-options";
-	newColumn1 = document.createElement("div");
-	newColumn1.classList.add("col-3");   
-	newColumn2 = document.createElement("div");
-	newColumn2.classList.add("col");
+	for (let i = 1; i < 41; i++) {
+		const selectNumberBarsOption = document.createElement('option');
+		selectNumberBarsOption.value = i;
+		selectNumberBarsOption.innerHTML = i;
+		selectNumberBars.appendChild(selectNumberBarsOption);
+	}
+	let fieldValueSaved = fillFormFieldValues(
+		selectNumberBars.id,
+		interactiveArguments
+	);
+	if (fieldValueSaved !== null && fieldValueSaved !== undefined) {
+		selectNumberBars.value = fieldValueSaved;
+	}
+	newRow = document.createElement('div');
+	newRow.classList.add('row', 'fieldPadding');
+	newColumn1 = document.createElement('div');
+	newColumn1.classList.add('col-3');
+	newColumn2 = document.createElement('div');
+	newColumn2.classList.add('col');
 
-	const boundsWrapper = document.createElement('div');
-	boundsWrapper.classList.add('row');
-
-	rangeBound.forEach((bound) => {
-
-	  const boundColumn = document.createElement('div');
-	  boundColumn.classList.add('col');
-        if (axisTitle === "X") boundColumn.style.paddingLeft = "0";
-
-	  let inputBound = document.createElement("input");
-	  inputBound.id = axisTitle + "Axis" + bound + "Bound";
-	  inputBound.name = "plotFields";
-	  inputBound.type = "number";
-
-	  let labelBound = document.createElement("label");
-	  labelBound.for =  axisTitle + bound + "Bound";
-	  labelBound.innerHTML =  bound + " Bound (both required)";
-
-	  fieldValueSaved = fillFormFieldValues(inputBound.id, interactive_arguments);
-	  if (fieldValueSaved != undefined){
-		  inputBound.value = fieldValueSaved;
-	  }
-
-	  inputBound.addEventListener('change', function() {
-		  logFormFieldValues();
-	  });
-
-	  boundColumn.append(
-		  labelBound,
-		  document.createElement('br'),
-		  inputBound
-	  );
-
-	  boundsWrapper.appendChild(boundColumn);
-
-	});
-	newColumn2.appendChild(boundsWrapper);
+	newRow.dataset.barAxisControl = 'bar-count';
+	newColumn1.appendChild(labelSelectNumberBars);
+	newColumn2.appendChild(selectNumberBars);
 	newRow.append(newColumn1, newColumn2);
 	newDiv.append(newRow);
 
-  });
+	const axisTypeRow = document.createElement('div');
+	axisTypeRow.classList.add('row', 'fieldPadding');
+	axisTypeRow.dataset.barAxisControl = 'type';
+	const axisTypeLabelCol = document.createElement('div');
+	axisTypeLabelCol.className = 'col-3 align-self-center';
+	const axisTypeInputCol = document.createElement('div');
+	axisTypeInputCol.className = 'col';
+	const axisTypeLabel = document.createElement('label');
+	axisTypeLabel.htmlFor = 'XAxisDataType';
+	axisTypeLabel.textContent = 'X Axis Data Type';
+	const axisTypeSelect = document.createElement('select');
+	axisTypeSelect.id = 'XAxisDataType';
+	axisTypeSelect.name = 'plotFields';
+	axisTypeSelect.setAttribute('aria-describedby', 'XAxisDataTypeDescription');
+	for (const [value, label] of [
+		['auto', 'Automatic'],
+		['number', 'Number'],
+		['date', 'Date'],
+		['category', 'Category'],
+	]) {
+		axisTypeSelect.add(new Option(label, value));
+	}
+	const savedAxisType = fillFormFieldValues(
+		'XAxisDataType',
+		interactiveArguments
+	);
+	let axisTypeValue = 'auto';
+	if (savedAxisType === 'year') {
+		axisTypeValue = 'date';
+	} else if (['auto', 'number', 'date', 'category'].includes(savedAxisType)) {
+		axisTypeValue = savedAxisType;
+	}
+	axisTypeSelect.value = axisTypeValue;
+	axisTypeSelect.addEventListener('change', logFormFieldValues);
+	const axisTypeHelp = document.createElement('p');
+	axisTypeHelp.id = 'XAxisDataTypeDescription';
+	axisTypeHelp.className = 'col offset-3 description';
+	axisTypeHelp.textContent =
+		'Date accepts YYYY, YYYY-MM, or YYYY-MM-DD and preserves time spacing. Category spaces labels equally. Category-grouped arrangements retain a category axis. Date bounds accept the same date formats.';
+	axisTypeLabelCol.append(axisTypeLabel);
+	axisTypeInputCol.append(axisTypeSelect);
+	axisTypeRow.append(axisTypeLabelCol, axisTypeInputCol);
+	const axisTypeHelpRow = document.createElement('div');
+	axisTypeHelpRow.className = 'row';
+	axisTypeHelpRow.dataset.barAxisControl = 'type';
+	axisTypeHelpRow.append(axisTypeHelp);
+	newDiv.append(axisTypeRow, axisTypeHelpRow);
 
+	const labelSelectXAxisFormat = document.createElement('label');
+	labelSelectXAxisFormat.for = 'XAxisFormat';
+	labelSelectXAxisFormat.innerHTML = 'X Axis Date Format';
+	const selectXAxisFormat = document.createElement('select');
+	selectXAxisFormat.id = 'XAxisFormat';
+	selectXAxisFormat.name = 'plotFields';
+	selectXAxisFormat.addEventListener('change', function () {
+		logFormFieldValues();
+	});
 
+	const dateFormats = ['None', 'YYYY', 'YYYY-MM', 'YYYY-MM-DD'];
 
-  // Create select field for number of lines to be plotted
-  let labelSelectNumberBars = document.createElement("label");
-  labelSelectNumberBars.for = "NumberOfBars";
-  labelSelectNumberBars.innerHTML = "Number of Bars to Be Plotted";
-  let selectNumberBars = document.createElement("select");
-  selectNumberBars.id = "NumberOfBars";
-  selectNumberBars.name = "plotFields";
-  selectNumberBars.addEventListener('change', function() {
-      const arrangement = document.getElementById('BarArrangement')?.value;
-      logFormFieldValues();
-      displayBarFields(selectNumberBars.value, jsonColumns, interactive_arguments, arrangement);
-  });
-  selectNumberBars.addEventListener('change', function() {
-          logFormFieldValues();
-      });
+	dateFormats.forEach((dateFormat) => {
+		const selectXAxisFormatOption = document.createElement('option');
+		selectXAxisFormatOption.value = dateFormat;
+		selectXAxisFormatOption.innerHTML = dateFormat;
+		selectXAxisFormat.appendChild(selectXAxisFormatOption);
+	});
+	fieldValueSaved = fillFormFieldValues(
+		selectXAxisFormat.id,
+		interactiveArguments
+	);
+	if (fieldValueSaved !== null && fieldValueSaved !== undefined) {
+		selectXAxisFormat.value = fieldValueSaved;
+	}
 
-  for (let i = 1; i < 41; i++){
-      let selectNumberBarsOption = document.createElement("option");
-      selectNumberBarsOption.value = i;
-      selectNumberBarsOption.innerHTML = i; 
-      selectNumberBars.appendChild(selectNumberBarsOption);
-  }
-  let fieldValueSaved = fillFormFieldValues(selectNumberBars.id, interactive_arguments);
-  if (fieldValueSaved != undefined){
-      selectNumberBars.value = fieldValueSaved;
-  }
-  newRow = document.createElement("div");
-  newRow.classList.add("row", "fieldPadding");
-  newColumn1 = document.createElement("div");
-  newColumn1.classList.add("col-3");   
-  newColumn2 = document.createElement("div");
-  newColumn2.classList.add("col");
+	newRow = document.createElement('div');
+	newRow.classList.add('row', 'fieldPadding');
+	newColumn1 = document.createElement('div');
+	newColumn1.classList.add('col-3');
+	newColumn2 = document.createElement('div');
+	newColumn2.classList.add('col');
 
-  newRow.dataset.barAxisControl = 'bar-count';
-  newColumn1.appendChild(labelSelectNumberBars);
-  newColumn2.appendChild(selectNumberBars);
-  newRow.append(newColumn1, newColumn2);
-  newDiv.append(newRow);
+	newRow.dataset.barAxisControl = 'format';
+	newColumn1.appendChild(labelSelectXAxisFormat);
+	newColumn2.appendChild(selectXAxisFormat);
+	newRow.append(newColumn1, newColumn2);
+	newDiv.append(newRow);
+	const dateFormatRow = newRow;
+	const syncDateFormatVisibility = () => {
+		dateFormatRow.style.display =
+			axisTypeSelect.value === 'date' ? '' : 'none';
+	};
+	axisTypeSelect.addEventListener('change', syncDateFormatVisibility);
+	syncDateFormatVisibility();
 
-  const axisTypeRow = document.createElement('div');
-  axisTypeRow.classList.add('row', 'fieldPadding');
-  axisTypeRow.dataset.barAxisControl = 'type';
-  const axisTypeLabelCol = document.createElement('div');
-  axisTypeLabelCol.className = 'col-3 align-self-center';
-  const axisTypeInputCol = document.createElement('div');
-  axisTypeInputCol.className = 'col';
-  const axisTypeLabel = document.createElement('label');
-  axisTypeLabel.htmlFor = 'XAxisDataType';
-  axisTypeLabel.textContent = 'X Axis Data Type';
-  const axisTypeSelect = document.createElement('select');
-  axisTypeSelect.id = 'XAxisDataType';
-  axisTypeSelect.name = 'plotFields';
-  axisTypeSelect.setAttribute('aria-describedby', 'XAxisDataTypeDescription');
-  for (const [value, label] of [['auto', 'Automatic'], ['number', 'Number'], ['date', 'Date'], ['category', 'Category']]) {
-      axisTypeSelect.add(new Option(label, value));
-  }
-  const savedAxisType = fillFormFieldValues('XAxisDataType', interactive_arguments);
-  axisTypeSelect.value = savedAxisType === 'year' ? 'date' : (['auto', 'number', 'date', 'category'].includes(savedAxisType) ? savedAxisType : 'auto');
-  axisTypeSelect.addEventListener('change', logFormFieldValues);
-  const axisTypeHelp = document.createElement('p');
-  axisTypeHelp.id = 'XAxisDataTypeDescription';
-  axisTypeHelp.className = 'col offset-3 description';
-  axisTypeHelp.textContent = 'Date accepts YYYY, YYYY-MM, or YYYY-MM-DD and preserves time spacing. Category spaces labels equally. Category-grouped arrangements retain a category axis. Date bounds accept the same date formats.';
-  axisTypeLabelCol.append(axisTypeLabel);
-  axisTypeInputCol.append(axisTypeSelect);
-  axisTypeRow.append(axisTypeLabelCol, axisTypeInputCol);
-  const axisTypeHelpRow = document.createElement('div');
-  axisTypeHelpRow.className = 'row';
-  axisTypeHelpRow.dataset.barAxisControl = 'type';
-  axisTypeHelpRow.append(axisTypeHelp);
-  newDiv.append(axisTypeRow, axisTypeHelpRow);
+	//   let newHR = document.createElement("hr");
+	//   newHR.style = "margin-top:15px";
+	//   newDiv.append(newHR);
 
-  let labelSelectXAxisFormat = document.createElement("label");
-  labelSelectXAxisFormat.for = "XAxisFormat";
-  labelSelectXAxisFormat.innerHTML = "X Axis Date Format";
-  let selectXAxisFormat = document.createElement("select");
-  selectXAxisFormat.id = "XAxisFormat";
-  selectXAxisFormat.name = "plotFields";
-  selectXAxisFormat.addEventListener('change', function() {
-      logFormFieldValues();
-  });
+	targetElement.appendChild(newDiv);
 
-  const dateFormats =["None", "YYYY", "YYYY-MM","YYYY-MM-DD"];
-
-  dateFormats.forEach((dateFormat) => {
-      let selectXAxisFormatOption = document.createElement("option");
-      selectXAxisFormatOption.value = dateFormat;
-      selectXAxisFormatOption.innerHTML = dateFormat; 
-      selectXAxisFormat.appendChild(selectXAxisFormatOption);
-  });
-  fieldValueSaved = fillFormFieldValues(selectXAxisFormat.id, interactive_arguments);
-  if (fieldValueSaved != undefined){
-      selectXAxisFormat.value = fieldValueSaved;
-  }
-
-  newRow = document.createElement("div");
-  newRow.classList.add("row", "fieldPadding");
-  newColumn1 = document.createElement("div");
-  newColumn1.classList.add("col-3");   
-  newColumn2 = document.createElement("div");
-  newColumn2.classList.add("col");
-
-  newRow.dataset.barAxisControl = 'format';
-  newColumn1.appendChild(labelSelectXAxisFormat);
-  newColumn2.appendChild(selectXAxisFormat);
-  newRow.append(newColumn1, newColumn2);
-  newDiv.append(newRow);
-  const dateFormatRow = newRow;
-  const syncDateFormatVisibility = () => {
-      dateFormatRow.style.display = axisTypeSelect.value === 'date' ? '' : 'none';
-  };
-  axisTypeSelect.addEventListener('change', syncDateFormatVisibility);
-  syncDateFormatVisibility();
-
-//   let newHR = document.createElement("hr");
-//   newHR.style = "margin-top:15px";
-//   newDiv.append(newHR);        
-
-  targetElement.appendChild(newDiv);
-
-  // Run display line fields
-  displayBarFields(selectNumberBars.value, jsonColumns, interactive_arguments);
+	// Run display line fields
+	displayBarFields(selectNumberBars.value, jsonColumns, interactiveArguments);
 }
 
 // generate the form fields needed for users to indicate preferences for how a figure should appear
@@ -1441,12 +1676,13 @@ function plotlyBarParameterFields(jsonColumns, interactive_arguments){
  * Dynamically generates and displays a GUI for configuring bar chart fields, including options for
  * X-axis, bar columns, styles, and additional features such as error bars, mean lines, and percentiles.
  *
- * @param {number} numBars               - The number of bars to be plotted in the chart.
- * @param {Object} jsonColumns           - An object representing the available data columns, where keys are column identifiers
- *                                       and values are column names.
- * @param {Object} interactive_arguments - An object containing previously saved form field values, used to prepopulate
- *                                       the GUI fields.
+ * @param {number} numBars              - The number of bars to be plotted in the chart.
+ * @param {Object} jsonColumns          - An object representing the available data columns, where keys are column identifiers
+ *                                      and values are column names.
+ * @param {Object} interactiveArguments - An object containing previously saved form field values, used to prepopulate
+ *                                      the GUI fields.
  *
+ * @param {*}      arrangementOverride
  * @description
  * This function creates a dynamic interface for configuring bar chart settings. It includes:
  * - A checkbox for grouping bars by the X-axis (stacked columns).
@@ -1469,8 +1705,8 @@ function plotlyBarParameterFields(jsonColumns, interactive_arguments){
  * const interactive_arguments = { XAxis: "col1", Bar1: "col2", Bar1Title: "Bar 1 Title" };
  * displayBarFields(numBars, jsonColumns, interactive_arguments);
  *
- * @listens change - Logs form field values when dropdowns, checkboxes, or input fields are modified.
- * @listens click - Applies default styles when the "Apply Custom Bar Styles to All Bars" button is clicked.
+ * Listens for `change` events: logs form field values when dropdowns, checkboxes, or input fields are modified.
+ * Listens for `click` events: applies default styles when the "Apply Custom Bar Styles to All Bars" button is clicked.
  *
  * @requires logFormFieldValues - A function to log the current values of the form fields.
  * @requires fillFormFieldValues - A function to retrieve and populate saved values for form fields.
@@ -1482,10 +1718,17 @@ function plotlyBarParameterFields(jsonColumns, interactive_arguments){
  *
  * @throws {Error} If the target element with ID `graphGUI` does not exist in the DOM.
  */
-function displayBarFields(numBars, jsonColumns, interactive_arguments, arrangementOverride) {
-    // Retain these controls and their listeners when bar rows are rebuilt.
-    const axisControls = Array.from(document.querySelectorAll('[data-bar-axis-control]'));
-    axisControls.forEach(row => row.remove());
+function displayBarFields(
+	numBars,
+	jsonColumns,
+	interactiveArguments,
+	arrangementOverride
+) {
+	// Retain these controls and their listeners when bar rows are rebuilt.
+	const axisControls = Array.from(
+		document.querySelectorAll('[data-bar-axis-control]')
+	);
+	axisControls.forEach((row) => row.remove());
 
 	const assignColumnsToPlot = document.getElementById('assignColumnsToPlot');
 	// If the element exists
@@ -1506,7 +1749,7 @@ function displayBarFields(numBars, jsonColumns, interactive_arguments, arrangeme
 			const feature = features[i];
 			const featureName = featureNames[i];
 
-			let newRow = document.createElement('div');
+			const newRow = document.createElement('div');
 			newRow.classList.add('row', 'fieldPadding');
 
 			const newColumn1 = document.createElement('div');
@@ -1522,10 +1765,9 @@ function displayBarFields(numBars, jsonColumns, interactive_arguments, arrangeme
 			checkbox.id = feature;
 			checkbox.name = 'plotFields';
 
-
 			const fieldValueSaved = fillFormFieldValues(
 				checkbox.id,
-				interactive_arguments
+				interactiveArguments
 			);
 			checkbox.value = fieldValueSaved === 'on' ? 'on' : '';
 			checkbox.checked = fieldValueSaved === 'on';
@@ -1548,8 +1790,8 @@ function displayBarFields(numBars, jsonColumns, interactive_arguments, arrangeme
 				dropdownInputCol.classList.add('col');
 
 				function createDropdown(labelText, selectId) {
-					const label = document.createElement('label');
-					label.innerHTML = labelText;
+					const fieldLabelEl = document.createElement('label');
+					fieldLabelEl.innerHTML = labelText;
 					const select = document.createElement('select');
 					select.id = selectId;
 					select.name = 'plotFields';
@@ -1564,21 +1806,21 @@ function displayBarFields(numBars, jsonColumns, interactive_arguments, arrangeme
 
 						const saved = fillFormFieldValues(
 							select.id,
-							interactive_arguments
+							interactiveArguments
 						);
 						if (saved) {
 							select.value = saved;
 						}
 
 						select.addEventListener('change', logFormFieldValues);
-						return { label, select };
+						return { label: fieldLabelEl, select };
 					}
 				}
 
 				function createDatefield(labelText, inputId) {
-					const label = document.createElement('label');
-					label.textContent = labelText;
-					label.htmlFor = inputId; // Link label to input
+					const fieldLabelEl = document.createElement('label');
+					fieldLabelEl.textContent = labelText;
+					fieldLabelEl.htmlFor = inputId; // Link label to input
 
 					const input = document.createElement('input'); // Correct element
 					input.type = 'date';
@@ -1587,20 +1829,20 @@ function displayBarFields(numBars, jsonColumns, interactive_arguments, arrangeme
 
 					const saved = fillFormFieldValues(
 						input.id,
-						interactive_arguments
+						interactiveArguments
 					);
 					if (saved) {
 						input.value = saved;
 					}
 
 					input.addEventListener('change', logFormFieldValues);
-					return { label, input };
+					return { label: fieldLabelEl, input };
 				}
 
 				function createTextfield(labelText, inputId) {
-					const label = document.createElement('label');
-					label.textContent = labelText;
-					label.htmlFor = inputId; // Link label to input
+					const fieldLabelEl = document.createElement('label');
+					fieldLabelEl.textContent = labelText;
+					fieldLabelEl.htmlFor = inputId; // Link label to input
 
 					const input = document.createElement('input'); // Correct element
 					input.type = 'text';
@@ -1610,20 +1852,20 @@ function displayBarFields(numBars, jsonColumns, interactive_arguments, arrangeme
 
 					const saved = fillFormFieldValues(
 						input.id,
-						interactive_arguments
+						interactiveArguments
 					);
 					if (saved) {
 						input.value = saved;
 					}
 
 					input.addEventListener('change', logFormFieldValues);
-					return { label, input };
+					return { label: fieldLabelEl, input };
 				}
 
 				function createColorfield(labelText, inputId) {
-					const label = document.createElement('label');
-					label.textContent = labelText;
-					label.htmlFor = inputId; // Link label to input
+					const fieldLabelEl = document.createElement('label');
+					fieldLabelEl.textContent = labelText;
+					fieldLabelEl.htmlFor = inputId; // Link label to input
 
 					const input = document.createElement('input'); // Correct element
 					input.type = 'color';
@@ -1632,14 +1874,14 @@ function displayBarFields(numBars, jsonColumns, interactive_arguments, arrangeme
 
 					const saved = fillFormFieldValues(
 						input.id,
-						interactive_arguments
+						interactiveArguments
 					);
 					if (saved) {
 						input.value = saved;
 					}
 
 					input.addEventListener('change', logFormFieldValues);
-					return { label, input };
+					return { label: fieldLabelEl, input };
 				}
 
 				const controls = [];
@@ -1651,12 +1893,16 @@ function displayBarFields(numBars, jsonColumns, interactive_arguments, arrangeme
 						createDatefield('End Date', feature + 'EndDate');
 					const { label: labelColor, input: ColorValue } =
 						createColorfield(`Fill Color`, feature + 'FillColor');
-					const { label: transparencyLabel, input: transparencyInput } =
-						createEvaluationPeriodTransparencyField(
-							document,
-							fillFormFieldValues(EVALUATION_PERIOD_FILL_TRANSPARENCY),
-							logFormFieldValues
-						);
+					const {
+						label: transparencyLabel,
+						input: transparencyInput,
+					} = createEvaluationPeriodTransparencyField(
+						document,
+						fillFormFieldValues(
+							EVALUATION_PERIOD_FILL_TRANSPARENCY
+						),
+						logFormFieldValues
+					);
 					const { label: textLabel, input: textInput } =
 						createTextfield(`Display Text`, feature + 'Text');
 					controls.push(
@@ -1688,11 +1934,11 @@ function displayBarFields(numBars, jsonColumns, interactive_arguments, arrangeme
 				}
 
 				if (feature === 'EventMarkers') {
-					const { label, select } = createDropdown(
+					const { label: fieldLabelEl, select } = createDropdown(
 						'Number of Event Markers',
 						feature + 'Field'
 					);
-					controls.push(label, select);
+					controls.push(fieldLabelEl, select);
 
 					// A wrapper that we'll (re)fill with the N sets of fields
 					const wrapper = document.createElement('div');
@@ -1702,12 +1948,12 @@ function displayBarFields(numBars, jsonColumns, interactive_arguments, arrangeme
 					const renderEventMarkerFields = (n) => {
 						wrapper.innerHTML = ''; // Clear previous
 
-						for (let i = 0; i < n; i++) {
+						for (let j = 0; j < n; j++) {
 							// === Axis Selector ===
 							const axisLabel = document.createElement('label');
-							axisLabel.textContent = `Event Marker Axis ${i + 1}`;
+							axisLabel.textContent = `Event Marker Axis ${j + 1}`;
 							const axisSelect = document.createElement('select');
-							axisSelect.id = `${feature}EventAxis${i}`;
+							axisSelect.id = `${feature}EventAxis${j}`;
 							axisSelect.name = 'plotFields';
 
 							['x', 'y'].forEach((axis) => {
@@ -1718,19 +1964,21 @@ function displayBarFields(numBars, jsonColumns, interactive_arguments, arrangeme
 							});
 							const savedAxis = fillFormFieldValues(
 								axisSelect.id,
-								interactive_arguments
+								interactiveArguments
 							);
 							if (savedAxis) {
 								axisSelect.value = savedAxis;
 							}
 
 							// === Line Type Selector ===
-							const lineTypeLabel = document.createElement('label');
-							lineTypeLabel.textContent = `Line Type ${i + 1}`;
-							lineTypeLabel.htmlFor = `${feature}LineType${i}`;
+							const lineTypeLabel =
+								document.createElement('label');
+							lineTypeLabel.textContent = `Line Type ${j + 1}`;
+							lineTypeLabel.htmlFor = `${feature}LineType${j}`;
 
-							const lineTypeSelect = document.createElement('select');
-							lineTypeSelect.id = `${feature}LineType${i}`;
+							const lineTypeSelect =
+								document.createElement('select');
+							lineTypeSelect.id = `${feature}LineType${j}`;
 							lineTypeSelect.name = 'plotFields';
 
 							[
@@ -1743,50 +1991,55 @@ function displayBarFields(numBars, jsonColumns, interactive_arguments, arrangeme
 							].forEach((type) => {
 								const opt = document.createElement('option');
 								opt.value = type;
-								opt.textContent = type.charAt(0).toUpperCase() + type.slice(1);
+								opt.textContent =
+									type.charAt(0).toUpperCase() +
+									type.slice(1);
 								lineTypeSelect.appendChild(opt);
 							});
 
 							const savedLineType = fillFormFieldValues(
 								lineTypeSelect.id,
-								interactive_arguments
+								interactiveArguments
 							);
 
 							// Important: force a default value even if nothing is saved yet
 							lineTypeSelect.value = savedLineType || 'solid';
 
-							lineTypeSelect.addEventListener('change', logFormFieldValues);
+							lineTypeSelect.addEventListener(
+								'change',
+								logFormFieldValues
+							);
 
 							// === Shared Inputs ===
 							const { label: textLabel, input: textInput } =
 								createTextfield(
-									`Display Text ${i + 1}`,
-									`${feature}EventText${i}`
+									`Display Text ${j + 1}`,
+									`${feature}EventText${j}`
 								);
 							const { label: colorLabel, input: colorInput } =
 								createColorfield(
-									`Line Color ${i + 1}`,
-									`${feature}EventColor${i}`
+									`Line Color ${j + 1}`,
+									`${feature}EventColor${j}`
 								);
 							fillFormFieldValues(
 								textInput.id,
-								interactive_arguments
+								interactiveArguments
 							);
 							fillFormFieldValues(
 								colorInput.id,
-								interactive_arguments
+								interactiveArguments
 							);
 
 							// === X-axis Fields ===
 							const xWrapper = document.createElement('div');
 							const { label: dateLabel, input: dateInput } =
 								createDatefield(
-									`Event Date ${i + 1} (X-Axis)`,
-									`${feature}EventDate${i}`
+									`Event Date ${j + 1} (X-Axis)`,
+									`${feature}EventDate${j}`
 								);
 							fillFormFieldValues(
 								dateInput.id,
-								interactive_arguments
+								interactiveArguments
 							);
 							xWrapper.append(
 								dateLabel,
@@ -1799,12 +2052,12 @@ function displayBarFields(numBars, jsonColumns, interactive_arguments, arrangeme
 							const yWrapper = document.createElement('div');
 							const { label: yLabel, input: yInput } =
 								createTextfield(
-									`Event Y Value ${i + 1}`,
-									`${feature}EventYValue${i}`
+									`Event Y Value ${j + 1}`,
+									`${feature}EventYValue${j}`
 								);
 							fillFormFieldValues(
 								yInput.id,
-								interactive_arguments
+								interactiveArguments
 							);
 							yWrapper.append(
 								yLabel,
@@ -1893,7 +2146,7 @@ function displayBarFields(numBars, jsonColumns, interactive_arguments, arrangeme
 				});
 			}
 		}
-        const overlayRows = Array.from(newDiv.children);
+		const overlayRows = Array.from(newDiv.children);
 		const newHR = document.createElement('hr');
 		newHR.style.cssText = 'margin-bottom:15px; margin-top:0;';
 		newDiv.append(newHR);
@@ -1916,7 +2169,7 @@ function displayBarFields(numBars, jsonColumns, interactive_arguments, arrangeme
 
 		let fieldValueSaved = fillFormFieldValues(
 			checkboxStackedBarColumns.id,
-			interactive_arguments
+			interactiveArguments
 		);
 		checkboxStackedBarColumns.checked = fieldValueSaved === 'on'; // only true if exactly "on"
 		checkboxStackedBarColumns.value = checkboxStackedBarColumns.checked
@@ -1926,7 +2179,10 @@ function displayBarFields(numBars, jsonColumns, interactive_arguments, arrangeme
 		// This UI control coordinates the existing saved checkbox arguments.
 		const arrangementSelect = document.createElement('select');
 		arrangementSelect.id = 'BarArrangement';
-		arrangementSelect.setAttribute('aria-describedby', 'BarArrangementDescription');
+		arrangementSelect.setAttribute(
+			'aria-describedby',
+			'BarArrangementDescription'
+		);
 		const arrangements = [
 			['side-by-side', 'Side by Side'],
 			['stack-series', 'Stack Series by X Value'],
@@ -1943,18 +2199,27 @@ function displayBarFields(numBars, jsonColumns, interactive_arguments, arrangeme
 		arrangementDescription.classList.add('col', 'offset-3', 'description');
 		const updateArrangementDescription = () => {
 			arrangementDescription.textContent = {
-				'side-by-side': 'Series appear beside each other at each X Axis Column value. *OPTIONAL "X Axis Column" Selection (Recommended to leave as "No Series Selected"). Only make selections for each series.*',
-				'stack-series': 'Each X Axis Column value becomes one bar, with selected series stacked inside it. *REQUIRES "X Axis Column" Selection*',
-				'stack-categories': 'Each selected bar column becomes one bar. Values from the X Axis Column form its stacked segments. *REQUIRES "X Axis Column" Selection*',
-				'custom': 'Existing per-bar grouping settings are preserved. Choose an arrangement to apply it to all bars.',
+				'side-by-side':
+					'Series appear beside each other at each X Axis Column value. *OPTIONAL "X Axis Column" Selection (Recommended to leave as "No Series Selected"). Only make selections for each series.*',
+				'stack-series':
+					'Each X Axis Column value becomes one bar, with selected series stacked inside it. *REQUIRES "X Axis Column" Selection*',
+				'stack-categories':
+					'Each selected bar column becomes one bar. Values from the X Axis Column form its stacked segments. *REQUIRES "X Axis Column" Selection*',
+				custom: 'Existing per-bar grouping settings are preserved. Choose an arrangement to apply it to all bars.',
 			}[arrangementSelect.value];
 		};
 		const applyArrangement = () => {
-			if (arrangementSelect.value === 'custom') return;
-			checkboxStackedBarColumns.checked = arrangementSelect.value !== 'side-by-side';
-			checkboxStackedBarColumns.value = checkboxStackedBarColumns.checked ? 'on' : '';
+			if (arrangementSelect.value === 'custom') {
+				return;
+			}
+			checkboxStackedBarColumns.checked =
+				arrangementSelect.value !== 'side-by-side';
+			checkboxStackedBarColumns.value = checkboxStackedBarColumns.checked
+				? 'on'
+				: '';
 			for (const { checkbox, container } of categoryControls) {
-				checkbox.checked = arrangementSelect.value === 'stack-categories';
+				checkbox.checked =
+					arrangementSelect.value === 'stack-categories';
 				checkbox.value = checkbox.checked ? 'on' : '';
 				container.style.display = checkbox.checked ? 'flex' : 'none';
 			}
@@ -1966,18 +2231,18 @@ function displayBarFields(numBars, jsonColumns, interactive_arguments, arrangeme
 			logFormFieldValues();
 		});
 
-		let newRow = document.createElement('div');
+		const newRow = document.createElement('div');
 		newRow.classList.add('row', 'fieldPadding');
-		let newColumn1 = document.createElement('div');
+		const newColumn1 = document.createElement('div');
 		newColumn1.classList.add('col-3');
-		let newColumn2 = document.createElement('div');
+		const newColumn2 = document.createElement('div');
 		newColumn2.classList.add('col');
 
 		newColumn1.classList.add('align-self-center');
 		newColumn1.appendChild(labelStackedBarColumns);
 		newColumn2.append(checkboxStackedBarColumns, arrangementSelect);
 		newRow.append(newColumn1, newColumn2);
-        const arrangementRow = newRow;
+		const arrangementRow = newRow;
 		const arrangementHelpRow = document.createElement('div');
 		arrangementHelpRow.className = 'row';
 		arrangementHelpRow.append(arrangementDescription);
@@ -2021,15 +2286,17 @@ function displayBarFields(numBars, jsonColumns, interactive_arguments, arrangeme
 			labelSelectColumn.htmlFor = fieldLabel[0];
 			if (fieldLabel[2] !== undefined) {
 				labelSelectColumn.innerHTML = `Bar Column ${fieldLabel[2]} (Series)`;
-				labelSelectColumn.style.fontWeight = "540"; 
-				labelSelectColumn.style.fontSize= "1rem";
-				labelSelectColumn.style.marginTop= "15px";
+				labelSelectColumn.style.fontWeight = '540';
+				labelSelectColumn.style.fontSize = '1rem';
+				labelSelectColumn.style.marginTop = '15px';
 			} else {
 				labelSelectColumn.innerHTML = fieldLabel[1];
 			}
 			const selectColumn = document.createElement('select');
 			selectColumn.id = fieldLabel[0];
-			if (fieldLabel[0] !== 'XAxis') selectColumn.style.marginTop = "15px";
+			if (fieldLabel[0] !== 'XAxis') {
+				selectColumn.style.marginTop = '15px';
+			}
 			selectColumn.name = 'plotFields';
 			selectColumn.addEventListener('change', function () {
 				logFormFieldValues();
@@ -2040,130 +2307,165 @@ function displayBarFields(numBars, jsonColumns, interactive_arguments, arrangeme
 			selectColumnOption.innerHTML = 'No Series Selected...';
 			selectColumn.appendChild(selectColumnOption);
 
-			Object.entries(jsonColumns).forEach(
-				([jsonColumnsKey, jsonColumnsValue]) => {
-					selectColumnOption = document.createElement('option');
-					selectColumnOption.value = jsonColumnsValue; // jsonColumnsKey;
-					selectColumnOption.innerHTML = jsonColumnsValue;
-					selectColumn.appendChild(selectColumnOption);
-				}
-			);
+			Object.entries(jsonColumns).forEach(([, jsonColumnsValue]) => {
+				selectColumnOption = document.createElement('option');
+				selectColumnOption.value = jsonColumnsValue; // jsonColumnsKey;
+				selectColumnOption.innerHTML = jsonColumnsValue;
+				selectColumn.appendChild(selectColumnOption);
+			});
 			fieldValueSaved = fillFormFieldValues(
 				selectColumn.id,
-				interactive_arguments
+				interactiveArguments
 			);
-			if (fieldValueSaved != undefined) {
+			if (fieldValueSaved !== null && fieldValueSaved !== undefined) {
 				selectColumn.value = fieldValueSaved;
 			}
 
-			let newRow = document.createElement('div');
-			newRow.classList.add('row', 'fieldPadding');
-			newRow.style.borderTop = '1px solid #ccc';
+			let fieldRow = document.createElement('div');
+			fieldRow.classList.add('row', 'fieldPadding');
+			fieldRow.style.borderTop = '1px solid #ccc';
 			let fieldLabelNumber = '';
 
-			if (fieldLabel[0] != 'XAxis') {
+			if (fieldLabel[0] !== 'XAxis') {
 				fieldLabelNumber = parseInt(fieldLabel[0].slice(-1));
-				if (fieldLabelNumber % 2 != 0) {
-					newRow.classList.add('row', 'fieldBackgroundColor');
+				if (fieldLabelNumber % 2 !== 0) {
+					fieldRow.classList.add('row', 'fieldBackgroundColor');
 				}
 			}
 
-			let newColumn1 = document.createElement('div');
-			newColumn1.classList.add('col-3');
-			let newColumn2 = document.createElement('div');
-			newColumn2.classList.add('col');
+			let fieldLabelColumn = document.createElement('div');
+			fieldLabelColumn.classList.add('col-3');
+			let fieldInputColumn = document.createElement('div');
+			fieldInputColumn.classList.add('col');
 
+			if (fieldLabel[0] === 'XAxis') {
+				fieldLabelColumn.classList.add('align-self-center');
+			}
+			fieldLabelColumn.appendChild(labelSelectColumn);
+			fieldInputColumn.appendChild(selectColumn);
+			fieldRow.append(fieldLabelColumn, fieldInputColumn);
+			newDiv.append(fieldRow);
+			if (fieldLabel[0] !== 'XAxis') {
+				const reorderRow = document.createElement('div');
+				reorderRow.className = fieldRow.className;
+				const reorderLabel = document.createElement('div');
+				reorderLabel.className = 'col-3 align-self-center';
+				reorderLabel.textContent = 'Reorder Bar up/down';
+				const reorderControls = document.createElement('div');
+				reorderControls.className = 'col';
+				reorderControls.style.cssText = 'display:flex;gap:6px';
+				const position = Number(fieldLabel[0].slice(3));
+				for (const [direction, symbol, name] of [
+					[-1, '↑', 'up'],
+					[1, '↓', 'down'],
+				]) {
+					const button = document.createElement('button');
+					button.type = 'button';
+					button.className = 'button button-medium';
+					button.textContent = symbol;
+					button.dataset.barMove = name;
+					button.dataset.barPosition = String(position);
+					button.setAttribute(
+						'aria-label',
+						'Move bar ' + position + ' ' + name
+					);
+					button.title = 'Move bar ' + position + ' ' + name;
+					button.disabled =
+						position + direction < 1 ||
+						position + direction > Number(numBars);
+					button.addEventListener('click', () => {
+						// Capture edits before exchanging complete numbered settings groups.
+						logFormFieldValues();
+						const saved = document.getElementsByName(
+							'figure_interactive_arguments'
+						)[0];
+						const destination = position + direction;
+						const moved = JSON.parse(saved.value).map(
+							([id, value]) => {
+								const match = /^Bar(\d+)(.*)$/.exec(id);
+								if (!match) {
+									return [id, value];
+								}
+								const index = Number(match[1]);
+								if (index === position) {
+									return [
+										'Bar' + destination + match[2],
+										value,
+									];
+								}
+								if (index === destination) {
+									return ['Bar' + position + match[2], value];
+								}
+								return [id, value];
+							}
+						);
+						saved.value = JSON.stringify(moved);
+						displayBarFields(numBars, jsonColumns, saved.value);
+						logFormFieldValues();
+						const buttons = document.querySelectorAll(
+							'[data-bar-position="' + destination + '"]'
+						);
+						const preferred = Array.from(buttons).find(
+							(item) =>
+								item.dataset.barMove === name && !item.disabled
+						);
+						(
+							preferred ||
+							Array.from(buttons).find((item) => !item.disabled)
+						)?.focus();
+					});
+					reorderControls.append(button);
+				}
+				reorderRow.append(reorderLabel, reorderControls);
+				newDiv.append(reorderRow);
+			}
+			if (fieldLabel[0] === 'XAxis') {
+				const axisSection = document.createElement('div');
+				axisSection.className = 'gd-bar-x-axis-section';
+				axisSection.style.cssText =
+					'background-color:#F5F5F5;display:flow-root;border-top:1px solid #ccc';
+				fieldRow.style.borderTop = '0';
+				const axisSectionStyle = document.createElement('style');
+				axisSectionStyle.textContent =
+					'.gd-bar-x-axis-section .row { margin-left: 0; margin-right: 0; }';
+				axisSection.append(axisSectionStyle);
+				newDiv.insertBefore(axisSection, fieldRow);
+				axisControls
+					.filter((row) => row.dataset.barAxisControl === 'options')
+					.forEach((row) => axisSection.append(row));
+				axisSection.append(fieldRow);
+				for (const kind of ['type', 'format']) {
+					axisControls
+						.filter((row) => row.dataset.barAxisControl === kind)
+						.forEach((row) => axisSection.append(row));
+				}
+				axisSection.append(...overlayRows);
+				newDiv.append(newHR);
+				axisControls
+					.filter((row) => row.dataset.barAxisControl === 'y-options')
+					.forEach((row) => newDiv.append(row));
+				newDiv.append(arrangementRow, arrangementHelpRow);
+				for (const kind of ['bar-count', 'grid-lines']) {
+					axisControls
+						.filter((row) => row.dataset.barAxisControl === kind)
+						.forEach((row) => newDiv.append(row));
+				}
+				newDiv.append(newRowBtn);
+			}
 
-
-			if (fieldLabel[0] === 'XAxis') newColumn1.classList.add('align-self-center');
-			newColumn1.appendChild(labelSelectColumn);
-			newColumn2.appendChild(selectColumn);
-			newRow.append(newColumn1, newColumn2);
-			newDiv.append(newRow);
-            if (fieldLabel[0] !== 'XAxis') {
-                const reorderRow = document.createElement('div');
-                reorderRow.className = newRow.className;
-                const reorderLabel = document.createElement('div');
-                reorderLabel.className = 'col-3 align-self-center';
-                reorderLabel.textContent = 'Reorder Bar up/down';
-                const reorderControls = document.createElement('div');
-                reorderControls.className = 'col';
-                reorderControls.style.cssText = 'display:flex;gap:6px';
-                const position = Number(fieldLabel[0].slice(3));
-                for (const [direction, symbol, name] of [[-1, '↑', 'up'], [1, '↓', 'down']]) {
-                    const button = document.createElement('button');
-                    button.type = 'button';
-                    button.className = 'button button-medium';
-                    button.textContent = symbol;
-                    button.dataset.barMove = name;
-                    button.dataset.barPosition = String(position);
-                    button.setAttribute('aria-label', 'Move bar ' + position + ' ' + name);
-                    button.title = 'Move bar ' + position + ' ' + name;
-                    button.disabled = position + direction < 1 || position + direction > Number(numBars);
-                    button.addEventListener('click', () => {
-                        // Capture edits before exchanging complete numbered settings groups.
-                        logFormFieldValues();
-                        const saved = document.getElementsByName('figure_interactive_arguments')[0];
-                        const destination = position + direction;
-                        const moved = JSON.parse(saved.value).map(([id, value]) => {
-                            const match = /^Bar(\d+)(.*)$/.exec(id);
-                            if (!match) return [id, value];
-                            const index = Number(match[1]);
-                            if (index === position) return ['Bar' + destination + match[2], value];
-                            if (index === destination) return ['Bar' + position + match[2], value];
-                            return [id, value];
-                        });
-                        saved.value = JSON.stringify(moved);
-                        displayBarFields(numBars, jsonColumns, saved.value);
-                        logFormFieldValues();
-                        const buttons = document.querySelectorAll('[data-bar-position="' + destination + '"]');
-                        const preferred = Array.from(buttons).find(item => item.dataset.barMove === name && !item.disabled);
-                        (preferred || Array.from(buttons).find(item => !item.disabled))?.focus();
-                    });
-                    reorderControls.append(button);
-                }
-                reorderRow.append(reorderLabel, reorderControls);
-                newDiv.append(reorderRow);
-            }
-            if (fieldLabel[0] === 'XAxis') {
-                const axisSection = document.createElement('div');
-                axisSection.className = 'gd-bar-x-axis-section';
-                axisSection.style.cssText = 'background-color:#F5F5F5;display:flow-root;border-top:1px solid #ccc';
-                newRow.style.borderTop = '0';
-                const axisSectionStyle = document.createElement('style');
-                axisSectionStyle.textContent = '.gd-bar-x-axis-section .row { margin-left: 0; margin-right: 0; }';
-                axisSection.append(axisSectionStyle);
-                newDiv.insertBefore(axisSection, newRow);
-                axisControls.filter(row => row.dataset.barAxisControl === 'options').forEach(row => axisSection.append(row));
-                axisSection.append(newRow);
-                for (const kind of ['type', 'format']) {
-                    axisControls.filter(row => row.dataset.barAxisControl === kind).forEach(row => axisSection.append(row));
-                }
-                axisSection.append(...overlayRows);
-                newDiv.append(newHR);
-                axisControls.filter(row => row.dataset.barAxisControl === 'y-options').forEach(row => newDiv.append(row));
-                newDiv.append(arrangementRow, arrangementHelpRow);
-                for (const kind of ['bar-count', 'grid-lines']) {
-                    axisControls.filter(row => row.dataset.barAxisControl === kind).forEach(row => newDiv.append(row));
-                }
-                newDiv.append(newRowBtn);
-            }
-
-
-			if (fieldLabel[0] != 'XAxis') {
+			if (fieldLabel[0] !== 'XAxis') {
 				// Add line label field
-				newRow = document.createElement('div');
-				newRow.classList.add('row', 'fieldPadding');
+				fieldRow = document.createElement('div');
+				fieldRow.classList.add('row', 'fieldPadding');
 
-
-				if (fieldLabelNumber % 2 != 0) {
-					newRow.classList.add('row', 'fieldBackgroundColor');
+				if (fieldLabelNumber % 2 !== 0) {
+					fieldRow.classList.add('row', 'fieldBackgroundColor');
 				}
 
-				newColumn1 = document.createElement('div');
-				newColumn1.classList.add('col-3');
-				newColumn2 = document.createElement('div');
-				newColumn2.classList.add('col');
+				fieldLabelColumn = document.createElement('div');
+				fieldLabelColumn.classList.add('col-3');
+				fieldInputColumn = document.createElement('div');
+				fieldInputColumn.classList.add('col');
 
 				const labelInputTitle = document.createElement('label');
 				labelInputTitle.htmlFor = fieldLabel[0] + 'Title';
@@ -2172,17 +2474,17 @@ function displayBarFields(numBars, jsonColumns, interactive_arguments, arrangeme
 				inputTitle.id = fieldLabel[0] + 'Title';
 				inputTitle.size = '70';
 				inputTitle.classList.add('gd-chart-title-input');
-				newColumn2.classList.add('gd-chart-title-column');
-				newRow.classList.add('gd-chart-series-title-row');
+				fieldInputColumn.classList.add('gd-chart-title-column');
+				fieldRow.classList.add('gd-chart-series-title-row');
 				inputTitle.name = 'plotFields';
 				inputTitle.addEventListener('change', function () {
 					logFormFieldValues();
 				});
 				fieldValueSaved = fillFormFieldValues(
 					inputTitle.id,
-					interactive_arguments
+					interactiveArguments
 				);
-				if (fieldValueSaved != undefined) {
+				if (fieldValueSaved !== null && fieldValueSaved !== undefined) {
 					inputTitle.value = fieldValueSaved;
 				}
 				if (fieldValueSaved === undefined) {
@@ -2190,9 +2492,9 @@ function displayBarFields(numBars, jsonColumns, interactive_arguments, arrangeme
 					//const DropdownValueSaved = fillFormFieldValues(selectColumn.id, interactive_arguments);
 					if (fieldLabel[0].includes('Bar')) {
 						selectColumn.addEventListener('change', function () {
-							let DropdownValueSaved = selectColumn.value;
+							const DropdownValueSaved = selectColumn.value;
 							if (
-								DropdownValueSaved != 'None' &&
+								DropdownValueSaved !== 'None' &&
 								fieldValueSaved === undefined
 							) {
 								inputTitle.value = DropdownValueSaved;
@@ -2202,21 +2504,21 @@ function displayBarFields(numBars, jsonColumns, interactive_arguments, arrangeme
 					}
 				}
 
-				newColumn1.appendChild(labelInputTitle);
-				newColumn2.appendChild(inputTitle);
-				newRow.append(newColumn1, newColumn2);
-				newDiv.append(newRow);
+				fieldLabelColumn.appendChild(labelInputTitle);
+				fieldInputColumn.appendChild(inputTitle);
+				fieldRow.append(fieldLabelColumn, fieldInputColumn);
+				newDiv.append(fieldRow);
 
 				// Add color field
-				newRow = document.createElement('div');
-				newRow.classList.add('row', 'fieldPadding');
-				if (fieldLabelNumber % 2 != 0) {
-					newRow.classList.add('row', 'fieldBackgroundColor');
+				fieldRow = document.createElement('div');
+				fieldRow.classList.add('row', 'fieldPadding');
+				if (fieldLabelNumber % 2 !== 0) {
+					fieldRow.classList.add('row', 'fieldBackgroundColor');
 				}
-				newColumn1 = document.createElement('div');
-				newColumn1.classList.add('col-3');
-				newColumn2 = document.createElement('div');
-				newColumn2.classList.add('col');
+				fieldLabelColumn = document.createElement('div');
+				fieldLabelColumn.classList.add('col-3');
+				fieldInputColumn = document.createElement('div');
+				fieldInputColumn.classList.add('col');
 
 				const labelInputColor = document.createElement('label');
 				labelInputColor.for = fieldLabel[0] + 'Color';
@@ -2227,19 +2529,19 @@ function displayBarFields(numBars, jsonColumns, interactive_arguments, arrangeme
 				inputColor.type = 'color';
 				fieldValueSaved = fillFormFieldValues(
 					inputColor.id,
-					interactive_arguments
+					interactiveArguments
 				);
-				if (fieldValueSaved != undefined) {
+				if (fieldValueSaved !== null && fieldValueSaved !== undefined) {
 					inputColor.value = fieldValueSaved;
 				}
 				inputColor.addEventListener('change', function () {
 					logFormFieldValues();
 				});
 
-				newColumn1.appendChild(labelInputColor);
-				newColumn2.appendChild(inputColor);
-				newRow.append(newColumn1, newColumn2);
-				newDiv.append(newRow);
+				fieldLabelColumn.appendChild(labelInputColor);
+				fieldInputColumn.appendChild(inputColor);
+				fieldRow.append(fieldLabelColumn, fieldInputColumn);
+				newDiv.append(fieldRow);
 
 				// Create pattern/fill select field
 				const labelPatternSelect = document.createElement('label');
@@ -2263,7 +2565,7 @@ function displayBarFields(numBars, jsonColumns, interactive_arguments, arrangeme
 				};
 
 				Object.entries(patternJsonColumns).forEach(([label, value]) => {
-					let option = document.createElement('option');
+					const option = document.createElement('option');
 					option.value = value;
 					option.innerHTML = label;
 					selectColumnPattern.appendChild(option);
@@ -2271,32 +2573,32 @@ function displayBarFields(numBars, jsonColumns, interactive_arguments, arrangeme
 
 				fieldValueSaved = fillFormFieldValues(
 					selectColumnPattern.id,
-					interactive_arguments
+					interactiveArguments
 				);
 				if (fieldValueSaved !== undefined) {
 					selectColumnPattern.value = fieldValueSaved;
 				}
 
 				// Create and append row
-				newRow = document.createElement('div');
-				newRow.classList.add('row', 'fieldPadding');
+				fieldRow = document.createElement('div');
+				fieldRow.classList.add('row', 'fieldPadding');
 
 				if (fieldLabel[0] !== 'XAxis') {
 					fieldLabelNumber = parseInt(fieldLabel[0].slice(-1));
 					if (fieldLabelNumber % 2 !== 0) {
-						newRow.classList.add('row', 'fieldBackgroundColor');
+						fieldRow.classList.add('row', 'fieldBackgroundColor');
 					}
 				}
 
-				newColumn1 = document.createElement('div');
-				newColumn1.classList.add('col-3');
-				newColumn2 = document.createElement('div');
-				newColumn2.classList.add('col');
+				fieldLabelColumn = document.createElement('div');
+				fieldLabelColumn.classList.add('col-3');
+				fieldInputColumn = document.createElement('div');
+				fieldInputColumn.classList.add('col');
 
-				newColumn1.appendChild(labelPatternSelect);
-				newColumn2.appendChild(selectColumnPattern);
-				newRow.append(newColumn1, newColumn2);
-				newDiv.append(newRow);
+				fieldLabelColumn.appendChild(labelPatternSelect);
+				fieldInputColumn.appendChild(selectColumnPattern);
+				fieldRow.append(fieldLabelColumn, fieldInputColumn);
+				newDiv.append(fieldRow);
 
 				//   // Create the informational text box
 				//   const infoBox = document.createElement("div");
@@ -2313,34 +2615,34 @@ function displayBarFields(numBars, jsonColumns, interactive_arguments, arrangeme
 				//   newDiv.appendChild(newRow);
 
 				//Add checkboxes for error bars, standard deviation, mean, and percentiles
-				const features = [
+				const overlayFeatures = [
 					'Legend',
 					'Mean',
 					'ErrorBars',
 					'Percentiles',
 					'Stacked',
 				];
-				const featureNames = [
+				const overlayFeatureNames = [
 					'Add Bar to Legend',
 					'Mean Line',
 					'Error Bars',
 					'90th & 10th Percentile Lines',
 					'Group Bar X Axis By Category',
 				];
-				for (let i = 0; i < features.length; i++) {
-					const feature = features[i];
-					const featureName = featureNames[i];
+				for (let i = 0; i < overlayFeatures.length; i++) {
+					const feature = overlayFeatures[i];
+					const featureName = overlayFeatureNames[i];
 
-					const newRow = document.createElement('div');
-					newRow.classList.add('row', 'fieldPadding');
-					if (fieldLabelNumber % 2 != 0) {
-						newRow.classList.add('row', 'fieldBackgroundColor');
+					const featureRow = document.createElement('div');
+					featureRow.classList.add('row', 'fieldPadding');
+					if (fieldLabelNumber % 2 !== 0) {
+						featureRow.classList.add('row', 'fieldBackgroundColor');
 					}
 
-					const newColumn1 = document.createElement('div');
-					newColumn1.classList.add('col-3');
-					const newColumn2 = document.createElement('div');
-					newColumn2.classList.add('col');
+					const featureLabelColumn = document.createElement('div');
+					featureLabelColumn.classList.add('col-3');
+					const featureInputColumn = document.createElement('div');
+					featureInputColumn.classList.add('col');
 
 					const label = document.createElement('label');
 					label.for = fieldLabel[0] + feature;
@@ -2354,27 +2656,27 @@ function displayBarFields(numBars, jsonColumns, interactive_arguments, arrangeme
 						label.style.marginBottom = '15px';
 					}
 
-					const fieldValueSaved = fillFormFieldValues(
+					const savedFieldValue = fillFormFieldValues(
 						checkbox.id,
-						interactive_arguments
+						interactiveArguments
 					);
-					checkbox.value = fieldValueSaved === 'on' ? 'on' : '';
-					checkbox.checked = fieldValueSaved === 'on';
+					checkbox.value = savedFieldValue === 'on' ? 'on' : '';
+					checkbox.checked = savedFieldValue === 'on';
 					if (feature === 'Stacked') {
-						newRow.hidden = true;
-						newRow.style.display = 'none';
+						featureRow.hidden = true;
+						featureRow.style.display = 'none';
 					}
 
-					newColumn1.appendChild(label);
-					newColumn2.appendChild(checkbox);
-					newRow.append(newColumn1, newColumn2);
-					newDiv.append(newRow);
+					featureLabelColumn.appendChild(label);
+					featureInputColumn.appendChild(checkbox);
+					featureRow.append(featureLabelColumn, featureInputColumn);
+					newDiv.append(featureRow);
 
 					// === Add dropdowns for feature-specific data ===
 					if (['Mean', 'ErrorBars', 'Stacked'].includes(feature)) {
 						const dropdownContainer = document.createElement('div');
 						dropdownContainer.classList.add('row', 'fieldPadding');
-						if (fieldLabelNumber % 2 != 0) {
+						if (fieldLabelNumber % 2 !== 0) {
 							dropdownContainer.classList.add(
 								'row',
 								'fieldBackgroundColor'
@@ -2387,9 +2689,10 @@ function displayBarFields(numBars, jsonColumns, interactive_arguments, arrangeme
 						dropdownInputCol.classList.add('col');
 
 						function createDropdown(labelText, selectId) {
-							const label = document.createElement('label');
-							label.innerHTML = labelText;
-							label.htmlFor = selectId;
+							const fieldLabelEl =
+								document.createElement('label');
+							fieldLabelEl.innerHTML = labelText;
+							fieldLabelEl.htmlFor = selectId;
 							const select = document.createElement('select');
 							select.id = selectId;
 							select.name = 'plotFields';
@@ -2398,7 +2701,7 @@ function displayBarFields(numBars, jsonColumns, interactive_arguments, arrangeme
 								const autoOpt =
 									document.createElement('option');
 
-								if (feature != 'ErrorBars') {
+								if (feature !== 'ErrorBars') {
 									autoOpt.value = 'auto';
 									autoOpt.innerHTML =
 										'Auto Calculate Based on Bar Column Selection';
@@ -2420,7 +2723,7 @@ function displayBarFields(numBars, jsonColumns, interactive_arguments, arrangeme
 
 								const saved = fillFormFieldValues(
 									select.id,
-									interactive_arguments
+									interactiveArguments
 								);
 								if (saved) {
 									select.value = saved;
@@ -2430,65 +2733,15 @@ function displayBarFields(numBars, jsonColumns, interactive_arguments, arrangeme
 									'change',
 									logFormFieldValues
 								);
-								return { label, select };
+								return { label: fieldLabelEl, select };
 							}
-						}
-
-						function createDatefield(labelText, inputId) {
-							const label = document.createElement('label');
-							label.textContent = labelText;
-							label.htmlFor = inputId; // Link label to input
-
-							const input = document.createElement('input'); // Correct element
-							input.type = 'date';
-							input.id = inputId;
-							input.name = 'plotFields';
-
-							const saved = fillFormFieldValues(
-								input.id,
-								interactive_arguments
-							);
-							if (saved) {
-								input.value = saved;
-							}
-
-							input.addEventListener(
-								'change',
-								logFormFieldValues
-							);
-							return { label, input };
-						}
-
-						function createTextfield(labelText, inputId) {
-							const label = document.createElement('label');
-							label.textContent = labelText;
-							label.htmlFor = inputId; // Link label to input
-
-							const input = document.createElement('input'); // Correct element
-							input.type = 'text';
-							input.id = inputId;
-							input.name = 'plotFields';
-							input.style.width = '200px';
-
-							const saved = fillFormFieldValues(
-								input.id,
-								interactive_arguments
-							);
-							if (saved) {
-								input.value = saved;
-							}
-
-							input.addEventListener(
-								'change',
-								logFormFieldValues
-							);
-							return { label, input };
 						}
 
 						function createColorfield(labelText, inputId) {
-							const label = document.createElement('label');
-							label.textContent = labelText;
-							label.htmlFor = inputId; // Link label to input
+							const fieldLabelEl =
+								document.createElement('label');
+							fieldLabelEl.textContent = labelText;
+							fieldLabelEl.htmlFor = inputId; // Link label to input
 
 							const input = document.createElement('input'); // Correct element
 							input.type = 'color';
@@ -2497,7 +2750,7 @@ function displayBarFields(numBars, jsonColumns, interactive_arguments, arrangeme
 
 							const saved = fillFormFieldValues(
 								input.id,
-								interactive_arguments
+								interactiveArguments
 							);
 							if (saved) {
 								input.value = saved;
@@ -2507,17 +2760,18 @@ function displayBarFields(numBars, jsonColumns, interactive_arguments, arrangeme
 								'change',
 								logFormFieldValues
 							);
-							return { label, input };
+							return { label: fieldLabelEl, input };
 						}
 
 						const controls = [];
 
 						if (feature === 'Mean') {
-							const { label, select } = createDropdown(
-								'Mean Source Column',
-								fieldLabel[0] + feature + 'Field'
-							);
-							controls.push(label, select);
+							const { label: fieldLabelEl, select } =
+								createDropdown(
+									'Mean Source Column',
+									fieldLabel[0] + feature + 'Field'
+								);
+							controls.push(fieldLabelEl, select);
 						}
 
 						if (feature === 'Stacked') {
@@ -2546,38 +2800,82 @@ function displayBarFields(numBars, jsonColumns, interactive_arguments, arrangeme
 							for (const type of ['symmetric', 'asymmetric']) {
 								const option = document.createElement('option');
 								option.value = type;
-								option.textContent = type.charAt(0).toUpperCase() + type.slice(1);
+								option.textContent =
+									type.charAt(0).toUpperCase() +
+									type.slice(1);
 								typeSelect.appendChild(option);
 							}
-							typeSelect.value = fillFormFieldValues(typeSelect.id, interactive_arguments) === 'asymmetric'
-								? 'asymmetric' : 'symmetric';
-							controls.push(typeLabel, document.createElement('br'), typeSelect);
+							typeSelect.value =
+								fillFormFieldValues(
+									typeSelect.id,
+									interactiveArguments
+								) === 'asymmetric'
+									? 'asymmetric'
+									: 'symmetric';
+							controls.push(
+								typeLabel,
+								document.createElement('br'),
+								typeSelect
+							);
 
 							const columnFields = [
-								['Error Bars Input Column Values', 'InputValues', false],
-								['Upper Error Bars Input Column Values', 'UpperInputValues', true],
-								['Lower Error Bars Input Column Values', 'LowerInputValues', true],
+								[
+									'Error Bars Input Column Values',
+									'InputValues',
+									false,
+								],
+								[
+									'Upper Error Bars Input Column Values',
+									'UpperInputValues',
+									true,
+								],
+								[
+									'Lower Error Bars Input Column Values',
+									'LowerInputValues',
+									true,
+								],
 							].map(([text, suffix, asymmetric]) => {
 								const container = document.createElement('div');
-								const { label, select } = createDropdown(text, fieldLabel[0] + feature + suffix);
-								container.append(label, document.createElement('br'), select);
+								const { label: dropdownLabel, select } =
+									createDropdown(
+										text,
+										fieldLabel[0] + feature + suffix
+									);
+								container.append(
+									dropdownLabel,
+									document.createElement('br'),
+									select
+								);
 								controls.push(container);
 								return { container, asymmetric };
 							});
 							const updateErrorFields = () => {
-								columnFields.forEach(({ container, asymmetric }) => {
-									container.style.display = asymmetric === (typeSelect.value === 'asymmetric') ? 'block' : 'none';
-								});
+								columnFields.forEach(
+									({ container, asymmetric }) => {
+										container.style.display =
+											asymmetric ===
+											(typeSelect.value === 'asymmetric')
+												? 'block'
+												: 'none';
+									}
+								);
 							};
 							updateErrorFields();
 							typeSelect.addEventListener('change', () => {
 								updateErrorFields();
 								logFormFieldValues();
 							});
-							const { label, input } = createColorfield('Color', fieldLabel[0] + feature + 'Color');
-							controls.push(label, document.createElement('br'), input);
+							const { label: fieldLabelEl, input } =
+								createColorfield(
+									'Color',
+									fieldLabel[0] + feature + 'Color'
+								);
+							controls.push(
+								fieldLabelEl,
+								document.createElement('br'),
+								input
+							);
 						}
-
 
 						// Initially hide the dropdown container
 						dropdownContainer.style.display = checkbox.checked
@@ -2595,7 +2893,10 @@ function displayBarFields(numBars, jsonColumns, interactive_arguments, arrangeme
 
 						// Toggle visibility dynamically
 						if (feature === 'Stacked') {
-							categoryControls.push({ checkbox, container: dropdownContainer });
+							categoryControls.push({
+								checkbox,
+								container: dropdownContainer,
+							});
 						}
 						checkbox.addEventListener('change', function () {
 							checkbox.value = checkbox.checked ? 'on' : '';
@@ -2616,11 +2917,20 @@ function displayBarFields(numBars, jsonColumns, interactive_arguments, arrangeme
 			const targetElement = document.getElementById('graphGUI');
 			targetElement.appendChild(newDiv);
 		});
-		const groupedCount = categoryControls.filter(({ checkbox }) => checkbox.checked).length;
-		let arrangement = groupedCount === 0
-			? (checkboxStackedBarColumns.checked ? 'stack-series' : 'side-by-side')
-			: (groupedCount === categoryControls.length && checkboxStackedBarColumns.checked
-				? 'stack-categories' : 'custom');
+		const groupedCount = categoryControls.filter(
+			({ checkbox }) => checkbox.checked
+		).length;
+		let arrangement = 'custom';
+		if (groupedCount === 0) {
+			arrangement = checkboxStackedBarColumns.checked
+				? 'stack-series'
+				: 'side-by-side';
+		} else if (
+			groupedCount === categoryControls.length &&
+			checkboxStackedBarColumns.checked
+		) {
+			arrangement = 'stack-categories';
+		}
 		if (arrangements.some(([value]) => value === arrangementOverride)) {
 			arrangement = arrangementOverride;
 		}
@@ -2631,7 +2941,9 @@ function displayBarFields(numBars, jsonColumns, interactive_arguments, arrangeme
 			arrangementSelect.appendChild(option);
 		}
 		arrangementSelect.value = arrangement;
-		if (arrangementOverride && arrangementOverride !== 'custom') applyArrangement();
+		if (arrangementOverride && arrangementOverride !== 'custom') {
+			applyArrangement();
+		}
 		updateArrangementDescription();
 	}
 }

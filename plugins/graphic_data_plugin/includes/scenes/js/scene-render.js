@@ -1,22 +1,33 @@
 import {
-    child_obj, setChildObj,
-    sorted_child_objs, setSortedChildObjs,
-    sectionObj, setSectionObj,
-    visible_modals, setVisibleModals,
-    scene_data, setSceneData,
-    getSceneData, deviceDetector,
-    is_mobile, is_touchscreen, slugify, debounce, hexToRgba,
-    get_mobile_layer, remove_outer_div, createAccordionItem
+	childObj,
+	setChildObj,
+	sortedChildObjs,
+	setSortedChildObjs,
+	sectionObj,
+	setSectionObj,
+	visibleModals,
+	setVisibleModals,
+	sceneData,
+	setSceneData,
+	getSceneData,
+	deviceDetector,
+	isMobile,
+	isTouchscreen,
+	slugify,
+	debounce,
+	hexToRgba,
+	getMobileLayer,
+	removeOuterDiv,
+	createAccordionItem,
 } from '@graphic-data/scene-shared';
-import { render_modal } from '@graphic-data/modal-render';
+import { renderModal } from '@graphic-data/modal-render';
 
-let graphicDataSceneData = getSceneData();
-
+const graphicDataSceneData = getSceneData();
 
 const isAdminEditor =
-window.location.href.includes('post.php') ||
-window.location.href.includes('post-new.php') ||
-window.location.href.includes('edit.php');
+	window.location.href.includes('post.php') ||
+	window.location.href.includes('post-new.php') ||
+	window.location.href.includes('edit.php');
 
 /**
  * Initializes the application by loading instance details, setting up the scene location,
@@ -39,16 +50,16 @@ window.location.href.includes('edit.php');
  * Usage: right below; this is essentially the driver function for the entire file, as it pretty much calls every other function inside here.
  */
 export async function init() {
-    try {
-        await make_title();
-        const url = graphicDataSceneData.svgUrl;
-        // console.log('url', url);
-        await loadSVG(url, 'svg1');
-    } catch (error) {
-        if (!isAdminEditor) {
-            console.error('Error:', error);
-        }
-    }
+	try {
+		await makeTitle();
+		const url = graphicDataSceneData.svgUrl;
+		// console.log('url', url);
+		await loadSVG(url, 'svg1');
+	} catch (error) {
+		if (!isAdminEditor) {
+			console.error('Error:', error);
+		}
+	}
 }
 
 /**
@@ -57,27 +68,30 @@ export async function init() {
  * @throws {Error} - Throws an error if the network response is not OK or if the SVG cannot be fetched or parsed.
  *  @throws {Error} - Throws an error if scene data not found or error fetching data
  */
-export async function make_title() {
-    // On admin preview, admin-preview-buttons.js has set window.graphicDataSceneData.titleArr
-    // by the time this runs. Re-sync the module-scoped reference.
-    if (window.location.href.includes('post.php') && window.graphicDataSceneData?.titleArr) {
-        graphicDataSceneData.titleArr = window.graphicDataSceneData.titleArr;
-    }
-	const protocol = window.location.protocol;
-	const host = window.location.host;
+export async function makeTitle() {
+	// On admin preview, admin-preview-buttons.js has set window.graphicDataSceneData.titleArr
+	// by the time this runs. Re-sync the module-scoped reference.
+	if (
+		window.location.href.includes('post.php') &&
+		window.graphicDataSceneData?.titleArr
+	) {
+		graphicDataSceneData.titleArr = window.graphicDataSceneData.titleArr;
+	}
 	try {
 		setSceneData(graphicDataSceneData.titleArr);
-        console.log('scene_data.scene_tagline', scene_data.scene_tagline );
-        scene_data.scene_tagline = scene_data.scene_tagline.replace(/\r\n\r\n/g, '<p style="margin-top: 15px;">');
-		const scene_location = scene_data.scene_location;
-		const title = scene_data.post_title;
+		console.log('scene_data.scene_tagline', sceneData.scene_tagline);
+		sceneData.scene_tagline = sceneData.scene_tagline.replace(
+			/\r\n\r\n/g,
+			'<p style="margin-top: 15px;">'
+		);
+		const title = sceneData.post_title;
 
 		const titleDom = document.getElementById('title-container');
 		const titleh1 = document.createElement('h1');
 		titleh1.innerHTML = title;
 		titleDom.appendChild(titleh1);
 
-		if (is_mobile()) {
+		if (isMobile()) {
 			titleh1.setAttribute(
 				'style',
 				'margin-top: 16px; justify-content: center;; align-content: center; display: flex;'
@@ -89,23 +103,23 @@ export async function make_title() {
 
 		accgroup.classList.add('accordion');
 
-		if (scene_data.scene_info_entries != 0) {
-			const acc = make_scene_elements(
+		if (Number(sceneData.scene_info_entries) !== 0) {
+			const acc = makeSceneElements(
 				'scene_info',
 				'scene_info_text',
 				'scene_info_url',
-				scene_data,
+				sceneData,
 				'more-info',
 				'More Info'
 			);
 			accgroup.appendChild(acc);
 		}
-		if (scene_data.scene_photo_entries != 0) {
-			const acc1 = make_scene_elements(
+		if (Number(sceneData.scene_photo_entries) !== 0) {
+			const acc1 = makeSceneElements(
 				'scene_photo',
 				'scene_photo_text',
 				'scene_photo_url',
-				scene_data,
+				sceneData,
 				'images',
 				'Media'
 			);
@@ -115,16 +129,16 @@ export async function make_title() {
 		const row = document.createElement('div');
 		row.classList.add('row');
 
-        if (is_mobile()) {
-            row.classList.add('justify-content-center');
-        }
+		if (isMobile()) {
+			row.classList.add('justify-content-center');
+		}
 
 		const col1 = document.createElement('div');
 		col1.appendChild(accgroup);
 
 		const col2 = document.createElement('div');
 
-		if (!is_mobile()) {
+		if (!isMobile()) {
 			col1.classList.add('col-md-2');
 			col2.classList.add('col-md-10');
 
@@ -142,23 +156,23 @@ export async function make_title() {
 			col2.classList.add('col-md-10');
 		}
 
-		if (is_mobile()) {
+		if (isMobile()) {
 			col1.setAttribute('style', 'max-width: 85%;');
 			col2.setAttribute(
 				'style',
-                'padding-top: 5%; align-content: center;'
+				'padding-top: 5%; align-content: center;'
 			);
 		}
 
 		const titleTagline = document.createElement('p');
-		titleTagline.innerHTML = scene_data.scene_tagline;
-		if (is_mobile()) {
+		titleTagline.innerHTML = sceneData.scene_tagline;
+		if (isMobile()) {
 			const item = createAccordionItem(
 				'taglineAccId',
 				'taglineHeaderId',
 				'taglineCollapseId',
 				'Tagline',
-				scene_data.scene_tagline
+				sceneData.scene_tagline
 			);
 			accgroup.prepend(item);
 		} else {
@@ -169,24 +183,37 @@ export async function make_title() {
 
 		titleDom.append(row);
 
-		let instance_overview_scene = scene_data.instance_overview_scene;
-		if (instance_overview_scene == null) {
-			instance_overview_scene = 'None';
+		let instanceOverviewScene = sceneData.instance_overview_scene;
+		if (
+			instanceOverviewScene === null ||
+			instanceOverviewScene === undefined
+		) {
+			instanceOverviewScene = 'None';
 		}
 		// Google Tags
-        
-        const sceneID = graphicDataSceneData.postId ?? scene_data.post_id ?? '';
-        document.dispatchEvent( new CustomEvent( 'graphic-data:sceneLoaded', {
-            detail: { title, sceneID, instance_overview_scene }
-        } ) );
-        document.dispatchEvent( new CustomEvent( 'graphic-data:setupSceneMoreInfoLinkTracking', {
-            detail: { title, sceneID }
-        } ) );
-        document.dispatchEvent( new CustomEvent( 'graphic-data:setupSceneImagesLinkTracking', {
-            detail: { title, sceneID }
-        } ) );
 
-		return scene_data;
+		const sceneID = graphicDataSceneData.postId ?? sceneData.post_id ?? '';
+		document.dispatchEvent(
+			new CustomEvent('graphic-data:sceneLoaded', {
+				detail: {
+					title,
+					sceneID,
+					instance_overview_scene: instanceOverviewScene,
+				},
+			})
+		);
+		document.dispatchEvent(
+			new CustomEvent('graphic-data:setupSceneMoreInfoLinkTracking', {
+				detail: { title, sceneID },
+			})
+		);
+		document.dispatchEvent(
+			new CustomEvent('graphic-data:setupSceneImagesLinkTracking', {
+				detail: { title, sceneID },
+			})
+		);
+
+		return sceneData;
 	} catch (error) {
 		if (!window.location.href.includes('post.php')) {
 			console.error(
@@ -205,573 +232,720 @@ export async function make_title() {
  * and organizes them into a responsive grid based on the screen's width and height. It adjusts the layout
  * when the window is resized, dynamically setting the number of columns and rows.
  *
- * @param {SVGElement}  svgElement   - The main SVG element that contains the icons to be displayed.
- * @param {Array}       iconsArr     - An array of icon objects containing the icon IDs and their metadata.
- * @param {HTMLElement} mobile_icons - A DOM element containing specific mobile versions of icons, if available.
+ * @param {SVGElement}  svgElement  - The main SVG element that contains the icons to be displayed.
+ * @param {Array}       iconsArr    - An array of icon objects containing the icon IDs and their metadata.
+ * @param {HTMLElement} mobileIcons - A DOM element containing specific mobile versions of icons, if available.
  *
  * @return {void}
  */
 
-export function mobile_helper(svgElement, iconsArr, mobile_icons) {
-    // Clear any existing mobile layout DOM container
-    
-    if (!window.location.href.includes('post.php')) {
-        remove_outer_div();
-    }
-    
-    // Grab the <defs> section of the SVG (symbol definitions, gradients, etc.)
-    let defs = svgElement.firstElementChild;
-    let scene_toc_style = scene_data.scene_toc_style;
-    
-    function groupIconsBySection(iconsArr) {
-        
-        const grouped = {};
-        const sectionOrderMap = {};
-        iconsArr.forEach(iconId => {
-
-            if (graphicDataSceneData.sceneSameHoverColorSections !== "yes" && child_obj[iconId] !== "None") {
-                let section_num = child_obj[iconId].section_name;
-                let modal_icon_order = child_obj[iconId].modal_icon_order;
-                let modal_title = child_obj[iconId].title;
-                let this_scene_section = `scene_section${section_num}`;
-                let this_scene_section_title = `scene_section_title${section_num}`;
-                let this_color = `scene_section_hover_color${section_num}`;
-                let text_color = `scene_section_hover_text_color${section_num}`;
-                const hoverColor = scene_data[this_scene_section][this_color];
-                const sectionTitle = scene_data[this_scene_section][this_scene_section_title];
-                const hoverTextColor = scene_data[this_scene_section][text_color];
-                const groupTitle = sectionTitle || "Other";
-                
-                // Track section_num for sorting later
-                sectionOrderMap[groupTitle] = parseInt(section_num);
-
-                if (!grouped[groupTitle]) {
-                    grouped[groupTitle] = {
-                        sectionNum: parseInt(section_num),
-                        sectionColor: hoverColor,
-                        textColor: hoverTextColor,
-                        modal_titles: [],
-                        modal_orders: [],
-                        iconIds: []
-                    };
-                }
-                grouped[groupTitle].iconIds.push(iconId);
-                grouped[groupTitle].modal_titles.push(modal_title);
-                grouped[groupTitle].modal_orders.push(modal_icon_order);
-            }
-            if (graphicDataSceneData.sceneSameHoverColorSections == "yes") {
-                let section_num = child_obj[iconId].section_name;
-                let modal_icon_order = child_obj[iconId].modal_icon_order;
-                let modal_title = child_obj[iconId].title;
-                let this_scene_section = `scene_section${section_num}`;
-                let this_scene_section_title = `scene_section_title${section_num}`;
-                const hoverColor = graphicDataSceneData.sceneDefaultHoverColor;
-                const sectionTitle = scene_data[this_scene_section][this_scene_section_title] ;
-                const hoverTextColor = graphicDataSceneData.sceneDefaultHoverTextColor;
-                const groupTitle = sectionTitle || "Other";
-
-                // Track section_num for sorting later
-                sectionOrderMap[groupTitle] = parseInt(section_num);
-
-                if (!grouped[groupTitle]) {
-                    grouped[groupTitle] = {
-                        sectionNum: parseInt(section_num),
-                        sectionColor: hoverColor,
-                        textColor: hoverTextColor,
-                        modal_titles: [],
-                        modal_orders: [],
-                        iconIds: []
-                    };
-                }
-                grouped[groupTitle].iconIds.push(iconId);
-                grouped[groupTitle].modal_titles.push(modal_title);
-                grouped[groupTitle].modal_orders.push(modal_icon_order);
-            }
-        });
-
-        // Sort group titles by section_num
-        const sortedGroupTitles = Object.entries(sectionOrderMap)
-            .sort((a, b) => a[1] - b[1]) // sort by section_num
-            .map(entry => entry[0]);     // get groupTitle
-
-        // Rebuild grouped and hoverColors in sorted order
-        const groupedSorted = {};
-
-        sortedGroupTitles.forEach(groupTitle => {
-            const group = grouped[groupTitle];
-
-            // Combine icon data into sortable array
-            const combined = group.iconIds.map((iconId, i) => ({
-                iconId,
-                order: group.modal_orders[i] ?? 9999,  // fallback for undefined/null
-                title: group.modal_titles[i] ?? ""
-            }));
-
-            // Sort: first by modal_icon_order (numerically), then by title (alphabetically)
-            combined.sort((a, b) => {
-                const orderA = parseInt(a.order, 10);
-                const orderB = parseInt(b.order, 10);
-                if (orderA === orderB) {
-                    return a.title.localeCompare(b.title);
-                }
-                return orderA - orderB;
-            });
-
-            // Overwrite iconIds with sorted version
-            group.iconIds = combined.map(item => item.iconId);
-
-            // Clean up: no need to keep modal_titles/modal_orders unless needed later
-            delete group.modal_titles;
-            delete group.modal_orders;
-
-            groupedSorted[groupTitle] = group;
-        });
-
-        return groupedSorted;
-    }
-
-    function getSortedIconsArr(iconsArr) {
-        const sortable = iconsArr.map(iconId => {
-            return {
-                iconId,
-                modal_icon_order: parseFloat(child_obj[iconId]?.modal_icon_order) || 0,
-                modal_title: child_obj[iconId]?.title || ''
-            };
-        });
-
-        sortable.sort((a, b) => {
-            if (a.modal_icon_order !== b.modal_icon_order) {
-                return a.modal_icon_order - b.modal_icon_order;
-            }
-            return a.modal_title.localeCompare(b.modal_title);
-        });
-
-        const sortedIconArr = sortable.map(item => item.iconId);
-        return sortedIconArr;
-    }
-
-    async function buildAccordionLayout(groupedIcons, numCols, numRows) {
-        const outer_cont = document.querySelector("body > div.container-fluid");
-        outer_cont.innerHTML = '';
-
-        console.log('groupedIcons', groupedIcons);
-
-        Object.entries(groupedIcons).forEach(([sectionTitle, sectionData], groupIndex) => {
-            const { sectionNum, sectionColor, textColor, iconIds } = sectionData;
-
-            let renderedIcons = 0;
-
-            const accordionWrapper = document.createElement("div");
-            accordionWrapper.classList.add("accordion-group");
-
-            const header = document.createElement("div");
-            header.classList.add("accordion-header");
-            header.textContent = sectionTitle;
-            header.style.cursor = "pointer";
-            header.style.padding = "12px";
-            header.style.marginRight = "7px";
-            header.style.marginLeft = "7px";
-            header.style.backgroundColor = sectionColor; 
-            header.style.fontWeight = "bold";
-            header.style.color = textColor;
-            //header.style.border = "1px solid #ccc";
-            header.style.borderRadius = "10px";
-            header.style.marginBottom = "16px";
-            header.style.textAlign = "center";
-            header.innerHTML = `${sectionTitle} <i class="fas fa-chevron-down" style="float: right; padding-right: 12px; padding-top: 5px;"></i>`;
-            header.setAttribute("data-target", `accordion-body-${groupIndex}`);
-
-            accordionWrapper.appendChild(header);
-
-            const body = document.createElement("div");
-            body.classList.add("accordion-body");
-            body.setAttribute("id", `accordion-body-${groupIndex}`);
-            body.style.display = "none";
-            //body.style.padding = "10px";
-            body.style.border = "";
-
-            let idx = 0; // Index of current icon in iconsArr
-            // Create the grid rows
-            for (let i = 0; i < numRows; i++) {
-
-                let row_cont = document.createElement("div");
-                row_cont.classList.add("row", "flex-wrap", "justify-content-center");
-                row_cont.setAttribute("id", `row-${i}`);
-
-
-                // Create the columns in each row
-                for (let j = 0; j < numCols; j++) {
-                    if (idx < iconIds.length) {
-                        // Create a Bootstrap column container for each icon
-                        let cont = document.createElement("div");
-                        cont.classList.add("col-4");
-                        cont.style.paddingBottom = '10px';
-                        cont.style.paddingTop = '10px';
-                        cont.style.paddingLeft = '5px';
-                        cont.style.paddingRight = '5px';
-                        cont.style.fontWeight = 'bold'; 
-                        cont.style.border = '1px solid #000';
-                        cont.style.background = graphicDataSceneData.instanceColorSettings["instance_mobile_tile_background_color"];
-                        cont.style.color = graphicDataSceneData.instanceColorSettings["instance_mobile_tile_text_color"]; 
-                        cont.style.overflow = 'hidden';
-                        
-
-                        // Identify the current icon ID
-                        let currIcon = iconIds[idx];
-                        let currIconSlugified = slugify(currIcon);
-                        console.log("currIconSlugified", currIconSlugified);
-                        let key;
-
-
-                        if (child_obj[currIcon] && child_obj[currIcon].section_name == sectionNum) {
-
-                            // If there is no mobile layer, use the default icon layer
-                            if (!has_mobile_layer(mobile_icons, currIcon)) {
-                                key = svgElement.querySelector(`#${currIcon}`).cloneNode(true);
-                            } else {
-                                // Try to get the mobile-specific version of the icon
-                                const currIconMobile = currIcon + "-mobile";
-                                const mobileLayerElement = get_mobile_layer(mobile_icons, currIconMobile);
-
-                                if (mobileLayerElement) {
-                                    key = mobileLayerElement.cloneNode(true);
-                                } else {
-                                    console.warn(`Mobile layer for ${currIcon} expected but not found. Using default.`);
-                                    key = svgElement.querySelector(`#${currIcon}`).cloneNode(true);
-                                }
-                            }
-
-                            if (!key) {
-                                console.error(`Could not find SVG element for icon: ${currIcon}`);
-                                continue; // Skip rendering if the icon couldn't be found
-                            }
-                            // Set a unique ID for the container
-                            cont.setAttribute("id", `${currIcon}-container`);
-
-                            if (is_mobile()) {
-                                cont.setAttribute("id", `${currIconSlugified}-container`);
-                            }
-                            
-                            // Create a blank SVG container
-                            // Add shared <defs> and icon content to the new SVG
-                            //The original child object are the original icon names, but the slugified version is used for the container ID and the <svg> ID. This ensures that the IDs are valid and consistent.
-                            let svgClone = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-                            svgClone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
-                            svgClone.setAttribute('xmlns:xlink', 'http://www.w3.org/1999/xlink');
-                            svgClone.append(defs.cloneNode(true));
-                            svgClone.append(key);
-
-                            if (is_mobile()) {
-                                svgClone.setAttribute('id', currIconSlugified);
-                                const firstG = svgClone.querySelector('g');
-                                if (firstG) {
-                                    firstG.setAttribute('id', currIconSlugified);
-                                }
-                            }
-
-                            cont.appendChild(svgClone);
-
-                            // Add a caption below the icon using child_obj data
-                            let caption = document.createElement("div");
-                            if (child_obj[currIcon]) {
-                                caption.innerText = child_obj[currIcon].title;
-                            } else {
-                                caption.innerText = "not in wp yet, have to add";
-                            }
-                            caption.style.paddingBottom = '10px';
-                            caption.style.overflow = "hidden";
-                            
-                            // Set to last fitting size
-                            cont.appendChild(caption);
-
-                            // Append this icon container to the row
-                            row_cont.appendChild(cont);
-
-                            // Adjust the <svg>'s viewBox to fit the icon neatly
-                           
-                            body.style.display = "block"; // temporarily force visible
-                            requestAnimationFrame(() => {
-                                const bbox = key.getBBox();
-                                svgClone.setAttribute('viewBox', `${bbox.x} ${bbox.y} ${bbox.width} ${bbox.height}`);
-                                renderedIcons++;
-                                if (renderedIcons === iconIds.length) {
-                                    body.style.display = "none"; // only hide once ALL icons are done
-                                } 
-                            });
-
-                        }
-                    idx++; // Move to next icon
-                    }
-                }
-                // Apply margin fix for outer container and append the row
-                //body.style.marginLeft = '-1.5%';
-                body.appendChild(row_cont);
-            }       
-            
-            accordionWrapper.appendChild(body);
-            outer_cont.appendChild(accordionWrapper);
-            outer_cont.style.maxWidth = "95%";
-
-            header.addEventListener("click", () => {
-                const current = document.getElementById(header.getAttribute("data-target"));
-                const isVisible = current.style.display === "block";
-                current.style.display = isVisible ? "none" : "block";
-            });
-        });
-    }
-
-    /**
-     * Builds the responsive grid layout of icons using a Bootstrap-style grid.
-     * For each icon, clones the appropriate layer (standard or mobile), wraps it in a mini <svg>,
-     * and adds it to a <div> container with caption text.
-     */
-    function updateLayout(numCols, numRows) {
-
-        // Select and clear the container that will hold all icon rows
-
-        let outer_cont;
-        if (window.location.href.includes('post.php')) {
-            outer_cont = document.querySelectorAll(".container-fluid")[0];
-            outer_cont.innerHTML = '';
-        } else {
-            outer_cont = document.querySelector("body > div.container-fluid");
-            outer_cont.innerHTML = '';
-        }
-
-        if (scene_toc_style === "accordion" || scene_toc_style === "sectioned_list") {
-            const groupedIcons = groupIconsBySection(iconsArr);
-            buildAccordionLayout(groupedIcons, numCols, numRows);
-            return;
-        }
-        if (scene_toc_style === "" || scene_toc_style === "list") {
-            let orderedIcons;
-            if (window.location.href.includes('post.php')) {
-                orderedIcons = iconsArr;
-            } else {
-                orderedIcons = getSortedIconsArr(iconsArr);
-            }
-
-            let idx = 0; // Index of current icon in iconsArr
-            // Create the grid rows
-            for (let i = 0; i < numRows; i++) {
-                let row_cont = document.createElement("div");
-                row_cont.classList.add("row", "flex-wrap", "justify-content-center");
-                row_cont.setAttribute("id", `row-${i}`);
-
-                // Create the columns in each row
-                for (let j = 0; j < numCols; j++) {
-                    if (idx < orderedIcons.length) {
-                        // Create a Bootstrap column container for each icon
-                        let cont = document.createElement("div");
-                        cont.classList.add("col-4");
-                        cont.style.paddingBottom = '10px';
-                        cont.style.paddingTop = '20px';
-                        cont.style.fontWeight = 'bold'; 
-                        cont.style.border = '1px solid #000';
-                        cont.style.paddingLeft = '5px';
-                        cont.style.paddingRight = '5px';
-
-                        if (window.location.href.includes('post.php')) {
-                            cont.style.background = '#f0f0f0';
-                            cont.style.color = 'inherit';
-                        } else {
-                            cont.style.background = graphicDataSceneData.instanceColorSettings["instance_mobile_tile_background_color"]; 
-                            cont.style.color = graphicDataSceneData.instanceColorSettings["instance_mobile_tile_text_color"]; 
-                        }
-
-                        // Create a blank SVG container
-                        let svgClone = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-                        svgClone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
-                        svgClone.setAttribute('xmlns:xlink', 'http://www.w3.org/1999/xlink');
-                        cont.appendChild(svgClone);
-
-                        // Identify the current icon ID
-                        let currIcon = orderedIcons[idx];
-                        let currIconSlugified = slugify(currIcon);
-                        let key;
-
-                        // If there is no mobile layer, use the default icon layer
-                        if (!has_mobile_layer(mobile_icons, currIcon)) {
-                            key = svgElement.querySelector(`#${currIcon}`).cloneNode(true);
-                        } else {
-                            // Try to get the mobile-specific version of the icon
-                            const currIconMobile = currIcon + "-mobile";
-                            const mobileLayerElement = get_mobile_layer(mobile_icons, currIconMobile);
-
-                            if (mobileLayerElement) {
-                                key = mobileLayerElement.cloneNode(true);
-                            } else {
-                                console.warn(`Mobile layer for ${currIcon} expected but not found. Using default.`);
-                                key = svgElement.querySelector(`#${currIcon}`).cloneNode(true);
-                            }
-                        }
-
-                        if (!key) {
-                            console.error(`Could not find SVG element for icon: ${currIcon}`);
-                            continue; // Skip rendering if the icon couldn't be found
-                        }
-                        // Set a unique ID for the container
-                        cont.setAttribute("id", `${currIcon}-container`);
-
-                        if (is_mobile()) {
-                            cont.setAttribute("id", `${currIconSlugified}-container`);
-                        }
-
-                        // Add shared <defs> and icon content to the new SVG
-                        svgClone.append(defs.cloneNode(true));
-                        svgClone.append(key);
-
-                        if (is_mobile()) {
-                            svgClone.setAttribute('id', currIconSlugified);
-                            const firstG = svgClone.querySelector('g');
-                            if (firstG) {
-                                firstG.setAttribute('id', currIconSlugified);
-                            }
-                        }
-
-                        // Mobile admin preview functionality
-                        if (window.location.href.includes('post.php')) {
-                            function buildChildIdsFromTitles(titles) {
-                                const child_ids = {};
-                            
-                                if (!Array.isArray(titles)) return child_ids;
-                            
-                                titles.forEach(title => {
-                                    if (!title) return;
-                            
-                                    child_ids[title] = {
-                                        modal: false,
-                                        modal_icon_order: 1,
-                                        modal_id: 0,
-                                        original_name: title,
-                                        section_name: "1",
-                                        title: title
-                                    };
-                                });
-                            
-                                return child_ids;
-                            }
-                            setChildObj(buildChildIdsFromTitles(iconsArr));
-                        }  
-
-                        // Add a caption below the icon using child_obj data
-                        let caption = document.createElement("div");
-                        if (child_obj[currIcon]) {
-                            caption.innerText = child_obj[currIcon].title;
-                        } else {
-                            caption.innerText = "not in wp yet, have to add";
-                        }
-                        caption.style.fontSize = "14px";
-                        caption.style.paddingBottom = '10px';
-                        cont.appendChild(caption);
-
-                        // Append this icon container to the row
-                        row_cont.appendChild(cont);
-
-                        // Adjust the <svg>'s viewBox to fit the icon neatly
-                        setTimeout(() => {
-                            let bbox = key.getBBox(); 
-                            svgClone.setAttribute('viewBox', `${bbox.x} ${bbox.y} ${bbox.width} ${bbox.height}`);
-                        }, 300);
-
-                        idx++; // Move to next icon
-                    }
-                }
-                // Apply margin fix for outer container and append the row
-                //outer_cont.style.marginLeft = '-1.5%';
-                outer_cont.appendChild(row_cont);
-            }
-        }
-    }
-
-    /**
-     * Dynamically sets the number of columns and rows depending on screen orientation.
-     * It also updates layout and adjusts styling for elements on landscape vs portrait.
-     */
-    function updateNumCols() {
-        let numCols;
-        let numRows;
-
-        // Default style values for portrait
-        let ogMobViewImage = 'transform: scale(0.3); margin-right: 65%; margin-top: -70%; margin-bottom: -70%';
-        let ogSceneFluid = 'margin-top: 70%;'; //margin-left: -1.5%;
-        let colmd2 = document.querySelector("#title-container > div > div.col-md-2");
-        let ogColmd2 = colmd2.getAttribute("style", "");
-
-        // === LANDSCAPE MODE ===
-        if (window.innerWidth > window.innerHeight && !window.location.href.includes('post.php')) {
-            numCols = 4;
-
-            document.querySelector("#mobile-view-image").setAttribute("style", "transform: scale(0.5); margin-right: 35%; margin-top: -23%");
-            document.querySelector("#scene-fluid").setAttribute("style", "margin-top: 25%; display: block"); //margin-left: -1.5%;
-            document.querySelector("#title-container > div > div.col-md-2").setAttribute("style", "width: 100%");
-            document.querySelector("#mobileModal > div").setAttribute("style", "z-index: 9999;margin-top: 5%;max-width:95%;");
-            document.querySelector("#myModal > div").setAttribute("style", "z-index: 9999;margin-top: 5%;max-width: 95%;");
-
-        // === PORTRAIT MODE ===
-        } else {
-            numCols = 3;
-
-            if (!window.location.href.includes('post.php')) {
-
-                const mobViewImage = document.querySelector("#mobile-view-image");
-                mobViewImage.setAttribute("style", ''); // Clear
-                mobViewImage.setAttribute("style", ogMobViewImage);
-
-                const sceneFluid = document.querySelector("#scene-fluid");
-                sceneFluid.setAttribute("style", '');
-                sceneFluid.setAttribute("style", ogSceneFluid);
-
-                colmd2.setAttribute("style", '');
-                colmd2.setAttribute("style", ogColmd2);
-
-                document.querySelector("#mobileModal > div").setAttribute("style", "z-index: 9999;margin-top: 5%;max-width: 95%;");
-                document.querySelector("#myModal > div").setAttribute("style", "z-index: 9999;margin-top: 5%;max-width: 95%;");
-            }
-            if (window.location.href.includes('post.php')) {
-                let titleContainer = document.querySelector("#title-container > div > div.col-md-2");
-                titleContainer.style.width = '87%';
-                titleContainer.style.paddingLeft = '0%';
-                document.querySelector("#mobile-view-image").setAttribute("style", "width: 100%; margin-right: 0%; margin-top: 0%; margin-bottom: -70%");
-                // const sceneFluid = document.querySelector("#scene-fluid");
-                // sceneFluid.setAttribute("style", '');
-                document.querySelector("#scene-fluid").setAttribute("style", "width: 95%; margin-top: 70%; display: block"); 
-                document.querySelector("#entire_thing").setAttribute("style", "z-index: 9999;max-width: 100%;");
-            }
-        }
-        // Calculate the number of rows based on icon count
-        numRows = Math.ceil(iconsArr.length / numCols);
-
-        // Apply the layout update
-        updateLayout(numCols, numRows);
-        add_modal(); // Reattach modals (tooltip/dialog logic)
-    }
-
-    // === Initial Setup ===
-    updateNumCols(); // Build layout based on current orientation
-
-    // // === Listen for window resizes (debounced) ===
-    // const debouncedUpdateNumCols = debounce(updateNumCols, 250);
-    // //The line below was causing blinks or flickers on the page when you scrolled. It was a huge problem.
-    // window.addEventListener("resize", debouncedUpdateNumCols);
-    function getOrientationKey() {
-        return window.matchMedia("(orientation: landscape)").matches ? "landscape" : "portrait";
-    }
-    
-    let lastOrientation = getOrientationKey();
-    
-    function onMaybeOrientationChange() {
-    const now = getOrientationKey();
-    if (now === lastOrientation) return; // ignore resize noise (scroll/address bar)
-        lastOrientation = now;
-        updateNumCols(); // only when portrait <-> landscape changes
-    }
-    
-    if (loadSVG._orientationListener) {
-        window.removeEventListener('resize', loadSVG._orientationListener);
-    }
-    loadSVG._orientationListener = debounce(onMaybeOrientationChange, 150);
-    window.addEventListener('resize', loadSVG._orientationListener);
+export function mobileHelper(svgElement, iconsArr, mobileIcons) {
+	// Clear any existing mobile layout DOM container
+
+	if (!window.location.href.includes('post.php')) {
+		removeOuterDiv();
+	}
+
+	// Grab the <defs> section of the SVG (symbol definitions, gradients, etc.)
+	const defs = svgElement.firstElementChild;
+	const sceneTocStyle = sceneData.scene_toc_style;
+
+	function groupIconsBySection(icons) {
+		const grouped = {};
+		const sectionOrderMap = {};
+		icons.forEach((iconId) => {
+			if (
+				graphicDataSceneData.sceneSameHoverColorSections !== 'yes' &&
+				childObj[iconId] !== 'None'
+			) {
+				const sectionNum = childObj[iconId].section_name;
+				const modalIconOrder = childObj[iconId].modal_icon_order;
+				const modalTitle = childObj[iconId].title;
+				const thisSceneSection = `scene_section${sectionNum}`;
+				const thisSceneSectionTitle = `scene_section_title${sectionNum}`;
+				const thisColor = `scene_section_hover_color${sectionNum}`;
+				const textColor = `scene_section_hover_text_color${sectionNum}`;
+				const hoverColor = sceneData[thisSceneSection][thisColor];
+				const sectionTitle =
+					sceneData[thisSceneSection][thisSceneSectionTitle];
+				const hoverTextColor = sceneData[thisSceneSection][textColor];
+				const groupTitle = sectionTitle || 'Other';
+
+				// Track section_num for sorting later
+				sectionOrderMap[groupTitle] = parseInt(sectionNum);
+
+				if (!grouped[groupTitle]) {
+					grouped[groupTitle] = {
+						sectionNum: parseInt(sectionNum),
+						sectionColor: hoverColor,
+						textColor: hoverTextColor,
+						modal_titles: [],
+						modal_orders: [],
+						iconIds: [],
+					};
+				}
+				grouped[groupTitle].iconIds.push(iconId);
+				grouped[groupTitle].modal_titles.push(modalTitle);
+				grouped[groupTitle].modal_orders.push(modalIconOrder);
+			}
+			if (graphicDataSceneData.sceneSameHoverColorSections === 'yes') {
+				const sectionNum = childObj[iconId].section_name;
+				const modalIconOrder = childObj[iconId].modal_icon_order;
+				const modalTitle = childObj[iconId].title;
+				const thisSceneSection = `scene_section${sectionNum}`;
+				const thisSceneSectionTitle = `scene_section_title${sectionNum}`;
+				const hoverColor = graphicDataSceneData.sceneDefaultHoverColor;
+				const sectionTitle =
+					sceneData[thisSceneSection][thisSceneSectionTitle];
+				const hoverTextColor =
+					graphicDataSceneData.sceneDefaultHoverTextColor;
+				const groupTitle = sectionTitle || 'Other';
+
+				// Track section_num for sorting later
+				sectionOrderMap[groupTitle] = parseInt(sectionNum);
+
+				if (!grouped[groupTitle]) {
+					grouped[groupTitle] = {
+						sectionNum: parseInt(sectionNum),
+						sectionColor: hoverColor,
+						textColor: hoverTextColor,
+						modal_titles: [],
+						modal_orders: [],
+						iconIds: [],
+					};
+				}
+				grouped[groupTitle].iconIds.push(iconId);
+				grouped[groupTitle].modal_titles.push(modalTitle);
+				grouped[groupTitle].modal_orders.push(modalIconOrder);
+			}
+		});
+
+		// Sort group titles by section_num
+		const sortedGroupTitles = Object.entries(sectionOrderMap)
+			.sort((a, b) => a[1] - b[1]) // sort by section_num
+			.map((entry) => entry[0]); // get groupTitle
+
+		// Rebuild grouped and hoverColors in sorted order
+		const groupedSorted = {};
+
+		sortedGroupTitles.forEach((groupTitle) => {
+			const group = grouped[groupTitle];
+
+			// Combine icon data into sortable array
+			const combined = group.iconIds.map((iconId, i) => ({
+				iconId,
+				order: group.modal_orders[i] ?? 9999, // fallback for undefined/null
+				title: group.modal_titles[i] ?? '',
+			}));
+
+			// Sort: first by modal_icon_order (numerically), then by title (alphabetically)
+			combined.sort((a, b) => {
+				const orderA = parseInt(a.order, 10);
+				const orderB = parseInt(b.order, 10);
+				if (orderA === orderB) {
+					return a.title.localeCompare(b.title);
+				}
+				return orderA - orderB;
+			});
+
+			// Overwrite iconIds with sorted version
+			group.iconIds = combined.map((item) => item.iconId);
+
+			// Clean up: no need to keep modal_titles/modal_orders unless needed later
+			delete group.modal_titles;
+			delete group.modal_orders;
+
+			groupedSorted[groupTitle] = group;
+		});
+
+		return groupedSorted;
+	}
+
+	function getSortedIconsArr(icons) {
+		const sortable = icons.map((iconId) => {
+			return {
+				iconId,
+				modal_icon_order:
+					parseFloat(childObj[iconId]?.modal_icon_order) || 0,
+				modal_title: childObj[iconId]?.title || '',
+			};
+		});
+
+		sortable.sort((a, b) => {
+			if (a.modal_icon_order !== b.modal_icon_order) {
+				return a.modal_icon_order - b.modal_icon_order;
+			}
+			return a.modal_title.localeCompare(b.modal_title);
+		});
+
+		const sortedIconArr = sortable.map((item) => item.iconId);
+		return sortedIconArr;
+	}
+
+	async function buildAccordionLayout(groupedIcons, numCols, numRows) {
+		const outerCont = document.querySelector('body > div.container-fluid');
+		outerCont.innerHTML = '';
+
+		console.log('groupedIcons', groupedIcons);
+
+		Object.entries(groupedIcons).forEach(
+			([sectionTitle, sectionData], groupIndex) => {
+				const { sectionNum, sectionColor, textColor, iconIds } =
+					sectionData;
+
+				let renderedIcons = 0;
+
+				const accordionWrapper = document.createElement('div');
+				accordionWrapper.classList.add('accordion-group');
+
+				const header = document.createElement('div');
+				header.classList.add('accordion-header');
+				header.textContent = sectionTitle;
+				header.style.cursor = 'pointer';
+				header.style.padding = '12px';
+				header.style.marginRight = '7px';
+				header.style.marginLeft = '7px';
+				header.style.backgroundColor = sectionColor;
+				header.style.fontWeight = 'bold';
+				header.style.color = textColor;
+				//header.style.border = "1px solid #ccc";
+				header.style.borderRadius = '10px';
+				header.style.marginBottom = '16px';
+				header.style.textAlign = 'center';
+				header.innerHTML = `${sectionTitle} <i class="fas fa-chevron-down" style="float: right; padding-right: 12px; padding-top: 5px;"></i>`;
+				header.setAttribute(
+					'data-target',
+					`accordion-body-${groupIndex}`
+				);
+
+				accordionWrapper.appendChild(header);
+
+				const body = document.createElement('div');
+				body.classList.add('accordion-body');
+				body.setAttribute('id', `accordion-body-${groupIndex}`);
+				body.style.display = 'none';
+				//body.style.padding = "10px";
+				body.style.border = '';
+
+				let idx = 0; // Index of current icon in iconsArr
+				// Create the grid rows
+				for (let i = 0; i < numRows; i++) {
+					const rowCont = document.createElement('div');
+					rowCont.classList.add(
+						'row',
+						'flex-wrap',
+						'justify-content-center'
+					);
+					rowCont.setAttribute('id', `row-${i}`);
+
+					// Create the columns in each row
+					for (let j = 0; j < numCols; j++) {
+						if (idx < iconIds.length) {
+							// Create a Bootstrap column container for each icon
+							const cont = document.createElement('div');
+							cont.classList.add('col-4');
+							cont.style.paddingBottom = '10px';
+							cont.style.paddingTop = '10px';
+							cont.style.paddingLeft = '5px';
+							cont.style.paddingRight = '5px';
+							cont.style.fontWeight = 'bold';
+							cont.style.border = '1px solid #000';
+							cont.style.background =
+								graphicDataSceneData.instanceColorSettings.instance_mobile_tile_background_color;
+							cont.style.color =
+								graphicDataSceneData.instanceColorSettings.instance_mobile_tile_text_color;
+							cont.style.overflow = 'hidden';
+
+							// Identify the current icon ID
+							const currIcon = iconIds[idx];
+							const currIconSlugified = slugify(currIcon);
+							console.log('currIconSlugified', currIconSlugified);
+							let key;
+
+							if (
+								childObj[currIcon] &&
+								String(childObj[currIcon].section_name) ===
+									String(sectionNum)
+							) {
+								// If there is no mobile layer, use the default icon layer
+								if (!hasMobileLayer(mobileIcons, currIcon)) {
+									key = svgElement
+										.querySelector(`#${currIcon}`)
+										.cloneNode(true);
+								} else {
+									// Try to get the mobile-specific version of the icon
+									const currIconMobile = currIcon + '-mobile';
+									const mobileLayerElement = getMobileLayer(
+										mobileIcons,
+										currIconMobile
+									);
+
+									if (mobileLayerElement) {
+										key =
+											mobileLayerElement.cloneNode(true);
+									} else {
+										console.warn(
+											`Mobile layer for ${currIcon} expected but not found. Using default.`
+										);
+										key = svgElement
+											.querySelector(`#${currIcon}`)
+											.cloneNode(true);
+									}
+								}
+
+								if (!key) {
+									console.error(
+										`Could not find SVG element for icon: ${currIcon}`
+									);
+									continue; // Skip rendering if the icon couldn't be found
+								}
+								// Set a unique ID for the container
+								cont.setAttribute(
+									'id',
+									`${currIcon}-container`
+								);
+
+								if (isMobile()) {
+									cont.setAttribute(
+										'id',
+										`${currIconSlugified}-container`
+									);
+								}
+
+								// Create a blank SVG container
+								// Add shared <defs> and icon content to the new SVG
+								//The original child object are the original icon names, but the slugified version is used for the container ID and the <svg> ID. This ensures that the IDs are valid and consistent.
+								const svgClone = document.createElementNS(
+									'http://www.w3.org/2000/svg',
+									'svg'
+								);
+								svgClone.setAttribute(
+									'xmlns',
+									'http://www.w3.org/2000/svg'
+								);
+								svgClone.setAttribute(
+									'xmlns:xlink',
+									'http://www.w3.org/1999/xlink'
+								);
+								svgClone.append(defs.cloneNode(true));
+								svgClone.append(key);
+
+								if (isMobile()) {
+									svgClone.setAttribute(
+										'id',
+										currIconSlugified
+									);
+									const firstG = svgClone.querySelector('g');
+									if (firstG) {
+										firstG.setAttribute(
+											'id',
+											currIconSlugified
+										);
+									}
+								}
+
+								cont.appendChild(svgClone);
+
+								// Add a caption below the icon using child_obj data
+								const caption = document.createElement('div');
+								if (childObj[currIcon]) {
+									caption.innerText =
+										childObj[currIcon].title;
+								} else {
+									caption.innerText =
+										'not in wp yet, have to add';
+								}
+								caption.style.paddingBottom = '10px';
+								caption.style.overflow = 'hidden';
+
+								// Set to last fitting size
+								cont.appendChild(caption);
+
+								// Append this icon container to the row
+								rowCont.appendChild(cont);
+
+								// Adjust the <svg>'s viewBox to fit the icon neatly
+
+								body.style.display = 'block'; // temporarily force visible
+								requestAnimationFrame(() => {
+									const bbox = key.getBBox();
+									svgClone.setAttribute(
+										'viewBox',
+										`${bbox.x} ${bbox.y} ${bbox.width} ${bbox.height}`
+									);
+									renderedIcons++;
+									if (renderedIcons === iconIds.length) {
+										body.style.display = 'none'; // only hide once ALL icons are done
+									}
+								});
+							}
+							idx++; // Move to next icon
+						}
+					}
+					// Apply margin fix for outer container and append the row
+					//body.style.marginLeft = '-1.5%';
+					body.appendChild(rowCont);
+				}
+
+				accordionWrapper.appendChild(body);
+				outerCont.appendChild(accordionWrapper);
+				outerCont.style.maxWidth = '95%';
+
+				header.addEventListener('click', () => {
+					const current = document.getElementById(
+						header.getAttribute('data-target')
+					);
+					const isVisible = current.style.display === 'block';
+					current.style.display = isVisible ? 'none' : 'block';
+				});
+			}
+		);
+	}
+
+	/**
+	 * Builds the responsive grid layout of icons using a Bootstrap-style grid.
+	 * For each icon, clones the appropriate layer (standard or mobile), wraps it in a mini <svg>,
+	 * and adds it to a <div> container with caption text.
+	 * @param {*} numCols
+	 * @param {*} numRows
+	 */
+	function updateLayout(numCols, numRows) {
+		// Select and clear the container that will hold all icon rows
+
+		let outerCont;
+		if (window.location.href.includes('post.php')) {
+			outerCont = document.querySelectorAll('.container-fluid')[0];
+			outerCont.innerHTML = '';
+		} else {
+			outerCont = document.querySelector('body > div.container-fluid');
+			outerCont.innerHTML = '';
+		}
+
+		if (
+			sceneTocStyle === 'accordion' ||
+			sceneTocStyle === 'sectioned_list'
+		) {
+			const groupedIcons = groupIconsBySection(iconsArr);
+			buildAccordionLayout(groupedIcons, numCols, numRows);
+			return;
+		}
+		if (sceneTocStyle === '' || sceneTocStyle === 'list') {
+			let orderedIcons;
+			if (window.location.href.includes('post.php')) {
+				orderedIcons = iconsArr;
+			} else {
+				orderedIcons = getSortedIconsArr(iconsArr);
+			}
+
+			let idx = 0; // Index of current icon in iconsArr
+			// Create the grid rows
+			for (let i = 0; i < numRows; i++) {
+				const rowCont = document.createElement('div');
+				rowCont.classList.add(
+					'row',
+					'flex-wrap',
+					'justify-content-center'
+				);
+				rowCont.setAttribute('id', `row-${i}`);
+
+				// Create the columns in each row
+				for (let j = 0; j < numCols; j++) {
+					if (idx < orderedIcons.length) {
+						// Create a Bootstrap column container for each icon
+						const cont = document.createElement('div');
+						cont.classList.add('col-4');
+						cont.style.paddingBottom = '10px';
+						cont.style.paddingTop = '20px';
+						cont.style.fontWeight = 'bold';
+						cont.style.border = '1px solid #000';
+						cont.style.paddingLeft = '5px';
+						cont.style.paddingRight = '5px';
+
+						if (window.location.href.includes('post.php')) {
+							cont.style.background = '#f0f0f0';
+							cont.style.color = 'inherit';
+						} else {
+							cont.style.background =
+								graphicDataSceneData.instanceColorSettings.instance_mobile_tile_background_color;
+							cont.style.color =
+								graphicDataSceneData.instanceColorSettings.instance_mobile_tile_text_color;
+						}
+
+						// Create a blank SVG container
+						const svgClone = document.createElementNS(
+							'http://www.w3.org/2000/svg',
+							'svg'
+						);
+						svgClone.setAttribute(
+							'xmlns',
+							'http://www.w3.org/2000/svg'
+						);
+						svgClone.setAttribute(
+							'xmlns:xlink',
+							'http://www.w3.org/1999/xlink'
+						);
+						cont.appendChild(svgClone);
+
+						// Identify the current icon ID
+						const currIcon = orderedIcons[idx];
+						const currIconSlugified = slugify(currIcon);
+						let key;
+
+						// If there is no mobile layer, use the default icon layer
+						if (!hasMobileLayer(mobileIcons, currIcon)) {
+							key = svgElement
+								.querySelector(`#${currIcon}`)
+								.cloneNode(true);
+						} else {
+							// Try to get the mobile-specific version of the icon
+							const currIconMobile = currIcon + '-mobile';
+							const mobileLayerElement = getMobileLayer(
+								mobileIcons,
+								currIconMobile
+							);
+
+							if (mobileLayerElement) {
+								key = mobileLayerElement.cloneNode(true);
+							} else {
+								console.warn(
+									`Mobile layer for ${currIcon} expected but not found. Using default.`
+								);
+								key = svgElement
+									.querySelector(`#${currIcon}`)
+									.cloneNode(true);
+							}
+						}
+
+						if (!key) {
+							console.error(
+								`Could not find SVG element for icon: ${currIcon}`
+							);
+							continue; // Skip rendering if the icon couldn't be found
+						}
+						// Set a unique ID for the container
+						cont.setAttribute('id', `${currIcon}-container`);
+
+						if (isMobile()) {
+							cont.setAttribute(
+								'id',
+								`${currIconSlugified}-container`
+							);
+						}
+
+						// Add shared <defs> and icon content to the new SVG
+						svgClone.append(defs.cloneNode(true));
+						svgClone.append(key);
+
+						if (isMobile()) {
+							svgClone.setAttribute('id', currIconSlugified);
+							const firstG = svgClone.querySelector('g');
+							if (firstG) {
+								firstG.setAttribute('id', currIconSlugified);
+							}
+						}
+
+						// Mobile admin preview functionality
+						if (window.location.href.includes('post.php')) {
+							function buildChildIdsFromTitles(titles) {
+								const childIds = {};
+
+								if (!Array.isArray(titles)) {
+									return childIds;
+								}
+
+								titles.forEach((title) => {
+									if (!title) {
+										return;
+									}
+
+									childIds[title] = {
+										modal: false,
+										modal_icon_order: 1,
+										modal_id: 0,
+										original_name: title,
+										section_name: '1',
+										title,
+									};
+								});
+
+								return childIds;
+							}
+							setChildObj(buildChildIdsFromTitles(iconsArr));
+						}
+
+						// Add a caption below the icon using child_obj data
+						const caption = document.createElement('div');
+						if (childObj[currIcon]) {
+							caption.innerText = childObj[currIcon].title;
+						} else {
+							caption.innerText = 'not in wp yet, have to add';
+						}
+						caption.style.fontSize = '14px';
+						caption.style.paddingBottom = '10px';
+						cont.appendChild(caption);
+
+						// Append this icon container to the row
+						rowCont.appendChild(cont);
+
+						// Adjust the <svg>'s viewBox to fit the icon neatly
+						setTimeout(() => {
+							const bbox = key.getBBox();
+							svgClone.setAttribute(
+								'viewBox',
+								`${bbox.x} ${bbox.y} ${bbox.width} ${bbox.height}`
+							);
+						}, 300);
+
+						idx++; // Move to next icon
+					}
+				}
+				// Apply margin fix for outer container and append the row
+				//outer_cont.style.marginLeft = '-1.5%';
+				outerCont.appendChild(rowCont);
+			}
+		}
+	}
+
+	/**
+	 * Dynamically sets the number of columns and rows depending on screen orientation.
+	 * It also updates layout and adjusts styling for elements on landscape vs portrait.
+	 */
+	function updateNumCols() {
+		let numCols;
+
+		// Default style values for portrait
+		const ogMobViewImage =
+			'transform: scale(0.3); margin-right: 65%; margin-top: -70%; margin-bottom: -70%';
+		const ogSceneFluid = 'margin-top: 70%;'; //margin-left: -1.5%;
+		const colmd2 = document.querySelector(
+			'#title-container > div > div.col-md-2'
+		);
+		const ogColmd2 = colmd2.getAttribute('style', '');
+
+		// === LANDSCAPE MODE ===
+		if (
+			window.innerWidth > window.innerHeight &&
+			!window.location.href.includes('post.php')
+		) {
+			numCols = 4;
+
+			document
+				.querySelector('#mobile-view-image')
+				.setAttribute(
+					'style',
+					'transform: scale(0.5); margin-right: 35%; margin-top: -23%'
+				);
+			document
+				.querySelector('#scene-fluid')
+				.setAttribute('style', 'margin-top: 25%; display: block'); //margin-left: -1.5%;
+			document
+				.querySelector('#title-container > div > div.col-md-2')
+				.setAttribute('style', 'width: 100%');
+			document
+				.querySelector('#mobileModal > div')
+				.setAttribute(
+					'style',
+					'z-index: 9999;margin-top: 5%;max-width:95%;'
+				);
+			document
+				.querySelector('#myModal > div')
+				.setAttribute(
+					'style',
+					'z-index: 9999;margin-top: 5%;max-width: 95%;'
+				);
+
+			// === PORTRAIT MODE ===
+		} else {
+			numCols = 3;
+
+			if (!window.location.href.includes('post.php')) {
+				const mobViewImage =
+					document.querySelector('#mobile-view-image');
+				mobViewImage.setAttribute('style', ''); // Clear
+				mobViewImage.setAttribute('style', ogMobViewImage);
+
+				const sceneFluid = document.querySelector('#scene-fluid');
+				sceneFluid.setAttribute('style', '');
+				sceneFluid.setAttribute('style', ogSceneFluid);
+
+				colmd2.setAttribute('style', '');
+				colmd2.setAttribute('style', ogColmd2);
+
+				document
+					.querySelector('#mobileModal > div')
+					.setAttribute(
+						'style',
+						'z-index: 9999;margin-top: 5%;max-width: 95%;'
+					);
+				document
+					.querySelector('#myModal > div')
+					.setAttribute(
+						'style',
+						'z-index: 9999;margin-top: 5%;max-width: 95%;'
+					);
+			}
+			if (window.location.href.includes('post.php')) {
+				const titleContainer = document.querySelector(
+					'#title-container > div > div.col-md-2'
+				);
+				titleContainer.style.width = '87%';
+				titleContainer.style.paddingLeft = '0%';
+				document
+					.querySelector('#mobile-view-image')
+					.setAttribute(
+						'style',
+						'width: 100%; margin-right: 0%; margin-top: 0%; margin-bottom: -70%'
+					);
+				// const sceneFluid = document.querySelector("#scene-fluid");
+				// sceneFluid.setAttribute("style", '');
+				document
+					.querySelector('#scene-fluid')
+					.setAttribute(
+						'style',
+						'width: 95%; margin-top: 70%; display: block'
+					);
+				document
+					.querySelector('#entire_thing')
+					.setAttribute('style', 'z-index: 9999;max-width: 100%;');
+			}
+		}
+		// Calculate the number of rows based on icon count
+		const numRows = Math.ceil(iconsArr.length / numCols);
+
+		// Apply the layout update
+		updateLayout(numCols, numRows);
+		addModal(); // Reattach modals (tooltip/dialog logic)
+	}
+
+	// === Initial Setup ===
+	updateNumCols(); // Build layout based on current orientation
+
+	// // === Listen for window resizes (debounced) ===
+	// const debouncedUpdateNumCols = debounce(updateNumCols, 250);
+	// //The line below was causing blinks or flickers on the page when you scrolled. It was a huge problem.
+	// window.addEventListener("resize", debouncedUpdateNumCols);
+	function getOrientationKey() {
+		return window.matchMedia('(orientation: landscape)').matches
+			? 'landscape'
+			: 'portrait';
+	}
+
+	let lastOrientation = getOrientationKey();
+
+	function onMaybeOrientationChange() {
+		const now = getOrientationKey();
+		if (now === lastOrientation) {
+			return;
+		} // ignore resize noise (scroll/address bar)
+		lastOrientation = now;
+		updateNumCols(); // only when portrait <-> landscape changes
+	}
+
+	if (loadSVG._orientationListener) {
+		window.removeEventListener('resize', loadSVG._orientationListener);
+	}
+	loadSVG._orientationListener = debounce(onMaybeOrientationChange, 150);
+	window.addEventListener('resize', loadSVG._orientationListener);
 }
 
 /**
@@ -781,38 +955,38 @@ export function mobile_helper(svgElement, iconsArr, mobile_icons) {
  * based on the `scene_orphan_icon_action` and `scene_orphan_icon_color` properties from the `scene_data` object.
  * It also adds a tooltip to orphaned icons when hovered.
  *
- * @param {SVGElement} svgElement     - The SVG element containing the icons to be processed.
- * @param {string[]}   visible_modals - An array of modal IDs associated with the icons.
+ * @param {SVGElement} svgElement - The SVG element containing the icons to be processed.
+ * @param {string[]}   modalNames - An array of modal IDs associated with the icons.
  *
- *                                    Behavior:
- *                                    - Resets styles for all top-level icons.
- *                                    - Applies specific styles or behaviors to orphaned icons based on the `scene_orphan_icon_action`:
- *                                    - `"hide"`: Hides the icon by setting its opacity to 0 and disabling pointer events.
- *                                    - `"translucent"`: Makes the icon partially transparent by setting its opacity to 0.25.
- *                                    - `"color"`: Changes the fill color of the icon to the value specified in `scene_orphan_icon_color`.
- *                                    - Default: Logs a warning for unknown modes.
- *                                    - Adds a tooltip to orphaned icons with the message "Not currently available" when hovered.
+ *                                Behavior:
+ *                                - Resets styles for all top-level icons.
+ *                                - Applies specific styles or behaviors to orphaned icons based on the `scene_orphan_icon_action`:
+ *                                - `"hide"`: Hides the icon by setting its opacity to 0 and disabling pointer events.
+ *                                - `"translucent"`: Makes the icon partially transparent by setting its opacity to 0.25.
+ *                                - `"color"`: Changes the fill color of the icon to the value specified in `scene_orphan_icon_color`.
+ *                                - Default: Logs a warning for unknown modes.
+ *                                - Adds a tooltip to orphaned icons with the message "Not currently available" when hovered.
  *
- *                                    Notes:
- *                                    - Only top-level icons (direct children of the `g#icons` group) are processed.
- *                                    - The function assumes the presence of a global `scene_data` object with the required properties.
+ *                                Notes:
+ *                                - Only top-level icons (direct children of the `g#icons` group) are processed.
+ *                                - The function assumes the presence of a global `scene_data` object with the required properties.
  *
- *                                    Example Usage:
- *                                    ```javascript
- *                                    const svgElement = document.querySelector('svg#mySvg');
- *                                    const associatedModals = ['modal1', 'modal2'];
- *                                    handleIconVisibility(svgElement, associatedModals);
- *                                    ```
+ *                                Example Usage:
+ *                                ```javascript
+ *                                const svgElement = document.querySelector('svg#mySvg');
+ *                                const associatedModals = ['modal1', 'modal2'];
+ *                                handleIconVisibility(svgElement, associatedModals);
+ *                                ```
  */
 //original code is documented in issue #243 https://github.com/ioos/sanctuarywatch/issues/243
-function handleIconVisibility(svgElement, visible_modals) {
-	if (!svgElement || !Array.isArray(visible_modals)) {
+function handleIconVisibility(svgElement, modalNames) {
+	if (!svgElement || !Array.isArray(modalNames)) {
 		return;
 	}
 
-	const modalSet = new Set(visible_modals);
-	const mode = scene_data.scene_orphan_icon_action;
-	const fill_color = scene_data.scene_orphan_icon_color;
+	const modalSet = new Set(modalNames);
+	const mode = sceneData.scene_orphan_icon_action;
+	const fillColor = sceneData.scene_orphan_icon_color;
 
 	// Inkscape-compatible: detect top-level icon groups (layers or <g id> inside #icons)
 	let topLevelIcons = [];
@@ -860,7 +1034,7 @@ function handleIconVisibility(svgElement, visible_modals) {
 				break;
 			case 'color':
 				icon.querySelectorAll('*').forEach((el) => {
-					el.style.fill = fill_color;
+					el.style.fill = fillColor;
 				});
 				break;
 			default:
@@ -912,15 +1086,15 @@ function handleIconVisibility(svgElement, visible_modals) {
  * Creates HTML elements that represent collapsible sections with links to additional scene information.
  * This function generates a list of scene information items (like text and URLs) and wraps them in an accordion component.
  *
- * @param {string} info       - The base name of the field in `scene_data` representing scene information.
- *                            This value will be concatenated with a number (1 to 6) to create the full field name.
- * @param {string} iText      - The base name of the field in `scene_data` representing the text information for the scene.
- *                            This will be concatenated with a number (1 to 6) to fetch the corresponding text.
- * @param {string} iUrl       - The base name of the field in `scene_data` representing the URL information for the scene.
- *                            This will be concatenated with a number (1 to 6) to fetch the corresponding URL.
- * @param {Object} scene_data - The dataset containing information about the scene, which includes fields for text and URL.
- * @param {string} type       - The type identifier, used to generate unique HTML element IDs.
- * @param {string} name       - The display name for the accordion section header.
+ * @param {string} info        - The base name of the field in `scene_data` representing scene information.
+ *                             This value will be concatenated with a number (1 to 6) to create the full field name.
+ * @param {string} iText       - The base name of the field in `scene_data` representing the text information for the scene.
+ *                             This will be concatenated with a number (1 to 6) to fetch the corresponding text.
+ * @param {string} iUrl        - The base name of the field in `scene_data` representing the URL information for the scene.
+ *                             This will be concatenated with a number (1 to 6) to fetch the corresponding URL.
+ * @param {Object} sceneFields - The dataset containing information about the scene, which includes fields for text and URL.
+ * @param {string} type        - The type identifier, used to generate unique HTML element IDs.
+ * @param {string} name        - The display name for the accordion section header.
  *
  * @return {HTMLElement} - Returns an accordion item element (generated via `createAccordionItem`) containing the list of scene links.
  *
@@ -928,30 +1102,30 @@ function handleIconVisibility(svgElement, visible_modals) {
  * a predefined set of numbered fields (from 1 to 6) in the `scene_data`, checking for non-empty text and URLs. If valid data is found,
  * it creates a collapsible accordion section with the relevant links and displays them.
  */
-function make_scene_elements(info, iText, iUrl, scene_data, type, name) {
+function makeSceneElements(info, iText, iUrl, sceneFields, type, name) {
 	let collapseListHTML = '<div><ul>';
 	for (let i = 1; i < 7; i++) {
-		const info_field = info + i;
-		const info_text = iText + i;
-		const info_url = iUrl + i;
+		const infoField = info + i;
+		const infoText = iText + i;
+		const infoUrl = iUrl + i;
 
-		let scene_info_url;
+		let sceneInfoUrl;
 
-		if (iUrl == 'scene_photo_url') {
+		if (iUrl === 'scene_photo_url') {
 			const photoLoc = 'scene_photo_location' + i;
-			if (scene_data[info_field][photoLoc] == 'External') {
-				scene_info_url = scene_data[info_field][info_url];
+			if (sceneFields[infoField][photoLoc] === 'External') {
+				sceneInfoUrl = sceneFields[infoField][infoUrl];
 			} else {
 				const internal = 'scene_photo_internal' + i;
-				scene_info_url = scene_data[info_field][internal];
+				sceneInfoUrl = sceneFields[infoField][internal];
 			}
 		} else {
-			scene_info_url = scene_data[info_field][info_url];
+			sceneInfoUrl = sceneFields[infoField][infoUrl];
 		}
 
-		const scene_info_text = scene_data[info_field][info_text];
+		const sceneInfoText = sceneFields[infoField][infoText];
 
-		if (scene_info_text == '' && scene_info_url == '') {
+		if (sceneInfoText === '' && sceneInfoUrl === '') {
 			continue;
 		}
 
@@ -963,11 +1137,10 @@ function make_scene_elements(info, iText, iUrl, scene_data, type, name) {
 		listItem.appendChild(anchor);
 
 		if (true === graphicDataSceneData.newTabByDefault) {
-			collapseListHTML += `<li> <a href="${scene_info_url}" target="_blank">${scene_info_text}</a> </li>`;
+			collapseListHTML += `<li> <a href="${sceneInfoUrl}" target="_blank">${sceneInfoText}</a> </li>`;
 		} else {
-            collapseListHTML += `<li> <a href="${scene_info_url}" >${scene_info_text}</a> </li>`;
-        }
-
+			collapseListHTML += `<li> <a href="${sceneInfoUrl}" >${sceneInfoText}</a> </li>`;
+		}
 	}
 	collapseListHTML += '</ul></div>';
 	const acc = createAccordionItem(
@@ -983,18 +1156,18 @@ function make_scene_elements(info, iText, iUrl, scene_data, type, name) {
 
 /**
  * Checks whether or not an icon has an associated mobile layer. Looks at mob_icons elementm
- * @param  mob_icons
- * @param  elemname
+ * @param {*} mobIcons
+ * @param {*} elemname
  * @return {boolean} `Boolean` - Numerical location of the scene (which instance its found in) but still a string, returned so scene location can be used within init
  * @throws {Error} - Throws an error if the network response is not OK or if the SVG cannot be fetched or parsed.
  * * @throws {Error} - Throws an error if scene data not found or error fetching data
  */
-function has_mobile_layer(mob_icons, elemname) {
-	if (mob_icons == null) {
+function hasMobileLayer(mobIcons, elemname) {
+	if (mobIcons === null || mobIcons === undefined) {
 		return false;
 	}
-	for (let i = 0; i < mob_icons.children.length; i++) {
-		const child = mob_icons.children[i];
+	for (let i = 0; i < mobIcons.children.length; i++) {
+		const child = mobIcons.children[i];
 		const label = child.getAttribute('id');
 		const mobileElemName = elemname + '-mobile';
 		if (label === mobileElemName) {
@@ -1016,328 +1189,390 @@ function has_mobile_layer(mob_icons, elemname) {
  * @throws {Error} - Throws an error if the network response is not OK or if the SVG cannot be fetched or parsed.
  */
 export async function loadSVG(url, containerId) {
-    // Two hoisted helper functions — must be available to all branches
-    function toWpDateTimeLocal(d = new Date()) {
-        const pad = (n) => String(n).padStart(2, "0");
-        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
-    }
+	// Two hoisted helper functions — must be available to all branches
+	function toWpDateTimeLocal(d = new Date()) {
+		const pad = (n) => String(n).padStart(2, '0');
+		return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+	}
 
-    function buildVisibleModalsObject(visible_modals, opts = {}) {
-        const now = new Date();
-        const nowStr = toWpDateTimeLocal(now);
+	function buildVisibleModalsObject(modalNames, opts = {}) {
+		const now = new Date();
+		const nowStr = toWpDateTimeLocal(now);
 
-        const sceneId = opts.sceneId ?? 0;
-        const postAuthor = String(opts.postAuthor ?? "1");
+		const sceneId = opts.sceneId ?? 0;
+		const postAuthor = String(opts.postAuthor ?? '1');
 
-        // Optional: if you want GMT strings too (WP-style)
-        const nowGmtStr = opts.useGmt
-            ? toWpDateTimeLocal(new Date(now.getTime() + now.getTimezoneOffset() * 60000))
-            : nowStr;
+		// Optional: if you want GMT strings too (WP-style)
+		const nowGmtStr = opts.useGmt
+			? toWpDateTimeLocal(
+					new Date(now.getTime() + now.getTimezoneOffset() * 60000)
+				)
+			: nowStr;
 
-        return (visible_modals || []).map((name, idx) => ({
-            title: name,
-            modal_id: 0,
-            external_url: "",
-            modal: true,
-            scene: {
-            ID: sceneId,
-            post_author: postAuthor,
-            post_date: nowStr,
-            post_date_gmt: nowGmtStr,
-            post_content: "",
-            post_title: "",
-            post_excerpt: "",
-            post_status: "publish",
-            comment_status: "closed",
-            ping_status: "closed",
-            post_password: "",
-            post_name: "",
-            to_ping: "",
-            pinged: "",
-            post_modified: nowStr,
-            post_modified_gmt: nowGmtStr,
-            post_content_filtered: "",
-            post_parent: 0,
-            guid: "",
-            menu_order: 0,
-            post_type: "scene",
-            post_mime_type: "",
-            comment_count: "0",
-            filter: "raw",
-            },
-            section_name: "1",
-            original_name: name,
-            modal_icon_order: idx + 1, // sequential order
-        }));
-    }
+		return (modalNames || []).map((name, idx) => ({
+			title: name,
+			modal_id: 0,
+			external_url: '',
+			modal: true,
+			scene: {
+				ID: sceneId,
+				post_author: postAuthor,
+				post_date: nowStr,
+				post_date_gmt: nowGmtStr,
+				post_content: '',
+				post_title: '',
+				post_excerpt: '',
+				post_status: 'publish',
+				comment_status: 'closed',
+				ping_status: 'closed',
+				post_password: '',
+				post_name: '',
+				to_ping: '',
+				pinged: '',
+				post_modified: nowStr,
+				post_modified_gmt: nowGmtStr,
+				post_content_filtered: '',
+				post_parent: 0,
+				guid: '',
+				menu_order: 0,
+				post_type: 'scene',
+				post_mime_type: '',
+				comment_count: '0',
+				filter: 'raw',
+			},
+			section_name: '1',
+			original_name: name,
+			modal_icon_order: idx + 1, // sequential order
+		}));
+	}
 
-    try {
-        // Step 1: Fetch the SVG content
-        const response = await fetch(url);
-        if (!response.ok) {
-            throw new Error('Network response was not ok');
-        }
+	try {
+		// Step 1: Fetch the SVG content
+		const response = await fetch(url);
+		if (!response.ok) {
+			throw new Error('Network response was not ok');
+		}
 
-        // Step 2: Parse the SVG content
-        const svgText = await response.text();
-        let svgDoc;
-        let svgElement;
+		// Step 2: Parse the SVG content
+		const svgText = await response.text();
+		let svgElement;
 
-        const parser = new DOMParser();
-        svgDoc = parser.parseFromString(svgText, "image/svg+xml");
+		const parser = new DOMParser();
+		const svgDoc = parser.parseFromString(svgText, 'image/svg+xml');
 
-        // Assign (don’t redeclare)
-        svgElement = svgDoc.documentElement;
-        svgElement.setAttribute("id", "svg-elem");
+		// Assign (don’t redeclare)
+		svgElement = svgDoc.documentElement;
+		svgElement.setAttribute('id', 'svg-elem');
 
-        const container = document.getElementById(containerId);
-        container.appendChild(svgElement);
+		const container = document.getElementById(containerId);
+		container.appendChild(svgElement);
 
-        //LOGIC FOR OPTIONS FOR SCENE PREVIEW MODE
-        if (window.location.href.includes('post.php') || window.location.href.includes('post-new.php')) {
-            const modalHeader = document.querySelector('.modal-header');
-            modalHeader.style.display = 'flex';
-            modalHeader.style.flexDirection = 'column';
-            modalHeader.style.alignItems = 'center';
-            modalHeader.style.justifyContent = 'center';
-            modalHeader.style.textAlign = 'center';
+		//LOGIC FOR OPTIONS FOR SCENE PREVIEW MODE
+		if (
+			window.location.href.includes('post.php') ||
+			window.location.href.includes('post-new.php')
+		) {
+			const modalHeader = document.querySelector('.modal-header');
+			modalHeader.style.display = 'flex';
+			modalHeader.style.flexDirection = 'column';
+			modalHeader.style.alignItems = 'center';
+			modalHeader.style.justifyContent = 'center';
+			modalHeader.style.textAlign = 'center';
 
-            if (modalHeader) {
-                const textNode1 = document.createElement('span');
-                textNode1.textContent = 'This preview is intended to validate SVG formatting';
-                textNode1.style.fontSize = '.8rem';
-                textNode1.style.textAlign = 'center';
-                textNode1.style.color = "red";
-                textNode1.style.paddingLeft = "5%";
-                modalHeader.append(textNode1); // or append()
+			if (modalHeader) {
+				const textNode1 = document.createElement('span');
+				textNode1.textContent =
+					'This preview is intended to validate SVG formatting';
+				textNode1.style.fontSize = '.8rem';
+				textNode1.style.textAlign = 'center';
+				textNode1.style.color = 'red';
+				textNode1.style.paddingLeft = '5%';
+				modalHeader.append(textNode1); // or append()
 
-                const textNode2 = document.createElement('span');
-                textNode2.textContent = 'and uses the "List" Table of Contents Style.';
-                textNode2.style.fontSize = '.8rem';
-                textNode2.style.textAlign = 'center';
-                textNode2.style.color = "red";
-                textNode2.style.paddingLeft = "5%";
-                modalHeader.append(textNode2); // or append()
-            }
-            modalHeader.style.borderBottom = "none";
+				const textNode2 = document.createElement('span');
+				textNode2.textContent =
+					'and uses the "List" Table of Contents Style.';
+				textNode2.style.fontSize = '.8rem';
+				textNode2.style.textAlign = 'center';
+				textNode2.style.color = 'red';
+				textNode2.style.paddingLeft = '5%';
+				modalHeader.append(textNode2); // or append()
+			}
+			modalHeader.style.borderBottom = 'none';
 
-            const modalWindow = document.querySelector('.modal-dialog.modal-xl.modal-dialog-scrollable');
-            modalWindow.style.paddingTop = "1%";
-        }
+			const modalWindow = document.querySelector(
+				'.modal-dialog.modal-xl.modal-dialog-scrollable'
+			);
+			modalWindow.style.paddingTop = '1%';
+		}
 
-        // checking if user device is touchscreen
-        const wantsMobileLayout = is_mobile() && deviceDetector.device != 'tablet';
-        const isPreview = window.location.href.includes('post.php');
+		// checking if user device is touchscreen
+		const wantsMobileLayout =
+			isMobile() && deviceDetector.device !== 'tablet';
+		const isPreview = window.location.href.includes('post.php');
 
-        // console.log('is_mobile()' , is_mobile());
-        // console.log('deviceDetector.device' , deviceDetector.device);
-        // console.log('wantsMobileLayout' , wantsMobileLayout);
-        // console.log('isPreview' , isPreview);
+		// console.log('is_mobile()' , is_mobile());
+		// console.log('deviceDetector.device' , deviceDetector.device);
+		// console.log('wantsMobileLayout' , wantsMobileLayout);
+		// console.log('isPreview' , isPreview);
 
-        if ( is_touchscreen() && ( ! isPreview || wantsMobileLayout ) ) {
-            if ( wantsMobileLayout ) {
+		if (isTouchscreen() && (!isPreview || wantsMobileLayout)) {
+			if (wantsMobileLayout) {
+				//smaller image preview here for mobile
 
-                //smaller image preview here for mobile
-                let fullImgCont = document.querySelector("#mobile-view-image");
-                
-                let titleRowCont = document.querySelector("#title-container > div");
-                titleRowCont.style.display = "flex";
-                titleRowCont.style.justifyContent = "center";
-                titleRowCont.style.alignItems = "center";
-                
-                let sceneButton = document.createElement("button");
-                sceneButton.innerHTML = "<strong>View Full Scene</strong>";
-                if (window.location.href.includes('post.php')) {
-                    sceneButton.setAttribute("style", "margin-top: 16px; max-width: 82%; border-radius: 10px; padding: 10px; margin-left: -.9rem");
-                } else {
-                    sceneButton.setAttribute("style", "margin-top: 16px; max-width: 79%; border-radius: 10px; padding: 10px");
-                }
-                sceneButton.setAttribute("class", "btn ");
-                sceneButton.setAttribute("class", "ViewSceneButton");
-                sceneButton.setAttribute("data-toggle", "modal");
+				const titleRowCont = document.querySelector(
+					'#title-container > div'
+				);
+				titleRowCont.style.display = 'flex';
+				titleRowCont.style.justifyContent = 'center';
+				titleRowCont.style.alignItems = 'center';
 
-                titleRowCont.appendChild(sceneButton);
-                let svgElementMobileDisplay = svgElement.cloneNode(true);
-                svgElementMobileDisplay.style.height = '10%';
-                svgElementMobileDisplay.style.width = '100%';
+				const sceneButton = document.createElement('button');
+				sceneButton.innerHTML = '<strong>View Full Scene</strong>';
+				if (window.location.href.includes('post.php')) {
+					sceneButton.setAttribute(
+						'style',
+						'margin-top: 16px; max-width: 82%; border-radius: 10px; padding: 10px; margin-left: -.9rem'
+					);
+				} else {
+					sceneButton.setAttribute(
+						'style',
+						'margin-top: 16px; max-width: 79%; border-radius: 10px; padding: 10px'
+					);
+				}
+				sceneButton.setAttribute('class', 'btn ');
+				sceneButton.setAttribute('class', 'ViewSceneButton');
+				sceneButton.setAttribute('data-toggle', 'modal');
 
-                let modal;
-                if (window.location.href.includes('post.php')) {
-                    modal = document.getElementById("entire_thing");
-                    modal.appendChild(svgElementMobileDisplay);
-                } else {
-                    modal = document.getElementById("mobileModal");
-                    let modalBody = document.querySelector("#mobileModal > div > div > div.modal-body");
-                    modalBody.appendChild(svgElementMobileDisplay);
-                }
+				titleRowCont.appendChild(sceneButton);
+				const svgElementMobileDisplay = svgElement.cloneNode(true);
+				svgElementMobileDisplay.style.height = '10%';
+				svgElementMobileDisplay.style.width = '100%';
 
-                sceneButton.onclick = function() {
-                    modal.style.display = "block";
-                  }
-                        
-                  // When the user clicks anywhere outside of the modal, close it
-                window.onclick = function(event) {
-                    if (event.target == modal) {
-                      modal.style.display = "none";
-                      history.pushState("", document.title, window.location.pathname + window.location.search);
-                    }
-                  }
-                // let closeButton = document.querySelector("#mobileModal > div > div > div.modal-footer > button");
-                let closeButton = document.querySelector("#close1");
-                closeButton.onclick = function() {
-                      modal.style.display = "none";
-                      history.pushState("", document.title, window.location.pathname + window.location.search);
-                  }
-        
-                let mobileBool = true;
-                const iconsElement = svgElement.getElementById("icons");
-                //fix here
-                let mobileIcons = null;
-                if (svgElement.getElementById("mobile")){
-                    mobileIcons = svgElement.getElementById("mobile").cloneNode(true);
-                } 
+				let modal;
+				if (window.location.href.includes('post.php')) {
+					modal = document.getElementById('entire_thing');
+					modal.appendChild(svgElementMobileDisplay);
+				} else {
+					modal = document.getElementById('mobileModal');
+					const modalBody = document.querySelector(
+						'#mobileModal > div > div > div.modal-body'
+					);
+					modalBody.appendChild(svgElementMobileDisplay);
+				}
 
-                let iconsArr;
+				sceneButton.onclick = function () {
+					modal.style.display = 'block';
+				};
 
-                // Logic for admin preview for mobile
-                if (window.location.href.includes('post.php')) {
-                    const iconsLayer = document.getElementById("svg-elem").querySelector('g[id="icons"]');
-                    setVisibleModals(
-                        iconsLayer
-                            ? Array.from(iconsLayer.children)
-                                .filter(el => el.tagName.toLowerCase() === "g")
-                                .map(el => el.id)
-                                .sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }))
-                            : []
-                    );
-                    iconsArr =  visible_modals;
-                } else {
-                    iconsArr =  Object.keys(child_obj);
-                }
-                mobile_helper(svgElement, iconsArr, mobileIcons);
+				// When the user clicks anywhere outside of the modal, close it
+				window.onclick = function (event) {
+					if (event.target === modal) {
+						modal.style.display = 'none';
+						history.pushState(
+							'',
+							document.title,
+							window.location.pathname + window.location.search
+						);
+					}
+				};
+				// let closeButton = document.querySelector("#mobileModal > div > div > div.modal-footer > button");
+				const closeButton = document.querySelector('#close1');
+				closeButton.onclick = function () {
+					modal.style.display = 'none';
+					history.pushState(
+						'',
+						document.title,
+						window.location.pathname + window.location.search
+					);
+				};
 
-                if (window.location.href.includes('post.php')) {
-                    document.getElementById('svg-elem').remove()
-                }
-            } else{ //if it gets here, device is a tablet
-                // remove_outer_div();
-                window.addEventListener('load', function() {
-                    let mob_icons = document.querySelector("#mobile");
-                    if (mob_icons) {
-                        mob_icons.setAttribute("display", "none");
-                    }
-                });
-                
-                handleIconVisibility(svgElement, graphicDataSceneData.visibleModals);
-                container.appendChild(svgElement);
-                toggle_text();
-                full_screen_button('svg1');
-                if (graphicDataSceneData.sceneTocStyle === "list"){
+				//fix here
+				let mobileIcons = null;
+				if (svgElement.getElementById('mobile')) {
+					mobileIcons = svgElement
+						.getElementById('mobile')
+						.cloneNode(true);
+				}
 
-                    list_toc();
-                } else {
-                    table_of_contents();
-                }               
-                add_modal();
-                flicker_highlight_icons();
-            }
-        }
-        else{ //device is a PC
+				let iconsArr;
 
-            //hide mobile icons
-            window.addEventListener('load', function() {
-                let mob_icons = document.querySelector("#mobile");
-                if (mob_icons) {
-                    mob_icons.setAttribute("display", "none");
-                }
-            });
-            try {
-                //LOGIC FOR OPTIONS FOR SCENE PREVIEW MODE
-                if (window.location.href.includes('post.php') || window.location.href.includes('post-new.php')) {
-                    const iconsLayer = document.getElementById("svg-elem").querySelector('g[id="icons"]');
-                    graphicDataSceneData.visible_modals = iconsLayer
-                        ? Array.from(iconsLayer.children)
-                            .filter(el => el.tagName.toLowerCase() === "g")
-                            .map(el => el.id)
-                            .sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }))
-                        : [];
-                    
-                    svgElement = document.getElementById("svg-elem");
-                    svgElement.style.width = "100%";
-                    svgElement.style.height = "auto";
+				// Logic for admin preview for mobile
+				if (window.location.href.includes('post.php')) {
+					const iconsLayer = document
+						.getElementById('svg-elem')
+						.querySelector('g[id="icons"]');
+					setVisibleModals(
+						iconsLayer
+							? Array.from(iconsLayer.children)
+									.filter(
+										(el) => el.tagName.toLowerCase() === 'g'
+									)
+									.map((el) => el.id)
+									.sort((a, b) =>
+										a.localeCompare(b, undefined, {
+											sensitivity: 'base',
+										})
+									)
+							: []
+					);
+					iconsArr = visibleModals;
+				} else {
+					iconsArr = Object.keys(childObj);
+				}
+				mobileHelper(svgElement, iconsArr, mobileIcons);
 
-                    let sceneRow = document.getElementById("scene-row");
-                    sceneRow.style.marginTop = "20px";
+				if (window.location.href.includes('post.php')) {
+					document.getElementById('svg-elem').remove();
+				}
+			} else {
+				//if it gets here, device is a tablet
+				// remove_outer_div();
+				window.addEventListener('load', function () {
+					const mobIcons = document.querySelector('#mobile');
+					if (mobIcons) {
+						mobIcons.setAttribute('display', 'none');
+					}
+				});
 
-                    // Re-sync with window.graphicDataSceneData which the preview button populated.
-                    if (window.graphicDataSceneData?.titleArr) {
-                        graphicDataSceneData.titleArr = window.graphicDataSceneData.titleArr;
-                    }
+				handleIconVisibility(
+					svgElement,
+					graphicDataSceneData.visibleModals
+				);
+				container.appendChild(svgElement);
+				setUpTextToggle();
+				fullScreenButton('svg1');
+				if (graphicDataSceneData.sceneTocStyle === 'list') {
+					listToc();
+				} else {
+					tableOfContents();
+				}
+				addModal();
+				flickerHighlightIcons();
+			}
+		} else {
+			//device is a PC
 
-                    graphicDataSceneData.sceneTextToggle = graphicDataSceneData.titleArr['scene_text_toggle']; //"toggle_on";
-                    graphicDataSceneData.sceneFullScreenButton = graphicDataSceneData.titleArr['scene_full_screen_button'];//"yes";
-                    graphicDataSceneData.sceneTocStyle = "list";
-                    graphicDataSceneData.sceneDefaultHoverColor = graphicDataSceneData.titleArr['scene_hover_color'];
-                    graphicDataSceneData.sceneDefaultHoverTextColor = graphicDataSceneData.titleArr['scene_hover_text_color']; 
+			//hide mobile icons
+			window.addEventListener('load', function () {
+				const mobIcons = document.querySelector('#mobile');
+				if (mobIcons) {
+					mobIcons.setAttribute('display', 'none');
+				}
+			});
+			try {
+				//LOGIC FOR OPTIONS FOR SCENE PREVIEW MODE
+				if (
+					window.location.href.includes('post.php') ||
+					window.location.href.includes('post-new.php')
+				) {
+					const iconsLayer = document
+						.getElementById('svg-elem')
+						.querySelector('g[id="icons"]');
+					graphicDataSceneData.visible_modals = iconsLayer
+						? Array.from(iconsLayer.children)
+								.filter(
+									(el) => el.tagName.toLowerCase() === 'g'
+								)
+								.map((el) => el.id)
+								.sort((a, b) =>
+									a.localeCompare(b, undefined, {
+										sensitivity: 'base',
+									})
+								)
+						: [];
 
-                    setSortedChildObjs(
-                        buildVisibleModalsObject(
-                            graphicDataSceneData.visible_modals, {
-                                sceneId: Number(document.getElementsByName("post_ID")?.[0]?.value || 0),
-                                postAuthor: "1",
-                                useGmt: true, // set false if you want local time for both
-                            }
-                        )
-                    );
+					svgElement = document.getElementById('svg-elem');
+					svgElement.style.width = '100%';
+					svgElement.style.height = 'auto';
 
-                    // Initialize an array to hold the sublayers
-                    let sublayers = [];
-                    // Iterate over the child elements of the "icons" layer
-                    iconsLayer.childNodes.forEach(node => {
-                        // Check if the node is an element and push its id to the sublayers array
-                        if (node.nodeType === Node.ELEMENT_NODE) {
-                        sublayers.push(node.id);
-                        }
-                    });
-                    sublayers = sublayers.sort();
+					const sceneRow = document.getElementById('scene-row');
+					sceneRow.style.marginTop = '20px';
 
-                    // Define hover colors
-                    sublayers.forEach (listElement => {
-                        let iconLayer = svgElement.getElementById(listElement);
-                        // Select all child elements 
-                        let subElements = iconLayer.querySelectorAll("*");          
-                        // Loop through each sub-element and update its stroke-width and color
-                        subElements.forEach(element => {
-                            element.style.strokeWidth = "2";
-                            element.style.stroke = graphicDataSceneData.sceneDefaultHoverColor;
-                        });
-                    })
-                    
-                    handleIconVisibility(svgElement, graphicDataSceneData.visibleModals);
+					// Re-sync with window.graphicDataSceneData which the preview button populated.
+					if (window.graphicDataSceneData?.titleArr) {
+						graphicDataSceneData.titleArr =
+							window.graphicDataSceneData.titleArr;
+					}
 
-                } else {
-                    handleIconVisibility(svgElement, graphicDataSceneData.visibleModals);
-                }
-            }
-            catch (error) {
-                console.error('Error handling icon visibility:', error);
-            }
-            
-            container.appendChild(svgElement);
-            highlight_icons();
-            toggle_text();
-            full_screen_button('svg1');
+					graphicDataSceneData.sceneTextToggle =
+						graphicDataSceneData.titleArr.scene_text_toggle; //"toggle_on";
+					graphicDataSceneData.sceneFullScreenButton =
+						graphicDataSceneData.titleArr.scene_full_screen_button; //"yes";
+					graphicDataSceneData.sceneTocStyle = 'list';
+					graphicDataSceneData.sceneDefaultHoverColor =
+						graphicDataSceneData.titleArr.scene_hover_color;
+					graphicDataSceneData.sceneDefaultHoverTextColor =
+						graphicDataSceneData.titleArr.scene_hover_text_color;
 
-            if (graphicDataSceneData.sceneTocStyle === "list"){
-                list_toc();
-            } else {
-                table_of_contents();
-            }               
-            add_modal();
-        }
-    } catch (error) {
-        console.error('Error fetching or parsing the SVG:', error);
-    }
+					setSortedChildObjs(
+						buildVisibleModalsObject(
+							graphicDataSceneData.visible_modals,
+							{
+								sceneId: Number(
+									document.getElementsByName('post_ID')?.[0]
+										?.value || 0
+								),
+								postAuthor: '1',
+								useGmt: true, // set false if you want local time for both
+							}
+						)
+					);
+
+					// Initialize an array to hold the sublayers
+					let sublayers = [];
+					// Iterate over the child elements of the "icons" layer
+					iconsLayer.childNodes.forEach((node) => {
+						// Check if the node is an element and push its id to the sublayers array
+						if (node.nodeType === Node.ELEMENT_NODE) {
+							sublayers.push(node.id);
+						}
+					});
+					sublayers = sublayers.sort();
+
+					// Define hover colors
+					sublayers.forEach((listElement) => {
+						const iconLayer =
+							svgElement.getElementById(listElement);
+						// Select all child elements
+						const subElements = iconLayer.querySelectorAll('*');
+						// Loop through each sub-element and update its stroke-width and color
+						subElements.forEach((element) => {
+							element.style.strokeWidth = '2';
+							element.style.stroke =
+								graphicDataSceneData.sceneDefaultHoverColor;
+						});
+					});
+
+					handleIconVisibility(
+						svgElement,
+						graphicDataSceneData.visibleModals
+					);
+				} else {
+					handleIconVisibility(
+						svgElement,
+						graphicDataSceneData.visibleModals
+					);
+				}
+			} catch (error) {
+				console.error('Error handling icon visibility:', error);
+			}
+
+			container.appendChild(svgElement);
+			highlightIcons();
+			setUpTextToggle();
+			fullScreenButton('svg1');
+
+			if (graphicDataSceneData.sceneTocStyle === 'list') {
+				listToc();
+			} else {
+				tableOfContents();
+			}
+			addModal();
+		}
+	} catch (error) {
+		console.error('Error fetching or parsing the SVG:', error);
+	}
 }
 
 //highlight items on mouseover, remove highlight when off;
@@ -1350,8 +1585,8 @@ export async function loadSVG(url, containerId) {
  *
  * @return {void} - `void` Modifies DOM element styles in place.
  */
-function highlight_icons() {
-	for (const key in child_obj) {
+function highlightIcons() {
+	for (const key in childObj) {
 		const elem = document.querySelector('g[id="' + key + '"]');
 		elem.addEventListener('mouseover', function (e) {
 			const elemCollection = elem.querySelectorAll('*');
@@ -1360,20 +1595,21 @@ function highlight_icons() {
 
 			elemCollection.forEach((subElem) => {
 				if (
-					graphicDataSceneData.sceneSameHoverColorSections !== 'yes' &&
+					graphicDataSceneData.sceneSameHoverColorSections !==
+						'yes' &&
 					sectionObj[key] !== 'None'
 				) {
-					const section_name = child_obj[key].original_name;
-					const section_num = child_obj[key].section_name;
-					const this_scene_section = `scene_section${section_num}`;
-					const this_color = `scene_section_hover_color${section_num}`;
-					const text_color = `scene_section_hover_text_color${section_num}`;
-					hoverColor = scene_data[this_scene_section][this_color];
-					hoverTextColor = scene_data[this_scene_section][text_color];
+					const sectionNum = childObj[key].section_name;
+					const thisSceneSection = `scene_section${sectionNum}`;
+					const thisColor = `scene_section_hover_color${sectionNum}`;
+					const textColor = `scene_section_hover_text_color${sectionNum}`;
+					hoverColor = sceneData[thisSceneSection][thisColor];
+					hoverTextColor = sceneData[thisSceneSection][textColor];
 					subElem.style.stroke = hoverColor;
 				} else {
 					hoverColor = graphicDataSceneData.sceneDefaultHoverColor;
-					hoverTextColor = graphicDataSceneData.sceneDefaultHoverTextColor;
+					hoverTextColor =
+						graphicDataSceneData.sceneDefaultHoverTextColor;
 					subElem.style.stroke = hoverColor;
 				}
 
@@ -1383,7 +1619,7 @@ function highlight_icons() {
 			// Create and show the tooltip box
 			const tooltip = document.createElement('div');
 			tooltip.className = 'hover-key-box';
-			tooltip.textContent = child_obj[key].title;
+			tooltip.textContent = childObj[key].title;
 			tooltip.style.position = 'absolute';
 			tooltip.style.padding = '5px 10px';
 			tooltip.style.backgroundColor = hoverColor;
@@ -1448,8 +1684,8 @@ function highlight_icons() {
  *
  * @return {void} - `void` Modifies DOM element styles in place.
  */
-function flicker_highlight_icons() {
-	for (const key in child_obj) {
+function flickerHighlightIcons() {
+	for (const key in childObj) {
 		const elem = document.querySelector('g[id="' + key + '"]');
 		if (elem) {
 			// Add transition for smooth fading
@@ -1458,23 +1694,22 @@ function flicker_highlight_icons() {
 			// children's own strokes (e.g. unfilled ellipses and paths disappear)
 			elem.style.transition = 'stroke 1s ease-in-out';
 
-			let highlight_color;
+			let highlightColor;
 			if (
-				graphicDataSceneData.sceneSameHoverColorSections != 'yes' &&
-				sectionObj[key] != 'None'
+				graphicDataSceneData.sceneSameHoverColorSections !== 'yes' &&
+				sectionObj[key] !== 'None'
 			) {
 				//this should be done on the SCENE side of things, will havet o bring this back
-				const section_name = sectionObj[key];
-				const section_num = section_name.substring(
-					section_name.length - 1,
-					section_name.length
+				const sectionName = sectionObj[key];
+				const sectionNum = sectionName.substring(
+					sectionName.length - 1,
+					sectionName.length
 				);
 
-				const this_color = `scene_section_hover_color${section_num}`;
-				const text_color = `scene_section_hover_text_color${section_num}`;
-				highlight_color = scene_data[sectionObj[key]][this_color];
+				const thisColor = `scene_section_hover_color${sectionNum}`;
+				highlightColor = sceneData[sectionObj[key]][thisColor];
 			} else {
-				highlight_color = graphicDataSceneData.sceneDefaultHoverColor;
+				highlightColor = graphicDataSceneData.sceneDefaultHoverColor;
 			}
 
 			// Initial state: no highlight stroke
@@ -1486,7 +1721,7 @@ function flicker_highlight_icons() {
 			setInterval(() => {
 				highlighted = !highlighted;
 				// '' removes the override so children fall back to their own stroke
-				elem.style.stroke = highlighted ? highlight_color : '';
+				elem.style.stroke = highlighted ? highlightColor : '';
 			}, 1800); // Change every 1.8 seconds
 		}
 	}
@@ -1507,8 +1742,8 @@ function flicker_highlight_icons() {
  *
  *                       Usage: called within load_svg
  */
-function full_screen_button(svgId) {
-	if (graphicDataSceneData.sceneFullScreenButton != 'yes') {
+function fullScreenButton(svgId) {
+	if (graphicDataSceneData.sceneFullScreenButton !== 'yes') {
 		return;
 	}
 
@@ -1545,19 +1780,20 @@ function full_screen_button(svgId) {
 		svg.appendChild(g);
 
 		const webkitElem = document.getElementById(svgId);
-		webkitElem.addEventListener('webkitfullscreenchange', (event) => {
+		webkitElem.addEventListener('webkitfullscreenchange', () => {
 			if (document.webkitFullscreenElement) {
 				webkitElem.style.width = window.innerWidth + 'px';
 				webkitElem.style.height = window.innerHeight + 'px';
 			} else {
-				webkitElem.style.width = width;
-				webkitElem.style.height = height;
+				// Clear the viewport size set on entering fullscreen.
+				webkitElem.style.width = '';
+				webkitElem.style.height = '';
 			}
 		});
 
 		function toggleFullScreen() {
 			const elem = document.getElementById(svgId);
-			const svg = elem.querySelector('svg');
+			const fullscreenSvg = elem.querySelector('svg');
 
 			if (
 				!document.fullscreenElement &&
@@ -1570,11 +1806,14 @@ function full_screen_button(svgId) {
 				elem.style.justifyContent = 'center';
 
 				// Set SVG to use full viewport with aspect ratio preserved
-				svg.style.width = '100%';
-				svg.style.height = '100%';
-				svg.style.maxWidth = '100vw';
-				svg.style.maxHeight = '100vh';
-				svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+				fullscreenSvg.style.width = '100%';
+				fullscreenSvg.style.height = '100%';
+				fullscreenSvg.style.maxWidth = '100vw';
+				fullscreenSvg.style.maxHeight = '100vh';
+				fullscreenSvg.setAttribute(
+					'preserveAspectRatio',
+					'xMidYMid meet'
+				);
 
 				if (elem.requestFullscreen) {
 					elem.requestFullscreen();
@@ -1592,11 +1831,14 @@ function full_screen_button(svgId) {
 				elem.style.alignItems = '';
 				elem.style.justifyContent = '';
 
-				svg.style.width = '';
-				svg.style.height = '';
-				svg.style.maxWidth = '';
-				svg.style.maxHeight = '';
-				svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+				fullscreenSvg.style.width = '';
+				fullscreenSvg.style.height = '';
+				fullscreenSvg.style.maxWidth = '';
+				fullscreenSvg.style.maxHeight = '';
+				fullscreenSvg.setAttribute(
+					'preserveAspectRatio',
+					'xMidYMid meet'
+				);
 
 				if (document.exitFullscreen) {
 					document.exitFullscreen();
@@ -1642,8 +1884,8 @@ function full_screen_button(svgId) {
  *
  * Usage: called within load_svg
  */
-function toggle_text() {
-	if (graphicDataSceneData.sceneTextToggle == 'none') {
+function setUpTextToggle() {
+	if (graphicDataSceneData.sceneTextToggle === 'none') {
 		return;
 	}
 
@@ -1742,25 +1984,25 @@ function toggle_text() {
  * Usage:
  * called in table_of_contents, if user has selected sectioned list option in WP
  */
-function sectioned_list() {
+function sectionedList() {
 	const sections = [];
-	for (const key in child_obj) {
-		const section = child_obj[key].section_name;
+	for (const key in childObj) {
+		const section = childObj[key].section_name;
 
-		if (!sections.includes(section) && section != 'None') {
+		if (!sections.includes(section) && section !== 'None') {
 			sections.push(section);
 		}
-        setSectionObj([key], section);
+		setSectionObj([key], section);
 	}
 	sections.sort();
 	sections.push('None');
 
 	const sectionNoneCount = sections.filter((s) => s === 'None').length;
 
-	const toc_container = document.querySelector('#toc-container');
-	const toc_group = document.createElement('div');
+	const tocContainer = document.querySelector('#toc-container');
+	const tocGroup = document.createElement('div');
 
-	toc_group.setAttribute('id', 'toc-group');
+	tocGroup.setAttribute('id', 'toc-group');
 
 	for (let i = 0; i < sections.length; i++) {
 		const sect = document.createElement('div');
@@ -1768,15 +2010,15 @@ function sectioned_list() {
 		const heading = document.createElement('h5');
 		heading.setAttribute('id', `heading${i}`);
 		if (
-			sections[i] != 'None' &&
-			scene_data.scene_same_hover_color_sections == 'no'
+			sections[i] !== 'None' &&
+			sceneData.scene_same_hover_color_sections === 'no'
 		) {
 			heading.innerHTML =
-				scene_data[`scene_section${sections[i]}`][
+				sceneData[`scene_section${sections[i]}`][
 					`scene_section_title${i + 1}`
 				];
 			const color =
-				scene_data[`scene_section${sections[i]}`][
+				sceneData[`scene_section${sections[i]}`][
 					`scene_section_hover_color${i + 1}`
 				];
 			heading.style.backgroundColor = hexToRgba(color, 0.2);
@@ -1785,13 +2027,13 @@ function sectioned_list() {
 			heading.style.padding = '0 5px';
 		}
 		if (
-			sections[i] != 'None' &&
-			scene_data.scene_same_hover_color_sections == 'yes'
+			sections[i] !== 'None' &&
+			sceneData.scene_same_hover_color_sections === 'yes'
 		) {
 			// heading.innerHTML = sections[i];
 
 			heading.innerHTML =
-				scene_data[`scene_section${sections[i]}`][
+				sceneData[`scene_section${sections[i]}`][
 					`scene_section_title${i + 1}`
 				];
 			const color = graphicDataSceneData.sceneDefaultHoverColor;
@@ -1800,7 +2042,7 @@ function sectioned_list() {
 			heading.style.display = 'inline-block';
 			heading.style.padding = '0 5px';
 		}
-		if (sections[i] == 'None' && sectionNoneCount > 1) {
+		if (sections[i] === 'None' && sectionNoneCount > 1) {
 			heading.innerHTML = 'No Section';
 			const color = graphicDataSceneData.sceneDefaultHoverColor;
 			heading.style.backgroundColor = hexToRgba(color, 0.2);
@@ -1824,9 +2066,9 @@ function sectioned_list() {
 		tocCollapse.appendChild(tocbody);
 
 		sect.appendChild(tocCollapse);
-		toc_group.appendChild(sect);
+		tocGroup.appendChild(sect);
 	}
-	toc_container.appendChild(toc_group);
+	tocContainer.appendChild(tocGroup);
 }
 
 /**
@@ -1844,107 +2086,120 @@ function sectioned_list() {
  * Usage:
  * called in table_of_contents, if user has selected sectioned list option in WP
  */
-function toc_sections() {
+function tocSections() {
+	const sections = [];
+	for (const key in childObj) {
+		const section = childObj[key].section_name;
+		if (!sections.includes(section) && section !== 'None') {
+			sections.push(section);
+		}
+		setSectionObj([key], section);
+	}
+	sections.sort();
+	sections.push('None');
 
-    let sections = [];
-    for (let key in child_obj) {
-        let section = child_obj[key]['section_name'];
-        if (!sections.includes(section) && section!='None') {
-            sections.push(section);
-        }
-        setSectionObj([key], section);
-    }
-    sections.sort();
-    sections.push('None');
+	const sectionNoneCount = sections.filter((s) => s === 'None').length;
 
+	const tocContainer = document.querySelector('#toc-container');
+	const tocGroup = document.createElement('div');
+	tocGroup.classList.add('accordion');
+	tocGroup.setAttribute('id', 'toc-group');
 
-    let sectionNoneCount = sections.filter(s => s === "None").length;
+	for (let i = 0; i < sections.length; i++) {
+		const sect = document.createElement('div');
+		sect.classList.add('accordion-item');
+		const heading = document.createElement('h2');
+		heading.classList.add('accordion-header');
+		heading.setAttribute('id', `heading${i}`);
+		const button = document.createElement('button');
+		button.classList.add('accordion-button', 'collapsed');
+		button.setAttribute('type', 'button');
+		button.setAttribute('data-bs-toggle', 'collapse');
+		button.setAttribute('data-bs-target', `#toccollapse${i}`);
+		button.setAttribute('aria-expanded', 'false');
+		button.setAttribute('aria-controls', `toccollapse${i}`);
 
-    let toc_container = document.querySelector("#toc-container");
-    let toc_group = document.createElement("div");
-    toc_group.classList.add("accordion");
-    toc_group.setAttribute("id", "toc-group");
+		let titleTest =
+			sceneData?.[`scene_section${sections[i]}`]?.[
+				`scene_section_title${i + 1}`
+			];
+		if (!titleTest) {
+			titleTest = 'None';
+		}
 
-    for (let i = 0; i < sections.length; i++) {
+		if (sections[i] !== 'None' && titleTest !== 'None') {
+			const sceneSectionTitle =
+				sceneData[`scene_section${sections[i]}`][
+					`scene_section_title${i + 1}`
+				];
+			if (
+				sceneData.scene_same_hover_color_sections === 'no' &&
+				sceneSectionTitle !== ''
+			) {
+				button.innerHTML = sceneSectionTitle;
 
-        let sect = document.createElement("div");
-        sect.classList.add("accordion-item");
-        let heading = document.createElement("h2");
-        heading.classList.add("accordion-header");
-        heading.setAttribute("id", `heading${i}`);
-        let button = document.createElement("button");
-        button.classList.add("accordion-button", "collapsed");
-        button.setAttribute("type", "button");
-        button.setAttribute("data-bs-toggle", "collapse");
-        button.setAttribute("data-bs-target", `#toccollapse${i}`);
-        button.setAttribute("aria-expanded", "false");
-        button.setAttribute("aria-controls", `toccollapse${i}`);
+				const sceneSectionColor =
+					sceneData[`scene_section${sections[i]}`][
+						`scene_section_hover_color${i + 1}`
+					];
+				button.style.backgroundColor = hexToRgba(
+					sceneSectionColor,
+					0.2
+				);
+			}
+			if (
+				sceneData.scene_same_hover_color_sections === 'yes' &&
+				sceneSectionTitle !== ''
+			) {
+				button.innerHTML = sceneSectionTitle;
+				const color = graphicDataSceneData.sceneDefaultHoverColor;
+				button.style.backgroundColor = hexToRgba(color, 0.2);
+			} else {
+			}
+		}
 
+		if (
+			sectionNoneCount > 1 &&
+			(sections[i] === 'None' || titleTest === 'None')
+		) {
+			button.innerHTML = 'No Section';
+			const color = graphicDataSceneData.sceneDefaultHoverColor;
+			button.style.backgroundColor = hexToRgba(color, 0.2);
+		}
 
-        let title_test = scene_data?.[`scene_section${sections[i]}`]?.[`scene_section_title${i + 1}`];
-        if (!title_test) {
-            title_test = "None";
-        } 
+		if (titleTest !== 'None') {
+			const arrowSpan = document.createElement('span');
+			arrowSpan.classList.add('arrow');
+			button.appendChild(arrowSpan);
 
+			if (sections[i].length > 20) {
+				arrowSpan.style.marginRight = '15%';
+			} else {
+				arrowSpan.style.marginRight = '63%';
+			}
 
-        if (sections[i]!="None" && title_test != "None"){
+			heading.appendChild(button);
+			sect.appendChild(heading);
 
-            let scene_section_title = scene_data[`scene_section${sections[i]}`][`scene_section_title${i+1}`];
-            if (scene_data['scene_same_hover_color_sections'] == "no" && scene_section_title != ""){
-                button.innerHTML = scene_section_title;
+			const tocCollapse = document.createElement('div');
+			tocCollapse.setAttribute('id', `toccollapse${i}`);
+			tocCollapse.classList.add('accordion-collapse', 'collapse');
+			tocCollapse.setAttribute('aria-labelledby', `heading${i}`);
 
-                let scene_section_color =  scene_data[`scene_section${sections[i]}`][`scene_section_hover_color${i+1}`];
-                button.style.backgroundColor = hexToRgba(scene_section_color, 0.2);
-            } 
-            if (scene_data['scene_same_hover_color_sections'] == "yes" && scene_section_title != ""){
-                button.innerHTML = scene_section_title;
-                let color =  graphicDataSceneData.sceneDefaultHoverColor;
-                button.style.backgroundColor = hexToRgba(color, 0.2);
-            } else {
-            }
-        }
+			const tocbody = document.createElement('div');
+			tocbody.classList.add('accordion-body');
 
-        if (sectionNoneCount > 1 && (sections[i]=="None" || title_test == "None")){
-            button.innerHTML = 'No Section';
-            let color = graphicDataSceneData.sceneDefaultHoverColor;
-            button.style.backgroundColor = hexToRgba(color, 0.2);
-        } 
+			const sectlist = document.createElement('ul');
+			sectlist.setAttribute('id', sections[i]);
+			tocbody.appendChild(sectlist);
+			tocCollapse.appendChild(tocbody);
 
-        if (title_test != "None"){
-        
-            let arrowSpan = document.createElement("span");
-            arrowSpan.classList.add("arrow");
-            button.appendChild(arrowSpan);
-        
-            if (sections[i].length > 20){
-                arrowSpan.style.marginRight = '15%';
-            } else {
-                arrowSpan.style.marginRight = '63%';
-            }
-            
+			sect.appendChild(tocCollapse);
 
-            heading.appendChild(button);
-            sect.appendChild(heading);
-
-            let tocCollapse = document.createElement("div");
-            tocCollapse.setAttribute("id", `toccollapse${i}`);
-            tocCollapse.classList.add("accordion-collapse", "collapse");
-            tocCollapse.setAttribute("aria-labelledby", `heading${i}`);
-
-            let tocbody = document.createElement("div");
-            tocbody.classList.add("accordion-body");
-
-            let sectlist = document.createElement("ul");
-            sectlist.setAttribute("id", sections[i]);
-            tocbody.appendChild(sectlist);
-            tocCollapse.appendChild(tocbody);
-
-            sect.appendChild(tocCollapse);
-
-            toc_group.appendChild(sect); //original options creakes blank boxes
-        }
-    }
-    toc_container.appendChild(toc_group);
+			tocGroup.appendChild(sect); //original options creakes blank boxes
+		}
+	}
+	tocContainer.appendChild(tocGroup);
 }
 
 /**
@@ -1968,28 +2223,28 @@ function toc_sections() {
  * Called in load_svg if user wants to show the sections
  */
 
-function table_of_contents() {
-	if (graphicDataSceneData.sceneTocStyle == 'accordion') {
+function tableOfContents() {
+	if (graphicDataSceneData.sceneTocStyle === 'accordion') {
 		//this should be done on the SCENE side of things
-		toc_sections();
+		tocSections();
 	} else {
-		sectioned_list();
+		sectionedList();
 	}
 
-	for (const obj of sorted_child_objs) {
+	for (const obj of sortedChildObjs) {
 		const key = obj.original_name;
 
-		if (sectionObj[key] == 'None') {
+		if (sectionObj[key] === 'None') {
 		}
-		const elem = document.getElementById(child_obj[key].section_name);
+		const elem = document.getElementById(childObj[key].section_name);
 		const item = document.createElement('li');
-		const title = child_obj[key].title;
+		const title = childObj[key].title;
 		const link = document.createElement('a');
 		// const title_formatted = title.replace(/\s+/g, '_');
-        const title_formatted = slugify(title);
-		link.setAttribute('id', title_formatted);
+		const titleFormatted = slugify(title);
+		link.setAttribute('id', titleFormatted);
 
-		const modal = child_obj[key].modal;
+		const modal = childObj[key].modal;
 		if (modal) {
 			link.setAttribute('href', `#`); //just added
 			link.classList.add('modal-link');
@@ -1997,33 +2252,32 @@ function table_of_contents() {
 
 			item.appendChild(link);
 			item.addEventListener('click', function () {
-				const modal = document.getElementById('myModal');
-				modal.style.display = 'block';
-				render_modal(key, child_obj);
+				const modalEl = document.getElementById('myModal');
+				modalEl.style.display = 'block';
+				renderModal(key, childObj);
 			});
 
 			const closeButton = document.getElementById('close');
 			closeButton.addEventListener('click', function () {
-				const accordion_container = document.getElementById(
+				const accordionContainer = document.getElementById(
 					'accordion-container'
 				);
-				accordion_container.innerHTML = '';
-				if (!is_mobile()) {
-					const tagline_container =
+				accordionContainer.innerHTML = '';
+				if (!isMobile()) {
+					const taglineContainer =
 						document.getElementById('tagline-container');
-					tagline_container.innerHTML = '';
+					taglineContainer.innerHTML = '';
 				}
 
-                document.body.style.overflow = '';
+				document.body.style.overflow = '';
 
-                const activeModal =
-                    document.querySelector('.modal');
+				const activeModal = document.querySelector('.modal');
 
-                if (activeModal) {
-                    activeModal.style.overflowY = '';
-                    activeModal.style.overscrollBehavior = '';
-                    activeModal.style.touchAction = '';
-                }
+				if (activeModal) {
+					activeModal.style.overflowY = '';
+					activeModal.style.overscrollBehavior = '';
+					activeModal.style.touchAction = '';
+				}
 
 				document.getElementById('myTabContent').innerHTML = '';
 
@@ -2039,7 +2293,7 @@ function table_of_contents() {
 
 					document.getElementById('accordion-container').innerHTML =
 						'';
-					if (!is_mobile()) {
+					if (!isMobile()) {
 						document.getElementById('tagline-container').innerHTML =
 							'';
 					}
@@ -2052,7 +2306,7 @@ function table_of_contents() {
 				}
 			};
 		} else {
-			link.href = child_obj[key].external_url;
+			link.href = childObj[key].external_url;
 			link.innerHTML = title;
 			item.appendChild(link);
 		}
@@ -2062,34 +2316,31 @@ function table_of_contents() {
 
 		item.addEventListener(
 			'mouseover',
-			((key) => {
+			((iconKey) => {
 				return function () {
-					const svg_elem = document.querySelector(
-						'g[id="' + key + '"]'
+					const svgElem = document.querySelector(
+						'g[id="' + iconKey + '"]'
 					);
 
-					const subElements = svg_elem.querySelectorAll('*');
+					const subElements = svgElem.querySelectorAll('*');
 					subElements.forEach((subElement) => {
 						if (
-							graphicDataSceneData.sceneSameHoverColorSections != 'yes' &&
-							child_obj[key] != 'None'
+							graphicDataSceneData.sceneSameHoverColorSections !==
+								'yes' &&
+							childObj[iconKey] !== 'None'
 						) {
 							//this should be done on the SCENE side of things, will havet o bring this back
 
-							const section_num = child_obj[key].section_name;
-							const this_color = `scene_section_hover_color${section_num}`;
-							const text_color = `scene_section_hover_text_color${section_num}`;
+							const sectionNum = childObj[iconKey].section_name;
+							const thisColor = `scene_section_hover_color${sectionNum}`;
 							const hovercolorfullpath =
-								scene_data[`scene_section${section_num}`][
-									this_color
-								];
-							const hovertextcolorfullpath =
-								scene_data[`scene_section${section_num}`][
-									text_color
+								sceneData[`scene_section${sectionNum}`][
+									thisColor
 								];
 							subElement.style.stroke = hovercolorfullpath;
 						} else {
-							subElement.style.stroke = graphicDataSceneData.sceneDefaultHoverColor;
+							subElement.style.stroke =
+								graphicDataSceneData.sceneDefaultHoverColor;
 						}
 
 						subElement.style.strokeWidth = '3';
@@ -2100,13 +2351,13 @@ function table_of_contents() {
 
 		item.addEventListener(
 			'mouseout',
-			((key) => {
+			((iconKey) => {
 				return function () {
-					const svg_elem = document.querySelector(
-						'g[id="' + key + '"]'
+					const svgElem = document.querySelector(
+						'g[id="' + iconKey + '"]'
 					);
 
-					const subElements = svg_elem.querySelectorAll('*');
+					const subElements = svgElem.querySelectorAll('*');
 					subElements.forEach((subElement) => {
 						subElement.style.stroke = '';
 						subElement.style.strokeWidth = '';
@@ -2136,104 +2387,119 @@ function table_of_contents() {
  * Usage:
  * called in load_svg if user wants a list with no sections displayed/no sections exist
  */
-function list_toc(){
-    
-    let sections = [];
-    for (let key in child_obj) {
-        let section = child_obj[key]['section_name'];
-        if (!sections.includes(section)) {
-            sections.push(section);
-        }
-        setSectionObj([key], section);
-    }
-    sections.sort();
+function listToc() {
+	const sections = [];
+	for (const key in childObj) {
+		const section = childObj[key].section_name;
+		if (!sections.includes(section)) {
+			sections.push(section);
+		}
+		setSectionObj([key], section);
+	}
+	sections.sort();
 
-    let toc_container = document.querySelector("#toc-container");
-    let toc_group = document.createElement("ul");
-    let colorIdx = 0;
-    let i = 0;
-    let item;
+	const tocContainer = document.querySelector('#toc-container');
+	const tocGroup = document.createElement('ul');
+	let item;
 
-    for (let obj of sorted_child_objs){
+	for (const obj of sortedChildObjs) {
+		const key = obj.original_name;
 
-        let key = obj.original_name;
+		item = document.createElement('li');
 
-        i++;
+		const title = obj.title;
+		const link = document.createElement('a');
+		let modal = obj.modal;
+		//let title_formatted = title.replace(/\s+/g, '_')
+		const titleFormatted = slugify(title);
 
-        item = document.createElement("li");
-    
-        let title = obj['title']; 
-        let link = document.createElement("a");
-        let modal = obj['modal'];
-        //let title_formatted = title.replace(/\s+/g, '_')
-        let title_formatted= slugify(title);        
-    
-        if (modal) {
-            link.setAttribute("href", `#`); //just added
-            link.setAttribute("id",title_formatted);
+		if (modal) {
+			link.setAttribute('href', `#`); //just added
+			link.setAttribute('id', titleFormatted);
 
-            link.classList.add("modal-link");
-            link.innerHTML = title;
-            item.appendChild(link);
-            item.addEventListener('click', ((key) => {
-                return function() {
-                    modal = document.getElementById("myModal");
-                    modal.style.display = "block";
-				    render_modal(key, child_obj);
-                };
-            })(key));
-            
-            //only allow the modal close button event listener if the user is on theme. 
-            if (!window.location.href.includes('post.php')) {
-                let closeButton = document.getElementById("close");
-                closeButton.addEventListener('click', function() {
-                    let modal = document.getElementById("myModal");
+			link.classList.add('modal-link');
+			link.innerHTML = title;
+			item.appendChild(link);
+			item.addEventListener(
+				'click',
+				((iconKey) => {
+					return function () {
+						modal = document.getElementById('myModal');
+						modal.style.display = 'block';
+						renderModal(iconKey, childObj);
+					};
+				})(key)
+			);
 
-                    modal.style.display = "none";
-                    history.pushState("", document.title, window.location.pathname + window.location.search);
-                });
-            }
-            window.onclick = function(event) {
-                if (event.target === modal) { 
-                    modal.style.display = "none";
-                    history.pushState("", document.title, window.location.pathname + window.location.search);
+			//only allow the modal close button event listener if the user is on theme.
+			if (!window.location.href.includes('post.php')) {
+				const closeButton = document.getElementById('close');
+				closeButton.addEventListener('click', function () {
+					const modalEl = document.getElementById('myModal');
 
-                }
-            };
-        } else {
-            link.href = obj['external_url'];
-            link.innerHTML = title;
-            item.appendChild(link);
-        }
-        
-        if (!window.location.href.includes('post.php')) {
-            item.addEventListener('mouseover', ((key) => {
-                return function() {
-                    let svg_elem = document.querySelector('g[id="' + key + '"]');
+					modalEl.style.display = 'none';
+					history.pushState(
+						'',
+						document.title,
+						window.location.pathname + window.location.search
+					);
+				});
+			}
+			window.onclick = function (event) {
+				if (event.target === modal) {
+					modal.style.display = 'none';
+					history.pushState(
+						'',
+						document.title,
+						window.location.pathname + window.location.search
+					);
+				}
+			};
+		} else {
+			link.href = obj.external_url;
+			link.innerHTML = title;
+			item.appendChild(link);
+		}
 
-                    let subElements = svg_elem.querySelectorAll("*");
-                    subElements.forEach(subElement => {
-                        subElement.style.stroke = graphicDataSceneData.sceneDefaultHoverColor;
-                        subElement.style.strokeWidth = "3";
-                    });
-                };
-            })(key));
+		if (!window.location.href.includes('post.php')) {
+			item.addEventListener(
+				'mouseover',
+				((iconKey) => {
+					return function () {
+						const svgElem = document.querySelector(
+							'g[id="' + iconKey + '"]'
+						);
 
-            item.addEventListener('mouseout', ((key) => {
-                return function() {
-                    let svg_elem = document.querySelector('g[id="' + key + '"]');
+						const subElements = svgElem.querySelectorAll('*');
+						subElements.forEach((subElement) => {
+							subElement.style.stroke =
+								graphicDataSceneData.sceneDefaultHoverColor;
+							subElement.style.strokeWidth = '3';
+						});
+					};
+				})(key)
+			);
 
-                    let subElements = svg_elem.querySelectorAll("*");
-                    subElements.forEach(subElement => {
-                        subElement.style.stroke = "";
-                        subElement.style.strokeWidth = "";
-                    });
-                };
-            })(key));
-        }
-        toc_group.appendChild(item);
-    }
-    toc_container.appendChild(toc_group);
+			item.addEventListener(
+				'mouseout',
+				((iconKey) => {
+					return function () {
+						const svgElem = document.querySelector(
+							'g[id="' + iconKey + '"]'
+						);
+
+						const subElements = svgElem.querySelectorAll('*');
+						subElements.forEach((subElement) => {
+							subElement.style.stroke = '';
+							subElement.style.strokeWidth = '';
+						});
+					};
+				})(key)
+			);
+		}
+		tocGroup.appendChild(item);
+	}
+	tocContainer.appendChild(tocGroup);
 }
 
 /**
@@ -2259,73 +2525,84 @@ function list_toc(){
  * Usage:
  * Called in mobile helper, load_svg to actually add modal capabilities to scene element
  */
-function add_modal(){
-    for (let key in child_obj){
-        let keySlugified = slugify(key);
-        console.log('keySlugified', keySlugified);
-        let elem = document.querySelector('g[id="' + key + '"]');
-        if (child_obj[key]['modal']){
-            let modal = document.getElementById("myModal");
-            let closeButton = document.getElementById("close");
-            
-            if (is_mobile()){
-                let itemContainer = document.querySelector(`#${keySlugified}-container`);
-                itemContainer.addEventListener('click', function() {
-                    modal.style.display = "block";
+function addModal() {
+	for (const key in childObj) {
+		const keySlugified = slugify(key);
+		console.log('keySlugified', keySlugified);
+		const elem = document.querySelector('g[id="' + key + '"]');
+		if (childObj[key].modal) {
+			const modal = document.getElementById('myModal');
+			const closeButton = document.getElementById('close');
 
-				render_modal(key, child_obj);
+			if (isMobile()) {
+				const itemContainer = document.querySelector(
+					`#${keySlugified}-container`
+				);
+				itemContainer.addEventListener('click', function () {
+					modal.style.display = 'block';
 
-            });
-            } else {
-                elem.addEventListener('click', function(event) {
+					renderModal(key, childObj);
+				});
+			} else {
+				elem.addEventListener('click', function () {
+					modal.style.display = 'block';
+					renderModal(key, childObj);
+				});
+			}
 
-                    modal.style.display = "block";
-				    render_modal(key, child_obj);
-            });
-            }
-            
-            closeButton.addEventListener('click', function() {
-                    
-                    modal.style.display = "none";
-                    let accordion_container = document.getElementById('accordion-container');
-                    accordion_container.innerHTML = '';
+			closeButton.addEventListener('click', function () {
+				modal.style.display = 'none';
+				const accordionContainer = document.getElementById(
+					'accordion-container'
+				);
+				accordionContainer.innerHTML = '';
 
-                    let myTab = document.getElementById('myTab');
-                    myTab.innerHTML = '';
+				const myTab = document.getElementById('myTab');
+				myTab.innerHTML = '';
 
-                    let tabContentContainer = document.getElementById("myTabContent");
-                    tabContentContainer.innerHTML = '';
-                    history.pushState("", document.title, window.location.pathname + window.location.search);
-            });
-            window.onclick = function(event) {
-                if (event.target === modal) { // Check if the click is outside the modal content
-                    modal.style.display = "none";
-                    document.getElementById('accordion-container').innerHTML = '';
-                    document.getElementById('tagline-container').innerHTML = '';
-                    document.getElementById('myTab').innerHTML = '';
-                    document.getElementById('myTabContent').innerHTML = '';
-                    history.pushState("", document.title, window.location.pathname + window.location.search);
-                }
-            };
-    
-        } else {
-            elem.addEventListener('click', function(event) {   
-                if (!window.location.href.includes('post.php')) { 
-                    let link =  child_obj[key]['external_url'];
-                    window.location.href = link;
-                }
-            });
-            if (is_mobile()){
-                let itemContainer = document.querySelector(`#${keySlugified}-container`);
-                itemContainer.addEventListener('click', function() {
-                    if (!window.location.href.includes('post.php')) {
-                        let link =  child_obj[key]['external_url'];
-                        window.location.href = link;
-                    }
-                });
-            }
-        }
-                
-    }
+				const tabContentContainer =
+					document.getElementById('myTabContent');
+				tabContentContainer.innerHTML = '';
+				history.pushState(
+					'',
+					document.title,
+					window.location.pathname + window.location.search
+				);
+			});
+			window.onclick = function (event) {
+				if (event.target === modal) {
+					// Check if the click is outside the modal content
+					modal.style.display = 'none';
+					document.getElementById('accordion-container').innerHTML =
+						'';
+					document.getElementById('tagline-container').innerHTML = '';
+					document.getElementById('myTab').innerHTML = '';
+					document.getElementById('myTabContent').innerHTML = '';
+					history.pushState(
+						'',
+						document.title,
+						window.location.pathname + window.location.search
+					);
+				}
+			};
+		} else {
+			elem.addEventListener('click', function () {
+				if (!window.location.href.includes('post.php')) {
+					const link = childObj[key].external_url;
+					window.location.href = link;
+				}
+			});
+			if (isMobile()) {
+				const itemContainer = document.querySelector(
+					`#${keySlugified}-container`
+				);
+				itemContainer.addEventListener('click', function () {
+					if (!window.location.href.includes('post.php')) {
+						const link = childObj[key].external_url;
+						window.location.href = link;
+					}
+				});
+			}
+		}
+	}
 }
-

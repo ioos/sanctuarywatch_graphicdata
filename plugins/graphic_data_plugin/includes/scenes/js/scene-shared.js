@@ -1,8 +1,8 @@
-export let child_obj = {};
-export let sorted_child_objs = null;
-export let sectionObj = {};
-export let visible_modals = [];
-export let scene_data = {};
+export let childObj = {};
+export let sortedChildObjs = null;
+export const sectionObj = {};
+export let visibleModals = [];
+export let sceneData = {};
 
 /**
  * Sets the shared child object.
@@ -10,7 +10,9 @@ export let scene_data = {};
  * @param {Object} v The child object to store.
  * @return {void}
  */
-export function setChildObj(v)        { child_obj = v; }
+export function setChildObj(v) {
+	childObj = v;
+}
 
 /**
  * Sets the sorted child object.
@@ -18,15 +20,20 @@ export function setChildObj(v)        { child_obj = v; }
  * @param {Object} v The sorted child object to store.
  * @return {void}
  */
-export function setSortedChildObjs(v) { sorted_child_objs = v; }
+export function setSortedChildObjs(v) {
+	sortedChildObjs = v;
+}
 
 /**
  * Sets the section object.
  *
+ * @param {*}      k
  * @param {Object} v The section object to store.
  * @return {void}
  */
-export function setSectionObj(k, v)   { sectionObj[k] = v; }
+export function setSectionObj(k, v) {
+	sectionObj[k] = v;
+}
 
 /**
  * Sets the visible modals object.
@@ -34,7 +41,9 @@ export function setSectionObj(k, v)   { sectionObj[k] = v; }
  * @param {Object} v The visible modals to store.
  * @return {void}
  */
-export function setVisibleModals(v)   { visible_modals = v; }
+export function setVisibleModals(v) {
+	visibleModals = v;
+}
 
 /**
  * Sets the scene data object.
@@ -42,7 +51,9 @@ export function setVisibleModals(v)   { visible_modals = v; }
  * @param {Object} v The scene data object to store.
  * @return {void}
  */
-export function setSceneData(v)       { scene_data = v; }
+export function setSceneData(v) {
+	sceneData = v;
+}
 
 /**
  * Reads and parses scene data from the `#graphic-data-scene-data` DOM element.
@@ -54,9 +65,15 @@ export function setSceneData(v)       { scene_data = v; }
  * @return {Object} Parsed scene data, or `{}` on failure.
  */
 export function getSceneData() {
-    const el = document.getElementById('graphic-data-scene-data');
-    if (!el || !el.textContent) return {};
-    try { return JSON.parse(el.textContent); } catch { return {}; }
+	const el = document.getElementById('graphic-data-scene-data');
+	if (!el || !el.textContent) {
+		return {};
+	}
+	try {
+		return JSON.parse(el.textContent);
+	} catch {
+		return {};
+	}
 }
 
 /**
@@ -94,8 +111,14 @@ export function hexToRgba(hex, opacity) {
 
 	// Parse the r, g, b values from the hex string
 	const bigint = parseInt(hex, 16);
+	// Bit shifts unpack the RGB channels of a hex color.
+	// eslint-disable-next-line no-bitwise
 	const r = (bigint >> 16) & 255;
+	// Bit shifts unpack the RGB channels of a hex color.
+	// eslint-disable-next-line no-bitwise
 	const g = (bigint >> 8) & 255;
+	// Bit shifts unpack the RGB channels of a hex color.
+	// eslint-disable-next-line no-bitwise
 	const b = bigint & 255;
 
 	// Return the rgba color string
@@ -106,15 +129,15 @@ export function hexToRgba(hex, opacity) {
 /**
  * Retrieves the DOM element corresponding to a specific layer in a mobile SVG structure based on its label.
  *
- * @param {HTMLElement} mob_icons - The parent DOM element that contains all child elements (icons) to search through.
- * @param {string}      elemname  - The name of the layer or icon to search for. It matches the 'inkscape:label' attribute of the child element.
+ * @param {HTMLElement} mobIcons - The parent DOM element that contains all child elements (icons) to search through.
+ * @param {string}      elemname - The name of the layer or icon to search for. It matches the 'inkscape:label' attribute of the child element.
  *
  * @return {HTMLElement|null} - Returns the DOM element that matches the given `elemname` in the 'inkscape:label' attribute.
  *                                If no match is found, it returns `null`.
  */
-export function get_mobile_layer(mob_icons, elemname) {
-	for (let i = 0; i < mob_icons.children.length; i++) {
-		const child = mob_icons.children[i];
+export function getMobileLayer(mobIcons, elemname) {
+	for (let i = 0; i < mobIcons.children.length; i++) {
+		const child = mobIcons.children[i];
 		const label = child.getAttribute('id');
 		if (label === elemname) {
 			return child;
@@ -132,7 +155,7 @@ export function get_mobile_layer(mob_icons, elemname) {
  *
  * @return {void}
  */
-export function remove_outer_div() {
+export function removeOuterDiv() {
 	const container = document.querySelector('#entire_thing');
 	while (container.firstChild) {
 		document.body.insertBefore(container.firstChild, container);
@@ -140,18 +163,20 @@ export function remove_outer_div() {
 	container.remove();
 }
 
-
 /**
  * Checks if the device being used is touchscreen or not.
  * @return {boolean} `True` if touchscreen else `False`.
  */
-export function is_touchscreen(){
-    if (window.mobileBool) {                      // admin mobile-preview button is active
-        return true;
-    }
-    return ('ontouchstart' in window)
-        || (navigator.maxTouchPoints > 0)
-        || (navigator.msMaxTouchPoints > 0);
+export function isTouchscreen() {
+	if (window.mobileBool) {
+		// admin mobile-preview button is active
+		return true;
+	}
+	return (
+		'ontouchstart' in window ||
+		navigator.maxTouchPoints > 0 ||
+		navigator.msMaxTouchPoints > 0
+	);
 }
 
 //creates an accordion item w/custom IDs based on input
@@ -230,38 +255,42 @@ export function createAccordionItem(
  * - `detect(s)`: Detects the device type from the user agent string `s` (or the current user agent if not provided).
  *     - @returns {string} - The detected device type ('tablet', 'phone', or 'desktop').
  */
-export var deviceDetector = (function () {
+export const deviceDetector = (function () {
 	const isAdminEditor =
 		window.location.href.includes('post.php') ||
 		window.location.href.includes('post-new.php') ||
 		window.location.href.includes('edit.php');
 
-	var ua = navigator.userAgent.toLowerCase();
-	var detect = function (s) {
-		if (isAdminEditor && is_mobile()) {
+	let ua = navigator.userAgent.toLowerCase();
+	const detect = function (s) {
+		if (isAdminEditor && isMobile()) {
 			return 'phone';
 		}
 
-		if (s === undefined) s = ua;
-		else ua = s.toLowerCase();
+		if (s === undefined) {
+			s = ua;
+		} else {
+			ua = s.toLowerCase();
+		}
 		if (
 			/(ipad|tablet|(android(?!.*mobile))|(windows(?!.*phone)(.*touch))|kindle|playbook|silk|(puffin(?!.*(IP|AP|WP))))/.test(
 				ua
 			)
-		)
+		) {
 			return 'tablet';
-		else if (
+		} else if (
 			/(mobi|ipod|phone|blackberry|opera mini|fennec|minimo|symbian|psp|nintendo ds|archos|skyfire|puffin|blazer|bolt|gobrowser|iris|maemo|semc|teashark|uzard)/.test(
 				ua
 			)
-		)
+		) {
 			return 'phone';
-		else return 'desktop';
+		}
+		return 'desktop';
 	};
 	return {
 		device: detect(),
-		detect: detect,
-		isMobile: detect() != 'desktop' ? true : false,
+		detect,
+		isMobile: detect() !== 'desktop' ? true : false,
 		userAgent: ua,
 	};
 })();
@@ -289,7 +318,7 @@ export var deviceDetector = (function () {
  *   and adjust the trim regex accordingly.
  *
  * @param {string} str - Input text to slugify.
- * @returns {string} A slugified, lowercased, hyphen-separated string.
+ * @return {string} A slugified, lowercased, hyphen-separated string.
  *
  * @example
  * slugify("R&D 50% Off — #1!") // "r-d-50-off-1"
@@ -311,13 +340,14 @@ export function slugify(str) {
  * Checks operating system and screen dimensions
  * @return {boolean} `True` if mobile else `False`.
  */
-export function is_mobile() {
-    if (window.mobileBool) {
-        return true;
-    }
-    return (/Android|webOS|iPhone|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent));
+export function isMobile() {
+	if (window.mobileBool) {
+		return true;
+	}
+	return /Android|webOS|iPhone|iPod|BlackBerry|IEMobile|Opera Mini/i.test(
+		navigator.userAgent
+	);
 }
-
 
 /**
  * Waits for an element matching a CSS selector to appear in the DOM.
@@ -326,8 +356,8 @@ export function is_mobile() {
  * document body for added nodes until a match appears or the timeout elapses,
  * in which case an alert is shown and the promise resolves with `null`.
  *
- * @param {string} selector           The CSS selector to look for.
- * @param {number} [timeoutMs=20000]  How long to wait before giving up, in milliseconds.
+ * @param {string} selector          The CSS selector to look for.
+ * @param {number} [timeoutMs=20000] How long to wait before giving up, in milliseconds.
  * @return {Promise<Element|null>} The matched element, or `null` on timeout.
  */
 export async function waitForElementHash(selector, timeoutMs = 20000) {
@@ -340,29 +370,26 @@ export async function waitForElementHash(selector, timeoutMs = 20000) {
 		}
 
 		const observer = new MutationObserver(() => {
-			const element = document.querySelector(selector);
+			const foundElement = document.querySelector(selector);
 
-			if (element) {
+			if (foundElement) {
 				clearTimeout(timeoutId);
 				observer.disconnect();
-				resolve(element);
+				resolve(foundElement);
 			}
 		});
 
-		observer.observe(
-			document.body,
-			{
-				childList: true,
-				subtree: true
-			}
-		);
+		observer.observe(document.body, {
+			childList: true,
+			subtree: true,
+		});
 
 		const timeoutId = setTimeout(() => {
 			observer.disconnect();
 
-			alert(
-				'The requested modal or tab cannot be found.'
-			);
+			// Intentional: tells the visitor why the action failed.
+			// eslint-disable-next-line no-alert
+			alert('The requested modal or tab cannot be found.');
 
 			resolve(null);
 		}, timeoutMs);
@@ -376,78 +403,43 @@ export async function waitForElementHash(selector, timeoutMs = 20000) {
  * document body for added nodes until a match appears or the timeout elapses,
  * in which case the returned promise rejects.
  *
- * @param {string} id                 The element id to look for.
- * @param {number} [timeoutMs=30000]  How long to wait before giving up, in milliseconds.
+ * @param {string} id                The element id to look for.
+ * @param {number} [timeoutMs=30000] How long to wait before giving up, in milliseconds.
  * @return {Promise<Element>} The matched element.
  * @throws {Error} If no element with the given id appears before the timeout.
  */
-function waitForElementById(
-	id,
-	timeoutMs = 30000
-) {
-	return new Promise(
-		(resolve, reject) => {
+function waitForElementById(id, timeoutMs = 30000) {
+	return new Promise((resolve, reject) => {
+		const existingElement = document.getElementById(id);
 
-			const existingElement =
-				document.getElementById(
-					id
-				);
-
-			if (existingElement) {
-				resolve(
-					existingElement
-				);
-				return;
-			}
-
-
-			const observer =
-				new MutationObserver(
-					() => {
-						const element =
-							document.getElementById(
-								id
-							);
-
-						if (element) {
-							clearTimeout(
-								timeoutId
-							);
-
-							observer.disconnect();
-
-							resolve(
-								element
-							);
-						}
-					}
-				);
-
-
-			observer.observe(
-				document.body,
-				{
-					childList: true,
-					subtree: true
-				}
-			);
-
-
-			const timeoutId =
-				setTimeout(
-					() => {
-						observer.disconnect();
-
-						reject(
-							new Error(
-								`Timed out waiting for element #${id}`
-							)
-						);
-					},
-					timeoutMs
-				);
+		if (existingElement) {
+			resolve(existingElement);
+			return;
 		}
-	);
+
+		const observer = new MutationObserver(() => {
+			const element = document.getElementById(id);
+
+			if (element) {
+				clearTimeout(timeoutId);
+
+				observer.disconnect();
+
+				resolve(element);
+			}
+		});
+
+		observer.observe(document.body, {
+			childList: true,
+			subtree: true,
+		});
+
+		const timeoutId = setTimeout(() => {
+			observer.disconnect();
+
+			reject(new Error(`Timed out waiting for element #${id}`));
+		}, timeoutMs);
+	});
 }
 
 /**
@@ -458,10 +450,10 @@ function waitForElementById(
  * document body for added nodes until a match appears or the timeout elapses, in
  * which case an alert is shown and the promise resolves with `null`.
  *
- * @param {string}      selector1          The first CSS selector to look for.
- * @param {string}      selector2          The second CSS selector to look for.
- * @param {string|null} [selector3=null]   An optional third CSS selector to look for.
- * @param {number}      [timeoutMs=20000]  How long to wait before giving up, in milliseconds.
+ * @param {string}      selector1         The first CSS selector to look for.
+ * @param {string}      selector2         The second CSS selector to look for.
+ * @param {string|null} [selector3=null]  An optional third CSS selector to look for.
+ * @param {number}      [timeoutMs=20000] How long to wait before giving up, in milliseconds.
  * @return {Promise<Element|null>} The first matched element, or `null` on timeout.
  */
 export async function waitForEitherElementHash(
@@ -471,16 +463,11 @@ export async function waitForEitherElementHash(
 	timeoutMs = 20000
 ) {
 	return new Promise((resolve) => {
-
 		const findElement = () => {
 			return (
 				document.querySelector(selector1) ||
 				document.querySelector(selector2) ||
-				(
-					selector3
-						? document.querySelector(selector3)
-						: null
-				)
+				(selector3 ? document.querySelector(selector3) : null)
 			);
 		};
 
@@ -492,36 +479,31 @@ export async function waitForEitherElementHash(
 		}
 
 		const observer = new MutationObserver(() => {
-			const element = findElement();
+			const foundElement = findElement();
 
-			if (element) {
+			if (foundElement) {
 				clearTimeout(timeoutId);
 				observer.disconnect();
-				resolve(element);
+				resolve(foundElement);
 			}
 		});
 
-		observer.observe(
-			document.body,
-			{
-				childList: true,
-				subtree: true
-			}
-		);
+		observer.observe(document.body, {
+			childList: true,
+			subtree: true,
+		});
 
 		const timeoutId = setTimeout(() => {
 			observer.disconnect();
 
-			alert(
-				'The requested modal or tab cannot be found.'
-			);
+			// Intentional: tells the visitor why the action failed.
+			// eslint-disable-next-line no-alert
+			alert('The requested modal or tab cannot be found.');
 
 			resolve(null);
 		}, timeoutMs);
 	});
 }
-
-
 
 /**
  * Decodes HTML entities in a string (e.g. `&amp;` to `&`).
@@ -557,11 +539,9 @@ export function getTabFromHash(rawHash) {
 	if (decoded.includes('?')) {
 		const hashWithoutQuery = decoded.split('?')[0];
 		return hashWithoutQuery.split('/')[1] || hashWithoutQuery || '';
-	} else {
-		return decoded.split("/")[1] || "";
 	}
+	return decoded.split('/')[1] || '';
 }
-
 
 /**
  * Handles hash-based URL navigation. This is for when someone goes to the link for a certain figure (.../#CASheephead/1)
@@ -577,9 +557,11 @@ export function getTabFromHash(rawHash) {
  */
 export async function handleHashNavigation() {
 	//maybe in here check that the scene is/is not an overview
-	if (window.location.hash && !window.location.href.includes('post.php') && !window.location.href.includes('post-new.php')) {
-
-
+	if (
+		window.location.hash &&
+		!window.location.href.includes('post.php') &&
+		!window.location.href.includes('post-new.php')
+	) {
 		//____________________________
 		//FUNCTIONS
 		//____________________________
@@ -588,73 +570,42 @@ export async function handleHashNavigation() {
 			try {
 				decoded = decodeURIComponent(rawHash);
 			} catch (_) {}
-		
-			return decoded.split("/")[0] || "";
+
+			return decoded.split('/')[0] || '';
 		}
 
 		function waitForElement(parentElement, selector, timeoutMs = 30000) {
 			return new Promise((resolve, reject) => {
 				// Check immediately.
-				const existingElement =
-					parentElement.querySelector(selector);
-		
+				const existingElement = parentElement.querySelector(selector);
+
 				if (existingElement) {
 					resolve(existingElement);
 					return;
 				}
-		
+
 				const observer = new MutationObserver(() => {
-					const element =
-						parentElement.querySelector(selector);
-		
+					const element = parentElement.querySelector(selector);
+
 					if (element) {
 						clearTimeout(timeoutId);
 						observer.disconnect();
-		
+
 						resolve(element);
 					}
 				});
-		
+
 				observer.observe(parentElement, {
 					childList: true,
-					subtree: true
+					subtree: true,
 				});
-		
+
 				const timeoutId = setTimeout(() => {
 					observer.disconnect();
-		
-					reject(
-						new Error(
-							`Timed out waiting for ${selector}`
-						)
-					);
+
+					reject(new Error(`Timed out waiting for ${selector}`));
 				}, timeoutMs);
 			});
-		}
-
-		function activateCaseLink(wrongLink, correctLink, tab) {
-			if (wrongLink === correctLink) return;
-
-			// console.log('wrongLink', wrongLink);
-			// console.log('correctLink', correctLink);
-		
-			const newHash = `#${correctLink}/${tab}`;
-		
-			if (window.location.hash !== newHash) {
-				window.location.hash = newHash;
-			} else {
-				window.dispatchEvent(new Event("hashchange"));
-			}
-
-
-			const targetLink = document.getElementById(correctLink);
-			// console.log('targetLink', targetLink);
-			targetLink.click();
-
-			if (is_mobile()) {
-				let modalButton = waitForElement(`#${correctLink}-container`);
-				modalButton.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
-			}
 		}
 
 		function waitForSingleMeasurableElement(
@@ -665,10 +616,12 @@ export async function handleHashNavigation() {
 				'.main-svg',
 				'iframe',
 				'img',
-				'.code_display_window'
+				'.code_display_window',
 			].join(', ');
 
 			return new Promise((resolve) => {
+				// Assigned once below; cleanup() may run before that, so it cannot be const.
+				// eslint-disable-next-line prefer-const
 				let observer;
 				let imageLoadHandler;
 
@@ -679,17 +632,10 @@ export async function handleHashNavigation() {
 						observer.disconnect();
 					}
 
-					const image =
-						figureElement.querySelector('img');
+					const image = figureElement.querySelector('img');
 
-					if (
-						image &&
-						imageLoadHandler
-					) {
-						image.removeEventListener(
-							'load',
-							imageLoadHandler
-						);
+					if (image && imageLoadHandler) {
+						image.removeEventListener('load', imageLoadHandler);
 					}
 				};
 
@@ -702,8 +648,8 @@ export async function handleHashNavigation() {
 					}
 
 					/*
-					* Image must actually be loaded.
-					*/
+					 * Image must actually be loaded.
+					 */
 					if (measurableElement.matches('img')) {
 						if (
 							!measurableElement.complete ||
@@ -714,28 +660,20 @@ export async function handleHashNavigation() {
 					}
 
 					/*
-					* Plotly SVG must have dimensions.
-					*/
+					 * Plotly SVG must have dimensions.
+					 */
 					if (measurableElement.matches('.main-svg')) {
-						const rect =
-							measurableElement.getBoundingClientRect();
+						const rect = measurableElement.getBoundingClientRect();
 
-						if (
-							rect.width <= 0 ||
-							rect.height <= 0
-						) {
+						if (rect.width <= 0 || rect.height <= 0) {
 							return false;
 						}
 					}
 
 					/*
-					* Code window must contain something.
-					*/
-					if (
-						measurableElement.matches(
-							'.code_display_window'
-						)
-					) {
+					 * Code window must contain something.
+					 */
+					if (measurableElement.matches('.code_display_window')) {
 						if (
 							measurableElement.children.length === 0 &&
 							measurableElement.textContent.trim() === ''
@@ -747,8 +685,7 @@ export async function handleHashNavigation() {
 					return measurableElement;
 				};
 
-				const existingElement =
-					checkElement();
+				const existingElement = checkElement();
 
 				if (existingElement) {
 					resolve(existingElement);
@@ -756,16 +693,14 @@ export async function handleHashNavigation() {
 				}
 
 				/*
-				* Images finishing loading do not trigger
-				* MutationObserver, so listen for load too.
-				*/
-				const image =
-					figureElement.querySelector('img');
+				 * Images finishing loading do not trigger
+				 * MutationObserver, so listen for load too.
+				 */
+				const image = figureElement.querySelector('img');
 
 				if (image) {
 					imageLoadHandler = () => {
-						const measurableElement =
-							checkElement();
+						const measurableElement = checkElement();
 
 						if (measurableElement) {
 							cleanup();
@@ -773,15 +708,11 @@ export async function handleHashNavigation() {
 						}
 					};
 
-					image.addEventListener(
-						'load',
-						imageLoadHandler
-					);
+					image.addEventListener('load', imageLoadHandler);
 				}
 
 				observer = new MutationObserver(() => {
-					const measurableElement =
-						checkElement();
+					const measurableElement = checkElement();
 
 					if (measurableElement) {
 						cleanup();
@@ -792,18 +723,18 @@ export async function handleHashNavigation() {
 				observer.observe(figureElement, {
 					childList: true,
 					subtree: true,
-					attributes: true
+					attributes: true,
 				});
 
 				/*
-				* If nothing measurable renders within
-				* the timeout, the figure container itself
-				* is still considered valid.
-				*
-				* This allows legitimately empty figures
-				* and preceding figures to complete without
-				* stopping shared figure navigation.
-				*/
+				 * If nothing measurable renders within
+				 * the timeout, the figure container itself
+				 * is still considered valid.
+				 *
+				 * This allows legitimately empty figures
+				 * and preceding figures to complete without
+				 * stopping shared figure navigation.
+				 */
 				const timeoutId = setTimeout(() => {
 					if (observer) {
 						observer.disconnect();
@@ -819,74 +750,56 @@ export async function handleHashNavigation() {
 		}
 
 		async function waitForMeasurableElement(
-            figureElement,
-            timeoutMs = 30000
-        ) {
-            /*
-            * Find the tab pane containing this figure.
-            */
-            const tabPane =
-                figureElement.closest('.tab-pane');
-        
-            if (!tabPane) {
-                throw new Error(
-                    `Could not find tab pane for #${figureElement.id}`
-                );
-            }
-        
-        
-            /*
-            * Get all figures in DOM order.
-            */
-            const figures =
-                Array.from(
-                    tabPane.querySelectorAll('.figure')
-                );
-        
-        
-            /*
-            * Find our target's position.
-            */
-            const targetIndex =
-                figures.indexOf(figureElement);
-        
-            if (targetIndex === -1) {
-                throw new Error(
-                    `Could not find #${figureElement.id} in its tab pane`
-                );
-            }
-        
-            const figuresToWaitFor =
-            figures.slice(
-                0,
-                targetIndex + 1
-            );
-        
-            let targetMeasurableElement = null;
-        
-        
-            /*
-            * Wait for every preceding figure in order.
-            */
-            for (const currentFigure of figuresToWaitFor) {
-                const measurableElement =
-                    await waitForSingleMeasurableElement(
-                        currentFigure,
-                        timeoutMs
-                    );
-        
-        
-                if (currentFigure === figureElement) {
-                    targetMeasurableElement =
-                        measurableElement;
-                }
-            }
-        
-        
-            return targetMeasurableElement;
-        }
+			figureElement,
+			timeoutMs = 30000
+		) {
+			/*
+			 * Find the tab pane containing this figure.
+			 */
+			const tabPane = figureElement.closest('.tab-pane');
 
+			if (!tabPane) {
+				throw new Error(
+					`Could not find tab pane for #${figureElement.id}`
+				);
+			}
 
+			/*
+			 * Get all figures in DOM order.
+			 */
+			const figures = Array.from(tabPane.querySelectorAll('.figure'));
+
+			/*
+			 * Find our target's position.
+			 */
+			const targetIndex = figures.indexOf(figureElement);
+
+			if (targetIndex === -1) {
+				throw new Error(
+					`Could not find #${figureElement.id} in its tab pane`
+				);
+			}
+
+			const figuresToWaitFor = figures.slice(0, targetIndex + 1);
+
+			let targetMeasurableElement = null;
+
+			/*
+			 * Wait for every preceding figure in order.
+			 */
+			for (const currentFigure of figuresToWaitFor) {
+				const measurableElement = await waitForSingleMeasurableElement(
+					currentFigure,
+					timeoutMs
+				);
+
+				if (currentFigure === figureElement) {
+					targetMeasurableElement = measurableElement;
+				}
+			}
+
+			return targetMeasurableElement;
+		}
 
 		function expandAccordionForLink(targetLink) {
 			if (!targetLink) {
@@ -898,8 +811,7 @@ export async function handleHashNavigation() {
 			// 	targetLink
 			// );
 
-			const bodyEl =
-				targetLink.closest('[id^="accordion-body-"]');
+			const bodyEl = targetLink.closest('[id^="accordion-body-"]');
 
 			bodyEl.style.display = 'block';
 
@@ -907,54 +819,33 @@ export async function handleHashNavigation() {
 				// console.log(
 				// 	'expandAccordionForLink: No accordion body found.'
 				// );
-
-				return;
 			}
-			
 		}
-
-		function collectModalIds() {
-
-            if (!is_mobile()) {
-                return [...document.querySelectorAll(".modal-link")]
-                .map((el) => el.id)
-                .filter(Boolean);
-            }
-
-            if (is_mobile()) {
-            return [...document.querySelectorAll('div[id$="-container"]')]
-                .map((el) => el.id)
-                .filter(Boolean);
-            }
-        }
 
 		//____________________________
 		//URL validations and parsing
 		//____________________________
 		const raw = window.location.hash.slice(1);
-		let modalName = getTargetIdFromHash(raw);
-		let tabId = getTabFromHash(raw);
+		const modalName = getTargetIdFromHash(raw);
+		const tabId = getTabFromHash(raw);
 
 		const submittedURL = window.location.href;
-        const submittedURLParts = submittedURL.split('/');
-        const submittedInstance = submittedURLParts[3];
-        const submittedScene = submittedURLParts[4];
-        const submittedModal = submittedURLParts[5].replace('#', '');
+		const submittedURLParts = submittedURL.split('/');
+		const submittedInstance = submittedURLParts[3];
+		const submittedScene = submittedURLParts[4];
+		const submittedModal = submittedURLParts[5].replace('#', '');
 		let constructedRestFigureURL;
 		let linkedModalId;
 
 		/*
-		* Capture figure ID BEFORE any modal/tab
-		* click handlers can modify the URL hash.
-		*/
-		const [rawTabPath, rawFragmentQuery = ''] =
-			raw.split('?');
+		 * Capture figure ID BEFORE any modal/tab
+		 * click handlers can modify the URL hash.
+		 */
+		const [, rawFragmentQuery = ''] = raw.split('?');
 
-		const rawFragmentParams =
-			new URLSearchParams(rawFragmentQuery);
+		const rawFragmentParams = new URLSearchParams(rawFragmentQuery);
 
-		let figureId =
-			rawFragmentParams.get('figure');
+		const figureId = rawFragmentParams.get('figure');
 
 		// console.log(
 		// 	'ORIGINAL figureId',
@@ -966,12 +857,13 @@ export async function handleHashNavigation() {
 			const protocol = window.location.protocol;
 			const host = window.location.host;
 
-			const figureFetchURL  =  protocol + "//" + host  + "/wp-json/wp/v2/figure/" + figureId;
+			const figureFetchURL =
+				protocol + '//' + host + '/wp-json/wp/v2/figure/' + figureId;
 			const figureResponse = await fetch(figureFetchURL);
 			if (!figureResponse.ok) {
-				alert(
-					'The requested figure cannot be found.'
-				);
+				// Intentional: tells the visitor why the action failed.
+				// eslint-disable-next-line no-alert
+				alert('The requested figure cannot be found.');
 				return;
 			}
 			const figureData = await figureResponse.json();
@@ -980,29 +872,57 @@ export async function handleHashNavigation() {
 			let figureTab = figureData.figure_tab;
 			figureTab = Number(figureTab);
 
-			const modalFetchURL  =  protocol + "//" + host  + "/wp-json/wp/v2/modal/" + figureModalNumber;
+			const modalFetchURL =
+				protocol +
+				'//' +
+				host +
+				'/wp-json/wp/v2/modal/' +
+				figureModalNumber;
 			const modalResponse = await fetch(modalFetchURL);
 			const modalData = await modalResponse.json();
 			let modalTitle = modalData.title.rendered;
 			modalTitle = decodeHtmlEntities(modalTitle);
 			// console.log('modalTitle', modalTitle);
-			let modalSlug = slugify(modalTitle);
+			const modalSlug = slugify(modalTitle);
 			// console.log('modalSlug', modalSlug);
 			const modalSceneNumber = modalData.modal_scene;
 
-			const sceneFetchURL  =  protocol + "//" + host  + "/wp-json/wp/v2/scene/" + modalSceneNumber;
+			const sceneFetchURL =
+				protocol +
+				'//' +
+				host +
+				'/wp-json/wp/v2/scene/' +
+				modalSceneNumber;
 			const sceneResponse = await fetch(sceneFetchURL);
-			const sceneData = await sceneResponse.json();
-			const sceneSlug = sceneData.slug;
-			const sceneInstanceNumber = sceneData.scene_location;
+			const sceneRecord = await sceneResponse.json();
+			const sceneSlug = sceneRecord.slug;
+			const sceneInstanceNumber = sceneRecord.scene_location;
 
-			const instanceFetchURL  =  protocol + "//" + host  + "/wp-json/wp/v2/instance/" + sceneInstanceNumber;
+			const instanceFetchURL =
+				protocol +
+				'//' +
+				host +
+				'/wp-json/wp/v2/instance/' +
+				sceneInstanceNumber;
 			const instanceResponse = await fetch(instanceFetchURL);
 			const instanceData = await instanceResponse.json();
 			const instanceSlug = instanceData.instance_slug;
 
-			constructedRestFigureURL =  protocol + "//" + host  + "/" + instanceSlug + "/" + sceneSlug + "/#" + modalSlug + "/" + figureTab + "?figure=" + figureId;
-			
+			constructedRestFigureURL =
+				protocol +
+				'//' +
+				host +
+				'/' +
+				instanceSlug +
+				'/' +
+				sceneSlug +
+				'/#' +
+				modalSlug +
+				'/' +
+				figureTab +
+				'?figure=' +
+				figureId;
+
 			// console.log('constructedRestFigureURL', constructedRestFigureURL);
 			// console.log('submittedURL', submittedURL);
 
@@ -1016,20 +936,29 @@ export async function handleHashNavigation() {
 			// console.log('instanceSlug', instanceSlug);
 
 			// Check if the submitted URL, scene, modal, or instance does not match the constructed REST figure URL or the expected slugs.
-			if (submittedURL !== constructedRestFigureURL || submittedInstance !== instanceSlug) {
-
-				if (submittedScene != sceneSlug) {
+			if (
+				submittedURL !== constructedRestFigureURL ||
+				submittedInstance !== instanceSlug
+			) {
+				if (String(submittedScene) !== String(sceneSlug)) {
 					window.location.href = constructedRestFigureURL;
 					// window.location.reload();
 				}
 
-				if (tabId != figureTab) {
+				if (String(tabId) !== String(figureTab)) {
 					window.location.href = constructedRestFigureURL;
 					// window.location.reload();
 				}
 
-				if ((submittedInstance === instanceSlug && submittedScene === sceneSlug && submittedModal != modalSlug) || (submittedInstance === instanceSlug && submittedScene === sceneSlug && submittedModal === modalSlug && figureTab !== tabId)) {
-
+				if (
+					(submittedInstance === instanceSlug &&
+						submittedScene === sceneSlug &&
+						String(submittedModal) !== String(modalSlug)) ||
+					(submittedInstance === instanceSlug &&
+						submittedScene === sceneSlug &&
+						submittedModal === modalSlug &&
+						figureTab !== tabId)
+				) {
 					// Redirect to the correct figure location.
 					window.location.href = constructedRestFigureURL;
 					window.location.reload();
@@ -1039,9 +968,8 @@ export async function handleHashNavigation() {
 			}
 		}
 
-
 		//____________________________
-		//MODAL OPEN CONTROL SELECTION 
+		//MODAL OPEN CONTROL SELECTION
 		//____________________________
 
 		let modName;
@@ -1049,76 +977,74 @@ export async function handleHashNavigation() {
 		let modNameCapitalized;
 		let modNameFirstCapitalized;
 
-		if (is_mobile()) {
-
+		if (isMobile()) {
 			/*
-			* Convert hash-safe modal name back into
-			* the readable modal name.
-			*
-			* Example:
-			* contaminants -> contaminants
-			* code_block   -> code block
-			*/
+			 * Convert hash-safe modal name back into
+			 * the readable modal name.
+			 *
+			 * Example:
+			 * contaminants -> contaminants
+			 * code_block   -> code block
+			 */
 			modModal = modalName.replace(/_/g, ' ');
 
 			/*
-			* PRIMARY MOBILE ID
-			*
-			* Actual mobile containers are generally:
-			*
-			* contaminants-container
-			* phytoplankton-container
-			* code-block-container
-			*/
+			 * PRIMARY MOBILE ID
+			 *
+			 * Actual mobile containers are generally:
+			 *
+			 * contaminants-container
+			 * phytoplankton-container
+			 * code-block-container
+			 */
 			// Tiles use the SVG icon key, which can differ from the modal title in the URL.
-			const modalIcon = Object.entries(child_obj ?? {}).find(([, child]) =>
-				child.modal && (linkedModalId != null
-					? String(child.modal_id) === String(linkedModalId)
-					: slugify(child.title) === slugify(modalName))
+			const modalIcon = Object.entries(childObj ?? {}).find(
+				([, child]) =>
+					child.modal &&
+					(linkedModalId !== null && linkedModalId !== undefined
+						? String(child.modal_id) === String(linkedModalId)
+						: slugify(child.title) === slugify(modalName))
 			);
 			modName = `${slugify(modalIcon?.[0] ?? modModal)}-container`;
 
 			/*
-			* FALLBACK:
-			*
-			* Keep support for any existing mobile
-			* containers that may have been created
-			* with capitalized words.
-			*/
-			const modModalCapitalized =
-				modModal.replace(
-					/\b\w/g,
-					char => char.toUpperCase()
-				);
+			 * FALLBACK:
+			 *
+			 * Keep support for any existing mobile
+			 * containers that may have been created
+			 * with capitalized words.
+			 */
+			const modModalCapitalized = modModal.replace(/\b\w/g, (char) =>
+				char.toUpperCase()
+			);
 
-			modNameCapitalized =
-				`${modModalCapitalized
-					.replace(/\s+/g, '-')}-container`;
+			modNameCapitalized = `${modModalCapitalized.replace(
+				/\s+/g,
+				'-'
+			)}-container`;
 
 			/*
-			* FALLBACK:
-			*
-			* Only the first letter is capitalized.
-			*
-			* Maritime-heritage-resources-container
-			*/
+			 * FALLBACK:
+			 *
+			 * Only the first letter is capitalized.
+			 *
+			 * Maritime-heritage-resources-container
+			 */
 			const modModalFirstCapitalized =
 				modModal.charAt(0).toUpperCase() +
 				modModal.slice(1).toLowerCase();
 
-			modNameFirstCapitalized =
-				`${modModalFirstCapitalized
-					.replace(/\s+/g, '-')}-container`;
-
+			modNameFirstCapitalized = `${modModalFirstCapitalized.replace(
+				/\s+/g,
+				'-'
+			)}-container`;
 		} else {
-
 			/*
-			* Desktop IDs already use the modal
-			* slug directly.
-			*/
+			 * Desktop IDs already use the modal
+			 * slug directly.
+			 */
 			modName = modalName;
 		}
-
 
 		//____________________________
 		// FIND MODAL OPEN CONTROL
@@ -1126,8 +1052,7 @@ export async function handleHashNavigation() {
 
 		let modalButton;
 
-		if (is_mobile()) {
-
+		if (isMobile()) {
 			// console.log(
 			// 	'MOBILE modalName',
 			// 	modalName
@@ -1153,26 +1078,16 @@ export async function handleHashNavigation() {
 			// 	modNameFirstCapitalized
 			// );
 
-
-			const modNameElement =
-				document.getElementById(
-					modName
-				);
+			const modNameElement = document.getElementById(modName);
 
 			const modNameCapitalizedElement =
-				document.getElementById(
-					modNameCapitalized
-				);
+				document.getElementById(modNameCapitalized);
 
-			const modModalElement =
-				document.getElementById(
-					modModal
-				);
+			const modModalElement = document.getElementById(modModal);
 
-			const modNameFirstCapitalizedElement =
-				document.getElementById(
-					modNameFirstCapitalized
-				);
+			const modNameFirstCapitalizedElement = document.getElementById(
+				modNameFirstCapitalized
+			);
 
 			// console.log(
 			// 	'MOBILE modNameElement',
@@ -1192,73 +1107,56 @@ export async function handleHashNavigation() {
 			// );
 
 			/*
-			* 1. Preferred mobile container
-			*/
+			 * 1. Preferred mobile container
+			 */
 			if (modNameElement) {
-
-				modalButton =
-					modNameElement;
+				modalButton = modNameElement;
 
 				// console.log(
 				// 	'MOBILE modalButton found using modName',
 				// 	modalButton
 				// );
 
-			/*
-			* 2. Every word capitalized
-			*/
-			} else if (
-				modNameCapitalizedElement
-			) {
-
-				modalButton =
-					modNameCapitalizedElement;
+				/*
+				 * 2. Every word capitalized
+				 */
+			} else if (modNameCapitalizedElement) {
+				modalButton = modNameCapitalizedElement;
 
 				// console.log(
 				// 	'MOBILE modalButton found using modNameCapitalized',
 				// 	modalButton
 				// );
 
-			/*
-			* 3. Direct-ID fallback
-			*/
-			} else if (
-				modModalElement
-			) {
-
-				modalButton =
-					modModalElement;
+				/*
+				 * 3. Direct-ID fallback
+				 */
+			} else if (modModalElement) {
+				modalButton = modModalElement;
 
 				// console.log(
 				// 	'MOBILE modalButton found using modModal',
 				// 	modalButton
 				// );
 
-			/*
-			* 4. Only first letter capitalized
-			*
-			* Maritime-heritage-resources-container
-			*/
-			} else if (
-				modNameFirstCapitalizedElement
-			) {
-
-				modalButton =
-					modNameFirstCapitalizedElement;
+				/*
+				 * 4. Only first letter capitalized
+				 *
+				 * Maritime-heritage-resources-container
+				 */
+			} else if (modNameFirstCapitalizedElement) {
+				modalButton = modNameFirstCapitalizedElement;
 
 				// console.log(
 				// 	'MOBILE modalButton found using modNameFirstCapitalized',
 				// 	modalButton
 				// );
-
 			} else {
-
-				modalButton =
-					await waitForEitherElementHash(
-						`#${modName}`,
-						`#${modNameCapitalized}`,
-						`#${modNameFirstCapitalized}`
-					);
+				modalButton = await waitForEitherElementHash(
+					`#${modName}`,
+					`#${modNameCapitalized}`,
+					`#${modNameFirstCapitalized}`
+				);
 			}
 
 			// console.log(
@@ -1267,8 +1165,7 @@ export async function handleHashNavigation() {
 			// );
 		}
 
-		if (!is_mobile()) {
-
+		if (!isMobile()) {
 			// console.log('DESKTOP modName', modName);
 			// console.log('DESKTOP modModal', modModal);
 
@@ -1280,21 +1177,17 @@ export async function handleHashNavigation() {
 			// );
 		}
 
-
 		// DESKTOP
-		if (!is_mobile()) {
+		if (!isMobile()) {
 			// console.log('DESKTOP modName', modName);
 
-			modalButton = await waitForElementHash(
-				`#${modName}`
-			);
+			modalButton = await waitForElementHash(`#${modName}`);
 
 			// console.log(
 			// 	'DESKTOP modalButton',
 			// 	modalButton
 			// );
 		}
-
 
 		// Final safety check
 		if (!modalButton) {
@@ -1303,8 +1196,6 @@ export async function handleHashNavigation() {
 			);
 		}
 
-
-
 		//____________________________
 		// FIND ACTUAL CLICK TARGET
 		//____________________________
@@ -1312,30 +1203,26 @@ export async function handleHashNavigation() {
 		let modalClickTarget = modalButton;
 
 		/*
-		* Some SVG modal controls contain nested <g> elements
-		* with the same ID:
-		*
-		* <g id="contaminants">
-		*     <g id="contaminants">
-		*         ...
-		*     </g>
-		* </g>
-		*
-		* Click the deepest matching element so the event can
-		* bubble upward through all parent SVG elements.
-		*/
+		 * Some SVG modal controls contain nested <g> elements
+		 * with the same ID:
+		 *
+		 * <g id="contaminants">
+		 *     <g id="contaminants">
+		 *         ...
+		 *     </g>
+		 * </g>
+		 *
+		 * Click the deepest matching element so the event can
+		 * bubble upward through all parent SVG elements.
+		 */
 		if (modalButton.tagName.toLowerCase() === 'g') {
 			const nestedMatchingElements = Array.from(
 				modalButton.querySelectorAll('[id]')
-			).filter(
-				element => element.id === modalButton.id
-			);
+			).filter((element) => element.id === modalButton.id);
 
 			if (nestedMatchingElements.length > 0) {
 				modalClickTarget =
-					nestedMatchingElements[
-						nestedMatchingElements.length - 1
-					];
+					nestedMatchingElements[nestedMatchingElements.length - 1];
 			}
 		}
 
@@ -1352,9 +1239,8 @@ export async function handleHashNavigation() {
 		// 	}
 		// );
 
-
 		// Expand the accordion if needed; continue if it fails.
-		if (is_mobile()) {
+		if (isMobile()) {
 			try {
 				expandAccordionForLink(modalButton);
 			} catch {
@@ -1362,24 +1248,19 @@ export async function handleHashNavigation() {
 			}
 		}
 
-
 		//____________________________
 		// CLICK MODAL
 		//____________________________
 
-		if (
-			modalButton.dataset.sharedNavigationClicked !== 'true'
-		) {
+		if (modalButton.dataset.sharedNavigationClicked !== 'true') {
 			modalButton.dataset.sharedNavigationClicked = 'true';
 
-			if (
-				modalClickTarget.tagName.toLowerCase() === 'g'
-			) {
+			if (modalClickTarget.tagName.toLowerCase() === 'g') {
 				modalClickTarget.dispatchEvent(
 					new MouseEvent('click', {
 						view: window,
 						bubbles: true,
-						cancelable: true
+						cancelable: true,
 					})
 				);
 
@@ -1413,7 +1294,6 @@ export async function handleHashNavigation() {
 		// modalIds = modalIds.filter((modalName) => !excludedModalIds.includes(modalName));
 		// console.log('modalIds', modalIds);
 
-		
 		// if (!is_mobile() && !modalIds.includes(modalName)) {
 		// 	alert("We couldn't find that content. It may have been moved, renamed, or deleted.");
 		// }
@@ -1431,7 +1311,7 @@ export async function handleHashNavigation() {
 		}
 		let tabButton;
 		let tabButtonId;
-		if (is_mobile()) {
+		if (isMobile()) {
 			tabButtonId = `${modalName}-${tabId}`;
 			// console.log('tabButtonId 3', tabButtonId);
 			tabButton = await waitForElementById(tabButtonId);
@@ -1439,7 +1319,7 @@ export async function handleHashNavigation() {
 			tabButton.click();
 			// console.log('TEST 3: MOBILE tabButton clicked');
 		}
-		if (!is_mobile()) {
+		if (!isMobile()) {
 			tabButton = await waitForElementHash(`#${modName}-${tabId}`);
 			tabButtonId = `${modName}-${tabId}`;
 			// console.log('tabButton', tabButton);
@@ -1451,24 +1331,19 @@ export async function handleHashNavigation() {
 		//SET PANE ID AND FIGURE CONTROL SELECTION
 		//____________________________
 
-		let targetTabPaneId = `${modalName}-${tabId}-pane`;
+		const targetTabPaneId = `${modalName}-${tabId}-pane`;
 		// console.log('targetTabPaneId', targetTabPaneId);
 
-
 		if (figureId) {
-
 			if (submittedURL === constructedRestFigureURL) {
-
 				try {
 					const tabPane = await waitForElementById(targetTabPaneId);
 					// console.log('targetTabPaneId', targetTabPaneId);
 					// console.log('tabPane', tabPane);
 
-					if (is_mobile()) {
+					if (isMobile()) {
 						await new Promise((resolve) => {
-
 							function checkTabState() {
-
 								const isActive =
 									tabPane.classList.contains('active');
 
@@ -1480,56 +1355,45 @@ export async function handleHashNavigation() {
 									return;
 								}
 
-								requestAnimationFrame(
-									checkTabState
-								);
+								requestAnimationFrame(checkTabState);
 							}
 
 							checkTabState();
 						});
-												
 					}
 
-
-					const figureElement =
-						await waitForElement(
-							tabPane,
-							`#figure-${figureId}`
-						);
+					const figureElement = await waitForElement(
+						tabPane,
+						`#figure-${figureId}`
+					);
 
 					// console.log('figureElement', figureElement);
 
 					/*s
-					* Wait until the figure actually contains its rendered content.
-					*/
-					const measurableElement =
-					await waitForMeasurableElement(
-						figureElement
-					);
+					 * Wait until the figure actually contains its rendered content.
+					 */
+					await waitForMeasurableElement(figureElement);
 
 					/*
-					* Give the browser two final layout frames after
-					* the figure has been confirmed stable.
-					*/
+					 * Give the browser two final layout frames after
+					 * the figure has been confirmed stable.
+					 */
 					await new Promise((resolve) => {
 						window.requestAnimationFrame(() => {
-							window.requestAnimationFrame(
-								resolve
-							);
+							window.requestAnimationFrame(resolve);
 						});
 					});
-			
+
 					figureElement.scrollIntoView({
 						behavior: 'smooth',
 						block: 'start',
-						inline: 'nearest'
+						inline: 'nearest',
 					});
 
-
 					/*
-					* Keep mobile scrolling inside the modal
-					* instead of scrolling the page underneath.
-					*/
+					 * Keep mobile scrolling inside the modal
+					 * instead of scrolling the page underneath.
+					 */
 					const activeModal = figureElement.closest('.modal');
 
 					if (activeModal) {
@@ -1539,40 +1403,35 @@ export async function handleHashNavigation() {
 						activeModal.style.touchAction = 'pan-y';
 
 						/*
-						* Give the figure/modal active focus.
-						*/
+						 * Give the figure/modal active focus.
+						 */
 						figureElement.setAttribute('tabindex', '-1');
 
 						figureElement.focus({
-							preventScroll: true
+							preventScroll: true,
 						});
 					}
 
-
-					const figureSuffix =
-					figureId
+					const figureSuffix = figureId
 						? `?figure=${encodeURIComponent(figureId)}`
 						: '';
 
-					const newHash =
-						`#${modalName}/${tabId}${figureSuffix}`;
+					const newHash = `#${modalName}/${tabId}${figureSuffix}`;
 
 					window.history.replaceState(
 						null,
 						'',
 						`${window.location.pathname}${window.location.search}${newHash}`
 					);
-
-
 				} catch (error) {
-
-					alert("We couldn't find that content. It may have been moved, renamed, or deleted.");
-					console.error(
-						'Could not scroll to shared figure:',
-						error
+					// Intentional: tells the visitor why the action failed.
+					// eslint-disable-next-line no-alert
+					alert(
+						"We couldn't find that content. It may have been moved, renamed, or deleted."
 					);
+					console.error('Could not scroll to shared figure:', error);
 				}
 			}
 		}
-	} 
+	}
 }

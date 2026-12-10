@@ -41,9 +41,9 @@ const sceneIcon = (
  * Spread metadata so the editor receives attributes/supports from block.json.
  * Frontend rendering still comes from render.php + view.js, not from this file.
  */
-registerBlockType( metadata.name, {
+registerBlockType(metadata.name, {
 	...metadata,
 	icon: sceneIcon,
 	edit: Edit,
 	save,
-} );
+});

@@ -39,7 +39,7 @@
  * as a JSON data island; `config.targetFields` is an array of TinyMCE editor
  * textarea IDs.
  *
- * @package Graphic_Data_Plugin
+ * @package
  * @since   1.0.0
  */
 
@@ -49,7 +49,7 @@
  * @typedef  {Object}   GraphicDataNewTabConfig
  * @property {boolean}  enabled      - Whether the new-tab default is active.
  * @property {string[]} targetFields - Array of TinyMCE editor textarea IDs
- *                                     (e.g. ['scene_tagline', 'modal_tagline']).
+ *                                   (e.g. ['scene_tagline', 'modal_tagline']).
  */
 
 /**
@@ -64,9 +64,9 @@ const _configEl = document.getElementById(
 );
 
 let config = null;
-if ( _configEl?.textContent ) {
+if (_configEl?.textContent) {
 	try {
-		config = JSON.parse( _configEl.textContent );
+		config = JSON.parse(_configEl.textContent);
 	} catch {}
 }
 
@@ -76,7 +76,7 @@ if ( _configEl?.textContent ) {
  * @type {string[]}
  */
 const targetFields =
-	config && Array.isArray( config.targetFields ) ? config.targetFields : [];
+	config && Array.isArray(config.targetFields) ? config.targetFields : [];
 
 /* ------------------------------------------------------------------
  * Internal helpers
@@ -87,11 +87,11 @@ const targetFields =
  * fields that should default new links to opening in a new tab.
  *
  * @since  1.0.0
- * @param  {string}  editorId - The `id` attribute of the editor textarea.
+ * @param {string} editorId - The `id` attribute of the editor textarea.
  * @return {boolean} True when the field is targeted; false otherwise.
  */
-function isTargetField( editorId ) {
-	return targetFields.indexOf( editorId ) !== -1;
+function isTargetField(editorId) {
+	return targetFields.indexOf(editorId) !== -1;
 }
 
 /**
@@ -102,7 +102,7 @@ function isTargetField( editorId ) {
  * @return {string|null} The editor ID string, or null if undetermined.
  */
 function getActiveEditorId() {
-	if ( typeof wpActiveEditor !== 'undefined' && wpActiveEditor ) {
+	if (typeof wpActiveEditor !== 'undefined' && wpActiveEditor) {
 		return wpActiveEditor;
 	}
 	return null;
@@ -130,38 +130,38 @@ function getActiveEditorId() {
  * unchecked "Open in new tab" in the modal; that choice is preserved.
  *
  * @since  1.0.0
- * @param  {tinymce.Editor} editor - The TinyMCE editor instance.
+ * @param {tinymce.Editor} editor - The TinyMCE editor instance.
  * @return {void}
  */
-function attachInsertLinkHook( editor ) {
+function attachInsertLinkHook(editor) {
 	/**
 	 * Intercepts `mceInsertLink` and injects new-tab attributes when
 	 * the user has not explicitly specified a target.
 	 *
 	 * @since  1.0.0
-	 * @param  {tinymce.CommandEvent} e - The TinyMCE command event.
-	 * @param  {string}               e.command - The command name.
-	 * @param  {Object|string}        e.value   - The command value;
-	 *   for `mceInsertLink` this is the link attributes object.
+	 * @param {tinymce.CommandEvent} e         - The TinyMCE command event.
+	 * @param {string}               e.command - The command name.
+	 * @param {Object|string}        e.value   - The command value;
+	 *                                         for `mceInsertLink` this is the link attributes object.
 	 * @return {void}
 	 */
-	editor.on( 'BeforeExecCommand', function ( e ) {
-		if ( e.command !== 'mceInsertLink' ) {
+	editor.on('BeforeExecCommand', function (e) {
+		if (e.command !== 'mceInsertLink') {
 			return;
 		}
 
 		// value may be a plain href string in older code paths.
-		if ( ! e.value || typeof e.value !== 'object' ) {
+		if (!e.value || typeof e.value !== 'object') {
 			return;
 		}
 
 		// Only inject when target is genuinely absent (undefined).
 		// An empty string means the user explicitly cleared the target.
-		if ( typeof e.value.target === 'undefined' ) {
+		if (typeof e.value.target === 'undefined') {
 			e.value.target = '_blank';
-			e.value.rel    = 'noopener noreferrer';
+			e.value.rel = 'noopener noreferrer';
 		}
-	} );
+	});
 }
 
 /* ------------------------------------------------------------------
@@ -185,7 +185,7 @@ function attachInsertLinkHook( editor ) {
  * @return {void}
  */
 function attachModalCheckboxHook() {
-	if ( typeof wpLink === 'undefined' || typeof wpLink.open !== 'function' ) {
+	if (typeof wpLink === 'undefined' || typeof wpLink.open !== 'function') {
 		return;
 	}
 
@@ -206,18 +206,18 @@ function attachModalCheckboxHook() {
 		// the dialog opens and takes focus.
 		const editorId = getActiveEditorId();
 
-		const result = originalOpen.apply( this, arguments );
+		const result = originalOpen.apply(this, arguments);
 
-		if ( editorId && isTargetField( editorId ) ) {
+		if (editorId && isTargetField(editorId)) {
 			// setData() has now finished (it runs synchronously inside
 			// originalOpen).  Defer so the browser paints the dialog
 			// before we touch the checkbox.
-			setTimeout( function () {
-				const checkbox = document.getElementById( 'wp-link-target' );
-				if ( checkbox && ! checkbox.checked ) {
+			setTimeout(function () {
+				const checkbox = document.getElementById('wp-link-target');
+				if (checkbox && !checkbox.checked) {
 					checkbox.checked = true;
 				}
-			}, 0 );
+			}, 0);
 		}
 
 		return result;
@@ -250,64 +250,63 @@ function attachModalCheckboxHook() {
  * @return {void}
  */
 function init() {
-	let attempts  = 0;
+	let attempts = 0;
 	const maxChecks = 100;
 
-	const interval = setInterval( function () {
+	const interval = setInterval(function () {
 		attempts++;
 
-		if ( typeof tinymce === 'undefined' ) {
-			if ( attempts >= maxChecks ) {
-				clearInterval( interval );
+		if (typeof tinymce === 'undefined') {
+			if (attempts >= maxChecks) {
+				clearInterval(interval);
 			}
 			return;
 		}
 
-		clearInterval( interval );
+		clearInterval(interval);
 
 		// Attach to any editors already present.
-		if ( tinymce.editors && tinymce.editors.length ) {
-			for ( let i = 0; i < tinymce.editors.length; i++ ) {
-				const editor = tinymce.editors[ i ];
-				if ( editor && isTargetField( editor.id ) ) {
-					attachInsertLinkHook( editor );
+		if (tinymce.editors && tinymce.editors.length) {
+			for (let i = 0; i < tinymce.editors.length; i++) {
+				const editor = tinymce.editors[i];
+				if (editor && isTargetField(editor.id)) {
+					attachInsertLinkHook(editor);
 				}
 			}
 		}
 
 		// Attach to any targeted editors that initialise in the future.
-		tinymce.on( 'AddEditor', function ( e ) {
-			if ( e.editor && isTargetField( e.editor.id ) ) {
+		tinymce.on('AddEditor', function (e) {
+			if (e.editor && isTargetField(e.editor.id)) {
 				// Wait for the editor to be fully ready before attaching.
-				e.editor.on( 'init', function () {
-					attachInsertLinkHook( e.editor );
-				} );
+				e.editor.on('init', function () {
+					attachInsertLinkHook(e.editor);
+				});
 			}
-		} );
+		});
 
 		// Patch wpLink.open for the full modal checkbox (best-effort;
 		// wpLink may load after tinymce so we poll briefly for it too).
 		attachModalCheckboxHook();
-		if ( typeof wpLink === 'undefined' ) {
-			let wpLinkAttempts  = 0;
+		if (typeof wpLink === 'undefined') {
+			let wpLinkAttempts = 0;
 			const wpLinkMaxChecks = 50;
-			const wpLinkInterval  = setInterval( function () {
+			const wpLinkInterval = setInterval(function () {
 				wpLinkAttempts++;
 				attachModalCheckboxHook();
 				if (
 					typeof wpLink !== 'undefined' ||
 					wpLinkAttempts >= wpLinkMaxChecks
 				) {
-					clearInterval( wpLinkInterval );
+					clearInterval(wpLinkInterval);
 				}
-			}, 100 );
+			}, 100);
 		}
-
-	}, 100 );
+	}, 100);
 }
 
 // Only proceed when the feature is enabled and there are targeted fields.
 // (Replaces the early `return` guards, which are illegal at module top level.)
-if ( config && config.enabled && targetFields.length ) {
+if (config && config.enabled && targetFields.length) {
 	init();
 }

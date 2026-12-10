@@ -1,8 +1,12 @@
 import {
-    createEvaluationPeriodTrends,
-    mountEvaluationPeriodTrends,
+	createEvaluationPeriodTrends,
+	mountEvaluationPeriodTrends,
 } from './interactive/evaluation-period-trends.js';
-import { createFigureResourceLinks, ensureFigureInfoBarStyles, FIGURE_INFO_COLOR } from './figure-info-bar.js';
+import {
+	createFigureResourceLinks,
+	ensureFigureInfoBarStyles,
+	FIGURE_INFO_COLOR,
+} from './figure-info-bar.js';
 import { enableFigureImageViewer } from './image-viewer.js';
 import { renderComparisonFigure } from './interactive/image-comparison.js';
 import { renderCarouselFigure } from './interactive/image-carousel.js';
@@ -11,35 +15,56 @@ import { producePlotlyBarFigure } from '@graphic-data/plotly-bar';
 import { producePlotlyMap } from '@graphic-data/plotly-map';
 import { renderTabulatorFigure } from '@graphic-data/tabulator-table';
 import { renderLeafletMapFigure } from './interactive/leaflet-map.js';
-import { loadPlotlyScript, pinPlotlyModebar, PINNED_PLOTLY_MODEBAR_CLASS, placePlotlyLegend, waitForElementById } from '@graphic-data/plotly-utility';
-import { is_mobile } from '@graphic-data/scene-shared';
+import {
+	loadPlotlyScript,
+	pinPlotlyModebar,
+	PINNED_PLOTLY_MODEBAR_CLASS,
+	placePlotlyLegend,
+	waitForElementById,
+} from '@graphic-data/plotly-utility';
+import { isMobile } from '@graphic-data/scene-shared';
 
-/** Append the modal's return link after the figures in a tab finish rendering. */
+/**
+ * Append the modal's return link after the figures in a tab finish rendering.
+ * @param {*} tabPane
+ */
 export function appendModalGoToTop(tabPane) {
-    const title = tabPane.closest('.modal-content')?.querySelector('.modal-header .modal-title[id]');
-    if (!title || !tabPane.querySelector(':scope > .figure') || tabPane.querySelector(':scope > .figure-info-footer')) return;
+	const title = tabPane
+		.closest('.modal-content')
+		?.querySelector('.modal-header .modal-title[id]');
+	if (
+		!title ||
+		!tabPane.querySelector(':scope > .figure') ||
+		tabPane.querySelector(':scope > .figure-info-footer')
+	) {
+		return;
+	}
 
-    const doc = tabPane.ownerDocument;
-    const footer = doc.createElement('div');
-    footer.className = 'figure-info-footer';
-    footer.style.cssText = 'display:flex;justify-content:flex-end;padding:.5rem .8em 1rem';
+	const doc = tabPane.ownerDocument;
+	const footer = doc.createElement('div');
+	footer.className = 'figure-info-footer';
+	footer.style.cssText =
+		'display:flex;justify-content:flex-end;padding:.5rem .8em 1rem';
 
-    const link = doc.createElement('a');
-    link.href = '#' + encodeURIComponent(title.id);
-    link.style.cssText = 'text-decoration:none;font-size:.8em;white-space:nowrap';
-    link.style.color = FIGURE_INFO_COLOR;
-    link.innerHTML = '<span aria-hidden="true">↑</span> Go To Top';
-    link.addEventListener('click', (event) => {
-        event.preventDefault();
-        const reduceMotion = doc.defaultView?.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-        title.scrollIntoView({ block: 'start', behavior: reduceMotion ? 'instant' : 'smooth' });
-    });
-    footer.append(link);
-    tabPane.append(footer);
+	const link = doc.createElement('a');
+	link.href = '#' + encodeURIComponent(title.id);
+	link.style.cssText =
+		'text-decoration:none;font-size:.8em;white-space:nowrap';
+	link.style.color = FIGURE_INFO_COLOR;
+	link.innerHTML = '<span aria-hidden="true">↑</span> Go To Top';
+	link.addEventListener('click', (event) => {
+		event.preventDefault();
+		const reduceMotion = doc.defaultView?.matchMedia?.(
+			'(prefers-reduced-motion: reduce)'
+		).matches;
+		title.scrollIntoView({
+			block: 'start',
+			behavior: reduceMotion ? 'instant' : 'smooth',
+		});
+	});
+	footer.append(link);
+	tabPane.append(footer);
 }
-
-
-
 
 function waitForPlotly() {
 	return new Promise((resolve, reject) => {
@@ -59,111 +84,120 @@ function waitForPlotly() {
 
 			if (Date.now() > timeout) {
 				clearInterval(interval);
-				reject(
-					new Error('Plotly failed to load.')
-				);
+				reject(new Error('Plotly failed to load.'));
 			}
 		}, 50);
 	});
 }
 
-
 async function renderSavedFigure(
-        targetElement,
-        savedFigure,
-        plotlyDivID,
-        targetDocument,
-        postID,
-        interactiveArguments
-    ) {
-        if (!targetElement) {
-            throw new Error('Target element was not found.');
-        }
+	targetElement,
+	savedFigure,
+	plotlyDivID,
+	targetDocument,
+	postID,
+	interactiveArguments
+) {
+	if (!targetElement) {
+		throw new Error('Target element was not found.');
+	}
 
-        if (
-            !savedFigure ||
-            !savedFigure.data ||
-            !savedFigure.layout
-        ) {
-            throw new Error(
-                'Saved figure must contain data and layout.'
-            );
-        }
+	if (!savedFigure || !savedFigure.data || !savedFigure.layout) {
+		throw new Error('Saved figure must contain data and layout.');
+	}
 
-        let newDiv = document.createElement('div');
-        newDiv.id = plotlyDivID
-        newDiv.classList.add("container", `figure_interactive${postID}`);
-        let target = await waitForElementById(targetElement);
-		target.appendChild(newDiv);
+	const newDiv = document.createElement('div');
+	newDiv.id = plotlyDivID;
+	newDiv.classList.add('container', `figure_interactive${postID}`);
+	const target = await waitForElementById(targetElement);
+	target.appendChild(newDiv);
 
-        let plotDiv = document.getElementById(plotlyDivID);
-		plotDiv.style.setProperty("width", "100%", "important");
-		plotDiv.style.setProperty("max-width", "none", "important");
+	const plotDiv = document.getElementById(plotlyDivID);
+	plotDiv.style.setProperty('width', '100%', 'important');
+	plotDiv.style.setProperty('max-width', 'none', 'important');
 
-        await loadPlotlyScript();
-        const PlotlyLibrary = await waitForPlotly();
+	await loadPlotlyScript();
+	const PlotlyLibrary = await waitForPlotly();
 
-        try {
-            const trends = createEvaluationPeriodTrends(plotDiv.ownerDocument, interactiveArguments, plotlyDivID);
-            if (trends) mountEvaluationPeriodTrends(plotDiv, trends);
-            const barPlot = savedFigure.data.some((trace) => trace.type === 'bar');
-            if (barPlot) pinPlotlyModebar(plotDiv);
+	try {
+		const trends = createEvaluationPeriodTrends(
+			plotDiv.ownerDocument,
+			interactiveArguments,
+			plotlyDivID
+		);
+		if (trends) {
+			mountEvaluationPeriodTrends(plotDiv, trends);
+		}
+		const barPlot = savedFigure.data.some((trace) => trace.type === 'bar');
+		if (barPlot) {
+			pinPlotlyModebar(plotDiv);
+		}
 
-            const transparent = 'rgba(0, 0, 0, 0)';
-            const layout = target.closest('[data-graphic-data-alternating-background]')
-                ? {
-                    ...savedFigure.layout,
-                    paper_bgcolor: transparent,
-                    plot_bgcolor: transparent,
-                    modebar: {
-                        ...savedFigure.layout.modebar,
-                        bgcolor: transparent,
-                        color: FIGURE_INFO_COLOR,
-                        activecolor: '#444444',
-                    },
-                }
-                : savedFigure.layout;
+		const transparent = 'rgba(0, 0, 0, 0)';
+		const layout = target.closest(
+			'[data-graphic-data-alternating-background]'
+		)
+			? {
+					...savedFigure.layout,
+					paper_bgcolor: transparent,
+					plot_bgcolor: transparent,
+					modebar: {
+						...savedFigure.layout.modebar,
+						bgcolor: transparent,
+						color: FIGURE_INFO_COLOR,
+						activecolor: '#444444',
+					},
+				}
+			: savedFigure.layout;
 
-            await PlotlyLibrary.newPlot(
-                plotlyDivID,
-                savedFigure.data,
-                layout,
-                savedFigure.config
-            );
-            if (barPlot || trends) placePlotlyLegend(plotDiv, PlotlyLibrary, trends?.dataset.position === 'above');
+		await PlotlyLibrary.newPlot(
+			plotlyDivID,
+			savedFigure.data,
+			layout,
+			savedFigure.config
+		);
+		if (barPlot || trends) {
+			placePlotlyLegend(
+				plotDiv,
+				PlotlyLibrary,
+				trends?.dataset.position === 'above'
+			);
+		}
 
-            /*
-            * Move the Plotly modebar upward so it does not overlap
-            * the legend items.
-            */
-            const plotlyElement =
-            typeof plotlyDivID === 'string'
-                ? document.getElementById(plotlyDivID)
-                : plotlyDivID;
+		/*
+		 * Move the Plotly modebar upward so it does not overlap
+		 * the legend items.
+		 */
+		const plotlyElement =
+			typeof plotlyDivID === 'string'
+				? document.getElementById(plotlyDivID)
+				: plotlyDivID;
 
-            const modebar = plotlyElement?.querySelector('.modebar');
+		const modebar = plotlyElement?.querySelector('.modebar');
 
-            if (modebar) {
-                const modebarOffset = 28;
-                modebar.style.top = `-${modebarOffset}px`;
-                const figure = target.closest('.figure');
-                const linePlot = !barPlot && savedFigure.data.some((trace) => trace.type === 'scatter');
-                if (linePlot && !trends &&
-                    figure?.querySelector(':scope > .figure-info-bar') &&
-                    !figure.querySelector(':scope > .figureTitle')?.textContent.trim()) {
-                    // Replace the title's clearance so the raised toolbar stays below the info bar.
-                    plotDiv.style.marginBlockStart = `${modebarOffset}px`;
-                }
-            }
+		if (modebar) {
+			const modebarOffset = 28;
+			modebar.style.top = `-${modebarOffset}px`;
+			const figure = target.closest('.figure');
+			const linePlot =
+				!barPlot &&
+				savedFigure.data.some((trace) => trace.type === 'scatter');
+			if (
+				linePlot &&
+				!trends &&
+				figure?.querySelector(':scope > .figure-info-bar') &&
+				!figure
+					.querySelector(':scope > .figureTitle')
+					?.textContent.trim()
+			) {
+				// Replace the title's clearance so the raised toolbar stays below the info bar.
+				plotDiv.style.marginBlockStart = `${modebarOffset}px`;
+			}
+		}
 
-            return targetElement;
-        } catch {
-            return;
-        }
-        
+		return targetElement;
+	} catch {}
 }
-
-
 
 /**
  * Renders interactive plots (e.g., Plotly graphs) within a specified tab content element.
@@ -171,12 +205,14 @@ async function renderSavedFigure(
  *
  * @async
  * @function render_interactive_plots
- * @param {HTMLElement} tabContentElement                     - The DOM element representing the tab content where the plot will be rendered.
- * @param {Object}      info_obj                              - An object containing information about the plot to be rendered.
- * @param {number}      info_obj.postID                       - The unique identifier for the post associated with the plot.
- * @param {string}      info_obj.figureType                   - The type of figure to render (e.g., "Interactive").
- * @param {string}      info_obj.figureTitle                  - The title of the figure.
- * @param {string}      info_obj.figure_interactive_arguments - A JSON string containing arguments for rendering the interactive figure.
+ * @param {HTMLElement} tabContentElement                    - The DOM element representing the tab content where the plot will be rendered.
+ * @param {Object}      infoObj                              - An object containing information about the plot to be rendered.
+ * @param {number}      infoObj.postID                       - The unique identifier for the post associated with the plot.
+ * @param {string}      infoObj.figureType                   - The type of figure to render (e.g., "Interactive").
+ * @param {string}      infoObj.figureTitle                  - The title of the figure.
+ * @param {string}      infoObj.figure_interactive_arguments - A JSON string containing arguments for rendering the interactive figure.
+ * @param {Document}    [targetDocument]                     - The document to render into. Defaults to `document`.
+ * @param {string}      [targetId]                           - Optional ID of the element to render into.
  *
  * @throws {Error} Throws an error if required DOM elements are not found within the specified timeout.
  *
@@ -197,76 +233,104 @@ async function renderSavedFigure(
  * };
  * await render_interactive_plots(tabContentElement, info_obj);
  */
-export async function render_interactive_plots(tabContentElement, info_obj, targetDocument, targetId) {
+export async function renderInteractivePlots(
+	tabContentElement,
+	infoObj,
+	targetDocument,
+	targetId
+) {
+	// const renderDocument = targetDocument || document;
 
-
-    // const renderDocument = targetDocument || document;
-
-    //console.log('tabContentElement render_interactive_plots', tabContentElement);
+	//console.log('tabContentElement render_interactive_plots', tabContentElement);
 	//Lets control if the figure is published or not
-	let figure_published = info_obj.figure_published;
-	if (figure_published != 'published') {
-		if (window.location.href.includes('post.php') || window.location.href.includes("post-new.php")) {
-			figure_published = 'published';
+	let figurePublished = infoObj.figure_published;
+	if (figurePublished !== 'published') {
+		if (
+			window.location.href.includes('post.php') ||
+			window.location.href.includes('post-new.php')
+		) {
+			figurePublished = 'published';
 		} else {
 			return; // do not render if the figure is not published
 		}
 	}
 
-	const postID = info_obj.postID;
-	const figureType = info_obj.figureType;
-	const title = info_obj.figureTitle;
-    const uniqueHash_plotlyDivID = window.crypto?.randomUUID?.() ||`${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
-	const plotlyDivID = `plotlyFigure_${postID}_${uniqueHash_plotlyDivID}`;
-	const interactive_arguments = info_obj.figure_interactive_arguments;
-    const figure_interactive_args_rendered = info_obj.figure_interactive_args_rendered;
+	const postID = infoObj.postID;
+	const figureType = infoObj.figureType;
+	const title = infoObj.figureTitle;
+	const uniqueHashPlotlyDivID =
+		window.crypto?.randomUUID?.() ||
+		`${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+	const plotlyDivID = `plotlyFigure_${postID}_${uniqueHashPlotlyDivID}`;
+	const interactiveArguments = infoObj.figure_interactive_arguments;
+	const figureInteractiveArgsRendered =
+		infoObj.figure_interactive_args_rendered;
 
-    let savedFigure;
-    try {
-        savedFigure = JSON.parse(figure_interactive_args_rendered);
-    } catch {}
+	let savedFigure;
+	try {
+		savedFigure = JSON.parse(figureInteractiveArgsRendered);
+	} catch {}
 
 	//Preview error message in admin
-    if (
-        (window.location.href.includes('post.php') || window.location.href.includes("post-new.php")) &&
-        figureType === 'Interactive'
-    ) {
-        document.dispatchEvent( new CustomEvent( 'graphic-data:figurePreviewError', {
-            detail: { tabContentElement, figureType }
-        } ) );
-    }
+	if (
+		(window.location.href.includes('post.php') ||
+			window.location.href.includes('post-new.php')) &&
+		figureType === 'Interactive'
+	) {
+		document.dispatchEvent(
+			new CustomEvent('graphic-data:figurePreviewError', {
+				detail: { tabContentElement, figureType },
+			})
+		);
+	}
 
-    if (figureType === 'Interactive' && await renderComparisonFigure({
-        targetId, interactiveArguments: interactive_arguments, savedSpec: savedFigure,
-        label: title, targetDocument,
-    })) return;
+	if (
+		figureType === 'Interactive' &&
+		(await renderComparisonFigure({
+			targetId,
+			interactiveArguments,
+			savedSpec: savedFigure,
+			label: title,
+			targetDocument,
+		}))
+	) {
+		return;
+	}
 
-    if (figureType === 'Interactive' && await renderCarouselFigure({
-        targetId, interactiveArguments: interactive_arguments, savedSpec: savedFigure,
-        label: title, targetDocument,
-    })) return;
+	if (
+		figureType === 'Interactive' &&
+		(await renderCarouselFigure({
+			targetId,
+			interactiveArguments,
+			savedSpec: savedFigure,
+			label: title,
+			targetDocument,
+		}))
+	) {
+		return;
+	}
 
-    // Tabulator tables have their own render path (spec + mount) and return here.
-    // Every other interactive figure continues to the Plotly handling below, unchanged.
-    if (figureType === 'Interactive') {
-        const tableHandled = await renderTabulatorFigure({
-            targetId,
-            postID,
-            interactiveArguments: interactive_arguments,
-            savedSpec: savedFigure,
-            label: title,
-        });
-        if (tableHandled) {
-            return;
-        }
-    }
+	// Tabulator tables have their own render path (spec + mount) and return here.
+	// Every other interactive figure continues to the Plotly handling below, unchanged.
+	if (figureType === 'Interactive') {
+		const tableHandled = await renderTabulatorFigure({
+			targetId,
+			postID,
+			interactiveArguments,
+			savedSpec: savedFigure,
+			label: title,
+		});
+		if (tableHandled) {
+			return;
+		}
+	}
 
 	// Leaflet maps, like tables, have their own render path (spec + mount) and return here.
 	if (figureType === 'Interactive') {
 		const mapHandled = await renderLeafletMapFigure({
 			targetId,
 			postID,
-			interactiveArguments: interactive_arguments,
+			interactiveArguments,
 			savedSpec: savedFigure,
 			label: title,
 			targetDocument,
@@ -279,7 +343,7 @@ export async function render_interactive_plots(tabContentElement, info_obj, targ
 	async function waitForElementByIdPolling(
 		id,
 		timeout = 15000,
-		interval = 100,
+		interval = 100
 	) {
 		const start = Date.now();
 		return new Promise((resolve, reject) => {
@@ -300,318 +364,411 @@ export async function render_interactive_plots(tabContentElement, info_obj, targ
 		});
 	}
 
-    async function adjustPlotlyLayoutForMobile(targetID) {
-        const plot = document.getElementById(targetID);
-        const view = plot?.ownerDocument.defaultView;
-        const isMobilePreview =
-            (window.location.href.includes('post.php') || window.location.href.includes('post-new.php')) && !!window.mobileBool;
-        if (!view || (view.innerWidth > 768 && !isMobilePreview)) return;
+	async function adjustPlotlyLayoutForMobile(targetID) {
+		const plot = document.getElementById(targetID);
+		const view = plot?.ownerDocument.defaultView;
+		const isMobilePreview =
+			(window.location.href.includes('post.php') ||
+				window.location.href.includes('post-new.php')) &&
+			!!window.mobileBool;
+		if (!view || (view.innerWidth > 768 && !isMobilePreview)) {
+			return;
+		}
 
-        plot.style.setProperty('max-width', '100%', 'important');
-        plot.style.height = '400px';
+		plot.style.setProperty('max-width', '100%', 'important');
+		plot.style.height = '400px';
 
-        const isCartesianChart = plot.data?.some(({ type }) =>
-            type === 'bar' || type === 'scatter' || type === 'scattergl'
-        );
-        if (isCartesianChart) {
-            // The figure's 1rem side padding supplies the chart gutters.
-            plot.style.paddingInline = '0';
-            await view.Plotly.relayout(plot, {
-                autosize: true,
-                width: null,
-                'margin.l': 8,
-                'margin.r': 8,
-                'xaxis.automargin': true,
-                'yaxis.automargin': true,
-            });
-        } else if (!info_obj.isFigurePreview) {
-            view.Plotly.Plots.resize(plot);
-        }
-    }
+		const isCartesianChart = plot.data?.some(
+			({ type }) =>
+				type === 'bar' || type === 'scatter' || type === 'scattergl'
+		);
+		if (isCartesianChart) {
+			// The figure's 1rem side padding supplies the chart gutters.
+			plot.style.paddingInline = '0';
+			await view.Plotly.relayout(plot, {
+				autosize: true,
+				width: null,
+				'margin.l': 8,
+				'margin.r': 8,
+				'xaxis.automargin': true,
+				'yaxis.automargin': true,
+			});
+		} else if (!infoObj.isFigurePreview) {
+			view.Plotly.Plots.resize(plot);
+		}
+	}
 
+	function refreshPlotWhenTabOpens() {
+		const doc = tabContentElement.ownerDocument;
+		const tab = doc.getElementById(
+			tabContentElement.getAttribute('aria-labelledby')
+		);
+		if (!tab || tab.getAttribute('data-bs-toggle') !== 'tab') {
+			return;
+		}
 
-    function refreshPlotWhenTabOpens() {
-        const doc = tabContentElement.ownerDocument;
-        const tab = doc.getElementById(tabContentElement.getAttribute('aria-labelledby'));
-        if (!tab || tab.getAttribute('data-bs-toggle') !== 'tab') return;
+		tab.addEventListener('shown.bs.tab', () => {
+			setTimeout(() => {
+				const plot = doc.getElementById(plotlyDivID);
+				const view = doc.defaultView;
+				if (!plot?.clientWidth || !plot.clientHeight || !view?.Plotly) {
+					return;
+				}
 
-        tab.addEventListener('shown.bs.tab', () => {
-            setTimeout(() => {
-                const plot = doc.getElementById(plotlyDivID);
-                const view = doc.defaultView;
-                if (!plot?.clientWidth || !plot.clientHeight || !view?.Plotly) return;
+				const useNativeResize = plot.dispatchEvent(
+					new view.Event('graphic-data:refresh-plot-layout', {
+						cancelable: true,
+					})
+				);
+				if (useNativeResize) {
+					Promise.resolve(view.Plotly.Plots.resize(plot)).catch(
+						(error) => {
+							if (plot.clientWidth && plot.clientHeight) {
+								console.error('Unable to resize chart:', error);
+							}
+						}
+					);
+				}
+			}, 150);
+		});
+	}
 
-                const useNativeResize = plot.dispatchEvent(new view.Event('graphic-data:refresh-plot-layout', {
-                    cancelable: true,
-                }));
-                if (useNativeResize) {
-                    Promise.resolve(view.Plotly.Plots.resize(plot)).catch((error) => {
-                        if (plot.clientWidth && plot.clientHeight) console.error('Unable to resize chart:', error);
-                    });
-                }
-            }, 150);
-        });
-    }
+	if (
+		(!window.location.href.includes('post.php') ||
+			window.location.href.includes('post-new.php')) &&
+		savedFigure !== null &&
+		savedFigure !== undefined
+	) {
+		async function waitForPlotlyDiv(
+			plotDivId,
+			retries = 150,
+			interval = 300
+		) {
+			for (let i = 0; i < retries; i++) {
+				const el = document.getElementById(plotDivId);
+				if (el) {
+					return el;
+				}
+				await new Promise((resolve) => setTimeout(resolve, interval));
+				// producePlotly* call removed — this function only WAITS for the div,
+				// it does not re-render. Re-rendering here caused duplicate fetch calls
+				// and empty charts in admin preview context.
+			}
+			throw new Error(
+				`Plotly div ${plotDivId} not found after ${retries * interval}ms`
+			);
+		}
 
-    if ((!window.location.href.includes("post.php") || window.location.href.includes("post-new.php")) && savedFigure != null) {
+		try {
+			await waitForElementByIdPolling(targetId, 15000);
+			await renderSavedFigure(
+				targetId,
+				savedFigure,
+				plotlyDivID,
+				targetDocument,
+				postID,
+				interactiveArguments
+			);
+			await waitForPlotlyDiv(plotlyDivID);
+			await adjustPlotlyLayoutForMobile(plotlyDivID);
+			// console.log('RIP - PLOT1', postID);
 
-        async function waitForPlotlyDiv(plotlyDivID, retries = 150, interval = 300) {
-            for (let i = 0; i < retries; i++) {
-                const el = document.getElementById(plotlyDivID);
-                if (el) {
-                    return el;
-                }
-                await new Promise((resolve) => setTimeout(resolve, interval));
-                // producePlotly* call removed — this function only WAITS for the div,
-                // it does not re-render. Re-rendering here caused duplicate fetch calls
-                // and empty charts in admin preview context.
-            }
-            throw new Error(`Plotly div ${plotlyDivID} not found after ${retries * interval}ms`);
-        }
+			// Manually trigger for initially active tab
+			const activeTab = document.querySelector('.tab-pane.active');
+			if (activeTab && activeTab.id === tabContentElement.id) {
+				if (!document.getElementById(plotlyDivID)) {
+					await renderSavedFigure(
+						targetId,
+						savedFigure,
+						plotlyDivID,
+						targetDocument,
+						postID,
+						interactiveArguments
+					);
+					await waitForPlotlyDiv(plotlyDivID);
+					await adjustPlotlyLayoutForMobile(plotlyDivID);
+					// console.log('RIP - PLOT2', postID);
+				}
+			}
 
-        try {
+			refreshPlotWhenTabOpens();
+		} catch (err) {
+			console.error('Plotly interactive plot error:', err);
+		}
 
-            await waitForElementByIdPolling(targetId, 15000);
-            await renderSavedFigure(targetId, savedFigure, plotlyDivID, targetDocument, postID, interactive_arguments);
-            await waitForPlotlyDiv(plotlyDivID);
-            await adjustPlotlyLayoutForMobile(plotlyDivID);
-            // console.log('RIP - PLOT1', postID);
+		//Google Tags
+		// document.addEventListener('graphic-data:figureInteractiveGraphLoaded', (event) => {
+		//     console.log('Received graphic-data:figureInteractiveGraphLoaded', event.detail);
+		// });
 
-            // Manually trigger for initially active tab
-            const activeTab = document.querySelector('.tab-pane.active');
-            if (activeTab && activeTab.id === tabContentElement.id) {
-                if (!document.getElementById(plotlyDivID)) {
-                    await renderSavedFigure(targetId, savedFigure, plotlyDivID, targetDocument, postID, interactive_arguments);
-                    await waitForPlotlyDiv(plotlyDivID);
-                    await adjustPlotlyLayoutForMobile(plotlyDivID);
-                    // console.log('RIP - PLOT2', postID);
-                }
-            }
+		document.dispatchEvent(
+			new CustomEvent('graphic-data:figureInteractiveGraphLoaded', {
+				detail: { title, postID },
+			})
+		);
+	}
 
-            refreshPlotWhenTabOpens();
-        } catch (err) {
-            console.error('Plotly interactive plot error:', err);
-        }
+	if (
+		window.location.href.includes('post.php') ||
+		window.location.href.includes('post-new.php')
+	) {
+		switch (figureType) {
+			case 'Interactive':
+				const figureArguments = Object.fromEntries(
+					JSON.parse(interactiveArguments)
+				);
+				const graphType = figureArguments.graphType;
 
-        //Google Tags
-        // document.addEventListener('graphic-data:figureInteractiveGraphLoaded', (event) => {  
-        //     console.log('Received graphic-data:figureInteractiveGraphLoaded', event.detail);
-        // });
+				if (graphType === 'Plotly line graph (time series)') {
+					async function waitForPlotlyDiv(
+						plotDivId,
+						retries = 150,
+						interval = 300
+					) {
+						for (let i = 0; i < retries; i++) {
+							const el = document.getElementById(plotDivId);
+							if (el) {
+								return el;
+							}
+							await new Promise((resolve) =>
+								setTimeout(resolve, interval)
+							);
+							// producePlotly* call removed — this function only WAITS for the div,
+							// it does not re-render. Re-rendering here caused duplicate fetch calls
+							// and empty charts in admin preview context.
+						}
+						throw new Error(
+							`Plotly div ${plotDivId} not found after ${retries * interval}ms`
+						);
+					}
 
+					// console.log('targetId', targetId);
 
-        document.dispatchEvent( new CustomEvent( 'graphic-data:figureInteractiveGraphLoaded', {
-            detail: { title, postID }
-        } ) );
+					try {
+						await waitForElementByIdPolling(targetId, 15000);
+						await producePlotlyLineFigure(
+							targetId,
+							interactiveArguments,
+							postID,
+							targetDocument,
+							plotlyDivID
+						);
+						await waitForPlotlyDiv(plotlyDivID);
+						await adjustPlotlyLayoutForMobile(plotlyDivID);
+						// console.log('RIP - PLOT1', postID);
 
-    }
+						// Manually trigger for initially active tab
+						const activeTab =
+							document.querySelector('.tab-pane.active');
+						if (
+							activeTab &&
+							activeTab.id === tabContentElement.id
+						) {
+							if (!document.getElementById(plotlyDivID)) {
+								await producePlotlyLineFigure(
+									targetId,
+									interactiveArguments,
+									postID,
+									targetDocument,
+									plotlyDivID
+								);
+								await waitForPlotlyDiv(plotlyDivID);
+								await adjustPlotlyLayoutForMobile(plotlyDivID);
+								// console.log('RIP - PLOT2', postID);
+							}
+						}
 
-    if (window.location.href.includes("post.php") || window.location.href.includes("post-new.php")) {
+						refreshPlotWhenTabOpens();
+					} catch (err) {
+						console.error('Plotly interactive plot error:', err);
+					}
+				}
 
-        switch (figureType) {
-        	case 'Interactive':
-        		const figure_arguments = Object.fromEntries(
-        			JSON.parse(interactive_arguments)
-        		);
-        		const graphType = figure_arguments.graphType;
+				if (graphType === 'Plotly bar graph') {
+					async function waitForPlotlyDiv(
+						plotDivId,
+						retries = 150,
+						interval = 300
+					) {
+						for (let i = 0; i < retries; i++) {
+							const el = document.getElementById(plotDivId);
+							if (el) {
+								return el;
+							}
+							await new Promise((resolve) =>
+								setTimeout(resolve, interval)
+							);
+							// producePlotly* call removed — this function only WAITS for the div,
+							// it does not re-render. Re-rendering here caused duplicate fetch calls
+							// and empty charts in admin preview context.
+						}
+						throw new Error(
+							`Plotly div ${plotDivId} not found after ${retries * interval}ms`
+						);
+					}
 
-        		if (graphType === 'Plotly line graph (time series)') {
-                    async function waitForPlotlyDiv(plotlyDivID, retries = 150, interval = 300) {
-                        for (let i = 0; i < retries; i++) {
-                            const el = document.getElementById(plotlyDivID);
-                            if (el) {
-                                return el;
-                            }
-                            await new Promise((resolve) => setTimeout(resolve, interval));
-                            // producePlotly* call removed — this function only WAITS for the div,
-                            // it does not re-render. Re-rendering here caused duplicate fetch calls
-                            // and empty charts in admin preview context.
-                        }
-                        throw new Error(`Plotly div ${plotlyDivID} not found after ${retries * interval}ms`);
-                    }
+					try {
+						await waitForElementByIdPolling(targetId, 15000);
+						await producePlotlyBarFigure(
+							targetId,
+							interactiveArguments,
+							postID,
+							targetDocument,
+							plotlyDivID
+						);
+						await waitForPlotlyDiv(plotlyDivID);
+						await adjustPlotlyLayoutForMobile(plotlyDivID);
 
+						// Manually trigger for initially active tab
+						const activeTab =
+							document.querySelector('.tab-pane.active');
+						if (
+							activeTab &&
+							activeTab.id === tabContentElement.id
+						) {
+							if (!document.getElementById(plotlyDivID)) {
+								await producePlotlyBarFigure(
+									targetId,
+									interactiveArguments,
+									postID,
+									targetDocument,
+									plotlyDivID
+								);
+								await waitForPlotlyDiv(plotlyDivID);
+								await adjustPlotlyLayoutForMobile(plotlyDivID);
+								// console.log('RIP - PLOT2', postID);
+							}
+						}
 
-                    // console.log('targetId', targetId);
+						refreshPlotWhenTabOpens();
+					} catch (err) {
+						console.error('Plotly interactive plot error:', err);
+					}
+				}
 
-        			try {
-        				await waitForElementByIdPolling(targetId, 15000);
-        				await producePlotlyLineFigure(
-        					targetId,
-        					interactive_arguments,
-        					postID,
-                            targetDocument,
-                            plotlyDivID
-        				);
-        				await waitForPlotlyDiv(plotlyDivID);
-                        await adjustPlotlyLayoutForMobile(plotlyDivID);
-        				// console.log('RIP - PLOT1', postID);
-                        
+				if (graphType === 'Plotly map') {
+					async function waitForPlotlyDiv(
+						plotDivId,
+						retries = 150,
+						interval = 300
+					) {
+						for (let i = 0; i < retries; i++) {
+							const el = document.getElementById(plotDivId);
+							if (el) {
+								return el;
+							}
+							await new Promise((resolve) =>
+								setTimeout(resolve, interval)
+							);
+							// producePlotly* call removed — this function only WAITS for the div,
+							// it does not re-render. Re-rendering here caused duplicate fetch calls
+							// and empty charts in admin preview context.
+						}
+						throw new Error(
+							`Plotly div ${plotDivId} not found after ${retries * interval}ms`
+						);
+					}
 
-        				// Manually trigger for initially active tab
-        				const activeTab = document.querySelector('.tab-pane.active');
-        				if (activeTab && activeTab.id === tabContentElement.id) {
-        					if (!document.getElementById(plotlyDivID)) {
-        						await producePlotlyLineFigure(
-        							targetId,
-        							interactive_arguments,
-        							postID,
-                                    targetDocument,
-                                    plotlyDivID
-        						);
-        						await waitForPlotlyDiv(plotlyDivID);
-                                await adjustPlotlyLayoutForMobile(plotlyDivID);
-        						// console.log('RIP - PLOT2', postID);
-        					}
-        				}
+					try {
+						await waitForElementByIdPolling(targetId, 15000);
+						await producePlotlyMap(
+							targetId,
+							interactiveArguments,
+							postID,
+							targetDocument,
+							plotlyDivID
+						);
+						await waitForPlotlyDiv(plotlyDivID);
+						await adjustPlotlyLayoutForMobile(plotlyDivID);
 
-        				refreshPlotWhenTabOpens();
-        			} catch (err) {
-        				console.error('Plotly interactive plot error:', err);
-        			}
-        		}
+						// Manually trigger for initially active tab
+						const activeTab =
+							document.querySelector('.tab-pane.active');
+						if (
+							activeTab &&
+							activeTab.id === tabContentElement.id
+						) {
+							if (!document.getElementById(plotlyDivID)) {
+								await producePlotlyBarFigure(
+									targetId,
+									interactiveArguments,
+									postID,
+									targetDocument,
+									plotlyDivID
+								);
+								await waitForPlotlyDiv(plotlyDivID);
+								await adjustPlotlyLayoutForMobile(plotlyDivID);
+								// console.log('RIP - PLOT2', postID);
+							}
+						}
 
-        		if (graphType === 'Plotly bar graph') {
-                    async function waitForPlotlyDiv(plotlyDivID, retries = 150, interval = 300) {
-                        for (let i = 0; i < retries; i++) {
-                            const el = document.getElementById(plotlyDivID);
-                            if (el) {
-                                return el;
-                            }
-                            await new Promise((resolve) => setTimeout(resolve, interval));
-                            // producePlotly* call removed — this function only WAITS for the div,
-                            // it does not re-render. Re-rendering here caused duplicate fetch calls
-                            // and empty charts in admin preview context.
-                        }
-                        throw new Error(`Plotly div ${plotlyDivID} not found after ${retries * interval}ms`);
-                    }
+						refreshPlotWhenTabOpens();
+					} catch (err) {
+						console.error('Plotly interactive plot error:', err);
+					}
+				}
 
-        			try {
-        				await waitForElementByIdPolling(targetId, 15000);
-        				await producePlotlyBarFigure(
-        					targetId,
-        					interactive_arguments,
-        					postID,
-                            targetDocument,
-                            plotlyDivID
-        				);
-        				await waitForPlotlyDiv(plotlyDivID);
-                        await adjustPlotlyLayoutForMobile(plotlyDivID);
+				const plotlyElement = document.getElementById(plotlyDivID);
+				if (
+					infoObj.isFigurePreview &&
+					plotlyElement?.classList.contains('js-plotly-plot')
+				) {
+					const legendPlacementStarted =
+						plotlyElement.classList.contains(
+							PINNED_PLOTLY_MODEBAR_CLASS
+						);
+					pinPlotlyModebar(plotlyElement, true);
+					if (!legendPlacementStarted) {
+						placePlotlyLegend(plotlyElement, Plotly);
+					}
 
-        				// Manually trigger for initially active tab
-        				const activeTab =
-        					document.querySelector('.tab-pane.active');
-        				if (activeTab && activeTab.id === tabContentElement.id) {
-        					if (!document.getElementById(plotlyDivID)) {
-        						await producePlotlyBarFigure(
-        							targetId,
-        							interactive_arguments,
-        							postID,
-                                    targetDocument,
-                                    plotlyDivID
-        						);
-        						await waitForPlotlyDiv(plotlyDivID);
-                                await adjustPlotlyLayoutForMobile(plotlyDivID);
-        						// console.log('RIP - PLOT2', postID);
-        					}
-        				}
+					const refreshPreview = () => {
+						const view = plotlyElement.ownerDocument.defaultView;
+						plotlyElement.dispatchEvent(
+							new view.Event('graphic-data:refresh-plot-layout', {
+								cancelable: true,
+							})
+						);
+					};
+					plotlyElement
+						.closest('.modal')
+						?.addEventListener('shown.bs.modal', refreshPreview, {
+							once: true,
+						});
+					refreshPreview();
+				} else {
+					const modebar = plotlyElement?.querySelector('.modebar');
+					if (modebar) {
+						modebar.style.top = '-28px';
+					}
+				}
 
-        				refreshPlotWhenTabOpens();
-        			} catch (err) {
-        				console.error('Plotly interactive plot error:', err);
-        			}
-        		}
-
-        		if (graphType === 'Plotly map') {
-                    async function waitForPlotlyDiv(plotlyDivID, retries = 150, interval = 300) {
-                        for (let i = 0; i < retries; i++) {
-                            const el = document.getElementById(plotlyDivID);
-                            if (el) {
-                                return el;
-                            }
-                            await new Promise((resolve) => setTimeout(resolve, interval));
-                            // producePlotly* call removed — this function only WAITS for the div,
-                            // it does not re-render. Re-rendering here caused duplicate fetch calls
-                            // and empty charts in admin preview context.
-                        }
-                        throw new Error(`Plotly div ${plotlyDivID} not found after ${retries * interval}ms`);
-                    }
-
-        			try {
-        				await waitForElementByIdPolling(targetId, 15000);
-        				await producePlotlyMap(
-        					targetId,
-        					interactive_arguments,
-        					postID,
-                            targetDocument,
-                            plotlyDivID
-        				);
-        				await waitForPlotlyDiv(plotlyDivID);
-                        await adjustPlotlyLayoutForMobile(plotlyDivID);
-
-        				// Manually trigger for initially active tab
-        				const activeTab =
-        					document.querySelector('.tab-pane.active');
-        				if (activeTab && activeTab.id === tabContentElement.id) {
-        					if (!document.getElementById(plotlyDivID)) {
-        						await producePlotlyBarFigure(
-        							targetId,
-        							interactive_arguments,
-        							postID,
-                                    targetDocument,
-                                    plotlyDivID
-        						);
-        						await waitForPlotlyDiv(plotlyDivID);
-                                await adjustPlotlyLayoutForMobile(plotlyDivID);
-        						// console.log('RIP - PLOT2', postID);
-        					}
-        				}
-
-        				refreshPlotWhenTabOpens();
-        			} catch (err) {
-        				console.error('Plotly interactive plot error:', err);
-        			}
-        		}
-
-                const plotlyElement = document.getElementById(plotlyDivID);
-                if (info_obj.isFigurePreview && plotlyElement?.classList.contains('js-plotly-plot')) {
-                    const legendPlacementStarted = plotlyElement.classList.contains(PINNED_PLOTLY_MODEBAR_CLASS);
-                    pinPlotlyModebar(plotlyElement, true);
-                    if (!legendPlacementStarted) placePlotlyLegend(plotlyElement, Plotly);
-
-                    const refreshPreview = () => {
-                        const view = plotlyElement.ownerDocument.defaultView;
-                        plotlyElement.dispatchEvent(new view.Event('graphic-data:refresh-plot-layout', {
-                            cancelable: true,
-                        }));
-                    };
-                    plotlyElement.closest('.modal')?.addEventListener('shown.bs.modal', refreshPreview, { once: true });
-                    refreshPreview();
-                } else {
-                    const modebar = plotlyElement?.querySelector('.modebar');
-                    if (modebar) modebar.style.top = '-28px';
-                }
-
-        		break;
-        }
-    }    
+				break;
+		}
+	}
 }
 
 /**
  * Renders tab content into the provided container element based on the information passed in the `info_obj` object.
  * This function creates a styled layout that includes links, an image with a caption, and an expandable details section.
  *
- * @param    {HTMLElement} tabContentElement   - The HTML element where the content for the tab will be inserted.
- * @param    {HTMLElement} tabContentContainer - The container element that holds the tab content and allows appending the tab content element.
- * @param    {Object}      info_obj            - An object containing information used to populate the tab content.
- * @param                  idx
- * @param    {boolean}     [isModal=false]      - Whether to apply modal figure background settings.
- * @property {string}      scienceLink         - URL for the "More Science" link.
- * @property {string}      scienceText         - Text displayed for the "More Science" link. This text is prepended with a clipboard icon.
- * @property {string}      dataLink            - URL for the "More Data" link.
- * @property {string}      code                - HTML or JS code for embedding.
- * @property {string}      dataText            - Text displayed for the "More Data" link. This text is prepended with a database icon.
- * @property {string}      imageLink           - URL of the image to be displayed in the figure section.
- * @property {string}      shortCaption        - Short description that serves as the image caption.
- * @property {string}      longCaption         - Detailed text that is revealed when the user clicks on the expandable 'Click for Details' section.
+ * @param    {HTMLElement} tabContentElement     - The HTML element where the content for the tab will be inserted.
+ * @param    {HTMLElement} tabContentContainer   - The container element that holds the tab content and allows appending the tab content element.
+ * @param    {Object}      infoObj               - An object containing information used to populate the tab content.
+ * @param    {*}           idx
+ * @param    {*}           isBlock
+ * @param    {*}           tabId
+ * @param    {*}           tabTitle
+ * @param    {*}           totalPublishedFigures
+ * @param    {boolean}     [isModal=false]       - Whether to apply modal figure background settings.
+ * @property {string}      scienceLink           - URL for the "More Science" link.
+ * @property {string}      scienceText           - Text displayed for the "More Science" link. This text is prepended with a clipboard icon.
+ * @property {string}      dataLink              - URL for the "More Data" link.
+ * @property {string}      code                  - HTML or JS code for embedding.
+ * @property {string}      dataText              - Text displayed for the "More Data" link. This text is prepended with a database icon.
+ * @property {string}      imageLink             - URL of the image to be displayed in the figure section.
+ * @property {string}      shortCaption          - Short description that serves as the image caption.
+ * @property {string}      longCaption           - Detailed text that is revealed when the user clicks on the expandable 'Click for Details' section.
  * @return {void} Modifies dom
  * Function Workflow:
  * 1. A container `div` element is created with custom styling, including background color, padding, and border-radius.
@@ -632,115 +789,139 @@ export async function render_interactive_plots(tabContentElement, info_obj, targ
  * Usage:
  * This function is called for each tab, populating one or more figures (and other corresponding info)
  */
-export async function render_tab_info(tabContentElement, tabContentContainer, info_obj, idx, isBlock, tab_id, tab_title, total_published_figures, isModal = false){
+export async function renderTabInfo(
+	tabContentElement,
+	tabContentContainer,
+	infoObj,
+	idx,
+	isBlock,
+	tabId,
+	tabTitle,
+	totalPublishedFigures,
+	isModal = false
+) {
+	// console.log('info_obj', info_obj);
+	// console.log('tabContentElement', tabContentElement);
+	// console.log('tabContentContainer', tabContentContainer);
 
-    // console.log('info_obj', info_obj);
-    // console.log('tabContentElement', tabContentElement);
-    // console.log('tabContentContainer', tabContentContainer);
+	//Lets control if the figure is published or not
+	let figurePublished = infoObj.figure_published;
+	if (figurePublished !== 'published') {
+		if (
+			window.location.href.includes('post.php') ||
+			window.location.href.includes('post-new.php')
+		) {
+			figurePublished = 'published';
+		} else {
+			return; // do not render if the figure is not published
+		}
+	}
 
-    //Lets control if the figure is published or not
-    let figure_published = info_obj["figure_published"];
-    if (figure_published != "published"){
-        if (window.location.href.includes('post.php') || window.location.href.includes("post-new.php")) {
-            figure_published = "published";
-        } else {
-            return; // do not render if the figure is not published
-        }
-    }
+	const postID = infoObj.postID;
+	const title = infoObj.figureTitle;
 
-    let postID = info_obj["postID"];
-    let title = info_obj['figureTitle'];
+	// Create the table row div
+	const tableRowDiv = document.createElement(`div`);
+	tableRowDiv.style.display = 'table-row';
 
-    // Create the table row div
-    const tableRowDiv = document.createElement(`div`);
-    tableRowDiv.style.display = 'table-row';
+	//Create a separator to make this figure distinct from others
+	// if (!isBlock || isBlock === null) {
+	//     const separator = document.createElement('div');
+	//     separator.classList.add("separator");
+	//     separator.style.color = 'none';
+	//     separator.innerHTML = '<hr style="border: 1px solid #a2a2a2" >';
+	//     tableRowDiv.appendChild(separator);
+	// }
 
+	let separator;
+	if ((!isBlock || isBlock === null) && idx !== 0) {
+		separator = document.createElement('div');
+		separator.classList.add('separator');
+		separator.style.color = 'none';
+		separator.innerHTML = '<hr style="border: 1px solid #a2a2a2" >';
+		tableRowDiv.appendChild(separator);
+	}
 
-    //Create a separator to make this figure distinct from others
-    // if (!isBlock || isBlock === null) {
-    //     const separator = document.createElement('div');
-    //     separator.classList.add("separator");
-    //     separator.style.color = 'none';
-    //     separator.innerHTML = '<hr style="border: 1px solid #a2a2a2" >';
-    //     tableRowDiv.appendChild(separator);
-    // }
+	//CONSTRUCT THE MAIN DIV "FIGURE" WHERE THE CONTENT WILL GO
+	//const figureDiv = document.createElement('div');
+	const figureDiv = tableRowDiv;
+	figureDiv.classList.add('figure');
+	const uniqueHashFigureDiv =
+		window.crypto?.randomUUID?.() ||
+		`${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+	figureDiv.id = `figure-${postID}`;
 
-    let separator;
-    if ((!isBlock || isBlock === null) && idx != 0) {
-        separator = document.createElement('div');
-        separator.classList.add("separator");
-        separator.style.color = 'none';
-        separator.innerHTML = '<hr style="border: 1px solid #a2a2a2" >';
-        tableRowDiv.appendChild(separator);
-    }
+	// Build the figure info bar.
+	const figurePreview = infoObj.isFigurePreview === true;
+	if (
+		figurePreview ||
+		(!window.location.href.includes('post.php') &&
+			!window.location.href.includes('post-new.php'))
+	) {
+		// Container for links
+		const figureLinkContainer = document.createElement('div');
+		figureLinkContainer.className = 'figure-info-bar';
+		if (idx === 0 && (isModal || figurePreview)) {
+			figureLinkContainer.classList.add('figure-info-bar-first');
+		}
+		ensureFigureInfoBarStyles(figureLinkContainer.ownerDocument);
+		const figureInfoLayout = document.createElement('div');
+		figureInfoLayout.className = 'figure-info-layout';
 
-    //CONSTRUCT THE MAIN DIV "FIGURE" WHERE THE CONTENT WILL GO
-    //const figureDiv = document.createElement('div');
-    const figureDiv = tableRowDiv;
-    figureDiv.classList.add('figure');
-    const uniqueHash_figureDiv = window.crypto?.randomUUID?.() ||`${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
-    figureDiv.id = `figure-${postID}`;
+		const hasModalClose = !isBlock || isModal;
+		const closeControl = document.createElement('button');
+		closeControl.type = 'button';
+		closeControl.className = 'figure-info-close';
+		closeControl.setAttribute('aria-label', 'Close modal');
+		closeControl.innerHTML = '<span aria-hidden="true">×</span> Close';
+		closeControl.hidden = !hasModalClose;
+		closeControl.style.cssText =
+			'border:0;padding:0;background:transparent;font:inherit;font-size:.8em;margin-right:.8em;white-space:nowrap;cursor:pointer';
+		closeControl.style.color = FIGURE_INFO_COLOR;
 
+		function closeFigureModal() {
+			const modalClose =
+				figureDiv
+					.closest('.modal-content')
+					?.querySelector(
+						'.modal-header [data-bs-dismiss="modal"]'
+					) ?? figureDiv.ownerDocument.getElementById('close');
+			modalClose?.click();
+		}
 
+		closeControl.addEventListener('click', closeFigureModal);
 
-    // Build the figure info bar.
-    const figurePreview = info_obj.isFigurePreview === true;
-    if (figurePreview || (!window.location.href.includes('post.php') && !window.location.href.includes("post-new.php"))) {
-        // Container for links
-        const figureLinkContainer = document.createElement('div');
-        figureLinkContainer.className = 'figure-info-bar';
-        if (idx === 0 && (isModal || figurePreview)) figureLinkContainer.classList.add('figure-info-bar-first');
-        ensureFigureInfoBarStyles(figureLinkContainer.ownerDocument);
-        const figureInfoLayout = document.createElement('div');
-        figureInfoLayout.className = 'figure-info-layout';
+		// Add "Embed" link
+		const embedLink = document.createElement('a');
 
-        const hasModalClose = !isBlock || isModal;
-        const closeControl = document.createElement('button');
-        closeControl.type = 'button';
-        closeControl.className = 'figure-info-close';
-        closeControl.setAttribute('aria-label', 'Close modal');
-        closeControl.innerHTML = '<span aria-hidden="true">×</span> Close';
-        closeControl.hidden = !hasModalClose;
-        closeControl.style.cssText = 'border:0;padding:0;background:transparent;font:inherit;font-size:.8em;margin-right:.8em;white-space:nowrap;cursor:pointer';
-        closeControl.style.color = FIGURE_INFO_COLOR;
+		embedLink.href = '#';
+		embedLink.textContent = '</> Embed Figure & Context';
+		embedLink.style.color = 'rgba(68, 68, 68, 0.55)';
+		embedLink.style.textDecoration = 'none';
+		embedLink.style.fontSize = '0.8em';
+		embedLink.style.marginRight = '0.8em';
+		embedLink.style.marginLeft = '0.8em';
 
-        function closeFigureModal() {
-            const modalClose = figureDiv.closest('.modal-content')?.querySelector('.modal-header [data-bs-dismiss="modal"]')
-                ?? figureDiv.ownerDocument.getElementById('close');
-            modalClose?.click();
-        }
+		embedLink.addEventListener('click', async function (event) {
+			event.preventDefault();
 
-        closeControl.addEventListener('click', closeFigureModal);
+			const iframePath = infoObj.iframeCode;
+			// console.log('typeof iframePath', typeof iframePath);
 
-        // Add "Embed" link
-        const embedLink = document.createElement('a');
+			if (!iframePath || typeof iframePath !== 'string') {
+				console.error(
+					'No iframe path was found in info_obj["iframe_path"].'
+				);
 
-        embedLink.href = '#';
-        embedLink.textContent = '</> Embed Figure & Context';
-        embedLink.style.color = 'rgba(68, 68, 68, 0.55)';
-        embedLink.style.textDecoration = 'none';
-        embedLink.style.fontSize = '0.8em';
-        embedLink.style.marginRight = '0.8em';
-        embedLink.style.marginLeft = '0.8em';
+				// Intentional: tells the visitor why the action failed.
+				// eslint-disable-next-line no-alert
+				alert('The iframe embed code is unavailable.');
+				return;
+			}
 
-        embedLink.addEventListener('click', async function (event) {
-            event.preventDefault();
-
-            const iframePath = info_obj['iframeCode'];
-            // console.log('typeof iframePath', typeof iframePath);
-
-            if (!iframePath || typeof iframePath !== 'string') {
-                console.error(
-                    'No iframe path was found in info_obj["iframe_path"].'
-                );
-
-                alert('The iframe embed code is unavailable.');
-                return;
-            }
-
-            const iframeCode = `<iframe
+			const iframeCode = `<iframe
             src="${iframePath}"
-            title="${info_obj['figureTitle'] || `Figure ${postID}`}"
+            title="${infoObj.figureTitle || `Figure ${postID}`}"
             width="100%"
             height="100%"
             loading="lazy"
@@ -748,56 +929,58 @@ export async function render_tab_info(tabContentElement, tabContentContainer, in
             style="display: block; width: 100%; height: 100%; min-height: 1000px; border: 0;"
         ></iframe>`;
 
+			try {
+				await navigator.clipboard.writeText(iframeCode);
 
-            try {
-                await navigator.clipboard.writeText(iframeCode);
+				// Intentional: tells the visitor why the action failed.
+				// eslint-disable-next-line no-alert
+				alert(
+					'The iframe embed code has been copied to the clipboard.'
+				);
+			} catch (error) {
+				console.error('Unable to copy the iframe embed code:', error);
 
-                alert(
-                    'The iframe embed code has been copied to the clipboard.'
-                );
-            } catch (error) {
-                console.error(
-                    'Unable to copy the iframe embed code:',
-                    error
-                );
+				// Intentional: tells the visitor why the action failed.
+				// eslint-disable-next-line no-alert
+				alert(
+					'The iframe embed code could not be copied to the clipboard.'
+				);
+			}
+		});
 
-                alert(
-                    'The iframe embed code could not be copied to the clipboard.'
-                );
-            }
-        });
+		// Add "Embed" link for figure only
+		const embedLinkFigureOnly = document.createElement('a');
 
-        // Add "Embed" link for figure only
-        const embedLinkFigureOnly = document.createElement('a');
+		embedLinkFigureOnly.href = '#';
+		embedLinkFigureOnly.textContent = '</> Embed Figure Only';
+		embedLinkFigureOnly.style.color = 'rgba(68, 68, 68, 0.55)';
+		embedLinkFigureOnly.style.textDecoration = 'none';
+		embedLinkFigureOnly.style.fontSize = '0.8em';
+		embedLinkFigureOnly.style.marginRight = '0.8em';
+		embedLinkFigureOnly.style.marginLeft = '0.8em';
 
-        embedLinkFigureOnly.href = '#';
-        embedLinkFigureOnly.textContent = '</> Embed Figure Only';
-        embedLinkFigureOnly.style.color = 'rgba(68, 68, 68, 0.55)';
-        embedLinkFigureOnly.style.textDecoration = 'none';
-        embedLinkFigureOnly.style.fontSize = '0.8em';
-        embedLinkFigureOnly.style.marginRight = '0.8em';
-        embedLinkFigureOnly.style.marginLeft = '0.8em';
+		embedLinkFigureOnly.addEventListener('click', async function (event) {
+			event.preventDefault();
 
-        embedLinkFigureOnly.addEventListener('click', async function (event) {
-            event.preventDefault();
+			const iframePath = infoObj.iframeCode?.replace(
+				/\.html$/,
+				'_figure_only.html'
+			);
 
-            const iframePath = info_obj['iframeCode']?.replace(
-                /\.html$/,
-                '_figure_only.html'
-            );
+			if (!iframePath || typeof iframePath !== 'string') {
+				console.error(
+					'No iframe path was found in info_obj["iframe_path"].'
+				);
 
-            if (!iframePath || typeof iframePath !== 'string') {
-                console.error(
-                    'No iframe path was found in info_obj["iframe_path"].'
-                );
+				// Intentional: tells the visitor why the action failed.
+				// eslint-disable-next-line no-alert
+				alert('The iframe embed code is unavailable.');
+				return;
+			}
 
-                alert('The iframe embed code is unavailable.');
-                return;
-            }
-
-            const iframeCode = `<iframe
+			const iframeCode = `<iframe
                 src="${iframePath}"
-                title="${info_obj['figureTitle'] || `Figure ${postID}`}"
+                title="${infoObj.figureTitle || `Figure ${postID}`}"
                 width="100%"
                 height="100%"
                 loading="lazy"
@@ -805,576 +988,665 @@ export async function render_tab_info(tabContentElement, tabContentContainer, in
                 style="display: block; width: 100%; height: 100%; min-height: 1000px; border: 0;"
             ></iframe>`;
 
+			try {
+				await navigator.clipboard.writeText(iframeCode);
 
-            try {
-                await navigator.clipboard.writeText(iframeCode);
+				// Intentional: tells the visitor why the action failed.
+				// eslint-disable-next-line no-alert
+				alert(
+					'The iframe embed code has been copied to the clipboard.'
+				);
+			} catch (error) {
+				console.error('Unable to copy the iframe embed code:', error);
 
-                alert(
-                    'The iframe embed code has been copied to the clipboard.'
-                );
-            } catch (error) {
-                console.error(
-                    'Unable to copy the iframe embed code:',
-                    error
-                );
+				// Intentional: tells the visitor why the action failed.
+				// eslint-disable-next-line no-alert
+				alert(
+					'The iframe embed code could not be copied to the clipboard.'
+				);
+			}
+		});
 
-                alert(
-                    'The iframe embed code could not be copied to the clipboard.'
-                );
-            }
-        });
-        
+		// Add "Share" link
+		const shareLink = document.createElement('a');
 
-        // Add "Share" link
-        const shareLink = document.createElement("a");
+		shareLink.href = '#';
+		shareLink.style.color = 'rgba(68, 68, 68, 0.55)';
+		shareLink.style.textDecoration = 'none';
+		shareLink.style.fontSize = '0.8em';
+		shareLink.style.display = 'inline-flex';
+		shareLink.style.alignItems = 'center';
+		shareLink.style.gap = '6px';
 
-        shareLink.href = "#";
-        shareLink.style.color = "rgba(68, 68, 68, 0.55)";
-        shareLink.style.textDecoration = "none";
-        shareLink.style.fontSize = "0.8em";
-        shareLink.style.display = "inline-flex";
-        shareLink.style.alignItems = "center";
-        shareLink.style.gap = "6px";
-
-        // Swoop/share-style SVG icon (inline, no external assets)
-        shareLink.innerHTML = `
+		// Swoop/share-style SVG icon (inline, no external assets)
+		shareLink.innerHTML = `
             <span>
                 <i class="fa-solid fa-copy"></i>
                 Copy Figure Link
             </span>
         `;
 
-        shareLink.addEventListener("click", async function (e) {
-            e.preventDefault();
+		shareLink.addEventListener('click', async function (e) {
+			e.preventDefault();
 
-            const pageUrl = new URL(window.location.href);
-            const figureId = encodeURIComponent(postID);
-            let clipboardUrl = pageUrl;
+			const pageUrl = new URL(window.location.href);
+			const figureId = encodeURIComponent(postID);
+			let clipboardUrl = pageUrl;
 
-            try {
-                if (isBlock) {
-                    pageUrl.hash = `figure-${figureId}`;
-                } else {
-                    pageUrl.hash =
-                        `${encodeURIComponent(tab_title)}/` +
-                        `${encodeURIComponent(tab_id)}?figure=${figureId}`;
-                    window.history.replaceState(null, "", pageUrl.href);
-                    clipboardUrl = new URL(`/f/${figureId}/`, pageUrl);
-                }
+			try {
+				if (isBlock) {
+					pageUrl.hash = `figure-${figureId}`;
+				} else {
+					pageUrl.hash =
+						`${encodeURIComponent(tabTitle)}/` +
+						`${encodeURIComponent(tabId)}?figure=${figureId}`;
+					window.history.replaceState(null, '', pageUrl.href);
+					clipboardUrl = new URL(`/f/${figureId}/`, pageUrl);
+				}
 
-                await navigator.clipboard.writeText(clipboardUrl.href);
-                alert(
-                    "Figure link copied successfully."
-                );
-            } catch (err) {
-                console.error(
-                    "Failed to copy figure link:",
-                    err
-                );
-            }
-        });
-    
-        /*
-        * Create the Share dropdown.
-        */
-        const shareDropdown = document.createElement('details');
+				await navigator.clipboard.writeText(clipboardUrl.href);
+				// Intentional: tells the visitor why the action failed.
+				// eslint-disable-next-line no-alert
+				alert('Figure link copied successfully.');
+			} catch (err) {
+				console.error('Failed to copy figure link:', err);
+			}
+		});
 
-        shareDropdown.className = 'figure-share-dropdown';
-        shareDropdown.style.position = 'relative';
-        shareDropdown.style.fontSize = '0.8em';
+		/*
+		 * Create the Share dropdown.
+		 */
+		const shareDropdown = document.createElement('details');
 
-        /*
-        * Create the visible Share control.
-        */
-        const shareDropdownButton = document.createElement('summary');
+		shareDropdown.className = 'figure-share-dropdown';
+		shareDropdown.style.position = 'relative';
+		shareDropdown.style.fontSize = '0.8em';
 
-        shareDropdownButton.textContent = 'Share';
-        shareDropdownButton.style.color = FIGURE_INFO_COLOR;
-        shareDropdownButton.style.cursor = 'pointer';
-        shareDropdownButton.style.userSelect = 'none';
-        shareDropdownButton.style.whiteSpace = 'nowrap';
+		/*
+		 * Create the visible Share control.
+		 */
+		const shareDropdownButton = document.createElement('summary');
 
-        /*
-        * Create the dropdown menu that opens below Share.
-        */
-        const shareDropdownMenu = document.createElement('div');
+		shareDropdownButton.textContent = 'Share';
+		shareDropdownButton.style.color = FIGURE_INFO_COLOR;
+		shareDropdownButton.style.cursor = 'pointer';
+		shareDropdownButton.style.userSelect = 'none';
+		shareDropdownButton.style.whiteSpace = 'nowrap';
 
-        shareDropdownMenu.className = 'figure-share-dropdown-menu';
-        shareDropdownMenu.style.position = 'absolute';
-        shareDropdownMenu.style.top = 'calc(100% + 6px)';
-        shareDropdownMenu.style.right = '0';
-        shareDropdownMenu.style.left = 'auto';
-        shareDropdownMenu.style.zIndex = '1000';
-        shareDropdownMenu.style.display = 'flex';
-        shareDropdownMenu.style.flexDirection = 'column';
-        shareDropdownMenu.style.alignItems = 'stretch';
-        shareDropdownMenu.style.gap = '8px';
-        shareDropdownMenu.style.width = '185px';
-        shareDropdownMenu.style.maxWidth = 'calc(100vw - 30px)';
-        shareDropdownMenu.style.boxSizing = 'border-box';
-        shareDropdownMenu.style.padding = '10px';
-        shareDropdownMenu.style.backgroundColor = '#ffffff';
-        shareDropdownMenu.style.border =
-            '1px solid rgba(68, 68, 68, 0.18)';
-        shareDropdownMenu.style.borderRadius = '6px';
-        shareDropdownMenu.style.boxShadow =
-            '0 4px 12px rgba(0, 0, 0, 0.12)';
+		/*
+		 * Create the dropdown menu that opens below Share.
+		 */
+		const shareDropdownMenu = document.createElement('div');
 
-        const shareOptions = [embedLink, embedLinkFigureOnly];
-        const isInlineModalBlock = figureDiv.ownerDocument.defaultView?.frameElement
-            ?.closest('.graphic-data-frontend-modal[data-modal-id]');
-        if (!isInlineModalBlock && !(isBlock && isModal)) {
-            shareOptions.push(shareLink);
-        }
+		shareDropdownMenu.className = 'figure-share-dropdown-menu';
+		shareDropdownMenu.style.position = 'absolute';
+		shareDropdownMenu.style.top = 'calc(100% + 6px)';
+		shareDropdownMenu.style.right = '0';
+		shareDropdownMenu.style.left = 'auto';
+		shareDropdownMenu.style.zIndex = '1000';
+		shareDropdownMenu.style.display = 'flex';
+		shareDropdownMenu.style.flexDirection = 'column';
+		shareDropdownMenu.style.alignItems = 'stretch';
+		shareDropdownMenu.style.gap = '8px';
+		shareDropdownMenu.style.width = '185px';
+		shareDropdownMenu.style.maxWidth = 'calc(100vw - 30px)';
+		shareDropdownMenu.style.boxSizing = 'border-box';
+		shareDropdownMenu.style.padding = '10px';
+		shareDropdownMenu.style.backgroundColor = '#ffffff';
+		shareDropdownMenu.style.border = '1px solid rgba(68, 68, 68, 0.18)';
+		shareDropdownMenu.style.borderRadius = '6px';
+		shareDropdownMenu.style.boxShadow = '0 4px 12px rgba(0, 0, 0, 0.12)';
 
-        shareOptions.forEach((link) => {
-            link.style.display = 'block';
-            link.style.width = '100%';
-            link.style.margin = '0';
-            link.style.padding = '4px 6px';
-            link.style.whiteSpace = 'nowrap';
-            link.addEventListener('click', function () {
-                shareDropdown.removeAttribute('open');
-            });
-        });
+		const shareOptions = [embedLink, embedLinkFigureOnly];
+		const isInlineModalBlock =
+			figureDiv.ownerDocument.defaultView?.frameElement?.closest(
+				'.graphic-data-frontend-modal[data-modal-id]'
+			);
+		if (!isInlineModalBlock && !(isBlock && isModal)) {
+			shareOptions.push(shareLink);
+		}
 
-        shareDropdownMenu.append(...shareOptions);
-        shareDropdown.appendChild(shareDropdownButton);
-        shareDropdown.appendChild(shareDropdownMenu);
+		shareOptions.forEach((link) => {
+			link.style.display = 'block';
+			link.style.width = '100%';
+			link.style.margin = '0';
+			link.style.padding = '4px 6px';
+			link.style.whiteSpace = 'nowrap';
+			link.addEventListener('click', function () {
+				shareDropdown.removeAttribute('open');
+			});
+		});
 
-        const figureLinkControls = document.createElement('div');
-        figureLinkControls.className = 'figure-info-controls';
-        const doc = figureDiv.ownerDocument;
-        const resourceLinks = createFigureResourceLinks(doc, doc.baseURI, uniqueHash_figureDiv, {
-            sourceURL: info_obj.scienceLink,
-            sourceText: info_obj.scienceText,
-            dataURL: info_obj.dataLink,
-            dataText: info_obj.dataText,
-        });
-        const figureActions = document.createElement('div');
-        figureActions.className = 'figure-info-actions';
+		shareDropdownMenu.append(...shareOptions);
+		shareDropdown.appendChild(shareDropdownButton);
+		shareDropdown.appendChild(shareDropdownMenu);
 
-        if (figurePreview) {
-            const previewShare = doc.createElement('button');
-            previewShare.type = 'button';
-            previewShare.disabled = true;
-            previewShare.textContent = '▸ Share';
-            previewShare.style.cssText = 'border:0;padding:0;background:transparent;font:inherit;font-size:.8em;white-space:nowrap';
-            previewShare.style.color = FIGURE_INFO_COLOR;
-            figureActions.append(previewShare);
-        } else {
-            figureActions.append(shareDropdown);
-        }
-        figureActions.append(closeControl);
-        figureLinkControls.append(resourceLinks, figureActions);
+		const figureLinkControls = document.createElement('div');
+		figureLinkControls.className = 'figure-info-controls';
+		const doc = figureDiv.ownerDocument;
+		const resourceLinks = createFigureResourceLinks(
+			doc,
+			doc.baseURI,
+			uniqueHashFigureDiv,
+			{
+				sourceURL: infoObj.scienceLink,
+				sourceText: infoObj.scienceText,
+				dataURL: infoObj.dataLink,
+				dataText: infoObj.dataText,
+			}
+		);
+		const figureActions = document.createElement('div');
+		figureActions.className = 'figure-info-actions';
 
-        // Check the signed-in user's permissions without delaying figure rendering.
-        const editConfigElement = doc.getElementById('graphic-data-figure-edit-config');
-        if (!figurePreview && editConfigElement) {
-            const addEditLink = async () => {
-                try {
-                    const config = JSON.parse(editConfigElement.textContent);
-                    const url = new URL(config.url);
-                    url.searchParams.set('action', 'graphic_data_figure_edit_link');
-                    url.searchParams.set('nonce', config.nonce);
-                    url.searchParams.set('post_id', postID);
-                    const response = await fetch(url, { credentials: 'same-origin', cache: 'no-store' });
-                    if (!response.ok) return;
-                    const result = await response.json();
-                    if (!result.success || !result.data?.url) return;
+		if (figurePreview) {
+			const previewShare = doc.createElement('button');
+			previewShare.type = 'button';
+			previewShare.disabled = true;
+			previewShare.textContent = '▸ Share';
+			previewShare.style.cssText =
+				'border:0;padding:0;background:transparent;font:inherit;font-size:.8em;white-space:nowrap';
+			previewShare.style.color = FIGURE_INFO_COLOR;
+			figureActions.append(previewShare);
+		} else {
+			figureActions.append(shareDropdown);
+		}
+		figureActions.append(closeControl);
+		figureLinkControls.append(resourceLinks, figureActions);
 
-                    const editLink = doc.createElement('a');
-                    editLink.className = 'graphic-data-edit-figure';
-                    editLink.href = result.data.url;
-                    editLink.target = config.linkTarget === '_top' ? '_top' : '_self';
-                    editLink.innerHTML = `
+		// Check the signed-in user's permissions without delaying figure rendering.
+		const editConfigElement = doc.getElementById(
+			'graphic-data-figure-edit-config'
+		);
+		if (!figurePreview && editConfigElement) {
+			const addEditLink = async () => {
+				try {
+					const config = JSON.parse(editConfigElement.textContent);
+					const url = new URL(config.url);
+					url.searchParams.set(
+						'action',
+						'graphic_data_figure_edit_link'
+					);
+					url.searchParams.set('nonce', config.nonce);
+					url.searchParams.set('post_id', postID);
+					const response = await fetch(url, {
+						credentials: 'same-origin',
+						cache: 'no-store',
+					});
+					if (!response.ok) {
+						return;
+					}
+					const result = await response.json();
+					if (!result.success || !result.data?.url) {
+						return;
+					}
+
+					const editLink = doc.createElement('a');
+					editLink.className = 'graphic-data-edit-figure';
+					editLink.href = result.data.url;
+					editLink.target =
+						config.linkTarget === '_top' ? '_top' : '_self';
+					editLink.innerHTML = `
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"
                             aria-hidden="true" focusable="false">
                             <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/>
                         </svg>
                         <span>Edit Figure</span>
                     `;
-                    editLink.title = 'Edit Figure';
-                    editLink.style.display = 'inline-flex';
-                    editLink.style.alignItems = 'center';
-                    editLink.style.gap = '4px';
-                    editLink.style.color = FIGURE_INFO_COLOR;
-                    editLink.style.textDecoration = 'none';
-                    editLink.style.fontSize = '0.8em';
-                    editLink.style.whiteSpace = 'nowrap';
-                    figureLinkControls.prepend(editLink);
-                } catch (error) {
-                    // Leave the optional edit control hidden if permission lookup fails.
-                    console.error('Unable to check figure edit access:', error);
-                }
-            };
-            void addEditLink();
-        }
+					editLink.title = 'Edit Figure';
+					editLink.style.display = 'inline-flex';
+					editLink.style.alignItems = 'center';
+					editLink.style.gap = '4px';
+					editLink.style.color = FIGURE_INFO_COLOR;
+					editLink.style.textDecoration = 'none';
+					editLink.style.fontSize = '0.8em';
+					editLink.style.whiteSpace = 'nowrap';
+					figureLinkControls.prepend(editLink);
+				} catch (error) {
+					// Leave the optional edit control hidden if permission lookup fails.
+					console.error('Unable to check figure edit access:', error);
+				}
+			};
+			void addEditLink();
+		}
 
-        if (hasModalClose) {
-            const figureIndex = doc.createElement('a');
-            figureIndex.className = 'figure-info-index';
-            figureIndex.textContent = `Figure ${idx + 1} of ${total_published_figures ?? 1}`;
-            figureIndex.style.cssText = 'font-size:.8em;text-decoration:none';
-            figureIndex.style.color = FIGURE_INFO_COLOR;
-            figureIndex.href = '#' + figureDiv.id;
-            figureIndex.addEventListener('click', (event) => {
-                event.preventDefault();
-                figureDiv.scrollIntoView({ block: 'start' });
-            });
-            figureInfoLayout.append(figureIndex);
-        }
+		if (hasModalClose) {
+			const figureIndex = doc.createElement('a');
+			figureIndex.className = 'figure-info-index';
+			figureIndex.textContent = `Figure ${idx + 1} of ${totalPublishedFigures ?? 1}`;
+			figureIndex.style.cssText = 'font-size:.8em;text-decoration:none';
+			figureIndex.style.color = FIGURE_INFO_COLOR;
+			figureIndex.href = '#' + figureDiv.id;
+			figureIndex.addEventListener('click', (event) => {
+				event.preventDefault();
+				figureDiv.scrollIntoView({ block: 'start' });
+			});
+			figureInfoLayout.append(figureIndex);
+		}
 
-        figureInfoLayout.append(figureLinkControls);
-        figureLinkContainer.append(figureInfoLayout);
-        figureDiv.appendChild(figureLinkContainer);
+		figureInfoLayout.append(figureLinkControls);
+		figureLinkContainer.append(figureInfoLayout);
+		figureDiv.appendChild(figureLinkContainer);
 
+		if (!figurePreview) {
+			document.addEventListener('click', function (event) {
+				if (!shareDropdown.contains(event.target)) {
+					shareDropdown.removeAttribute('open');
+				}
+			});
+		}
+	}
 
-        if (!figurePreview) {
-            document.addEventListener('click', function (event) {
-                if (!shareDropdown.contains(event.target)) {
-                    shareDropdown.removeAttribute('open');
-                }
-            });
-        }
-    }
+	//CREATE THE FIGURE TITLE
+	const FigureTitleInfo = infoObj.figureTitle;
+	// console.log('FigureTitleInfo', FigureTitleInfo);
 
-    //CREATE THE FIGURE TITLE
-    const FigureTitleInfo = info_obj['figureTitle'];
-    // console.log('FigureTitleInfo', FigureTitleInfo);
+	if (FigureTitleInfo !== '') {
+		const figureTitle = document.createElement('div');
+		figureTitle.classList.add('figureTitle');
+		figureTitle.innerHTML = FigureTitleInfo;
+		figureTitle.style.marginBottom = '2px';
+		figureTitle.style.marginTop = '5px';
+		// figureTitle.style.marginBottom = '28px';
+		const alignment = infoObj.figure_title_alignment;
+		figureTitle.style.textAlign = ['left', 'right'].includes(alignment)
+			? alignment
+			: 'center';
+		if (infoObj.figure_title_bold === 'yes') {
+			figureTitle.classList.add('figure-title-bold');
+			figureTitle.style.fontWeight = '700';
+		}
+		if (infoObj.figure_title_large === 'yes') {
+			figureTitle.style.fontSize = '1.25rem';
+		}
+		figureDiv.appendChild(figureTitle);
+	}
 
-    if (FigureTitleInfo != '') {
-        const figureTitle = document.createElement("div");
-        figureTitle.classList.add('figureTitle');
-        figureTitle.innerHTML = FigureTitleInfo;
-        figureTitle.style.marginBottom = '2px';
-        figureTitle.style.marginTop = '5px';
-        // figureTitle.style.marginBottom = '28px';
-        const alignment = info_obj.figure_title_alignment;
-        figureTitle.style.textAlign = ['left', 'right'].includes(alignment) ? alignment : 'center';
-        if (info_obj.figure_title_bold === 'yes') {
-            figureTitle.classList.add('figure-title-bold');
-            figureTitle.style.fontWeight = '700';
-        }
-        if (info_obj.figure_title_large === 'yes') {
-            figureTitle.style.fontSize = '1.25rem';
-        }
-        figureDiv.appendChild(figureTitle);
-    } 
+	//CREATE THE FIGURE
+	let img;
+	const figureType = infoObj.figureType;
 
+	switch (figureType) {
+		case 'Internal':
+			const FigureInternalURLCheckbox = infoObj.figureInternalUrlCheckbox;
+			const FigureInternalURL = infoObj.figureInternalUrl;
+			// console.log('FigureInternalURLCheckbox', FigureInternalURLCheckbox);
+			// console.log('FigureInternalURL', FigureInternalURL);
+			img = document.createElement(`img`);
+			img.id = `img_${postID}`;
+			img.src = infoObj.imageLink;
 
-    //CREATE THE FIGURE
-    let img;
-    let figureType = info_obj["figureType"];
+			if (infoObj.externalAlt) {
+				img.alt = infoObj.externalAlt;
+			} else {
+				const protocol = window.location.protocol; // Get the current protocol (e.g., http or https)
+				const host = window.location.host; // Get the current host (e.g., domain name)
+				const restURL =
+					protocol +
+					'//' +
+					host +
+					'/wp-json/graphic_data/v1/media/alt-text-by-url?image_url=' +
+					encodeURI(img.src);
+				fetch(restURL)
+					.then((response) => response.json())
+					.then((data) => {
+						const imgAltText = data.alt_text;
+						if (imgAltText) {
+							img.alt = imgAltText;
+						}
+					})
+					// Log any errors that occur during the fetch process
+					.catch((err) => {
+						console.error(err);
+					});
+			}
+			if (img.id === `img_${postID}`) {
+				if (FigureInternalURLCheckbox === 'yes' && FigureInternalURL) {
+					const link = document.createElement('a');
+					link.href = FigureInternalURL;
+					link.target = '_blank';
+					link.rel = 'noopener noreferrer';
+					// Preserve the block layout used by the image-viewer wrapper.
+					link.style.display = 'block';
+					link.style.maxWidth = '100%';
+					img.style.display = 'block';
 
-    switch (figureType) {
-        case "Internal":     
-            const FigureInternalURLCheckbox = info_obj['figureInternalUrlCheckbox'];
-            const FigureInternalURL = info_obj['figureInternalUrl'];
-            // console.log('FigureInternalURLCheckbox', FigureInternalURLCheckbox);
-            // console.log('FigureInternalURL', FigureInternalURL);
-            img = document.createElement(`img`);
-            img.id = `img_${postID}`;
-            img.src = info_obj['imageLink'];
+					link.appendChild(img);
+					await figureDiv.appendChild(link);
+				} else {
+					await figureDiv.appendChild(img);
+				}
 
-            if (info_obj['externalAlt']){
-                img.alt = info_obj['externalAlt'];
-            } else {
-                const protocol = window.location.protocol; // Get the current protocol (e.g., http or https)
-                const host = window.location.host;// Get the current host (e.g., domain name)
-                const restURL = protocol + "//" + host  + "/wp-json/graphic_data/v1/media/alt-text-by-url?image_url=" + encodeURI(img.src); 
-                fetch(restURL)                
-                .then(response => response.json())
-                .then(data => {
-                    const imgAltText = data["alt_text"];
-                    if (imgAltText){            
-                        img.alt = imgAltText;
-                    }
+				//Error in admin preview for handling for missing image
+				if (
+					window.location.href.includes('post.php') ||
+					window.location.href.includes('post-new.php')
+				) {
+					if (
+						img.src.includes('post.php') ||
+						img.src.includes('post-new.php')
+					) {
+						document.dispatchEvent(
+							new CustomEvent('graphic-data:figurePreviewError', {
+								detail: { tabContentElement, figureType },
+							})
+						);
+					}
+				}
+			}
 
-                })
-                // Log any errors that occur during the fetch process
-                .catch((err) => {console.error(err)});
-            }
-            if (img.id  === `img_${postID}`) {
-                if (FigureInternalURLCheckbox === 'yes' && FigureInternalURL) {
-                    const link = document.createElement('a');
-                    link.href = FigureInternalURL;
-                    link.target = '_blank';
-                    link.rel = 'noopener noreferrer';
-                    // Preserve the block layout used by the image-viewer wrapper.
-                    link.style.display = 'block';
-                    link.style.maxWidth = '100%';
-                    img.style.display = 'block';
+			if (FigureInternalURLCheckbox !== 'yes') {
+				enableFigureImageViewer(img);
+			}
 
-                    link.appendChild(img);
-                    await figureDiv.appendChild(link);
-                } else {
-                    await figureDiv.appendChild(img);
-                }
+			window.dataLayer = window.dataLayer || [];
+			//Google Tags
+			// document.addEventListener('graphic-data:figureInternalImageLoaded', (event) => {
+			//     console.log('Received graphic-data:figureInternalImageLoaded', event.detail);
+			// });
 
-                //Error in admin preview for handling for missing image
-                if (window.location.href.includes('post.php') || window.location.href.includes("post-new.php")) {
-                    if (img.src.includes('post.php') || img.src.includes('post-new.php')) {
-                        document.dispatchEvent( new CustomEvent( 'graphic-data:figurePreviewError', {
-                            detail: { tabContentElement, figureType }
-                        } ) );
-                    } 
-                }
-            }
+			if (
+				!window.location.href.includes('post.php') &&
+				!window.location.href.includes('post-new.php')
+			) {
+				document.dispatchEvent(
+					new CustomEvent('graphic-data:figureInternalImageLoaded', {
+						detail: { title, postID },
+					})
+				);
+			}
+			break;
 
-            if (FigureInternalURLCheckbox !== 'yes') {
-                enableFigureImageViewer(img);
-            }
+		case 'External':
+			img = document.createElement('img');
+			img.id = `img_${postID}`;
+			img.src = infoObj.imageLink;
 
-            window.dataLayer = window.dataLayer || [];
-            //Google Tags
-            // document.addEventListener('graphic-data:figureInternalImageLoaded', (event) => {  
-            //     console.log('Received graphic-data:figureInternalImageLoaded', event.detail);
-            // });
-            
-            if (!window.location.href.includes('post.php') && !window.location.href.includes("post-new.php")) {
-                document.dispatchEvent( new CustomEvent( 'graphic-data:figureInternalImageLoaded', {
-                    detail: { title, postID }
-                } ) );
-            }
-        break;
+			if (infoObj.externalAlt) {
+				img.alt = infoObj.externalAlt;
+			} else {
+				img.alt = '';
+			}
+			if (img.id === `img_${postID}`) {
+				await figureDiv.appendChild(img);
 
-        case "External":
-            img = document.createElement('img');
-            img.id = `img_${postID}`;
-            img.src = info_obj['imageLink'];
+				//Error in admin preview for handling for missing image
+				if (
+					window.location.href.includes('post.php') ||
+					window.location.href.includes('post-new.php')
+				) {
+					if (
+						img.src.includes('post.php') ||
+						img.src.includes('post-new.php')
+					) {
+						document.dispatchEvent(
+							new CustomEvent('graphic-data:figurePreviewError', {
+								detail: { tabContentElement, figureType },
+							})
+						);
+					}
+				}
+			} else {
+			}
 
-            if (info_obj['externalAlt']){
-                img.alt = info_obj['externalAlt'];
-            } else {
-                img.alt = '';
-            }
-            if (img.id  === `img_${postID}`) {
-                await figureDiv.appendChild(img);
+			enableFigureImageViewer(img);
 
-                //Error in admin preview for handling for missing image
-                if (window.location.href.includes('post.php') || window.location.href.includes("post-new.php")) {
-                    if (img.src.includes('post.php') || img.src.includes('post-new.php')) {
-                        document.dispatchEvent( new CustomEvent( 'graphic-data:figurePreviewError', {
-                            detail: { tabContentElement, figureType }
-                        } ) );
-                    } 
-                }
-                
-            } else {}
+			// Google Tags
+			// document.addEventListener('graphic-data:figureExternalImageLoaded', (event) => {
+			//     console.log('Received graphic-data:figureExternalImageLoaded', event.detail);
+			// });
 
-            enableFigureImageViewer(img);
+			if (
+				!window.location.href.includes('post.php') &&
+				!window.location.href.includes('post-new.php')
+			) {
+				document.dispatchEvent(
+					new CustomEvent('graphic-data:figureExternalImageLoaded', {
+						detail: { title, postID },
+					})
+				);
+			}
+			break;
 
-            // Google Tags
-            // document.addEventListener('graphic-data:figureExternalImageLoaded', (event) => {  
-            //     console.log('Received graphic-data:figureExternalImageLoaded', event.detail);
-            // });
+		case 'Interactive':
+			// Create a div for the interactive figure, the rest will be handled by the render_interactive_plots function
+			img = document.createElement('div');
+			const uniqueHash =
+				window.crypto?.randomUUID?.() ||
+				`${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+			img.id = `javascript_figure_target_${postID}_${uniqueHash}`;
+			//img.id = `javascript_figure_target_${postID}`;
+			await figureDiv.appendChild(img);
+			break;
 
-            if (!window.location.href.includes('post.php') && !window.location.href.includes("post-new.php")) {
-                document.dispatchEvent( new CustomEvent( 'graphic-data:figureExternalImageLoaded', {
-                    detail: { title, postID }
-                } ) );
-            }
-        break;
+		case 'Code':
+			const embedCode = infoObj.code;
+			// console.log('embedCode', embedCode);
 
-        case "Interactive":
-            // Create a div for the interactive figure, the rest will be handled by the render_interactive_plots function
-            img = document.createElement('div');
-            const uniqueHash = window.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
-            img.id = `javascript_figure_target_${postID}_${uniqueHash}`;
-            //img.id = `javascript_figure_target_${postID}`;
-            await figureDiv.appendChild(img);           
-        break;
+			img = '';
+			// Create a new div to display the embed code
+			const codeDiv = document.createElement('div');
+			codeDiv.id = 'code_display_window';
+			codeDiv.style.width = '100%';
+			if (embedCode !== '') {
+				codeDiv.style.minHeight = '300px';
+				codeDiv.style.padding = '10px';
+			}
+			codeDiv.style.backgroundColor = '#ffffff';
+			codeDiv.style.overflow = 'auto';
+			// Center the content using Flexbox
+			codeDiv.style.display = 'flex';
+			codeDiv.style.justifyContent = 'center'; // Centers horizontally
+			codeDiv.style.alignItems = 'center'; // Centers vertically (if height is greater than content)
 
-        case "Code":
+			//Append the codeDiv to the figureDiv
 
-            let embedCode = info_obj['code'];
-            // console.log('embedCode', embedCode);
+			await figureDiv.appendChild(codeDiv);
 
-            img = '';
-            // Create a new div to display the embed code
-            const codeDiv = document.createElement("div");
-            codeDiv.id = "code_display_window";
-            codeDiv.style.width = "100%";
-            if (embedCode !== '' ) {
-                codeDiv.style.minHeight = "300px";
-                codeDiv.style.padding = "10px";
-            }
-            codeDiv.style.backgroundColor = "#ffffff";
-            codeDiv.style.overflow = "auto";
-            // Center the content using Flexbox
-            codeDiv.style.display = "flex";
-            codeDiv.style.justifyContent = "center"; // Centers horizontally
-            codeDiv.style.alignItems = "center"; // Centers vertically (if height is greater than content)
+			//Error in admin preview for handling for missing image
+			if (!embedCode || embedCode === '') {
+				if (
+					window.location.href.includes('post.php') ||
+					window.location.href.includes('post-new.php')
+				) {
+					document.dispatchEvent(
+						new CustomEvent('graphic-data:figurePreviewError', {
+							detail: { tabContentElement, figureType },
+						})
+					);
+				}
+			}
 
-            
-            //Append the codeDiv to the figureDiv
-            
-            await figureDiv.appendChild(codeDiv);
+			// Parse the embed code and extract <script> tags
+			const tempDiv = document.createElement('div');
+			tempDiv.innerHTML = embedCode;
 
-            //Error in admin preview for handling for missing image
-            if (!embedCode || embedCode === ''){
-                if (window.location.href.includes('post.php') || window.location.href.includes("post-new.php")) {
-                    document.dispatchEvent( new CustomEvent( 'graphic-data:figurePreviewError', {
-                        detail: { tabContentElement, figureType }
-                    } ) );
-                }
-            }
+			// Move <script> tags to the head and inject the rest into the preview div
+			const scripts = tempDiv.querySelectorAll('script');
+			scripts.forEach((script) => {
+				const newScript = document.createElement('script');
+				newScript.type = script.type || 'text/javascript';
+				if (script.src) {
+					newScript.src = script.src; // External script
+				} else {
+					newScript.textContent = script.textContent; // Inline script
+				}
+				document.head.appendChild(newScript); // Add to <head>
+				script.remove(); // Remove the script tag from tempDiv
+			});
+			// Inject remaining HTML into the codeDiv
+			codeDiv.innerHTML = tempDiv.innerHTML;
 
-            // Parse the embed code and extract <script> tags
-            const tempDiv = document.createElement("div");
-            tempDiv.innerHTML = embedCode;
+			//Google Tags
+			// document.addEventListener('graphic-data:figureCodeDisplayLoaded', (event) => {
+			//     console.log('Received graphic-data:figureCodeDisplayLoaded', event.detail);
+			// });
 
-            // Move <script> tags to the head and inject the rest into the preview div
-            const scripts = tempDiv.querySelectorAll("script");
-            scripts.forEach((script) => {
-                const newScript = document.createElement("script");
-                newScript.type = script.type || "text/javascript";
-                if (script.src) {
-                    newScript.src = script.src; // External script
-                } else {
-                    newScript.textContent = script.textContent; // Inline script
-                }
-                document.head.appendChild(newScript); // Add to <head>
-                script.remove(); // Remove the script tag from tempDiv
-            });
-            // Inject remaining HTML into the codeDiv
-            codeDiv.innerHTML = tempDiv.innerHTML;
+			if (
+				!window.location.href.includes('post.php') &&
+				!window.location.href.includes('post-new.php')
+			) {
+				document.dispatchEvent(
+					new CustomEvent('graphic-data:figureCodeDisplayLoaded', {
+						detail: { title, postID },
+					})
+				);
+			}
+			break;
+	}
 
-            //Google Tags
-            // document.addEventListener('graphic-data:figureCodeDisplayLoaded', (event) => {  
-            //     console.log('Received graphic-data:figureCodeDisplayLoaded', event.detail);
-            // });
+	//ATTRIBUTES FOR THE FIGURE DIV
+	figureDiv.style.justifyContent = 'center'; // Center horizontally
+	figureDiv.style.alignItems = 'center';
 
-            if (!window.location.href.includes('post.php') && !window.location.href.includes("post-new.php")) {
-                document.dispatchEvent( new CustomEvent( 'graphic-data:figureCodeDisplayLoaded', {
-                    detail: { title, postID }
-                } ) );
-            }
-        break;
+	const embedCode = infoObj.code;
+	figureDiv.setAttribute(
+		'style',
+		'width: 100% !important; height: auto; display: block; margin: 0; margin-top: 2%'
+	);
 
-    }
-   
-    //ATTRIBUTES FOR THE FIGURE DIV
-    figureDiv.style.justifyContent = "center"; // Center horizontally
-    figureDiv.style.alignItems = "center";
+	figureDiv.style.boxSizing = 'border-box';
+	figureDiv.style.paddingInline = '1rem';
 
-    let embedCode = info_obj['code'];
-    figureDiv.setAttribute("style", "width: 100% !important; height: auto; display: block; margin: 0; margin-top: 2%");
+	if (isModal) {
+		if (idx === 0) {
+			figureDiv.style.marginTop = '0';
+		}
 
-    figureDiv.style.boxSizing = 'border-box';
-    figureDiv.style.paddingInline = '1rem';
+		const modalDocument = tabContentElement.ownerDocument;
+		const modalLocation = modalDocument.location;
+		const isLiveModalPage =
+			/^https?:$/.test(modalLocation?.protocol) &&
+			!modalLocation.pathname.includes('/wp-admin/');
+		const isPublishedModalBlock =
+			modalDocument.defaultView?.frameElement?.closest(
+				'.graphic-data-frontend-modal[data-modal-id]'
+			);
+		if (!isBlock && (isLiveModalPage || isPublishedModalBlock)) {
+			tabContentContainer.style.setProperty(
+				'margin-left',
+				'0',
+				'important'
+			);
+			tabContentContainer.style.setProperty(
+				'margin-right',
+				'0',
+				'important'
+			);
+			tabContentContainer.style.paddingLeft = '0';
+			tabContentContainer.style.paddingRight = '0';
+		}
 
-    if (isModal) {
-        if (idx === 0) figureDiv.style.marginTop = '0';
+		const settingsElement = modalDocument.getElementById(
+			'wp-script-module-data-@graphic-data/figure-render'
+		);
+		const { modalFigureBackgroundColor } = JSON.parse(
+			settingsElement?.textContent ?? '{}'
+		);
+		if (modalFigureBackgroundColor) {
+			figureDiv.style.backgroundColor =
+				idx % 2 === 0 ? '#ffffff' : modalFigureBackgroundColor;
+			figureDiv.dataset.graphicDataAlternatingBackground = 'true';
+			// Keep the caption and details margins inside the painted figure.
+			figureDiv.style.display = 'flow-root';
+			figureDiv.style.paddingBottom = '2%';
+			if (separator) {
+				figureDiv.style.marginTop = '0';
+				separator.firstElementChild.style.marginTop = '0';
+			}
+		}
+	}
 
-        const modalDocument = tabContentElement.ownerDocument;
-        const modalLocation = modalDocument.location;
-        const isLiveModalPage = /^https?:$/.test(modalLocation?.protocol) && !modalLocation.pathname.includes('/wp-admin/');
-        const isPublishedModalBlock = modalDocument.defaultView?.frameElement?.closest('.graphic-data-frontend-modal[data-modal-id]');
-        if (!isBlock && (isLiveModalPage || isPublishedModalBlock)) {
-            tabContentContainer.style.setProperty('margin-left', '0', 'important');
-            tabContentContainer.style.setProperty('margin-right', '0', 'important');
-            tabContentContainer.style.paddingLeft = '0';
-            tabContentContainer.style.paddingRight = '0';
-        }
+	//CREATE PARAGRAPH ELEMENT UNDER "myTabContent" > div class="figure"
+	const caption = document.createElement('p');
+	caption.classList.add('caption');
+	let tempShortCaption = infoObj.shortCaption;
+	tempShortCaption = tempShortCaption.replace(
+		/\r\n\r\n/g,
+		'<p style="margin-top: 15px;">'
+	);
+	caption.innerHTML = tempShortCaption;
 
-        const settingsElement = modalDocument.getElementById('wp-script-module-data-@graphic-data/figure-render');
-        const { modalFigureBackgroundColor } = JSON.parse(settingsElement?.textContent ?? '{}');
-        if (modalFigureBackgroundColor) {
-            figureDiv.style.backgroundColor = idx % 2 === 0 ? '#ffffff' : modalFigureBackgroundColor;
-            figureDiv.dataset.graphicDataAlternatingBackground = 'true';
-            // Keep the caption and details margins inside the painted figure.
-            figureDiv.style.display = 'flow-root';
-            figureDiv.style.paddingBottom = '2%';
-            if (separator) {
-                figureDiv.style.marginTop = '0';
-                separator.firstElementChild.style.marginTop = '0';
-            }
-        }
-    }
-  
-    //CREATE PARAGRAPH ELEMENT UNDER "myTabContent" > div class="figure"
-    const caption = document.createElement('p');
-    caption.classList.add('caption');
-    let tempShortCaption = info_obj['shortCaption'];
-    tempShortCaption = tempShortCaption.replace(/\r\n\r\n/g, '<p style="margin-top: 15px;">');
-    caption.innerHTML = tempShortCaption;
+	if (FigureTitleInfo === '' && embedCode === '') {
+		caption.style.marginLeft = '2%';
+		caption.style.marginRight = '2%';
+		caption.style.marginBottom = '2%';
+	} else {
+		caption.style.margin = '2%';
+	}
 
-    if (FigureTitleInfo === '' && embedCode === '') {
-        caption.style.marginLeft = '2%';
-        caption.style.marginRight = '2%';
-        caption.style.marginBottom = '2%';
-    } else {
-        caption.style.margin = '2%';
-    }
+	figureDiv.appendChild(caption);
 
-    figureDiv.appendChild(caption);
+	// Create the details element
+	const details = document.createElement('details');
+	details.style.margin = '2%';
+	const summary = document.createElement('summary');
+	summary.style.fontWeight = '700';
+	if (isMobile()) {
+		summary.style.marginBottom = '5%';
+	} else {
+		summary.style.marginBottom = '2%';
+	}
+	summary.textContent = 'More Details...';
 
+	const longCaption = document.createElement('p');
+	let tempLongCaption = infoObj.longCaption;
+	tempLongCaption = tempLongCaption.replace(
+		/\r\n\r\n/g,
+		'<p style="margin-top: 15px;">'
+	);
+	longCaption.innerHTML = tempLongCaption;
+	if (infoObj.longCaption !== '') {
+		details.appendChild(summary);
+		details.appendChild(longCaption);
+		figureDiv.appendChild(details);
+	}
 
-    // Create the details element
-    const details = document.createElement('details');
-    details.style.margin = '2%';
-    const summary = document.createElement('summary');
-    summary.style.fontWeight = '700';
-    if (is_mobile()) {
-        summary.style.marginBottom = '5%';
-    } else {
-        summary.style.marginBottom = '2%';
-    }
-    summary.textContent = 'More Details...';
+	tabContentElement.appendChild(figureDiv);
+	tabContentContainer.appendChild(tabContentElement);
 
-    let longCaption = document.createElement("p");
-    let tempLongCaption = info_obj['longCaption'];
-    tempLongCaption = tempLongCaption.replace(/\r\n\r\n/g, '<p style="margin-top: 15px;">');
-    longCaption.innerHTML = tempLongCaption;
-    if (info_obj['longCaption'] != ''){
-        details.appendChild(summary);
-        details.appendChild(longCaption);
-        figureDiv.appendChild(details);
+	// Register only the figure links rendered in the info bar.
+	for (const [selector, eventName] of [
+		['.figure-info-source', 'graphic-data:setupFigureScienceLinkTracking'],
+		['.figure-info-data', 'graphic-data:setupFigureDataLinkTracking'],
+	]) {
+		if (figureDiv.querySelector(selector)) {
+			document.dispatchEvent(
+				new CustomEvent(eventName, { detail: { postID } })
+			);
+		}
+	}
+	//Finish the containers and give them the correct properties.
+	switch (figureType) {
+		case 'Internal':
+			img.setAttribute(
+				'style',
+				'width: 100% !important; height: auto; display: block; margin: 0; margin-top: 2%'
+			);
+			break;
+		case 'External':
+			img.setAttribute(
+				'style',
+				'width: 100% !important; height: auto; display: block; margin: 0; margin-top: 2%'
+			);
+			break;
+		case 'Interactive':
+			img.setAttribute(
+				'style',
+				'width: 100% !important; height: auto; display: flex; margin: 0; margin-top: 2%'
+			);
+			if (figurePreview) {
+				img.style.display = 'block';
+				img.style.minWidth = '0';
+			}
 
-    }
-    
-    tabContentElement.appendChild(figureDiv);
-    tabContentContainer.appendChild(tabContentElement); 
+			// let plotDiv = document.querySelector(`#plotlyFigure${postID}`);
+			// try {
+			//     plotDiv.style.width = "100%";
+			// } catch {};
+			break;
+	}
 
-    // Register only the figure links rendered in the info bar.
-    for (const [selector, eventName] of [
-        ['.figure-info-source', 'graphic-data:setupFigureScienceLinkTracking'],
-        ['.figure-info-data', 'graphic-data:setupFigureDataLinkTracking'],
-    ]) {
-        if (figureDiv.querySelector(selector)) {
-            document.dispatchEvent(new CustomEvent(eventName, { detail: { postID } }));
-        }
-    }
-    //Finish the containers and give them the correct properties.
-    switch (figureType) {
-        case "Internal":
-                img.setAttribute("style", "width: 100% !important; height: auto; display: block; margin: 0; margin-top: 2%");
-            break;
-        case "External":
-                img.setAttribute("style", "width: 100% !important; height: auto; display: block; margin: 0; margin-top: 2%");
-            break;
-        case "Interactive":
-                img.setAttribute("style", "width: 100% !important; height: auto; display: flex; margin: 0; margin-top: 2%");
-                if (figurePreview) {
-                    img.style.display = 'block';
-                    img.style.minWidth = '0';
-                }
-                
-                // let plotDiv = document.querySelector(`#plotlyFigure${postID}`);
-                // try {
-                //     plotDiv.style.width = "100%";
-                // } catch {};
-            break;
-    }
-
-    if (figureType === 'Interactive' ) {
-        return img.id;
-    }
-
+	if (figureType === 'Interactive') {
+		return img.id;
+	}
 }
-
-  
-  
-  

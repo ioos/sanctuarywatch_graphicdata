@@ -1,4 +1,7 @@
-/** Present the existing tab actions as a native select in mobile modals. */
+/**
+ * Present the existing tab actions as a native select in mobile modals.
+ * @param {*} tabs
+ */
 export function mountModalTopicPicker(tabs) {
 	const doc = tabs.ownerDocument;
 	const view = doc.defaultView;
@@ -49,42 +52,70 @@ export function mountModalTopicPicker(tabs) {
 	const tabRole = tabs.getAttribute('role');
 	let buttons = [];
 	function sync() {
-		const mobile = view.innerWidth <= 768 ||
+		const mobile =
+			view.innerWidth <= 768 ||
 			Boolean(tabs.closest('.gd-mobile-modal-preview')) ||
 			Boolean(view.frameElement && view.mobileBool);
-		buttons = Array.from(tabs.querySelectorAll('.nav-item > button[role="tab"]')).filter(button => (
-			!button.disabled && !button.hidden && !button.parentElement.hidden && button.style.display !== 'none'
-		));
+		buttons = Array.from(
+			tabs.querySelectorAll('.nav-item > button[role="tab"]')
+		).filter(
+			(button) =>
+				!button.disabled &&
+				!button.hidden &&
+				!button.parentElement.hidden &&
+				button.style.display !== 'none'
+		);
 		const showPicker = mobile && buttons.length > 0;
 		picker.hidden = !showPicker;
 		tabs.classList.toggle('gd-modal-topic-mode', showPicker);
 		tabs.setAttribute('role', showPicker ? 'group' : tabRole || 'tablist');
-		if (!showPicker) return;
-
-		const optionsMatch = buttons.length === select.options.length && buttons.every((button, index) =>
-			select.options[index].value === button.id && select.options[index].text === button.textContent.trim()
-		);
-		if (!optionsMatch) {
-			select.replaceChildren(...buttons.map(button => {
-				const option = doc.createElement('option');
-				option.value = button.id;
-				option.text = button.textContent.trim();
-				return option;
-			}));
+		if (!showPicker) {
+			return;
 		}
-		const active = buttons.find(button => button.classList.contains('active'));
+
+		const optionsMatch =
+			buttons.length === select.options.length &&
+			buttons.every(
+				(button, index) =>
+					select.options[index].value === button.id &&
+					select.options[index].text === button.textContent.trim()
+			);
+		if (!optionsMatch) {
+			select.replaceChildren(
+				...buttons.map((button) => {
+					const option = doc.createElement('option');
+					option.value = button.id;
+					option.text = button.textContent.trim();
+					return option;
+				})
+			);
+		}
+		const active = buttons.find((button) =>
+			button.classList.contains('active')
+		);
 		select.value = (active || buttons[0]).id;
 	}
 
 	select.addEventListener('change', () => {
-		buttons.find(button => button.id === select.value)?.click();
+		buttons.find((button) => button.id === select.value)?.click();
 	});
-	const observer = new view.MutationObserver(records => {
-		if (records.some(record => !picker.contains(record.target) && (record.target !== tabs || record.type === 'childList'))) {
+	const observer = new view.MutationObserver((records) => {
+		if (
+			records.some(
+				(record) =>
+					!picker.contains(record.target) &&
+					(record.target !== tabs || record.type === 'childList')
+			)
+		) {
 			sync();
 		}
 	});
-	observer.observe(tabs, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style', 'hidden', 'disabled'] });
+	observer.observe(tabs, {
+		childList: true,
+		subtree: true,
+		attributes: true,
+		attributeFilter: ['class', 'style', 'hidden', 'disabled'],
+	});
 	view.addEventListener('resize', sync);
 	tabs.addEventListener('shown.bs.tab', sync);
 	sync();
@@ -94,8 +125,11 @@ export function mountModalTopicPicker(tabs) {
 		view.removeEventListener('resize', sync);
 		tabs.removeEventListener('shown.bs.tab', sync);
 		tabs.classList.remove('gd-modal-topic-mode');
-		if (tabRole) tabs.setAttribute('role', tabRole);
-		else tabs.removeAttribute('role');
+		if (tabRole) {
+			tabs.setAttribute('role', tabRole);
+		} else {
+			tabs.removeAttribute('role');
+		}
 		picker.remove();
 	};
 }

@@ -10,7 +10,8 @@ import { leafletMapParameterFields } from './leaflet-map-settings.js';
 const DEFAULT_UPLOAD_ACCEPT = '.json, .csv, .geojson';
 
 const moduleData = JSON.parse(
-	document.getElementById('wp-script-module-data-@graphic-data/file-upload')?.textContent || '{}',
+	document.getElementById('wp-script-module-data-@graphic-data/file-upload')
+		?.textContent || '{}'
 );
 let requestVersion = 0;
 
@@ -21,15 +22,21 @@ export async function checkIfFileExistsAndLoadJson() {
 	const settingsRow =
 		button?.closest('.exopite-sof-field') ||
 		document.getElementById('graphGUI')?.closest('.exopite-sof-field');
-	if (!upload || !settingsRow) return;
+	if (!upload || !settingsRow) {
+		return;
+	}
 	button?.remove();
 	const container = settingsRow.querySelector('.exopite-sof-fieldset');
-	if (!container) return;
+	if (!container) {
+		return;
+	}
 	if (document.getElementById('graphType')) {
 		document.getElementById('graphType').dispatchEvent(new Event('change'));
 		return;
 	}
-	const argsField = document.getElementsByName('figure_interactive_arguments')[0];
+	const argsField = document.getElementsByName(
+		'figure_interactive_arguments'
+	)[0];
 	let saved;
 	try {
 		saved = carouselSettings(argsField.value);
@@ -76,7 +83,9 @@ export async function checkIfFileExistsAndLoadJson() {
 	copyButton.className = 'button button-small';
 	copyButton.textContent = copyLabel;
 	copyButton.addEventListener('click', async () => {
-		const text = JSON.stringify(Object.entries(carouselSettings(argsField.value)));
+		const text = JSON.stringify(
+			Object.entries(carouselSettings(argsField.value))
+		);
 		try {
 			await navigator.clipboard.writeText(text);
 			copyButton.textContent = 'Settings copied';
@@ -95,14 +104,19 @@ export async function checkIfFileExistsAndLoadJson() {
 	gui.append(notice);
 	async function configure() {
 		const version = ++requestVersion;
-		document.getElementById('secondaryGraphFields')?.cleanupCaptionEditors?.();
+		document
+			.getElementById('secondaryGraphFields')
+			?.cleanupCaptionEditors?.();
 		document.getElementById('secondaryGraphFields')?.remove();
 		clearPreviousGraphFields();
 		gui.querySelector('.gd-data-metadata')?.remove();
-		const interactive = document.getElementsByName('figure_path')[0]?.value === 'Interactive';
+		const interactive =
+			document.getElementsByName('figure_path')[0]?.value ===
+			'Interactive';
 		settingsRow.style.display = interactive ? 'block' : 'none';
 		upload.style.display =
-			interactive && ![CAROUSEL_TYPE, COMPARISON_TYPE, 'None'].includes(select.value)
+			interactive &&
+			![CAROUSEL_TYPE, COMPARISON_TYPE, 'None'].includes(select.value)
 				? 'block'
 				: 'none';
 		notice.textContent = '';
@@ -124,27 +138,40 @@ export async function checkIfFileExistsAndLoadJson() {
 			carouselParameterFields(argsField.value);
 			return;
 		}
-		if (select.value === 'None') return;
+		if (select.value === 'None') {
+			return;
+		}
 		notice.textContent = isMap
 			? 'Upload a GeoJSON (.geojson) file and save the figure to configure its map layers.'
 			: 'Upload a CSV or JSON file and save the figure to configure its data columns.';
 		const id = document.getElementsByName('post_ID')[0]?.value;
-		if (!id) return;
+		if (!id) {
+			return;
+		}
 		try {
 			const response = await fetch(
 				`${location.origin}/wp-json/wp/v2/figure/${id}?_fields=uploaded_path_json`,
-				{ headers: { 'X-WP-Nonce': moduleData.nonce || '' } },
+				{ headers: { 'X-WP-Nonce': moduleData.nonce || '' } }
 			);
-			if (!response.ok) throw new Error('Could not read the uploaded data path.');
+			if (!response.ok) {
+				throw new Error('Could not read the uploaded data path.');
+			}
 			const meta = await response.json();
-			if (!meta.uploaded_path_json) return;
-			const path = '/wp-content' + meta.uploaded_path_json.split('wp-content')[1];
+			if (!meta.uploaded_path_json) {
+				return;
+			}
+			const path =
+				'/wp-content' + meta.uploaded_path_json.split('wp-content')[1];
 			// A replaced file keeps its URL when the new file has the same name, so always
 			// check with the server rather than reuse a cached copy of the old file.
 			const dataResponse = await fetch(path, { cache: 'no-cache' });
-			if (!dataResponse.ok) throw new Error('Could not load the data file.');
+			if (!dataResponse.ok) {
+				throw new Error('Could not load the data file.');
+			}
 			const data = await dataResponse.json();
-			if (version !== requestVersion) return;
+			if (version !== requestVersion) {
+				return;
+			}
 			if (isMap) {
 				if (!/\.geojson$/i.test(meta.uploaded_path_json.trim())) {
 					notice.textContent =
@@ -160,7 +187,8 @@ export async function checkIfFileExistsAndLoadJson() {
 				? Object.keys(data.features?.[0]?.properties || {})
 				: Object.keys(data.data || {});
 			if (columnNames.length < 2) {
-				notice.textContent = 'The data file must contain at least two columns.';
+				notice.textContent =
+					'The data file must contain at least two columns.';
 				return;
 			}
 			notice.textContent = '';
@@ -168,13 +196,18 @@ export async function checkIfFileExistsAndLoadJson() {
 			secondaryGraphFields(
 				select.value,
 				argsField.value,
-				Object.fromEntries(columnNames.map((name, i) => [i, name])),
+				Object.fromEntries(columnNames.map((name, i) => [i, name]))
 			);
 		} catch (error) {
-			if (version === requestVersion) notice.textContent = error.message;
+			if (version === requestVersion) {
+				notice.textContent = error.message;
+			}
 		}
 	}
-	/** Shows the data file's top-level "metadata" object (CSV/JSON and GeoJSON files alike). */
+	/**
+	 * Shows the data file's top-level "metadata" object (CSV/JSON and GeoJSON files alike).
+	 * @param {*} data
+	 */
 	function showMetadata(data) {
 		const metadata = document.createElement('div');
 		metadata.className = 'gd-data-metadata';
@@ -203,7 +236,9 @@ export async function checkIfFileExistsAndLoadJson() {
 		gui.append(metadata);
 	}
 	select.addEventListener('change', configure);
-	document.getElementsByName('figure_path')[0]?.addEventListener('change', configure);
+	document
+		.getElementsByName('figure_path')[0]
+		?.addEventListener('change', configure);
 	await configure();
 }
 
@@ -211,14 +246,14 @@ export async function checkIfFileExistsAndLoadJson() {
  * Dynamically creates or clears parameter fields based on the selected graph type.
  * Handles the removal of existing fields and updates the UI with new fields as needed.
  *
- * @param {string} graphType             - The type of graph selected by the user (e.g., "None", "Plotly bar graph", "Plotly line graph (time series)").
- * @param {string} interactive_arguments - A string containing saved interactive arguments for pre-filling fields.
- * @param {Object} jsonColumns           - Column names keyed by position.
- * @param {*}      [fileContents]        - Parsed data file; used by map figures, which need the whole GeoJSON.
+ * @param {string} graphType            - The type of graph selected by the user (e.g., "None", "Plotly bar graph", "Plotly line graph (time series)").
+ * @param {string} interactiveArguments - A string containing saved interactive arguments for pre-filling fields.
+ * @param {Object} jsonColumns          - Column names keyed by position.
+ * @param {*}      [fileContents]       - Parsed data file; used by map figures, which need the whole GeoJSON.
  */
 function secondaryGraphFields(
 	graphType,
-	interactive_arguments,
+	interactiveArguments,
 	jsonColumns,
 	fileContents
 ) {
@@ -239,17 +274,17 @@ function secondaryGraphFields(
 		case 'Plotly map':
 			// Clear any previously created graph fields
 			clearPreviousGraphFields();
-			plotlyMapParameterFields(jsonColumns, interactive_arguments);
+			window.plotlyMapParameterFields(jsonColumns, interactiveArguments);
 			break;
 		case 'Plotly bar graph':
 			// Clear any previously created graph fields
 			clearPreviousGraphFields();
-			plotlyBarParameterFields(jsonColumns, interactive_arguments);
+			window.plotlyBarParameterFields(jsonColumns, interactiveArguments);
 			break;
 		case 'Plotly line graph (time series)':
 			// Clear previous fields and create new fields specific to line graphs
 			clearPreviousGraphFields();
-			plotlyLineParameterFields(jsonColumns, interactive_arguments);
+			window.plotlyLineParameterFields(jsonColumns, interactiveArguments);
 			break;
 		case LEAFLET_MAP_GRAPH_TYPE:
 			// Clear any previously created graph fields and build the map layer settings
