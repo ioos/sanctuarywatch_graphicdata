@@ -1,7 +1,7 @@
 import { getModalTabOrder } from './tab-order.js';
 import { mountModalTopicPicker } from './modal-topic-picker.js';
 import { appendModalGoToTop, render_interactive_plots, render_tab_info } from '@graphic-data/figure-render';
-import {  is_mobile, slugify, createAccordionItem, getSceneData, child_obj as sharedChildObj } from '@graphic-data/scene-shared';
+import {  is_mobile, modalTitleSlug, createAccordionItem, getSceneData, child_obj as sharedChildObj } from '@graphic-data/scene-shared';
 
 let unmountTopicPicker;
 
@@ -770,7 +770,7 @@ function create_tabs(iter, tab_id, tab_label, title = "", modal_id, is_first_tab
 
     //tab_id = tab_label.replace(/\s+/g, '_').replace(/[^a-zA-Z0-9_]/g, '_'); //instead of tab id, it should just be the index (figure_data)
     //title = title.replace(/\s+/g, '_').replace(/[^a-zA-Z0-9_]/g, '_');
-    title  = slugify(title);
+    title = modalTitleSlug(title);
     tab_id = iter;
 
     let tab_target = `#${title}-${tab_id}-pane`;

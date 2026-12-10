@@ -5,7 +5,7 @@ import {
     visible_modals, setVisibleModals,
     scene_data, setSceneData,
     getSceneData, deviceDetector,
-    is_mobile, is_touchscreen, slugify, debounce, hexToRgba,
+    is_mobile, is_touchscreen, slugify, modalTitleSlug, debounce, hexToRgba,
     get_mobile_layer, remove_outer_div, createAccordionItem
 } from '@graphic-data/scene-shared';
 import { render_modal } from '@graphic-data/modal-render';
@@ -1986,10 +1986,9 @@ function table_of_contents() {
 		const title = child_obj[key].title;
 		const link = document.createElement('a');
 		// const title_formatted = title.replace(/\s+/g, '_');
-        const title_formatted = slugify(title);
-		link.setAttribute('id', title_formatted);
-
 		const modal = child_obj[key].modal;
+		const title_formatted = modal ? modalTitleSlug(title) : slugify(title);
+		link.setAttribute('id', title_formatted);
 		if (modal) {
 			link.setAttribute('href', `#`); //just added
 			link.classList.add('modal-link');
@@ -2165,12 +2164,10 @@ function list_toc(){
         let title = obj['title']; 
         let link = document.createElement("a");
         let modal = obj['modal'];
-        //let title_formatted = title.replace(/\s+/g, '_')
-        let title_formatted= slugify(title);        
     
         if (modal) {
             link.setAttribute("href", `#`); //just added
-            link.setAttribute("id",title_formatted);
+            link.setAttribute("id", modalTitleSlug(title));
 
             link.classList.add("modal-link");
             link.innerHTML = title;

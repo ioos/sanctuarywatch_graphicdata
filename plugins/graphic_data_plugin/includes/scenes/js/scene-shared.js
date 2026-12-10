@@ -538,6 +538,11 @@ export function decodeHtmlEntities(value) {
 	return textarea.value;
 }
 
+// Modal titles can contain HTML entities from WordPress.
+export function modalTitleSlug(title) {
+	return slugify(decodeHtmlEntities(title));
+}
+
 /**
  * Extracts the tab segment from a URL hash of the form `#section/tab` or `#section/tab?query`.
  *
@@ -983,10 +988,7 @@ export async function handleHashNavigation() {
 			const modalFetchURL  =  protocol + "//" + host  + "/wp-json/wp/v2/modal/" + figureModalNumber;
 			const modalResponse = await fetch(modalFetchURL);
 			const modalData = await modalResponse.json();
-			let modalTitle = modalData.title.rendered;
-			modalTitle = decodeHtmlEntities(modalTitle);
-			// console.log('modalTitle', modalTitle);
-			let modalSlug = slugify(modalTitle);
+			const modalSlug = modalTitleSlug(modalData.title.rendered);
 			// console.log('modalSlug', modalSlug);
 			const modalSceneNumber = modalData.modal_scene;
 
@@ -1044,6 +1046,18 @@ export async function handleHashNavigation() {
 		//MODAL OPEN CONTROL SELECTION 
 		//____________________________
 
+		const modalSlug = modalTitleSlug(modalName);
+		const modalEntries = Object.entries(child_obj ?? {}).filter(([, child]) => child.modal);
+		// Match current slugs first, then accept slugs generated from encoded titles.
+		const modalIcon = linkedModalId != null
+			? modalEntries.find(([, child]) => String(child.modal_id) === String(linkedModalId))
+			: modalEntries.find(([, child]) => modalTitleSlug(child.title) === modalSlug)
+				?? modalEntries.find(([, child]) => slugify(child.title) === modalSlug);
+
+		if (modalIcon) {
+			modalName = modalTitleSlug(modalIcon[1].title);
+		}
+
 		let modName;
 		let modModal;
 		let modNameCapitalized;
@@ -1071,11 +1085,6 @@ export async function handleHashNavigation() {
 			* code-block-container
 			*/
 			// Tiles use the SVG icon key, which can differ from the modal title in the URL.
-			const modalIcon = Object.entries(child_obj ?? {}).find(([, child]) =>
-				child.modal && (linkedModalId != null
-					? String(child.modal_id) === String(linkedModalId)
-					: slugify(child.title) === slugify(modalName))
-			);
 			modName = `${slugify(modalIcon?.[0] ?? modModal)}-container`;
 
 			/*
