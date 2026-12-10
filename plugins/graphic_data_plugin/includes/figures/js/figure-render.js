@@ -11,7 +11,7 @@ import { producePlotlyBarFigure } from '@graphic-data/plotly-bar';
 import { producePlotlyMap } from '@graphic-data/plotly-map';
 import { renderTabulatorFigure } from '@graphic-data/tabulator-table';
 import { renderLeafletMapFigure } from './interactive/leaflet-map.js';
-import { loadPlotlyScript, pinPlotlyModebar, PINNED_PLOTLY_MODEBAR_CLASS, placePlotlyLegend, waitForElementById } from '@graphic-data/plotly-utility';
+import { fitCartesianPlotlyRightMargin, isCartesianPlotlyChart, loadPlotlyScript, pinPlotlyModebar, PINNED_PLOTLY_MODEBAR_CLASS, placePlotlyLegend, waitForElementById } from '@graphic-data/plotly-utility';
 import { is_mobile } from '@graphic-data/scene-shared';
 
 /** Append the modal's return link after the figures in a tab finish rendering. */
@@ -110,19 +110,20 @@ async function renderSavedFigure(
             if (barPlot) pinPlotlyModebar(plotDiv);
 
             const transparent = 'rgba(0, 0, 0, 0)';
+            const savedLayout = fitCartesianPlotlyRightMargin(savedFigure.layout, savedFigure.data);
             const layout = target.closest('[data-graphic-data-alternating-background]')
                 ? {
-                    ...savedFigure.layout,
+                    ...savedLayout,
                     paper_bgcolor: transparent,
                     plot_bgcolor: transparent,
                     modebar: {
-                        ...savedFigure.layout.modebar,
+                        ...savedLayout.modebar,
                         bgcolor: transparent,
                         color: FIGURE_INFO_COLOR,
                         activecolor: '#444444',
                     },
                 }
-                : savedFigure.layout;
+                : savedLayout;
 
             await PlotlyLibrary.newPlot(
                 plotlyDivID,
@@ -310,10 +311,7 @@ export async function render_interactive_plots(tabContentElement, info_obj, targ
         plot.style.setProperty('max-width', '100%', 'important');
         plot.style.height = '400px';
 
-        const isCartesianChart = plot.data?.some(({ type }) =>
-            type === 'bar' || type === 'scatter' || type === 'scattergl'
-        );
-        if (isCartesianChart) {
+        if (isCartesianPlotlyChart(plot.data)) {
             // The figure's 1rem side padding supplies the chart gutters.
             plot.style.paddingInline = '0';
             await view.Plotly.relayout(plot, {

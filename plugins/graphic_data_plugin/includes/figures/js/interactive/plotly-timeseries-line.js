@@ -1,4 +1,5 @@
 import {
+    CARTESIAN_PLOTLY_RIGHT_MARGIN,
     fetchFigureUploadMetadata,
     loadPlotlyScript,
     placePlotlyLegend,
@@ -763,7 +764,7 @@ export async function producePlotlyLineFigure(targetFigureElement, interactive_a
 				yanchor: 'bottom'
 			},
 			autosize: true,
-			margin: { t: 60, b: 60, l: 60, r: 60 },
+			margin: { t: 60, b: 60, l: 60, r: CARTESIAN_PLOTLY_RIGHT_MARGIN },
 			hovermode: 'closest',
 			//width: container.clientWidth, 
 			//height: container.clientHeight,

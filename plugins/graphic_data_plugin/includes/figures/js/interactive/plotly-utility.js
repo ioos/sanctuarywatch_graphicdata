@@ -1,3 +1,21 @@
+export const CARTESIAN_PLOTLY_RIGHT_MARGIN = 25;
+
+export function isCartesianPlotlyChart(traces) {
+	return traces?.some(({ type }) => type === 'bar' || type === 'scatter' || type === 'scattergl');
+}
+
+export function fitCartesianPlotlyRightMargin(layout, traces) {
+	if (!isCartesianPlotlyChart(traces)) return layout;
+
+	return {
+		...layout,
+		margin: {
+			...layout.margin,
+			r: Math.min(layout.margin?.r ?? CARTESIAN_PLOTLY_RIGHT_MARGIN, CARTESIAN_PLOTLY_RIGHT_MARGIN),
+		},
+	};
+}
+
 export const PINNED_PLOTLY_MODEBAR_CLASS = 'gd-plot-with-pinned-modebar';
 export const PINNED_PLOTLY_MODEBAR_CSS = `
 	.js-plotly-plot.${PINNED_PLOTLY_MODEBAR_CLASS} .modebar-container {

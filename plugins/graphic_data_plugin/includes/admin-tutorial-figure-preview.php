@@ -1821,7 +1821,7 @@ class Graphic_Data_Tutorial_Figure_Preview {
 				't' => 60,
 				'b' => 60,
 				'l' => 60,
-				'r' => 60,
+				'r' => 25,
 			),
 			'hovermode'  => 'closest',
 			'cliponaxis' => true,
@@ -2134,7 +2134,7 @@ class Graphic_Data_Tutorial_Figure_Preview {
 				't' => 60,
 				'b' => 60,
 				'l' => 60,
-				'r' => 60,
+				'r' => 25,
 			),
 			'cliponaxis' => true,
 		);

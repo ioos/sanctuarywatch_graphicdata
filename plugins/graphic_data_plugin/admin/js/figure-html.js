@@ -26,7 +26,7 @@ import {
 	enableEvaluationPeriodInfoDismissal,
 } from '../../includes/figures/js/interactive/evaluation-period-trends.js';
 import { enableFigureImageViewer } from '../../includes/figures/js/image-viewer.js';
-import { PINNED_PLOTLY_MODEBAR_CLASS, PINNED_PLOTLY_MODEBAR_CSS, placePlotlyLegend } from '../../includes/figures/js/interactive/plotly-utility.js';
+import { fitCartesianPlotlyRightMargin, PINNED_PLOTLY_MODEBAR_CLASS, PINNED_PLOTLY_MODEBAR_CSS, placePlotlyLegend } from '../../includes/figures/js/interactive/plotly-utility.js';
 import { isComparisonSpec } from '../../includes/figures/js/interactive/image-comparison.js';
 import { isCarouselSpec } from '../../includes/figures/js/interactive/image-carousel.js';
 import { isTabulatorSpec } from '@graphic-data/tabulator-table';
@@ -658,6 +658,8 @@ export async function createFigureHtml(
 				responsive: true
 			}
 		};
+
+		cleanFigure.layout = fitCartesianPlotlyRightMargin(cleanFigure.layout, cleanFigure.data);
 
 		delete cleanFigure.layout.width;
 		delete cleanFigure.layout.height;

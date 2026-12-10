@@ -1,4 +1,5 @@
 import {
+    CARTESIAN_PLOTLY_RIGHT_MARGIN,
     fetchFigureUploadMetadata,
     loadPlotlyScript,
     waitForElementById,
@@ -846,7 +847,7 @@ export async function producePlotlyBarFigure(targetFigureElement, interactive_ar
 				yanchor: 'bottom'
 			},
 			autosize: true,
-			margin: { t: 60, b: 60, l: 60, r: 60 },
+			margin: { t: 60, b: 60, l: 60, r: CARTESIAN_PLOTLY_RIGHT_MARGIN },
 			cliponaxis: true
 		};
 					
