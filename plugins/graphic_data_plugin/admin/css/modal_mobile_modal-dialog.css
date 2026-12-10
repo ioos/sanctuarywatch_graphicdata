@@ -149,6 +149,8 @@ ul {
 
 #inline-modal #myTab.nav-tabs > .nav-item {
   flex: 0 0 auto;
+  width: 100% !important;
+  translate: none !important;
 }
 
 #inline-modal #myTab.nav-tabs .nav-link {

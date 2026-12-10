@@ -307,18 +307,30 @@
     max-width: 100%;
   }
 
-  :where(.modal-content:not(.gd-mobile-modal-preview)) :is(#myTab, .graphic-data-modal-tabs).nav-tabs > :nth-child(3 of .nav-item:not(:has(> .nav-link[style*="display: none"]))):nth-last-child(1 of .nav-item:not(:has(> .nav-link[style*="display: none"]))) {
-    width: calc((100% - var(--modal-tab-gap)) / 2);
+  :where(.modal-content:not(.gd-mobile-modal-preview)) :is(#myTab, .graphic-data-modal-tabs).nav-tabs > :is(:nth-child(1 of .nav-item:not(:has(> .nav-link[style*="display: none"]))):nth-last-child(2 of .nav-item:not(:has(> .nav-link[style*="display: none"]))), :nth-child(2 of .nav-item:not(:has(> .nav-link[style*="display: none"]))):nth-last-child(1 of .nav-item:not(:has(> .nav-link[style*="display: none"]))), :nth-child(1 of .nav-item:not(:has(> .nav-link[style*="display: none"]))):nth-last-child(3 of .nav-item:not(:has(> .nav-link[style*="display: none"]))), :nth-child(2 of .nav-item:not(:has(> .nav-link[style*="display: none"]))):nth-last-child(2 of .nav-item:not(:has(> .nav-link[style*="display: none"]))), :nth-child(3 of .nav-item:not(:has(> .nav-link[style*="display: none"]))):nth-last-child(1 of .nav-item:not(:has(> .nav-link[style*="display: none"]))), :nth-child(1 of .nav-item:not(:has(> .nav-link[style*="display: none"]))):nth-last-child(4 of .nav-item:not(:has(> .nav-link[style*="display: none"]))), :nth-child(2 of .nav-item:not(:has(> .nav-link[style*="display: none"]))):nth-last-child(3 of .nav-item:not(:has(> .nav-link[style*="display: none"]))), :nth-child(3 of .nav-item:not(:has(> .nav-link[style*="display: none"]))):nth-last-child(2 of .nav-item:not(:has(> .nav-link[style*="display: none"]))), :nth-child(4 of .nav-item:not(:has(> .nav-link[style*="display: none"]))):nth-last-child(1 of .nav-item:not(:has(> .nav-link[style*="display: none"])))) {
+    grid-column: 1 / -1;
+    justify-self: center;
+    width: 35%;
   }
 
-  :where(.modal-content:not(.gd-mobile-modal-preview)) :is(#myTab, .graphic-data-modal-tabs).nav-tabs > :where(:nth-child(1 of .nav-item:not(:has(> .nav-link[style*="display: none"]))):nth-last-child(1 of .nav-item:not(:has(> .nav-link[style*="display: none"]))), :nth-child(3 of .nav-item:not(:has(> .nav-link[style*="display: none"]))):nth-last-child(1 of .nav-item:not(:has(> .nav-link[style*="display: none"])))) > .nav-link {
+  :where(.modal-content:not(.gd-mobile-modal-preview)) :is(#myTab, .graphic-data-modal-tabs).nav-tabs > :is(:nth-child(1 of .nav-item:not(:has(> .nav-link[style*="display: none"]))):nth-last-child(2 of .nav-item:not(:has(> .nav-link[style*="display: none"]))), :nth-child(1 of .nav-item:not(:has(> .nav-link[style*="display: none"]))):nth-last-child(3 of .nav-item:not(:has(> .nav-link[style*="display: none"]))), :nth-child(1 of .nav-item:not(:has(> .nav-link[style*="display: none"]))):nth-last-child(4 of .nav-item:not(:has(> .nav-link[style*="display: none"]))), :nth-child(3 of .nav-item:not(:has(> .nav-link[style*="display: none"]))):nth-last-child(2 of .nav-item:not(:has(> .nav-link[style*="display: none"])))) {
+    grid-row: 1;
+    translate: calc(-50% - var(--modal-tab-gap) / 2);
+  }
+
+  :where(.modal-content:not(.gd-mobile-modal-preview)) :is(#myTab, .graphic-data-modal-tabs).nav-tabs > :is(:nth-child(2 of .nav-item:not(:has(> .nav-link[style*="display: none"]))):nth-last-child(1 of .nav-item:not(:has(> .nav-link[style*="display: none"]))), :nth-child(2 of .nav-item:not(:has(> .nav-link[style*="display: none"]))):nth-last-child(2 of .nav-item:not(:has(> .nav-link[style*="display: none"]))), :nth-child(2 of .nav-item:not(:has(> .nav-link[style*="display: none"]))):nth-last-child(3 of .nav-item:not(:has(> .nav-link[style*="display: none"]))), :nth-child(4 of .nav-item:not(:has(> .nav-link[style*="display: none"]))):nth-last-child(1 of .nav-item:not(:has(> .nav-link[style*="display: none"])))) {
+    grid-row: 1;
+    translate: calc(50% + var(--modal-tab-gap) / 2);
+  }
+
+  :where(.modal-content:not(.gd-mobile-modal-preview)) :is(#myTab, .graphic-data-modal-tabs).nav-tabs > :where(:nth-child(1 of .nav-item:not(:has(> .nav-link[style*="display: none"]))):nth-last-child(1 of .nav-item:not(:has(> .nav-link[style*="display: none"])))) > .nav-link {
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
 
-  :where(.modal-content:not(.gd-mobile-modal-preview)) :is(#myTab, .graphic-data-modal-tabs).nav-tabs > :is(:nth-child(1 of .nav-item:not(:has(> .nav-link[style*="display: none"]))):nth-last-child(2 of .nav-item:not(:has(> .nav-link[style*="display: none"]))), :nth-child(2 of .nav-item:not(:has(> .nav-link[style*="display: none"]))):nth-last-child(1 of .nav-item:not(:has(> .nav-link[style*="display: none"]))), :nth-child(1 of .nav-item:not(:has(> .nav-link[style*="display: none"]))):nth-last-child(3 of .nav-item:not(:has(> .nav-link[style*="display: none"]))), :nth-child(2 of .nav-item:not(:has(> .nav-link[style*="display: none"]))):nth-last-child(2 of .nav-item:not(:has(> .nav-link[style*="display: none"]))), :nth-child(1 of .nav-item:not(:has(> .nav-link[style*="display: none"]))):nth-last-child(4 of .nav-item:not(:has(> .nav-link[style*="display: none"]))), :nth-child(2 of .nav-item:not(:has(> .nav-link[style*="display: none"]))):nth-last-child(3 of .nav-item:not(:has(> .nav-link[style*="display: none"]))), :nth-child(3 of .nav-item:not(:has(> .nav-link[style*="display: none"]))):nth-last-child(2 of .nav-item:not(:has(> .nav-link[style*="display: none"]))), :nth-child(4 of .nav-item:not(:has(> .nav-link[style*="display: none"]))):nth-last-child(1 of .nav-item:not(:has(> .nav-link[style*="display: none"])))) {
-    grid-column: span 3;
+  :where(.modal-content:not(.gd-mobile-modal-preview)) :is(#myTab, .graphic-data-modal-tabs).nav-tabs > :is(:nth-child(3 of .nav-item:not(:has(> .nav-link[style*="display: none"]))):nth-last-child(2 of .nav-item:not(:has(> .nav-link[style*="display: none"]))), :nth-child(4 of .nav-item:not(:has(> .nav-link[style*="display: none"]))):nth-last-child(1 of .nav-item:not(:has(> .nav-link[style*="display: none"])))) {
+    grid-row: 2;
   }
 
   /* Center an incomplete second row using the same pill widths. */
