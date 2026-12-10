@@ -13,6 +13,23 @@ export const FIGURE_INFO_TOOLTIP_CSS = `
         }
 `;
 
+export const CONDENSED_FIGURE_RESOURCE_CSS = `
+        .figure-info-resources { display: contents; }
+        .figure-info-resources a {
+            display: inline-flex; align-items: center; gap: 4px;
+            color: ${FIGURE_INFO_COLOR}; font-size: .8em; text-decoration: none; white-space: nowrap;
+        }
+        ${FIGURE_INFO_TOOLTIP_CSS}
+`;
+
+export function figureResourcesAreCondensed(doc) {
+    const setting = 'meta[name="graphic-data-condense-figure-resource-links"][content="1"]';
+    for (let current = doc; current; current = current.defaultView?.frameElement?.ownerDocument) {
+        if (current.querySelector(setting)) return true;
+    }
+    return false;
+}
+
 export const FIGURE_INFO_BAR_CSS = `
         .figure-info-bar { width: 100%; container: figure-info / inline-size; }
         .figure > .separator > hr { margin-block-end: 0; }
@@ -24,9 +41,25 @@ export const FIGURE_INFO_BAR_CSS = `
             display: flex; flex: 1; flex-wrap: wrap; min-width: 0;
             align-items: center; justify-content: flex-end; gap: inherit;
         }
-        .figure-info-resources, .figure-info-actions { display: contents; }
+        .figure-info-actions { display: contents; }
+        ${CONDENSED_FIGURE_RESOURCE_CSS}
         .figure-info-index { text-align: left; white-space: nowrap; }
-        ${FIGURE_INFO_TOOLTIP_CSS}
+        .figure-resource-bar {
+            display: flex; flex-wrap: wrap; align-items: start; justify-content: space-between;
+            gap: 8px 16px; margin-block: 15px; padding: 10px;
+            border: 1px solid lightgrey; border-radius: 6px; background: #e3e3e354;
+        }
+        .figure-resource-bar a {
+            display: inline-flex; align-items: baseline; gap: 4px;
+            min-width: 0; overflow-wrap: anywhere; text-decoration: none;
+        }
+        .figure-resource-bar svg { flex: none; }
+        .figure-resource-bar .figure-info-data { margin-inline-start: auto; }
+        @media (max-width: 768px) {
+            .figure-resource-bar { justify-content: center; }
+            .figure-resource-bar a { text-align: center; }
+            .figure-resource-bar .figure-info-data { margin-inline-start: 0; }
+        }
         @container figure-info (max-width: 36rem) {
             .figure-info-layout {
                 align-items: flex-start;
@@ -40,7 +73,6 @@ export const FIGURE_INFO_BAR_CSS = `
             }
             .figure-info-controls svg { width: 1em; height: 1em; }
             .figure-info-controls .figure-info-close { margin-inline-end: 0 !important; }
-            .figure-info-bar .figure-info-tooltip { left: 0; transform: none; }
         }
 `;
 
@@ -51,6 +83,18 @@ export function ensureFigureInfoBarStyles(doc) {
     style.textContent = FIGURE_INFO_BAR_CSS;
     doc.head.append(style);
 }
+
+function resourceIcon(path) {
+    return `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+        stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+        <path d="${path}"/>
+    </svg>`;
+}
+
+export const FIGURE_RESOURCE_ICONS = {
+    source: resourceIcon('M8 5H5v16h14V5h-3M8 3h8v4H8zM8 11h.01M11 11h5M8 15h.01M11 15h5M8 18h.01M11 18h5'),
+    data: resourceIcon('M4 6a8 3 0 1 0 16 0 8 3 0 1 0 -16 0M4 6v12a8 3 0 0 0 16 0V6M4 12a8 3 0 0 0 16 0'),
+};
 
 function addFigureLinkTooltip(link, text, id) {
     if (typeof text !== 'string' || !text.trim()) return;
@@ -67,12 +111,16 @@ function addFigureLinkTooltip(link, text, id) {
     anchor.append(link, tooltip);
 }
 
-export function createFigureResourceLinks(doc, baseURL, figureKey, { sourceURL, sourceText, dataURL, dataText }) {
+let resourceTooltipID = 0;
+
+export function createFigureResourceLinks(doc, baseURL, { sourceURL, sourceText, dataURL, dataText }, condensed = false) {
     const resources = doc.createElement('div');
-    resources.className = 'figure-info-resources';
-    for (const [label, href, hoverText, className, iconPath] of [
-        ['About', sourceURL, sourceText, 'figure-info-source', 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM12 11v5m0-8h.01'],
-        ['View Data', dataURL, dataText, 'figure-info-data', 'M3 4h18v16H3zM3 10h18M9 10v10M15 10v10'],
+    resources.className = condensed ? 'figure-info-resources' : 'figure-resource-bar';
+    for (const [label, href, linkText, className, icon, condensedIcon] of [
+        ['About', sourceURL, sourceText, 'figure-info-source', FIGURE_RESOURCE_ICONS.source,
+            'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM12 11v5m0-8h.01'],
+        ['View Data', dataURL, dataText, 'figure-info-data', FIGURE_RESOURCE_ICONS.data,
+            'M3 4h18v16H3zM3 10h18M9 10v10M15 10v10'],
     ]) {
         if (typeof href !== 'string' || !href.trim()) continue;
         let url;
@@ -84,19 +132,16 @@ export function createFigureResourceLinks(doc, baseURL, figureKey, { sourceURL, 
         if (url.protocol !== 'https:' && url.protocol !== 'http:') continue;
 
         const link = doc.createElement('a');
-        link.className = className;
+        link.className = condensed ? className : `${className} gray-bar-links`;
         link.href = url.href;
         link.target = '_blank';
         link.rel = 'noopener noreferrer';
-        link.style.cssText = 'display:inline-flex;align-items:center;gap:4px;text-decoration:none;font-size:.8em;white-space:nowrap';
-        link.style.color = FIGURE_INFO_COLOR;
-        link.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-            <path d="${iconPath}"/>
-        </svg>`;
-        link.append(label);
+        link.innerHTML = condensed ? resourceIcon(condensedIcon) : icon;
+        const text = doc.createElement('span');
+        text.textContent = !condensed && typeof linkText === 'string' && linkText.trim() ? linkText.trim() : label;
+        link.append(text);
         resources.append(link);
-        addFigureLinkTooltip(link, hoverText, `${className}-${figureKey}`);
+        if (condensed) addFigureLinkTooltip(link, linkText, `figure-resource-tooltip-${++resourceTooltipID}`);
     }
     return resources;
 }

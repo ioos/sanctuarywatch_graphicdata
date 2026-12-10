@@ -1,3 +1,9 @@
+import {
+	CONDENSED_FIGURE_RESOURCE_CSS,
+	FIGURE_RESOURCE_ICONS,
+	createFigureResourceLinks,
+	figureResourcesAreCondensed,
+} from '../../includes/figures/js/figure-info-bar.js';
 /**
  * Standalone figure HTML.
  *
@@ -19,7 +25,6 @@ import {
 	createEvaluationPeriodTrends,
 	enableEvaluationPeriodInfoDismissal,
 } from '../../includes/figures/js/interactive/evaluation-period-trends.js';
-import { createFigureResourceLinks, FIGURE_INFO_TOOLTIP_CSS } from '../../includes/figures/js/figure-info-bar.js';
 import { enableFigureImageViewer } from '../../includes/figures/js/image-viewer.js';
 import { PINNED_PLOTLY_MODEBAR_CLASS, PINNED_PLOTLY_MODEBAR_CSS, placePlotlyLegend } from '../../includes/figures/js/interactive/plotly-utility.js';
 import { isComparisonSpec } from '../../includes/figures/js/interactive/image-comparison.js';
@@ -207,7 +212,7 @@ export async function createFigureHtml(
 	 * @param {Object} options Link options.
 	 * @param {string} options.url Link URL.
 	 * @param {string} options.text Link text.
-	 * @param {string} options.icon Display icon.
+	 * @param {string} options.icon Trusted SVG icon markup.
 	 * @param {string} options.className Additional CSS class.
 	 *
 	 * @return {string} Link HTML or an empty string.
@@ -229,7 +234,7 @@ export async function createFigureHtml(
 				rel="noopener noreferrer"
 				class="figure-information-link ${escapeHtml(className)}"
 			>
-				<span aria-hidden="true">${escapeHtml(icon)}</span>
+				${icon}
 				<span>${escapeHtml(text)}</span>
 			</a>
 		`;
@@ -1280,7 +1285,7 @@ export async function createFigureHtml(
 		buildInformationLink({
 			url: sourceURL,
 			text: sourceText || 'Source',
-			icon: '\u{1F4CB}',
+			icon: FIGURE_RESOURCE_ICONS.source,
 			className: 'source-link'
 		});
 
@@ -1288,12 +1293,18 @@ export async function createFigureHtml(
 		buildInformationLink({
 			url: dataURL,
 			text: dataText || 'Data',
-			icon: '\u{1F4C1}',
+			icon: FIGURE_RESOURCE_ICONS.data,
 			className: 'data-link'
 		});
 
+	const condensedResources = figureResourcesAreCondensed(document);
+	const resourceLinks = condensedResources
+		? createFigureResourceLinks(document, normalizedRootURL ? normalizedRootURL + '/' : document.baseURI, {
+			sourceURL, sourceText, dataURL, dataText,
+		}, true)
+		: null;
 	const informationBarHTML =
-		sourceLinkHTML || dataLinkHTML
+		!condensedResources && (sourceLinkHTML || dataLinkHTML)
 			? `
 				<div class="figure-information-bar">
 					<div class="figure-information-left">
@@ -1307,30 +1318,14 @@ export async function createFigureHtml(
 			`
 			: '';
 
-	const fullFigure = info_obj.status === 'full_figure';
-	const figureResources = fullFigure
-		? createFigureResourceLinks(document, normalizedRootURL ? normalizedRootURL + '/' : document.baseURI, normalizedFigureID, {
-			sourceURL, sourceText, dataURL, dataText,
-		})
-		: null;
-	for (const link of figureResources?.querySelectorAll('a') ?? []) {
-		link.classList.add('figure-footer-link');
-		link.style.removeProperty('font-size');
-		link.style.removeProperty('color');
-	}
-
 	const visitSiteLinkHTML = `
 		<a href="${safeUrl(normalizedFigureURL)}" target="_blank" rel="noopener noreferrer" class="figure-footer-link">
 			Visit @ ${siteTitle}
 		</a>
 	`;
-	const figureFooterLinksHTML = figureResources?.childElementCount
-		? `<div class="figure-footer-resources">${figureResources.outerHTML}${visitSiteLinkHTML}</div>`
+	const figureFooterLinksHTML = resourceLinks?.childElementCount
+		? `<div class="figure-footer-resources">${resourceLinks.outerHTML}${visitSiteLinkHTML}</div>`
 		: visitSiteLinkHTML;
-	const legacyInformationBarHTML = fullFigure && informationBarHTML
-		? `<!-- ${informationBarHTML.replace(/--/g, '&#45;&#45;')} -->`
-		: informationBarHTML;
-
 	const shortCaptionHTML =
 		shortCaption
 			? `
@@ -1634,24 +1629,29 @@ export async function createFigureHtml(
 						gap: 1rem;
 					}
 
-					.figure-footer-resources {
-						display: flex;
-						flex-wrap: wrap;
-						justify-content: flex-end;
-						align-items: center;
-						gap: .35rem 1rem;
-						margin-inline-start: auto;
-					}
-
-					.figure-footer-resources .figure-info-resources { display: contents; }
-					.figure-footer-resources > .figure-footer-link { margin-inline-start: .5rem; }
-					${figureResources?.childElementCount ? FIGURE_INFO_TOOLTIP_CSS : ''}
-
 					.figure-footer-link {
 						color: rgba(68, 68, 68, 0.55);
 						font-size: 0.8rem;
 						text-decoration: none;
 					}
+
+					${resourceLinks?.childElementCount ? `
+						${CONDENSED_FIGURE_RESOURCE_CSS}
+						.figure-footer-resources {
+							display: flex;
+							flex-wrap: wrap;
+							justify-content: flex-end;
+							align-items: center;
+							gap: 4px 1rem;
+							margin-inline-start: auto;
+						}
+						@media (max-width: 767px) {
+							.figure-footer-resources {
+								gap: clamp(3px, 1.65cqi, 10px);
+							}
+							.figure-footer-resources svg { width: 1em; height: 1em; }
+						}
+					` : ''}
 
 					.figure-footer-link:hover,
 					.figure-footer-link:focus {
@@ -1681,15 +1681,6 @@ export async function createFigureHtml(
 							font-size: min(1rem, 4cqi);
 						}
 
-						.figure-footer-resources {
-							flex-wrap: nowrap;
-							align-items: flex-start;
-							gap: clamp(3px, 1.65cqi, 10px);
-						}
-
-						.figure-footer-resources svg { width: 1em; height: 1em; }
-						.figure-footer-resources > .figure-footer-link { margin-inline-start: 0; }
-
 						.caption {
 							width: 100%;
 							line-height: 1.3;
@@ -1713,17 +1704,15 @@ export async function createFigureHtml(
 						}
 
 						.figure-information-bar {
-							display: flex;
-							justify-content: space-between;
-							align-items: center;
-							gap: 16px;
-							width: 100%;
-							margin: 0 auto;
-							padding: 10px;
-							border: 1px solid lightgrey;
-							border-radius: 6px;
-							background: rgba(227, 227, 227, 0.33);
+							flex-wrap: wrap;
+							justify-content: center;
+							gap: 8px 16px;
 							font-size: .9rem;
+						}
+
+						.figure-information-link {
+							text-align: center;
+							overflow-wrap: anywhere;
 						}
 
 						${mobileCSS}
@@ -1820,7 +1809,7 @@ export async function createFigureHtml(
 						</nav>
 					</div>
 				
-					${legacyInformationBarHTML}
+					${informationBarHTML}
 
 					<header>
 						<div class="figureTitle">

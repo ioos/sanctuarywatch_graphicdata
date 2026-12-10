@@ -10,7 +10,7 @@
 }
 
 :is(#accordion-container, #title-container, .graphic-data-modal-accordion) .accordion-item + .accordion-item {
-  margin-block-start: 0.75rem;
+  margin-block-start: 0.25rem;
 }
 
 :is(#accordion-container, #title-container, .graphic-data-modal-accordion) .accordion-header > .accordion-button {
@@ -61,4 +61,8 @@
 
 :is(#accordion-container, #title-container, .graphic-data-modal-accordion) .accordion-item .accordion-body {
   padding: 1rem 1.125rem;
+}
+
+.modal-content :is(#accordion-container, .graphic-data-modal-accordion) .accordion-body {
+  background-color: #f2f2f2;
 }

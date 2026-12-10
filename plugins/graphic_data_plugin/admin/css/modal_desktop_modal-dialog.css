@@ -215,7 +215,7 @@
 }
 
 #inline-modal #accordion-container,
-#inline-modal #accordion-container :is(.accordion-item, .accordion-body) {
+#inline-modal #accordion-container .accordion-item {
   background-color: transparent;
 }
 

@@ -5,6 +5,7 @@ import { producePlotlyLineFigure } from '@graphic-data/plotly-timeseries-line';
 import { producePlotlyBarFigure } from '@graphic-data/plotly-bar';
 import { render_tab_info } from '@graphic-data/figure-render';
 import { render_interactive_plots } from '@graphic-data/figure-render';
+import { ensureFigureInfoBarStyles } from '../../../includes/figures/js/figure-info-bar.js';
 import { ensureTabulatorStyles } from '@graphic-data/tabulator-table';
 import { ensureLeafletStyles } from '../../../includes/figures/js/interactive/leaflet-map.js';
 import { is_mobile } from '@graphic-data/scene-shared';
@@ -535,6 +536,7 @@ export default function Edit({ attributes, setAttributes, clientId }) {
 				}
 
 				if (isIframeEditor && stagingHost) {
+					ensureFigureInfoBarStyles(targetDocument);
 					previewElement.appendChild(containerDiv);
 					stagingHost.remove();
 					stagingHost = null;

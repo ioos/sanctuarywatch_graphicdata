@@ -166,6 +166,15 @@ class Graphic_Data_Settings_Page {
 			[ 'label_for' => 'modal-figure-alternate-backgrounds' ]
 		);
 
+		add_settings_field(
+			'condense_figure_resource_links',
+			'Figure resource links',
+			[ $this, 'figure_resource_links_field_callback' ],
+			'theme_settings',
+			'settings_section',
+			[ 'label_for' => 'condense-figure-resource-links' ]
+		);
+
 		// Google Analytics/Tags section.
 		add_settings_section(
 			'google_settings_section',
@@ -349,6 +358,7 @@ class Graphic_Data_Settings_Page {
 		$sanitized['show_admin_post_ids'] = (bool) ( $input['show_admin_post_ids'] ?? self::show_admin_post_ids() );
 		$sanitized['modal_figure_alternate_backgrounds'] = ! empty( $input['modal_figure_alternate_backgrounds'] );
 		$sanitized['modal_figure_background_color'] = $this->sanitize_modal_figure_background_color( $input['modal_figure_background_color'] ?? '' );
+		$sanitized['condense_figure_resource_links'] = ! empty( $input['condense_figure_resource_links'] );
 
 		// The class that define the tutorial content for the plugin.
 		require_once plugin_dir_path( __DIR__ ) . 'includes/admin-tutorial-content.php';
@@ -425,6 +435,28 @@ class Graphic_Data_Settings_Page {
 	private function get_graphic_data_settings(): array {
 		$options = get_option( 'graphic_data_settings', [] );
 		return is_array( $options ) ? $options : [];
+	}
+
+	public function print_figure_resource_links_setting(): void {
+		if ( ! empty( $this->get_graphic_data_settings()['condense_figure_resource_links'] ) ) {
+			echo '<meta name="graphic-data-condense-figure-resource-links" content="1">' . "\n";
+		}
+	}
+
+	public function figure_resource_links_field_callback(): void {
+		$options = $this->get_graphic_data_settings();
+		?>
+		<label>
+			<input type="checkbox" id="condense-figure-resource-links" name="graphic_data_settings[condense_figure_resource_links]" value="1" aria-describedby="condense-figure-resource-links-description" <?php checked( ! empty( $options['condense_figure_resource_links'] ) ); ?>>
+			Condense Monitoring Program and Data links into the figure info bar.
+		</label>
+		<p class="description" id="condense-figure-resource-links-description">
+			Leave unchecked to keep the separate gray bar (default).
+			After turning this setting on or off, save your changes and go to
+			<a href="<?php echo esc_url( admin_url( 'admin.php?page=graphic-data-content-transfer#graphic-data-transfer-rebuild' ) ); ?>">Graphic Data &gt; Content Transfer &gt; Standalone figure HTML</a>.
+			Select <strong>every Figure</strong> and click <strong>Rebuild</strong> to update existing standalone HTML files.
+		</p>
+		<?php
 	}
 
 	/**

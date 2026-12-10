@@ -1242,7 +1242,7 @@ body > nav{
 :is(#accordion-container, #title-container) .accordion-item {
   --gd-accordion-radius: 0.75rem;
   --gd-accordion-border-color: var(--bs-border-color, #cbd2d9);
-  margin-block-start: 0.75rem;
+  margin-block-start: 0.25rem;
   border: 1px solid var(--gd-accordion-border-color);
   border-radius: var(--gd-accordion-radius);
 }
@@ -1291,6 +1291,10 @@ body > nav{
 
 :is(#accordion-container, #title-container) .accordion-item .accordion-body {
   padding-inline: 1.125rem;
+}
+
+#myModal #accordion-container .accordion-body {
+  background-color: #f2f2f2;
 }
 
 /* footer components */

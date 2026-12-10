@@ -2,7 +2,7 @@ import {
     createEvaluationPeriodTrends,
     mountEvaluationPeriodTrends,
 } from './interactive/evaluation-period-trends.js';
-import { createFigureResourceLinks, ensureFigureInfoBarStyles, FIGURE_INFO_COLOR } from './figure-info-bar.js';
+import { createFigureResourceLinks, figureResourcesAreCondensed, ensureFigureInfoBarStyles, FIGURE_INFO_COLOR } from './figure-info-bar.js';
 import { enableFigureImageViewer } from './image-viewer.js';
 import { renderComparisonFigure } from './interactive/image-comparison.js';
 import { renderCarouselFigure } from './interactive/image-carousel.js';
@@ -678,10 +678,18 @@ export async function render_tab_info(tabContentElement, tabContentContainer, in
     //const figureDiv = document.createElement('div');
     const figureDiv = tableRowDiv;
     figureDiv.classList.add('figure');
-    const uniqueHash_figureDiv = window.crypto?.randomUUID?.() ||`${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
     figureDiv.id = `figure-${postID}`;
 
 
+
+    const resourceDocument = figureDiv.ownerDocument;
+    const condensedResources = figureResourcesAreCondensed(resourceDocument);
+    const resourceBar = createFigureResourceLinks(resourceDocument, resourceDocument.baseURI, {
+        sourceURL: info_obj.scienceLink,
+        sourceText: info_obj.scienceText,
+        dataURL: info_obj.dataLink,
+        dataText: info_obj.dataText,
+    }, condensedResources);
 
     // Build the figure info bar.
     const figurePreview = info_obj.isFigurePreview === true;
@@ -945,12 +953,6 @@ export async function render_tab_info(tabContentElement, tabContentContainer, in
         const figureLinkControls = document.createElement('div');
         figureLinkControls.className = 'figure-info-controls';
         const doc = figureDiv.ownerDocument;
-        const resourceLinks = createFigureResourceLinks(doc, doc.baseURI, uniqueHash_figureDiv, {
-            sourceURL: info_obj.scienceLink,
-            sourceText: info_obj.scienceText,
-            dataURL: info_obj.dataLink,
-            dataText: info_obj.dataText,
-        });
         const figureActions = document.createElement('div');
         figureActions.className = 'figure-info-actions';
 
@@ -966,7 +968,10 @@ export async function render_tab_info(tabContentElement, tabContentContainer, in
             figureActions.append(shareDropdown);
         }
         figureActions.append(closeControl);
-        figureLinkControls.append(resourceLinks, figureActions);
+        if (condensedResources && resourceBar.childElementCount) {
+            figureLinkControls.append(resourceBar);
+        }
+        figureLinkControls.append(figureActions);
 
         // Check the signed-in user's permissions without delaying figure rendering.
         const editConfigElement = doc.getElementById('graphic-data-figure-edit-config');
@@ -1036,6 +1041,24 @@ export async function render_tab_info(tabContentElement, tabContentContainer, in
                     shareDropdown.removeAttribute('open');
                 }
             });
+        }
+    }
+
+    if (resourceBar.childElementCount && !resourceBar.parentNode) {
+        ensureFigureInfoBarStyles(resourceDocument);
+        if (condensedResources) {
+            const infoBar = resourceDocument.createElement('div');
+            const layout = resourceDocument.createElement('div');
+            const controls = resourceDocument.createElement('div');
+            infoBar.className = 'figure-info-bar';
+            layout.className = 'figure-info-layout';
+            controls.className = 'figure-info-controls';
+            controls.append(resourceBar);
+            layout.append(controls);
+            infoBar.append(layout);
+            figureDiv.append(infoBar);
+        } else {
+            figureDiv.append(resourceBar);
         }
     }
 
@@ -1338,7 +1361,7 @@ export async function render_tab_info(tabContentElement, tabContentContainer, in
     tabContentElement.appendChild(figureDiv);
     tabContentContainer.appendChild(tabContentElement); 
 
-    // Register only the figure links rendered in the info bar.
+    // Register only the rendered figure resource links.
     for (const [selector, eventName] of [
         ['.figure-info-source', 'graphic-data:setupFigureScienceLinkTracking'],
         ['.figure-info-data', 'graphic-data:setupFigureDataLinkTracking'],
