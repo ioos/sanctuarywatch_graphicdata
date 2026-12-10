@@ -307,6 +307,10 @@
     max-width: 100%;
   }
 
+  :where(.modal-content:not(.gd-mobile-modal-preview)) :is(#myTab, .graphic-data-modal-tabs).nav-tabs > :nth-child(3 of .nav-item:not(:has(> .nav-link[style*="display: none"]))):nth-last-child(1 of .nav-item:not(:has(> .nav-link[style*="display: none"]))) {
+    width: calc((100% - var(--modal-tab-gap)) / 2);
+  }
+
   :where(.modal-content:not(.gd-mobile-modal-preview)) :is(#myTab, .graphic-data-modal-tabs).nav-tabs > :where(:nth-child(1 of .nav-item:not(:has(> .nav-link[style*="display: none"]))):nth-last-child(1 of .nav-item:not(:has(> .nav-link[style*="display: none"]))), :nth-child(3 of .nav-item:not(:has(> .nav-link[style*="display: none"]))):nth-last-child(1 of .nav-item:not(:has(> .nav-link[style*="display: none"])))) > .nav-link {
     white-space: nowrap;
     overflow: hidden;

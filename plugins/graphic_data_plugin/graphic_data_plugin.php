@@ -211,16 +211,19 @@ function graphic_data_ensure_public_data_dir() {
  */
 function graphic_data_register_blocks() {
 	register_block_type( __DIR__ . '/blocks/insert-figure/build' );
-	$figure_modebar_styles = 'blocks/insert-figure/src/modebar.css';
-	wp_enqueue_block_style(
-		'create-block/graphic-data-insert-figure',
-		array(
-			'handle' => 'graphic-data-figure-modebar',
-			'src'    => plugins_url( $figure_modebar_styles, __FILE__ ),
-			'path'   => __DIR__ . '/' . $figure_modebar_styles,
-			'ver'    => filemtime( __DIR__ . '/' . $figure_modebar_styles ),
-		)
-	);
+	$figure_modebar_styles = 'public/modebar.css';
+	$figure_modebar_path   = __DIR__ . '/' . $figure_modebar_styles;
+	if ( is_file( $figure_modebar_path ) ) {
+		wp_enqueue_block_style(
+			'create-block/graphic-data-insert-figure',
+			array(
+				'handle' => 'graphic-data-figure-modebar',
+				'src'    => plugins_url( $figure_modebar_styles, __FILE__ ),
+				'path'   => $figure_modebar_path,
+				'ver'    => filemtime( $figure_modebar_path ),
+			)
+		);
+	}
 	register_block_type( __DIR__ . '/blocks/insert-modal/build' );
 	register_block_type( __DIR__ . '/blocks/insert-scene/build' );
 	register_block_type( __DIR__ . '/blocks/insert-instance/build' );
