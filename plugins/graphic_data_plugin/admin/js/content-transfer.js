@@ -881,7 +881,8 @@ function setUpImport(section) {
 	 */
 	async function checkAddresses(token, total, element, reviewing) {
 		const failed = [];
-		for (let next = 0; next < total; ) {
+		let next = 0;
+		while (next < total) {
 			const progress = document.createElement('p');
 			progress.className = 'description';
 			progress.textContent =

@@ -18,7 +18,9 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v5
         with:
-          node-version: '22'
+          # Node 24 ships npm 11, which wrote package-lock.json; npm 10 (Node 22)
+          # resolves peer dependencies differently and rejects that lockfile.
+          node-version: '24'
 
       - name: Cache node modules
         uses: actions/cache@v5
@@ -28,8 +30,10 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-node-
 
+      # Installs the exact versions in package-lock.json, so CI lints with the
+      # same ESLint and Prettier as local machines.
       - name: Install dependencies
-        run: npm install
+        run: npm ci
 
       - name: Run ESLint on JavaScript files
         run: npm run lint:js
