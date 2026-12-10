@@ -129,6 +129,7 @@ class Graphic_Data_Tutorial_Figure_Preview {
 		$figure_content_element_id = "figure-content-{$normalized_figure_id}";
 
 		$figure_title = self::get_info_value( $info_obj, array( 'figureTitle', 'figure_title', 'title' ), '' );
+		$title_size   = 'yes' === self::get_info_value( $info_obj, array( 'figure_title_large' ), '' ) ? '1.25rem' : '1rem';
 
 		$requested_figure_type = self::get_info_value( $info_obj, array( 'figureType', 'figure_type' ), $figure_type );
 
@@ -313,7 +314,7 @@ class Graphic_Data_Tutorial_Figure_Preview {
 							border: 1px solid lightgrey;
 							border-radius: 6px;
 							background: rgba(227, 227, 227, 0.33);
-							font-size: 1.2rem;
+							font-size: 1rem;
 						}
 
 						.figure-information-left,
@@ -344,7 +345,7 @@ class Graphic_Data_Tutorial_Figure_Preview {
 							margin-top: 15px;
 							margin-bottom: 2px;
 							text-align: center;
-							font-size: 1rem;
+							font-size: {$title_size};
 							font-weight: 500;
 						}
 
@@ -514,7 +515,7 @@ class Graphic_Data_Tutorial_Figure_Preview {
 
 						{$desktop_css_raw}
 
-						@media screen and (max-width: 767px) {
+						@media screen and (max-width: 768px) {
 							.figure-embed-document {
 								padding-block: 8px;
 							}
@@ -523,7 +524,7 @@ class Graphic_Data_Tutorial_Figure_Preview {
 								align-items: flex-start;
 								flex-direction: column;
 								gap: 8px;
-								font-size: 1rem;
+								font-size: .9rem;
 							}
 
 							.figure-information-right {
@@ -620,8 +621,6 @@ class Graphic_Data_Tutorial_Figure_Preview {
 						data-figure-id="{$figure_id_esc}"
 						data-figure-type="{$figure_type_esc}"
 					>
-						{$information_bar_html}
-
 						<header>
 							<div class="figureTitle">
 								{$title_esc}
@@ -631,6 +630,8 @@ class Graphic_Data_Tutorial_Figure_Preview {
 								{$figure_type_esc}
 							</span>
 						</header>
+
+						{$information_bar_html}
 
 						<section
 							class="figure-content-wrapper figure-content-{$figure_type_class_esc}"

@@ -161,7 +161,10 @@ ul {
 #myTab.nav-tabs .nav-link.active,
 #inline-modal .modal-content #myTab.nav-tabs > .nav-item > .nav-link.active {
   background-color: var(--gd-modal-control-background, #03386c) !important;
+  border-width: 2.5px;
   border-color: var(--gd-modal-control-background, #03386c);
+  border-color: color-mix(in srgb, var(--gd-modal-control-background, #03386c) 24%, white);
+  border-color: oklch(from var(--gd-modal-control-background, #03386c) calc(l + (1 - l) * 0.76) c h);
   color: var(--gd-modal-control-text, #fff) !important;
   font-weight: 550 !important;
 }

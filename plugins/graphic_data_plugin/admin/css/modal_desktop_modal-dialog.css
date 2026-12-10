@@ -199,7 +199,10 @@
 
 :where(.modal-content) :is(#myTab, .graphic-data-modal-tabs).nav-tabs .nav-link.active {
   background-color: var(--gd-modal-control-background, #03386c);
+  border-width: 2.5px;
   border-color: var(--gd-modal-control-background, #03386c);
+  border-color: color-mix(in srgb, var(--gd-modal-control-background, #03386c) 24%, white);
+  border-color: oklch(from var(--gd-modal-control-background, #03386c) calc(l + (1 - l) * 0.76) c h);
   color: var(--gd-modal-control-text, #fff) !important;
   font-weight: 550;
   opacity: 1;
@@ -261,7 +264,7 @@
     grid-template-columns: repeat(6, minmax(0, 1fr));
     grid-auto-rows: 1fr;
     gap: var(--modal-tab-row-gap) var(--modal-tab-gap);
-    padding-inline: 10px;
+    padding-inline: calc(10px + (98% - var(--gd-desktop-modal-tab-row-width, 98%)) / 2);
     width: 98%;
     margin-inline: auto !important;
     height: auto;
@@ -280,9 +283,9 @@
 
   :where(.modal-content:not(.gd-mobile-modal-preview)) :is(#myTab, .graphic-data-modal-tabs).nav-tabs .nav-link {
     height: auto;
-    min-height: calc(2lh + 24px);
+    min-height: var(--gd-desktop-modal-tab-min-height, calc(2lh + 24px));
     margin-bottom: 0;
-    padding: 10px clamp(8px, 1.4vw, 22px);
+    padding: var(--gd-desktop-modal-tab-padding-block, 10px) var(--gd-desktop-modal-tab-padding-inline, clamp(8px, 1.4vw, 22px));
     border: 2px solid var(--bs-border-color, #cbd2d9);
     line-height: 1.25;
     white-space: normal;

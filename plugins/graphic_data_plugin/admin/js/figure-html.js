@@ -1436,7 +1436,7 @@ export async function createFigureHtml(
 						border: 1px solid lightgrey;
 						border-radius: 6px;
 						background: rgba(227, 227, 227, 0.33);
-						font-size: 1.2rem;
+						font-size: 1rem;
 					}
 
 					.figure-information-left,
@@ -1663,7 +1663,7 @@ export async function createFigureHtml(
 
 					${desktopCSS}
 
-					@media screen and (max-width: 767px) {
+					@media screen and (max-width: 768px) {
 						.figure-embed-document {
 							padding-block: 8px;
 						}
@@ -1811,8 +1811,6 @@ export async function createFigureHtml(
 						</nav>
 					</div>
 				
-					${informationBarHTML}
-
 					<header>
 						<div class="figureTitle">
 							${escapeHtml(figureTitle)}
@@ -1822,6 +1820,8 @@ export async function createFigureHtml(
 							${escapeHtml(normalizedFigureType)}
 						</span>
 					</header>
+
+					${informationBarHTML}
 
 					<section
 						class="figure-content-wrapper figure-content-${escapeHtml(

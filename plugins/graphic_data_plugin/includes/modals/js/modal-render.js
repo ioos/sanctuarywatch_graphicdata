@@ -31,12 +31,23 @@ let unmountTopicPicker;
  */
 export function render_modal(key, obj, modal_obj){
 
-    // Inline modals render in a same-origin iframe with its own stylesheets.
-    const hostDocument = window.frameElement?.ownerDocument;
-    if (hostDocument) {
-        const hostStyles = hostDocument.defaultView.getComputedStyle(hostDocument.documentElement);
-        for (const property of ['--gd-modal-control-background', '--gd-modal-control-text']) {
-            document.documentElement.style.setProperty(property, hostStyles.getPropertyValue(property).trim());
+    // Inline modals can be nested inside the block editor's canvas iframe.
+    const hostStyles = [];
+    for (let frame = window.frameElement; frame; frame = frame.ownerDocument.defaultView.frameElement) {
+        const host = frame.ownerDocument;
+        hostStyles.push(host.defaultView.getComputedStyle(host.documentElement));
+    }
+    if (hostStyles.length > 0) {
+        for (const property of [
+            '--gd-modal-control-background',
+            '--gd-modal-control-text',
+            '--gd-desktop-modal-tab-padding-block',
+            '--gd-desktop-modal-tab-padding-inline',
+            '--gd-desktop-modal-tab-min-height',
+            '--gd-desktop-modal-tab-row-width',
+        ]) {
+            const value = hostStyles.map(style => style.getPropertyValue(property).trim()).find(Boolean);
+            document.documentElement.style.setProperty(property, value || '');
         }
     }
 

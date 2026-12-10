@@ -48,15 +48,16 @@ export const FIGURE_INFO_BAR_CSS = `
             display: flex; flex-wrap: wrap; align-items: start; justify-content: space-between;
             gap: 8px 16px; margin-block: 15px; padding: 10px;
             border: 1px solid lightgrey; border-radius: 6px; background: #e3e3e354;
+            font-size: 1rem;
         }
         .figure-resource-bar a {
             display: inline-flex; align-items: baseline; gap: 4px;
-            min-width: 0; overflow-wrap: anywhere; text-decoration: none;
+            min-width: 0; overflow-wrap: anywhere; text-decoration: none; font-size: inherit;
         }
         .figure-resource-bar svg { flex: none; }
         .figure-resource-bar .figure-info-data { margin-inline-start: auto; }
         @media (max-width: 768px) {
-            .figure-resource-bar { justify-content: center; }
+            .figure-resource-bar { justify-content: center; font-size: .9rem; }
             .figure-resource-bar a { text-align: center; }
             .figure-resource-bar .figure-info-data { margin-inline-start: 0; }
         }

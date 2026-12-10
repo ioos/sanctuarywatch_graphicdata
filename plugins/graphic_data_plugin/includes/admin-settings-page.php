@@ -18,6 +18,12 @@ class Graphic_Data_Settings_Page {
 
 	private const DEFAULT_MODAL_FIGURE_BACKGROUND = '#f1f4fa';
 
+	private const DESKTOP_MODAL_TAB_SIZES = [
+		'large'  => [ '10px', 'clamp(8px, 1.4vw, 22px)', 'calc(2lh + 24px)', '98%' ],
+		'medium' => [ '7px', 'clamp(7px, 1.2vw, 16px)', 'calc(2lh + 12px)', '88%' ],
+		'small'  => [ '4px', 'clamp(6px, 1vw, 12px)', '2lh', '76%' ],
+	];
+
 	/**
 	 * Enqueues the Plotly time series line chart settings script.
 	 *
@@ -155,6 +161,15 @@ class Graphic_Data_Settings_Page {
 			[ $this, 'front_page_break_text_field_callback' ],
 			'theme_settings',
 			'settings_section'
+		);
+
+		add_settings_field(
+			'desktop_modal_tab_size',
+			'Desktop modal tab size',
+			[ $this, 'desktop_modal_tab_size_field_callback' ],
+			'theme_settings',
+			'settings_section',
+			[ 'label_for' => 'desktop-modal-tab-size' ]
 		);
 
 		add_settings_field(
@@ -356,6 +371,7 @@ class Graphic_Data_Settings_Page {
 		$sanitized['tutorial_content'] = isset( $input['tutorial_content'] ) ? (bool) $input['tutorial_content'] : false;
 		$sanitized['links_new_tab_by_default'] = isset( $input['links_new_tab_by_default'] ) ? (bool) $input['links_new_tab_by_default'] : false;
 		$sanitized['show_admin_post_ids'] = (bool) ( $input['show_admin_post_ids'] ?? self::show_admin_post_ids() );
+		$sanitized['desktop_modal_tab_size'] = $this->normalize_desktop_modal_tab_size( $input['desktop_modal_tab_size'] ?? $this->get_desktop_modal_tab_size() );
 		$sanitized['modal_figure_alternate_backgrounds'] = ! empty( $input['modal_figure_alternate_backgrounds'] );
 		$sanitized['modal_figure_background_color'] = $this->sanitize_modal_figure_background_color( $input['modal_figure_background_color'] ?? '' );
 		$sanitized['condense_figure_resource_links'] = ! empty( $input['condense_figure_resource_links'] );
@@ -435,6 +451,40 @@ class Graphic_Data_Settings_Page {
 	private function get_graphic_data_settings(): array {
 		$options = get_option( 'graphic_data_settings', [] );
 		return is_array( $options ) ? $options : [];
+	}
+
+	private function normalize_desktop_modal_tab_size( $size ): string {
+		return is_string( $size ) && isset( self::DESKTOP_MODAL_TAB_SIZES[ $size ] ) ? $size : 'large';
+	}
+
+	private function get_desktop_modal_tab_size(): string {
+		return $this->normalize_desktop_modal_tab_size( $this->get_graphic_data_settings()['desktop_modal_tab_size'] ?? 'large' );
+	}
+
+	public function desktop_modal_tab_size_field_callback(): void {
+		$size = $this->get_desktop_modal_tab_size();
+		?>
+		<select id="desktop-modal-tab-size" name="graphic_data_settings[desktop_modal_tab_size]" aria-describedby="desktop-modal-tab-size-description">
+			<option value="large" <?php selected( $size, 'large' ); ?>>Large</option>
+			<option value="medium" <?php selected( $size, 'medium' ); ?>>Medium</option>
+			<option value="small" <?php selected( $size, 'small' ); ?>>Small</option>
+		</select>
+		<p class="description" id="desktop-modal-tab-size-description">Controls the width, padding, and minimum height of desktop modal topic buttons. Large is the default.</p>
+		<?php
+	}
+
+	public function print_desktop_modal_tab_size(): void {
+		[ $padding_block, $padding_inline, $min_height, $row_width ] = self::DESKTOP_MODAL_TAB_SIZES[ $this->get_desktop_modal_tab_size() ];
+		?>
+		<style id="graphic-data-desktop-modal-tab-size">
+			:root {
+				--gd-desktop-modal-tab-padding-block: <?php echo esc_html( $padding_block ); ?>;
+				--gd-desktop-modal-tab-padding-inline: <?php echo esc_html( $padding_inline ); ?>;
+				--gd-desktop-modal-tab-min-height: <?php echo esc_html( $min_height ); ?>;
+				--gd-desktop-modal-tab-row-width: <?php echo esc_html( $row_width ); ?>;
+			}
+		</style>
+		<?php
 	}
 
 	public function print_figure_resource_links_setting(): void {

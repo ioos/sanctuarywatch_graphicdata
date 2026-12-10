@@ -305,6 +305,8 @@ class Graphic_Data_Plugin {
 
 		// Load class and functions associated with the Settings Page.
 		$plugin_admin_settings_page = new Graphic_Data_Settings_Page();
+		$this->loader->add_action( 'wp_head', $plugin_admin_settings_page, 'print_desktop_modal_tab_size' );
+		$this->loader->add_action( 'admin_head', $plugin_admin_settings_page, 'print_desktop_modal_tab_size' );
 		$this->loader->add_action( 'wp_head', $plugin_admin_settings_page, 'print_figure_resource_links_setting' );
 		$this->loader->add_action( 'admin_head', $plugin_admin_settings_page, 'print_figure_resource_links_setting' );
 		$this->loader->add_filter( 'script_module_data_@graphic-data/figure-render', $plugin_admin_settings_page, 'add_figure_render_settings' );

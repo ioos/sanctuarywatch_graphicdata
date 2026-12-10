@@ -1042,22 +1042,18 @@ export async function render_tab_info(tabContentElement, tabContentContainer, in
         }
     }
 
-    if (resourceBar.childElementCount && !resourceBar.parentNode) {
+    if (condensedResources && resourceBar.childElementCount && !resourceBar.parentNode) {
         ensureFigureInfoBarStyles(resourceDocument);
-        if (condensedResources) {
-            const infoBar = resourceDocument.createElement('div');
-            const layout = resourceDocument.createElement('div');
-            const controls = resourceDocument.createElement('div');
-            infoBar.className = 'figure-info-bar';
-            layout.className = 'figure-info-layout';
-            controls.className = 'figure-info-controls';
-            controls.append(resourceBar);
-            layout.append(controls);
-            infoBar.append(layout);
-            figureDiv.append(infoBar);
-        } else {
-            figureDiv.append(resourceBar);
-        }
+        const infoBar = resourceDocument.createElement('div');
+        const layout = resourceDocument.createElement('div');
+        const controls = resourceDocument.createElement('div');
+        infoBar.className = 'figure-info-bar';
+        layout.className = 'figure-info-layout';
+        controls.className = 'figure-info-controls';
+        controls.append(resourceBar);
+        layout.append(controls);
+        infoBar.append(layout);
+        figureDiv.append(infoBar);
     }
 
     //CREATE THE FIGURE TITLE
@@ -1077,12 +1073,15 @@ export async function render_tab_info(tabContentElement, tabContentContainer, in
             figureTitle.classList.add('figure-title-bold');
             figureTitle.style.fontWeight = '700';
         }
-        if (info_obj.figure_title_large === 'yes') {
-            figureTitle.style.fontSize = '1.25rem';
-        }
+        figureTitle.style.fontSize = info_obj.figure_title_large === 'yes' ? '1.25rem' : '1rem';
         figureDiv.appendChild(figureTitle);
     } 
 
+
+    if (!condensedResources && resourceBar.childElementCount) {
+        ensureFigureInfoBarStyles(resourceDocument);
+        figureDiv.append(resourceBar);
+    }
 
     //CREATE THE FIGURE
     let img;
