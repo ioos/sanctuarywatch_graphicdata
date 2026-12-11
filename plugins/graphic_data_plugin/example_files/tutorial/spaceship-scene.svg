@@ -12015,5 +12015,6 @@
     <text font-family="Arial-BoldMT, Arial, sans-serif" font-size="30" font-weight="700" fill="#fff" stroke="#2b2138" stroke-width="5" stroke-linejoin="round" paint-order="stroke" text-anchor="middle"><tspan x="785" y="982">Slider</tspan></text>
     <text font-family="Arial-BoldMT, Arial, sans-serif" font-size="30" font-weight="700" fill="#1e1d23" stroke="#f6e7c6" stroke-width="5" stroke-linejoin="round" paint-order="stroke" text-anchor="middle"><tspan x="1005" y="982">Gallery</tspan></text>
     <text font-family="Arial-BoldMT, Arial, sans-serif" font-size="30" font-weight="700" fill="#1e1d23" stroke="#f6e7c6" stroke-width="5" stroke-linejoin="round" paint-order="stroke" text-anchor="middle"><tspan x="1245" y="986">Interactive</tspan><tspan x="1245" y="1017">Bar Chart</tspan></text>
+    <text font-family="Arial-BoldMT, Arial, sans-serif" font-size="30" font-weight="700" fill="#1e1d23" stroke="#f6e7c6" stroke-width="5" stroke-linejoin="round" paint-order="stroke" text-anchor="middle"><tspan x="1292" y="706">Nothing</tspan></text>
   </g>
 </svg>
