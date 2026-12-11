@@ -65,6 +65,13 @@ function makeSelect(id, options, fallback) {
 	return select;
 }
 
+/**
+ * Build a text or number input for a table setting.
+ *
+ * @param {string}                                                                                                     id        Setting name, also used as the input's ID.
+ * @param {{type?: string, fallback?: string|number, placeholder?: string, size?: number, min?: number, max?: number}} [options] Input type, default value, size and number limits.
+ * @return {HTMLInputElement} The input.
+ */
 function makeInput(
 	id,
 	{ type = 'text', fallback = '', placeholder = '', size, min, max } = {}

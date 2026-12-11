@@ -205,14 +205,17 @@ async function renderSavedFigure(
  *
  * @async
  * @function render_interactive_plots
- * @param {HTMLElement} tabContentElement                    - The DOM element representing the tab content where the plot will be rendered.
- * @param {Object}      infoObj                              - An object containing information about the plot to be rendered.
- * @param {number}      infoObj.postID                       - The unique identifier for the post associated with the plot.
- * @param {string}      infoObj.figureType                   - The type of figure to render (e.g., "Interactive").
- * @param {string}      infoObj.figureTitle                  - The title of the figure.
- * @param {string}      infoObj.figure_interactive_arguments - A JSON string containing arguments for rendering the interactive figure.
- * @param {Document}    [targetDocument]                     - The document to render into. Defaults to `document`.
- * @param {string}      [targetId]                           - Optional ID of the element to render into.
+ * @param {HTMLElement} tabContentElement                          - The DOM element representing the tab content where the plot will be rendered.
+ * @param {Object}      infoObj                                    - An object containing information about the plot to be rendered.
+ * @param {number}      infoObj.postID                             - The unique identifier for the post associated with the plot.
+ * @param {string}      infoObj.figureType                         - The type of figure to render (e.g., "Interactive").
+ * @param {string}      infoObj.figureTitle                        - The title of the figure.
+ * @param {string}      infoObj.figure_interactive_arguments       - A JSON string containing arguments for rendering the interactive figure.
+ * @param {string}      [infoObj.figure_interactive_args_rendered] - The saved Plotly figure JSON (`{ data, layout, config }`).
+ * @param {string}      [infoObj.figure_published]                 - Publication state; the figure renders only when it is "published" (always in admin).
+ * @param {boolean}     [infoObj.isFigurePreview]                  - True when rendering the admin preview.
+ * @param {Document}    [targetDocument]                           - The document to render into. Defaults to `document`.
+ * @param {string}      [targetId]                                 - Optional ID of the element to render into.
  *
  * @throws {Error} Throws an error if required DOM elements are not found within the specified timeout.
  *
@@ -769,7 +772,7 @@ export async function renderInteractivePlots(
  * @property {string}      imageLink             - URL of the image to be displayed in the figure section.
  * @property {string}      shortCaption          - Short description that serves as the image caption.
  * @property {string}      longCaption           - Detailed text that is revealed when the user clicks on the expandable 'Click for Details' section.
- * @return {void} Modifies dom
+ * @return {Promise<void>} Modifies dom
  * Function Workflow:
  * 1. A container `div` element is created with custom styling, including background color, padding, and border-radius.
  * 2. Inside this container, a `table-row`-like structure is created using `div` elements that display two links:

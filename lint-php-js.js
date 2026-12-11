@@ -158,7 +158,8 @@ async function main() {
     console.log('Scanning for PHP files with embedded JavaScript...\n');
 
     // Find all PHP files
-    const phpFiles = await glob('**/*.php', {
+    // Only the Graphic Data plugin and theme.
+    const phpFiles = await glob(['plugins/graphic_data_plugin/**/*.php', 'themes/graphic_data_theme/**/*.php'], {
       cwd: __dirname,
       ignore: [
         'node_modules/**',

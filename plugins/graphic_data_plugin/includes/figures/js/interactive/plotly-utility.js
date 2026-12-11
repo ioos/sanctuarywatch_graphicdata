@@ -307,9 +307,9 @@ export function waitForElementById(id, timeout = 1000) {
  * in a set of values. This function calculates the population standard deviation,
  * which divides by the number of elements (n) rather than (n - 1).
  *
- * @param {number[]} arr - The array of numbers for which to compute the standard deviation.
- *                       Must be a non-empty array. If the array is empty or not an array,
- *                       the function will return 0.
+ * @param {Array<number|string>} arr - The values (numbers or numeric strings; blanks and "NA" are skipped).
+ *                                   Must be a non-empty array. If the array is empty or not an array,
+ *                                   the function will return 0.
  * @return {number} The standard deviation of the numbers in the array. Returns 0 if the input
  *                   is not a valid array or is empty.
  */
@@ -328,9 +328,9 @@ export function computeStandardDeviation(arr) {
 				!(
 					typeof val === 'string' && val.trim().toUpperCase() === 'NA'
 				) &&
-				!isNaN(val)
+				!isNaN(Number(val))
 		)
-		.map((val) => parseFloat(val));
+		.map((val) => parseFloat(String(val)));
 
 	if (numericValues.length === 0) {
 		return 0;

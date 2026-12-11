@@ -177,6 +177,8 @@ function fillFormFieldBarValues(elementID) {
 	}
 }
 
+// Saved values are read from #interactive_bar_arguments_editor (fillFormFieldBarValues), not from these arguments.
+// eslint-disable-next-line no-unused-vars
 function plotlyBarParameterFields(barColumns, interactiveArguments) {
 	const newDiv = document.createElement('div');
 	newDiv.id = 'secondaryGraphBarFields';
@@ -208,10 +210,7 @@ function plotlyBarParameterFields(barColumns, interactiveArguments) {
 		checkbox.id = feature;
 		checkbox.name = 'plotBarFields';
 
-		const savedBarFieldValue = fillFormFieldBarValues(
-			checkbox.id,
-			interactiveArguments
-		);
+		const savedBarFieldValue = fillFormFieldBarValues(checkbox.id);
 		checkbox.value = savedBarFieldValue === 'on' ? 'on' : '';
 		checkbox.checked = savedBarFieldValue === 'on';
 
@@ -246,10 +245,7 @@ function plotlyBarParameterFields(barColumns, interactiveArguments) {
 		selectXAxisFormatOption.innerHTML = dateFormat;
 		selectXAxisFormat.appendChild(selectXAxisFormatOption);
 	});
-	fieldValueBarSaved = fillFormFieldBarValues(
-		selectXAxisFormat.id,
-		interactiveArguments
-	);
+	fieldValueBarSaved = fillFormFieldBarValues(selectXAxisFormat.id);
 	if (fieldValueBarSaved !== null && fieldValueBarSaved !== undefined) {
 		selectXAxisFormat.value = fieldValueBarSaved;
 	}
@@ -269,11 +265,11 @@ function plotlyBarParameterFields(barColumns, interactiveArguments) {
 	targetBarElement.appendChild(newDiv);
 
 	// Run display bar fields
-	displayBarFields(14, barColumns, interactiveArguments); //set the number of bars here
+	displayBarFields(14); //set the number of bars here
 }
 
 // generate the form fields needed for users to indicate preferences for how a figure should appear
-function displayBarFields(numBars, barColumns, interactiveArguments) {
+function displayBarFields(numBars) {
 	const assignBarColumnsToPlot = document.getElementById(
 		'assignBarColumnsToPlot'
 	);
@@ -346,10 +342,7 @@ function displayBarFields(numBars, barColumns, interactiveArguments) {
 				inputColor.id = fieldLabel[0] + 'Color';
 				inputColor.name = 'plotBarFields';
 				inputColor.type = 'color';
-				fieldValueBarSaved = fillFormFieldBarValues(
-					inputColor.id,
-					interactiveArguments
-				);
+				fieldValueBarSaved = fillFormFieldBarValues(inputColor.id);
 				if (
 					fieldValueBarSaved !== null &&
 					fieldValueBarSaved !== undefined
@@ -413,8 +406,7 @@ function displayBarFields(numBars, barColumns, interactiveArguments) {
 				});
 
 				fieldValueBarSaved = fillFormFieldBarValues(
-					selectColumnPattern.id,
-					interactiveArguments
+					selectColumnPattern.id
 				);
 				if (fieldValueBarSaved !== undefined) {
 					selectColumnPattern.value = fieldValueBarSaved;
@@ -475,8 +467,7 @@ function displayBarFields(numBars, barColumns, interactiveArguments) {
 						checkbox.name = 'plotBarFields';
 
 						const savedBarFieldValue = fillFormFieldBarValues(
-							checkbox.id,
-							interactiveArguments
+							checkbox.id
 						);
 						checkbox.value =
 							savedBarFieldValue === 'on' ? 'on' : '';
@@ -520,10 +511,7 @@ function displayBarFields(numBars, barColumns, interactiveArguments) {
 							input.id = inputId;
 							input.name = 'plotBarFields';
 
-							const saved = fillFormFieldBarValues(
-								input.id,
-								interactiveArguments
-							);
+							const saved = fillFormFieldBarValues(input.id);
 							if (saved) {
 								input.value = saved;
 							}

@@ -168,8 +168,7 @@ function injectOverlays(
 			}
 			if (axisType === 'y') {
 				const yValue = parseFloat(
-					figureArguments[`EventMarkersEventYValue${i}`],
-					10
+					figureArguments[`EventMarkersEventYValue${i}`]
 				);
 				const yArray = Array(plotlyX.length).fill(yValue);
 				overlays.push({
@@ -206,8 +205,7 @@ function injectOverlays(
 			}
 			if (axisType === 'y') {
 				const yValue = parseFloat(
-					figureArguments[`EventMarkersEventYValue${i}`],
-					10
+					figureArguments[`EventMarkersEventYValue${i}`]
 				);
 				// const yArray = Array(plotlyX.length).fill(yValue);
 				layout.shapes = layout.shapes || [];
@@ -1131,7 +1129,7 @@ function loadDefaultInteractiveLineArguments(jsonColumns) {
 	document.getElementsByName('figure_interactive_arguments')[0].value =
 		mergedPairsString;
 
-	displayLineFields(numberOfLines, jsonColumns, mergedPairsString);
+	displayLineFields(numberOfLines, jsonColumns);
 }
 
 /**
@@ -1146,7 +1144,7 @@ function loadDefaultInteractiveLineArguments(jsonColumns) {
  *
  * @function plotlyLineParameterFields
  * @param {Object}        jsonColumns          - An object representing available data columns, where keys are column identifiers and values are column names.
- * @param {Object|string} interactiveArguments - An object or JSON string containing previously saved form field values, used to prepopulate the GUI fields.
+ * @param {Object|string} interactiveArguments - Not used: saved values are read from the hidden `figure_interactive_arguments` field. Kept so callers match plotlyBarParameterFields().
  *
  * @description
  * The function performs the following steps:
@@ -1181,6 +1179,7 @@ function loadDefaultInteractiveLineArguments(jsonColumns) {
  * - Assumes the existence of a DOM element with ID 'graphGUI'.
  * - Assumes the existence of a hidden input named 'figure_interactive_arguments'.
  */
+// eslint-disable-next-line no-unused-vars -- interactiveArguments is kept for callers; see @param.
 function plotlyLineParameterFields(jsonColumns, interactiveArguments) {
 	const newDiv = document.createElement('div');
 	newDiv.id = 'secondaryGraphFields';
@@ -1216,10 +1215,7 @@ function plotlyLineParameterFields(jsonColumns, interactiveArguments) {
 		checkbox.id = feature;
 		checkbox.name = 'plotFields';
 
-		const fieldValueSaved = fillFormFieldValues(
-			checkbox.id,
-			interactiveArguments
-		);
+		const fieldValueSaved = fillFormFieldValues(checkbox.id);
 		checkbox.value = fieldValueSaved === 'on' ? 'on' : '';
 		checkbox.checked = fieldValueSaved === 'on';
 
@@ -1278,10 +1274,7 @@ function plotlyLineParameterFields(jsonColumns, interactiveArguments) {
 		inputAxisTitle.size = '70';
 		inputAxisTitle.classList.add('gd-chart-title-input');
 		newColumn2.classList.add('gd-chart-title-column');
-		let fieldValueSaved = fillFormFieldValues(
-			inputAxisTitle.id,
-			interactiveArguments
-		);
+		let fieldValueSaved = fillFormFieldValues(inputAxisTitle.id);
 		if (fieldValueSaved !== null && fieldValueSaved !== undefined) {
 			inputAxisTitle.value = fieldValueSaved;
 		}
@@ -1323,10 +1316,7 @@ function plotlyLineParameterFields(jsonColumns, interactiveArguments) {
 			labelBound.htmlFor = axisTitle + bound + 'Bound';
 			labelBound.innerHTML = bound + ' Bound (both required)';
 
-			fieldValueSaved = fillFormFieldValues(
-				inputBound.id,
-				interactiveArguments
-			);
+			fieldValueSaved = fillFormFieldValues(inputBound.id);
 			if (fieldValueSaved !== null && fieldValueSaved !== undefined) {
 				inputBound.value = fieldValueSaved;
 			}
@@ -1357,11 +1347,7 @@ function plotlyLineParameterFields(jsonColumns, interactiveArguments) {
 	selectNumberLines.name = 'plotFields';
 	selectNumberLines.addEventListener('change', function () {
 		logFormFieldValues();
-		displayLineFields(
-			selectNumberLines.value,
-			jsonColumns,
-			document.getElementsByName('figure_interactive_arguments')[0].value
-		);
+		displayLineFields(selectNumberLines.value, jsonColumns);
 	});
 	selectNumberLines.addEventListener('change', function () {
 		logFormFieldValues();
@@ -1373,10 +1359,7 @@ function plotlyLineParameterFields(jsonColumns, interactiveArguments) {
 		selectNumberLinesOption.innerHTML = i;
 		selectNumberLines.appendChild(selectNumberLinesOption);
 	}
-	let fieldValueSaved = fillFormFieldValues(
-		selectNumberLines.id,
-		interactiveArguments
-	);
+	let fieldValueSaved = fillFormFieldValues(selectNumberLines.id);
 	if (fieldValueSaved !== null && fieldValueSaved !== undefined) {
 		selectNumberLines.value = fieldValueSaved;
 	}
@@ -1412,10 +1395,7 @@ function plotlyLineParameterFields(jsonColumns, interactiveArguments) {
 		selectXAxisFormatOption.innerHTML = dateFormat;
 		selectXAxisFormat.appendChild(selectXAxisFormatOption);
 	});
-	fieldValueSaved = fillFormFieldValues(
-		selectXAxisFormat.id,
-		interactiveArguments
-	);
+	fieldValueSaved = fillFormFieldValues(selectXAxisFormat.id);
 	if (fieldValueSaved !== null && fieldValueSaved !== undefined) {
 		selectXAxisFormat.value = fieldValueSaved;
 	}
@@ -1436,11 +1416,7 @@ function plotlyLineParameterFields(jsonColumns, interactiveArguments) {
 	targetElement.appendChild(newDiv);
 
 	// Run display line fields
-	displayLineFields(
-		selectNumberLines.value,
-		jsonColumns,
-		interactiveArguments
-	);
+	displayLineFields(selectNumberLines.value, jsonColumns);
 }
 
 /**
@@ -1456,9 +1432,8 @@ function plotlyLineParameterFields(jsonColumns, interactiveArguments) {
  * to update the underlying data model when fields are changed.
  *
  * @function displayLineFields
- * @param {number}        numLines             - The number of lines to generate configuration fields for.
- * @param {Object}        jsonColumns          - An object representing available data columns, where keys are column identifiers and values are column names.
- * @param {Object|string} interactiveArguments - An object or JSON string containing previously saved form field values, used to prepopulate the GUI fields.
+ * @param {number} numLines    - The number of lines to generate configuration fields for.
+ * @param {Object} jsonColumns - An object representing available data columns, where keys are column identifiers and values are column names.
  *
  * @description
  * The function performs the following steps:
@@ -1486,13 +1461,13 @@ function plotlyLineParameterFields(jsonColumns, interactiveArguments) {
  * // Example usage:
  * const jsonColumns = { col1: "Column 1", col2: "Column 2" };
  * const interactive_arguments = { XAxisTitle: "Year", NumberOfLines: 2 };
- * displayLineFields(2, jsonColumns, interactive_arguments);
+ * displayLineFields(2, jsonColumns);
  *
  * Globals:
  * - Assumes the existence of a DOM element with ID 'graphGUI'.
  * - Assumes the existence of a hidden input named 'figure_interactive_arguments'.
  */
-function displayLineFields(numLines, jsonColumns, interactiveArguments) {
+function displayLineFields(numLines, jsonColumns) {
 	const axisControls = Array.from(
 		document.querySelectorAll('[data-line-axis-control]')
 	);
@@ -1531,10 +1506,7 @@ function displayLineFields(numLines, jsonColumns, interactiveArguments) {
 			checkbox.id = feature;
 			checkbox.name = 'plotFields';
 
-			const fieldValueSaved = fillFormFieldValues(
-				checkbox.id,
-				interactiveArguments
-			);
+			const fieldValueSaved = fillFormFieldValues(checkbox.id);
 			checkbox.value = fieldValueSaved === 'on' ? 'on' : '';
 			checkbox.checked = fieldValueSaved === 'on';
 
@@ -1570,10 +1542,7 @@ function displayLineFields(numLines, jsonColumns, interactiveArguments) {
 							select.appendChild(opt);
 						}
 
-						const saved = fillFormFieldValues(
-							select.id,
-							interactiveArguments
-						);
+						const saved = fillFormFieldValues(select.id);
 						if (saved) {
 							select.value = saved;
 						}
@@ -1593,10 +1562,7 @@ function displayLineFields(numLines, jsonColumns, interactiveArguments) {
 					input.id = inputId;
 					input.name = 'plotFields';
 
-					const saved = fillFormFieldValues(
-						input.id,
-						interactiveArguments
-					);
+					const saved = fillFormFieldValues(input.id);
 					if (saved) {
 						input.value = saved;
 					}
@@ -1616,10 +1582,7 @@ function displayLineFields(numLines, jsonColumns, interactiveArguments) {
 					input.name = 'plotFields';
 					input.style.width = '200px';
 
-					const saved = fillFormFieldValues(
-						input.id,
-						interactiveArguments
-					);
+					const saved = fillFormFieldValues(input.id);
 					if (saved) {
 						input.value = saved;
 					}
@@ -1638,10 +1601,7 @@ function displayLineFields(numLines, jsonColumns, interactiveArguments) {
 					input.id = inputId;
 					input.name = 'plotFields';
 
-					const saved = fillFormFieldValues(
-						input.id,
-						interactiveArguments
-					);
+					const saved = fillFormFieldValues(input.id);
 					if (saved) {
 						input.value = saved;
 					}
@@ -1732,10 +1692,7 @@ function displayLineFields(numLines, jsonColumns, interactiveArguments) {
 						for (const { value, label: optionLabel } of choices) {
 							select.add(new Option(optionLabel, value));
 						}
-						const saved = fillFormFieldValues(
-							key,
-							interactiveArguments
-						);
+						const saved = fillFormFieldValues(key);
 						if (choices.some(({ value }) => value === saved)) {
 							select.value = saved;
 						}
@@ -1776,8 +1733,7 @@ function displayLineFields(numLines, jsonColumns, interactiveArguments) {
 								axisSelect.appendChild(opt);
 							});
 							const savedAxis = fillFormFieldValues(
-								axisSelect.id,
-								interactiveArguments
+								axisSelect.id
 							);
 							if (savedAxis) {
 								axisSelect.value = savedAxis;
@@ -1811,8 +1767,7 @@ function displayLineFields(numLines, jsonColumns, interactiveArguments) {
 							});
 
 							const savedLineType = fillFormFieldValues(
-								lineTypeSelect.id,
-								interactiveArguments
+								lineTypeSelect.id
 							);
 
 							// Important: force a default value even if nothing is saved yet
@@ -1834,14 +1789,8 @@ function displayLineFields(numLines, jsonColumns, interactiveArguments) {
 									`Line Color ${j + 1}`,
 									`${feature}EventColor${j}`
 								);
-							fillFormFieldValues(
-								textInput.id,
-								interactiveArguments
-							);
-							fillFormFieldValues(
-								colorInput.id,
-								interactiveArguments
-							);
+							fillFormFieldValues(textInput.id);
+							fillFormFieldValues(colorInput.id);
 
 							// === X-axis Fields ===
 							const xWrapper = document.createElement('div');
@@ -1850,10 +1799,7 @@ function displayLineFields(numLines, jsonColumns, interactiveArguments) {
 									`Event Date ${j + 1} (X-Axis)`,
 									`${feature}EventDate${j}`
 								);
-							fillFormFieldValues(
-								dateInput.id,
-								interactiveArguments
-							);
+							fillFormFieldValues(dateInput.id);
 							xWrapper.append(
 								dateLabel,
 								document.createElement('br'),
@@ -1868,10 +1814,7 @@ function displayLineFields(numLines, jsonColumns, interactiveArguments) {
 									`Event Y Value ${j + 1}`,
 									`${feature}EventYValue${j}`
 								);
-							fillFormFieldValues(
-								yInput.id,
-								interactiveArguments
-							);
+							fillFormFieldValues(yInput.id);
 							yWrapper.append(
 								yLabel,
 								document.createElement('br'),
@@ -2034,10 +1977,7 @@ function displayLineFields(numLines, jsonColumns, interactiveArguments) {
 				selectColumn.appendChild(selectColumnOption);
 			});
 
-			let fieldValueSaved = fillFormFieldValues(
-				selectColumn.id,
-				interactiveArguments
-			);
+			let fieldValueSaved = fillFormFieldValues(selectColumn.id);
 			if (fieldValueSaved !== null && fieldValueSaved !== undefined) {
 				selectColumn.value = fieldValueSaved;
 			}
@@ -2125,7 +2065,7 @@ function displayLineFields(numLines, jsonColumns, interactiveArguments) {
 							}
 						);
 						saved.value = JSON.stringify(moved);
-						displayLineFields(numLines, jsonColumns, saved.value);
+						displayLineFields(numLines, jsonColumns);
 						logFormFieldValues();
 						const buttons = document.querySelectorAll(
 							'[data-line-position="' + destination + '"]'
@@ -2203,10 +2143,7 @@ function displayLineFields(numLines, jsonColumns, interactiveArguments) {
 				inputTitle.addEventListener('change', function () {
 					logFormFieldValues();
 				});
-				fieldValueSaved = fillFormFieldValues(
-					inputTitle.id,
-					interactiveArguments
-				);
+				fieldValueSaved = fillFormFieldValues(inputTitle.id);
 				if (fieldValueSaved !== null && fieldValueSaved !== undefined) {
 					inputTitle.value = fieldValueSaved;
 				}
@@ -2250,10 +2187,7 @@ function displayLineFields(numLines, jsonColumns, interactiveArguments) {
 				inputColor.id = fieldLabel[0] + 'Color';
 				inputColor.name = 'plotFields';
 				inputColor.type = 'color';
-				fieldValueSaved = fillFormFieldValues(
-					inputColor.id,
-					interactiveArguments
-				);
+				fieldValueSaved = fillFormFieldValues(inputColor.id);
 				if (fieldValueSaved !== null && fieldValueSaved !== undefined) {
 					inputColor.value = fieldValueSaved;
 				}
@@ -2301,10 +2235,7 @@ function displayLineFields(numLines, jsonColumns, interactiveArguments) {
 					lineTypeSelect.appendChild(opt);
 				});
 
-				const lineTypeSaved = fillFormFieldValues(
-					lineTypeSelect.id,
-					interactiveArguments
-				);
+				const lineTypeSaved = fillFormFieldValues(lineTypeSelect.id);
 				if (lineTypeSaved) {
 					lineTypeSelect.value = lineTypeSaved;
 				}
@@ -2355,10 +2286,7 @@ function displayLineFields(numLines, jsonColumns, interactiveArguments) {
 					markerSelect.appendChild(opt);
 				});
 
-				const markerSaved = fillFormFieldValues(
-					markerSelect.id,
-					interactiveArguments
-				);
+				const markerSaved = fillFormFieldValues(markerSelect.id);
 				if (markerSaved) {
 					markerSelect.value = markerSaved;
 				}
@@ -2401,8 +2329,7 @@ function displayLineFields(numLines, jsonColumns, interactiveArguments) {
 				markerSizeSelect.value = 10;
 
 				const markerSizeSaved = fillFormFieldValues(
-					markerSizeSelect.id,
-					interactiveArguments
+					markerSizeSelect.id
 				);
 				if (markerSizeSaved) {
 					markerSizeSelect.value = markerSizeSaved;
@@ -2460,10 +2387,7 @@ function displayLineFields(numLines, jsonColumns, interactiveArguments) {
 						label.style.marginBottom = '15px';
 					}
 
-					const savedFieldValue = fillFormFieldValues(
-						checkbox.id,
-						interactiveArguments
-					);
+					const savedFieldValue = fillFormFieldValues(checkbox.id);
 					checkbox.value = savedFieldValue === 'on' ? 'on' : '';
 					checkbox.checked = savedFieldValue === 'on';
 
@@ -2527,10 +2451,7 @@ function displayLineFields(numLines, jsonColumns, interactiveArguments) {
 									select.appendChild(opt);
 								}
 
-								const saved = fillFormFieldValues(
-									select.id,
-									interactiveArguments
-								);
+								const saved = fillFormFieldValues(select.id);
 								if (saved) {
 									select.value = saved;
 								}
@@ -2554,10 +2475,7 @@ function displayLineFields(numLines, jsonColumns, interactiveArguments) {
 							input.id = inputId;
 							input.name = 'plotFields';
 
-							const saved = fillFormFieldValues(
-								input.id,
-								interactiveArguments
-							);
+							const saved = fillFormFieldValues(input.id);
 							if (saved) {
 								input.value = saved;
 							}
@@ -2600,10 +2518,8 @@ function displayLineFields(numLines, jsonColumns, interactiveArguments) {
 								typeSelect.appendChild(option);
 							}
 							typeSelect.value =
-								fillFormFieldValues(
-									typeSelect.id,
-									interactiveArguments
-								) === 'asymmetric'
+								fillFormFieldValues(typeSelect.id) ===
+								'asymmetric'
 									? 'asymmetric'
 									: 'symmetric';
 							controls.push(

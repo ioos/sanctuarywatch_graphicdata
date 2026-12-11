@@ -6,13 +6,21 @@ name: Code Quality
 #                 typecheck-js-baseline.json are allowed; new ones fail the job.
 #   - stylelint:  WordPress CSS Coding Standards (@wordpress/stylelint-config)
 #   - php:        PHPStan (with phpstan-baseline.neon) and PHPCS
+#
+# Runs only when files in the Graphic Data plugin or theme change.
 on:
   push:
     branches:
       - main
+    paths:
+      - 'plugins/graphic_data_plugin/**'
+      - 'themes/graphic_data_theme/**'
   pull_request:
     branches:
       - main
+    paths:
+      - 'plugins/graphic_data_plugin/**'
+      - 'themes/graphic_data_theme/**'
   workflow_dispatch:
 
 # A newer push to the same branch cancels the run still in progress.

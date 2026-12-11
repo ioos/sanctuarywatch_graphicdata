@@ -608,6 +608,25 @@ function table(headers, rows) {
  * @property {Array<{type: string, title: string, refs: Array<{type: string, key: string}>}>}      required     Posts' required parents ('' in the package, 'none' missing, else a link key).
  * @property {Object<string, LinkOption[]>}                                                        options      Posts on this site by type.
  * @property {string[]}                                                                            warnings     Problems with the package.
+ * @property {ImportItem[]}                                                                        items        Every post in the package and what the import will do with it.
+ * @property {Array<{id: number, name: string}>}                                                   term_items   Instance Types that match one on this site.
+ * @property {Object<string, string[]>}                                                            urls         Each URL in the package and where it is used.
+ */
+
+/**
+ * One post in the dry-run plan (describe_plan() in class-transfer-importer.php).
+ *
+ * @typedef {Object} ImportItem
+ * @property {number}                                             id       Source post ID.
+ * @property {string}                                             type     Post type.
+ * @property {string}                                             title    Post title.
+ * @property {string}                                             where    Where the post sits (Instance / Scene / Modal).
+ * @property {string}                                             action   'create', 'copy' or 'overwrite'.
+ * @property {boolean}                                            updates  Whether the post can update the matched post.
+ * @property {string}                                             match    How it matched existing content ('id', 'source', 'slug' or '').
+ * @property {{title: string, edit: string, locked: string}|null} existing The matched post on this site.
+ * @property {{errors: string[], warnings: string[]}}             new      Problems if imported as a new post.
+ * @property {{errors: string[], warnings: string[]}}             update   Problems if it updates the matched post.
  */
 
 /**
@@ -842,7 +861,12 @@ function setUpImport(section) {
 		show(...parts);
 
 		let reviewing = true;
-		checkAddresses(token, plan.urls, linkResult, () => reviewing);
+		checkAddresses(
+			token,
+			Object.keys(plan.urls || {}).length,
+			linkResult,
+			() => reviewing
+		);
 
 		cancelButton.addEventListener('click', async () => {
 			reviewing = false;

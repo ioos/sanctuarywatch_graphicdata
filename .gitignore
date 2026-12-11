@@ -19,11 +19,14 @@ plugins/maintenance/
 plugins/contact-form-7/
 /plugins/graphic_data_plugin/node_modules/
 plugins/developry-google-fonts/
+/plugins/plugin-check/
+/plugins/theme-check/
 themes/twentytwentyfive/
 themes/twentytwentyfour/
 themes/twentytwentythree/
 themes/twentytwentytwo/
 themes/developry-lite/
+themes/ipsum/
 debug.log
 /plugins/.DS_Store
 /plugins/graphic_data_plugin/.DS_Store

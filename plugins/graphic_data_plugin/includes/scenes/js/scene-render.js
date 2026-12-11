@@ -64,7 +64,7 @@ export async function init() {
 
 /**
  * Creates and renders the scene title, tagline, more information/photo dropdowns after scene API call. Called asynchronously within init function
- * @return {string} `String` - Numerical location of the scene (which instance its found in) but still a string, returned so scene location can be used within init
+ * @return {Promise<string>} `String` - Numerical location of the scene (which instance its found in) but still a string, returned so scene location can be used within init
  * @throws {Error} - Throws an error if the network response is not OK or if the SVG cannot be fetched or parsed.
  *  @throws {Error} - Throws an error if scene data not found or error fetching data
  */
@@ -820,7 +820,7 @@ export function mobileHelper(svgElement, iconsArr, mobileIcons) {
 		const colmd2 = document.querySelector(
 			'#title-container > div > div.col-md-2'
 		);
-		const ogColmd2 = colmd2.getAttribute('style', '');
+		const ogColmd2 = colmd2.getAttribute('style');
 
 		// === LANDSCAPE MODE ===
 		if (
@@ -941,11 +941,11 @@ export function mobileHelper(svgElement, iconsArr, mobileIcons) {
 		updateNumCols(); // only when portrait <-> landscape changes
 	}
 
-	if (loadSVG._orientationListener) {
-		window.removeEventListener('resize', loadSVG._orientationListener);
+	if (orientationListener) {
+		window.removeEventListener('resize', orientationListener);
 	}
-	loadSVG._orientationListener = debounce(onMaybeOrientationChange, 150);
-	window.addEventListener('resize', loadSVG._orientationListener);
+	orientationListener = debounce(onMaybeOrientationChange, 150);
+	window.addEventListener('resize', orientationListener);
 }
 
 /**
@@ -1177,6 +1177,9 @@ function hasMobileLayer(mobIcons, elemname) {
 	return false;
 }
 
+// The resize listener added by the last loadSVG() call, removed before it adds a new one.
+let orientationListener = null;
+
 // Below is the function that will be used to include SVGs within each scene
 /**
  * Accesses the SVG image for the scene, checks type of device, renders appropriate scene layout by calling other helper functions.
@@ -1185,7 +1188,7 @@ function hasMobileLayer(mobIcons, elemname) {
  *
  * @param {string} url         - The URL of the SVG to be fetched, provided from the PHP backend.
  * @param {string} containerId - The ID of the DOM element to which the SVG will be appended.
- * @return {void} `void` - Modifies the DOM but does not return any value.
+ * @return {Promise<void>} `void` - Modifies the DOM but does not return any value.
  * @throws {Error} - Throws an error if the network response is not OK or if the SVG cannot be fetched or parsed.
  */
 export async function loadSVG(url, containerId) {

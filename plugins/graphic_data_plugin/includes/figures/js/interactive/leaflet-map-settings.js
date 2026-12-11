@@ -75,6 +75,13 @@ function makeSelect(id, options, fallback) {
 	return select;
 }
 
+/**
+ * Build a text or number input for a map setting.
+ *
+ * @param {string}                                                                                      id        Setting name, also used as the input's ID.
+ * @param {{type?: string, fallback?: string|number, min?: number, max?: number, step?: number|string}} [options] Input type, default value and number limits.
+ * @return {HTMLInputElement} The input.
+ */
 function makeInput(id, { type = 'text', fallback = '', min, max, step } = {}) {
 	const input = document.createElement('input');
 	input.id = id;
@@ -411,12 +418,12 @@ function buildExtentSettings() {
 	boxes.style.cssText =
 		'display:flex;flex-wrap:wrap;gap:10px 16px;align-items:flex-end;';
 	const inputs = {};
-	[
+	/** @type {Array<[string, string, number, number]>} */ ([
 		['West', MAP_FIELD.extentWest, -180, 360],
 		['South', MAP_FIELD.extentSouth, -85, 85],
 		['East', MAP_FIELD.extentEast, -180, 540],
 		['North', MAP_FIELD.extentNorth, -85, 85],
-	].forEach(([text, id, min, max]) => {
+	]).forEach(([text, id, min, max]) => {
 		const input = makeInput(id, { type: 'number', min, max, step: 'any' });
 		input.style.width = '8em';
 		input.placeholder =

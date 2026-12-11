@@ -315,8 +315,7 @@ function injectOverlays(
 			}
 			if (axisType === 'y') {
 				const yValue = parseFloat(
-					figureArguments[`EventMarkersEventYValue${i}`],
-					10
+					figureArguments[`EventMarkersEventYValue${i}`]
 				);
 				const yArray = Array(plotlyX.length).fill(yValue);
 
@@ -355,8 +354,7 @@ function injectOverlays(
 			}
 			if (axisType === 'y') {
 				const yValue = parseFloat(
-					figureArguments[`EventMarkersEventYValue${i}`],
-					10
+					figureArguments[`EventMarkersEventYValue${i}`]
 				);
 				// const yArray = Array(plotlyX.length).fill(yValue);
 				layout.shapes = layout.shapes || [];
@@ -915,6 +913,7 @@ export async function producePlotlyBarFigure(
 				const asymmetricError =
 					figureArguments[targetBarColumn + 'ErrorBarsType'] ===
 					'asymmetric';
+				/** @type {{type: string, visible: boolean, color: string, thickness: number, width: number, symmetric?: boolean, array?: number[], arrayminus?: number[]}|undefined} */
 				let errorY;
 				if (showError === 'on') {
 					const readErrorValues = (field) => {
@@ -1388,10 +1387,7 @@ function plotlyBarParameterFields(jsonColumns, interactiveArguments) {
 		checkbox.id = feature;
 		checkbox.name = 'plotFields';
 
-		const fieldValueSaved = fillFormFieldValues(
-			checkbox.id,
-			interactiveArguments
-		);
+		const fieldValueSaved = fillFormFieldValues(checkbox.id);
 		checkbox.value = fieldValueSaved === 'on' ? 'on' : '';
 		checkbox.checked = fieldValueSaved === 'on';
 
@@ -1450,10 +1446,7 @@ function plotlyBarParameterFields(jsonColumns, interactiveArguments) {
 		inputAxisTitle.size = '70';
 		inputAxisTitle.classList.add('gd-chart-title-input');
 		newColumn2.classList.add('gd-chart-title-column');
-		let fieldValueSaved = fillFormFieldValues(
-			inputAxisTitle.id,
-			interactiveArguments
-		);
+		let fieldValueSaved = fillFormFieldValues(inputAxisTitle.id);
 		if (fieldValueSaved !== null && fieldValueSaved !== undefined) {
 			inputAxisTitle.value = fieldValueSaved;
 		}
@@ -1495,10 +1488,7 @@ function plotlyBarParameterFields(jsonColumns, interactiveArguments) {
 			labelBound.htmlFor = axisTitle + bound + 'Bound';
 			labelBound.innerHTML = bound + ' Bound (both required)';
 
-			fieldValueSaved = fillFormFieldValues(
-				inputBound.id,
-				interactiveArguments
-			);
+			fieldValueSaved = fillFormFieldValues(inputBound.id);
 			if (fieldValueSaved !== null && fieldValueSaved !== undefined) {
 				inputBound.value = fieldValueSaved;
 			}
@@ -1547,10 +1537,7 @@ function plotlyBarParameterFields(jsonColumns, interactiveArguments) {
 		selectNumberBarsOption.innerHTML = i;
 		selectNumberBars.appendChild(selectNumberBarsOption);
 	}
-	let fieldValueSaved = fillFormFieldValues(
-		selectNumberBars.id,
-		interactiveArguments
-	);
+	let fieldValueSaved = fillFormFieldValues(selectNumberBars.id);
 	if (fieldValueSaved !== null && fieldValueSaved !== undefined) {
 		selectNumberBars.value = fieldValueSaved;
 	}
@@ -1589,10 +1576,7 @@ function plotlyBarParameterFields(jsonColumns, interactiveArguments) {
 	]) {
 		axisTypeSelect.add(new Option(label, value));
 	}
-	const savedAxisType = fillFormFieldValues(
-		'XAxisDataType',
-		interactiveArguments
-	);
+	const savedAxisType = fillFormFieldValues('XAxisDataType');
 	let axisTypeValue = 'auto';
 	if (savedAxisType === 'year') {
 		axisTypeValue = 'date';
@@ -1633,10 +1617,7 @@ function plotlyBarParameterFields(jsonColumns, interactiveArguments) {
 		selectXAxisFormatOption.innerHTML = dateFormat;
 		selectXAxisFormat.appendChild(selectXAxisFormatOption);
 	});
-	fieldValueSaved = fillFormFieldValues(
-		selectXAxisFormat.id,
-		interactiveArguments
-	);
+	fieldValueSaved = fillFormFieldValues(selectXAxisFormat.id);
 	if (fieldValueSaved !== null && fieldValueSaved !== undefined) {
 		selectXAxisFormat.value = fieldValueSaved;
 	}
@@ -1765,10 +1746,7 @@ function displayBarFields(
 			checkbox.id = feature;
 			checkbox.name = 'plotFields';
 
-			const fieldValueSaved = fillFormFieldValues(
-				checkbox.id,
-				interactiveArguments
-			);
+			const fieldValueSaved = fillFormFieldValues(checkbox.id);
 			checkbox.value = fieldValueSaved === 'on' ? 'on' : '';
 			checkbox.checked = fieldValueSaved === 'on';
 
@@ -1804,10 +1782,7 @@ function displayBarFields(
 							select.appendChild(opt);
 						}
 
-						const saved = fillFormFieldValues(
-							select.id,
-							interactiveArguments
-						);
+						const saved = fillFormFieldValues(select.id);
 						if (saved) {
 							select.value = saved;
 						}
@@ -1827,10 +1802,7 @@ function displayBarFields(
 					input.id = inputId;
 					input.name = 'plotFields';
 
-					const saved = fillFormFieldValues(
-						input.id,
-						interactiveArguments
-					);
+					const saved = fillFormFieldValues(input.id);
 					if (saved) {
 						input.value = saved;
 					}
@@ -1850,10 +1822,7 @@ function displayBarFields(
 					input.name = 'plotFields';
 					input.style.width = '200px';
 
-					const saved = fillFormFieldValues(
-						input.id,
-						interactiveArguments
-					);
+					const saved = fillFormFieldValues(input.id);
 					if (saved) {
 						input.value = saved;
 					}
@@ -1872,10 +1841,7 @@ function displayBarFields(
 					input.id = inputId;
 					input.name = 'plotFields';
 
-					const saved = fillFormFieldValues(
-						input.id,
-						interactiveArguments
-					);
+					const saved = fillFormFieldValues(input.id);
 					if (saved) {
 						input.value = saved;
 					}
@@ -1963,8 +1929,7 @@ function displayBarFields(
 								axisSelect.appendChild(opt);
 							});
 							const savedAxis = fillFormFieldValues(
-								axisSelect.id,
-								interactiveArguments
+								axisSelect.id
 							);
 							if (savedAxis) {
 								axisSelect.value = savedAxis;
@@ -1998,8 +1963,7 @@ function displayBarFields(
 							});
 
 							const savedLineType = fillFormFieldValues(
-								lineTypeSelect.id,
-								interactiveArguments
+								lineTypeSelect.id
 							);
 
 							// Important: force a default value even if nothing is saved yet
@@ -2021,14 +1985,8 @@ function displayBarFields(
 									`Line Color ${j + 1}`,
 									`${feature}EventColor${j}`
 								);
-							fillFormFieldValues(
-								textInput.id,
-								interactiveArguments
-							);
-							fillFormFieldValues(
-								colorInput.id,
-								interactiveArguments
-							);
+							fillFormFieldValues(textInput.id);
+							fillFormFieldValues(colorInput.id);
 
 							// === X-axis Fields ===
 							const xWrapper = document.createElement('div');
@@ -2037,10 +1995,7 @@ function displayBarFields(
 									`Event Date ${j + 1} (X-Axis)`,
 									`${feature}EventDate${j}`
 								);
-							fillFormFieldValues(
-								dateInput.id,
-								interactiveArguments
-							);
+							fillFormFieldValues(dateInput.id);
 							xWrapper.append(
 								dateLabel,
 								document.createElement('br'),
@@ -2055,10 +2010,7 @@ function displayBarFields(
 									`Event Y Value ${j + 1}`,
 									`${feature}EventYValue${j}`
 								);
-							fillFormFieldValues(
-								yInput.id,
-								interactiveArguments
-							);
+							fillFormFieldValues(yInput.id);
 							yWrapper.append(
 								yLabel,
 								document.createElement('br'),
@@ -2167,10 +2119,7 @@ function displayBarFields(
 			logFormFieldValues();
 		});
 
-		let fieldValueSaved = fillFormFieldValues(
-			checkboxStackedBarColumns.id,
-			interactiveArguments
-		);
+		let fieldValueSaved = fillFormFieldValues(checkboxStackedBarColumns.id);
 		checkboxStackedBarColumns.checked = fieldValueSaved === 'on'; // only true if exactly "on"
 		checkboxStackedBarColumns.value = checkboxStackedBarColumns.checked
 			? 'on'
@@ -2312,10 +2261,7 @@ function displayBarFields(
 				selectColumnOption.innerHTML = jsonColumnsValue;
 				selectColumn.appendChild(selectColumnOption);
 			});
-			fieldValueSaved = fillFormFieldValues(
-				selectColumn.id,
-				interactiveArguments
-			);
+			fieldValueSaved = fillFormFieldValues(selectColumn.id);
 			if (fieldValueSaved !== null && fieldValueSaved !== undefined) {
 				selectColumn.value = fieldValueSaved;
 			}
@@ -2479,10 +2425,7 @@ function displayBarFields(
 				inputTitle.addEventListener('change', function () {
 					logFormFieldValues();
 				});
-				fieldValueSaved = fillFormFieldValues(
-					inputTitle.id,
-					interactiveArguments
-				);
+				fieldValueSaved = fillFormFieldValues(inputTitle.id);
 				if (fieldValueSaved !== null && fieldValueSaved !== undefined) {
 					inputTitle.value = fieldValueSaved;
 				}
@@ -2526,10 +2469,7 @@ function displayBarFields(
 				inputColor.id = fieldLabel[0] + 'Color';
 				inputColor.name = 'plotFields';
 				inputColor.type = 'color';
-				fieldValueSaved = fillFormFieldValues(
-					inputColor.id,
-					interactiveArguments
-				);
+				fieldValueSaved = fillFormFieldValues(inputColor.id);
 				if (fieldValueSaved !== null && fieldValueSaved !== undefined) {
 					inputColor.value = fieldValueSaved;
 				}
@@ -2570,10 +2510,7 @@ function displayBarFields(
 					selectColumnPattern.appendChild(option);
 				});
 
-				fieldValueSaved = fillFormFieldValues(
-					selectColumnPattern.id,
-					interactiveArguments
-				);
+				fieldValueSaved = fillFormFieldValues(selectColumnPattern.id);
 				if (fieldValueSaved !== undefined) {
 					selectColumnPattern.value = fieldValueSaved;
 				}
@@ -2655,10 +2592,7 @@ function displayBarFields(
 						label.style.marginBottom = '15px';
 					}
 
-					const savedFieldValue = fillFormFieldValues(
-						checkbox.id,
-						interactiveArguments
-					);
+					const savedFieldValue = fillFormFieldValues(checkbox.id);
 					checkbox.value = savedFieldValue === 'on' ? 'on' : '';
 					checkbox.checked = savedFieldValue === 'on';
 					if (feature === 'Stacked') {
@@ -2720,10 +2654,7 @@ function displayBarFields(
 									select.appendChild(opt);
 								}
 
-								const saved = fillFormFieldValues(
-									select.id,
-									interactiveArguments
-								);
+								const saved = fillFormFieldValues(select.id);
 								if (saved) {
 									select.value = saved;
 								}
@@ -2747,10 +2678,7 @@ function displayBarFields(
 							input.id = inputId;
 							input.name = 'plotFields';
 
-							const saved = fillFormFieldValues(
-								input.id,
-								interactiveArguments
-							);
+							const saved = fillFormFieldValues(input.id);
 							if (saved) {
 								input.value = saved;
 							}
@@ -2805,10 +2733,8 @@ function displayBarFields(
 								typeSelect.appendChild(option);
 							}
 							typeSelect.value =
-								fillFormFieldValues(
-									typeSelect.id,
-									interactiveArguments
-								) === 'asymmetric'
+								fillFormFieldValues(typeSelect.id) ===
+								'asymmetric'
 									? 'asymmetric'
 									: 'symmetric';
 							controls.push(

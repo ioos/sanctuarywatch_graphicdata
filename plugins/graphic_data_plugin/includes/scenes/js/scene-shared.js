@@ -81,7 +81,7 @@ export function getSceneData() {
  * has elapsed since the last time it was invoked.
  * @param {Function} func  The function to debounce.
  * @param {number}   delay The number of milliseconds to delay.
- * @return {Function} The new debounced function.
+ * @return {(...args: any[]) => void} The new debounced function.
  */
 export function debounce(func, delay) {
 	let timeoutId;

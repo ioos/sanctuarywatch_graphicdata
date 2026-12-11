@@ -849,7 +849,7 @@ function fetchTabInfo(
  * @param {number} iter                  - The index of the tab being created. This determines the order of the tabs. From render_modal, when iterating through all tabs
  * @param {string} tabId                 - The unique identifier for the tab, generated from the `tab_label`. It is sanitized to replace spaces and special characters.
  * @param {string} tabLabel              - The label displayed on the tab, which the user clicks to activate the tab content.
- * @param {string} [title=""]            - An optional title used to construct the IDs and classes associated with the tab. It is sanitized similarly to `tab_id`.
+ * @param {string} title                 - A title used to construct the IDs and classes associated with the tab. It is sanitized similarly to `tab_id`.
  *
  *                                       Function Workflow:
  *                                       1. Sanitizes `tab_id` and `title` by replacing spaces and special characters with underscores to create valid HTML IDs.
@@ -955,7 +955,7 @@ function createTabs(
 	linkbutton.classList.add('btn', 'btn-primary');
 	linkbutton.innerHTML = '<i class="fa-solid fa-copy"></i> Copy Tab Link';
 	linkbutton.type = 'button';
-	linkbutton.setAttribute('style', 'margin-bottom: 7px', 'margin-top: 7px');
+	linkbutton.setAttribute('style', 'margin-bottom: 7px; margin-top: 7px');
 	// linkbutton.style.marginLeft = "1%";
 	linkbutton.style.marginTop = '7px';
 	// tabContentElement.prepend(linkbutton);

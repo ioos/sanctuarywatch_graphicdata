@@ -1286,7 +1286,7 @@ if (previewSceneElements.length > 0) {
 
 			let url;
 			try {
-				openSceneInModal(el);
+				openSceneInModal();
 				graphicDataSceneData.titleArr = buildScenePayloadFromForm();
 				if (graphicDataSceneData.titleArr.post_title === '') {
 					graphicDataSceneData.titleArr.post_title =
