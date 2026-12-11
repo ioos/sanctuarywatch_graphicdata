@@ -1209,7 +1209,7 @@ function plotlyLineParameterFields(jsonColumns, interactiveArguments) {
 		fieldInputColumn.classList.add('col');
 
 		const label = document.createElement('label');
-		label.for = feature;
+		label.htmlFor = feature;
 		label.innerHTML = `${featureName}`;
 		const checkbox = document.createElement('input');
 		checkbox.type = 'checkbox';
@@ -1320,7 +1320,7 @@ function plotlyLineParameterFields(jsonColumns, interactiveArguments) {
 			inputBound.type = 'number';
 
 			const labelBound = document.createElement('label');
-			labelBound.for = axisTitle + bound + 'Bound';
+			labelBound.htmlFor = axisTitle + bound + 'Bound';
 			labelBound.innerHTML = bound + ' Bound (both required)';
 
 			fieldValueSaved = fillFormFieldValues(
@@ -1350,7 +1350,7 @@ function plotlyLineParameterFields(jsonColumns, interactiveArguments) {
 
 	// Create select field for number of lines to be plotted
 	const labelSelectNumberLines = document.createElement('label');
-	labelSelectNumberLines.for = 'NumberOfLines';
+	labelSelectNumberLines.htmlFor = 'NumberOfLines';
 	labelSelectNumberLines.innerHTML = 'Number of Lines to Be Plotted';
 	const selectNumberLines = document.createElement('select');
 	selectNumberLines.id = 'NumberOfLines';
@@ -1395,7 +1395,7 @@ function plotlyLineParameterFields(jsonColumns, interactiveArguments) {
 
 	//X Axis Date Format
 	const labelSelectXAxisFormat = document.createElement('label');
-	labelSelectXAxisFormat.for = 'XAxisFormat';
+	labelSelectXAxisFormat.htmlFor = 'XAxisFormat';
 	labelSelectXAxisFormat.innerHTML = 'X Axis Date Format';
 	const selectXAxisFormat = document.createElement('select');
 	selectXAxisFormat.id = 'XAxisFormat';
@@ -1524,7 +1524,7 @@ function displayLineFields(numLines, jsonColumns, interactiveArguments) {
 			newColumn2.classList.add('col');
 
 			const label = document.createElement('label');
-			label.for = feature;
+			label.htmlFor = feature;
 			label.innerHTML = `${featureName}`;
 			const checkbox = document.createElement('input');
 			checkbox.type = 'checkbox';
@@ -1968,7 +1968,6 @@ function displayLineFields(numLines, jsonColumns, interactiveArguments) {
 
 		// Create the button for default styles
 		const labelApplyDefaults = document.createElement('label');
-		labelApplyDefaults.for = 'ApplyLineDefaults';
 		labelApplyDefaults.innerHTML = 'Apply Custom Line Styles to All Lines';
 		labelApplyDefaults.style.marginBottom = '15px';
 
@@ -2245,7 +2244,7 @@ function displayLineFields(numLines, jsonColumns, interactiveArguments) {
 				newColumn2.classList.add('col');
 
 				const labelInputColor = document.createElement('label');
-				labelInputColor.for = fieldLabel[0] + 'Color';
+				labelInputColor.htmlFor = fieldLabel[0] + 'Color';
 				labelInputColor.innerHTML = fieldLabel[1] + ' Color';
 				const inputColor = document.createElement('input');
 				inputColor.id = fieldLabel[0] + 'Color';
@@ -2450,7 +2449,7 @@ function displayLineFields(numLines, jsonColumns, interactiveArguments) {
 					fieldInputColumn.classList.add('col');
 
 					const label = document.createElement('label');
-					label.for = fieldLabel[0] + feature;
+					label.htmlFor = fieldLabel[0] + feature;
 					label.innerHTML = `${featureName}`;
 					const checkbox = document.createElement('input');
 					checkbox.type = 'checkbox';

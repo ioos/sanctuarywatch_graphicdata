@@ -71,7 +71,7 @@ async function plotlyMapParameterFields(jsonColumns, interactiveArguments) {
 	const graphCol2 = document.createElement('div');
 	graphCol2.className = 'col';
 	const labelGraph = document.createElement('label');
-	labelGraph.for = 'GraphType';
+	labelGraph.htmlFor = 'GraphType';
 	labelGraph.textContent = 'Graph Type';
 	const selectGraph = document.createElement('select');
 	selectGraph.id = 'GraphType';
@@ -113,7 +113,7 @@ async function plotlyMapParameterFields(jsonColumns, interactiveArguments) {
 	const styleCol2 = document.createElement('div');
 	styleCol2.className = 'col';
 	const labelStyle = document.createElement('label');
-	labelStyle.for = 'MapStyle';
+	labelStyle.htmlFor = 'MapStyle';
 	labelStyle.textContent = 'Map Style';
 	const selectStyle = document.createElement('select');
 	selectStyle.id = 'MapStyle';
@@ -138,7 +138,7 @@ async function plotlyMapParameterFields(jsonColumns, interactiveArguments) {
 	const tokenCol2 = document.createElement('div');
 	tokenCol2.className = 'col';
 	const labelToken = document.createElement('label');
-	labelToken.for = 'MapboxToken';
+	labelToken.htmlFor = 'MapboxToken';
 	labelToken.textContent = 'Mapbox Access Token (if required)';
 	const inputToken = document.createElement('input');
 	inputToken.id = 'MapboxToken';
@@ -200,7 +200,7 @@ async function plotlyMapParameterFields(jsonColumns, interactiveArguments) {
 			col2.className = 'col';
 
 			const fieldLabel = document.createElement('label');
-			fieldLabel.for = f.id;
+			fieldLabel.htmlFor = f.id;
 			fieldLabel.textContent = f.label;
 
 			const input = document.createElement('input');
@@ -226,7 +226,7 @@ async function plotlyMapParameterFields(jsonColumns, interactiveArguments) {
 		const classCol2 = document.createElement('div');
 		classCol2.className = 'col';
 		const classLabel = document.createElement('label');
-		classLabel.for = `${type}NumClasses`;
+		classLabel.htmlFor = `${type}NumClasses`;
 		classLabel.textContent = 'Classification Classes';
 		const classInput = document.createElement('input');
 		classInput.type = 'number';
@@ -248,7 +248,7 @@ async function plotlyMapParameterFields(jsonColumns, interactiveArguments) {
 		const tipCol2 = document.createElement('div');
 		tipCol2.className = 'col';
 		const tipLabel = document.createElement('label');
-		tipLabel.for = `${type}ShowTooltip`;
+		tipLabel.htmlFor = `${type}ShowTooltip`;
 		tipLabel.textContent = 'Show Tooltips';
 		const tipCheckbox = document.createElement('input');
 		tipCheckbox.type = 'checkbox';
@@ -268,7 +268,7 @@ async function plotlyMapParameterFields(jsonColumns, interactiveArguments) {
 		const hoverCol2 = document.createElement('div');
 		hoverCol2.className = 'col';
 		const hoverLabel = document.createElement('label');
-		hoverLabel.for = `${type}HoverField`;
+		hoverLabel.htmlFor = `${type}HoverField`;
 		hoverLabel.textContent = 'Field for Tooltip Hover';
 		const selectHover = document.createElement('select');
 		selectHover.id = `${type}HoverField`;

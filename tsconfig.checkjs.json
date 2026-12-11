@@ -1,0 +1,32 @@
+{
+	"//": "Type-checks the plugin and theme JavaScript with the TypeScript compiler (no TypeScript files, no build output). Run with: npm run typecheck:js",
+	"extends": "./plugins/graphic_data_plugin/jsconfig.json",
+	"compilerOptions": {
+		"allowJs": true,
+		"checkJs": true,
+		"noEmit": true,
+		"strict": false,
+		"skipLibCheck": true,
+		"target": "ES2022",
+		"module": "ESNext",
+		"moduleResolution": "Bundler",
+		"jsx": "preserve",
+		"lib": [ "DOM", "DOM.Iterable", "ES2022" ],
+		"types": []
+	},
+	"include": [
+		"types/**/*.d.ts",
+		"plugins/graphic_data_plugin/**/*.js",
+		"themes/graphic_data_theme/**/*.js"
+	],
+	"exclude": [
+		"**/node_modules/**",
+		"**/vendor/**",
+		"**/build/**",
+		"**/dist/**",
+		"**/*.min.js",
+		"**/*.bundle.js",
+		"plugins/graphic_data_plugin/admin/exopite-simple-options/**",
+		"plugins/graphic_data_plugin/webpack.config.js"
+	]
+}

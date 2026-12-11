@@ -25,7 +25,7 @@ document.addEventListener('DOMContentLoaded', function () {
 			fieldDiv.style.marginBottom = '10px';
 
 			const label1 = document.createElement('label');
-			label1.for = `iconLabel${i}`;
+			label1.htmlFor = `iconLabel${i}`;
 			label1.textContent = `Icon ${i} label: `;
 			label1.style.fontWeight = 'bold';
 

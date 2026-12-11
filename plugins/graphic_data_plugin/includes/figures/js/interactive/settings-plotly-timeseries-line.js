@@ -221,7 +221,7 @@ function plotlyLineParameterFields(lineColumns, interactiveArguments) {
 		fieldInputColumn.classList.add('col');
 
 		const label = document.createElement('label');
-		label.for = feature;
+		label.htmlFor = feature;
 		label.innerHTML = `${featureName}`;
 		const checkbox = document.createElement('input');
 		checkbox.type = 'checkbox';
@@ -249,7 +249,7 @@ function plotlyLineParameterFields(lineColumns, interactiveArguments) {
 
 	//X Axis Date Format
 	const labelSelectXAxisFormat = document.createElement('label');
-	labelSelectXAxisFormat.for = 'XAxisFormat';
+	labelSelectXAxisFormat.htmlFor = 'XAxisFormat';
 	labelSelectXAxisFormat.innerHTML = 'X Axis Date Format';
 	const selectXAxisFormat = document.createElement('select');
 	selectXAxisFormat.id = 'XAxisFormat';
@@ -312,7 +312,7 @@ function displayLineFields(numLines, lineColumns, interactiveArguments) {
 
 		fieldLabels.forEach((fieldLabel) => {
 			//Select the data source from dropdown menu
-			//labelSelectColumn.for = fieldLabel[0];
+			//labelSelectColumn.htmlFor = fieldLabel[0];
 			//labelSelectColumn.innerHTML = fieldLabel[1];
 
 			let newRow = document.createElement('div');
@@ -358,7 +358,7 @@ function displayLineFields(numLines, lineColumns, interactiveArguments) {
 				newColumn2.classList.add('col');
 
 				const labelInputColor = document.createElement('label');
-				labelInputColor.for = fieldLabel[0] + 'Color';
+				labelInputColor.htmlFor = fieldLabel[0] + 'Color';
 				labelInputColor.innerHTML = fieldLabel[1] + ' Color';
 				const inputColor = document.createElement('input');
 				inputColor.id = fieldLabel[0] + 'Color';
@@ -555,7 +555,7 @@ function displayLineFields(numLines, lineColumns, interactiveArguments) {
 					fieldInputColumn.classList.add('col');
 
 					const label = document.createElement('label');
-					label.for = fieldLabel[0] + feature;
+					label.htmlFor = fieldLabel[0] + feature;
 					label.innerHTML = `${featureName}`;
 					fieldLabelColumn.appendChild(label);
 

@@ -1381,7 +1381,7 @@ function plotlyBarParameterFields(jsonColumns, interactiveArguments) {
 		fieldInputColumn.classList.add('col');
 
 		const label = document.createElement('label');
-		label.for = feature;
+		label.htmlFor = feature;
 		label.innerHTML = `${featureName}`;
 		const checkbox = document.createElement('input');
 		checkbox.type = 'checkbox';
@@ -1492,7 +1492,7 @@ function plotlyBarParameterFields(jsonColumns, interactiveArguments) {
 			inputBound.type = 'number';
 
 			const labelBound = document.createElement('label');
-			labelBound.for = axisTitle + bound + 'Bound';
+			labelBound.htmlFor = axisTitle + bound + 'Bound';
 			labelBound.innerHTML = bound + ' Bound (both required)';
 
 			fieldValueSaved = fillFormFieldValues(
@@ -1522,7 +1522,7 @@ function plotlyBarParameterFields(jsonColumns, interactiveArguments) {
 
 	// Create select field for number of lines to be plotted
 	const labelSelectNumberBars = document.createElement('label');
-	labelSelectNumberBars.for = 'NumberOfBars';
+	labelSelectNumberBars.htmlFor = 'NumberOfBars';
 	labelSelectNumberBars.innerHTML = 'Number of Bars to Be Plotted';
 	const selectNumberBars = document.createElement('select');
 	selectNumberBars.id = 'NumberOfBars';
@@ -1616,7 +1616,7 @@ function plotlyBarParameterFields(jsonColumns, interactiveArguments) {
 	newDiv.append(axisTypeRow, axisTypeHelpRow);
 
 	const labelSelectXAxisFormat = document.createElement('label');
-	labelSelectXAxisFormat.for = 'XAxisFormat';
+	labelSelectXAxisFormat.htmlFor = 'XAxisFormat';
 	labelSelectXAxisFormat.innerHTML = 'X Axis Date Format';
 	const selectXAxisFormat = document.createElement('select');
 	selectXAxisFormat.id = 'XAxisFormat';
@@ -1758,7 +1758,7 @@ function displayBarFields(
 			newColumn2.classList.add('col');
 
 			const label = document.createElement('label');
-			label.for = feature;
+			label.htmlFor = feature;
 			label.innerHTML = `${featureName}`;
 			const checkbox = document.createElement('input');
 			checkbox.type = 'checkbox';
@@ -2250,7 +2250,6 @@ function displayBarFields(
 
 		// Create the button for default styles
 		const labelApplyDefaults = document.createElement('label');
-		labelApplyDefaults.for = 'ApplyBarDefaults';
 		labelApplyDefaults.innerHTML = 'Apply Custom Bar Styles to All Bars';
 		labelApplyDefaults.style.marginBottom = '15px';
 
@@ -2521,7 +2520,7 @@ function displayBarFields(
 				fieldInputColumn.classList.add('col');
 
 				const labelInputColor = document.createElement('label');
-				labelInputColor.for = fieldLabel[0] + 'Color';
+				labelInputColor.htmlFor = fieldLabel[0] + 'Color';
 				labelInputColor.innerHTML = fieldLabel[1] + ' Color';
 				const inputColor = document.createElement('input');
 				inputColor.id = fieldLabel[0] + 'Color';
@@ -2602,7 +2601,7 @@ function displayBarFields(
 
 				//   // Create the informational text box
 				//   const infoBox = document.createElement("div");
-				//   infoBox.for = fieldLabel[0] + "Color";
+				//   infoBox.htmlFor = fieldLabel[0] + "Color";
 				//   infoBox.className = "info-box"; // Optional: for styling
 				//   infoBox.textContent = "Optional Settings Below";
 				//   infoBox.style.marginTop = "20px";
@@ -2645,7 +2644,7 @@ function displayBarFields(
 					featureInputColumn.classList.add('col');
 
 					const label = document.createElement('label');
-					label.for = fieldLabel[0] + feature;
+					label.htmlFor = fieldLabel[0] + feature;
 					label.innerHTML = `${featureName}`;
 					const checkbox = document.createElement('input');
 					checkbox.type = 'checkbox';

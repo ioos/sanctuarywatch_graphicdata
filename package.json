@@ -15,7 +15,10 @@
     "lint:css": "stylelint \"plugins/graphic_data_plugin/**/*.css\" \"themes/graphic_data_theme/**/*.css\"",
     "lint:css:fix": "stylelint \"plugins/graphic_data_plugin/**/*.css\" \"themes/graphic_data_theme/**/*.css\" --fix",
     "lint:css:report": "stylelint \"plugins/graphic_data_plugin/**/*.css\" \"themes/graphic_data_theme/**/*.css\" --formatter json --output-file stylelint-report.json || true",
-    "lint:all": "npm run lint:js && npm run lint:php-js && npm run lint:css"
+    "typecheck:js": "node typecheck-js.js",
+    "typecheck:js:all": "node typecheck-js.js --all",
+    "typecheck:js:baseline": "node typecheck-js.js --generate-baseline",
+    "lint:all": "npm run lint:js && npm run lint:php-js && npm run lint:css && npm run typecheck:js"
   },
   "devDependencies": {
     "@wordpress/eslint-plugin": "^21.4.0",
@@ -28,7 +31,8 @@
     "eslint-plugin-react": "^7.37.2",
     "eslint-plugin-react-hooks": "^5.1.0",
     "glob": "^10.3.10",
-    "stylelint": "^16.26.1"
+    "stylelint": "^16.26.1",
+    "typescript": "~5.9.3"
   },
   "engines": {
     "node": ">=18.0.0",
