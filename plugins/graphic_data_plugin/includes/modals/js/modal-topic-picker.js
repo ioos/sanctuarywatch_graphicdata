@@ -1,3 +1,57 @@
+function mountFigureJump(tabs) {
+	const doc = tabs.ownerDocument;
+	const view = doc.defaultView;
+	const holder = doc.createElement('div');
+	holder.className = 'gd-modal-figure-jump';
+	holder.hidden = true;
+	const button = doc.createElement('button');
+	button.type = 'button';
+	const caption = doc.createTextNode('View figures ');
+	const arrow = doc.createElement('span');
+	arrow.textContent = '↓';
+	arrow.setAttribute('aria-hidden', 'true');
+	button.append(caption, arrow);
+	holder.append(button);
+	tabs.after(holder);
+
+	let pane;
+	let figure;
+	function syncFigure() {
+		const figures = pane?.querySelectorAll(':scope > .figure');
+		const count = figures?.length ?? 0;
+		caption.data = count ? `View ${count} ${count === 1 ? 'figure' : 'figures'} ` : 'View figures ';
+		figure = figures?.[0];
+		holder.hidden = !figure;
+	}
+	const content = new view.MutationObserver(syncFigure);
+
+	button.addEventListener('click', () => {
+		if (!figure) return;
+		const target = figure.querySelector('.figureTitle') || figure;
+		if (!target.hasAttribute('tabindex')) target.tabIndex = -1;
+		target.focus({ preventScroll: true });
+		target.scrollIntoView({
+			block: 'start',
+			behavior: view.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+		});
+	});
+
+	return {
+		update(tab) {
+			const nextPane = tab ? doc.getElementById(tab.getAttribute('aria-controls')) : undefined;
+			if (nextPane === pane) return;
+			content.disconnect();
+			pane = nextPane;
+			syncFigure();
+			if (pane) content.observe(pane, { childList: true });
+		},
+		destroy() {
+			content.disconnect();
+			holder.remove();
+		},
+	};
+}
+
 /** Present the existing tab actions as a native select in mobile modals. */
 export function mountModalTopicPicker(tabs) {
 	const doc = tabs.ownerDocument;
@@ -30,6 +84,25 @@ export function mountModalTopicPicker(tabs) {
 				background-color: #fff;
 				color: #03386c;
 			}
+			.gd-modal-figure-jump {
+				position: relative;
+				width: 98%;
+				height: 0;
+				margin-inline: auto;
+			}
+			.gd-modal-figure-jump button {
+				position: absolute;
+				inset-inline: 0;
+				inset-block-end: 5px;
+				width: max-content;
+				margin-inline: auto;
+				padding: 0 2px;
+				border: 0;
+				background: transparent;
+				color: var(--bs-link-color, #024880);
+				font-size: 0.8em;
+				line-height: 1.25;
+			}
 		`;
 		doc.head.append(style);
 	}
@@ -39,12 +112,13 @@ export function mountModalTopicPicker(tabs) {
 	picker.hidden = true;
 	const label = doc.createElement('label');
 	const prompt = doc.createElement('strong');
-	prompt.textContent = 'Select a topic:';
+	prompt.textContent = 'Select a Topic:';
 	const select = doc.createElement('select');
 	select.className = 'form-select';
 	label.append(prompt, select);
 	picker.append(label);
 	tabs.append(picker);
+	const figureJump = mountFigureJump(tabs);
 
 	const tabRole = tabs.getAttribute('role');
 	let buttons = [];
@@ -56,6 +130,8 @@ export function mountModalTopicPicker(tabs) {
 			!button.disabled && !button.hidden && !button.parentElement.hidden && button.style.display !== 'none'
 		));
 		const showPicker = mobile && buttons.length > 0;
+		const active = buttons.find(button => button.classList.contains('active'));
+		figureJump.update(!mobile && buttons.length >= 4 ? active : null);
 		picker.hidden = !showPicker;
 		tabs.classList.toggle('gd-modal-topic-mode', showPicker);
 		tabs.setAttribute('role', showPicker ? 'group' : tabRole || 'tablist');
@@ -72,7 +148,6 @@ export function mountModalTopicPicker(tabs) {
 				return option;
 			}));
 		}
-		const active = buttons.find(button => button.classList.contains('active'));
 		select.value = (active || buttons[0]).id;
 	}
 
@@ -97,5 +172,6 @@ export function mountModalTopicPicker(tabs) {
 		if (tabRole) tabs.setAttribute('role', tabRole);
 		else tabs.removeAttribute('role');
 		picker.remove();
+		figureJump.destroy();
 	};
 }

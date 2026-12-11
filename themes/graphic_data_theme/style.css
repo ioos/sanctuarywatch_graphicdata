@@ -330,6 +330,10 @@ body > h1{
   --bs-modal-padding: 2rem;
 }
 
+#myModal .modal-body:has(+ #myTab.nav-tabs > .nav-item > .nav-link:not([style*="display: none"])) {
+  padding-block-end: 1rem;
+}
+
 #myModal #myTab .nav-link {
   border-radius: 999px;
 }
@@ -450,9 +454,21 @@ body > h1{
   }
 
   @media (width > 768px) {
+    #myModal {
+      --gd-desktop-topic-cue-space: 34px;
+    }
+
+    #myModal .gd-modal-figure-jump > button {
+      inset-block-end: calc(var(--bs-border-width, 2px) + (var(--gd-desktop-topic-cue-space) - 1lh) / 2);
+    }
+
+    #myModal .modal-body:has(+ #myTab.nav-tabs > .nav-item > .nav-link:not([style*="display: none"])) {
+      padding-block-end: 0;
+    }
+
     #myModal #myTab.nav-tabs {
       --modal-tab-gap: clamp(4px, 1vw, 12px);
-      --modal-tab-row-gap: 20px;
+      --modal-tab-row-gap: 14px;
       position: relative;
       display: grid;
       grid-template-columns: repeat(6, minmax(0, 1fr));
@@ -485,28 +501,44 @@ body > h1{
     }
 
     #myModal #myTab.nav-tabs:has(> .nav-item > .nav-link:not([style*="display: none"])) {
-      padding-bottom: 30px;
+      padding-block: calc((var(--gd-desktop-topic-cue-space) + 1.2em) / 2) var(--gd-desktop-topic-divider-gap, calc(var(--gd-desktop-topic-cue-space) / 2));
     }
 
-    #myModal #myTab.nav-tabs > :is(:nth-child(1 of .nav-item:not(:has(> .nav-link[style*="display: none"]))):nth-last-child(1 of .nav-item:not(:has(> .nav-link[style*="display: none"]))), :nth-child(3 of .nav-item:not(:has(> .nav-link[style*="display: none"]))):nth-last-child(1 of .nav-item:not(:has(> .nav-link[style*="display: none"])))) {
+    #myModal #myTab.nav-tabs:has(+ .gd-modal-figure-jump:not([hidden])) {
+      --gd-desktop-topic-divider-gap: var(--gd-desktop-topic-cue-space);
+    }
+
+    #myModal #myTab.nav-tabs:has(> .nav-item > .nav-link:not([style*="display: none"]))::before {
+      content: "Select a Topic:";
+      position: absolute;
+      inset-block-start: 0;
+      inset-inline: 0;
+      color: rgba(68, 68, 68, 0.7);
+      font-size: 0.8em;
+      font-weight: 400;
+      line-height: 1.5;
+      text-align: center;
+    }
+
+    #myModal #myTab.nav-tabs > :is(:nth-child(1 of .nav-item:not(:has(> .nav-link[style*="display: none"]))):nth-last-child(1 of .nav-item:not(:has(> .nav-link[style*="display: none"])))) {
       grid-column: 1 / -1;
       justify-self: center;
       min-width: calc((100% - 2 * var(--modal-tab-gap)) / 3);
       max-width: 100%;
     }
 
-    #myModal #myTab.nav-tabs > :is(:nth-child(1 of .nav-item:not(:has(> .nav-link[style*="display: none"]))):nth-last-child(2 of .nav-item:not(:has(> .nav-link[style*="display: none"]))), :nth-child(2 of .nav-item:not(:has(> .nav-link[style*="display: none"]))):nth-last-child(1 of .nav-item:not(:has(> .nav-link[style*="display: none"]))), :nth-child(1 of .nav-item:not(:has(> .nav-link[style*="display: none"]))):nth-last-child(3 of .nav-item:not(:has(> .nav-link[style*="display: none"]))), :nth-child(2 of .nav-item:not(:has(> .nav-link[style*="display: none"]))):nth-last-child(2 of .nav-item:not(:has(> .nav-link[style*="display: none"]))), :nth-child(3 of .nav-item:not(:has(> .nav-link[style*="display: none"]))):nth-last-child(1 of .nav-item:not(:has(> .nav-link[style*="display: none"]))), :nth-child(1 of .nav-item:not(:has(> .nav-link[style*="display: none"]))):nth-last-child(4 of .nav-item:not(:has(> .nav-link[style*="display: none"]))), :nth-child(2 of .nav-item:not(:has(> .nav-link[style*="display: none"]))):nth-last-child(3 of .nav-item:not(:has(> .nav-link[style*="display: none"]))), :nth-child(3 of .nav-item:not(:has(> .nav-link[style*="display: none"]))):nth-last-child(2 of .nav-item:not(:has(> .nav-link[style*="display: none"]))), :nth-child(4 of .nav-item:not(:has(> .nav-link[style*="display: none"]))):nth-last-child(1 of .nav-item:not(:has(> .nav-link[style*="display: none"])))) {
+    #myModal #myTab.nav-tabs > :is(:nth-child(1 of .nav-item:not(:has(> .nav-link[style*="display: none"]))):nth-last-child(2 of .nav-item:not(:has(> .nav-link[style*="display: none"]))), :nth-child(2 of .nav-item:not(:has(> .nav-link[style*="display: none"]))):nth-last-child(1 of .nav-item:not(:has(> .nav-link[style*="display: none"]))), :nth-child(1 of .nav-item:not(:has(> .nav-link[style*="display: none"]))):nth-last-child(4 of .nav-item:not(:has(> .nav-link[style*="display: none"]))), :nth-child(2 of .nav-item:not(:has(> .nav-link[style*="display: none"]))):nth-last-child(3 of .nav-item:not(:has(> .nav-link[style*="display: none"]))), :nth-child(3 of .nav-item:not(:has(> .nav-link[style*="display: none"]))):nth-last-child(2 of .nav-item:not(:has(> .nav-link[style*="display: none"]))), :nth-child(4 of .nav-item:not(:has(> .nav-link[style*="display: none"]))):nth-last-child(1 of .nav-item:not(:has(> .nav-link[style*="display: none"])))) {
       grid-column: 1 / -1;
       justify-self: center;
       width: 35%;
     }
 
-    #myModal #myTab.nav-tabs > :is(:nth-child(1 of .nav-item:not(:has(> .nav-link[style*="display: none"]))):nth-last-child(2 of .nav-item:not(:has(> .nav-link[style*="display: none"]))), :nth-child(1 of .nav-item:not(:has(> .nav-link[style*="display: none"]))):nth-last-child(3 of .nav-item:not(:has(> .nav-link[style*="display: none"]))), :nth-child(1 of .nav-item:not(:has(> .nav-link[style*="display: none"]))):nth-last-child(4 of .nav-item:not(:has(> .nav-link[style*="display: none"]))), :nth-child(3 of .nav-item:not(:has(> .nav-link[style*="display: none"]))):nth-last-child(2 of .nav-item:not(:has(> .nav-link[style*="display: none"])))) {
+    #myModal #myTab.nav-tabs > :is(:nth-child(1 of .nav-item:not(:has(> .nav-link[style*="display: none"]))):nth-last-child(2 of .nav-item:not(:has(> .nav-link[style*="display: none"]))), :nth-child(1 of .nav-item:not(:has(> .nav-link[style*="display: none"]))):nth-last-child(4 of .nav-item:not(:has(> .nav-link[style*="display: none"]))), :nth-child(3 of .nav-item:not(:has(> .nav-link[style*="display: none"]))):nth-last-child(2 of .nav-item:not(:has(> .nav-link[style*="display: none"])))) {
       grid-row: 1;
       translate: calc(-50% - var(--modal-tab-gap) / 2);
     }
 
-    #myModal #myTab.nav-tabs > :is(:nth-child(2 of .nav-item:not(:has(> .nav-link[style*="display: none"]))):nth-last-child(1 of .nav-item:not(:has(> .nav-link[style*="display: none"]))), :nth-child(2 of .nav-item:not(:has(> .nav-link[style*="display: none"]))):nth-last-child(2 of .nav-item:not(:has(> .nav-link[style*="display: none"]))), :nth-child(2 of .nav-item:not(:has(> .nav-link[style*="display: none"]))):nth-last-child(3 of .nav-item:not(:has(> .nav-link[style*="display: none"]))), :nth-child(4 of .nav-item:not(:has(> .nav-link[style*="display: none"]))):nth-last-child(1 of .nav-item:not(:has(> .nav-link[style*="display: none"])))) {
+    #myModal #myTab.nav-tabs > :is(:nth-child(2 of .nav-item:not(:has(> .nav-link[style*="display: none"]))):nth-last-child(1 of .nav-item:not(:has(> .nav-link[style*="display: none"]))), :nth-child(2 of .nav-item:not(:has(> .nav-link[style*="display: none"]))):nth-last-child(3 of .nav-item:not(:has(> .nav-link[style*="display: none"]))), :nth-child(4 of .nav-item:not(:has(> .nav-link[style*="display: none"]))):nth-last-child(1 of .nav-item:not(:has(> .nav-link[style*="display: none"])))) {
       grid-row: 1;
       translate: calc(50% + var(--modal-tab-gap) / 2);
     }

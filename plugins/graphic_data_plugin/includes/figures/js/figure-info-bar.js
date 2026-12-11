@@ -32,8 +32,12 @@ export function figureResourcesAreCondensed(doc) {
 
 export const FIGURE_INFO_BAR_CSS = `
         .figure-info-bar { width: 100%; container: figure-info / inline-size; }
-        .figure > .separator > hr { margin-block-end: 0; }
-        .separator + .figure-info-bar, .figure-info-bar-first { padding-block-start: 30px; }
+        .figure > .separator > hr,
+        .graphic-data-scene-root-modal .tab-pane > .separator > hr { margin-block-end: 0; }
+        .graphic-data-scene-root-modal .tab-pane > .separator + .figure { margin-block-start: 0 !important; }
+        .separator + .figure-info-bar,
+        .figure-info-bar-first,
+        .graphic-data-scene-root-modal .tab-pane > .separator + .figure > .figure-info-bar { padding-block-start: 15px; }
         .figure-info-layout {
             display: flex; align-items: center; gap: 12px;
         }

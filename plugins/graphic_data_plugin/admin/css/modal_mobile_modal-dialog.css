@@ -66,6 +66,10 @@ ul {
   padding: var(--bs-modal-padding);
 }
 
+.modal-content > .modal-body:has(+ #myTab.nav-tabs > .nav-item > .nav-link:not([style*="display: none"])) {
+  padding-block-end: 1rem;
+}
+
 /* Single column stack */
 .modal-body > .row{
   display: flex;
@@ -122,6 +126,10 @@ ul {
   padding-block-end: 35px !important;
 }
 
+#myTab.nav-tabs::before {
+  content: none;
+}
+
 :where(.modal-content:has(#accordion-container .accordion-button)) #myTab.nav-tabs:has(> .nav-item > .nav-link:not([style*="display: none"])) {
   border-block-start: 2px solid rgba(0, 0, 0, 0.12);
   padding-block-start: 35px !important;
@@ -145,6 +153,7 @@ ul {
 #inline-modal #myTab.nav-tabs {
   display: flex;
   row-gap: var(--gd-mobile-control-gap);
+  margin-top: 6px;
 }
 
 #inline-modal #myTab.nav-tabs > .nav-item {
