@@ -47,3 +47,7 @@ docs/function_documentation/packages/graphic-data-plugin.html
 docs/function_documentation/packages/graphic-data.html
 docs/function_documentation/packages/graphic.html
 AGENTS.md
+
+# Stylelint reports
+stylelint-report.json
+stylelint-report.txt
