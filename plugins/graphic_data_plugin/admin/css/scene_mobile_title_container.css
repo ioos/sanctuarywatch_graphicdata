@@ -1,4 +1,4 @@
-@import url('modal_accordion.css');
+@import url(modal_accordion.css);
 
 #title-container .accordion-item + .accordion-item {
   margin-block-start: var(--gd-mobile-control-gap, 0.5rem);
@@ -12,6 +12,7 @@
    ========================================================== */
 
 /* ---------- Safety resets: undo "computed CSS export" traps ---------- */
+
 /* These selectors existed in the computed sheet and can freeze heights/widths,
    preventing Bootstrap collapse from changing layout. */
 
@@ -27,7 +28,6 @@ ul {
 }
 
 a {
-  color: rgba(var(--bs-link-color-rgb),var(--bs-link-opacity,1));
   text-decoration: underline;
   color: #03386c;
 }
@@ -39,6 +39,7 @@ a {
 
 #title-container div > div:nth-of-type(2),
 #title-container div > div:nth-of-type(2) > div {
+
   /* let accordion stack grow/shrink normally */
   height: auto !important;
   max-height: none !important;
@@ -97,6 +98,7 @@ a {
 
 /* The left column is empty in your mobile-mimic markup; keep it from reserving space */
 #title-container .row > .col-md-10 {
+
   /* In the mobile-mimic markup this is often empty; just keep it from
      adding extra horizontal spacing on desktop. */
   width: 100% !important;
@@ -130,13 +132,16 @@ a {
 }
 
 /* ---------- Critical: let Bootstrap collapse control display/height ---------- */
+
 /* If any earlier CSS forced display:block/height, this restores collapse. */
 #title-container .accordion-collapse.collapse {
   display: none !important;
 }
+
 #title-container .accordion-collapse.collapse.show {
   display: block !important;
 }
+
 #title-container .accordion-collapse.collapsing {
   height: 0 !important;
   overflow: hidden !important;
@@ -165,6 +170,7 @@ a {
 /* Constrain the whole scene tile block to “mobile” width */
 #scene-fluid,
 #svg1 {
+
   /* width: min(360px, 92vw) !important;
   max-width: 92vw !important; */
   margin-left: auto !important;
@@ -184,6 +190,7 @@ a {
 }
 
 /* Tile card */
+
 /* #scene-fluid .col-4 {
   display: flex !important;
   flex-direction: column !important;
@@ -218,12 +225,14 @@ a {
   overflow: hidden; /* important: prevent any icon bleed */
   width: 110px;
   height: 170px !important;
+
   /* height: clamp(110px, 38vw, 170px) !important; */
   padding-bottom: 10px;
 }
 
 /* Create a consistent icon area at the top of the card */
 #scene-fluid .col-4 svg{
+
   /* "icon box" */
   width: 70px !important;
   height: 70px !important;

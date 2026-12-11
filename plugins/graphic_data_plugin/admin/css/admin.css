@@ -21,6 +21,7 @@
   .notice p {
     font-size: larger!important;
   }
+
   /* show bullets in list */
   .notice ul {
     list-style-type: disc;
@@ -53,7 +54,7 @@
 
   .previewSceneTOC {
     text-decoration: underline;
-    color: blue;
+    color: #00f;
     font-size:larger;
   }
 
@@ -69,7 +70,7 @@
   }
 
   .accordionTitle:not(.collapsed){
-    background-color: white !important;
+    background-color: #fff !important;
   }
 
   /* This is a hacky way of hiding the Screen Options tab in admin screens. 
@@ -89,7 +90,7 @@
   /* Formatting for modal preview */
 
 .modal_preview {
-  border-color: black;
+  border-color: #000;
   border-style: solid;
   margin-top: 10px;
 }
@@ -103,10 +104,10 @@
 }
 
 .close {
-  color: #aaaaaa;
+  color: #aaa;
   float: right;
   font-size: 28px;
-  font-weight: bold;
+  font-weight: 700;
 }
 
 .modalSecondRow {
@@ -119,12 +120,12 @@
 
   /* Override Bootstrap tab styles */
   .nav-tabs .nav-link.active {
-    font-weight: bold; /* Make active tab bold */
+    font-weight: 700; /* Make active tab bold */
   }
 
   .nav-tabs .nav-link {
     text-decoration: none; /* Remove all text decorations from tabs */
-    color: black;
+    color: #000;
     border-color: #dee2e6;
   }
 
@@ -136,8 +137,9 @@
 }
 
 .grayFigureRow {
-  background-color: LightGray;
+  background-color: #d3d3d3;
   padding: 10px;
+
  /*  color: #158cba;*/
  display: flex;
  justify-content: space-between;
@@ -161,6 +163,7 @@
 .imageRow{
   margin-top: 10px;
 }
+
 .figureImage {
   max-width: 770px;
 }
@@ -189,12 +192,12 @@
 }
 
 .sceneHeader {
-  font-weight: bold;
+  font-weight: 700;
   padding-top: 15px;
 }
 
 .modalHeader {
-  font-weight: normal;
+  font-weight: 400;
   padding-top: 10px;
   margin-left: 10px;
 }
@@ -213,6 +216,7 @@
  * Short viewports and WordPress's single-column layout keep normal scrolling.
  */
 @media screen and (min-width: 851px) and (min-height: 600px) {
+
   /* WordPress clears these floats outside #post-body. Clear them inside as
    * well so the sticky column's containing block spans the whole editor.
    */
@@ -307,7 +311,7 @@
  /* CSS for graph GUI in Figure edit page */
 
  .graphGUI {
-  font-family: "Helvetica";
+  font-family: Helvetica, Arial, sans-serif;
   font-size: 15px;
   padding-top: 7px;
  }
@@ -322,6 +326,7 @@
  }
 
 @media screen and (min-width: 783px) {
+
     .wp-list-table th.column-graphic_data_post_id {
         width: 7ch;
     }

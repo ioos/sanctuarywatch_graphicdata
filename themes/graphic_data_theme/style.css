@@ -6,7 +6,7 @@ Description: The Graphic Data Theme is an interactive theme used for the easy vi
 Version: 1.10.0
 */
 
-@import url('assets/css/bootstrap.css');
+@import url(assets/css/bootstrap.css);
 
 #index-frontpage{
   max-width: none !important;
@@ -29,6 +29,7 @@ Adjust padding of page headers
   margin-top: -20px;
   text-align: justify;      /* makes left & right edges align */
   text-justify: inter-word; 
+
   /* hyphens: auto;            helps reduce weird gaps */
 }
 
@@ -74,6 +75,7 @@ Adjust padding of page headers
 
 
 .site-name-logo-header {
+
   /* display: flex;
   align-items: center;
   justify-content: center;
@@ -83,13 +85,16 @@ Adjust padding of page headers
   grid-template-rows: auto auto;    
   align-items: center;
   width: 100%;
+
   /* padding: 0.25rem 0.25rem; */
   min-height: 3rem;
 }
 
 @media (max-width: 992px) {
+
   .site-name-logo-header{
     display: grid;
+
     /* minmax(0, auto) lets the title column shrink so long titles wrap
        instead of overflowing the screen; the outer 1fr columns keep the
        title centered and reserve room for the menu toggler. */
@@ -147,6 +152,7 @@ Adjust padding of page headers
 }
 
 @media (max-width: 700px){
+
   #header-margin a,
   #header-margin p{
     font-size: 1.70rem;
@@ -161,6 +167,7 @@ Adjust padding of page headers
   padding-top: 32px;
   font-size: 13px;
 }
+
 .footer-content-wrapper{
   text-align: left;
 }
@@ -171,7 +178,7 @@ Adjust padding of page headers
 }
 
 .footer-column-title {
-  font-weight: bold;
+  font-weight: 700;
 }
 
 .footer-column {
@@ -182,6 +189,7 @@ Adjust padding of page headers
 
 /* Apply styles for mobile devices where .col-sm stacks (typically below 576px) */
 @media (max-width: 992.98px) {
+
   .footer-column {
       justify-content: flex-start; /* Left-justify the .footer-content-wrapper */
   }
@@ -220,6 +228,7 @@ Adjust padding of page headers
       align-items: center; /* Vertically align items when side-by-side */
       gap: 15px; /* Space between logo and text block */
       justify-content: center; /* Center the whole block by default */
+
       /* padding-bottom: 20px;  */
   }
 
@@ -236,13 +245,13 @@ Adjust padding of page headers
 
   .site-title-main {
       font-size: 2vw; /* Default font size using viewport width */
-      font-weight: bold;
+      font-weight: 700;
   }
 
   .site-tagline-main {
     font-size: 1.6vw; /* Default font size using viewport width */
     font-style: italic;
-    font-weight: bold; /* Added to match later rule, ensure consistency */
+    font-weight: 700; /* Added to match later rule, ensure consistency */
 
   }
 
@@ -269,8 +278,10 @@ Adjust padding of page headers
        }
 
   }
+
   @media (max-width: 480px) { /* Smaller mobile devices */
     .image-center img { width: 50px; /* Further adjust logo size if needed */ }
+
     .site-title-main { font-size: 1.8rem; } /* Slightly smaller for very small screens */
     .site-tagline-main { font-size: 1rem !important; } /* Slightly smaller for very small screens, fixed typo */
 
@@ -285,20 +296,25 @@ Adjust padding of page headers
   width: 100%;
   height: auto;
 }
+
 #toc ul {
   list-style-type: none;
   padding: 0;
 }
+
 #toc li {
   margin-bottom: 10px;
 }
+
 .toc-link {
   text-decoration: none;
   color: #007bff;
 }
+
 .toc-link:hover {
   text-decoration: underline;
 }
+
 /* #svg1 img {
   width: 100%; 
   height: 100%;
@@ -310,10 +326,12 @@ body > h1{
 }
 
 /* Ensure the outer container takes full width */
+
 /* Ensure the outer container takes full width */
 .container-fluid {
   width: 100%;
   padding: 15px;
+
   /* padding-top: 13px;
   padding-bottom: 13px;
   padding-left:15px;
@@ -326,6 +344,7 @@ body > h1{
 }
 
 @media (max-width: 769px) {
+
   .container-fluid-index{
     display: flex;
     flex-wrap: nowrap;
@@ -367,6 +386,7 @@ body > h1{
 }
 
 @media (max-width: 768px) {
+
   #myModal,
   #title-container {
     --gd-mobile-control-gap: 0.5rem;
@@ -400,6 +420,7 @@ body > h1{
 
 /* Apply flexbox layout only for PC/tablet views */
 @media (min-width: 769px) { 
+
   .container-fluid {
     display: flex;
     flex-wrap: nowrap;
@@ -414,6 +435,7 @@ body > h1{
   }
 
   /* Responsive image container */
+
    /* .responsive-image-container {
     width: 100%;
     height: auto;
@@ -432,6 +454,7 @@ body > h1{
   }
 
   /* Ensure the table of contents stays aligned */
+
   /*   #toc-container {
   flex: 0 0 25%;
      max-width: 25%; 
@@ -444,6 +467,7 @@ body > h1{
     width: 75%;
     top: 20px; 
     max-width: 300px; 
+
     /* font-size: 2rem; */
     margin-left: -50px;
   }
@@ -458,6 +482,7 @@ body > h1{
   }
 
   @media (width > 768px) {
+
     #myModal #myTab.nav-tabs {
       --modal-tab-gap: clamp(4px, 1vw, 12px);
       --modal-tab-row-gap: 20px;
@@ -522,12 +547,15 @@ body > h1{
 
   /* Flicker animation */
   @keyframes flickerAnimation {
-    0%, 100% { stroke: yellow; stroke-width: 6; opacity: 1; }
-    50% { stroke: yellow; stroke-width: 6; opacity: 0; }
+
+    0%, 100% { stroke: #ff0; stroke-width: 6; opacity: 1; }
+
+    50% { stroke: #ff0; stroke-width: 6; opacity: 0; }
   }
+
   .flicker {
     animation: flickerAnimation 2s infinite;
-    stroke: yellow;
+    stroke: #ff0;
     stroke-width: 6;
   }
 
@@ -552,6 +580,7 @@ body > h1{
 }
 
 /* Responsive image container for all screen sizes */
+
 /*  .responsive-image-container {
  width: 100%;
   height: auto;
@@ -571,6 +600,7 @@ body > h1{
 
 .container-fluid {
   width: 100%;
+
 /*   padding: 20px; */
 }
 
@@ -581,12 +611,15 @@ body > h1{
 /* Style each row */
 .row {
   display: flex;
+
  /* justify-content: center; /* Center columns horizontally */
+
  /*   margin-bottom: 20px;   */
 }
 
 /* Style each column */
 @media (max-width: 600px) {
+
   .col-4 {
     display: flex;
     flex-direction: column;
@@ -605,6 +638,7 @@ body > h1{
 }
 
 @media (min-width: 600px) {
+
   .col-4 {
     display: flex;
     flex-direction: column;
@@ -680,14 +714,14 @@ body > h1{
   transition: .4s;
 }
 
-.slider:before {
+.slider::before {
   position: absolute;
   content: "";
   height: 26px;
   width: 26px;
   left: 4px;
   bottom: 4px;
-  background-color: white;
+  background-color: #fff;
   transition: .4s;
 }
 
@@ -699,7 +733,7 @@ input:focus + .slider {
   box-shadow: 0 0 1px #033c73;
 }
 
-input:checked + .slider:before {
+input:checked + .slider::before {
   transform: translateX(26px);
 }
 
@@ -710,12 +744,13 @@ input:checked + .slider:before {
 #switchRow > div.col > p{
   font-size: 20px;
 }
+
 /* Rounded sliders */
 .slider.round {
   border-radius: 34px;
 }
 
-.slider.round:before {
+.slider.round::before {
   border-radius: 50%;
 }
 
@@ -724,17 +759,22 @@ input:checked + .slider:before {
 }
 
 @media (max-width: 768px) {
+
   #myModal .modal-title {
     font-size: calc(1.25rem);
   }
 }
 
 @media (min-width: 992px) {
+
   .modal-dialog {
     min-width: 60%;
+
     /*min-width: 30%;
     /* max-width: 70%; */
+
     /* transform: scale(1.3);  */
+
     /* thought it'd be better to scale size instead of just max width; essentially a max width of 65% */
     transform-origin: top center;
     margin: 0 auto; 
@@ -759,19 +799,26 @@ input:checked + .slider:before {
     padding-right: 2%;
     
   }
+
   #accordion-container{
     max-width: 40%;
+
     /* min-width: 200px; */
+
     /* margin-left: -15% */
   }
 }
 
 @media (min-width: 768px) and (max-width: 992px){
+
   .modal-dialog {
     min-width: 85%;
+
     /*min-width: 30%;
     /* max-width: 70%; */
+
     /* transform: scale(1.3);  */
+
     /* thought it'd be better to scale size instead of just max width; essentially a max width of 65% */
     transform-origin: top center;
     margin: 0 auto; 
@@ -793,22 +840,30 @@ input:checked + .slider:before {
   #tagline-container{
     max-width: 100%;
     min-width: 300px;
+
     /* margin-left: 10%; */
     
   }
+
   #accordion-container{
     max-width: 40%;
+
     /* min-width: 200px; */
+
     /* margin-left: -15% */
   }
 }
 
 @media (max-width: 768px){
+
   .modal-dialog {
     min-width: 100%;
+
     /*min-width: 30%;
     /* max-width: 70%; */
+
     /* transform: scale(1.3);  */
+
     /* thought it'd be better to scale size instead of just max width; essentially a max width of 65% */
     transform-origin: top center;
     margin: 0 auto; 
@@ -830,34 +885,44 @@ input:checked + .slider:before {
   #tagline-container{
     max-width: 100%;
     min-width: 300px;
+
     /* margin-left: 10%; */
     
   }
+
   #accordion-container{
     max-width: 100%;
+
     /* min-width: 200px; */
+
     /* margin-left: -15% */
   }
 }
 
 
 @media (max-width: 430px) {
+
 .modal-dialog {
   min-width: 300px;
 }
 
 #tagline-container{
   min-width: 300px;
+
   /* max-width: 85%;
   margin-left: -20% */
 }
+
 #accordion-container{
+
   /* max-width: 40%; */
   min-width: 200px;
+
   /* min-width: 300px;
   min-width: 10%; 
   max-width: 20%; */
 }
+
 #myModal > div > div > div.modal-body{
   min-width: 300px;
 }
@@ -870,39 +935,47 @@ input:checked + .slider:before {
 #heading0 > button{
   color: #03386c;
   background: #f2f2f2;
-  border-radius: 0px;
+  border-radius: 0;
+
   /* color: white */
 }
+
 #heading1 > button{
   color: #03386c;
   background: #f2f2f2;
-  border-radius: 0px;
+  border-radius: 0;
+
   /* border-width: 10px; */
 }
+
 #heading2 > button{
   color: #03386c;
   background: #f2f2f2;
-  border-radius: 0px;
+  border-radius: 0;
 }
+
 #heading3 > button{
   color: #03386c;
   background: #f2f2f2;
-  border-radius: 0px;
+  border-radius: 0;
 }
+
 #heading4 > button{
   color: #03386c;
   background: #f2f2f2;
-  border-radius: 0px;
+  border-radius: 0;
 }
+
 #heading5 > button{
   color: #03386c;
   background: #f2f2f2;
-  border-radius: 0px;
+  border-radius: 0;
 }
+
 #heading6 > button{
   color: #03386c;
   background: #f2f2f2;
-  border-radius: 0px;
+  border-radius: 0;
 }
 
 #toc-group{
@@ -919,17 +992,29 @@ input:checked + .slider:before {
 /* Mobile Navbar Adjustments */
 @media (max-width: 991.98px) { /* Using Bootstrap's lg breakpoint for consistency */
   body > nav > div > div { /* This targets .navbar-wrapper */
+
     /* display: flex; */
+
     /* Use flexbox to arrange brand and toggler */
+
     /* justify-content: space-between;  */
+
     /* Pushes brand to left, toggler to right */
+
     /* align-items: flex-start;  */
+
     /* Align items to the top of the flex line */
+
     /* width: 100%;  */
+
     /* Ensure wrapper uses full available width in container-fluid */
+
     /* margin-left: 0;  */
+
     /* Override the global 'margin-left: 7%' for mobile nav */
+
     /* flex-wrap: wrap;  */
+
     /* Allow .navbar-collapse to wrap to the next line */
 
     display: grid;
@@ -937,7 +1022,9 @@ input:checked + .slider:before {
     grid-template-rows: auto auto;    
     align-items: center;
     width: 100%;
+
     /* padding: 0.25rem 0.25rem; */
+
     /* min-height: 3rem; */
     
 
@@ -946,23 +1033,39 @@ input:checked + .slider:before {
   .navbar-brand {
     display: inline-flex;   
     text-align: center;     
+
     /* keep logo + text inline */
+
     /* align-items: center;          */
+
     /* vertically center both */
     margin: 0;                   
+
     /* adjust as needed for spacing */
     padding: 0;
+
     /* vertical-align: middle;  */
+
     /* white-space: normal;     */
+
     /* Allows text to wrap, overriding Bootstrap's default 'nowrap'. */
+
     /* word-break: break-word;  */
+
     /* Allows long words to break and wrap if they would otherwise overflow. */
+
     /* max-width: 75%; Remove or adjust this as flexbox will manage space. */
+
     /* flex: 0 0 100%;  */
+
     /* max-width: none;  */
+
     /* Allow flexbox to determine width */
+
     /* margin-right: 1rem;  */
+
     /* Add a little space between brand and toggler if brand text is long */
+
     /* Bootstrap's .navbar-brand usually has some 'margin-right'. If you need specific spacing
        to the right before the 75% max-width limit, you could add 'margin-right' here.
        e.g., margin-right: 10px; */
@@ -971,6 +1074,7 @@ input:checked + .slider:before {
     word-break: break-word;
     white-space: normal;
     font-weight: 400;
+
     /* font-size: 1.1rem; */
     line-height: 1.4;
     justify-self: center; /* Center horizontally in its grid cell */
@@ -979,12 +1083,14 @@ input:checked + .slider:before {
 
 /* Navigation bar stuff */
 @media (min-width: 992px) {
+
   .navbar-wrapper {
       display: flex;
       flex-direction: column; /* Stack brand and nav items vertically */
       align-items: stretch;   /* Center items horizontally */
       position: relative; /* Kept from original, in case it's used for dropdowns or other elements */
       justify-content: center; /* Kept from original, now centers content vertically if wrapper has more height than content */
+
       /* width: 100%; */
       max-width: 1400px; 
       margin: 0 auto; 
@@ -993,6 +1099,8 @@ input:checked + .slider:before {
 
   .nav-link {
     text-decoration-line: none;
+    padding-top: 5px;
+    padding-bottom: 8px;
   }
 
   .navbar-expand-lg > .container-fluid {
@@ -1000,20 +1108,19 @@ input:checked + .slider:before {
     padding-bottom: 0;
   }
 
-  .nav-link {
-    padding-top: 5px;
-    padding-bottom: 8px;
-  }
-
   .navbar-wrapper .navbar-brand {
+
     /* The .navbar-brand is a direct child of .navbar-wrapper. */
+
     /* It will be centered horizontally due to .navbar-wrapper's 'align-items: center'. */
     display: inline-flex;        /* keep logo + text inline */
     align-items: center;         /* vertically center both */
     margin: 0;                   /* adjust as needed for spacing */
     padding: 0;
     vertical-align: middle; 
+
     /* margin-bottom: 10px;  */
+
     /* Adds some space between the brand and the navigation links below it */
 
   }
@@ -1022,13 +1129,14 @@ input:checked + .slider:before {
       flex-direction: row;
       
       /* The .navbar-nav items will remain in a row. */
+
       /* The .navbar-nav block itself is centered by its parent, .navbar-collapse. */
   }
 }
 
 /* Universal focus style */
 :focus {
-  outline: 1.5px solid red;
+  outline: 1.5px solid #f00;
   outline-offset: 1px; /* Optional: Adds space between the element and the outline */
 }
 
@@ -1047,37 +1155,42 @@ h1:focus,
 h2:focus,
 h3:focus,
 h4:focus {
-  outline: 1.5px solid red;
+  outline: 1.5px solid #f00;
   outline-offset: 1px; /* Optional: Adds space between the element and the outline */
 }
+
 #myTabContent > .tab-pane:focus:not(:focus-visible) {
   outline: none;
 }
 
 .nav-link:focus-visible {
   outline: 0;
-  box-shadow: 0 0 0 0.25rem red;
+  box-shadow: 0 0 0 0.25rem #f00;
 }
+
 .button:focus-visible {
   outline: 0 !important;
-  box-shadow: 0 0 0 0.25rem red !important;
+  box-shadow: 0 0 0 0.25rem #f00 !important;
 }
+
 button:focus,
 .accordion-button:focus {
-  outline: 4px solid red;
+  outline: 4px solid #f00;
   outline-offset: 4px;
 }
+
 #top-button:focus {
-  outline: 4px solid red;
+  outline: 4px solid #f00;
   outline-offset: 4px;
 }
+
 #toggleButton:focus {
-  outline: 4px solid red;
+  outline: 4px solid #f00;
   outline-offset: 4px;
 }
 
 .btn-primary:focus {
-  outline: 4px solid red;
+  outline: 4px solid #f00;
   outline-offset: 4 px;
 }
 
@@ -1123,6 +1236,7 @@ button:focus,
 #more-info-collapse-1 > div{
   background-color: #f2f2f2;
 }
+
 #images-collapse-1 > div{
   background-color: #f2f2f2;
 }
@@ -1130,27 +1244,33 @@ button:focus,
 #toccollapse0 > div{
   background-color: #f2f2f2;
 }
+
 #toccollapse1 > div{
   background-color: #f2f2f2;
 }
+
 #toccollapse2 > div{
   background-color: #f2f2f2;
 }
+
 #toccollapse3 > div{
   background-color: #f2f2f2;
 }
+
 #toccollapse4 > div{
   background-color: #f2f2f2;
 }
+
 #toccollapse5 > div{
   background-color: #f2f2f2;
 }
+
 #toccollapse6 > div{
   background-color: #f2f2f2;
 }
 
 #toc-group > div:nth-child(n) {
-  border-radius: 0px;
+  border-radius: 0;
   border-color: #cbcbcb;
   margin-bottom: 6px;
   border-top: 1px solid #cbcbcb;
@@ -1173,12 +1293,13 @@ button:focus,
   #title-container > h1 {
         padding-bottom: 0%;
   }
+
  #title-container .accordion-button {
   justify-content: left;
  }
 
  #title-container .accordion-body {
-  padding-left: 0px;
+  padding-left: 0;
  }
 
 #accordion-item-1 ul, #accordion-item-2 ul  {
@@ -1203,6 +1324,7 @@ button:focus,
   #title-container > div > div.col-md-10{
 
     padding-right:4%;
+
     /* margin-left: -12%;
     margin-bottom: -5%;
     width: 97.333333%;*/
@@ -1210,6 +1332,7 @@ button:focus,
   }
 
   #scene-row > div.col-md-10{
+
   /*  margin-left: -5.7% !important;
     width: 97.333333% !important; */
     padding-left: 3.5%;
@@ -1220,6 +1343,7 @@ button:focus,
   } */
 
   #toc-container{
+
  /*     margin-left: -22% !important;
     padding-right: 0% !important; */
     padding-left: 2%;
@@ -1233,19 +1357,23 @@ button:focus,
 
   #accordion-container{
     padding-top: 1rem;
+
     /* transform: scale(0.85); */
     margin-top: -14px;
     margin-right: -15px;
 
   }
+
   #accordion-collapse-1 a {
     font-size: 1.1rem; 
   }
+
   #accordion-collapse-2 a {
     font-size: 1.1rem; 
   }
 
 }
+
 body > nav{
   z-index: 9998 !important;
 }  
@@ -1290,7 +1418,7 @@ body > nav{
   width: 0.625rem;
   height: 0.625rem;
   margin: 0 0.25rem 0 auto;
-  border: solid currentColor;
+  border: solid currentcolor;
   border-width: 0 2px 2px 0;
   background-image: none !important;
   transform: translateY(-0.125rem) rotate(45deg);
@@ -1326,7 +1454,7 @@ body > nav{
     flex-direction: column;
     justify-content: center;
     align-items: center;
-    color: white;
+    color: #fff;
     background-color: #808080
 }
 
@@ -1354,6 +1482,7 @@ body > nav{
    .graphic-data-page {
     padding: 2rem 0 3rem;
   }
+
   /* 
   .graphic-data-page-header,
   .graphic-data-page-content > :where(:not(.alignwide):not(.alignfull)) {
@@ -1365,6 +1494,7 @@ body > nav{
   }
  */
   .graphic-data-page-title {
+
     /* Color is set from Theme Customizer "Color 3" in customizer.php. */
     margin-bottom: 1.5rem;
     text-align: left;
@@ -1419,6 +1549,7 @@ body > nav{
  * hamburger there.
  * -------------------------------------------------------------------------- */
 @media (min-width: 992px) {
+
     .navbar-wrapper {
         display: flex;
         flex-direction: column;
@@ -1508,6 +1639,7 @@ body > nav{
 }
 
 @media (min-width: 992px) {
+
     .navbar {
         position: relative;
     }

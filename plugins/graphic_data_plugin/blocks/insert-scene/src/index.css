@@ -1,4 +1,6 @@
 /* The scene iframe owns scene styles; these selectors belong to the block wrapper. */
 .graphic-data-frontend-scene { box-sizing: border-box; }
+
 .graphic-data-block-scene-target { width: 100%; min-width: 0; }
+
 .graphic-data-block-scene-target > iframe { display: block; width: 100%; border: 0; }

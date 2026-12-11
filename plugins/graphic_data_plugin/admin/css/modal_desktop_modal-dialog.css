@@ -6,14 +6,13 @@
  *  - all buttons have square corners (no rounding)
  */
 
-@import url('modal_accordion.css');
+@import url(modal_accordion.css);
 
  .modal-dialog.modal-lg{
   margin: 5% auto !important;
 }
 
 :where(.modal-content) a {
-  color: rgba(var(--bs-link-color-rgb),var(--bs-link-opacity,1));
   text-decoration: underline;
   color: #03386c;
 }
@@ -50,6 +49,7 @@
 }
 
 @media (max-width: 768px) {
+
   :where(.modal-content) .modal-title {
     font-size: calc(1.25rem);
   }
@@ -96,6 +96,7 @@
 
 /* Keep the sections menu visible inside scrolling body */
 @media (min-width: 901px){
+
   :where(.modal-content) :is(#accordion-container, .graphic-data-modal-accordion){
     position: sticky;
     top: 0;
@@ -109,6 +110,7 @@
 
 /* Stack on smaller widths */
 @media (max-width: 900px){
+
   .modal-dialog.modal-lg{
     width: min(700px, 96vw);
     max-width: 96vw;
@@ -133,8 +135,10 @@
 :where(.modal-content) :is(#myTab, .graphic-data-modal-tabs).nav-tabs{
   display: flex;
   flex-wrap: wrap;
+
   /* gap: 8px; */
   margin-top: 12px;
+
   /* margin-left: 1% !important; */
   border-bottom: 2px solid rgba(0,0,0,0.12);
   padding-left: 0;
@@ -155,17 +159,21 @@
 }
 
 :where(.modal-content) .accordion-item {
+
   /* color: var(--bs-accordion-color); */
+
   /* background-color: var(--bs-accordion-bg); */
   border: none;
 }
 
 
 :where(.modal-content) :is(#myTab, .graphic-data-modal-tabs).nav-tabs .nav-link.active{
+
   /* background: #fff; */
   font-weight: 650;
   content: "▼";
   border: 2px solid rgba(0,0,0,0.12) transparent;
+
   /* border-color: rgba(0,0,0,0.12) rgba(0,0,0,0.12) transparent;  */
   color: #003b71;
   font-size: 1.15rem;
@@ -220,6 +228,7 @@
 }
 
 @media (max-width: 768px) {
+
   :where(.modal-content) {
     --gd-mobile-control-gap: 0.5rem;
   }
@@ -253,6 +262,7 @@
 
 /* The inline desktop preview evaluates min-width rules at a desktop width. */
 @media (min-width: 768.01px) {
+
   :where(.modal-content:not(.gd-mobile-modal-preview)) :is(#myTab, .graphic-data-modal-tabs).nav-tabs {
     --modal-tab-gap: clamp(4px, 1vw, 12px);
     --modal-tab-row-gap: 20px;
@@ -326,6 +336,7 @@
   margin-left: 1% !important;
   margin-right: 1% !important;
   padding: 0 12px 14px;
+
   /* border: 1px solid rgba(0,0,0,0.12); */
   border-top: 0;
   border-radius: 0 !important;
@@ -336,7 +347,9 @@
 
 /* Collapse safety */
 :where(.modal-content) .accordion-collapse.collapse{ display: none; }
+
 :where(.modal-content) .accordion-collapse.collapse.show{ display: block; }
+
 :where(.modal-content) .accordion-collapse.collapsing{ height: 0; overflow: hidden; transition: height .35s ease; }
 
 /* Copy link button square */
@@ -378,6 +391,7 @@
   font-size: .9em;
   margin-left: .3rem;
 }
+
 :where(.modal-content) [hidden] { display: none !important; }
 
 dialog.graphic-data-scene-root-modal .modal-content {
@@ -400,25 +414,31 @@ dialog.graphic-data-scene-root-modal {
   overscroll-behavior-y: contain;
   border-radius: 10px;
 }
+
 dialog.graphic-data-scene-root-modal::backdrop { background: rgba(0,0,0,.65); }
+
 dialog.graphic-data-scene-root-modal > .modal-dialog {
   width: min(1100px, 95%);
   max-width: none;
   margin: 5vh auto !important;
   pointer-events: auto;
 }
+
 dialog.graphic-data-scene-root-modal .modal-content,
 dialog.graphic-data-scene-root-modal .modal-body {
   max-height: none;
   overflow: visible;
 }
+
 dialog.graphic-data-scene-root-modal .modal-body { min-height: 0; }
+
 dialog.graphic-data-scene-root-modal .graphic-data-modal-accordion {
   max-height: none;
   overflow: visible;
 }
 
 /* GRAPHIC_DATA_BLOCK_STYLES_START */
+
 /*
  * Shared figure-content styles used by the Gutenberg block preview.
  * edit.js extracts only this marked section, so the modal shell rules above
@@ -430,8 +450,8 @@ dialog.graphic-data-scene-root-modal .graphic-data-modal-accordion {
 }
 
 .graphic-data-figure-display {
-  --bs-font-sans-serif: system-ui, -apple-system, "Segoe UI", Roboto,
-    "Helvetica Neue", "Noto Sans", "Liberation Sans", Arial, sans-serif,
+  --bs-font-sans-serif: system-ui, -apple-system, "Segoe UI", roboto,
+    "Helvetica Neue", "Noto Sans", "Liberation Sans", arial, sans-serif,
     "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
   --bs-body-font-family: var(--bs-font-sans-serif);
   --bs-body-font-size: 1rem;

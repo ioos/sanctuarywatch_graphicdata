@@ -1,4 +1,4 @@
-@import url('modal_accordion.css');
+@import url(modal_accordion.css);
 
 /*!
  * scene_desktop_entire_thing_RESPONSIVE_PATCH.css
@@ -31,8 +31,8 @@
 .row {
   --bs-gutter-x: 0;
   --bs-gutter-y: 0;
-  margin-right: 0px;
-  margin-left: 0px;
+  margin-right: 0;
+  margin-left: 0;
 }
 
 /* =========================================================
@@ -49,6 +49,7 @@
   flex-wrap: nowrap !important;
   align-items: flex-start !important;
   justify-content: space-between !important;
+
   /* gap: 1.25rem !important; */
   padding-left: 1%;
   padding-right: 1%;
@@ -94,7 +95,6 @@
 }
 
 a {
-  color: rgba(var(--bs-link-color-rgb),var(--bs-link-opacity,1));
   text-decoration: underline;
   color: #03386c;
 }
@@ -108,6 +108,7 @@ ul {
 #more-info-collapse-1 > div {
   background-color: #f2f2f2;
 }
+
 #images-collapse-1 > div {
   background-color: #f2f2f2;
 }
@@ -122,9 +123,11 @@ ul {
 
 /* When the container is actually narrow, stack title buttons under tagline */
 @media (max-width: 900px){
+
   #entire_thing #title-container .row{
     flex-wrap: wrap !important;
   }
+
   #entire_thing #title-container .row > .col-md-10,
   #entire_thing #title-container .row > .col-md-2{
     flex: 0 0 100% !important;
@@ -147,6 +150,7 @@ ul {
   display: flex !important;
   flex-wrap: nowrap !important;      /* keep SVG + TOC side-by-side */
   align-items: flex-start !important;
+
   /* gap: 1.25rem !important; */
 }
 
@@ -183,9 +187,11 @@ ul {
 
 /* Stack SVG + TOC only when truly narrow */
 @media (max-width: 900px){
+
   #entire_thing #scene-row{
     flex-wrap: wrap !important;
   }
+
   #entire_thing #scene-row > .col-md-10,
   #entire_thing #scene-row > #toc-container,
   #entire_thing #scene-row > .col-md-2{
@@ -195,6 +201,7 @@ ul {
     min-width: 0 !important;
     margin-left: 0 !important;
   }
+
   #entire_thing #toc-container{
     max-height: none;
     overflow: visible;

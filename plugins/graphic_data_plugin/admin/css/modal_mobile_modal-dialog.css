@@ -6,7 +6,7 @@
  *  - all buttons square corners
  */
 
-@import url('modal_accordion.css');
+@import url(modal_accordion.css);
 
  .modal-dialog.modal-lg{
   margin: 5% auto !important;
@@ -15,7 +15,6 @@
 
 
 a {
-  color: rgba(var(--bs-link-color-rgb),var(--bs-link-opacity,1));
   text-decoration: underline;
   color: #03386c;
 }
@@ -90,7 +89,6 @@ ul {
 
 /* Sticky accordion at top of scroll */
 #accordion-container{
-  position: sticky;
   top: 0;
   z-index: 2;
   background: #fff;
@@ -104,7 +102,9 @@ ul {
 
 /* Collapse safety */
 .accordion-collapse.collapse{ display:none; }
+
 .accordion-collapse.collapse.show{ display:block; }
+
 .accordion-collapse.collapsing{ height:0; overflow:hidden; transition: height .35s ease; }
 
 /* Tabs as full-width “dropdown-like” buttons */
@@ -250,6 +250,7 @@ details > p > p {
 
 
 /* Media safety */
+
 /* Media safety */
 img,
 video,
@@ -261,12 +262,14 @@ svg{
 iframe{
   max-width: 100%;
 }
+
 .btn-primary {
   background-color: #03386c;
   margin-left: 4%;
 }
 
 /* GRAPHIC_DATA_BLOCK_STYLES_START */
+
 /* Mobile additions for the scoped Gutenberg figure preview. */
 .graphic-data-figure-display .caption {
   margin-left: 4% !important;
@@ -284,4 +287,5 @@ iframe{
 .graphic-data-figure-display .btn-primary {
   margin-left: 4%;
 }
+
 /* GRAPHIC_DATA_BLOCK_STYLES_END */

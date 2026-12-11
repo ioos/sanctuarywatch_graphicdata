@@ -1,8 +1,15 @@
 .graphic-data-post-picker { margin-bottom: 16px; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif; }
+
 .graphic-data-post-picker__methods { margin-bottom: 12px; }
+
 .graphic-data-post-picker__filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 12px; }
+
 .graphic-data-post-picker__status { margin: 8px 0; font-size: 12px; }
+
 .graphic-data-post-picker__results { max-height: 240px; margin: 0; padding: 0; overflow-y: auto; border: 1px solid #949494; border-radius: 2px; list-style: none; }
+
 .graphic-data-post-picker__results li { margin: 0; }
+
 .graphic-data-post-picker__results .components-button { display: block; width: 100%; height: auto; min-height: 36px; padding: 8px 12px; text-align: left; white-space: normal; }
+
 .graphic-data-post-picker .components-button { font-family: inherit; }
