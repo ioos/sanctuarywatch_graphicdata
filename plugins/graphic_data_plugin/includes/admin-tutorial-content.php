@@ -666,7 +666,7 @@ class Graphic_Data_Tutorial_Content {
 		$page_title = [ 'Example Page 1', 'Example Page 2', 'Example Page 3' ];
 		$page_location = [ 3, 4, 5 ];
 		$file_prefix = 'example_files/tutorial/';
-		$image_path = GRAPHIC_DATA_PLUGIN_DIR . 'example_files/tutorial/torus_space_station.png';
+		$image_path = GRAPHIC_DATA_PLUGIN_DIR . 'example_files/tutorial/torus_space_station.jpg';
 		// media_handle_sideload() deletes whatever file 'tmp_name' points to, so hand it a
 		// throwaway copy rather than the plugin's permanent asset.
 		$tmp_image_path = wp_tempnam( basename( $image_path ) );
