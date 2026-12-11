@@ -1,0 +1,347 @@
+name: Code Quality
+
+# Linters and static analysers for the plugin and theme, run as parallel jobs:
+#   - eslint:     ESLint on JavaScript and on JavaScript embedded in PHP
+#   - typecheck:  TypeScript checkJs (tsconfig.checkjs.json). Errors already in
+#                 typecheck-js-baseline.json are allowed; new ones fail the job.
+#   - stylelint:  WordPress CSS Coding Standards (@wordpress/stylelint-config)
+#   - php:        PHPStan (with phpstan-baseline.neon) and PHPCS
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+# A newer push to the same branch cancels the run still in progress.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  eslint:
+    name: ESLint Analysis
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          # Node 24 ships npm 11, which wrote package-lock.json; npm 10 (Node 22)
+          # resolves peer dependencies differently and rejects that lockfile.
+          node-version: '24'
+
+      - name: Cache node modules
+        uses: actions/cache@v5
+        with:
+          path: ~/.npm
+          key: ${{ runner.os }}-node-${{ hashFiles('**/package-lock.json') }}
+          restore-keys: |
+            ${{ runner.os }}-node-
+
+      # Installs the exact versions in package-lock.json, so CI lints with the
+      # same ESLint and Prettier as local machines.
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run ESLint on JavaScript files
+        run: npm run lint:js
+        continue-on-error: true
+
+      - name: Run ESLint on PHP files (embedded JS)
+        run: npm run lint:php-js
+        continue-on-error: true
+
+      - name: Generate ESLint JSON report
+        if: always()
+        run: |
+          echo "Generating detailed ESLint report..."
+          npm run lint:js:report
+          echo "ESLint analysis completed"
+
+      - name: Generate ESLint text report
+        if: always()
+        run: |
+          echo "=== ESLint Report ===" > eslint-report.txt
+          echo "" >> eslint-report.txt
+          echo "Analysis Date: $(date)" >> eslint-report.txt
+          echo "Branch: ${{ github.ref_name }}" >> eslint-report.txt
+          echo "Commit: ${{ github.sha }}" >> eslint-report.txt
+          echo "" >> eslint-report.txt
+          echo "=== JavaScript Files (.js) ===" >> eslint-report.txt
+          echo "" >> eslint-report.txt
+          npx eslint --ext .js \
+            plugins/graphic_data_plugin/ \
+            themes/graphic_data_theme/ \
+            --format stylish >> eslint-report.txt 2>&1 || true
+          echo "" >> eslint-report.txt
+          echo "=== PHP Files (embedded JavaScript) ===" >> eslint-report.txt
+          echo "" >> eslint-report.txt
+          node lint-php-js.js >> eslint-report.txt 2>&1 || true
+          echo "" >> eslint-report.txt
+          echo "=== Summary ===" >> eslint-report.txt
+          npx eslint --ext .js \
+            plugins/graphic_data_plugin/ \
+            themes/graphic_data_theme/ \
+            --format compact >> eslint-report.txt 2>&1 || true
+          cat eslint-report.txt
+
+      - name: Upload ESLint JSON report
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: eslint-json-report
+          path: eslint-report.json
+          retention-days: 30
+
+      - name: Upload ESLint text report
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: eslint-text-report
+          path: eslint-report.txt
+          retention-days: 30
+
+      - name: Check ESLint results
+        if: always()
+        run: |
+          # Count errors and warnings from JSON report
+          if [ -f eslint-report.json ]; then
+            ERROR_COUNT=$(jq '[.[] | .errorCount] | add // 0' eslint-report.json)
+            WARNING_COUNT=$(jq '[.[] | .warningCount] | add // 0' eslint-report.json)
+            echo "ESLint found $ERROR_COUNT error(s) and $WARNING_COUNT warning(s)"
+
+            if [ "$ERROR_COUNT" -gt 0 ]; then
+              echo "::warning::ESLint found $ERROR_COUNT error(s). Please review the uploaded reports."
+            fi
+          fi
+
+  typecheck:
+    name: TypeScript checkJs Analysis
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          # Node 24 ships npm 11, which wrote package-lock.json; npm 10 (Node 22)
+          # resolves peer dependencies differently and rejects that lockfile.
+          node-version: '24'
+
+      - name: Cache node modules
+        uses: actions/cache@v5
+        with:
+          path: ~/.npm
+          key: ${{ runner.os }}-node-${{ hashFiles('**/package-lock.json') }}
+          restore-keys: |
+            ${{ runner.os }}-node-
+
+      # Installs the exact TypeScript version in package-lock.json, so CI finds
+      # the same errors as local machines and the baseline stays valid.
+      - name: Install dependencies
+        run: npm ci
+
+      # New errors (not in the baseline) appear as inline annotations and fail
+      # the job.
+      - name: Check for new type errors
+        run: npm run typecheck:js
+
+      - name: Generate full type error report
+        if: always()
+        run: |
+          {
+            echo "=== TypeScript checkJs Report ==="
+            echo ""
+            echo "Analysis Date: $(date)"
+            echo "Branch: ${{ github.ref_name }}"
+            echo "Commit: ${{ github.sha }}"
+            echo ""
+            npx tsc -p tsconfig.checkjs.json --pretty false 2>&1 || true
+          } > typecheck-js-report.txt
+          echo "Full report: $(grep -c 'error TS' typecheck-js-report.txt) error(s), baseline included."
+
+      - name: Upload type error report
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: typecheck-js-report
+          path: typecheck-js-report.txt
+          retention-days: 30
+
+  stylelint:
+    name: Stylelint Analysis
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          # Node 24 ships npm 11, which wrote package-lock.json; npm 10 (Node 22)
+          # resolves peer dependencies differently and rejects that lockfile.
+          node-version: '24'
+
+      - name: Cache node modules
+        uses: actions/cache@v5
+        with:
+          path: ~/.npm
+          key: ${{ runner.os }}-node-${{ hashFiles('**/package-lock.json') }}
+          restore-keys: |
+            ${{ runner.os }}-node-
+
+      # Installs the exact versions in package-lock.json, so CI lints with the
+      # same Stylelint and @wordpress/stylelint-config as local machines.
+      - name: Install dependencies
+        run: npm ci
+
+      # The github formatter turns each problem into an inline annotation on
+      # the commit. Files listed in .stylelintignore are skipped.
+      - name: Run Stylelint on CSS files
+        run: |
+          npx stylelint \
+            "plugins/graphic_data_plugin/**/*.css" \
+            "themes/graphic_data_theme/**/*.css" \
+            --formatter github
+        continue-on-error: true
+
+      - name: Generate Stylelint JSON report
+        if: always()
+        run: npm run lint:css:report
+
+      - name: Generate Stylelint text report
+        if: always()
+        run: |
+          {
+            echo "=== Stylelint Report ==="
+            echo ""
+            echo "Analysis Date: $(date)"
+            echo "Branch: ${{ github.ref_name }}"
+            echo "Commit: ${{ github.sha }}"
+            echo ""
+            npx stylelint \
+              "plugins/graphic_data_plugin/**/*.css" \
+              "themes/graphic_data_theme/**/*.css" \
+              --formatter string 2>&1 || true
+          } > stylelint-report.txt
+          cat stylelint-report.txt
+
+      - name: Upload Stylelint JSON report
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: stylelint-json-report
+          path: stylelint-report.json
+          retention-days: 30
+
+      - name: Upload Stylelint text report
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: stylelint-text-report
+          path: stylelint-report.txt
+          retention-days: 30
+
+      - name: Check Stylelint results
+        if: always()
+        run: |
+          if [ -f stylelint-report.json ]; then
+            ERROR_COUNT=$(jq '[.[].warnings[] | select(.severity == "error")] | length' stylelint-report.json)
+            WARNING_COUNT=$(jq '[.[].warnings[] | select(.severity == "warning")] | length' stylelint-report.json)
+            echo "Stylelint found $ERROR_COUNT error(s) and $WARNING_COUNT warning(s)"
+
+            if [ "$ERROR_COUNT" -gt 0 ]; then
+              echo "::warning::Stylelint found $ERROR_COUNT error(s). Please review the uploaded reports."
+            fi
+          fi
+
+  php:
+    name: PHPStan & PHPCS Analysis
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v5
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          coverage: none
+          tools: composer, cs2pr
+
+      - name: Validate composer.json
+        run: composer validate --no-check-lock
+
+      - name: Get Composer Cache Directory
+        id: composer-cache
+        run: echo "dir=$(composer config cache-files-dir)" >> $GITHUB_OUTPUT
+
+      - name: Cache Composer dependencies
+        uses: actions/cache@v5
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: ${{ runner.os }}-composer-${{ hashFiles('**/composer.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-composer-
+
+      - name: Install dependencies
+        # The locked versions, which phpstan-baseline.neon was made with
+        run: composer install --prefer-dist --no-progress --no-scripts
+
+      - name: Run PHPStan
+        run: vendor/bin/phpstan analyse --memory-limit=2048M --error-format=github --no-progress
+
+      - name: Generate PHPStan report
+        if: always()
+        run: |
+          echo "Generating detailed PHPStan report..."
+          vendor/bin/phpstan analyse --memory-limit=2048M --error-format=table > phpstan-report.txt 2>&1 || true
+          echo "PHPStan analysis completed"
+          cat phpstan-report.txt
+
+      - name: Upload PHPStan report
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: phpstan-report
+          path: phpstan-report.txt
+          retention-days: 30
+
+      - name: Run PHPCS
+        if: always()
+        run: vendor/bin/phpcs -q --report=checkstyle | cs2pr
+        continue-on-error: true
+
+      - name: Generate PHPCS report
+        if: always()
+        run: |
+          echo "Generating detailed PHPCS report..."
+          vendor/bin/phpcs --report=full > phpcs-report.txt 2>&1 || true
+          echo ""
+          echo "PHPCS Summary:"
+          vendor/bin/phpcs --report=summary 2>&1 || true
+          echo ""
+          echo "Full report saved to phpcs-report.txt"
+          cat phpcs-report.txt
+
+      - name: Upload PHPCS report
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: phpcs-report
+          path: phpcs-report.txt
+          retention-days: 30

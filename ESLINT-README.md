@@ -71,7 +71,7 @@ The custom script `lint-php-js.js` extracts JavaScript from PHP files by:
 - **[package.json](package.json)** - Dependencies and scripts
 - **[.eslintrc.json](.eslintrc.json)** - ESLint rules and configuration
 - **[lint-php-js.js](lint-php-js.js)** - Custom PHP JavaScript extractor
-- **[.github/workflows/eslint.yml](.github/workflows/eslint.yml)** - GitHub Actions workflow
+- **[.github/workflows/code-quality.yml](.github/workflows/code-quality.yml)** - GitHub Actions "Code Quality" workflow (ESLint job)
 
 ## Excluded Paths
 
