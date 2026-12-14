@@ -232,6 +232,30 @@
   }
 }
 
+.gd-settings-save-bar {
+  position: sticky;
+  top: 32px;
+  z-index: 10;
+  display: flex;
+  justify-content: flex-end;
+  padding: 10px 0;
+  background: #f0f0f1;
+  border-bottom: 1px solid #c3c4c7;
+}
+
+@media screen and (max-width: 782px) {
+  .gd-settings-save-bar {
+    top: 46px;
+  }
+}
+
+/* WordPress scrolls its admin toolbar out of view on phones. */
+@media screen and (max-width: 600px) {
+  .gd-settings-save-bar {
+    top: 0;
+  }
+}
+
 .gd-figure-title-formatting {
   border-bottom: 1px solid #eee;
 }

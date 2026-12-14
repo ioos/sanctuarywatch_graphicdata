@@ -16,12 +16,24 @@ function mountFigureJump(tabs) {
 
 	let pane;
 	let figure;
+	const minimumVisibleFraction = 0.25;
+	const visibility = new view.IntersectionObserver(entries => {
+		for (const entry of entries) {
+			if (entry.target === figure) {
+				holder.hidden = entry.boundingClientRect.height === 0 || entry.intersectionRatio >= minimumVisibleFraction;
+			}
+		}
+	}, { threshold: minimumVisibleFraction });
 	function syncFigure() {
 		const figures = pane?.querySelectorAll(':scope > .figure');
 		const count = figures?.length ?? 0;
 		caption.data = count ? `View ${count} ${count === 1 ? 'figure' : 'figures'} ` : 'View figures ';
-		figure = figures?.[0];
-		holder.hidden = !figure;
+		const firstFigure = figures?.[0];
+		if (firstFigure === figure) return;
+		visibility.disconnect();
+		holder.hidden = true;
+		figure = firstFigure;
+		if (figure) visibility.observe(figure);
 	}
 	const content = new view.MutationObserver(syncFigure);
 
@@ -47,6 +59,7 @@ function mountFigureJump(tabs) {
 		},
 		destroy() {
 			content.disconnect();
+			visibility.disconnect();
 			holder.remove();
 		},
 	};
@@ -56,6 +69,19 @@ function mountFigureJump(tabs) {
 export function mountModalTopicPicker(tabs) {
 	const doc = tabs.ownerDocument;
 	const view = doc.defaultView;
+	const settingsStyleId = 'graphic-data-desktop-modal-tab-size';
+	if (!doc.getElementById(settingsStyleId)) {
+		// Block and editor iframes have their own stylesheets and root variables.
+		let parentDocument = view.frameElement?.ownerDocument;
+		while (parentDocument) {
+			const settingsStyle = parentDocument.getElementById(settingsStyleId);
+			if (settingsStyle) {
+				doc.head.append(settingsStyle.cloneNode(true));
+				break;
+			}
+			parentDocument = parentDocument.defaultView.frameElement?.ownerDocument;
+		}
+	}
 	if (!doc.getElementById('gd-modal-topic-picker-styles')) {
 		const style = doc.createElement('style');
 		style.id = 'gd-modal-topic-picker-styles';
@@ -112,7 +138,7 @@ export function mountModalTopicPicker(tabs) {
 	picker.hidden = true;
 	const label = doc.createElement('label');
 	const prompt = doc.createElement('strong');
-	prompt.textContent = 'Select a Topic:';
+	prompt.textContent = doc.getElementById(settingsStyleId)?.dataset.topicPrompt || 'Select a Topic:';
 	const select = doc.createElement('select');
 	select.className = 'form-select';
 	label.append(prompt, select);
@@ -131,7 +157,7 @@ export function mountModalTopicPicker(tabs) {
 		));
 		const showPicker = mobile && buttons.length > 0;
 		const active = buttons.find(button => button.classList.contains('active'));
-		figureJump.update(!mobile && buttons.length >= 4 ? active : null);
+		figureJump.update(mobile ? null : active);
 		picker.hidden = !showPicker;
 		tabs.classList.toggle('gd-modal-topic-mode', showPicker);
 		tabs.setAttribute('role', showPicker ? 'group' : tabRole || 'tablist');

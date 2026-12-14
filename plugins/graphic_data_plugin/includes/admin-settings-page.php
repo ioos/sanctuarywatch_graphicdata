@@ -24,6 +24,39 @@ class Graphic_Data_Settings_Page {
 		'small'  => [ '4px', 'clamp(6px, 1vw, 12px)', '2lh', '76%' ],
 	];
 
+	private const MODAL_TAB_CHOICES = [
+		'modal_tab_alignment' => [ 'center' => 'Center', 'left' => 'Left', 'right' => 'Right' ],
+		'modal_tab_shape'     => [ 'auto' => 'Layout default', 'slight' => 'Slightly rounded square', 'rounded' => 'Rounded square', 'pill' => 'Pill' ],
+		'modal_tab_layout'    => [
+			'grid'        => 'Standard grid',
+			'compact'     => 'Compact wrap',
+			'folder'      => 'Folder tabs',
+			'grid_folder' => 'Standard grid folder tabs',
+			'classic'     => 'Classic mode',
+		],
+		'modal_tab_prompt'    => [ 'none' => 'No display', 'left' => 'Left', 'center' => 'Center', 'right' => 'Right' ],
+	];
+
+	private const MODAL_TAB_COLOR_FIELDS = [
+		'modal_tab_highlight'       => [ '#03386c', 'modal_tab_use_theme_highlight', 'Use theme color' ],
+		'modal_tab_selected_text'   => [ '#ffffff', 'modal_tab_use_auto_selected_text', 'Automatic text color' ],
+		'modal_tab_selected_border' => [ '#c2cfdb', 'modal_tab_use_auto_selected_border', 'Automatic border color' ],
+	];
+
+	private const CLASSIC_MODAL_TAB_SETTINGS = [
+		'desktop_modal_tab_size'    => 'large',
+		'modal_tab_layout'          => 'compact',
+		'modal_tab_gap'             => '',
+		'modal_tab_alignment'       => 'left',
+		'modal_tab_shape'           => 'pill',
+		'modal_tab_highlight'       => '',
+		'modal_tab_selected_text'   => '',
+		'modal_tab_selected_border' => '',
+		'modal_tab_prompt'          => 'none',
+		'modal_tab_prompt_text'     => 'Select a Topic:',
+		'modal_tab_show_arrow'      => true,
+	];
+
 	/**
 	 * Enqueues the Plotly time series line chart settings script.
 	 *
@@ -164,15 +197,6 @@ class Graphic_Data_Settings_Page {
 		);
 
 		add_settings_field(
-			'desktop_modal_tab_size',
-			'Desktop modal tab size',
-			[ $this, 'desktop_modal_tab_size_field_callback' ],
-			'theme_settings',
-			'settings_section',
-			[ 'label_for' => 'desktop-modal-tab-size' ]
-		);
-
-		add_settings_field(
 			'modal_figure_backgrounds',
 			'Modal figure backgrounds',
 			[ $this, 'modal_figure_backgrounds_field_callback' ],
@@ -189,6 +213,48 @@ class Graphic_Data_Settings_Page {
 			'settings_section',
 			[ 'label_for' => 'condense-figure-resource-links' ]
 		);
+
+		// Modal tab styles section.
+		add_settings_section( 'modal_tab_styles', 'Modal Tab Styles', null, 'theme_settings' );
+
+		add_settings_field(
+			'modal_tab_layout',
+			'Layout',
+			[ $this, 'modal_tab_style_field_callback' ],
+			'theme_settings',
+			'modal_tab_styles',
+			[ 'label_for' => 'modal_tab_layout' ]
+		);
+
+		add_settings_field(
+			'desktop_modal_tab_size',
+			'Desktop tab size',
+			[ $this, 'desktop_modal_tab_size_field_callback' ],
+			'theme_settings',
+			'modal_tab_styles',
+			[ 'label_for' => 'desktop-modal-tab-size' ]
+		);
+
+		foreach ( [
+			'modal_tab_gap'             => 'Spacing between tabs',
+			'modal_tab_alignment'       => 'Justification',
+			'modal_tab_shape'           => 'Button corners',
+			'modal_tab_highlight'       => 'Selected tab highlight',
+			'modal_tab_selected_text'   => 'Selected tab text color',
+			'modal_tab_selected_border' => 'Selected tab border color',
+			'modal_tab_prompt'          => 'Topic prompt',
+			'modal_tab_prompt_text'     => 'Topic prompt text',
+			'modal_tab_show_arrow'      => 'Selected tab arrow',
+		] as $key => $label ) {
+			add_settings_field(
+				$key,
+				$label,
+				[ $this, 'modal_tab_style_field_callback' ],
+				'theme_settings',
+				'modal_tab_styles',
+				[ 'label_for' => $key ]
+			);
+		}
 
 		// Google Analytics/Tags section.
 		add_settings_section(
@@ -372,6 +438,12 @@ class Graphic_Data_Settings_Page {
 		$sanitized['links_new_tab_by_default'] = isset( $input['links_new_tab_by_default'] ) ? (bool) $input['links_new_tab_by_default'] : false;
 		$sanitized['show_admin_post_ids'] = (bool) ( $input['show_admin_post_ids'] ?? self::show_admin_post_ids() );
 		$sanitized['desktop_modal_tab_size'] = $this->normalize_desktop_modal_tab_size( $input['desktop_modal_tab_size'] ?? $this->get_desktop_modal_tab_size() );
+		foreach ( self::MODAL_TAB_COLOR_FIELDS as $key => [ , $default_toggle ] ) {
+			if ( ! empty( $input[ $default_toggle ] ) ) {
+				$input[ $key ] = '';
+			}
+		}
+		$sanitized += $this->normalize_modal_tab_styles( $input + $this->get_graphic_data_settings() );
 		$sanitized['modal_figure_alternate_backgrounds'] = ! empty( $input['modal_figure_alternate_backgrounds'] );
 		$sanitized['modal_figure_background_color'] = $this->sanitize_modal_figure_background_color( $input['modal_figure_background_color'] ?? '' );
 		$sanitized['condense_figure_resource_links'] = ! empty( $input['condense_figure_resource_links'] );
@@ -473,18 +545,271 @@ class Graphic_Data_Settings_Page {
 		<?php
 	}
 
-	public function print_desktop_modal_tab_size(): void {
-		[ $padding_block, $padding_inline, $min_height, $row_width ] = self::DESKTOP_MODAL_TAB_SIZES[ $this->get_desktop_modal_tab_size() ];
+	private function normalize_modal_tab_styles( array $options ): array {
+		$styles = [];
+		foreach ( self::MODAL_TAB_CHOICES as $key => $choices ) {
+			$value = $options[ $key ] ?? '';
+			$styles[ $key ] = is_string( $value ) && isset( $choices[ $value ] ) ? $value : array_key_first( $choices );
+		}
+
+		$gap = $options['modal_tab_gap'] ?? '';
+		$styles['modal_tab_gap'] = is_scalar( $gap ) && is_numeric( $gap ) ? (string) max( 0, min( 48, (int) $gap ) ) : '';
+		foreach ( self::MODAL_TAB_COLOR_FIELDS as $key => $field ) {
+			$color = $options[ $key ] ?? '';
+			$styles[ $key ] = is_string( $color ) ? sanitize_hex_color( $color ) ?: '' : '';
+		}
+		$prompt_text = $options['modal_tab_prompt_text'] ?? '';
+		$prompt_text = is_string( $prompt_text ) ? sanitize_text_field( $prompt_text ) : '';
+		$styles['modal_tab_prompt_text'] = '' === $prompt_text ? 'Select a Topic:' : $prompt_text;
+		$styles['modal_tab_show_arrow'] = ! empty( $options['modal_tab_show_arrow'] );
+		return $styles;
+	}
+
+	public function modal_tab_style_field_callback( array $args ): void {
+		$key = $args['label_for'];
+		$value = $this->normalize_modal_tab_styles( $this->get_graphic_data_settings() )[ $key ];
+		$name = 'graphic_data_settings[' . $key . ']';
+
+		if ( isset( self::MODAL_TAB_CHOICES[ $key ] ) ) {
+			?>
+			<select id="<?php echo esc_attr( $key ); ?>" name="<?php echo esc_attr( $name ); ?>">
+				<?php foreach ( self::MODAL_TAB_CHOICES[ $key ] as $option => $label ) : ?>
+					<option value="<?php echo esc_attr( $option ); ?>" <?php selected( $value, $option ); ?>><?php echo esc_html( $label ); ?></option>
+				<?php endforeach; ?>
+			</select>
+			<?php if ( 'modal_tab_layout' === $key ) : ?>
+				<p class="description">Standard grid uses equal-width buttons. Compact wrap fits each label. Folder tabs fit each label and use a classic tab outline. Standard grid folder tabs use that outline with equal-width buttons. Classic mode uses the original folder-style tabs with a white selected tab and disables the custom style controls.</p>
+			<?php elseif ( 'modal_tab_prompt' === $key ) : ?>
+				<p class="description">Controls the desktop prompt. The mobile topic picker always shows a prompt.</p>
+			<?php endif; ?>
+			<?php
+		} elseif ( 'modal_tab_gap' === $key ) {
+			?>
+			<input type="number" id="<?php echo esc_attr( $key ); ?>" name="<?php echo esc_attr( $name ); ?>" min="0" max="48" step="1" value="<?php echo esc_attr( $value ); ?>"> px
+			<p class="description">Leave blank to use the default spacing.</p>
+			<?php
+		} elseif ( isset( self::MODAL_TAB_COLOR_FIELDS[ $key ] ) ) {
+			[ $fallback, $default_toggle, $default_label ] = self::MODAL_TAB_COLOR_FIELDS[ $key ];
+			$color = strlen( $value ) === 4 ? preg_replace( '/([0-9a-fA-F])/', '$1$1', $value ) : $value;
+			?>
+			<input type="color" id="<?php echo esc_attr( $key ); ?>" name="<?php echo esc_attr( $name ); ?>" value="<?php echo esc_attr( $color ?: $fallback ); ?>" data-default-toggle="<?php echo esc_attr( $default_toggle ); ?>">
+			<label><input type="checkbox" name="graphic_data_settings[<?php echo esc_attr( $default_toggle ); ?>]" value="1" <?php checked( '' === $value ); ?>> <?php echo esc_html( $default_label ); ?></label>
+			<?php
+		} elseif ( 'modal_tab_show_arrow' === $key ) {
+			?>
+			<input type="hidden" name="<?php echo esc_attr( $name ); ?>" value="0">
+			<label><input type="checkbox" id="<?php echo esc_attr( $key ); ?>" name="<?php echo esc_attr( $name ); ?>" value="1" <?php checked( $value ); ?>> Show down arrow next to the selected tab title</label>
+			<?php
+		} else {
+			?>
+			<input type="text" class="regular-text" id="<?php echo esc_attr( $key ); ?>" name="<?php echo esc_attr( $name ); ?>" value="<?php echo esc_attr( $value ); ?>">
+			<p class="description">Used on mobile and whenever the desktop prompt is displayed.</p>
+			<?php
+		}
+	}
+
+	private function print_classic_modal_tab_rules(): void {
 		?>
-		<style id="graphic-data-desktop-modal-tab-size">
+		:root:has(> head > #graphic-data-desktop-modal-tab-size[data-gd-classic-tabs])
+		.modal-content:not(.gd-mobile-modal-preview) :is(#myTab, .graphic-data-modal-tabs).nav-tabs:not(.gd-modal-topic-mode) {
+			gap: 0;
+			width: 98%;
+			padding: 0;
+			margin: 0 auto !important;
+			border-bottom: 2px solid #dee2e6;
+
+			& > .nav-item {
+				flex: 0 0 auto;
+				margin: 0;
+			}
+
+			& > .nav-item > .nav-link {
+				height: auto;
+				min-height: 0;
+				margin: 0 0 -2px;
+				padding: 20px 22px;
+				border: 2px solid #dee2e6;
+				border-radius: 6px 6px 0 0;
+				background-color: #f2f2f3;
+				color: #024880;
+				font-size: 1.15rem;
+				font-weight: 400;
+				line-height: 1.5;
+				opacity: 1;
+			}
+
+			& > .nav-item > .nav-link.active {
+				border-color: #ced4da !important;
+				background-color: #fff !important;
+				color: #024880 !important;
+				font-weight: 700;
+			}
+		}
+		<?php
+	}
+
+	public function print_modal_tab_styles(): void {
+		$styles = $this->normalize_modal_tab_styles( $this->get_graphic_data_settings() );
+		$size = $this->get_desktop_modal_tab_size();
+		$classic = 'classic' === $styles['modal_tab_layout'];
+		if ( $classic ) {
+			$styles = self::CLASSIC_MODAL_TAB_SETTINGS;
+			$size = $styles['desktop_modal_tab_size'];
+		}
+		[ $padding_block, $padding_inline, $min_height, $row_width ] = self::DESKTOP_MODAL_TAB_SIZES[ $size ];
+		$layout = $styles['modal_tab_layout'];
+		$use_grid = in_array( $layout, [ 'grid', 'grid_folder' ], true );
+		$use_folder = in_array( $layout, [ 'folder', 'grid_folder' ], true );
+		$alignment = $styles['modal_tab_alignment'];
+		$highlight = $styles['modal_tab_highlight'];
+		$selected_text = $styles['modal_tab_selected_text'] ?: ( $highlight ? $this->modal_tab_highlight_text( $highlight ) : '' );
+		$selected_border = $styles['modal_tab_selected_border'];
+		$prompt_alignment = $styles['modal_tab_prompt'];
+		$show_prompt = 'none' !== $prompt_alignment;
+		$prompt_text = $styles['modal_tab_prompt_text'];
+		// Escape a CSS string and prevent markup from closing the style element.
+		$css_prompt = strtr( $prompt_text, [ '\\' => '\\\\', '"' => '\\"', '<' => '\\3c ' ] );
+		$radius = [
+			'auto'    => $use_folder ? '8px' : '999px',
+			'slight'  => '4px',
+			'rounded' => '12px',
+			'pill'    => '999px',
+		][ $styles['modal_tab_shape'] ];
+		?>
+		<style id="graphic-data-desktop-modal-tab-size"<?php echo $classic ? ' data-gd-classic-tabs' : ''; ?> data-topic-prompt="<?php echo esc_attr( $prompt_text ); ?>">
 			:root {
 				--gd-desktop-modal-tab-padding-block: <?php echo esc_html( $padding_block ); ?>;
 				--gd-desktop-modal-tab-padding-inline: <?php echo esc_html( $padding_inline ); ?>;
 				--gd-desktop-modal-tab-min-height: <?php echo esc_html( $min_height ); ?>;
 				--gd-desktop-modal-tab-row-width: <?php echo esc_html( $row_width ); ?>;
+				--gd-modal-tab-radius: <?php echo esc_html( $radius ); ?>;
+				--gd-modal-tab-align: <?php echo esc_html( $alignment ); ?>;
+				<?php if ( ! $use_grid ) : ?>
+					--gd-modal-tab-basis: auto;
+					--gd-modal-tab-pair-basis: auto;
+				<?php endif; ?>
+				--gd-modal-tab-height: var(--gd-desktop-modal-tab-min-height);
+				<?php if ( '' !== $styles['modal_tab_gap'] ) : ?>
+					--gd-modal-tab-gap: <?php echo esc_html( $styles['modal_tab_gap'] ); ?>px;
+				<?php endif; ?>
+				<?php if ( $highlight ) : ?>
+					--gd-modal-tab-highlight: <?php echo esc_html( $highlight ); ?>;
+				<?php endif; ?>
+				<?php if ( $selected_text ) : ?>
+					--gd-modal-tab-highlight-text: <?php echo esc_html( $selected_text ); ?>;
+				<?php endif; ?>
+				--gd-mobile-modal-tab-cue: "<?php echo $css_prompt; ?>";
+				--gd-modal-tab-cue: <?php echo $show_prompt ? 'var(--gd-mobile-modal-tab-cue)' : 'none'; ?>;
+				--gd-modal-tab-cue-align: <?php echo esc_html( $show_prompt ? $prompt_alignment : 'center' ); ?>;
 			}
+			.nav-tabs .gd-modal-topic-picker label {
+				background-color: var(--gd-modal-tab-highlight, var(--gd-modal-control-background, #03386c));
+				color: var(--gd-modal-tab-highlight-text, var(--gd-modal-control-text, #fff));
+			}
+			<?php if ( $classic ) : ?>
+				.nav-tabs .gd-modal-topic-picker label,
+				.nav-tabs .gd-modal-topic-picker label > select {
+					background-color: #fff;
+					color: #024880;
+					border: 2px solid #ced4da;
+				}
+			<?php endif; ?>
+			<?php if ( $highlight || $selected_text ) : ?>
+				.modal-content :is(#myTab, .graphic-data-modal-tabs).nav-tabs > .nav-item > .nav-link.active {
+					<?php if ( $highlight ) : ?>
+						background-color: var(--gd-modal-tab-highlight) !important;
+					<?php endif; ?>
+					color: var(--gd-modal-tab-highlight-text) !important;
+				}
+				.nav-tabs .gd-modal-topic-picker label > select {
+					appearance: auto;
+					background: var(--gd-modal-tab-highlight, var(--gd-modal-control-background, #03386c));
+					color: var(--gd-modal-tab-highlight-text);
+				}
+			<?php endif; ?>
+			<?php if ( $selected_border ) : ?>
+				.modal-content :is(#myTab, .graphic-data-modal-tabs).nav-tabs > .nav-item > .nav-link.active,
+				.nav-tabs .gd-modal-topic-picker label > select {
+					border-color: <?php echo esc_html( $selected_border ); ?> !important;
+				}
+				.nav-tabs .gd-modal-topic-picker label {
+					border: 2px solid <?php echo esc_html( $selected_border ); ?>;
+				}
+			<?php endif; ?>
+			<?php if ( $styles['modal_tab_show_arrow'] ) : ?>
+				.modal-content :is(#myTab, .graphic-data-modal-tabs).nav-tabs > .nav-item > .nav-link.active::after {
+					content: "▼" / "" !important;
+					margin-left: 0.3rem;
+					font-size: 0.9em;
+				}
+			<?php endif; ?>
+			.gd-modal-topic-picker label > strong {
+				position: absolute;
+				width: 1px;
+				height: 1px;
+				overflow: hidden;
+				clip-path: inset(50%);
+			}
+			.gd-modal-topic-picker label::before {
+				content: var(--gd-mobile-modal-tab-cue) / "";
+				text-align: var(--gd-modal-tab-cue-align);
+				font-weight: 700;
+				overflow-wrap: anywhere;
+			}
+			<?php if ( $classic ) : ?>
+				<?php $this->print_classic_modal_tab_rules(); ?>
+			<?php endif; ?>
+			<?php if ( 'left' === $alignment || 'left' === $prompt_alignment ) : ?>
+				.modal-body > :is(#myTab, .graphic-data-modal-tabs).nav-tabs {
+					--gd-left-tab-inset: 0px;
+				}
+			<?php endif; ?>
+			<?php if ( 'left' === $alignment ) : ?>
+				:root:has(> head > #graphic-data-desktop-modal-tab-size)
+				.modal-content:not(.gd-mobile-modal-preview) :is(#myTab, .graphic-data-modal-tabs).nav-tabs:not(.gd-modal-topic-mode) {
+					box-sizing: border-box;
+					width: calc(100% - 2 * var(--gd-left-tab-inset, 1rem));
+					margin-inline: var(--gd-left-tab-inset, 1rem) !important;
+					padding-inline: 0 calc(98% - var(--gd-desktop-modal-tab-row-width, 98%));
+				}
+			<?php endif; ?>
+			<?php if ( 'left' === $prompt_alignment && 'left' !== $alignment ) : ?>
+				.modal-content:not(.gd-mobile-modal-preview) :is(#myTab, .graphic-data-modal-tabs).nav-tabs:not(.gd-modal-topic-mode):has(> .nav-item > .nav-link:not([style*="display: none"])) {
+					&::before,
+					&::after {
+						overflow-wrap: anywhere;
+						font-size: 0.8em;
+						line-height: 1.5;
+					}
+
+					&::before {
+						position: absolute;
+						inset-block-start: 0;
+						/* The centered tab list takes up 98% of its parent. */
+						inset-inline: calc(var(--gd-left-tab-inset, 1rem) - 100% / 98);
+					}
+
+					&::after {
+						/* Keep room for the prompt even when it wraps. */
+						content: var(--gd-modal-tab-cue) / "";
+						order: -1;
+						flex: 0 0 100%;
+						visibility: hidden;
+					}
+				}
+			<?php endif; ?>
 		</style>
 		<?php
+	}
+
+	private function modal_tab_highlight_text( string $color ): string {
+		$channels = str_split( substr( $color, 1 ), strlen( $color ) === 4 ? 1 : 2 );
+		$linear = array_map( static function ( $channel ) {
+			$value = hexdec( strlen( $channel ) === 1 ? $channel . $channel : $channel ) / 255;
+			return $value <= 0.04045 ? $value / 12.92 : ( ( $value + 0.055 ) / 1.055 ) ** 2.4;
+		}, $channels );
+		$luminance = $linear[0] * 0.2126 + $linear[1] * 0.7152 + $linear[2] * 0.0722;
+		return $luminance > 0.179 ? '#000' : '#fff';
 	}
 
 	public function print_figure_resource_links_setting(): void {
@@ -1125,13 +1450,35 @@ class Graphic_Data_Settings_Page {
 	   <div class="wrap">
 		   <h1><?php echo esc_html( get_admin_page_title() ); ?></h1>
 		   <form action="options.php" method="post">
-			   <?php
-				settings_fields( 'theme_settings_group' );
-				do_settings_sections( 'theme_settings' );
-				submit_button( 'Save Changes', 'primary', 'submit', true, array( 'style' => 'padding: 15px 32px; font-size: 1.4em;' ) );
-				?>
+			   <?php settings_fields( 'theme_settings_group' ); ?>
+			   <div class="gd-settings-save-bar">
+				   <?php submit_button( 'Save Changes', 'primary', 'submit', false ); ?>
+			   </div>
+			   <?php do_settings_sections( 'theme_settings' ); ?>
 		   </form>
 		</div>
+		<script>
+			const layout = document.getElementById('modal_tab_layout');
+			const styleControls = Array.from(layout.closest('table').querySelectorAll('select, input'))
+				.filter(control => control !== layout);
+			function updateStyleControlAvailability() {
+				const classic = layout.value === 'classic';
+				for (const control of styleControls) {
+					control.disabled = classic;
+				}
+			}
+			layout.addEventListener('change', updateStyleControlAvailability);
+			updateStyleControlAvailability();
+
+			document.querySelectorAll('input[type="color"][data-default-toggle]').forEach(picker => {
+				const defaultToggle = picker.form.elements.namedItem(
+					`graphic_data_settings[${picker.dataset.defaultToggle}]`
+				);
+				picker.addEventListener('input', () => {
+					defaultToggle.checked = false;
+				});
+			});
+		</script>
 		<style>
 			/* Section heading styling */
 			h2 {

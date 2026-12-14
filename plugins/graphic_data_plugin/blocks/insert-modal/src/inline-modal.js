@@ -223,7 +223,7 @@ async function populatePreview(frame, modal, reportError, signal, pluginUrl, sel
 		}
 		#inline-modal #myTab.nav-tabs .nav-link.active,
 		#inline-modal #myTab.nav-tabs .nav-item.show .nav-link {
-			background-color: var(--modal-selected-tab-background) !important;
+			background-color: var(--gd-modal-tab-highlight, var(--modal-selected-tab-background)) !important;
 		}
 		#inline-modal #myTab.nav-tabs .nav-link.active::after,
 		#inline-modal #myTab.nav-tabs .nav-item.show .nav-link::after {
