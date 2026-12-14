@@ -1,0 +1,92 @@
+{
+    "metadata": {
+        "Title": "Galactic Freighter Fleet Registry",
+        "Source": "Entirely fictional tutorial data"
+    },
+    "data": {
+        "Ship": [
+            "Nebula Nomad",
+            "Comet Clipper",
+            "Astro Mule",
+            "Quasar Queen",
+            "Rocket Ruth",
+            "Galaxy Gopher",
+            "Ion Ingrid",
+            "Meteor Mabel",
+            "Saturn Sally",
+            "Photon Phil"
+        ],
+        "Class": [
+            "Bulk Hauler",
+            "Courier",
+            "Ore Barge",
+            "Passenger Liner",
+            "Tanker",
+            "Survey Tug",
+            "Container Ship",
+            "Refrigerated Freighter",
+            "Bulk Hauler",
+            "Courier"
+        ],
+        "Home_Port": [
+            "Ceres Station",
+            "Luna City",
+            "Vesta Yards",
+            "New Titan",
+            "Europa Deep",
+            "Phobos Dock",
+            "Ganymede Port",
+            "Callisto Cove",
+            "Ring Station Nine",
+            "Mercury Outpost"
+        ],
+        "Crew": [
+            42,
+            6,
+            18,
+            310,
+            24,
+            9,
+            55,
+            31,
+            47,
+            5
+        ],
+        "Cargo_Capacity_kt": [
+            880,
+            35,
+            1450,
+            120,
+            990,
+            60,
+            1210,
+            640,
+            1020,
+            22
+        ],
+        "Top_Speed_Warp": [
+            3.2,
+            7.9,
+            1.6,
+            5.5,
+            2.8,
+            6.1,
+            3.9,
+            4.4,
+            3.0,
+            8.6
+        ],
+        "Commissioned": [
+            2961,
+            2994,
+            2948,
+            2987,
+            2972,
+            3003,
+            2979,
+            2990,
+            2966,
+            3011
+        ]
+    }
+}

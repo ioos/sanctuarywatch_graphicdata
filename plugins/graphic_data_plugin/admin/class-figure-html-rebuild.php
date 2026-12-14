@@ -9,9 +9,10 @@
  * browser when a Figure is saved (createFigureHtml() in
  * admin/js/figure-html.js).
  *
- * Figures created by the Content Transfer importer never pass through the
- * edit screen, so they are queued here and the Content Transfer page builds
- * their HTML in the browser with the same createFigureHtml(), from each
+ * Figures created by the Content Transfer importer, and the tutorial's
+ * Figures, never pass through the edit screen, so they are queued here and
+ * the Content Transfer page (or, for the tutorial, the Graphic Data Settings
+ * page) builds their HTML in the browser with the same createFigureHtml(), from each
  * Figure's saved content (for Interactive figures, the saved Plotly JSON in
  * figure_interactive_args_rendered, as on the frontend). Administrators can
  * also rebuild every Figure, or every Figure in an Instance, for example
@@ -20,7 +21,8 @@
  * Which Figures get HTML follows the edit screen: only Figures whose Status
  * is Published, and Interactive figures only once they have saved JSON.
  *
- * Interactive figures from a bulk import (Graphic_Data_Transfer_Tsv) have
+ * Interactive figures from a bulk import (Graphic_Data_Transfer_Tsv), and the
+ * tutorial's Interactive figures, have
  * settings and data but no saved JSON yet. They are marked with
  * RENDER_META_KEY, and the browser first builds their saved JSON from the
  * settings with the edit screen's chart, table and map code (see
@@ -57,6 +59,32 @@ class Graphic_Data_Figure_Html_Rebuild {
 	 * settings.
 	 */
 	const RENDER_META_KEY = '_graphic_data_render_pending';
+
+	/**
+	 * Register the browser modules that build Figures with the Figure edit
+	 * screen's own code (admin/js/figure-html-build.js): the standalone figure
+	 * HTML generator, and the chart builders that build bulk-imported and
+	 * tutorial Interactive figures' saved figures from their settings.
+	 * class-admin.php registers some of the same modules on post edit screens
+	 * only.
+	 *
+	 * @param string $plugin_url Absolute URL of the plugin root, with trailing slash.
+	 * @param string $version    Version string for the module URLs.
+	 * @return void
+	 */
+	public static function register_build_modules( $plugin_url, $version ) {
+		$modules = array(
+			'@graphic-data/tabulator-table'         => array( 'includes/figures/js/interactive/tabulator-table.js', array() ),
+			'@graphic-data/figure-html'             => array( 'admin/js/figure-html.js', array( '@graphic-data/tabulator-table' ) ),
+			'@graphic-data/plotly-utility'          => array( 'includes/figures/js/interactive/plotly-utility.js', array() ),
+			'@graphic-data/plotly-bar'              => array( 'includes/figures/js/interactive/plotly-bar.js', array( '@graphic-data/plotly-utility' ) ),
+			'@graphic-data/plotly-timeseries-line'  => array( 'includes/figures/js/interactive/plotly-timeseries-line.js', array( '@graphic-data/plotly-utility' ) ),
+			'@graphic-data/figure-html-build'       => array( 'admin/js/figure-html-build.js', array( '@graphic-data/figure-html', '@graphic-data/plotly-bar', '@graphic-data/plotly-timeseries-line', '@graphic-data/tabulator-table' ) ),
+		);
+		foreach ( $modules as $id => $module ) {
+			wp_register_script_module( $id, $plugin_url . $module[0], $module[1], $version );
+		}
+	}
 
 	/**
 	 * Add Figures to the queue. Figures that cannot have HTML are skipped.

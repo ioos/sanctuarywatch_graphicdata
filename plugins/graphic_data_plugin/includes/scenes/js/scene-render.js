@@ -444,8 +444,13 @@ export function mobileHelper(svgElement, iconsArr, mobileIcons) {
 							// Create a Bootstrap column container for each icon
 							const cont = document.createElement('div');
 							cont.classList.add('col-4');
+							// Equal space above and below the tile's content: size the tile to its
+							// content (the theme's fixed .col-4 height leaves a gap at the bottom)
+							// and centre the content when a taller neighbour stretches the tile.
 							cont.style.paddingBottom = '10px';
 							cont.style.paddingTop = '10px';
+							cont.style.height = 'auto';
+							cont.style.justifyContent = 'center';
 							cont.style.paddingLeft = '5px';
 							cont.style.paddingRight = '5px';
 							cont.style.fontWeight = 'bold';
@@ -527,6 +532,9 @@ export function mobileHelper(svgElement, iconsArr, mobileIcons) {
 									'xmlns:xlink',
 									'http://www.w3.org/1999/xlink'
 								);
+								// Fixed icon height: the theme's max-height: 50% needs a fixed tile height.
+								svgClone.style.height = '70px';
+								svgClone.style.maxHeight = 'none';
 								svgClone.append(defs.cloneNode(true));
 								svgClone.append(key);
 
@@ -555,7 +563,7 @@ export function mobileHelper(svgElement, iconsArr, mobileIcons) {
 									caption.innerText =
 										'not in wp yet, have to add';
 								}
-								caption.style.paddingBottom = '10px';
+								caption.style.paddingBottom = '0';
 								caption.style.overflow = 'hidden';
 
 								// Set to last fitting size
@@ -654,8 +662,13 @@ export function mobileHelper(svgElement, iconsArr, mobileIcons) {
 						// Create a Bootstrap column container for each icon
 						const cont = document.createElement('div');
 						cont.classList.add('col-4');
-						cont.style.paddingBottom = '10px';
+						// Equal space above and below the tile's content: size the tile to its
+						// content (the theme's fixed .col-4 height leaves a gap at the bottom)
+						// and centre the content when a taller neighbour stretches the tile.
+						cont.style.paddingBottom = '20px';
 						cont.style.paddingTop = '20px';
+						cont.style.height = 'auto';
+						cont.style.justifyContent = 'center';
 						cont.style.fontWeight = 'bold';
 						cont.style.border = '1px solid #000';
 						cont.style.paddingLeft = '5px';
@@ -684,6 +697,9 @@ export function mobileHelper(svgElement, iconsArr, mobileIcons) {
 							'xmlns:xlink',
 							'http://www.w3.org/1999/xlink'
 						);
+						// Fixed icon height: the theme's max-height: 50% needs a fixed tile height.
+						svgClone.style.height = '70px';
+						svgClone.style.maxHeight = 'none';
 						cont.appendChild(svgClone);
 
 						// Identify the current icon ID
@@ -781,7 +797,7 @@ export function mobileHelper(svgElement, iconsArr, mobileIcons) {
 							caption.innerText = 'not in wp yet, have to add';
 						}
 						caption.style.fontSize = '14px';
-						caption.style.paddingBottom = '10px';
+						caption.style.paddingBottom = '0';
 						cont.appendChild(caption);
 
 						// Append this icon container to the row

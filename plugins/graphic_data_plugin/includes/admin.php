@@ -312,6 +312,8 @@ class Graphic_Data_Plugin {
 		$this->loader->add_action( 'rest_api_init', $plugin_admin_settings_page, 'register_rest_settings' );
 		$this->loader->add_action( 'admin_enqueue_scripts', $plugin_admin_settings_page, 'enqueue_admin_interactive_default_line_styles' );
 		$this->loader->add_action( 'admin_enqueue_scripts', $plugin_admin_settings_page, 'enqueue_admin_interactive_default_bar_styles' );
+		$this->loader->add_action( 'admin_enqueue_scripts', $plugin_admin_settings_page, 'enqueue_tutorial_figure_build' );
+		$this->loader->add_action( 'admin_notices', $plugin_admin_settings_page, 'render_tutorial_figure_notice' );
 
 		// Load class and functions associated with Instance Types.
 		$plugin_admin_instance_type = new Graphic_Data_Instance_Type();

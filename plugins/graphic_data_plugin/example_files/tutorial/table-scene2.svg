@@ -2291,41 +2291,58 @@
     </g>
   </g>
   <g id="icons">
-    <g id="Code-Block">
+    <g id="Interactive-Bar-Chart">
       <rect class="cls-75" x="244" y="156" width="872" height="44"/>
       <text class="cls-35" transform="translate(280 184)"><tspan x="0" y="0">01</tspan></text>
-      <g transform="matrix(0.7 0 0 0.7 112.80 53.05)">
+      <g transform="matrix(0.7 0 0 0.7 112.80 -134.20)">
+        <rect class="cls-25" x="382" y="428" width="10" height="36" rx="1" ry="1"/>
+        <rect class="cls-59" x="396" y="438" width="10" height="26" rx="1" ry="1"/>
+        <rect class="cls-25" x="410" y="432" width="10" height="32" rx="1" ry="1"/>
+        <rect class="cls-59" x="424" y="444" width="10" height="20" rx="1" ry="1"/>
+        <line class="cls-81" x1="376" y1="464" x2="440" y2="464"/>
+      </g>
+      <text class="cls-5" transform="translate(440 184)"><tspan x="0" y="0">Bar Chart</tspan></text>
+      <text class="cls-57" transform="translate(760 184)"><tspan x="0" y="0">DYNAMIC</tspan></text>
+      <g transform="matrix(0.8 0 0 0.8 200.40 -180.40)">
+        <rect class="cls-69" x="942" y="432" width="120" height="32" rx="3" ry="3"/>
+        <text class="cls-23" transform="translate(969.59 456)"><tspan x="0" y="0">● LIVE</tspan></text>
+      </g>
+    </g>
+    <g id="Code-Block">
+      <rect class="cls-91" x="244" y="200" width="872" height="44"/>
+      <text class="cls-35" transform="translate(280 228)"><tspan x="0" y="0">02</tspan></text>
+      <g transform="matrix(0.7 0 0 0.7 112.80 97.05)">
         <text class="cls-63" transform="translate(376 190)"><tspan x="0" y="0">[</tspan></text>
         <rect class="cls-77" x="402" y="164" width="112" height="28" rx="2" ry="2"/>
         <text class="cls-22" transform="translate(408 186)"><tspan x="0" y="0">fn main()</tspan></text>
         <text class="cls-63" transform="translate(518 190)"><tspan x="0" y="0">]</tspan></text>
       </g>
-      <text class="cls-5" transform="translate(496.96 184)"><tspan x="0" y="0">Code Block</tspan></text>
-      <text class="cls-57" transform="translate(760 184)"><tspan x="0" y="0">STATIC</tspan></text>
-      <g transform="matrix(0.8 0 0 0.8 200.40 30.80)">
+      <text class="cls-5" transform="translate(496.96 228)"><tspan x="0" y="0">Code Block</tspan></text>
+      <text class="cls-57" transform="translate(760 228)"><tspan x="0" y="0">STATIC</tspan></text>
+      <g transform="matrix(0.8 0 0 0.8 200.40 74.80)">
         <rect class="cls-69" x="942" y="168" width="120" height="32" rx="3" ry="3"/>
         <text class="cls-23" transform="translate(969.59 192)"><tspan x="0" y="0">● LIVE</tspan></text>
       </g>
     </g>
     <g id="External-Link">
-      <rect class="cls-91" x="244" y="200" width="872" height="44"/>
-      <text class="cls-35" transform="translate(280 228)"><tspan x="0" y="0">02</tspan></text>
-      <g transform="matrix(0.7 0 0 0.7 112.80 34.40)">
+      <rect class="cls-75" x="244" y="244" width="872" height="44"/>
+      <text class="cls-35" transform="translate(280 272)"><tspan x="0" y="0">03</tspan></text>
+      <g transform="matrix(0.7 0 0 0.7 112.80 78.40)">
         <rect class="cls-78" x="376" y="254" width="84" height="28" rx="2" ry="2"/>
         <text class="cls-66" transform="translate(394.4 276)"><tspan x="0" y="0">HTTP</tspan></text>
         <text class="cls-27" transform="translate(464 278)"><tspan class="cls-73" x="0" y="0">→ </tspan><tspan class="cls-122" x="24" y="0">↗</tspan></text>
       </g>
-      <text class="cls-5" transform="translate(478.9 228)"><tspan x="0" y="0">External Link</tspan></text>
-      <text class="cls-57" transform="translate(760 228)"><tspan x="0" y="0">NETWORK</tspan></text>
-      <g transform="matrix(0.8 0 0 0.8 200.40 4.40)">
+      <text class="cls-5" transform="translate(478.9 272)"><tspan x="0" y="0">External Link</tspan></text>
+      <text class="cls-57" transform="translate(760 272)"><tspan x="0" y="0">NETWORK</tspan></text>
+      <g transform="matrix(0.8 0 0 0.8 200.40 48.40)">
         <rect class="cls-69" x="942" y="256" width="120" height="32" rx="3" ry="3"/>
         <text class="cls-23" transform="translate(969.59 280)"><tspan x="0" y="0">● LIVE</tspan></text>
       </g>
     </g>
     <g id="Gallery">
-      <rect class="cls-75" x="244" y="244" width="872" height="44"/>
-      <text class="cls-35" transform="translate(280 272)"><tspan x="0" y="0">03</tspan></text>
-      <g transform="matrix(0.7 0 0 0.7 112.80 244.30)">
+      <rect class="cls-91" x="244" y="288" width="872" height="44"/>
+      <text class="cls-35" transform="translate(280 316)"><tspan x="0" y="0">04</tspan></text>
+      <g transform="matrix(0.7 0 0 0.7 112.80 288.30)">
         <rect class="cls-70" x="376" y="15" width="15" height="28" rx="1" ry="1"/>
         <path class="cls-37" d="M377,38l5-5,4,3,4-3v8h-13Z"/>
         <rect class="cls-70" x="425" y="15" width="15" height="28" rx="1" ry="1"/>
@@ -2338,44 +2355,27 @@
         <circle class="cls-72" cx="408" cy="52" r="1.8"/>
         <circle class="cls-37" cx="416" cy="52" r="1.7"/>
       </g>
-      <text class="cls-5" transform="translate(440 272)"><tspan x="0" y="0">Gallery</tspan></text>
-      <text class="cls-57" transform="translate(760 272)"><tspan x="0" y="0">MEDIA</tspan></text>
-      <g transform="matrix(0.8 0 0 0.8 200.40 243.60)">
+      <text class="cls-5" transform="translate(440 316)"><tspan x="0" y="0">Gallery</tspan></text>
+      <text class="cls-57" transform="translate(760 316)"><tspan x="0" y="0">MEDIA</tspan></text>
+      <g transform="matrix(0.8 0 0 0.8 200.40 287.60)">
         <rect class="cls-69" x="942" y="12" width="120" height="32" rx="3" ry="3"/>
         <text class="cls-23" transform="translate(969.59 36)"><tspan x="0" y="0">● LIVE</tspan></text>
       </g>
     </g>
     <g id="Image">
-      <rect class="cls-91" x="244" y="288" width="872" height="44"/>
-      <text class="cls-35" transform="translate(280 316)"><tspan x="0" y="0">04</tspan></text>
-      <g transform="matrix(0.7 0 0 0.7 112.80 56.60)">
+      <rect class="cls-75" x="244" y="332" width="872" height="44"/>
+      <text class="cls-35" transform="translate(280 360)"><tspan x="0" y="0">05</tspan></text>
+      <g transform="matrix(0.7 0 0 0.7 112.80 100.60)">
         <rect class="cls-78" x="376" y="340" width="64" height="44" rx="2" ry="2"/>
         <rect class="cls-108" x="382" y="346" width="52" height="32" rx="1" ry="1"/>
         <path class="cls-37" d="M382,370l14-16,14,12,10-8,14,12h-52Z"/>
         <circle class="cls-4" cx="424" cy="350" r="5"/>
       </g>
-      <text class="cls-5" transform="translate(440 316)"><tspan x="0" y="0">Image</tspan></text>
-      <text class="cls-57" transform="translate(760 316)"><tspan x="0" y="0">MEDIA</tspan></text>
-      <g transform="matrix(0.8 0 0 0.8 200.40 22.00)">
+      <text class="cls-5" transform="translate(440 360)"><tspan x="0" y="0">Image</tspan></text>
+      <text class="cls-57" transform="translate(760 360)"><tspan x="0" y="0">MEDIA</tspan></text>
+      <g transform="matrix(0.8 0 0 0.8 200.40 66.00)">
         <rect class="cls-69" x="942" y="344" width="120" height="32" rx="3" ry="3"/>
         <text class="cls-23" transform="translate(969.59 368)"><tspan x="0" y="0">● LIVE</tspan></text>
-      </g>
-    </g>
-    <g id="Interactive-Bar-Chart">
-      <rect class="cls-75" x="244" y="332" width="872" height="44"/>
-      <text class="cls-35" transform="translate(280 360)"><tspan x="0" y="0">05</tspan></text>
-      <g transform="matrix(0.7 0 0 0.7 112.80 41.80)">
-        <rect class="cls-25" x="382" y="428" width="10" height="36" rx="1" ry="1"/>
-        <rect class="cls-59" x="396" y="438" width="10" height="26" rx="1" ry="1"/>
-        <rect class="cls-25" x="410" y="432" width="10" height="32" rx="1" ry="1"/>
-        <rect class="cls-59" x="424" y="444" width="10" height="20" rx="1" ry="1"/>
-        <line class="cls-81" x1="376" y1="464" x2="440" y2="464"/>
-      </g>
-      <text class="cls-5" transform="translate(440 360)"><tspan x="0" y="0">Interactive Bar Chart</tspan></text>
-      <text class="cls-57" transform="translate(760 360)"><tspan x="0" y="0">DYNAMIC</tspan></text>
-      <g transform="matrix(0.8 0 0 0.8 200.40 -4.40)">
-        <rect class="cls-69" x="942" y="432" width="120" height="32" rx="3" ry="3"/>
-        <text class="cls-23" transform="translate(969.59 456)"><tspan x="0" y="0">● LIVE</tspan></text>
       </g>
     </g>
     <g id="Interactive-Line-Chart">
@@ -2386,7 +2386,7 @@
         <path class="cls-64" d="M378,548l14-16,14,8,14-16,14,6,10-10"/>
         <circle class="cls-72" cx="444" cy="520" r="3"/>
       </g>
-      <text class="cls-5" transform="translate(440.4 404)"><tspan x="0" y="0">Interactive Line Chart</tspan></text>
+      <text class="cls-5" transform="translate(440.4 404)"><tspan x="0" y="0">Line Chart</tspan></text>
       <text class="cls-57" transform="translate(760 404)"><tspan x="0" y="0">DYNAMIC</tspan></text>
       <g transform="matrix(0.8 0 0 0.8 200.40 -30.80)">
         <rect class="cls-69" x="942" y="520" width="120" height="32" rx="3" ry="3"/>
@@ -2516,6 +2516,248 @@
       <g transform="matrix(0.8 0 0 0.8 200.40 162.80)">
         <rect class="cls-69" x="942" y="608" width="120" height="32" rx="3" ry="3"/>
         <text class="cls-23" transform="translate(969.59 632)"><tspan x="0" y="0">● LIVE</tspan></text>
+      </g>
+    </g>
+  </g>
+  <g id="mobile" display="none">
+    <g id="Interactive-Bar-Chart-mobile">
+      <g transform="translate(380 200)">
+        <rect x="0" y="0" width="140" height="120" rx="5" ry="5" fill="#000e18" stroke="#1a4060" stroke-width="1"/>
+        <path d="M5,0.5h130a4.5,4.5,0,0,1,4.5,4.5v17h-139v-17a4.5,4.5,0,0,1,4.5-4.5Z" fill="#0a1520"/>
+        <line x1="0.5" y1="22" x2="139.5" y2="22" stroke="#1a4060" stroke-width=".7"/>
+        <text x="8" y="16" fill="#4af" font-size="14" font-family="CourierNewPSMT, &apos;Courier New&apos;, monospace">01</text>
+        <rect x="102" y="5" width="30" height="12" rx="3" ry="3" fill="#002a10" stroke="#0a5020" stroke-width=".6"/>
+        <circle cx="117" cy="11" r="3.2" fill="#0f8" opacity=".9"/>
+        <g transform="matrix(1.500 0 0 1.500 -542.00 -607.00)">
+          <rect class="cls-25" x="382" y="428" width="10" height="36" rx="1" ry="1"/>
+        <rect class="cls-59" x="396" y="438" width="10" height="26" rx="1" ry="1"/>
+        <rect class="cls-25" x="410" y="432" width="10" height="32" rx="1" ry="1"/>
+        <rect class="cls-59" x="424" y="444" width="10" height="20" rx="1" ry="1"/>
+        <line class="cls-81" x1="376" y1="464" x2="440" y2="464"/>
+        </g>
+        <text x="70" y="112" text-anchor="middle" fill="#7ab" font-size="11" letter-spacing="1" font-family="CourierNewPSMT, &apos;Courier New&apos;, monospace">DYNAMIC</text>
+      </g>
+    </g>
+    <g id="Code-Block-mobile">
+      <g transform="translate(540 200)">
+        <rect x="0" y="0" width="140" height="120" rx="5" ry="5" fill="#000e18" stroke="#1a4060" stroke-width="1"/>
+        <path d="M5,0.5h130a4.5,4.5,0,0,1,4.5,4.5v17h-139v-17a4.5,4.5,0,0,1,4.5-4.5Z" fill="#0a1520"/>
+        <line x1="0.5" y1="22" x2="139.5" y2="22" stroke="#1a4060" stroke-width=".7"/>
+        <text x="8" y="16" fill="#4af" font-size="14" font-family="CourierNewPSMT, &apos;Courier New&apos;, monospace">02</text>
+        <rect x="102" y="5" width="30" height="12" rx="3" ry="3" fill="#002a10" stroke="#0a5020" stroke-width=".6"/>
+        <circle cx="117" cy="11" r="3.2" fill="#0f8" opacity=".9"/>
+        <text x="12" y="72" fill="#a0e8c0" font-size="30" font-family="CourierNewPSMT, &apos;Courier New&apos;, monospace">[</text>
+        <rect x="30" y="31" width="80" height="60" rx="3" ry="3" fill="#001a0a" stroke="#0a4020" stroke-width="1"/>
+        <text x="34" y="46" fill="#5ef070" font-size="12" font-family="CourierNewPSMT, &apos;Courier New&apos;, monospace">fn main()</text>
+        <rect x="42" y="53" width="42" height="4" rx="1" fill="#5ef070" opacity=".55"/>
+        <rect x="42" y="61" width="58" height="4" rx="1" fill="#5ef070" opacity=".4"/>
+        <rect x="42" y="69" width="30" height="4" rx="1" fill="#5ef070" opacity=".55"/>
+        <rect x="35" y="77" width="7" height="9" fill="#5ef070" opacity=".9"/>
+        <text x="110" y="72" fill="#a0e8c0" font-size="30" font-family="CourierNewPSMT, &apos;Courier New&apos;, monospace">]</text>
+        <text x="70" y="112" text-anchor="middle" fill="#7ab" font-size="11" letter-spacing="1" font-family="CourierNewPSMT, &apos;Courier New&apos;, monospace">STATIC</text>
+      </g>
+    </g>
+    <g id="External-Link-mobile">
+      <g transform="translate(700 200)">
+        <rect x="0" y="0" width="140" height="120" rx="5" ry="5" fill="#000e18" stroke="#1a4060" stroke-width="1"/>
+        <path d="M5,0.5h130a4.5,4.5,0,0,1,4.5,4.5v17h-139v-17a4.5,4.5,0,0,1,4.5-4.5Z" fill="#0a1520"/>
+        <line x1="0.5" y1="22" x2="139.5" y2="22" stroke="#1a4060" stroke-width=".7"/>
+        <text x="8" y="16" fill="#4af" font-size="14" font-family="CourierNewPSMT, &apos;Courier New&apos;, monospace">03</text>
+        <rect x="102" y="5" width="30" height="12" rx="3" ry="3" fill="#002a10" stroke="#0a5020" stroke-width=".6"/>
+        <circle cx="117" cy="11" r="3.2" fill="#0f8" opacity=".9"/>
+        <rect x="26" y="40" width="60" height="50" rx="3" ry="3" fill="#001020" stroke="#0a3050" stroke-width="1"/>
+        <text x="31" y="84" fill="#5ac0f0" font-size="13" font-family="CourierNewPSMT, &apos;Courier New&apos;, monospace">HTTP</text>
+        <path d="M58,68L104,32" fill="none" stroke="#000e18" stroke-width="7" stroke-linecap="round"/>
+        <path d="M58,68L104,32M84,32h20v20" fill="none" stroke="#5ac0f0" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="70" y="112" text-anchor="middle" fill="#7ab" font-size="11" letter-spacing="1" font-family="CourierNewPSMT, &apos;Courier New&apos;, monospace">NETWORK</text>
+      </g>
+    </g>
+    <g id="Gallery-mobile">
+      <g transform="translate(860 200)">
+        <rect x="0" y="0" width="140" height="120" rx="5" ry="5" fill="#000e18" stroke="#1a4060" stroke-width="1"/>
+        <path d="M5,0.5h130a4.5,4.5,0,0,1,4.5,4.5v17h-139v-17a4.5,4.5,0,0,1,4.5-4.5Z" fill="#0a1520"/>
+        <line x1="0.5" y1="22" x2="139.5" y2="22" stroke="#1a4060" stroke-width=".7"/>
+        <text x="8" y="16" fill="#4af" font-size="14" font-family="CourierNewPSMT, &apos;Courier New&apos;, monospace">04</text>
+        <rect x="102" y="5" width="30" height="12" rx="3" ry="3" fill="#002a10" stroke="#0a5020" stroke-width=".6"/>
+        <circle cx="117" cy="11" r="3.2" fill="#0f8" opacity=".9"/>
+        <g transform="matrix(1.400 0 0 1.400 -501.38 18.80)">
+          <rect class="cls-70" x="376" y="15" width="15" height="28" rx="1" ry="1"/>
+        <path fill="#14607e" opacity=".9" d="M377,38l5-5,4,3,4-3v8h-13Z"/>
+        <rect class="cls-70" x="425" y="15" width="15" height="28" rx="1" ry="1"/>
+        <path fill="#14607e" opacity=".9" d="M426,38l4-4,5,4,4-2v6h-13Z"/>
+        <rect class="cls-78" x="388" y="8" width="40" height="40" rx="2" ry="2"/>
+        <rect class="cls-108" x="392" y="12" width="32" height="32" rx="1" ry="1"/>
+        <path fill="#14607e" opacity=".9" d="M392,38l9-11,8,7,6-5,9,9v6h-32Z"/>
+        <circle fill="#4a8a14" opacity=".9" cx="417" cy="19" r="3.6"/>
+        <circle fill="#14607e" opacity=".9" cx="400" cy="52" r="1.7"/>
+        <circle class="cls-72" cx="408" cy="52" r="1.8"/>
+        <circle fill="#14607e" opacity=".9" cx="416" cy="52" r="1.7"/>
+        </g>
+        <text x="70" y="112" text-anchor="middle" fill="#7ab" font-size="11" letter-spacing="1" font-family="CourierNewPSMT, &apos;Courier New&apos;, monospace">MEDIA</text>
+      </g>
+    </g>
+    <g id="Image-mobile">
+      <g transform="translate(380 340)">
+        <rect x="0" y="0" width="140" height="120" rx="5" ry="5" fill="#000e18" stroke="#1a4060" stroke-width="1"/>
+        <path d="M5,0.5h130a4.5,4.5,0,0,1,4.5,4.5v17h-139v-17a4.5,4.5,0,0,1,4.5-4.5Z" fill="#0a1520"/>
+        <line x1="0.5" y1="22" x2="139.5" y2="22" stroke="#1a4060" stroke-width=".7"/>
+        <text x="8" y="16" fill="#4af" font-size="14" font-family="CourierNewPSMT, &apos;Courier New&apos;, monospace">05</text>
+        <rect x="102" y="5" width="30" height="12" rx="3" ry="3" fill="#002a10" stroke="#0a5020" stroke-width=".6"/>
+        <circle cx="117" cy="11" r="3.2" fill="#0f8" opacity=".9"/>
+        <g transform="matrix(1.455 0 0 1.455 -523.45 -464.55)">
+          <rect class="cls-78" x="376" y="340" width="64" height="44" rx="2" ry="2"/>
+        <rect class="cls-108" x="382" y="346" width="52" height="32" rx="1" ry="1"/>
+        <path fill="#14607e" opacity=".9" d="M382,370l14-16,14,12,10-8,14,12h-52Z"/>
+        <circle fill="#4a8a14" opacity=".9" cx="424" cy="350" r="5"/>
+        </g>
+        <text x="70" y="112" text-anchor="middle" fill="#7ab" font-size="11" letter-spacing="1" font-family="CourierNewPSMT, &apos;Courier New&apos;, monospace">MEDIA</text>
+      </g>
+    </g>
+    <g id="Interactive-Line-Chart-mobile">
+      <g transform="translate(540 340)">
+        <rect x="0" y="0" width="140" height="120" rx="5" ry="5" fill="#000e18" stroke="#1a4060" stroke-width="1"/>
+        <path d="M5,0.5h130a4.5,4.5,0,0,1,4.5,4.5v17h-139v-17a4.5,4.5,0,0,1,4.5-4.5Z" fill="#0a1520"/>
+        <line x1="0.5" y1="22" x2="139.5" y2="22" stroke="#1a4060" stroke-width=".7"/>
+        <text x="8" y="16" fill="#4af" font-size="14" font-family="CourierNewPSMT, &apos;Courier New&apos;, monospace">06</text>
+        <rect x="102" y="5" width="30" height="12" rx="3" ry="3" fill="#002a10" stroke="#0a5020" stroke-width=".6"/>
+        <circle cx="117" cy="11" r="3.2" fill="#0f8" opacity=".9"/>
+        <g transform="matrix(1.263 0 0 1.263 -447.89 -615.05)">
+          <rect class="cls-87" x="372" y="514" width="76" height="44" rx="1" ry="1"/>
+        <path class="cls-64" d="M378,548l14-16,14,8,14-16,14,6,10-10"/>
+        <circle class="cls-72" cx="444" cy="520" r="3"/>
+        </g>
+        <text x="70" y="112" text-anchor="middle" fill="#7ab" font-size="11" letter-spacing="1" font-family="CourierNewPSMT, &apos;Courier New&apos;, monospace">DYNAMIC</text>
+      </g>
+    </g>
+    <g id="Map-mobile">
+      <g transform="translate(700 340)">
+        <rect x="0" y="0" width="140" height="120" rx="5" ry="5" fill="#000e18" stroke="#1a4060" stroke-width="1"/>
+        <path d="M5,0.5h130a4.5,4.5,0,0,1,4.5,4.5v17h-139v-17a4.5,4.5,0,0,1,4.5-4.5Z" fill="#0a1520"/>
+        <line x1="0.5" y1="22" x2="139.5" y2="22" stroke="#1a4060" stroke-width=".7"/>
+        <text x="8" y="16" fill="#4af" font-size="14" font-family="CourierNewPSMT, &apos;Courier New&apos;, monospace">07</text>
+        <rect x="102" y="5" width="30" height="12" rx="3" ry="3" fill="#002a10" stroke="#0a5020" stroke-width=".6"/>
+        <circle cx="117" cy="11" r="3.2" fill="#0f8" opacity=".9"/>
+        <g transform="matrix(1.455 0 0 1.455 -523.45 18.36)">
+          <rect class="cls-78" x="376" y="8" width="64" height="44" rx="2" ry="2"/>
+        <rect class="cls-108" x="382" y="14" width="52" height="32" rx="1" ry="1"/>
+        <path fill="#14607e" opacity=".9" d="M382,24c6-4,12-5,16-2s5,8,2,12s-9,6-14,6h-4Z"/>
+        <path fill="#14607e" opacity=".9" d="M434,30c-5,1-9,4-10,8s1,7,5,8h5Z"/>
+        <path fill="#14607e" opacity=".9" d="M410,14c2,3,7,4,11,3s7-2,9,0v-3Z"/>
+        <line class="cls-83" x1="395" y1="14" x2="395" y2="46"/>
+        <line class="cls-83" x1="408" y1="14" x2="408" y2="46"/>
+        <line class="cls-83" x1="421" y1="14" x2="421" y2="46"/>
+        <line class="cls-83" x1="382" y1="24.7" x2="434" y2="24.7"/>
+        <line class="cls-83" x1="382" y1="35.3" x2="434" y2="35.3"/>
+        <path class="cls-64" stroke-dasharray="2.6 2.2" d="M388,42c6-1,10-5,14-9s9-4,13-3s5-1,6-3"/>
+        <circle class="cls-72" cx="388" cy="42" r="1.8"/>
+        <path class="cls-19" d="M422.5,30.5c-2.6-3.4-4.6-5.8-4.6-8.2a4.6,4.6,0,0,1,9.2,0c0,2.4-2,4.8-4.6,8.2Z"/>
+        <circle cx="422.5" cy="22.3" r="1.7" fill="#001020"/>
+        </g>
+        <text x="70" y="112" text-anchor="middle" fill="#7ab" font-size="11" letter-spacing="1" font-family="CourierNewPSMT, &apos;Courier New&apos;, monospace">GEOSPATIAL</text>
+      </g>
+    </g>
+    <g id="Nothing-mobile">
+      <g transform="translate(860 340)">
+        <rect x="0" y="0" width="140" height="120" rx="5" ry="5" fill="#000e18" stroke="#1a4060" stroke-width="1"/>
+        <path d="M5,0.5h130a4.5,4.5,0,0,1,4.5,4.5v17h-139v-17a4.5,4.5,0,0,1,4.5-4.5Z" fill="#0a1520"/>
+        <line x1="0.5" y1="22" x2="139.5" y2="22" stroke="#1a4060" stroke-width=".7"/>
+        <text x="8" y="16" fill="#4af" font-size="14" font-family="CourierNewPSMT, &apos;Courier New&apos;, monospace">08</text>
+        <rect x="102" y="5" width="30" height="12" rx="3" ry="3" fill="#0b1822" stroke="#24394a" stroke-width=".6"/>
+        <circle cx="117" cy="11" r="2.8" fill="none" stroke="#6d8797" stroke-width="1"/>
+        <g transform="matrix(1.500 0 0 1.500 -542.00 17.00)">
+          <rect class="cls-78" x="376" y="12" width="64" height="36" rx="2" ry="2" stroke-dasharray="4 3"/>
+        <circle class="cls-64" cx="408" cy="30" r="9"/>
+        <line class="cls-64" x1="415" y1="19" x2="401" y2="41"/>
+        </g>
+        <text x="70" y="112" text-anchor="middle" fill="#7ab" font-size="11" letter-spacing="1" font-family="CourierNewPSMT, &apos;Courier New&apos;, monospace">NULL</text>
+      </g>
+    </g>
+    <g id="Page-mobile">
+      <g transform="translate(380 480)">
+        <rect x="0" y="0" width="140" height="120" rx="5" ry="5" fill="#000e18" stroke="#1a4060" stroke-width="1"/>
+        <path d="M5,0.5h130a4.5,4.5,0,0,1,4.5,4.5v17h-139v-17a4.5,4.5,0,0,1,4.5-4.5Z" fill="#0a1520"/>
+        <line x1="0.5" y1="22" x2="139.5" y2="22" stroke="#1a4060" stroke-width=".7"/>
+        <text x="8" y="16" fill="#4af" font-size="14" font-family="CourierNewPSMT, &apos;Courier New&apos;, monospace">09</text>
+        <rect x="102" y="5" width="30" height="12" rx="3" ry="3" fill="#002a10" stroke="#0a5020" stroke-width=".6"/>
+        <circle cx="117" cy="11" r="3.2" fill="#0f8" opacity=".9"/>
+        <rect x="30" y="29" width="80" height="64" rx="2" ry="2" fill="#001020" stroke="#0a3050" stroke-width="1"/>
+        <path d="M51,33h28l11,11v45h-39Z" fill="aqua" opacity=".9"/>
+        <path d="M79,33v11h11Z" fill="#0a8aa0"/>
+        <line x1="57" y1="45" x2="75" y2="45" stroke="#000e18" stroke-width="2"/>
+        <line x1="57" y1="54" x2="84" y2="54" stroke="#000e18" stroke-width="2"/>
+        <line x1="57" y1="63" x2="84" y2="63" stroke="#000e18" stroke-width="2"/>
+        <line x1="57" y1="72" x2="84" y2="72" stroke="#000e18" stroke-width="2"/>
+        <line x1="57" y1="81" x2="76" y2="81" stroke="#000e18" stroke-width="2"/>
+        <text x="70" y="112" text-anchor="middle" fill="#7ab" font-size="11" letter-spacing="1" font-family="CourierNewPSMT, &apos;Courier New&apos;, monospace">STATIC</text>
+      </g>
+    </g>
+    <g id="Slider-mobile">
+      <g transform="translate(540 480)">
+        <rect x="0" y="0" width="140" height="120" rx="5" ry="5" fill="#000e18" stroke="#1a4060" stroke-width="1"/>
+        <path d="M5,0.5h130a4.5,4.5,0,0,1,4.5,4.5v17h-139v-17a4.5,4.5,0,0,1,4.5-4.5Z" fill="#0a1520"/>
+        <line x1="0.5" y1="22" x2="139.5" y2="22" stroke="#1a4060" stroke-width=".7"/>
+        <text x="8" y="16" fill="#4af" font-size="14" font-family="CourierNewPSMT, &apos;Courier New&apos;, monospace">10</text>
+        <rect x="102" y="5" width="30" height="12" rx="3" ry="3" fill="#002a10" stroke="#0a5020" stroke-width=".6"/>
+        <circle cx="117" cy="11" r="3.2" fill="#0f8" opacity=".9"/>
+        <g transform="matrix(1.455 0 0 1.455 -523.45 18.36)">
+          <rect class="cls-78" x="376" y="8" width="64" height="44" rx="2" ry="2"/>
+        <rect class="cls-108" x="382" y="14" width="26" height="32"/>
+        <path fill="#14607e" opacity=".9" d="M382,38l8-9,7,6,6-4,5,4v11h-26Z"/>
+        <circle fill="#4a8a14" opacity=".9" cx="401" cy="20" r="3.4"/>
+        <rect x="408" y="14" width="26" height="32" fill="#0a2a40"/>
+        <path class="cls-59" d="M408,35l5-3,6,4,7-8,8,8v10h-26Z"/>
+        <circle class="cls-25" cx="427" cy="20" r="3.4"/>
+        <line class="cls-64" x1="408" y1="10" x2="408" y2="50"/>
+        <circle cx="408" cy="30" r="5.6" fill="#001020" stroke="aqua" stroke-width="1.2"/>
+        <polygon class="cls-72" points="404.2 30 406.6 28 406.6 32 404.2 30"/>
+        <polygon class="cls-72" points="411.8 30 409.4 28 409.4 32 411.8 30"/>
+        </g>
+        <text x="70" y="112" text-anchor="middle" fill="#7ab" font-size="11" letter-spacing="1" font-family="CourierNewPSMT, &apos;Courier New&apos;, monospace">MEDIA</text>
+      </g>
+    </g>
+    <g id="Table-mobile">
+      <g transform="translate(700 480)">
+        <rect x="0" y="0" width="140" height="120" rx="5" ry="5" fill="#000e18" stroke="#1a4060" stroke-width="1"/>
+        <path d="M5,0.5h130a4.5,4.5,0,0,1,4.5,4.5v17h-139v-17a4.5,4.5,0,0,1,4.5-4.5Z" fill="#0a1520"/>
+        <line x1="0.5" y1="22" x2="139.5" y2="22" stroke="#1a4060" stroke-width=".7"/>
+        <text x="8" y="16" fill="#4af" font-size="14" font-family="CourierNewPSMT, &apos;Courier New&apos;, monospace">11</text>
+        <rect x="102" y="5" width="30" height="12" rx="3" ry="3" fill="#002a10" stroke="#0a5020" stroke-width=".6"/>
+        <circle cx="117" cy="11" r="3.2" fill="#0f8" opacity=".9"/>
+        <g transform="matrix(1.455 0 0 1.455 -523.45 18.36)">
+          <rect class="cls-78" x="376" y="8" width="64" height="44" rx="2" ry="2"/>
+        <rect class="cls-108" x="382" y="14" width="52" height="32" rx="1" ry="1"/>
+        <rect class="cls-38" x="382" y="14" width="52" height="7" rx="1" ry="1"/>
+        <line fill="none" stroke="#5ac0f0" stroke-width="0.9" opacity="0.55" x1="399.3" y1="21" x2="399.3" y2="46"/>
+        <line fill="none" stroke="#5ac0f0" stroke-width="0.9" opacity="0.55" x1="416.7" y1="21" x2="416.7" y2="46"/>
+        <line fill="none" stroke="#5ac0f0" stroke-width="0.9" opacity="0.55" x1="382" y1="29.3" x2="434" y2="29.3"/>
+        <line fill="none" stroke="#5ac0f0" stroke-width="0.9" opacity="0.55" x1="382" y1="37.7" x2="434" y2="37.7"/>
+        <rect fill="#14607e" opacity=".9" x="384" y="31" width="13" height="5"/>
+        <rect class="cls-25" x="401.3" y="31" width="13.4" height="5"/>
+        <rect fill="#14607e" opacity=".9" x="418.7" y="31" width="13.3" height="5"/>
+        <rect fill="#14607e" opacity=".9" x="384" y="39.5" width="13" height="5"/>
+        <rect fill="#14607e" opacity=".9" x="401.3" y="39.5" width="13.4" height="5"/>
+        <rect class="cls-59" x="418.7" y="39.5" width="13.3" height="5"/>
+        </g>
+        <text x="70" y="112" text-anchor="middle" fill="#7ab" font-size="11" letter-spacing="1" font-family="CourierNewPSMT, &apos;Courier New&apos;, monospace">DATA</text>
+      </g>
+    </g>
+    <g id="Video-mobile">
+      <g transform="translate(860 480)">
+        <rect x="0" y="0" width="140" height="120" rx="5" ry="5" fill="#000e18" stroke="#1a4060" stroke-width="1"/>
+        <path d="M5,0.5h130a4.5,4.5,0,0,1,4.5,4.5v17h-139v-17a4.5,4.5,0,0,1,4.5-4.5Z" fill="#0a1520"/>
+        <line x1="0.5" y1="22" x2="139.5" y2="22" stroke="#1a4060" stroke-width=".7"/>
+        <text x="8" y="16" fill="#4af" font-size="14" font-family="CourierNewPSMT, &apos;Courier New&apos;, monospace">12</text>
+        <rect x="102" y="5" width="30" height="12" rx="3" ry="3" fill="#002a10" stroke="#0a5020" stroke-width=".6"/>
+        <circle cx="117" cy="11" r="3.2" fill="#0f8" opacity=".9"/>
+        <g transform="matrix(1.412 0 0 1.412 -508.82 -816.12)">
+          <rect class="cls-78" x="376" y="604" width="56" height="36" rx="2" ry="2"/>
+        <polygon class="cls-19" points="390 612 390 632 406 622 390 612"/>
+        <rect class="cls-70" x="434" y="604" width="10" height="36" rx="1" ry="1"/>
+        <line class="cls-83" x1="434" y1="614" x2="444" y2="614"/>
+        <line class="cls-83" x1="434" y1="624" x2="444" y2="624"/>
+        <line class="cls-83" x1="434" y1="634" x2="444" y2="634"/>
+        </g>
+        <text x="70" y="112" text-anchor="middle" fill="#7ab" font-size="11" letter-spacing="1" font-family="CourierNewPSMT, &apos;Courier New&apos;, monospace">STREAM</text>
       </g>
     </g>
   </g>

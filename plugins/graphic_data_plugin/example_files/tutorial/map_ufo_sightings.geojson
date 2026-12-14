@@ -1,0 +1,277 @@
+{
+  "type": "FeatureCollection",
+  "metadata": {
+    "Title": "Famous UFO reports and rocket launch sites, 1945 to 1975",
+    "Note": "Locations are approximate"
+  },
+  "features": [
+    {
+      "type": "FeatureCollection",
+      "name": "Famous UFO Reports",
+      "features": [
+        {
+          "type": "Feature",
+          "properties": {
+            "name": "Roswell",
+            "year": 1947,
+            "location": "Roswell, New Mexico",
+            "report": "A rancher finds strange debris. The official explanation was a weather balloon. The unofficial explanations are still multiplying."
+          },
+          "geometry": {
+            "type": "Point",
+            "coordinates": [
+              -104.523,
+              33.3943
+            ]
+          }
+        },
+        {
+          "type": "Feature",
+          "properties": {
+            "name": "Kenneth Arnold Sighting",
+            "year": 1947,
+            "location": "Mount Rainier, Washington",
+            "report": "A private pilot reports nine shiny objects skipping like saucers across water, and the phrase \"flying saucer\" is born."
+          },
+          "geometry": {
+            "type": "Point",
+            "coordinates": [
+              -121.7603,
+              46.8523
+            ]
+          }
+        },
+        {
+          "type": "Feature",
+          "properties": {
+            "name": "Lubbock Lights",
+            "year": 1951,
+            "location": "Lubbock, Texas",
+            "report": "Professors at Texas Tech watch V-shaped formations of lights glide over town on several evenings."
+          },
+          "geometry": {
+            "type": "Point",
+            "coordinates": [
+              -101.8552,
+              33.5779
+            ]
+          }
+        },
+        {
+          "type": "Feature",
+          "properties": {
+            "name": "Washington Flap",
+            "year": 1952,
+            "location": "Washington, D.C.",
+            "report": "Radar operators track unidentified blips over the capital on two consecutive weekends."
+          },
+          "geometry": {
+            "type": "Point",
+            "coordinates": [
+              -77.0365,
+              38.8977
+            ]
+          }
+        },
+        {
+          "type": "Feature",
+          "properties": {
+            "name": "Flatwoods Monster",
+            "year": 1952,
+            "location": "Flatwoods, West Virginia",
+            "report": "Townsfolk report a glowing object and a ten-foot visitor with a spade-shaped head."
+          },
+          "geometry": {
+            "type": "Point",
+            "coordinates": [
+              -80.6509,
+              38.7212
+            ]
+          }
+        },
+        {
+          "type": "Feature",
+          "properties": {
+            "name": "Kelly-Hopkinsville Encounter",
+            "year": 1955,
+            "location": "Kelly, Kentucky",
+            "report": "A farm family reports small silver goblins and a very long night."
+          },
+          "geometry": {
+            "type": "Point",
+            "coordinates": [
+              -87.4705,
+              36.7434
+            ]
+          }
+        },
+        {
+          "type": "Feature",
+          "properties": {
+            "name": "Levelland Sightings",
+            "year": 1957,
+            "location": "Levelland, Texas",
+            "report": "Motorists report a glowing egg-shaped object that stalls their engines."
+          },
+          "geometry": {
+            "type": "Point",
+            "coordinates": [
+              -102.378,
+              33.5873
+            ]
+          }
+        },
+        {
+          "type": "Feature",
+          "properties": {
+            "name": "Betty and Barney Hill",
+            "year": 1961,
+            "location": "Lincoln, New Hampshire",
+            "report": "A couple driving home through the White Mountains reports losing two hours of time."
+          },
+          "geometry": {
+            "type": "Point",
+            "coordinates": [
+              -71.6706,
+              44.0459
+            ]
+          }
+        },
+        {
+          "type": "Feature",
+          "properties": {
+            "name": "Socorro Landing",
+            "year": 1964,
+            "location": "Socorro, New Mexico",
+            "report": "A police officer chasing a speeder instead finds an egg-shaped craft on legs."
+          },
+          "geometry": {
+            "type": "Point",
+            "coordinates": [
+              -106.8914,
+              34.0584
+            ]
+          }
+        },
+        {
+          "type": "Feature",
+          "properties": {
+            "name": "Exeter Incident",
+            "year": 1965,
+            "location": "Exeter, New Hampshire",
+            "report": "Police officers watch silent red lights hover over a farm field."
+          },
+          "geometry": {
+            "type": "Point",
+            "coordinates": [
+              -70.9478,
+              42.9814
+            ]
+          }
+        },
+        {
+          "type": "Feature",
+          "properties": {
+            "name": "Pascagoula Abduction",
+            "year": 1973,
+            "location": "Pascagoula, Mississippi",
+            "report": "Two fishermen report being floated aboard a craft by crab-clawed beings."
+          },
+          "geometry": {
+            "type": "Point",
+            "coordinates": [
+              -88.5561,
+              30.3658
+            ]
+          }
+        },
+        {
+          "type": "Feature",
+          "properties": {
+            "name": "Travis Walton",
+            "year": 1975,
+            "location": "Snowflake, Arizona",
+            "report": "A forestry worker vanishes for five days after his crew sees a glowing disc."
+          },
+          "geometry": {
+            "type": "Point",
+            "coordinates": [
+              -110.0782,
+              34.5134
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "type": "FeatureCollection",
+      "name": "Rocket Launch Sites",
+      "features": [
+        {
+          "type": "Feature",
+          "properties": {
+            "name": "Cape Canaveral",
+            "first_launch": 1950,
+            "state": "Florida",
+            "notes": "Gateway to the Moon, and home of the Apollo launches."
+          },
+          "geometry": {
+            "type": "Point",
+            "coordinates": [
+              -80.5778,
+              28.4889
+            ]
+          }
+        },
+        {
+          "type": "Feature",
+          "properties": {
+            "name": "Vandenberg",
+            "first_launch": 1958,
+            "state": "California",
+            "notes": "Launches satellites into polar orbit over the Pacific."
+          },
+          "geometry": {
+            "type": "Point",
+            "coordinates": [
+              -120.5724,
+              34.742
+            ]
+          }
+        },
+        {
+          "type": "Feature",
+          "properties": {
+            "name": "White Sands",
+            "first_launch": 1945,
+            "state": "New Mexico",
+            "notes": "Where captured V-2 rockets first carried American instruments into space."
+          },
+          "geometry": {
+            "type": "Point",
+            "coordinates": [
+              -106.4793,
+              32.3794
+            ]
+          }
+        },
+        {
+          "type": "Feature",
+          "properties": {
+            "name": "Wallops Island",
+            "first_launch": 1945,
+            "state": "Virginia",
+            "notes": "NASA's oldest launch site, busy with sounding rockets for decades."
+          },
+          "geometry": {
+            "type": "Point",
+            "coordinates": [
+              -75.4664,
+              37.9402
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

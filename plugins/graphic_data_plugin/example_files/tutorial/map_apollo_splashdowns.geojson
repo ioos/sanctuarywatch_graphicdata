@@ -1,0 +1,198 @@
+{
+  "type": "FeatureCollection",
+  "metadata": {
+    "Title": "Apollo command module splashdown sites, 1968 to 1972",
+    "Source": "NASA mission reports",
+    "Note": "Coordinates are approximate"
+  },
+  "features": [
+    {
+      "type": "FeatureCollection",
+      "name": "Lunar Missions",
+      "features": [
+        {
+          "type": "Feature",
+          "properties": {
+            "mission": "Apollo 8",
+            "splashdown": "December 27, 1968",
+            "recovery_ship": "USS Yorktown",
+            "crew": "Borman, Lovell, Anders"
+          },
+          "geometry": {
+            "type": "Point",
+            "coordinates": [
+              -165.02,
+              8.13
+            ]
+          }
+        },
+        {
+          "type": "Feature",
+          "properties": {
+            "mission": "Apollo 10",
+            "splashdown": "May 26, 1969",
+            "recovery_ship": "USS Princeton",
+            "crew": "Stafford, Young, Cernan"
+          },
+          "geometry": {
+            "type": "Point",
+            "coordinates": [
+              -164.65,
+              -15.03
+            ]
+          }
+        },
+        {
+          "type": "Feature",
+          "properties": {
+            "mission": "Apollo 11",
+            "splashdown": "July 24, 1969",
+            "recovery_ship": "USS Hornet",
+            "crew": "Armstrong, Collins, Aldrin"
+          },
+          "geometry": {
+            "type": "Point",
+            "coordinates": [
+              -169.15,
+              13.32
+            ]
+          }
+        },
+        {
+          "type": "Feature",
+          "properties": {
+            "mission": "Apollo 12",
+            "splashdown": "November 24, 1969",
+            "recovery_ship": "USS Hornet",
+            "crew": "Conrad, Gordon, Bean"
+          },
+          "geometry": {
+            "type": "Point",
+            "coordinates": [
+              -165.15,
+              -15.78
+            ]
+          }
+        },
+        {
+          "type": "Feature",
+          "properties": {
+            "mission": "Apollo 13",
+            "splashdown": "April 17, 1970",
+            "recovery_ship": "USS Iwo Jima",
+            "crew": "Lovell, Swigert, Haise"
+          },
+          "geometry": {
+            "type": "Point",
+            "coordinates": [
+              -165.37,
+              -21.63
+            ]
+          }
+        },
+        {
+          "type": "Feature",
+          "properties": {
+            "mission": "Apollo 14",
+            "splashdown": "February 9, 1971",
+            "recovery_ship": "USS New Orleans",
+            "crew": "Shepard, Roosa, Mitchell"
+          },
+          "geometry": {
+            "type": "Point",
+            "coordinates": [
+              -172.65,
+              -27.02
+            ]
+          }
+        },
+        {
+          "type": "Feature",
+          "properties": {
+            "mission": "Apollo 15",
+            "splashdown": "August 7, 1971",
+            "recovery_ship": "USS Okinawa",
+            "crew": "Scott, Worden, Irwin"
+          },
+          "geometry": {
+            "type": "Point",
+            "coordinates": [
+              -158.13,
+              26.13
+            ]
+          }
+        },
+        {
+          "type": "Feature",
+          "properties": {
+            "mission": "Apollo 16",
+            "splashdown": "April 27, 1972",
+            "recovery_ship": "USS Ticonderoga",
+            "crew": "Young, Mattingly, Duke"
+          },
+          "geometry": {
+            "type": "Point",
+            "coordinates": [
+              -156.22,
+              -0.72
+            ]
+          }
+        },
+        {
+          "type": "Feature",
+          "properties": {
+            "mission": "Apollo 17",
+            "splashdown": "December 19, 1972",
+            "recovery_ship": "USS Ticonderoga",
+            "crew": "Cernan, Evans, Schmitt"
+          },
+          "geometry": {
+            "type": "Point",
+            "coordinates": [
+              -166.12,
+              -17.88
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "type": "FeatureCollection",
+      "name": "Earth Orbit Missions",
+      "features": [
+        {
+          "type": "Feature",
+          "properties": {
+            "mission": "Apollo 7",
+            "splashdown": "October 22, 1968",
+            "recovery_ship": "USS Essex",
+            "crew": "Schirra, Eisele, Cunningham"
+          },
+          "geometry": {
+            "type": "Point",
+            "coordinates": [
+              -64.07,
+              27.53
+            ]
+          }
+        },
+        {
+          "type": "Feature",
+          "properties": {
+            "mission": "Apollo 9",
+            "splashdown": "March 13, 1969",
+            "recovery_ship": "USS Guadalcanal",
+            "crew": "McDivitt, Scott, Schweickart"
+          },
+          "geometry": {
+            "type": "Point",
+            "coordinates": [
+              -67.93,
+              23.25
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

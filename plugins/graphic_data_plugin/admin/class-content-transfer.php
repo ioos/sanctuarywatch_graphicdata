@@ -150,45 +150,13 @@ class Graphic_Data_Content_Transfer {
 			$this->version
 		);
 
-		// The standalone figure HTML generator, for rebuilding imported Figures'
-		// HTML files. Registered here too because class-admin.php only
-		// registers it on post edit screens.
-		wp_register_script_module(
-			'@graphic-data/tabulator-table',
-			$this->plugin_url . 'includes/figures/js/interactive/tabulator-table.js',
-			array(),
-			$this->version
-		);
-		wp_register_script_module(
-			'@graphic-data/figure-html',
-			$this->plugin_url . 'admin/js/figure-html.js',
-			array( '@graphic-data/tabulator-table' ),
-			$this->version
-		);
-		// The edit screen's chart builders, for building the saved figure of
-		// bulk-imported Interactive figures from their settings.
-		wp_register_script_module(
-			'@graphic-data/plotly-utility',
-			$this->plugin_url . 'includes/figures/js/interactive/plotly-utility.js',
-			array(),
-			$this->version
-		);
-		wp_register_script_module(
-			'@graphic-data/plotly-bar',
-			$this->plugin_url . 'includes/figures/js/interactive/plotly-bar.js',
-			array( '@graphic-data/plotly-utility' ),
-			$this->version
-		);
-		wp_register_script_module(
-			'@graphic-data/plotly-timeseries-line',
-			$this->plugin_url . 'includes/figures/js/interactive/plotly-timeseries-line.js',
-			array( '@graphic-data/plotly-utility' ),
-			$this->version
-		);
+		// The edit screen's code for building imported Figures' saved figures and
+		// standalone HTML files.
+		Graphic_Data_Figure_Html_Rebuild::register_build_modules( $this->plugin_url, $this->version );
 		wp_register_script_module(
 			'@graphic-data/content-transfer',
 			$this->plugin_url . 'admin/js/content-transfer.js',
-			array( '@graphic-data/figure-html', '@graphic-data/plotly-bar', '@graphic-data/plotly-timeseries-line' ),
+			array( '@graphic-data/figure-html-build' ),
 			$this->version
 		);
 		wp_enqueue_script_module( '@graphic-data/content-transfer' );
