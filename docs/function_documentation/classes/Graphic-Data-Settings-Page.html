@@ -199,6 +199,14 @@ and provides callback functions for rendering each settings field.</p>
 <dd>Enqueues the Plotly time series line chart settings script.</dd>
 
             <dt class="phpdocumentor-table-of-contents__entry -method -public">
+    <a class="" href="classes/Graphic-Data-Settings-Page.html#method_enqueue_tutorial_figure_build">enqueue_tutorial_figure_build()</a>
+    <span>
+                                &nbsp;: void    </span>
+</dt>
+<dd>Enqueues the module that builds the tutorial figures with the Figure edit screen&#039;s
+own code, on the settings page while tutorial figures are waiting to be built.</dd>
+
+            <dt class="phpdocumentor-table-of-contents__entry -method -public">
     <a class="" href="classes/Graphic-Data-Settings-Page.html#method_front_page_break_text_field_callback">front_page_break_text_field_callback()</a>
     <span>
                                 &nbsp;: void    </span>
@@ -290,6 +298,13 @@ and provides callback functions for rendering each settings field.</p>
 <dd>Registers custom REST API routes for plugin settings.</dd>
 
             <dt class="phpdocumentor-table-of-contents__entry -method -public">
+    <a class="" href="classes/Graphic-Data-Settings-Page.html#method_render_tutorial_figure_notice">render_tutorial_figure_notice()</a>
+    <span>
+                                &nbsp;: void    </span>
+</dt>
+<dd>Shows the progress of the tutorial figure build on the settings page.</dd>
+
+            <dt class="phpdocumentor-table-of-contents__entry -method -public">
     <a class="" href="classes/Graphic-Data-Settings-Page.html#method_sanitize_graphic_data_settings">sanitize_graphic_data_settings()</a>
     <span>
                                 &nbsp;: array&lt;string|int, mixed&gt;    </span>
@@ -351,6 +366,15 @@ and provides callback functions for rendering each settings field.</p>
                                 &nbsp;: array&lt;string|int, mixed&gt;    </span>
 </dt>
 <dd>Get the plugin settings option as an array.</dd>
+
+            <dt class="phpdocumentor-table-of-contents__entry -method -private">
+    <a class="" href="classes/Graphic-Data-Settings-Page.html#method_get_pending_tutorial_figures">get_pending_tutorial_figures()</a>
+    <span>
+                                &nbsp;: array&lt;int, array{id: int, title: string}&gt;    </span>
+</dt>
+<dd>The tutorial figures still waiting for their saved interactive figure and standalone
+HTML files, which the settings page builds in the browser after it creates the
+tutorial content (see admin/js/tutorial-figures.js).</dd>
 
             <dt class="phpdocumentor-table-of-contents__entry -method -private">
     <a class="" href="classes/Graphic-Data-Settings-Page.html#method_sanitize_modal_figure_background_color">sanitize_modal_figure_background_color()</a>
@@ -424,7 +448,7 @@ and provides callback functions for rendering each settings field.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/includes/admin-settings-page.php"><a href="files/plugins-graphic-data-plugin-includes-admin-settings-page.html"><abbr title="plugins/graphic_data_plugin/includes/admin-settings-page.php">admin-settings-page.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">440</span>
+    <span class="phpdocumentor-element-found-in__line">510</span>
 
     </aside>
 
@@ -481,7 +505,7 @@ and provides callback functions for rendering each settings field.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/includes/admin-settings-page.php"><a href="files/plugins-graphic-data-plugin-includes-admin-settings-page.html"><abbr title="plugins/graphic_data_plugin/includes/admin-settings-page.php">admin-settings-page.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">279</span>
+    <span class="phpdocumentor-element-found-in__line">348</span>
 
     </aside>
 
@@ -516,7 +540,7 @@ and provides callback functions for rendering each settings field.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/includes/admin-settings-page.php"><a href="files/plugins-graphic-data-plugin-includes-admin-settings-page.html"><abbr title="plugins/graphic_data_plugin/includes/admin-settings-page.php">admin-settings-page.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">1073</span>
+    <span class="phpdocumentor-element-found-in__line">1143</span>
 
     </aside>
 
@@ -673,6 +697,56 @@ styles on the plugin settings page. Only enqueues on the settings page.</p>
             -public
                                                         "
 >
+    <h4 class="phpdocumentor-element__name" id="method_enqueue_tutorial_figure_build">
+        enqueue_tutorial_figure_build()
+        <a href="classes/Graphic-Data-Settings-Page.html#method_enqueue_tutorial_figure_build" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/includes/admin-settings-page.php"><a href="files/plugins-graphic-data-plugin-includes-admin-settings-page.html"><abbr title="plugins/graphic_data_plugin/includes/admin-settings-page.php">admin-settings-page.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">100</span>
+
+    </aside>
+
+        <p class="phpdocumentor-summary">Enqueues the module that builds the tutorial figures with the Figure edit screen&#039;s
+own code, on the settings page while tutorial figures are waiting to be built.</p>
+
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility">public</span>
+                    <span class="phpdocumentor-signature__name">enqueue_tutorial_figure_build</span><span>(</span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">void</span></code>
+
+    <div class="phpdocumentor-label-line">
+        </div>
+    
+    
+    
+    
+    <h5 class="phpdocumentor-tag-list__heading" id="method_enqueue_tutorial_figure_build_tags">
+        Tags
+        <a href="classes/Graphic-Data-Settings-Page.html#method_enqueue_tutorial_figure_build_tags" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h5>
+    <dl class="phpdocumentor-tag-list">
+                    <dt class="phpdocumentor-tag-list__entry">
+                <span class="phpdocumentor-tag__name">since</span>
+            </dt>
+                            <dd class="phpdocumentor-tag-list__definition">
+                                            <span class="phpdocumentor-tag-link">1.10.0</span>
+                                                                                                        
+                                    </dd>
+                        </dl>
+
+        
+    
+    
+</article>
+                    <article
+        class="phpdocumentor-element
+            -method
+            -public
+                                                        "
+>
     <h4 class="phpdocumentor-element__name" id="method_front_page_break_text_field_callback">
         front_page_break_text_field_callback()
         <a href="classes/Graphic-Data-Settings-Page.html#method_front_page_break_text_field_callback" class="headerlink"><i class="fas fa-link"></i></a>
@@ -681,7 +755,7 @@ styles on the plugin settings page. Only enqueues on the settings page.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/includes/admin-settings-page.php"><a href="files/plugins-graphic-data-plugin-includes-admin-settings-page.html"><abbr title="plugins/graphic_data_plugin/includes/admin-settings-page.php">admin-settings-page.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">728</span>
+    <span class="phpdocumentor-element-found-in__line">798</span>
 
     </aside>
 
@@ -730,7 +804,7 @@ styles on the plugin settings page. Only enqueues on the settings page.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/includes/admin-settings-page.php"><a href="files/plugins-graphic-data-plugin-includes-admin-settings-page.html"><abbr title="plugins/graphic_data_plugin/includes/admin-settings-page.php">admin-settings-page.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">746</span>
+    <span class="phpdocumentor-element-found-in__line">816</span>
 
     </aside>
 
@@ -782,7 +856,7 @@ Only visible to users with the manage_options capability.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/includes/admin-settings-page.php"><a href="files/plugins-graphic-data-plugin-includes-admin-settings-page.html"><abbr title="plugins/graphic_data_plugin/includes/admin-settings-page.php">admin-settings-page.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">669</span>
+    <span class="phpdocumentor-element-found-in__line">739</span>
 
     </aside>
 
@@ -854,7 +928,7 @@ as a JSON response for use by external applications or themes.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/includes/admin-settings-page.php"><a href="files/plugins-graphic-data-plugin-includes-admin-settings-page.html"><abbr title="plugins/graphic_data_plugin/includes/admin-settings-page.php">admin-settings-page.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">799</span>
+    <span class="phpdocumentor-element-found-in__line">869</span>
 
     </aside>
 
@@ -892,7 +966,7 @@ additional instructions and links for users to configure their Google Analytics 
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/includes/admin-settings-page.php"><a href="files/plugins-graphic-data-plugin-includes-admin-settings-page.html"><abbr title="plugins/graphic_data_plugin/includes/admin-settings-page.php">admin-settings-page.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">924</span>
+    <span class="phpdocumentor-element-found-in__line">994</span>
 
     </aside>
 
@@ -932,7 +1006,7 @@ container file with user-provided IDs.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/includes/admin-settings-page.php"><a href="files/plugins-graphic-data-plugin-includes-admin-settings-page.html"><abbr title="plugins/graphic_data_plugin/includes/admin-settings-page.php">admin-settings-page.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">868</span>
+    <span class="phpdocumentor-element-found-in__line">938</span>
 
     </aside>
 
@@ -984,7 +1058,7 @@ used when generating interactive bar charts.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/includes/admin-settings-page.php"><a href="files/plugins-graphic-data-plugin-includes-admin-settings-page.html"><abbr title="plugins/graphic_data_plugin/includes/admin-settings-page.php">admin-settings-page.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">891</span>
+    <span class="phpdocumentor-element-found-in__line">961</span>
 
     </aside>
 
@@ -1036,7 +1110,7 @@ defaults for interactive time series bar charts.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/includes/admin-settings-page.php"><a href="files/plugins-graphic-data-plugin-includes-admin-settings-page.html"><abbr title="plugins/graphic_data_plugin/includes/admin-settings-page.php">admin-settings-page.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">821</span>
+    <span class="phpdocumentor-element-found-in__line">891</span>
 
     </aside>
 
@@ -1088,7 +1162,7 @@ used when generating interactive time series line charts.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/includes/admin-settings-page.php"><a href="files/plugins-graphic-data-plugin-includes-admin-settings-page.html"><abbr title="plugins/graphic_data_plugin/includes/admin-settings-page.php">admin-settings-page.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">844</span>
+    <span class="phpdocumentor-element-found-in__line">914</span>
 
     </aside>
 
@@ -1140,7 +1214,7 @@ defaults for interactive time series line charts.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/includes/admin-settings-page.php"><a href="files/plugins-graphic-data-plugin-includes-admin-settings-page.html"><abbr title="plugins/graphic_data_plugin/includes/admin-settings-page.php">admin-settings-page.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">772</span>
+    <span class="phpdocumentor-element-found-in__line">842</span>
 
     </aside>
 
@@ -1189,7 +1263,7 @@ defaults for interactive time series line charts.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/includes/admin-settings-page.php"><a href="files/plugins-graphic-data-plugin-includes-admin-settings-page.html"><abbr title="plugins/graphic_data_plugin/includes/admin-settings-page.php">admin-settings-page.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">570</span>
+    <span class="phpdocumentor-element-found-in__line">640</span>
 
     </aside>
 
@@ -1241,7 +1315,7 @@ The value is saved to wp_options as links_new_tab_by_default.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/includes/admin-settings-page.php"><a href="files/plugins-graphic-data-plugin-includes-admin-settings-page.html"><abbr title="plugins/graphic_data_plugin/includes/admin-settings-page.php">admin-settings-page.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">454</span>
+    <span class="phpdocumentor-element-found-in__line">524</span>
 
     </aside>
 
@@ -1276,7 +1350,7 @@ The value is saved to wp_options as links_new_tab_by_default.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/includes/admin-settings-page.php"><a href="files/plugins-graphic-data-plugin-includes-admin-settings-page.html"><abbr title="plugins/graphic_data_plugin/includes/admin-settings-page.php">admin-settings-page.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">644</span>
+    <span class="phpdocumentor-element-found-in__line">714</span>
 
     </aside>
 
@@ -1320,6 +1394,55 @@ that provides read-only access to footer settings data.</p>
             -public
                                                         "
 >
+    <h4 class="phpdocumentor-element__name" id="method_render_tutorial_figure_notice">
+        render_tutorial_figure_notice()
+        <a href="classes/Graphic-Data-Settings-Page.html#method_render_tutorial_figure_notice" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/includes/admin-settings-page.php"><a href="files/plugins-graphic-data-plugin-includes-admin-settings-page.html"><abbr title="plugins/graphic_data_plugin/includes/admin-settings-page.php">admin-settings-page.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">121</span>
+
+    </aside>
+
+        <p class="phpdocumentor-summary">Shows the progress of the tutorial figure build on the settings page.</p>
+
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility">public</span>
+                    <span class="phpdocumentor-signature__name">render_tutorial_figure_notice</span><span>(</span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">void</span></code>
+
+    <div class="phpdocumentor-label-line">
+        </div>
+    
+    
+    
+    
+    <h5 class="phpdocumentor-tag-list__heading" id="method_render_tutorial_figure_notice_tags">
+        Tags
+        <a href="classes/Graphic-Data-Settings-Page.html#method_render_tutorial_figure_notice_tags" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h5>
+    <dl class="phpdocumentor-tag-list">
+                    <dt class="phpdocumentor-tag-list__entry">
+                <span class="phpdocumentor-tag__name">since</span>
+            </dt>
+                            <dd class="phpdocumentor-tag-list__definition">
+                                            <span class="phpdocumentor-tag-link">1.10.0</span>
+                                                                                                        
+                                    </dd>
+                        </dl>
+
+        
+    
+    
+</article>
+                    <article
+        class="phpdocumentor-element
+            -method
+            -public
+                                                        "
+>
     <h4 class="phpdocumentor-element__name" id="method_sanitize_graphic_data_settings">
         sanitize_graphic_data_settings()
         <a href="classes/Graphic-Data-Settings-Page.html#method_sanitize_graphic_data_settings" class="headerlink"><i class="fas fa-link"></i></a>
@@ -1328,7 +1451,7 @@ that provides read-only access to footer settings data.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/includes/admin-settings-page.php"><a href="files/plugins-graphic-data-plugin-includes-admin-settings-page.html"><abbr title="plugins/graphic_data_plugin/includes/admin-settings-page.php">admin-settings-page.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">300</span>
+    <span class="phpdocumentor-element-found-in__line">369</span>
 
     </aside>
 
@@ -1402,7 +1525,7 @@ stuffed into the sanitization function, but it was the best place to put this.</
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/includes/admin-settings-page.php"><a href="files/plugins-graphic-data-plugin-includes-admin-settings-page.html"><abbr title="plugins/graphic_data_plugin/includes/admin-settings-page.php">admin-settings-page.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">80</span>
+    <span class="phpdocumentor-element-found-in__line">149</span>
 
     </aside>
 
@@ -1456,7 +1579,7 @@ access for specific settings.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/includes/admin-settings-page.php"><a href="files/plugins-graphic-data-plugin-includes-admin-settings-page.html"><abbr title="plugins/graphic_data_plugin/includes/admin-settings-page.php">admin-settings-page.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">1038</span>
+    <span class="phpdocumentor-element-found-in__line">1108</span>
 
     </aside>
 
@@ -1509,7 +1632,7 @@ administrator capability.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/includes/admin-settings-page.php"><a href="files/plugins-graphic-data-plugin-includes-admin-settings-page.html"><abbr title="plugins/graphic_data_plugin/includes/admin-settings-page.php">admin-settings-page.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">269</span>
+    <span class="phpdocumentor-element-found-in__line">338</span>
 
     </aside>
 
@@ -1548,7 +1671,7 @@ administrator capability.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/includes/admin-settings-page.php"><a href="files/plugins-graphic-data-plugin-includes-admin-settings-page.html"><abbr title="plugins/graphic_data_plugin/includes/admin-settings-page.php">admin-settings-page.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">703</span>
+    <span class="phpdocumentor-element-found-in__line">773</span>
 
     </aside>
 
@@ -1597,7 +1720,7 @@ administrator capability.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/includes/admin-settings-page.php"><a href="files/plugins-graphic-data-plugin-includes-admin-settings-page.html"><abbr title="plugins/graphic_data_plugin/includes/admin-settings-page.php">admin-settings-page.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">685</span>
+    <span class="phpdocumentor-element-found-in__line">755</span>
 
     </aside>
 
@@ -1646,7 +1769,7 @@ administrator capability.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/includes/admin-settings-page.php"><a href="files/plugins-graphic-data-plugin-includes-admin-settings-page.html"><abbr title="plugins/graphic_data_plugin/includes/admin-settings-page.php">admin-settings-page.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">477</span>
+    <span class="phpdocumentor-element-found-in__line">547</span>
 
     </aside>
 
@@ -1695,7 +1818,7 @@ administrator capability.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/includes/admin-settings-page.php"><a href="files/plugins-graphic-data-plugin-includes-admin-settings-page.html"><abbr title="plugins/graphic_data_plugin/includes/admin-settings-page.php">admin-settings-page.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">497</span>
+    <span class="phpdocumentor-element-found-in__line">567</span>
 
     </aside>
 
@@ -1747,7 +1870,7 @@ The value is saved to wp_options as tutorial_content.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/includes/admin-settings-page.php"><a href="files/plugins-graphic-data-plugin-includes-admin-settings-page.html"><abbr title="plugins/graphic_data_plugin/includes/admin-settings-page.php">admin-settings-page.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">427</span>
+    <span class="phpdocumentor-element-found-in__line">497</span>
 
     </aside>
 
@@ -1782,6 +1905,65 @@ The value is saved to wp_options as tutorial_content.</p>
             -private
                                                         "
 >
+    <h4 class="phpdocumentor-element__name" id="method_get_pending_tutorial_figures">
+        get_pending_tutorial_figures()
+        <a href="classes/Graphic-Data-Settings-Page.html#method_get_pending_tutorial_figures" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/includes/admin-settings-page.php"><a href="files/plugins-graphic-data-plugin-includes-admin-settings-page.html"><abbr title="plugins/graphic_data_plugin/includes/admin-settings-page.php">admin-settings-page.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">77</span>
+
+    </aside>
+
+        <p class="phpdocumentor-summary">The tutorial figures still waiting for their saved interactive figure and standalone
+HTML files, which the settings page builds in the browser after it creates the
+tutorial content (see admin/js/tutorial-figures.js).</p>
+
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility">private</span>
+                    <span class="phpdocumentor-signature__name">get_pending_tutorial_figures</span><span>(</span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">array&lt;int, array{id: int, title: string}&gt;</span></code>
+
+    <div class="phpdocumentor-label-line">
+        </div>
+    
+    
+    
+    
+    <h5 class="phpdocumentor-tag-list__heading" id="method_get_pending_tutorial_figures_tags">
+        Tags
+        <a href="classes/Graphic-Data-Settings-Page.html#method_get_pending_tutorial_figures_tags" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h5>
+    <dl class="phpdocumentor-tag-list">
+                    <dt class="phpdocumentor-tag-list__entry">
+                <span class="phpdocumentor-tag__name">since</span>
+            </dt>
+                            <dd class="phpdocumentor-tag-list__definition">
+                                            <span class="phpdocumentor-tag-link">1.10.0</span>
+                                                                                                        
+                                    </dd>
+                        </dl>
+
+        
+    
+            <section>
+        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
+        <span class="phpdocumentor-signature__response_type">array&lt;int, array{id: int, title: string}&gt;</span>
+                    &mdash;
+                <section class="phpdocumentor-description"><p>The figures, or none if the current user cannot build them.</p>
+</section>
+
+            </section>
+
+</article>
+                    <article
+        class="phpdocumentor-element
+            -method
+            -private
+                                                        "
+>
     <h4 class="phpdocumentor-element__name" id="method_sanitize_modal_figure_background_color">
         sanitize_modal_figure_background_color()
         <a href="classes/Graphic-Data-Settings-Page.html#method_sanitize_modal_figure_background_color" class="headerlink"><i class="fas fa-link"></i></a>
@@ -1790,7 +1972,7 @@ The value is saved to wp_options as tutorial_content.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/includes/admin-settings-page.php"><a href="files/plugins-graphic-data-plugin-includes-admin-settings-page.html"><abbr title="plugins/graphic_data_plugin/includes/admin-settings-page.php">admin-settings-page.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">413</span>
+    <span class="phpdocumentor-element-found-in__line">483</span>
 
     </aside>
 
@@ -1865,6 +2047,7 @@ The value is saved to wp_options as tutorial_content.</p>
                                             <li class=""><a href="classes/Graphic-Data-Settings-Page.html#method_check_sitewide_footer_status">check_sitewide_footer_status()</a></li>
                                             <li class=""><a href="classes/Graphic-Data-Settings-Page.html#method_enqueue_admin_interactive_default_bar_styles">enqueue_admin_interactive_default_bar_styles()</a></li>
                                             <li class=""><a href="classes/Graphic-Data-Settings-Page.html#method_enqueue_admin_interactive_default_line_styles">enqueue_admin_interactive_default_line_styles()</a></li>
+                                            <li class=""><a href="classes/Graphic-Data-Settings-Page.html#method_enqueue_tutorial_figure_build">enqueue_tutorial_figure_build()</a></li>
                                             <li class=""><a href="classes/Graphic-Data-Settings-Page.html#method_front_page_break_text_field_callback">front_page_break_text_field_callback()</a></li>
                                             <li class=""><a href="classes/Graphic-Data-Settings-Page.html#method_front_page_code_block_field_callback">front_page_code_block_field_callback()</a></li>
                                             <li class=""><a href="classes/Graphic-Data-Settings-Page.html#method_get_footer_settings">get_footer_settings()</a></li>
@@ -1878,6 +2061,7 @@ The value is saved to wp_options as tutorial_content.</p>
                                             <li class=""><a href="classes/Graphic-Data-Settings-Page.html#method_link_behavior_checkbox_callback">link_behavior_checkbox_callback()</a></li>
                                             <li class=""><a href="classes/Graphic-Data-Settings-Page.html#method_modal_figure_backgrounds_field_callback">modal_figure_backgrounds_field_callback()</a></li>
                                             <li class=""><a href="classes/Graphic-Data-Settings-Page.html#method_register_rest_settings">register_rest_settings()</a></li>
+                                            <li class=""><a href="classes/Graphic-Data-Settings-Page.html#method_render_tutorial_figure_notice">render_tutorial_figure_notice()</a></li>
                                             <li class=""><a href="classes/Graphic-Data-Settings-Page.html#method_sanitize_graphic_data_settings">sanitize_graphic_data_settings()</a></li>
                                             <li class=""><a href="classes/Graphic-Data-Settings-Page.html#method_settings_init">settings_init()</a></li>
                                             <li class=""><a href="classes/Graphic-Data-Settings-Page.html#method_settings_page">settings_page()</a></li>
@@ -1887,6 +2071,7 @@ The value is saved to wp_options as tutorial_content.</p>
                                             <li class=""><a href="classes/Graphic-Data-Settings-Page.html#method_tutorial_content_description_callback">tutorial_content_description_callback()</a></li>
                                             <li class=""><a href="classes/Graphic-Data-Settings-Page.html#method_tutorial_content_toggle_callback">tutorial_content_toggle_callback()</a></li>
                                             <li class=""><a href="classes/Graphic-Data-Settings-Page.html#method_get_graphic_data_settings">get_graphic_data_settings()</a></li>
+                                            <li class=""><a href="classes/Graphic-Data-Settings-Page.html#method_get_pending_tutorial_figures">get_pending_tutorial_figures()</a></li>
                                             <li class=""><a href="classes/Graphic-Data-Settings-Page.html#method_sanitize_modal_figure_background_color">sanitize_modal_figure_background_color()</a></li>
                                     </ul>
             </li>

@@ -86,16 +86,18 @@ captions; its URL is stored in figure_iframe_code) and
 figure-&lt;ID&gt;_figure_only.html. The Figure edit screen writes them in the
 browser when a Figure is saved (createFigureHtml() in
 admin/js/figure-html.js).</p>
-<p>Figures created by the Content Transfer importer never pass through the
-edit screen, so they are queued here and the Content Transfer page builds
-their HTML in the browser with the same createFigureHtml(), from each
+<p>Figures created by the Content Transfer importer, and the tutorial's
+Figures, never pass through the edit screen, so they are queued here and
+the Content Transfer page (or, for the tutorial, the Graphic Data Settings
+page) builds their HTML in the browser with the same createFigureHtml(), from each
 Figure's saved content (for Interactive figures, the saved Plotly JSON in
 figure_interactive_args_rendered, as on the frontend). Administrators can
 also rebuild every Figure, or every Figure in an Instance, for example
 after the site moves to a new domain.</p>
 <p>Which Figures get HTML follows the edit screen: only Figures whose Status
 is Published, and Interactive figures only once they have saved JSON.</p>
-<p>Interactive figures from a bulk import (Graphic_Data_Transfer_Tsv) have
+<p>Interactive figures from a bulk import (Graphic_Data_Transfer_Tsv), and the
+tutorial's Interactive figures, have
 settings and data but no saved JSON yet. They are marked with
 RENDER_META_KEY, and the browser first builds their saved JSON from the
 settings with the edit screen's chart, table and map code (see
