@@ -1,7 +1,7 @@
 import { getModalTabOrder } from './tab-order.js';
 import { mountModalTopicPicker } from './modal-topic-picker.js';
-import { appendModalGoToTop, render_interactive_plots, render_tab_info } from '@graphic-data/figure-render';
-import {  is_mobile, modalTitleSlug, createAccordionItem, getSceneData, child_obj as sharedChildObj } from '@graphic-data/scene-shared';
+import { appendModalGoToTop, renderInteractivePlots, renderTabInfo } from '@graphic-data/figure-render';
+import {  isMobile, modalTitleSlug, createAccordionItem, getSceneData, childObj as sharedChildObj } from '@graphic-data/scene-shared';
 
 let unmountTopicPicker;
 
@@ -29,7 +29,7 @@ let unmountTopicPicker;
  * @param          obj
  * @param          modal_obj
  */
-export function render_modal(key, obj, modal_obj){
+export function renderModal(key, obj, modal_obj){
 
     // Inline modals can be nested inside the block editor's canvas iframe.
     const hostStyles = [];
@@ -51,7 +51,7 @@ export function render_modal(key, obj, modal_obj){
         }
     }
 
-    // Use the passed-in obj for admin preview; fall back to the shared child_obj on the front end.
+    // Use the passed-in obj for admin preview; fall back to the shared childObj on the front end.
     const resolvedChildObj = obj !== undefined ? obj : sharedChildObj;
     let id = resolvedChildObj[key]['modal_id'];
     //console.log("MODAL ID", id);
@@ -121,9 +121,9 @@ export function render_modal(key, obj, modal_obj){
     }
 
     //function for rendering the modal content after fetching data
-    async function populateModalContent(modal_data, child_obj, key) {
+    async function populateModalContent(modal_data, childObj, key) {
         // --- Title ---
-        let title = child_obj[key]['title'];  // or could be modal_data.title
+        let title = childObj[key]['title'];  // or could be modal_data.title
         let modal_title = document.getElementById("modal-title");
 
         // PREVIEW MODE: if title is empty, set to "No Modal Title Set"
@@ -146,7 +146,7 @@ export function render_modal(key, obj, modal_obj){
         // --- Tagline container ---
         const tagline_container = document.getElementById('tagline-container');
         const rawTagline = String(modal_data["modal_tagline"] ?? '').trim();
-        const mobileModal = is_mobile();
+        const mobileModal = isMobile();
         const showTagline = !mobileModal && rawTagline !== '';
         const taglineHtml = rawTagline ? '<p>' + rawTagline.replace(/(\r\n|\n){2}/g, '</p><p>') + '</p>' : '';
 
@@ -589,7 +589,7 @@ function trapFocus(modalElement) {
 
 /**
  * Fetches tab information from a WordPress REST API endpoint and renders it into the specified tab content element and container.
- * This function retrieves figure data associated with a specific tab label and ID, and then processes and displays the data using the `render_tab_info` function.
+ * This function retrieves figure data associated with a specific tab label and ID, and then processes and displays the data using the `renderTabInfo` function.
  *
  * @param {HTMLElement} tabContentElement   - The HTML element where the individual tab content will be rendered.
  * @param {HTMLElement} tabContentContainer - The container element that holds all tab contents.
@@ -604,7 +604,7 @@ function trapFocus(modalElement) {
  *                                          5. If matching figures are found:
  *                                          a. Iterates through the filtered figure data.
  *                                          b. Constructs an `info_obj` for each figure, containing URLs, text, image links, and captions.
- *                                          c. Calls the `render_tab_info` function to render each figure's information into the specified tab content element.
+ *                                          c. Calls the `renderTabInfo` function to render each figure's information into the specified tab content element.
  *
  *                                          Error Handling:
  *                                          - If the fetch request fails, an error message is logged to the console.
@@ -737,8 +737,8 @@ function trapFocus(modalElement) {
                     figure_interactive_arguments: figure_data["figure_interactive_arguments"],
                     figure_interactive_args_rendered: figure_data["figure_interactive_args_rendered"],
                 };
-                const target = await render_tab_info(tabContentElement, tabContentContainer, info_obj, idx, null, tab_id, tab_title, total_published_figures, true);
-                await render_interactive_plots(tabContentElement, info_obj, null, target);
+                const target = await renderTabInfo(tabContentElement, tabContentContainer, info_obj, idx, null, tab_id, tab_title, total_published_figures, true);
+                await renderInteractivePlots(tabContentElement, info_obj, null, target);
             }));
             for (const result of results) {
                 if (result.status === 'rejected') console.error('Unable to render modal figure:', result.reason);
@@ -753,7 +753,7 @@ function trapFocus(modalElement) {
  * Creates and adds a new tab within modal window. Each tab is associated with specific content that is displayed when the tab is active.
  * The function also sets up event listeners for copying the tab link to the clipboard (modified permalink structure)
  *
- * @param {number} iter       - The index of the tab being created. This determines the order of the tabs. From render_modal, when iterating through all tabs
+ * @param {number} iter       - The index of the tab being created. This determines the order of the tabs. From renderModal, when iterating through all tabs
  * @param {string} tab_id     - The unique identifier for the tab, generated from the `tab_label`. It is sanitized to replace spaces and special characters.
  * @param {string} tab_label  - The label displayed on the tab, which the user clicks to activate the tab content.
  * @param {string} [title=""] - An optional title used to construct the IDs and classes associated with the tab. It is sanitized similarly to `tab_id`.
@@ -773,7 +773,7 @@ function trapFocus(modalElement) {
  *                            - The function handles potential errors during clipboard writing by providing user feedback through alerts.
  *
  *                            Usage:
- *                            Called within render_modal -- each modal has a certain amount of tabs, iterate through each tab and create/render tab info, fix tab permalink
+ *                            Called within renderModal -- each modal has a certain amount of tabs, iterate through each tab and create/render tab info, fix tab permalink
  *
  * @param          modal_id
  */
@@ -926,3 +926,6 @@ function create_tabs(iter, tab_id, tab_label, title = "", modal_id, is_first_tab
     
 
 }
+
+// Existing block iframes still import this name until the blocks are rebuilt.
+export { renderModal as render_modal };

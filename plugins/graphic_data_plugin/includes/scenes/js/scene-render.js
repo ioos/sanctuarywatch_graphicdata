@@ -1,14 +1,14 @@
 import {
-    child_obj, setChildObj,
-    sorted_child_objs, setSortedChildObjs,
+    childObj, setChildObj,
+    sortedChildObjs, setSortedChildObjs,
     sectionObj, setSectionObj,
-    visible_modals, setVisibleModals,
-    scene_data, setSceneData,
+    visibleModals, setVisibleModals,
+    sceneData, setSceneData,
     getSceneData, deviceDetector,
-    is_mobile, is_touchscreen, slugify, modalTitleSlug, debounce, hexToRgba,
-    get_mobile_layer, remove_outer_div, createAccordionItem
+    isMobile, isTouchscreen, slugify, modalTitleSlug, debounce, hexToRgba,
+    getMobileLayer, removeOuterDiv, createAccordionItem
 } from '@graphic-data/scene-shared';
-import { render_modal } from '@graphic-data/modal-render';
+import { renderModal } from '@graphic-data/modal-render';
 
 let graphicDataSceneData = getSceneData();
 
@@ -24,7 +24,7 @@ window.location.href.includes('edit.php');
  *
  * This asynchronous function serves as the driver for the script. It performs the following tasks:
  * 1. Fetches instance details by calling `load_instance_details()` and stores the data in a global variable.
- * 2. Determines the scene location by calling `make_title()` (which also makes the title, other scene elements) and stores the result in `sceneLoc`, which is also a global variable.
+ * 2. Determines the scene location by calling `makeTitle()` (which also makes the title, other scene elements) and stores the result in `sceneLoc`, which is also a global variable.
  * 3. Finds the instance object corresponding to the scene location and assigns it to `thisInstance`.
  * 4. Extracts the hover colors for the instance and assigns them to a global variable `colors`.
  * 5. Calls `loadSVG(url, "svg1")` to load and render an SVG based on the provided URL.
@@ -40,7 +40,7 @@ window.location.href.includes('edit.php');
  */
 export async function init() {
     try {
-        await make_title();
+        await makeTitle();
         const url = graphicDataSceneData.svgUrl;
         // console.log('url', url);
         await loadSVG(url, 'svg1');
@@ -57,7 +57,7 @@ export async function init() {
  * @throws {Error} - Throws an error if the network response is not OK or if the SVG cannot be fetched or parsed.
  *  @throws {Error} - Throws an error if scene data not found or error fetching data
  */
-export async function make_title() {
+export async function makeTitle() {
     // On admin preview, admin-preview-buttons.js has set window.graphicDataSceneData.titleArr
     // by the time this runs. Re-sync the module-scoped reference.
     if (window.location.href.includes('post.php') && window.graphicDataSceneData?.titleArr) {
@@ -67,17 +67,17 @@ export async function make_title() {
 	const host = window.location.host;
 	try {
 		setSceneData(graphicDataSceneData.titleArr);
-        console.log('scene_data.scene_tagline', scene_data.scene_tagline );
-        scene_data.scene_tagline = scene_data.scene_tagline.replace(/\r\n\r\n/g, '<p style="margin-top: 15px;">');
-		const scene_location = scene_data.scene_location;
-		const title = scene_data.post_title;
+        console.log('scene_data.scene_tagline', sceneData.scene_tagline );
+        sceneData.scene_tagline = sceneData.scene_tagline.replace(/\r\n\r\n/g, '<p style="margin-top: 15px;">');
+		const scene_location = sceneData.scene_location;
+		const title = sceneData.post_title;
 
 		const titleDom = document.getElementById('title-container');
 		const titleh1 = document.createElement('h1');
 		titleh1.innerHTML = title;
 		titleDom.appendChild(titleh1);
 
-		if (is_mobile()) {
+		if (isMobile()) {
 			titleh1.setAttribute(
 				'style',
 				'margin-top: 16px; justify-content: center;; align-content: center; display: flex;'
@@ -89,23 +89,23 @@ export async function make_title() {
 
 		accgroup.classList.add('accordion');
 
-		if (scene_data.scene_info_entries != 0) {
+		if (sceneData.scene_info_entries != 0) {
 			const acc = make_scene_elements(
 				'scene_info',
 				'scene_info_text',
 				'scene_info_url',
-				scene_data,
+				sceneData,
 				'more-info',
 				'More Info'
 			);
 			accgroup.appendChild(acc);
 		}
-		if (scene_data.scene_photo_entries != 0) {
+		if (sceneData.scene_photo_entries != 0) {
 			const acc1 = make_scene_elements(
 				'scene_photo',
 				'scene_photo_text',
 				'scene_photo_url',
-				scene_data,
+				sceneData,
 				'images',
 				'Media'
 			);
@@ -115,7 +115,7 @@ export async function make_title() {
 		const row = document.createElement('div');
 		row.classList.add('row');
 
-        if (is_mobile()) {
+        if (isMobile()) {
             row.classList.add('justify-content-center');
         }
 
@@ -124,7 +124,7 @@ export async function make_title() {
 
 		const col2 = document.createElement('div');
 
-		if (!is_mobile()) {
+		if (!isMobile()) {
 			col1.classList.add('col-md-2');
 			col2.classList.add('col-md-10');
 
@@ -142,7 +142,7 @@ export async function make_title() {
 			col2.classList.add('col-md-10');
 		}
 
-		if (is_mobile()) {
+		if (isMobile()) {
 			col1.setAttribute('style', 'max-width: 85%;');
 			col2.setAttribute(
 				'style',
@@ -151,14 +151,14 @@ export async function make_title() {
 		}
 
 		const titleTagline = document.createElement('p');
-		titleTagline.innerHTML = scene_data.scene_tagline;
-		if (is_mobile()) {
+		titleTagline.innerHTML = sceneData.scene_tagline;
+		if (isMobile()) {
 			const item = createAccordionItem(
 				'taglineAccId',
 				'taglineHeaderId',
 				'taglineCollapseId',
 				'Tagline',
-				scene_data.scene_tagline
+				sceneData.scene_tagline
 			);
 			accgroup.prepend(item);
 		} else {
@@ -169,13 +169,13 @@ export async function make_title() {
 
 		titleDom.append(row);
 
-		let instance_overview_scene = scene_data.instance_overview_scene;
+		let instance_overview_scene = sceneData.instance_overview_scene;
 		if (instance_overview_scene == null) {
 			instance_overview_scene = 'None';
 		}
 		// Google Tags
         
-        const sceneID = graphicDataSceneData.postId ?? scene_data.post_id ?? '';
+        const sceneID = graphicDataSceneData.postId ?? sceneData.post_id ?? '';
         document.dispatchEvent( new CustomEvent( 'graphic-data:sceneLoaded', {
             detail: { title, sceneID, instance_overview_scene }
         } ) );
@@ -186,7 +186,7 @@ export async function make_title() {
             detail: { title, sceneID }
         } ) );
 
-		return scene_data;
+		return sceneData;
 	} catch (error) {
 		if (!window.location.href.includes('post.php')) {
 			console.error(
@@ -201,7 +201,7 @@ export async function make_title() {
 /**
  * Creates a mobile grid layout for displaying icons in an SVG element.
  *
- * This function removes the outer container (using `remove_outer_div`), clones icons from an SVG element,
+ * This function removes the outer container (using `removeOuterDiv`), clones icons from an SVG element,
  * and organizes them into a responsive grid based on the screen's width and height. It adjusts the layout
  * when the window is resized, dynamically setting the number of columns and rows.
  *
@@ -212,16 +212,16 @@ export async function make_title() {
  * @return {void}
  */
 
-export function mobile_helper(svgElement, iconsArr, mobile_icons) {
+export function mobileHelper(svgElement, iconsArr, mobile_icons) {
     // Clear any existing mobile layout DOM container
     
     if (!window.location.href.includes('post.php')) {
-        remove_outer_div();
+        removeOuterDiv();
     }
     
     // Grab the <defs> section of the SVG (symbol definitions, gradients, etc.)
     let defs = svgElement.firstElementChild;
-    let scene_toc_style = scene_data.scene_toc_style;
+    let scene_toc_style = sceneData.scene_toc_style;
     
     function groupIconsBySection(iconsArr) {
         
@@ -229,17 +229,17 @@ export function mobile_helper(svgElement, iconsArr, mobile_icons) {
         const sectionOrderMap = {};
         iconsArr.forEach(iconId => {
 
-            if (graphicDataSceneData.sceneSameHoverColorSections !== "yes" && child_obj[iconId] !== "None") {
-                let section_num = child_obj[iconId].section_name;
-                let modal_icon_order = child_obj[iconId].modal_icon_order;
-                let modal_title = child_obj[iconId].title;
+            if (graphicDataSceneData.sceneSameHoverColorSections !== "yes" && childObj[iconId] !== "None") {
+                let section_num = childObj[iconId].section_name;
+                let modal_icon_order = childObj[iconId].modal_icon_order;
+                let modal_title = childObj[iconId].title;
                 let this_scene_section = `scene_section${section_num}`;
                 let this_scene_section_title = `scene_section_title${section_num}`;
                 let this_color = `scene_section_hover_color${section_num}`;
                 let text_color = `scene_section_hover_text_color${section_num}`;
-                const hoverColor = scene_data[this_scene_section][this_color];
-                const sectionTitle = scene_data[this_scene_section][this_scene_section_title];
-                const hoverTextColor = scene_data[this_scene_section][text_color];
+                const hoverColor = sceneData[this_scene_section][this_color];
+                const sectionTitle = sceneData[this_scene_section][this_scene_section_title];
+                const hoverTextColor = sceneData[this_scene_section][text_color];
                 const groupTitle = sectionTitle || "Other";
                 
                 // Track section_num for sorting later
@@ -260,13 +260,13 @@ export function mobile_helper(svgElement, iconsArr, mobile_icons) {
                 grouped[groupTitle].modal_orders.push(modal_icon_order);
             }
             if (graphicDataSceneData.sceneSameHoverColorSections == "yes") {
-                let section_num = child_obj[iconId].section_name;
-                let modal_icon_order = child_obj[iconId].modal_icon_order;
-                let modal_title = child_obj[iconId].title;
+                let section_num = childObj[iconId].section_name;
+                let modal_icon_order = childObj[iconId].modal_icon_order;
+                let modal_title = childObj[iconId].title;
                 let this_scene_section = `scene_section${section_num}`;
                 let this_scene_section_title = `scene_section_title${section_num}`;
                 const hoverColor = graphicDataSceneData.sceneDefaultHoverColor;
-                const sectionTitle = scene_data[this_scene_section][this_scene_section_title] ;
+                const sectionTitle = sceneData[this_scene_section][this_scene_section_title] ;
                 const hoverTextColor = graphicDataSceneData.sceneDefaultHoverTextColor;
                 const groupTitle = sectionTitle || "Other";
 
@@ -334,8 +334,8 @@ export function mobile_helper(svgElement, iconsArr, mobile_icons) {
         const sortable = iconsArr.map(iconId => {
             return {
                 iconId,
-                modal_icon_order: parseFloat(child_obj[iconId]?.modal_icon_order) || 0,
-                modal_title: child_obj[iconId]?.title || ''
+                modal_icon_order: parseFloat(childObj[iconId]?.modal_icon_order) || 0,
+                modal_title: childObj[iconId]?.title || ''
             };
         });
 
@@ -423,7 +423,7 @@ export function mobile_helper(svgElement, iconsArr, mobile_icons) {
                         let key;
 
 
-                        if (child_obj[currIcon] && child_obj[currIcon].section_name == sectionNum) {
+                        if (childObj[currIcon] && childObj[currIcon].section_name == sectionNum) {
 
                             // If there is no mobile layer, use the default icon layer
                             if (!has_mobile_layer(mobile_icons, currIcon)) {
@@ -431,7 +431,7 @@ export function mobile_helper(svgElement, iconsArr, mobile_icons) {
                             } else {
                                 // Try to get the mobile-specific version of the icon
                                 const currIconMobile = currIcon + "-mobile";
-                                const mobileLayerElement = get_mobile_layer(mobile_icons, currIconMobile);
+                                const mobileLayerElement = getMobileLayer(mobile_icons, currIconMobile);
 
                                 if (mobileLayerElement) {
                                     key = mobileLayerElement.cloneNode(true);
@@ -448,7 +448,7 @@ export function mobile_helper(svgElement, iconsArr, mobile_icons) {
                             // Set a unique ID for the container
                             cont.setAttribute("id", `${currIcon}-container`);
 
-                            if (is_mobile()) {
+                            if (isMobile()) {
                                 cont.setAttribute("id", `${currIconSlugified}-container`);
                             }
                             
@@ -461,7 +461,7 @@ export function mobile_helper(svgElement, iconsArr, mobile_icons) {
                             svgClone.append(defs.cloneNode(true));
                             svgClone.append(key);
 
-                            if (is_mobile()) {
+                            if (isMobile()) {
                                 svgClone.setAttribute('id', currIconSlugified);
                                 const firstG = svgClone.querySelector('g');
                                 if (firstG) {
@@ -471,10 +471,10 @@ export function mobile_helper(svgElement, iconsArr, mobile_icons) {
 
                             cont.appendChild(svgClone);
 
-                            // Add a caption below the icon using child_obj data
+                            // Add a caption below the icon using childObj data
                             let caption = document.createElement("div");
-                            if (child_obj[currIcon]) {
-                                caption.innerText = child_obj[currIcon].title;
+                            if (childObj[currIcon]) {
+                                caption.innerText = childObj[currIcon].title;
                             } else {
                                 caption.innerText = "not in wp yet, have to add";
                             }
@@ -596,7 +596,7 @@ export function mobile_helper(svgElement, iconsArr, mobile_icons) {
                         } else {
                             // Try to get the mobile-specific version of the icon
                             const currIconMobile = currIcon + "-mobile";
-                            const mobileLayerElement = get_mobile_layer(mobile_icons, currIconMobile);
+                            const mobileLayerElement = getMobileLayer(mobile_icons, currIconMobile);
 
                             if (mobileLayerElement) {
                                 key = mobileLayerElement.cloneNode(true);
@@ -613,7 +613,7 @@ export function mobile_helper(svgElement, iconsArr, mobile_icons) {
                         // Set a unique ID for the container
                         cont.setAttribute("id", `${currIcon}-container`);
 
-                        if (is_mobile()) {
+                        if (isMobile()) {
                             cont.setAttribute("id", `${currIconSlugified}-container`);
                         }
 
@@ -621,7 +621,7 @@ export function mobile_helper(svgElement, iconsArr, mobile_icons) {
                         svgClone.append(defs.cloneNode(true));
                         svgClone.append(key);
 
-                        if (is_mobile()) {
+                        if (isMobile()) {
                             svgClone.setAttribute('id', currIconSlugified);
                             const firstG = svgClone.querySelector('g');
                             if (firstG) {
@@ -654,10 +654,10 @@ export function mobile_helper(svgElement, iconsArr, mobile_icons) {
                             setChildObj(buildChildIdsFromTitles(iconsArr));
                         }  
 
-                        // Add a caption below the icon using child_obj data
+                        // Add a caption below the icon using childObj data
                         let caption = document.createElement("div");
-                        if (child_obj[currIcon]) {
-                            caption.innerText = child_obj[currIcon].title;
+                        if (childObj[currIcon]) {
+                            caption.innerText = childObj[currIcon].title;
                         } else {
                             caption.innerText = "not in wp yet, have to add";
                         }
@@ -778,11 +778,11 @@ export function mobile_helper(svgElement, iconsArr, mobile_icons) {
  * Handles the visibility and styling of icons within an SVG element based on their association with modals.
  *
  * This function applies specific behaviors to "orphaned" icons (icons not associated with any modal)
- * based on the `scene_orphan_icon_action` and `scene_orphan_icon_color` properties from the `scene_data` object.
+ * based on the `scene_orphan_icon_action` and `scene_orphan_icon_color` properties from the `sceneData` object.
  * It also adds a tooltip to orphaned icons when hovered.
  *
  * @param {SVGElement} svgElement     - The SVG element containing the icons to be processed.
- * @param {string[]}   visible_modals - An array of modal IDs associated with the icons.
+ * @param {string[]}   visibleModals - An array of modal IDs associated with the icons.
  *
  *                                    Behavior:
  *                                    - Resets styles for all top-level icons.
@@ -795,7 +795,7 @@ export function mobile_helper(svgElement, iconsArr, mobile_icons) {
  *
  *                                    Notes:
  *                                    - Only top-level icons (direct children of the `g#icons` group) are processed.
- *                                    - The function assumes the presence of a global `scene_data` object with the required properties.
+ *                                    - The function assumes the presence of a global `sceneData` object with the required properties.
  *
  *                                    Example Usage:
  *                                    ```javascript
@@ -805,14 +805,14 @@ export function mobile_helper(svgElement, iconsArr, mobile_icons) {
  *                                    ```
  */
 //original code is documented in issue #243 https://github.com/ioos/sanctuarywatch/issues/243
-function handleIconVisibility(svgElement, visible_modals) {
-	if (!svgElement || !Array.isArray(visible_modals)) {
+function handleIconVisibility(svgElement, visibleModals) {
+	if (!svgElement || !Array.isArray(visibleModals)) {
 		return;
 	}
 
-	const modalSet = new Set(visible_modals);
-	const mode = scene_data.scene_orphan_icon_action;
-	const fill_color = scene_data.scene_orphan_icon_color;
+	const modalSet = new Set(visibleModals);
+	const mode = sceneData.scene_orphan_icon_action;
+	const fill_color = sceneData.scene_orphan_icon_color;
 
 	// Inkscape-compatible: detect top-level icon groups (layers or <g id> inside #icons)
 	let topLevelIcons = [];
@@ -912,23 +912,23 @@ function handleIconVisibility(svgElement, visible_modals) {
  * Creates HTML elements that represent collapsible sections with links to additional scene information.
  * This function generates a list of scene information items (like text and URLs) and wraps them in an accordion component.
  *
- * @param {string} info       - The base name of the field in `scene_data` representing scene information.
+ * @param {string} info       - The base name of the field in `sceneData` representing scene information.
  *                            This value will be concatenated with a number (1 to 6) to create the full field name.
- * @param {string} iText      - The base name of the field in `scene_data` representing the text information for the scene.
+ * @param {string} iText      - The base name of the field in `sceneData` representing the text information for the scene.
  *                            This will be concatenated with a number (1 to 6) to fetch the corresponding text.
- * @param {string} iUrl       - The base name of the field in `scene_data` representing the URL information for the scene.
+ * @param {string} iUrl       - The base name of the field in `sceneData` representing the URL information for the scene.
  *                            This will be concatenated with a number (1 to 6) to fetch the corresponding URL.
- * @param {Object} scene_data - The dataset containing information about the scene, which includes fields for text and URL.
+ * @param {Object} sceneData - The dataset containing information about the scene, which includes fields for text and URL.
  * @param {string} type       - The type identifier, used to generate unique HTML element IDs.
  * @param {string} name       - The display name for the accordion section header.
  *
  * @return {HTMLElement} - Returns an accordion item element (generated via `createAccordionItem`) containing the list of scene links.
  *
- * This function is typically used in `make_title` to generate the "More Info" and "Media" sections for each scene. It iterates through
- * a predefined set of numbered fields (from 1 to 6) in the `scene_data`, checking for non-empty text and URLs. If valid data is found,
+ * This function is typically used in `makeTitle` to generate the "More Info" and "Media" sections for each scene. It iterates through
+ * a predefined set of numbered fields (from 1 to 6) in the `sceneData`, checking for non-empty text and URLs. If valid data is found,
  * it creates a collapsible accordion section with the relevant links and displays them.
  */
-function make_scene_elements(info, iText, iUrl, scene_data, type, name) {
+function make_scene_elements(info, iText, iUrl, sceneData, type, name) {
 	let collapseListHTML = '<div><ul>';
 	for (let i = 1; i < 7; i++) {
 		const info_field = info + i;
@@ -939,17 +939,17 @@ function make_scene_elements(info, iText, iUrl, scene_data, type, name) {
 
 		if (iUrl == 'scene_photo_url') {
 			const photoLoc = 'scene_photo_location' + i;
-			if (scene_data[info_field][photoLoc] == 'External') {
-				scene_info_url = scene_data[info_field][info_url];
+			if (sceneData[info_field][photoLoc] == 'External') {
+				scene_info_url = sceneData[info_field][info_url];
 			} else {
 				const internal = 'scene_photo_internal' + i;
-				scene_info_url = scene_data[info_field][internal];
+				scene_info_url = sceneData[info_field][internal];
 			}
 		} else {
-			scene_info_url = scene_data[info_field][info_url];
+			scene_info_url = sceneData[info_field][info_url];
 		}
 
-		const scene_info_text = scene_data[info_field][info_text];
+		const scene_info_text = sceneData[info_field][info_text];
 
 		if (scene_info_text == '' && scene_info_url == '') {
 			continue;
@@ -1022,7 +1022,7 @@ export async function loadSVG(url, containerId) {
         return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
     }
 
-    function buildVisibleModalsObject(visible_modals, opts = {}) {
+    function buildVisibleModalsObject(visibleModals, opts = {}) {
         const now = new Date();
         const nowStr = toWpDateTimeLocal(now);
 
@@ -1034,7 +1034,7 @@ export async function loadSVG(url, containerId) {
             ? toWpDateTimeLocal(new Date(now.getTime() + now.getTimezoneOffset() * 60000))
             : nowStr;
 
-        return (visible_modals || []).map((name, idx) => ({
+        return (visibleModals || []).map((name, idx) => ({
             title: name,
             modal_id: 0,
             external_url: "",
@@ -1126,15 +1126,15 @@ export async function loadSVG(url, containerId) {
         }
 
         // checking if user device is touchscreen
-        const wantsMobileLayout = is_mobile() && deviceDetector.device != 'tablet';
+        const wantsMobileLayout = isMobile() && deviceDetector.device != 'tablet';
         const isPreview = window.location.href.includes('post.php');
 
-        // console.log('is_mobile()' , is_mobile());
+        // console.log('isMobile()' , isMobile());
         // console.log('deviceDetector.device' , deviceDetector.device);
         // console.log('wantsMobileLayout' , wantsMobileLayout);
         // console.log('isPreview' , isPreview);
 
-        if ( is_touchscreen() && ( ! isPreview || wantsMobileLayout ) ) {
+        if ( isTouchscreen() && ( ! isPreview || wantsMobileLayout ) ) {
             if ( wantsMobileLayout ) {
 
                 //smaller image preview here for mobile
@@ -1210,17 +1210,17 @@ export async function loadSVG(url, containerId) {
                                 .sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }))
                             : []
                     );
-                    iconsArr =  visible_modals;
+                    iconsArr =  visibleModals;
                 } else {
-                    iconsArr =  Object.keys(child_obj);
+                    iconsArr =  Object.keys(childObj);
                 }
-                mobile_helper(svgElement, iconsArr, mobileIcons);
+                mobileHelper(svgElement, iconsArr, mobileIcons);
 
                 if (window.location.href.includes('post.php')) {
                     document.getElementById('svg-elem').remove()
                 }
             } else{ //if it gets here, device is a tablet
-                // remove_outer_div();
+                // removeOuterDiv();
                 window.addEventListener('load', function() {
                     let mob_icons = document.querySelector("#mobile");
                     if (mob_icons) {
@@ -1344,14 +1344,14 @@ export async function loadSVG(url, containerId) {
 //CHANGE HERE FOR TABLET STUFF
 
 /**
- * Adds hover effects to SVG elements based on `child_obj` keys, meant for PC layout.
+ * Adds hover effects to SVG elements based on `childObj` keys, meant for PC layout.
  * Highlights the icon by changing its stroke color and width on mouseover,
  * using section-specific colors if enabled, and resets the style on mouseout.
  *
  * @return {void} - `void` Modifies DOM element styles in place.
  */
 function highlight_icons() {
-	for (const key in child_obj) {
+	for (const key in childObj) {
 		const elem = document.querySelector('g[id="' + key + '"]');
 		elem.addEventListener('mouseover', function (e) {
 			const elemCollection = elem.querySelectorAll('*');
@@ -1363,13 +1363,13 @@ function highlight_icons() {
 					graphicDataSceneData.sceneSameHoverColorSections !== 'yes' &&
 					sectionObj[key] !== 'None'
 				) {
-					const section_name = child_obj[key].original_name;
-					const section_num = child_obj[key].section_name;
+					const section_name = childObj[key].original_name;
+					const section_num = childObj[key].section_name;
 					const this_scene_section = `scene_section${section_num}`;
 					const this_color = `scene_section_hover_color${section_num}`;
 					const text_color = `scene_section_hover_text_color${section_num}`;
-					hoverColor = scene_data[this_scene_section][this_color];
-					hoverTextColor = scene_data[this_scene_section][text_color];
+					hoverColor = sceneData[this_scene_section][this_color];
+					hoverTextColor = sceneData[this_scene_section][text_color];
 					subElem.style.stroke = hoverColor;
 				} else {
 					hoverColor = graphicDataSceneData.sceneDefaultHoverColor;
@@ -1383,7 +1383,7 @@ function highlight_icons() {
 			// Create and show the tooltip box
 			const tooltip = document.createElement('div');
 			tooltip.className = 'hover-key-box';
-			tooltip.textContent = child_obj[key].title;
+			tooltip.textContent = childObj[key].title;
 			tooltip.style.position = 'absolute';
 			tooltip.style.padding = '5px 10px';
 			tooltip.style.backgroundColor = hoverColor;
@@ -1442,14 +1442,14 @@ function highlight_icons() {
 }
 
 /**
- * Adds flicker effects to SVG elements based on `child_obj` keys, meant for tablet layout.
+ * Adds flicker effects to SVG elements based on `childObj` keys, meant for tablet layout.
  * Icons flicker their corresponding color on a short time interval
  * using section-specific colors if enabled
  *
  * @return {void} - `void` Modifies DOM element styles in place.
  */
 function flicker_highlight_icons() {
-	for (const key in child_obj) {
+	for (const key in childObj) {
 		const elem = document.querySelector('g[id="' + key + '"]');
 		if (elem) {
 			// Add transition for smooth fading
@@ -1472,7 +1472,7 @@ function flicker_highlight_icons() {
 
 				const this_color = `scene_section_hover_color${section_num}`;
 				const text_color = `scene_section_hover_text_color${section_num}`;
-				highlight_color = scene_data[sectionObj[key]][this_color];
+				highlight_color = sceneData[sectionObj[key]][this_color];
 			} else {
 				highlight_color = graphicDataSceneData.sceneDefaultHoverColor;
 			}
@@ -1732,7 +1732,7 @@ function toggle_text() {
  * This function generates sections dynamically and organizes them in a color-coded way
  *
  * The function:
- * 1. Extracts unique section names from the `section_name` property of each object in `child_obj`.
+ * 1. Extracts unique section names from the `section_name` property of each object in `childObj`.
  * 2. Sorts the sections and assigns each section a color from the `colors` array. Ensures that consecutive sections don't have the same color.
  * 3. Builds a sectioned table of contents, where each section name is a header and below are its icons,  styled with its assigned color.
  * 4. Appends the generated TOC structure to the `#toc-container` element in the DOM.
@@ -1744,8 +1744,8 @@ function toggle_text() {
  */
 function sectioned_list() {
 	const sections = [];
-	for (const key in child_obj) {
-		const section = child_obj[key].section_name;
+	for (const key in childObj) {
+		const section = childObj[key].section_name;
 
 		if (!sections.includes(section) && section != 'None') {
 			sections.push(section);
@@ -1769,14 +1769,14 @@ function sectioned_list() {
 		heading.setAttribute('id', `heading${i}`);
 		if (
 			sections[i] != 'None' &&
-			scene_data.scene_same_hover_color_sections == 'no'
+			sceneData.scene_same_hover_color_sections == 'no'
 		) {
 			heading.innerHTML =
-				scene_data[`scene_section${sections[i]}`][
+				sceneData[`scene_section${sections[i]}`][
 					`scene_section_title${i + 1}`
 				];
 			const color =
-				scene_data[`scene_section${sections[i]}`][
+				sceneData[`scene_section${sections[i]}`][
 					`scene_section_hover_color${i + 1}`
 				];
 			heading.style.backgroundColor = hexToRgba(color, 0.2);
@@ -1786,12 +1786,12 @@ function sectioned_list() {
 		}
 		if (
 			sections[i] != 'None' &&
-			scene_data.scene_same_hover_color_sections == 'yes'
+			sceneData.scene_same_hover_color_sections == 'yes'
 		) {
 			// heading.innerHTML = sections[i];
 
 			heading.innerHTML =
-				scene_data[`scene_section${sections[i]}`][
+				sceneData[`scene_section${sections[i]}`][
 					`scene_section_title${i + 1}`
 				];
 			const color = graphicDataSceneData.sceneDefaultHoverColor;
@@ -1834,7 +1834,7 @@ function sectioned_list() {
  * This function generates sections dynamically and organizes them in an accordion-style layout.
  *
  * The function:
- * 1. Extracts unique section names from the `section_name` property of each object in `child_obj`.
+ * 1. Extracts unique section names from the `section_name` property of each object in `childObj`.
  * 2. Sorts the sections and assigns each section a color from the `colors` array. Ensures that consecutive sections don't have the same color.
  * 3. Builds an accordion-style TOC, where each section is collapsible and styled with its assigned color.
  * 4. Appends the generated TOC structure to the `#toc-container` element in the DOM.
@@ -1847,8 +1847,8 @@ function sectioned_list() {
 function toc_sections() {
 
     let sections = [];
-    for (let key in child_obj) {
-        let section = child_obj[key]['section_name'];
+    for (let key in childObj) {
+        let section = childObj[key]['section_name'];
         if (!sections.includes(section) && section!='None') {
             sections.push(section);
         }
@@ -1881,7 +1881,7 @@ function toc_sections() {
         button.setAttribute("aria-controls", `toccollapse${i}`);
 
 
-        let title_test = scene_data?.[`scene_section${sections[i]}`]?.[`scene_section_title${i + 1}`];
+        let title_test = sceneData?.[`scene_section${sections[i]}`]?.[`scene_section_title${i + 1}`];
         if (!title_test) {
             title_test = "None";
         } 
@@ -1889,14 +1889,14 @@ function toc_sections() {
 
         if (sections[i]!="None" && title_test != "None"){
 
-            let scene_section_title = scene_data[`scene_section${sections[i]}`][`scene_section_title${i+1}`];
-            if (scene_data['scene_same_hover_color_sections'] == "no" && scene_section_title != ""){
+            let scene_section_title = sceneData[`scene_section${sections[i]}`][`scene_section_title${i+1}`];
+            if (sceneData['scene_same_hover_color_sections'] == "no" && scene_section_title != ""){
                 button.innerHTML = scene_section_title;
 
-                let scene_section_color =  scene_data[`scene_section${sections[i]}`][`scene_section_hover_color${i+1}`];
+                let scene_section_color =  sceneData[`scene_section${sections[i]}`][`scene_section_hover_color${i+1}`];
                 button.style.backgroundColor = hexToRgba(scene_section_color, 0.2);
             } 
-            if (scene_data['scene_same_hover_color_sections'] == "yes" && scene_section_title != ""){
+            if (sceneData['scene_same_hover_color_sections'] == "yes" && scene_section_title != ""){
                 button.innerHTML = scene_section_title;
                 let color =  graphicDataSceneData.sceneDefaultHoverColor;
                 button.style.backgroundColor = hexToRgba(color, 0.2);
@@ -1955,8 +1955,8 @@ function toc_sections() {
  *  - "sectioned_list": Organizes content in sections based on their grouping.
  *
  * For each TOC item:
- * - If `child_obj[key]['modal']` is true, the item will open a modal window and trigger `render_modal(key)` to load content.
- * - If `child_obj[key]['external_url']` is present, the item will link to an external URL.
+ * - If `childObj[key]['modal']` is true, the item will open a modal window and trigger `renderModal(key)` to load content.
+ * - If `childObj[key]['external_url']` is present, the item will link to an external URL.
  *
  * Additional functionality includes:
  * - Mouse hover effects on associated SVG elements, highlighting sections.
@@ -1976,17 +1976,17 @@ function table_of_contents() {
 		sectioned_list();
 	}
 
-	for (const obj of sorted_child_objs) {
+	for (const obj of sortedChildObjs) {
 		const key = obj.original_name;
 
 		if (sectionObj[key] == 'None') {
 		}
-		const elem = document.getElementById(child_obj[key].section_name);
+		const elem = document.getElementById(childObj[key].section_name);
 		const item = document.createElement('li');
-		const title = child_obj[key].title;
+		const title = childObj[key].title;
 		const link = document.createElement('a');
 		// const title_formatted = title.replace(/\s+/g, '_');
-		const modal = child_obj[key].modal;
+		const modal = childObj[key].modal;
 		const title_formatted = modal ? modalTitleSlug(title) : slugify(title);
 		link.setAttribute('id', title_formatted);
 		if (modal) {
@@ -1998,7 +1998,7 @@ function table_of_contents() {
 			item.addEventListener('click', function () {
 				const modal = document.getElementById('myModal');
 				modal.style.display = 'block';
-				render_modal(key, child_obj);
+				renderModal(key, childObj);
 			});
 
 			const closeButton = document.getElementById('close');
@@ -2007,7 +2007,7 @@ function table_of_contents() {
 					'accordion-container'
 				);
 				accordion_container.innerHTML = '';
-				if (!is_mobile()) {
+				if (!isMobile()) {
 					const tagline_container =
 						document.getElementById('tagline-container');
 					tagline_container.innerHTML = '';
@@ -2038,7 +2038,7 @@ function table_of_contents() {
 
 					document.getElementById('accordion-container').innerHTML =
 						'';
-					if (!is_mobile()) {
+					if (!isMobile()) {
 						document.getElementById('tagline-container').innerHTML =
 							'';
 					}
@@ -2051,7 +2051,7 @@ function table_of_contents() {
 				}
 			};
 		} else {
-			link.href = child_obj[key].external_url;
+			link.href = childObj[key].external_url;
 			link.innerHTML = title;
 			item.appendChild(link);
 		}
@@ -2071,19 +2071,19 @@ function table_of_contents() {
 					subElements.forEach((subElement) => {
 						if (
 							graphicDataSceneData.sceneSameHoverColorSections != 'yes' &&
-							child_obj[key] != 'None'
+							childObj[key] != 'None'
 						) {
 							//this should be done on the SCENE side of things, will havet o bring this back
 
-							const section_num = child_obj[key].section_name;
+							const section_num = childObj[key].section_name;
 							const this_color = `scene_section_hover_color${section_num}`;
 							const text_color = `scene_section_hover_text_color${section_num}`;
 							const hovercolorfullpath =
-								scene_data[`scene_section${section_num}`][
+								sceneData[`scene_section${section_num}`][
 									this_color
 								];
 							const hovertextcolorfullpath =
-								scene_data[`scene_section${section_num}`][
+								sceneData[`scene_section${section_num}`][
 									text_color
 								];
 							subElement.style.stroke = hovercolorfullpath;
@@ -2123,8 +2123,8 @@ function table_of_contents() {
  * The sections are not explicitly displayed, but their colors are used for highlighting.
  *
  * Each TOC item:
- * - If `child_obj[key]['modal']` is true, the item will open a modal window and trigger `render_modal(key)` to load content.
- * - If `child_obj[key]['external_url']` is present, the item will link to an external URL.
+ * - If `childObj[key]['modal']` is true, the item will open a modal window and trigger `renderModal(key)` to load content.
+ * - If `childObj[key]['external_url']` is present, the item will link to an external URL.
  *
  * Additional functionality:
  * - Mouse hover effects highlight associated SVG elements, using section colors if `thisInstance.instance_colored_sections` is set to "yes".
@@ -2138,8 +2138,8 @@ function table_of_contents() {
 function list_toc(){
     
     let sections = [];
-    for (let key in child_obj) {
-        let section = child_obj[key]['section_name'];
+    for (let key in childObj) {
+        let section = childObj[key]['section_name'];
         if (!sections.includes(section)) {
             sections.push(section);
         }
@@ -2153,7 +2153,7 @@ function list_toc(){
     let i = 0;
     let item;
 
-    for (let obj of sorted_child_objs){
+    for (let obj of sortedChildObjs){
 
         let key = obj.original_name;
 
@@ -2176,7 +2176,7 @@ function list_toc(){
                 return function() {
                     modal = document.getElementById("myModal");
                     modal.style.display = "block";
-				    render_modal(key, child_obj);
+				    renderModal(key, childObj);
                 };
             })(key));
             
@@ -2236,15 +2236,15 @@ function list_toc(){
 /**
  * Generates and handles modal windows or external URL redirects when SVG elements are clicked.
  *
- * This function adds click event listeners to SVG elements (identified by `g[id="key"]`) from `child_obj`.
+ * This function adds click event listeners to SVG elements (identified by `g[id="key"]`) from `childObj`.
  *
- * - If the `child_obj[key]['modal']` value is true:
+ * - If the `childObj[key]['modal']` value is true:
  *   - Clicking the SVG element or corresponding mobile container (`#key-container`) opens a modal window.
- *   - The `render_modal(key)` function is triggered to load modal content.
+ *   - The `renderModal(key)` function is triggered to load modal content.
  *   - Clicking outside the modal or on the close button hides the modal and clears the content.
  *
- * - If `child_obj[key]['modal']` is false:
- *   - Clicking the SVG element redirects to the external URL specified in `child_obj[key]['external_url']`.
+ * - If `childObj[key]['modal']` is false:
+ *   - Clicking the SVG element redirects to the external URL specified in `childObj[key]['external_url']`.
  *   - For mobile devices, a similar event is added to the container element (`#key-container`).
  *
  * Modal close behavior:
@@ -2257,27 +2257,27 @@ function list_toc(){
  * Called in mobile helper, load_svg to actually add modal capabilities to scene element
  */
 function add_modal(){
-    for (let key in child_obj){
+    for (let key in childObj){
         let keySlugified = slugify(key);
         console.log('keySlugified', keySlugified);
         let elem = document.querySelector('g[id="' + key + '"]');
-        if (child_obj[key]['modal']){
+        if (childObj[key]['modal']){
             let modal = document.getElementById("myModal");
             let closeButton = document.getElementById("close");
             
-            if (is_mobile()){
+            if (isMobile()){
                 let itemContainer = document.querySelector(`#${keySlugified}-container`);
                 itemContainer.addEventListener('click', function() {
                     modal.style.display = "block";
 
-				render_modal(key, child_obj);
+				renderModal(key, childObj);
 
             });
             } else {
                 elem.addEventListener('click', function(event) {
 
                     modal.style.display = "block";
-				    render_modal(key, child_obj);
+				    renderModal(key, childObj);
             });
             }
             
@@ -2308,15 +2308,15 @@ function add_modal(){
         } else {
             elem.addEventListener('click', function(event) {   
                 if (!window.location.href.includes('post.php')) { 
-                    let link =  child_obj[key]['external_url'];
+                    let link =  childObj[key]['external_url'];
                     window.location.href = link;
                 }
             });
-            if (is_mobile()){
+            if (isMobile()){
                 let itemContainer = document.querySelector(`#${keySlugified}-container`);
                 itemContainer.addEventListener('click', function() {
                     if (!window.location.href.includes('post.php')) {
-                        let link =  child_obj[key]['external_url'];
+                        let link =  childObj[key]['external_url'];
                         window.location.href = link;
                     }
                 });
@@ -2326,3 +2326,5 @@ function add_modal(){
     }
 }
 
+// Existing block iframes still import this name until the blocks are rebuilt.
+export { makeTitle as make_title };

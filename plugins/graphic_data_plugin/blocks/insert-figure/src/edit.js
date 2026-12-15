@@ -3,12 +3,11 @@ import { InspectorControls, useBlockProps } from '@wordpress/block-editor';
 import apiFetch from '@wordpress/api-fetch';
 import { producePlotlyLineFigure } from '@graphic-data/plotly-timeseries-line';
 import { producePlotlyBarFigure } from '@graphic-data/plotly-bar';
-import { render_tab_info } from '@graphic-data/figure-render';
-import { render_interactive_plots } from '@graphic-data/figure-render';
+import { renderTabInfo } from '@graphic-data/figure-render';
+import { renderInteractivePlots } from '@graphic-data/figure-render';
 import { ensureFigureInfoBarStyles } from '../../../includes/figures/js/figure-info-bar.js';
 import { ensureTabulatorStyles } from '@graphic-data/tabulator-table';
 import { ensureLeafletStyles } from '../../../includes/figures/js/interactive/leaflet-map.js';
-import { is_mobile } from '@graphic-data/scene-shared';
 import PostPicker, { usePosts, getPostTitle } from '../../shared/post-picker';
 
 import {
@@ -508,8 +507,8 @@ export default function Edit({ attributes, setAttributes, clientId }) {
 
 				const interactiveTargetId = await Promise.resolve(
 
-					// render_tab_info(tabContentElement, tabContentContainer, info_obj, idx, isBlock, tab_id, tab_title, total_published_figures);
-					render_tab_info(
+					// renderTabInfo(tabContentElement, tabContentContainer, info_obj, idx, isBlock, tab_id, tab_title, total_published_figures);
+					renderTabInfo(
 						targetDiv,
 						containerDiv,
 						info_obj,
@@ -526,7 +525,7 @@ export default function Edit({ attributes, setAttributes, clientId }) {
 						renderDocument.getElementById(`figure-${figureId}`);
 
 					await Promise.resolve(
-						render_interactive_plots(
+						renderInteractivePlots(
 							figureContainer,
 							info_obj,
 							renderDocument,

@@ -1,8 +1,8 @@
-export let child_obj = {};
-export let sorted_child_objs = null;
+export let childObj = {};
+export let sortedChildObjs = null;
 export let sectionObj = {};
-export let visible_modals = [];
-export let scene_data = {};
+export let visibleModals = [];
+export let sceneData = {};
 
 /**
  * Sets the shared child object.
@@ -10,7 +10,7 @@ export let scene_data = {};
  * @param {Object} v The child object to store.
  * @return {void}
  */
-export function setChildObj(v)        { child_obj = v; }
+export function setChildObj(v)        { childObj = v; }
 
 /**
  * Sets the sorted child object.
@@ -18,7 +18,7 @@ export function setChildObj(v)        { child_obj = v; }
  * @param {Object} v The sorted child object to store.
  * @return {void}
  */
-export function setSortedChildObjs(v) { sorted_child_objs = v; }
+export function setSortedChildObjs(v) { sortedChildObjs = v; }
 
 /**
  * Sets the section object.
@@ -34,7 +34,7 @@ export function setSectionObj(k, v)   { sectionObj[k] = v; }
  * @param {Object} v The visible modals to store.
  * @return {void}
  */
-export function setVisibleModals(v)   { visible_modals = v; }
+export function setVisibleModals(v)   { visibleModals = v; }
 
 /**
  * Sets the scene data object.
@@ -42,7 +42,7 @@ export function setVisibleModals(v)   { visible_modals = v; }
  * @param {Object} v The scene data object to store.
  * @return {void}
  */
-export function setSceneData(v)       { scene_data = v; }
+export function setSceneData(v)       { sceneData = v; }
 
 /**
  * Reads and parses scene data from the `#graphic-data-scene-data` DOM element.
@@ -112,7 +112,7 @@ export function hexToRgba(hex, opacity) {
  * @return {HTMLElement|null} - Returns the DOM element that matches the given `elemname` in the 'inkscape:label' attribute.
  *                                If no match is found, it returns `null`.
  */
-export function get_mobile_layer(mob_icons, elemname) {
+export function getMobileLayer(mob_icons, elemname) {
 	for (let i = 0; i < mob_icons.children.length; i++) {
 		const child = mob_icons.children[i];
 		const label = child.getAttribute('id');
@@ -132,7 +132,7 @@ export function get_mobile_layer(mob_icons, elemname) {
  *
  * @return {void}
  */
-export function remove_outer_div() {
+export function removeOuterDiv() {
 	const container = document.querySelector('#entire_thing');
 	while (container.firstChild) {
 		document.body.insertBefore(container.firstChild, container);
@@ -145,7 +145,7 @@ export function remove_outer_div() {
  * Checks if the device being used is touchscreen or not.
  * @return {boolean} `True` if touchscreen else `False`.
  */
-export function is_touchscreen(){
+export function isTouchscreen(){
     if (window.mobileBool) {                      // admin mobile-preview button is active
         return true;
     }
@@ -157,7 +157,7 @@ export function is_touchscreen(){
 //creates an accordion item w/custom IDs based on input
 /**
  * Creates and returns a fully structured Bootstrap accordion item with a header, button, and collapsible content.
- * Called in scenarios where accordion needs to be created - within `render_modal` (for modal info and modal images), `make_scene_elements` (for scene info and scene photo accordions), and `make_title' (for mobile tagline)
+ * Called in scenarios where accordion needs to be created - within `renderModal` (for modal info and modal images), `make_scene_elements` (for scene info and scene photo accordions), and `makeTitle' (for mobile tagline)
  *
  * @param {string} accordionId     - The unique ID for the accordion item.
  * @param {string} headerId        - The unique ID for the accordion header.
@@ -238,7 +238,7 @@ export var deviceDetector = (function () {
 
 	var ua = navigator.userAgent.toLowerCase();
 	var detect = function (s) {
-		if (isAdminEditor && is_mobile()) {
+		if (isAdminEditor && isMobile()) {
 			return 'phone';
 		}
 
@@ -311,7 +311,7 @@ export function slugify(str) {
  * Checks operating system and screen dimensions
  * @return {boolean} `True` if mobile else `False`.
  */
-export function is_mobile() {
+export function isMobile() {
     if (window.mobileBool) {
         return true;
     }
@@ -656,7 +656,7 @@ export async function handleHashNavigation() {
 			// console.log('targetLink', targetLink);
 			targetLink.click();
 
-			if (is_mobile()) {
+			if (isMobile()) {
 				let modalButton = waitForElement(`#${correctLink}-container`);
 				modalButton.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
 			}
@@ -920,13 +920,13 @@ export async function handleHashNavigation() {
 
 		function collectModalIds() {
 
-            if (!is_mobile()) {
+            if (!isMobile()) {
                 return [...document.querySelectorAll(".modal-link")]
                 .map((el) => el.id)
                 .filter(Boolean);
             }
 
-            if (is_mobile()) {
+            if (isMobile()) {
             return [...document.querySelectorAll('div[id$="-container"]')]
                 .map((el) => el.id)
                 .filter(Boolean);
@@ -1047,7 +1047,7 @@ export async function handleHashNavigation() {
 		//____________________________
 
 		const modalSlug = modalTitleSlug(modalName);
-		const modalEntries = Object.entries(child_obj ?? {}).filter(([, child]) => child.modal);
+		const modalEntries = Object.entries(childObj ?? {}).filter(([, child]) => child.modal);
 		// Match current slugs first, then accept slugs generated from encoded titles.
 		const modalIcon = linkedModalId != null
 			? modalEntries.find(([, child]) => String(child.modal_id) === String(linkedModalId))
@@ -1063,7 +1063,7 @@ export async function handleHashNavigation() {
 		let modNameCapitalized;
 		let modNameFirstCapitalized;
 
-		if (is_mobile()) {
+		if (isMobile()) {
 
 			/*
 			* Convert hash-safe modal name back into
@@ -1135,7 +1135,7 @@ export async function handleHashNavigation() {
 
 		let modalButton;
 
-		if (is_mobile()) {
+		if (isMobile()) {
 
 			// console.log(
 			// 	'MOBILE modalName',
@@ -1276,7 +1276,7 @@ export async function handleHashNavigation() {
 			// );
 		}
 
-		if (!is_mobile()) {
+		if (!isMobile()) {
 
 			// console.log('DESKTOP modName', modName);
 			// console.log('DESKTOP modModal', modModal);
@@ -1291,7 +1291,7 @@ export async function handleHashNavigation() {
 
 
 		// DESKTOP
-		if (!is_mobile()) {
+		if (!isMobile()) {
 			// console.log('DESKTOP modName', modName);
 
 			modalButton = await waitForElementHash(
@@ -1363,7 +1363,7 @@ export async function handleHashNavigation() {
 
 
 		// Expand the accordion if needed; continue if it fails.
-		if (is_mobile()) {
+		if (isMobile()) {
 			try {
 				expandAccordionForLink(modalButton);
 			} catch {
@@ -1423,11 +1423,11 @@ export async function handleHashNavigation() {
 		// console.log('modalIds', modalIds);
 
 		
-		// if (!is_mobile() && !modalIds.includes(modalName)) {
+		// if (!isMobile() && !modalIds.includes(modalName)) {
 		// 	alert("We couldn't find that content. It may have been moved, renamed, or deleted.");
 		// }
 
-		// if (is_mobile() && !modalIds.some(modalId => modalId.toLowerCase().replace(/-container$/, '') === modalName)) {
+		// if (isMobile() && !modalIds.some(modalId => modalId.toLowerCase().replace(/-container$/, '') === modalName)) {
 		// 	alert("We couldn't find that content. It may have been moved, renamed, or deleted.");
 		// }
 
@@ -1440,7 +1440,7 @@ export async function handleHashNavigation() {
 		}
 		let tabButton;
 		let tabButtonId;
-		if (is_mobile()) {
+		if (isMobile()) {
 			tabButtonId = `${modalName}-${tabId}`;
 			// console.log('tabButtonId 3', tabButtonId);
 			tabButton = await waitForElementById(tabButtonId);
@@ -1448,7 +1448,7 @@ export async function handleHashNavigation() {
 			tabButton.click();
 			// console.log('TEST 3: MOBILE tabButton clicked');
 		}
-		if (!is_mobile()) {
+		if (!isMobile()) {
 			tabButton = await waitForElementHash(`#${modName}-${tabId}`);
 			tabButtonId = `${modName}-${tabId}`;
 			// console.log('tabButton', tabButton);
@@ -1473,7 +1473,7 @@ export async function handleHashNavigation() {
 					// console.log('targetTabPaneId', targetTabPaneId);
 					// console.log('tabPane', tabPane);
 
-					if (is_mobile()) {
+					if (isMobile()) {
 						await new Promise((resolve) => {
 
 							function checkTabState() {

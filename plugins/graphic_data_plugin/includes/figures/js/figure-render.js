@@ -12,7 +12,7 @@ import { producePlotlyMap } from '@graphic-data/plotly-map';
 import { renderTabulatorFigure } from '@graphic-data/tabulator-table';
 import { renderLeafletMapFigure } from './interactive/leaflet-map.js';
 import { fitCartesianPlotlyRightMargin, isCartesianPlotlyChart, loadPlotlyScript, pinPlotlyModebar, PINNED_PLOTLY_MODEBAR_CLASS, placePlotlyLegend, waitForElementById } from '@graphic-data/plotly-utility';
-import { is_mobile } from '@graphic-data/scene-shared';
+import { isMobile } from '@graphic-data/scene-shared';
 
 /** Append the modal's return link after the figures in a tab finish rendering. */
 export function appendModalGoToTop(tabPane) {
@@ -171,7 +171,7 @@ async function renderSavedFigure(
  * Handles dynamic loading, resizing for mobile, and tab switching behavior.
  *
  * @async
- * @function render_interactive_plots
+ * @function renderInteractivePlots
  * @param {HTMLElement} tabContentElement                     - The DOM element representing the tab content where the plot will be rendered.
  * @param {Object}      info_obj                              - An object containing information about the plot to be rendered.
  * @param {number}      info_obj.postID                       - The unique identifier for the post associated with the plot.
@@ -196,14 +196,14 @@ async function renderSavedFigure(
  *   figureTitle: "Sample Plot",
  *   figure_interactive_arguments: JSON.stringify({ graphType: "Plotly line graph (time series)" })
  * };
- * await render_interactive_plots(tabContentElement, info_obj);
+ * await renderInteractivePlots(tabContentElement, info_obj);
  */
-export async function render_interactive_plots(tabContentElement, info_obj, targetDocument, targetId) {
+export async function renderInteractivePlots(tabContentElement, info_obj, targetDocument, targetId) {
 
 
     // const renderDocument = targetDocument || document;
 
-    //console.log('tabContentElement render_interactive_plots', tabContentElement);
+    //console.log('tabContentElement renderInteractivePlots', tabContentElement);
 	//Lets control if the figure is published or not
 	let figure_published = info_obj.figure_published;
 	if (figure_published != 'published') {
@@ -630,7 +630,7 @@ export async function render_interactive_plots(tabContentElement, info_obj, targ
  * Usage:
  * This function is called for each tab, populating one or more figures (and other corresponding info)
  */
-export async function render_tab_info(tabContentElement, tabContentContainer, info_obj, idx, isBlock, tab_id, tab_title, total_published_figures, isModal = false){
+export async function renderTabInfo(tabContentElement, tabContentContainer, info_obj, idx, isBlock, tab_id, tab_title, total_published_figures, isModal = false){
 
     // console.log('info_obj', info_obj);
     // console.log('tabContentElement', tabContentElement);
@@ -1198,7 +1198,7 @@ export async function render_tab_info(tabContentElement, tabContentContainer, in
         break;
 
         case "Interactive":
-            // Create a div for the interactive figure, the rest will be handled by the render_interactive_plots function
+            // Create a div for the interactive figure, the rest will be handled by the renderInteractivePlots function
             img = document.createElement('div');
             const uniqueHash = window.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
             img.id = `javascript_figure_target_${postID}_${uniqueHash}`;
@@ -1337,7 +1337,7 @@ export async function render_tab_info(tabContentElement, tabContentContainer, in
     details.style.margin = '2%';
     const summary = document.createElement('summary');
     summary.style.fontWeight = '700';
-    if (is_mobile()) {
+    if (isMobile()) {
         summary.style.marginBottom = '5%';
     } else {
         summary.style.marginBottom = '2%';
