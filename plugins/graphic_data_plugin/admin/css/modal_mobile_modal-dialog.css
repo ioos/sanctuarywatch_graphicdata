@@ -111,6 +111,11 @@ ul {
 .accordion-collapse.collapse.show{ display:block; }
 .accordion-collapse.collapsing{ height:0; overflow:hidden; transition: height .35s ease; }
 
+/* The mobile topic picker takes over these buttons once it mounts. */
+#myTab.nav-tabs > .nav-item {
+  display: none !important;
+}
+
 /* Tabs as full-width “dropdown-like” buttons */
 #myTab.nav-tabs{
   border-bottom: 2px solid rgba(0,0,0,0.12);

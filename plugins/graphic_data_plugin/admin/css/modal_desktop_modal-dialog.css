@@ -235,6 +235,10 @@
     margin-block-start: var(--gd-mobile-control-gap);
   }
 
+  :where(.modal-content) :is(#myTab, .graphic-data-modal-tabs).nav-tabs > .nav-item {
+    display: none !important;
+  }
+
   :where(.modal-content) .modal-body > :is(#myTab, .graphic-data-modal-tabs).nav-tabs {
     flex-direction: column;
     margin-inline: 0;

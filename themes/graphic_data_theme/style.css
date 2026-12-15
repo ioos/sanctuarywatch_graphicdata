@@ -373,6 +373,10 @@ body > h1{
     margin-block-start: var(--gd-mobile-control-gap);
   }
 
+  #myModal #myTab.nav-tabs > .nav-item {
+    display: none !important;
+  }
+
   #myModal #myTab.nav-tabs {
     margin-inline: calc(var(--bs-modal-padding, 1rem) + var(--bs-border-width, 1px)) !important;
     padding-bottom: 16px;

@@ -702,15 +702,66 @@ class Graphic_Data_Settings_Page {
 				--gd-modal-tab-cue: <?php echo $show_prompt ? 'var(--gd-mobile-modal-tab-cue)' : 'none'; ?>;
 				--gd-modal-tab-cue-align: <?php echo esc_html( $show_prompt ? $prompt_alignment : 'center' ); ?>;
 			}
+			.gd-mobile-modal-preview :is(#myTab, .graphic-data-modal-tabs).nav-tabs > .nav-item {
+				display: none !important;
+			}
+
+			:root:has(> head > #graphic-data-desktop-modal-tab-size)
+			.modal-content :is(#myTab, .graphic-data-modal-tabs).nav-tabs.gd-modal-topic-mode {
+				width: auto !important;
+				margin: 0 var(--bs-modal-padding, 1rem) !important;
+				padding: 0 !important;
+				border-block-start: 0;
+			}
+
+			:root:has(> head > #graphic-data-desktop-modal-tab-size)
+			.modal-content .modal-body > :is(#myTab, .graphic-data-modal-tabs).nav-tabs.gd-modal-topic-mode {
+				margin-inline: 0 !important;
+			}
+
+			.modal-content > .modal-body:has(+ .nav-tabs.gd-modal-topic-mode) {
+				padding-block-end: 0 !important;
+			}
+
+			:root:has(> head > #graphic-data-desktop-modal-tab-size)
+			.modal-content:has(:is(#accordion-container, .graphic-data-modal-accordion) .accordion-button)
+			:is(#myTab, .graphic-data-modal-tabs).nav-tabs.gd-modal-topic-mode {
+				border-block-start: 2px solid rgba(0, 0, 0, 0.12);
+			}
+
+			:root:has(> head > #graphic-data-desktop-modal-tab-size)
+			.modal-content .modal-body:has(:is(#accordion-container, .graphic-data-modal-accordion) .accordion-button)
+			> :is(#myTab, .graphic-data-modal-tabs).nav-tabs.gd-modal-topic-mode {
+				margin-block-start: var(--bs-modal-padding, 1rem) !important;
+			}
+
+			.modal-content > .modal-body:has(:is(#accordion-container, .graphic-data-modal-accordion) .accordion-button):has(+ .nav-tabs.gd-modal-topic-mode) {
+				padding-block-end: var(--bs-modal-padding, 1rem) !important;
+			}
+
+			.nav-tabs.gd-modal-topic-mode > .gd-modal-topic-picker {
+				margin: 2rem 0;
+			}
+
 			.nav-tabs .gd-modal-topic-picker label {
+				grid-template-columns: minmax(0, 1fr) auto;
+				padding: 0 1rem;
+				border-radius: 0;
 				background-color: var(--gd-modal-tab-highlight, var(--gd-modal-control-background, #03386c));
 				color: var(--gd-modal-tab-highlight-text, var(--gd-modal-control-text, #fff));
+			}
+			.nav-tabs .gd-modal-topic-picker label > select {
+				grid-area: 2 / 1 / 3 / -1;
+				min-height: 3.5rem;
+				font-size: 1.125rem;
 			}
 			<?php if ( $classic ) : ?>
 				.nav-tabs .gd-modal-topic-picker label,
 				.nav-tabs .gd-modal-topic-picker label > select {
 					background-color: #fff;
 					color: #024880;
+				}
+				.nav-tabs .gd-modal-topic-picker label > select {
 					border: 2px solid #ced4da;
 				}
 			<?php endif; ?>
@@ -732,9 +783,6 @@ class Graphic_Data_Settings_Page {
 				.nav-tabs .gd-modal-topic-picker label > select {
 					border-color: <?php echo esc_html( $selected_border ); ?> !important;
 				}
-				.nav-tabs .gd-modal-topic-picker label {
-					border: 2px solid <?php echo esc_html( $selected_border ); ?>;
-				}
 			<?php endif; ?>
 			<?php if ( $styles['modal_tab_show_arrow'] ) : ?>
 				.modal-content :is(#myTab, .graphic-data-modal-tabs).nav-tabs > .nav-item > .nav-link.active::after {
@@ -751,11 +799,27 @@ class Graphic_Data_Settings_Page {
 				clip-path: inset(50%);
 			}
 			.gd-modal-topic-picker label::before {
+				grid-area: 1 / 1;
 				content: var(--gd-mobile-modal-tab-cue) / "";
-				text-align: var(--gd-modal-tab-cue-align);
-				font-weight: 700;
+				text-align: left;
+				font-weight: 550;
 				overflow-wrap: anywhere;
 			}
+			.gd-modal-topic-picker label::after {
+				grid-area: 1 / 2;
+				align-self: center;
+				font-size: 0.75em;
+				font-weight: 400;
+			}
+			<?php // A modal supports up to six topics. Count only the options in the rendered picker. ?>
+			.gd-modal-topic-picker label:has(> select > option:only-child)::after {
+				content: "1 topic";
+			}
+			<?php for ( $topic_count = 2; $topic_count <= 6; ++$topic_count ) : ?>
+				.gd-modal-topic-picker label:has(> select > option:nth-child(<?php echo (int) $topic_count; ?>):last-child)::after {
+					content: "<?php echo (int) $topic_count; ?> topics";
+				}
+			<?php endfor; ?>
 			<?php if ( $classic ) : ?>
 				<?php $this->print_classic_modal_tab_rules(); ?>
 			<?php endif; ?>
