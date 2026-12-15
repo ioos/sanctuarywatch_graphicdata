@@ -204,6 +204,7 @@
 
 /* Responsive Design */
 @media screen and (max-width: 782px) {
+
     .create-svg-container {
         padding: 20px;
     }

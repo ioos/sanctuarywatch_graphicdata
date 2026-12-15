@@ -158,14 +158,17 @@ function graphic_data_send_post_edit_link( string $post_type ): void {
 	$data = array( 'url' => get_edit_post_link( $post_id, 'raw' ) );
 	if ( 'modal' === $post_type ) {
 		$figure_type = get_post_type_object( 'figure' );
-		$instance_id = (int) get_post_meta( $post_id, 'modal_location', true );
+		$modal_location = get_post_meta( $post_id, 'modal_location', true );
+		$instance_id    = is_numeric( $modal_location ) ? (int) $modal_location : 0;
 		if ( $figure_type && current_user_can( $figure_type->cap->edit_posts ) && $instance_id > 0 ) {
+			$modal_scene = get_post_meta( $post_id, 'modal_scene', true );
+			$modal_scene = is_numeric( $modal_scene ) ? absint( $modal_scene ) : 0;
 			$data['figures_url'] = add_query_arg(
 				array(
 					'post_status'     => 'all',
 					'post_type'       => 'figure',
 					'figure_instance' => $instance_id,
-					'figure_scene'    => absint( get_post_meta( $post_id, 'modal_scene', true ) ),
+					'figure_scene'    => $modal_scene,
 					'figure_icon'     => $post_id,
 					'filter_action'   => 'Filter',
 					'paged'           => 1,

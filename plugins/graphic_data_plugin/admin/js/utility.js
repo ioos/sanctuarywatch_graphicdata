@@ -6,7 +6,7 @@
  * Checks whether a cookie with the given name exists in the browser.
  *
  * @param {string} cookieName - The name of the cookie to look for.
- * @returns {boolean} True if the cookie exists, false otherwise.
+ * @return {boolean} True if the cookie exists, false otherwise.
  */
 export function cookieExists(cookieName) {
 	return document.cookie
@@ -22,48 +22,48 @@ export function cookieExists(cookieName) {
  * data-depend-id attribute. Range inputs are handled separately by also updating
  * their adjacent sibling element.
  *
- * @returns {void}
+ * @return {void}
  */
 export function replaceFieldValuesWithTransientValues() {
-	const el = document.getElementById( 'graphic-data-transient-fields' );
-	if ( ! el ) {
+	const el = document.getElementById('graphic-data-transient-fields');
+	if (!el) {
 		return;
 	}
 	let allCustomFields;
 	try {
-		allCustomFields = JSON.parse( el.textContent );
-	} catch ( e ) {
-		console.error( 'graphic-data-transient-fields: failed to parse JSON', e );
+		allCustomFields = JSON.parse(el.textContent);
+	} catch (e) {
+		console.error('graphic-data-transient-fields: failed to parse JSON', e);
 		return;
 	}
 
-	const setEditorContent = ( editor, value ) => {
-		if ( editor.initialized ) {
-			editor.setContent( value );
+	const setEditorContent = (editor, value) => {
+		if (editor.initialized) {
+			editor.setContent(value);
 			editor.save();
 		} else {
-			editor.on( 'init', () => {
-				editor.setContent( value );
+			editor.on('init', () => {
+				editor.setContent(value);
 				editor.save();
-			} );
+			});
 		}
 	};
 
-	const applyValue = ( metaBoxName, metaValue ) => {
+	const applyValue = (metaBoxName, metaValue) => {
 		const editor =
-			typeof tinymce !== 'undefined' ? tinymce.get( metaBoxName ) : null;
+			typeof tinymce !== 'undefined' ? tinymce.get(metaBoxName) : null;
 
-		if ( editor ) {
-			setEditorContent( editor, metaValue );
+		if (editor) {
+			setEditorContent(editor, metaValue);
 			return;
 		}
 
 		const element = document.querySelector(
-			`[data-depend-id="${ metaBoxName }"]`
+			`[data-depend-id="${metaBoxName}"]`
 		);
-		if ( element ) {
+		if (element) {
 			element.value = metaValue;
-			if ( element.tagName === 'INPUT' && element.type === 'range' ) {
+			if (element.tagName === 'INPUT' && element.type === 'range') {
 				element.nextElementSibling.value = metaValue;
 			}
 		}
@@ -71,18 +71,18 @@ export function replaceFieldValuesWithTransientValues() {
 
 	// Apply immediately for anything already present (the 12 plain fields,
 	// plus any editor that happens to already be registered).
-	Object.entries( allCustomFields ).forEach( ( [ name, value ] ) => {
-		applyValue( name, value );
-	} );
+	Object.entries(allCustomFields).forEach(([name, value]) => {
+		applyValue(name, value);
+	});
 
 	// Catch editor fields that register AFTER this function runs.
-	if ( typeof tinymce !== 'undefined' ) {
-		tinymce.on( 'AddEditor', ( e ) => {
+	if (typeof tinymce !== 'undefined') {
+		tinymce.on('AddEditor', (e) => {
 			const id = e.editor.id;
-			if ( Object.prototype.hasOwnProperty.call( allCustomFields, id ) ) {
-				setEditorContent( e.editor, allCustomFields[ id ] );
+			if (Object.prototype.hasOwnProperty.call(allCustomFields, id)) {
+				setEditorContent(e.editor, allCustomFields[id]);
 			}
-		} );
+		});
 	}
 }
 
@@ -90,7 +90,7 @@ export function replaceFieldValuesWithTransientValues() {
  * Retrieves the value of a cookie by name.
  *
  * @param {string} cookieName - The name of the cookie to retrieve.
- * @returns {string|null} The decoded cookie value, or null if not found.
+ * @return {string|null} The decoded cookie value, or null if not found.
  */
 export function getCookie(cookieName) {
 	const name = cookieName + '=';
@@ -114,15 +114,15 @@ export function getCookie(cookieName) {
  * is not present in the URL, e.g. when editing an existing post via post.php?post=123).
  *
  * @param {string} customPostType - The post type slug to check against (e.g. 'graphic_data').
- * @returns {boolean} True if the current page is an edit screen for the specified post type, false otherwise.
+ * @return {boolean} True if the current page is an edit screen for the specified post type, false otherwise.
  */
 export function onCorrectEditPage(customPostType) {
-
 	// Get the current URL
 	const currentUrl = window.location.href;
 
 	// Check if the URL indicates we're editing a post
-	const isEditPage = currentUrl.includes('post.php') || currentUrl.includes('post-new.php');
+	const isEditPage =
+		currentUrl.includes('post.php') || currentUrl.includes('post-new.php');
 
 	// Look for the post type parameter in the URL
 	const urlParams = new URLSearchParams(window.location.search);
@@ -136,8 +136,7 @@ export function onCorrectEditPage(customPostType) {
 	if (isEditPage && actualPostType === customPostType) {
 		return true;
 	}
-		return false;
-
+	return false;
 }
 
 /**
@@ -201,7 +200,7 @@ export function moveTitleIntoFormFields(label, description) {
  *
  * @function redText
  * @description Adds an instructional header and visually marks required fields in WordPress admin forms
- * @returns {void} This function does not return a value
+ * @return {void} This function does not return a value
  * @example
  * // Call the function when the DOM is loaded
  * document.addEventListener('DOMContentLoaded', redText);
@@ -231,13 +230,13 @@ export function redText() {
 		// Check if "Scene Status*" is in the content
 		document.querySelectorAll('.exopite-sof-title').forEach(function (el) {
 			const titleText = el.textContent.trim();
-			if (titleText == 'Scene status*Should the Scene be live?') {
+			if (titleText === 'Scene status*Should the Scene be live?') {
 				sceneStatusExists = true;
 			}
 		});
 
 		// If Overview Scene is missing, append a paragraph with the message
-		if (sceneStatusExists == true) {
+		if (sceneStatusExists === true) {
 			const overviewSceneMessage = document.createElement('p');
 			overviewSceneMessage.textContent =
 				"⦁ To set this scene to as an overview scene, please select an instance below, save this post, then go to the instance and set this scene as the 'Overview Scene'.";
@@ -286,35 +285,35 @@ export function redText() {
 	});
 }
 
-/**                                   
- * Shows or hides photo and info entry fields for scene and modal forms based on the selected entry count.        
- *                                    
- * Iterates up to a maximum of 6 entries. Fields beyond `entry_number` are cleared and hidden;                    
- * fields within `entry_number` are made visible. Each field is located via a partial attribute                   
- * selector built from `string_prefix` combined with a `text{n}` or `url{n}` suffix, and visibility               
- * is controlled on the 7th ancestor element of the matched input.          
- *                                     
- * @param {number} entry_number - The number of entries to display (1–6).
- * @param {string} string_prefix - The partial attribute selector prefix used to target field elements            
- * (e.g. `[data-depend-id="scene_photo_`).                                
- * @returns {void}                    
- */      
-export function displayEntries(entry_number, string_prefix) {
-	for (let i = 6; i > entry_number; i--) {
-		const target_text = string_prefix + "text" + i + "']";
-		const target_text_div = document.querySelector(target_text);
-		target_text_div.value = '';
-		const target_url = string_prefix + "url" + i + "']";
-		const target_url_div = document.querySelector(target_url);
-		target_url_div.value = '';
-		target_text_div.parentElement.parentElement.parentElement.parentElement.parentElement.parentElement.parentElement.style.display =
+/**
+ * Shows or hides photo and info entry fields for scene and modal forms based on the selected entry count.
+ *
+ * Iterates up to a maximum of 6 entries. Fields beyond `entry_number` are cleared and hidden;
+ * fields within `entry_number` are made visible. Each field is located via a partial attribute
+ * selector built from `string_prefix` combined with a `text{n}` or `url{n}` suffix, and visibility
+ * is controlled on the 7th ancestor element of the matched input.
+ *
+ * @param {number} entryNumber  - The number of entries to display (1–6).
+ * @param {string} stringPrefix - The partial attribute selector prefix used to target field elements
+ *                              (e.g. `[data-depend-id="scene_photo_`).
+ * @return {void}
+ */
+export function displayEntries(entryNumber, stringPrefix) {
+	for (let i = 6; i > entryNumber; i--) {
+		const targetText = stringPrefix + 'text' + i + "']";
+		const targetTextDiv = document.querySelector(targetText);
+		targetTextDiv.value = '';
+		const targetUrl = stringPrefix + 'url' + i + "']";
+		const targetUrlDiv = document.querySelector(targetUrl);
+		targetUrlDiv.value = '';
+		targetTextDiv.parentElement.parentElement.parentElement.parentElement.parentElement.parentElement.parentElement.style.display =
 			'none';
 	}
 
-	for (let i = 1; i <= entry_number; i++) {
-		const target_text = string_prefix + "text" + i + "']";
-		const target_text_div = document.querySelector(target_text);
-		target_text_div.parentElement.parentElement.parentElement.parentElement.parentElement.parentElement.parentElement.style.display =
+	for (let i = 1; i <= entryNumber; i++) {
+		const targetText = stringPrefix + 'text' + i + "']";
+		const targetTextDiv = document.querySelector(targetText);
+		targetTextDiv.parentElement.parentElement.parentElement.parentElement.parentElement.parentElement.parentElement.style.display =
 			'block';
 	}
 }

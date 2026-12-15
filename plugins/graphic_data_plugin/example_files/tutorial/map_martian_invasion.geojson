@@ -1,0 +1,264 @@
+{
+  "type": "FeatureCollection",
+  "metadata": {
+    "Title": "The Martian invasion of New Jersey, as reported on the radio on October 30, 1938",
+    "Note": "Based on a radio drama. No actual Martians were involved"
+  },
+  "features": [
+    {
+      "type": "FeatureCollection",
+      "name": "Martian Cylinder Landing Site",
+      "features": [
+        {
+          "type": "Feature",
+          "properties": {
+            "name": "Wilmuth Farm",
+            "location": "Grover's Mill, New Jersey",
+            "arrival": "8:50 p.m.",
+            "status": "Cylinder open. Do not approach."
+          },
+          "geometry": {
+            "type": "Point",
+            "coordinates": [
+              -74.6088,
+              40.3112
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "type": "FeatureCollection",
+      "name": "Tripod March Route",
+      "features": [
+        {
+          "type": "Feature",
+          "properties": {
+            "name": "Tripod march toward New York",
+            "speed": "Faster than an express train",
+            "status": "Ongoing"
+          },
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                -74.6088,
+                40.3112
+              ],
+              [
+                -74.4518,
+                40.4862
+              ],
+              [
+                -74.2632,
+                40.6084
+              ],
+              [
+                -74.1724,
+                40.7357
+              ],
+              [
+                -74.1,
+                40.734
+              ],
+              [
+                -73.9855,
+                40.758
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "type": "FeatureCollection",
+      "name": "Heat-Ray Exclusion Zone",
+      "features": [
+        {
+          "type": "Feature",
+          "properties": {
+            "name": "Heat-Ray Exclusion Zone",
+            "advice": "Stay well back. Further back than that.",
+            "status": "Mandatory evacuation"
+          },
+          "geometry": {
+            "type": "Polygon",
+            "coordinates": [
+              [
+                [
+                  -74.49077,
+                  40.3112
+                ],
+                [
+                  -74.4948,
+                  40.33449
+                ],
+                [
+                  -74.50659,
+                  40.3562
+                ],
+                [
+                  -74.52534,
+                  40.37484
+                ],
+                [
+                  -74.54979,
+                  40.38914
+                ],
+                [
+                  -74.57825,
+                  40.39813
+                ],
+                [
+                  -74.6088,
+                  40.4012
+                ],
+                [
+                  -74.63935,
+                  40.39813
+                ],
+                [
+                  -74.66781,
+                  40.38914
+                ],
+                [
+                  -74.69226,
+                  40.37484
+                ],
+                [
+                  -74.71101,
+                  40.3562
+                ],
+                [
+                  -74.7228,
+                  40.33449
+                ],
+                [
+                  -74.72683,
+                  40.3112
+                ],
+                [
+                  -74.7228,
+                  40.28791
+                ],
+                [
+                  -74.71101,
+                  40.2662
+                ],
+                [
+                  -74.69226,
+                  40.24756
+                ],
+                [
+                  -74.66781,
+                  40.23326
+                ],
+                [
+                  -74.63935,
+                  40.22427
+                ],
+                [
+                  -74.6088,
+                  40.2212
+                ],
+                [
+                  -74.57825,
+                  40.22427
+                ],
+                [
+                  -74.54979,
+                  40.23326
+                ],
+                [
+                  -74.52534,
+                  40.24756
+                ],
+                [
+                  -74.50659,
+                  40.2662
+                ],
+                [
+                  -74.4948,
+                  40.28791
+                ],
+                [
+                  -74.49077,
+                  40.3112
+                ]
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "type": "FeatureCollection",
+      "name": "Black Smoke Advisory Area",
+      "features": [
+        {
+          "type": "Feature",
+          "properties": {
+            "name": "Black Smoke Advisory Area",
+            "advice": "Close your windows and head for higher ground.",
+            "status": "Advisory"
+          },
+          "geometry": {
+            "type": "Polygon",
+            "coordinates": [
+              [
+                [
+                  -74.72,
+                  40.24
+                ],
+                [
+                  -74.46,
+                  40.33
+                ],
+                [
+                  -74.3,
+                  40.52
+                ],
+                [
+                  -74.22,
+                  40.66
+                ],
+                [
+                  -74.06,
+                  40.8
+                ],
+                [
+                  -73.88,
+                  40.84
+                ],
+                [
+                  -73.86,
+                  40.7
+                ],
+                [
+                  -74.02,
+                  40.6
+                ],
+                [
+                  -74.18,
+                  40.44
+                ],
+                [
+                  -74.4,
+                  40.22
+                ],
+                [
+                  -74.6,
+                  40.16
+                ],
+                [
+                  -74.72,
+                  40.24
+                ]
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -57,28 +57,7 @@
  * @package
  */
 
-import { createFigureHtml } from '@graphic-data/figure-html';
-import { producePlotlyBarFigure } from '@graphic-data/plotly-bar';
-import { producePlotlyLineFigure } from '@graphic-data/plotly-timeseries-line';
-import {
-	TABULATOR_GRAPH_TYPE,
-	buildTabulatorSpecForFigure,
-	parseInteractiveArguments as parseTableSettings,
-} from '@graphic-data/tabulator-table';
-import {
-	LEAFLET_MAP_GRAPH_TYPE,
-	buildLeafletMapSpecForFigure,
-	parseInteractiveArguments as parseMapSettings,
-} from '../../includes/figures/js/interactive/leaflet-map.js';
-import {
-	CAROUSEL_TYPE,
-	buildCarouselSpec,
-	carouselSettings,
-} from '../../includes/figures/js/interactive/image-carousel.js';
-import {
-	COMPARISON_TYPE,
-	buildComparisonSpec,
-} from '../../includes/figures/js/interactive/image-comparison.js';
+import { ajaxRequest, buildFigureHtml } from '@graphic-data/figure-html-build';
 
 /**
  * package_type of a bulk import from spreadsheets.
@@ -608,6 +587,25 @@ function table(headers, rows) {
  * @property {Array<{type: string, title: string, refs: Array<{type: string, key: string}>}>}      required     Posts' required parents ('' in the package, 'none' missing, else a link key).
  * @property {Object<string, LinkOption[]>}                                                        options      Posts on this site by type.
  * @property {string[]}                                                                            warnings     Problems with the package.
+ * @property {ImportItem[]}                                                                        items        Every post in the package and what the import will do with it.
+ * @property {Array<{id: number, name: string}>}                                                   term_items   Instance Types that match one on this site.
+ * @property {Object<string, string[]>}                                                            urls         Each URL in the package and where it is used.
+ */
+
+/**
+ * One post in the dry-run plan (describe_plan() in class-transfer-importer.php).
+ *
+ * @typedef {Object} ImportItem
+ * @property {number}                                             id       Source post ID.
+ * @property {string}                                             type     Post type.
+ * @property {string}                                             title    Post title.
+ * @property {string}                                             where    Where the post sits (Instance / Scene / Modal).
+ * @property {string}                                             action   'create', 'copy' or 'overwrite'.
+ * @property {boolean}                                            updates  Whether the post can update the matched post.
+ * @property {string}                                             match    How it matched existing content ('id', 'source', 'slug' or '').
+ * @property {{title: string, edit: string, locked: string}|null} existing The matched post on this site.
+ * @property {{errors: string[], warnings: string[]}}             new      Problems if imported as a new post.
+ * @property {{errors: string[], warnings: string[]}}             update   Problems if it updates the matched post.
  */
 
 /**
@@ -842,7 +840,12 @@ function setUpImport(section) {
 		show(...parts);
 
 		let reviewing = true;
-		checkAddresses(token, plan.urls, linkResult, () => reviewing);
+		checkAddresses(
+			token,
+			Object.keys(plan.urls || {}).length,
+			linkResult,
+			() => reviewing
+		);
 
 		cancelButton.addEventListener('click', async () => {
 			reviewing = false;
@@ -881,7 +884,8 @@ function setUpImport(section) {
 	 */
 	async function checkAddresses(token, total, element, reviewing) {
 		const failed = [];
-		for (let next = 0; next < total; ) {
+		let next = 0;
+		while (next < total) {
 			const progress = document.createElement('p');
 			progress.className = 'description';
 			progress.textContent =
@@ -1669,209 +1673,6 @@ function usedBy(uses) {
 		names.slice(0, 3).join('; ') +
 		(names.length > 3 ? ' and ' + (names.length - 3) + ' more' : '')
 	);
-}
-
-/**
- * Post to admin-ajax.php and return the `data` of a successful response.
- *
- * @param {string}              nonce  Content Transfer nonce.
- * @param {string}              action AJAX action.
- * @param {Object<string, any>} fields Form fields (Blobs allowed).
- * @return {Promise<any>} Response data.
- */
-async function ajaxRequest(nonce, action, fields) {
-	const body = new FormData();
-	body.set('action', action);
-	body.set('_ajax_nonce', nonce);
-	Object.entries(fields).forEach(([name, value]) => {
-		if (value instanceof Blob) {
-			body.set(name, value, name + '.bin');
-		} else {
-			body.set(name, String(value));
-		}
-	});
-	const response = await fetch(window.ajaxurl, {
-		method: 'POST',
-		credentials: 'same-origin',
-		body,
-	});
-	let json;
-	try {
-		json = await response.json();
-	} catch (error) {
-		throw new Error(
-			'The server returned an unexpected response (HTTP ' +
-				response.status +
-				').'
-		);
-	}
-	if (!json.success) {
-		const error = new Error(
-			json.data && json.data.message
-				? json.data.message
-				: 'The request failed.'
-		);
-		error.details = (json.data && json.data.errors) || [];
-		throw error;
-	}
-	return json.data;
-}
-
-/**
- * Build an Interactive figure's saved figure (figure_interactive_args_rendered)
- * from its settings, with the same code and in the same form as the Figure
- * edit screen's preview.
- *
- * @param {number} figureId Figure ID.
- * @param {string} settings Settings (figure_interactive_arguments).
- * @return {Promise<string>} The saved figure, as the edit screen writes it.
- */
-async function renderSavedFigure(figureId, settings) {
-	const graphType = carouselSettings(settings).graphType;
-
-	if (
-		graphType === 'Plotly bar graph' ||
-		graphType === 'Plotly line graph (time series)'
-	) {
-		// Plotly needs a laid-out element to draw in; keep it off screen.
-		const holder = document.createElement('div');
-		holder.id = 'graphic-data-transfer-render-' + figureId;
-		holder.className = 'graphic-data-content-transfer__render';
-		document.body.append(holder);
-		try {
-			const produce =
-				graphType === 'Plotly bar graph'
-					? producePlotlyBarFigure
-					: producePlotlyLineFigure;
-			const savedFigure = await produce(
-				holder.id,
-				settings,
-				figureId,
-				document,
-				holder.id + '-plot'
-			);
-			if (!savedFigure) {
-				throw new Error(
-					'The chart could not be drawn from its settings and data.'
-				);
-			}
-			return JSON.stringify(savedFigure, null, 2);
-		} finally {
-			// The chart builders finish drawing overlays after they return,
-			// so remove the chart a little later.
-			setTimeout(() => {
-				const plot = document.getElementById(holder.id + '-plot');
-				if (plot && window.Plotly) {
-					window.Plotly.purge(plot);
-				}
-				holder.remove();
-			}, 5000);
-		}
-	}
-	if (graphType === TABULATOR_GRAPH_TYPE) {
-		const { spec } = await buildTabulatorSpecForFigure(
-			figureId,
-			parseTableSettings(settings)
-		);
-		return JSON.stringify(spec, null, 2);
-	}
-	if (graphType === LEAFLET_MAP_GRAPH_TYPE) {
-		const { spec } = await buildLeafletMapSpecForFigure(
-			figureId,
-			parseMapSettings(settings)
-		);
-		return JSON.stringify(spec, null, 2);
-	}
-	if (graphType === CAROUSEL_TYPE) {
-		return JSON.stringify(buildCarouselSpec(carouselSettings(settings)))
-			.replace(/</g, '\\u003c')
-			.replace(/>/g, '\\u003e');
-	}
-	if (graphType === COMPARISON_TYPE) {
-		return JSON.stringify(buildComparisonSpec(carouselSettings(settings)));
-	}
-	throw new Error(
-		'Interactive figures of type "' +
-			graphType +
-			'" cannot be built here. Open the figure and preview it.'
-	);
-}
-
-/**
- * Build and save the standalone HTML of Figures, one at a time, with the
- * same generator as the Figure edit screen. A Figure that fails is
- * reported and the rest carry on.
- *
- * @param {string}                             nonce      Content Transfer nonce.
- * @param {Array<{id: number, title: string}>} figures    Figures to build.
- * @param {function(number, number): void}     onProgress Called before each Figure.
- * @return {Promise<{built: number, failed: Array<{title: string, message: string}>}>} Outcome.
- */
-async function buildFigureHtml(nonce, figures, onProgress) {
-	const result = { built: 0, failed: [] };
-	const rootURL = window.location.origin;
-	for (let i = 0; i < figures.length; i++) {
-		const figure = figures[i];
-		onProgress(i, figures.length);
-		try {
-			let data = await ajaxRequest(
-				nonce,
-				'graphic_data_transfer_html_figure',
-				{ figure: figure.id }
-			);
-			if (data.render) {
-				// A bulk-imported Interactive figure: build and save its saved
-				// figure first, then build the HTML from what was saved.
-				const rendered = await renderSavedFigure(
-					figure.id,
-					data.render.arguments
-				);
-				await ajaxRequest(nonce, 'graphic_data_transfer_render_save', {
-					figure: figure.id,
-					rendered: new Blob([rendered], {
-						type: 'application/json',
-					}),
-				});
-				data = await ajaxRequest(
-					nonce,
-					'graphic_data_transfer_html_figure',
-					{ figure: figure.id }
-				);
-			}
-			const full = await createFigureHtml(
-				data.saved_figure,
-				figure.id,
-				rootURL,
-				data.info_full,
-				data.figure_type
-			);
-			const figureOnly = await createFigureHtml(
-				data.saved_figure,
-				figure.id,
-				rootURL,
-				data.info_figure_only,
-				data.figure_type
-			);
-			// Sent as files, so the browser keeps the line breaks as they are.
-			await ajaxRequest(nonce, 'graphic_data_transfer_html_save', {
-				figure: figure.id,
-				full_html: new Blob([full.figIframeHtml], {
-					type: 'text/html',
-				}),
-				figure_only_html: new Blob([figureOnly.figIframeHtml], {
-					type: 'text/html',
-				}),
-			});
-			result.built++;
-		} catch (error) {
-			result.failed.push({
-				title: figure.title || '(no title)',
-				message: error.message,
-			});
-		}
-	}
-	onProgress(figures.length, figures.length);
-	return result;
 }
 
 /**

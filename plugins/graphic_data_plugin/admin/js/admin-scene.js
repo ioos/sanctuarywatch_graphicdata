@@ -48,30 +48,6 @@ document
 	.addEventListener('change', orphanColorFieldVisibility);
 
 /**
- * Hides the scene_location dropdown when the active theme is not the Graphic Data theme.
- *
- * Reads the `isActiveTheme` flag from the PHP data island injected by the
- * `script_module_data_@graphic-data/admin-scene` filter. If the flag is false
- * (or absent), the `scene_location` field's wrapping row is hidden, since that
- * field is only relevant when the Graphic Data theme is active.
- *
- * @return {void}
- */
-function hideInstanceDropdown(){
-	const _dataEl = document.getElementById( 'wp-script-module-data-@graphic-data/admin-scene' );
-	let _moduleData = null;
-	if ( _dataEl?.textContent ) {
-		try { _moduleData = JSON.parse( _dataEl.textContent ); } catch {}
-	}
-	const isActiveTheme = _moduleData?.isActiveTheme ?? false;
-	if (isActiveTheme === false){
-		document.getElementsByName(
-			'scene_location'
-		)[0].parentElement.parentElement.style.display = 'none';
-	}
-}
-
-/**
  * Controls the visibility and default values of scene section and hover color fields based on the selected Table of Contents (TOC) style.
  *
  * This function dynamically shows or hides various scene section fields and hover color fields in the scene editor UI,
@@ -102,7 +78,7 @@ function hideInstanceDropdown(){
  * // Update field visibility when the TOC style changes:
  * tableOfContentsFieldOptions();
  *
- * @global
+ * Globals:
  * - Assumes the existence of fields named "scene_toc_style", "scene_same_hover_color_sections", "scene_section_number",
  *   "scene_hover_color", "scene_hover_text_color", and per-section hover color fields in the DOM.
  * - Assumes the existence of the helper function displaySceneEntries.
@@ -110,11 +86,9 @@ function hideInstanceDropdown(){
 // function to show hover color field, based on table of contents type
 function tableOfContentsFieldOptions() {
 	const tocStyle = document.getElementsByName('scene_toc_style')[0].value;
-	const target_color_element = '';
-	const target_color_text_element = '';
 	// document.getElementsByName("scene_section1[scene_section_hover_color1]")[0].parentElement.parentElement.parentElement;
 
-	if (tocStyle == 'list') {
+	if (tocStyle === 'list') {
 		document.getElementsByName('scene_same_hover_color_sections')[0].value =
 			'yes';
 		document.getElementsByName(
@@ -141,7 +115,7 @@ function tableOfContentsFieldOptions() {
 		const singleColor = document.getElementsByName(
 			'scene_same_hover_color_sections'
 		)[0].value;
-		if (singleColor == 'no') {
+		if (singleColor === 'no') {
 			document.getElementsByName(
 				'scene_hover_text_color'
 			)[0].parentElement.parentElement.style.display = 'none';
@@ -195,7 +169,7 @@ function tableOfContentsFieldOptions() {
  * For each section field up to and including the specified entry number, the field is shown.
  *
  * @function displaySceneEntries
- * @param {number|string} entry_number - The number of scene section fields to display (typically 1–6).
+ * @param {number|string} entryNumber - The number of scene section fields to display (typically 1–6).
  *
  * @description
  * - Iterates from 6 down to entry_number + 1, hiding and clearing each section title field and its associated container.
@@ -210,37 +184,31 @@ function tableOfContentsFieldOptions() {
  * // Show the first three scene section fields and hide the rest:
  * displaySceneEntries(3);
  *
- * @global
+ * Globals:
  * - Assumes the existence of input fields named "scene_section{n}[scene_section_title{n}]" in the DOM, where {n} is 1–6.
  * - Assumes the parent containers are structured such that setting their style.display property will show/hide the section fields.
  */
 // function to display Scene Section fields
-function displaySceneEntries(entry_number) {
-	let target_title_element = '';
-	let target_color_element = '';
-	let target_color_text_element = '';
+function displaySceneEntries(entryNumber) {
+	let targetTitleElement = '';
 
-	for (let i = 6; i > entry_number; i--) {
-		target_title_element =
+	for (let i = 6; i > entryNumber; i--) {
+		targetTitleElement =
 			'scene_section' + i + '[scene_section_title' + i + ']';
-		target_color_element =
-			'scene_section' + i + '[scene_section_hover_color' + i + ']';
-		target_color_text_element =
-			'scene_section' + i + '[scene_section_hover_text_color' + i + ']';
 		//	console.log(target_color_element);
 		document.getElementsByName(
-			target_title_element
+			targetTitleElement
 		)[0].parentElement.parentElement.parentElement.parentElement.parentElement.parentElement.parentElement.style.display =
 			'none';
-		document.getElementsByName(target_title_element)[0].value = '';
+		document.getElementsByName(targetTitleElement)[0].value = '';
 	}
 
-	for (let i = 1; i <= entry_number; i++) {
-		target_title_element =
+	for (let i = 1; i <= entryNumber; i++) {
+		targetTitleElement =
 			'scene_section' + i + '[scene_section_title' + i + ']';
 		//	target_color_element = "scene_section" + i + "[scene_section_hover_color" + i + "]";
 		document.getElementsByName(
-			target_title_element
+			targetTitleElement
 		)[0].parentElement.parentElement.parentElement.parentElement.parentElement.parentElement.parentElement.style.display =
 			'block';
 	}
@@ -271,7 +239,7 @@ function displaySceneEntries(entry_number) {
  * // Show or hide the photo fields for the first photo entry based on user selection:
  * displayScenePhotoPath(1);
  *
- * @global
+ * Globals:
  * - Assumes the existence of form fields named "scene_photo{n}[scene_photo_location{n}]", "scene_photo{n}[scene_photo_url{n}]", and
  *   elements with data-depend-id="scene_photo_internal{n}" in the DOM, where {n} is the field number.
  */
@@ -290,11 +258,11 @@ function displayScenePhotoPath(fieldNumber) {
 	const urlElement =
 		'scene_photo' + fieldNumber + '[scene_photo_url' + fieldNumber + ']';
 	const urlField = document.getElementsByName(urlElement)[0];
-	if (targetLocation.value == 'Internal') {
+	if (targetLocation.value === 'Internal') {
 		urlField.value = '';
 		urlField.parentElement.parentElement.style.display = 'none';
 		imageField.parentElement.parentElement.style.display = 'block';
-	} else if (targetLocation.value == 'External') {
+	} else if (targetLocation.value === 'External') {
 		imageField.children[1].value = '';
 		imageField.children[0].children[0].children[1].src = '';
 		imageField.children[0].classList.add('hidden');
@@ -303,58 +271,19 @@ function displayScenePhotoPath(fieldNumber) {
 	}
 }
 
-/**
- * Resizes the SVG element in the scene preview to match the width of its container.
- *
- * This function retrieves the SVG element with the ID "previewSvg" and its parent container with the ID "previewSvgContainer".
- * It then sets the SVG's width attribute to match the client width of the container, ensuring the SVG scales responsively
- * within the preview area.
- *
- * @function resizeSvg
- *
- * @description
- * - Gets the SVG element by ID "previewSvg".
- * - Gets the container div by ID "previewSvgContainer".
- * - Sets the SVG's width attribute to the container's clientWidth.
- * - Ensures the SVG scales to fit the available space in the preview.
- *
- * @modifies
- * - The width attribute of the SVG element with ID "previewSvg".
- *
- * @example
- * // Resize the SVG to fit its container after loading or updating the preview:
- * resizeSvg();
- *
- * @global
- * - Assumes the existence of elements with IDs "previewSvg" and "previewSvgContainer" in the DOM.
- */
-// Function to resize the SVG
-function resizeSvg() {
-	console.log('resizeSvg');
-	// Get the SVG element
-	const svg = document.getElementById('previewSvg');
-
-	// Get the parent div (with class "col-10")
-	const svgContainer = document.getElementById('previewSvgContainer');
-
-	// Set SVG width to match the container width
-	const width = svgContainer.clientWidth;
-	svg.setAttribute('width', width);
-}
-
 //initialize entries display for info and photo entries on page load
-const opening_scene_info_entries = document.querySelector(
+const openingSceneInfoEntries = document.querySelector(
 	".range[data-depend-id='scene_info_entries']"
 ).value;
 displayEntries(
-	opening_scene_info_entries,
+	openingSceneInfoEntries,
 	".text-class[data-depend-id='scene_info_"
 );
-const opening_scene_photo_entries = document.querySelector(
+const openingScenePhotoEntries = document.querySelector(
 	".range[data-depend-id='scene_photo_entries']"
 ).value;
 displayEntries(
-	opening_scene_photo_entries,
+	openingScenePhotoEntries,
 	".text-class[data-depend-id='scene_photo_"
 );
 
@@ -386,10 +315,10 @@ document
 document
 	.querySelector('select[name="scene_section_number"]')
 	.addEventListener('change', function () {
-		const openingSceneSections = document.getElementsByName(
+		const sceneSectionCount = document.getElementsByName(
 			'scene_section_number'
 		)[0].value;
-		displaySceneEntries(openingSceneSections);
+		displaySceneEntries(sceneSectionCount);
 	});
 
 document
@@ -403,18 +332,18 @@ const sceneInfoRangeElement = document.querySelector(
 	".range[data-depend-id='scene_info_entries']"
 );
 sceneInfoRangeElement.addEventListener('change', function () {
-	const number_of_scene_info_entries = sceneInfoRangeElement.value;
+	const numberOfSceneInfoEntries = sceneInfoRangeElement.value;
 	displayEntries(
-		number_of_scene_info_entries,
+		numberOfSceneInfoEntries,
 		".text-class[data-depend-id='scene_info_"
 	);
 });
 
 const sceneInfoRangeElement2 = sceneInfoRangeElement.nextElementSibling;
 sceneInfoRangeElement2.addEventListener('change', function () {
-	const number_of_scene_info_entries2 = sceneInfoRangeElement2.value;
+	const numberOfSceneInfoEntries2 = sceneInfoRangeElement2.value;
 	displayEntries(
-		number_of_scene_info_entries2,
+		numberOfSceneInfoEntries2,
 		".text-class[data-depend-id='scene_info_"
 	);
 });
@@ -424,18 +353,18 @@ const scenePhotoRangeElement = document.querySelector(
 	".range[data-depend-id='scene_photo_entries']"
 );
 scenePhotoRangeElement.addEventListener('change', function () {
-	const number_of_scene_photo_entries = scenePhotoRangeElement.value;
+	const numberOfScenePhotoEntries = scenePhotoRangeElement.value;
 	displayEntries(
-		number_of_scene_photo_entries,
+		numberOfScenePhotoEntries,
 		".text-class[data-depend-id='scene_photo_"
 	);
 });
 
 const scenePhotoRangeElement2 = scenePhotoRangeElement.nextElementSibling;
 scenePhotoRangeElement2.addEventListener('change', function () {
-	const number_of_scene_photo_entries2 = scenePhotoRangeElement2.value;
+	const numberOfScenePhotoEntries2 = scenePhotoRangeElement2.value;
 	displayEntries(
-		number_of_scene_photo_entries2,
+		numberOfScenePhotoEntries2,
 		".text-class[data-depend-id='scene_photo_"
 	);
 });
@@ -444,9 +373,9 @@ const rangeElement = document.querySelector(
 	".range[data-depend-id='scene_photo_entries']"
 );
 rangeElement.addEventListener('change', function () {
-	const number_of_scene_info_entries = rangeElement.value;
+	const numberOfSceneInfoEntries = rangeElement.value;
 	displayEntries(
-		number_of_scene_info_entries,
+		numberOfSceneInfoEntries,
 		".text-class[data-depend-id='scene_photo_"
 	);
 });
@@ -491,29 +420,29 @@ if (OnSceneEditPage === 1 && SceneError === 'post_error') {
 	let secondElementName;
 	const fieldClass = ['info', 'photo'];
 	for (let i = 1; i < 7; i++) {
-		fieldClass.forEach((array_value) => {
+		fieldClass.forEach((arrayValue) => {
 			elementName =
 				'scene_' +
-				array_value +
+				arrayValue +
 				i +
 				'[scene_' +
-				array_value +
+				arrayValue +
 				'_url' +
 				i +
 				']';
-			secondElementName = 'scene_' + array_value + '_url' + i;
+			secondElementName = 'scene_' + arrayValue + '_url' + i;
 			document.getElementsByName(elementName)[0].value =
 				SceneFields[secondElementName];
 			elementName =
 				'scene_' +
-				array_value +
+				arrayValue +
 				i +
 				'[scene_' +
-				array_value +
+				arrayValue +
 				'_text' +
 				i +
 				']';
-			secondElementName = 'scene_' + array_value + '_text' + i;
+			secondElementName = 'scene_' + arrayValue + '_text' + i;
 			document.getElementsByName(elementName)[0].value =
 				SceneFields[secondElementName];
 		});
@@ -541,7 +470,7 @@ if (OnSceneEditPage === 1 && SceneError === 'post_error') {
  * // Update the visibility of the orphan icon color field when the action changes:
  * orphanColorFieldVisibility();
  *
- * @global
+ * Globals:
  * - Assumes the existence of form fields named "scene_orphan_icon_action" and "scene_orphan_icon_color" in the DOM.
  */
 // make the field scene_orphan_icon_color visible or not visible based upon the value for the field scene_orphan_icon_action
@@ -549,7 +478,7 @@ function orphanColorFieldVisibility() {
 	const iconOrphanAction = document.getElementsByName(
 		'scene_orphan_icon_action'
 	)[0].value;
-	if (iconOrphanAction == 'color') {
+	if (iconOrphanAction === 'color') {
 		document.getElementsByName(
 			'scene_orphan_icon_color'
 		)[0].parentElement.parentElement.style.display = 'block';
@@ -565,7 +494,7 @@ function orphanColorFieldVisibility() {
 // 2. The user is redirected back to the edit page for the scene post and an error message is displayed.
 // 3. The cookie is read and the field values are written to the fields on the edit page. It is this last step that is done by this function.
 function writeCookieValuesToSceneFields() {
-	if (onCorrectEditPage('scene') == true) {
+	if (onCorrectEditPage('scene') === true) {
 		if (cookieExists('scene_error_all_fields')) {
 			const sceneCookie = getCookie('scene_error_all_fields');
 			const sceneCookieValues = JSON.parse(sceneCookie);

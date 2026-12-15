@@ -78,10 +78,10 @@ try {
 		col.appendChild(card);
 		list.appendChild(col);
 	}
-    const elem = document.getElementById('instance-list');
-    if (elem) {
-        elem.appendChild(list);
-    }
+	const elem = document.getElementById('instance-list');
+	if (elem) {
+		elem.appendChild(list);
+	}
 } catch (error) {
-  console.error('Error:', error);
+	console.error('Error:', error);
 }

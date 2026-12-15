@@ -1,15 +1,16 @@
-( function ( wp, data ) {
+/* global graphicDataMediaFilter */
+(function (wp, data) {
 	'use strict';
 
-	if ( ! wp || ! wp.media || ! wp.media.view ) {
+	if (!wp || !wp.media || !wp.media.view) {
 		return;
 	}
 
-	let InstanceFilter = wp.media.view.AttachmentFilters.extend( {
+	const InstanceFilter = wp.media.view.AttachmentFilters.extend({
 		id: 'graphic-data-instance-filter',
 
-		createFilters () {
-			let filters = {
+		createFilters() {
+			const filters = {
 				all: {
 					text: 'All media',
 					props: { graphic_data_instance_id: 'all' },
@@ -27,29 +28,29 @@
 				},
 			};
 
-			_.each( data.instances, function ( instance ) {
-				filters[ 'instance_' + instance.id ] = {
+			_.each(data.instances, function (instance) {
+				filters['instance_' + instance.id] = {
 					text: instance.title,
 					props: { graphic_data_instance_id: instance.id },
 				};
-			} );
+			});
 
 			this.filters = filters;
 		},
-	} );
+	});
 
-	var OriginalBrowser = wp.media.view.AttachmentsBrowser;
-	wp.media.view.AttachmentsBrowser = OriginalBrowser.extend( {
-		createToolbar () {
-			OriginalBrowser.prototype.createToolbar.apply( this, arguments );
+	const OriginalBrowser = wp.media.view.AttachmentsBrowser;
+	wp.media.view.AttachmentsBrowser = OriginalBrowser.extend({
+		createToolbar() {
+			OriginalBrowser.prototype.createToolbar.apply(this, arguments);
 			this.toolbar.set(
 				'graphicDataInstanceFilter',
-				new InstanceFilter( {
+				new InstanceFilter({
 					controller: this.controller,
 					model: this.collection.props,
 					priority: -75,
-				} ).render()
+				}).render()
 			);
 		},
-	} );
-} )( wp, graphicDataMediaFilter );
+	});
+})(wp, graphicDataMediaFilter);

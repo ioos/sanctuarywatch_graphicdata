@@ -1,6 +1,8 @@
 <?php
 /**
  * Dynamic render callback for the Graphic Data Scene block.
+ *
+ * @package Graphic_Data_Plugin
  */
 
 $scene_id = isset( $attributes['sceneId'] ) ? absint( $attributes['sceneId'] ) : 0;
@@ -18,68 +20,100 @@ foreach ( get_post_meta( $scene_id ) as $key => $values ) {
 		$title_data[ $key ] = get_post_meta( $scene_id, $key, true );
 	}
 }
-$title_data = array_merge( array(
-	'scene_tagline' => '', 'scene_info_entries' => 0, 'scene_photo_entries' => 0,
-	'scene_section_number' => 0, 'scene_toc_style' => 'list',
-), $title_data );
+$title_data = array_merge(
+	array(
+		'scene_tagline' => '',
+		'scene_info_entries' => 0,
+		'scene_photo_entries' => 0,
+		'scene_section_number' => 0,
+		'scene_toc_style' => 'list',
+	),
+	$title_data
+);
 $title_data['post_title'] = get_the_title( $scene_id );
 for ( $i = 1; $i <= 6; $i++ ) {
 	$info = is_array( $title_data[ 'scene_info' . $i ] ?? null ) ? $title_data[ 'scene_info' . $i ] : array();
 	$photo = is_array( $title_data[ 'scene_photo' . $i ] ?? null ) ? $title_data[ 'scene_photo' . $i ] : array();
-	$title_data[ 'scene_info' . $i ] = array_merge( array(
-		'scene_info_text' . $i => '', 'scene_info_url' . $i => '',
-	), $info );
-	$title_data[ 'scene_photo' . $i ] = array_merge( array(
-		'scene_photo_text' . $i => '', 'scene_photo_url' . $i => '',
-		'scene_photo_location' . $i => 'External', 'scene_photo_internal' . $i => '',
-	), $photo );
+	$title_data[ 'scene_info' . $i ] = array_merge(
+		array(
+			'scene_info_text' . $i => '',
+			'scene_info_url' . $i => '',
+		),
+		$info
+	);
+	$title_data[ 'scene_photo' . $i ] = array_merge(
+		array(
+			'scene_photo_text' . $i => '',
+			'scene_photo_url' . $i => '',
+			'scene_photo_location' . $i => 'External',
+			'scene_photo_internal' . $i => '',
+		),
+		$photo
+	);
 }
 
 $children = array();
-$modals = get_posts( array(
-	'post_type' => 'modal', 'post_status' => 'publish', 'posts_per_page' => -1,
-	'orderby' => 'title', 'order' => 'ASC',
-	'meta_query' => array(
-		array( 'key' => 'modal_scene', 'value' => $scene_id ),
-		array( 'key' => 'modal_published', 'value' => 'published' ),
-	),
-) );
+$modals = get_posts(
+	array(
+		'post_type' => 'modal',
+		'post_status' => 'publish',
+		'posts_per_page' => -1,
+		'orderby' => 'title',
+		'order' => 'ASC',
+		'meta_query' => array(
+			array(
+				'key' => 'modal_scene',
+				'value' => $scene_id,
+			),
+			array(
+				'key' => 'modal_published',
+				'value' => 'published',
+			),
+		),
+	)
+);
 foreach ( $modals as $modal ) {
 	$icon = (string) get_post_meta( $modal->ID, 'modal_icons', true );
-	if ( '' === $icon ) { continue; }
+	if ( '' === $icon ) {
+		continue; }
 	$function = get_post_meta( $modal->ID, 'icon_function', true );
-	$link = '';
+	$icon_link = '';
 	if ( 'External URL' === $function ) {
-		$link = get_post_meta( $modal->ID, 'icon_external_url', true );
+		$icon_link = get_post_meta( $modal->ID, 'icon_external_url', true );
 	} elseif ( 'Scene' === $function || 'Page' === $function ) {
-		$link_id = absint( get_post_meta( $modal->ID, 'Scene' === $function ? 'icon_scene_out' : 'icon_page_out', true ) );
-		$link = $link_id ? get_permalink( $link_id ) : '';
+		$icon_link_id = absint( get_post_meta( $modal->ID, 'Scene' === $function ? 'icon_scene_out' : 'icon_page_out', true ) );
+		$icon_link = $icon_link_id ? get_permalink( $icon_link_id ) : '';
 	}
 	$children[ $icon ] = array(
-		'title' => get_the_title( $modal->ID ), 'modal_id' => $modal->ID,
-		'modal' => 'Modal' === $function, 'external_url' => esc_url_raw( $link ),
-		'scene' => $scene_id, 'original_name' => $icon,
-		'section_name' => get_post_meta( $modal->ID, 'icon_toc_section', true ) ?: 'None',
-		'modal_icon_order' => (int) ( get_post_meta( $modal->ID, 'modal_icon_order', true ) ?: 1 ),
+		'title' => get_the_title( $modal->ID ),
+		'modal_id' => $modal->ID,
+		'modal' => 'Modal' === $function,
+		'external_url' => esc_url_raw( $icon_link ),
+		'scene' => $scene_id,
+		'original_name' => $icon,
+		'section_name' => get_post_meta( $modal->ID, 'icon_toc_section', true ) ? get_post_meta( $modal->ID, 'icon_toc_section', true ) : 'None',
+		'modal_icon_order' => (int) ( get_post_meta( $modal->ID, 'modal_icon_order', true ) ? get_post_meta( $modal->ID, 'modal_icon_order', true ) : 1 ),
 	);
 }
 $instance = absint( $title_data['scene_location'] ?? 0 );
 $options = get_option( 'graphic_data_settings', array() );
 $config = array(
-	'postId' => $scene_id, 'titleArr' => $title_data,
+	'postId' => $scene_id,
+	'titleArr' => $title_data,
 	'pluginUrl' => plugin_dir_url( GRAPHIC_DATA_PLUGIN_DIR . 'graphic_data_plugin.php' ),
 	'svgUrl' => $title_data['scene_infographic'] ?? '',
-	'childIds' => (object) $children, 'visibleModals' => array_keys( $children ),
+	'childIds' => (object) $children,
+	'visibleModals' => array_keys( $children ),
 	'sceneSameHoverColorSections' => $title_data['scene_same_hover_color_sections'] ?? 'yes',
 	'sceneDefaultHoverColor' => $title_data['scene_hover_color'] ?? '#003b71',
 	'sceneDefaultHoverTextColor' => $title_data['scene_hover_text_color'] ?? '#003b71',
 	'sceneTextToggle' => $title_data['scene_text_toggle'] ?? 'none',
-	'sceneTocStyle' => $title_data['scene_toc_style'] ?: 'list',
+	'sceneTocStyle' => ! empty( $title_data['scene_toc_style'] ) ? $title_data['scene_toc_style'] : 'list',
 	'sceneFullScreenButton' => $title_data['scene_full_screen_button'] ?? 'no',
 	'newTabByDefault' => ! empty( $options['links_new_tab_by_default'] ),
 	'instanceColorSettings' => array(
-		'instance_mobile_tile_background_color' => get_post_meta( $instance, 'instance_mobile_tile_background_color', true ) ?: '#ffffff',
-		'instance_mobile_tile_text_color' => get_post_meta( $instance, 'instance_mobile_tile_text_color', true ) ?: '#003b71',
+		'instance_mobile_tile_background_color' => get_post_meta( $instance, 'instance_mobile_tile_background_color', true ) ? get_post_meta( $instance, 'instance_mobile_tile_background_color', true ) : '#ffffff',
+		'instance_mobile_tile_text_color' => get_post_meta( $instance, 'instance_mobile_tile_text_color', true ) ? get_post_meta( $instance, 'instance_mobile_tile_text_color', true ) : '#003b71',
 	),
 );
 

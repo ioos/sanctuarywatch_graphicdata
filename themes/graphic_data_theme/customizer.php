@@ -201,13 +201,15 @@ class Graphic_Data_Customizer_Settings {
 
 		// Select the instance presented by the homepage and site navigation.
 		$instance_choices = array( 0 => 'Show all instances' );
-		$instances = get_posts( array(
-			'post_type'      => 'instance',
-			'post_status'    => 'publish',
-			'posts_per_page' => -1,
-			'orderby'        => 'title',
-			'order'          => 'ASC',
-		) );
+		$instances        = get_posts(
+			array(
+				'post_type'      => 'instance',
+				'post_status'    => 'publish',
+				'posts_per_page' => -1,
+				'orderby'        => 'title',
+				'order'          => 'ASC',
+			)
+		);
 		foreach ( $instances as $instance ) {
 			if ( graphic_data_get_instance_overview( $instance->ID ) ) {
 				$instance_choices[ $instance->ID ] = $instance->post_title;
@@ -541,8 +543,8 @@ class Graphic_Data_Customizer_Settings {
 				value.bind(function(enabled) {
 					if (enabled) {
 						// When header row is enabled, validate the image
-						var imageValue = wp.customize('header_row_image').get();
-						if (!imageValue || imageValue == 0) {
+						const imageValue = wp.customize('header_row_image').get();
+						if (!imageValue || Number(imageValue) === 0) {
 							// Add visual indicator that image is required
 							$('#customize-control-header_row_image').addClass('customize-control-required');
 							$('#customize-control-header_row_image .description').append(
@@ -562,9 +564,9 @@ class Graphic_Data_Customizer_Settings {
 			// Monitor image selection changes
 			wp.customize('header_row_image', function(value) {
 				value.bind(function(imageId) {
-					var headerRowEnabled = wp.customize('header_row_enable').get();
+					const headerRowEnabled = wp.customize('header_row_enable').get();
 					
-					if (headerRowEnabled && (!imageId || imageId == 0)) {
+					if (headerRowEnabled && (!imageId || Number(imageId) === 0)) {
 						// Show error if header row is enabled but no image selected
 						$('#customize-control-header_row_image .customize-control-notifications-container').remove();
 						$('#customize-control-header_row_image .description').append(
@@ -764,7 +766,7 @@ class Graphic_Data_Customizer_Settings {
 		(function() {
 			wp.customize.bind('ready', function() {
 				// List of controls that should be hidden/shown based on header row enable
-				var dependentControls = [
+				const dependentControls = [
 					'header_row_bg_color',
 					'header_row_image', 
 					'header_row_image_alt',
@@ -780,7 +782,7 @@ class Graphic_Data_Customizer_Settings {
 					element.style.overflow = 'hidden';
 					element.style.transition = 'height ' + duration + 'ms ease-out';
 					
-					var height = element.scrollHeight + 'px';
+					const height = element.scrollHeight + 'px';
 					element.style.height = height;
 					
 					setTimeout(function() {
@@ -812,9 +814,9 @@ class Graphic_Data_Customizer_Settings {
 				// Function to toggle control visibility
 				function toggleHeaderRowControls(enabled) {
 					dependentControls.forEach(function(controlId) {
-						var control = wp.customize.control(controlId);
+						const control = wp.customize.control(controlId);
 						if (control) {
-							var container = control.container[0]; // Get DOM element from jQuery object
+							const container = control.container[0]; // Get DOM element from jQuery object
 							if (enabled) {
 								slideDown(container);
 							} else {
@@ -825,11 +827,11 @@ class Graphic_Data_Customizer_Settings {
 				}
 				
 				// Get the header row enable control
-				var headerRowEnable = wp.customize.control('header_row_enable');
+				const headerRowEnable = wp.customize.control('header_row_enable');
 				
 				if (headerRowEnable) {
 					// Set initial state
-					var initialValue = wp.customize('header_row_enable').get();
+					const initialValue = wp.customize('header_row_enable').get();
 					toggleHeaderRowControls(!!initialValue);
 					
 					// Listen for changes to the checkbox
@@ -845,10 +847,18 @@ class Graphic_Data_Customizer_Settings {
 		<?php
 	}
 
-	/** Expose the shared modal palette to frontend views and admin previews. */
+	/**
+	 * Expose the shared modal palette to frontend views and admin previews.
+	 *
+	 * @return void
+	 */
 	public function modal_control_colors_css() {
-		$background = sanitize_hex_color( get_theme_mod( 'theme_color_1', '#03386c' ) ) ?: '#03386c';
-		$text       = sanitize_hex_color( get_theme_mod( 'theme_color_2', '#ffffff' ) ) ?: '#ffffff';
+		$background = get_theme_mod( 'theme_color_1', '#03386c' );
+		$text       = get_theme_mod( 'theme_color_2', '#ffffff' );
+		$background = is_string( $background ) ? sanitize_hex_color( $background ) : null;
+		$text       = is_string( $text ) ? sanitize_hex_color( $text ) : null;
+		$background = $background ? $background : '#03386c';
+		$text       = $text ? $text : '#ffffff';
 		?>
 		<style id="graphic-data-modal-control-colors">
 			:root {

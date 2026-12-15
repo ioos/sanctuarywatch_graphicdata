@@ -11,10 +11,20 @@ Search.appendIndex(
             "summary": "Append\u0020the\u0020post\u0020ID\u0020to\u0020custom\u0020post\u0020edit\u0020headings.",
             "url": "classes/Graphic-Data-Admin.html#method_add_post_id_to_edit_heading"
         },                {
+            "fqsen": "\\Graphic_Data_Admin\u003A\u003Aadd_post_id_column\u0028\u0029",
+            "name": "add_post_id_column",
+            "summary": "Add\u0020the\u0020ID\u0020after\u0020the\u0020existing\u0020list\u0020table\u0020columns.",
+            "url": "classes/Graphic-Data-Admin.html#method_add_post_id_column"
+        },                {
             "fqsen": "\\Graphic_Data_Admin\u003A\u003Arender_post_id_column\u0028\u0029",
             "name": "render_post_id_column",
             "summary": "Display\u0020the\u0020post\u0020ID\u0020in\u0020the\u0020admin\u0020list\u0020table.",
             "url": "classes/Graphic-Data-Admin.html#method_render_post_id_column"
+        },                {
+            "fqsen": "\\Graphic_Data_Admin\u003A\u003Asearch_admin_posts_by_id\u0028\u0029",
+            "name": "search_admin_posts_by_id",
+            "summary": "Include\u0020exact\u0020post\u0020IDs\u0020in\u0020numeric\u0020searches\u0020on\u0020the\u0020admin\u0020list\u0020tables.",
+            "url": "classes/Graphic-Data-Admin.html#method_search_admin_posts_by_id"
         },                {
             "fqsen": "\\Graphic_Data_Admin\u003A\u003Aenqueue_styles\u0028\u0029",
             "name": "enqueue_styles",
@@ -110,6 +120,11 @@ Search.appendIndex(
             "name": "adjust_admin_post_time_display",
             "summary": "Adjust\u0020admin\u0020post\u0020time\u0020display\u0020to\u0020show\u0020local\u0020timezone\u0020and\u0020author\u0020information.",
             "url": "classes/Graphic-Data-Admin.html#method_adjust_admin_post_time_display"
+        },                {
+            "fqsen": "\\Graphic_Data_Admin\u003A\u003APOST_ID_POST_TYPES",
+            "name": "POST_ID_POST_TYPES",
+            "summary": "",
+            "url": "classes/Graphic-Data-Admin.html#constant_POST_ID_POST_TYPES"
         },                {
             "fqsen": "\\Graphic_Data_Content_Transfer",
             "name": "Graphic_Data_Content_Transfer",
@@ -430,6 +445,11 @@ Search.appendIndex(
             "name": "Graphic_Data_Figure_Html_Rebuild",
             "summary": "Class\u0020Graphic_Data_Figure_Html_Rebuild.",
             "url": "classes/Graphic-Data-Figure-Html-Rebuild.html"
+        },                {
+            "fqsen": "\\Graphic_Data_Figure_Html_Rebuild\u003A\u003Aregister_build_modules\u0028\u0029",
+            "name": "register_build_modules",
+            "summary": "Register\u0020the\u0020browser\u0020modules\u0020that\u0020build\u0020Figures\u0020with\u0020the\u0020Figure\u0020edit\nscreen\u0027s\u0020own\u0020code\u0020\u0028admin\/js\/figure\u002Dhtml\u002Dbuild.js\u0029\u003A\u0020the\u0020standalone\u0020figure\nHTML\u0020generator,\u0020and\u0020the\u0020chart\u0020builders\u0020that\u0020build\u0020bulk\u002Dimported\u0020and\ntutorial\u0020Interactive\u0020figures\u0027\u0020saved\u0020figures\u0020from\u0020their\u0020settings.",
+            "url": "classes/Graphic-Data-Figure-Html-Rebuild.html#method_register_build_modules"
         },                {
             "fqsen": "\\Graphic_Data_Figure_Html_Rebuild\u003A\u003Aenqueue\u0028\u0029",
             "name": "enqueue",
@@ -3261,6 +3281,16 @@ Search.appendIndex(
             "summary": "Register\u0020the\u0020figure\u0020fields\u0020for\u0020posts.",
             "url": "namespaces/default.html#function_graphic_data_register_figure_block_meta"
         },                {
+            "fqsen": "\\graphic_data_rest_exclude_drafts\u0028\u0029",
+            "name": "graphic_data_rest_exclude_drafts",
+            "summary": "Hide\u0020Graphic\u0020Data\u0020drafts\u0020from\u0020REST\u0020collections\u0020and\u0020search.",
+            "url": "namespaces/default.html#function_graphic_data_rest_exclude_drafts"
+        },                {
+            "fqsen": "\\graphic_data_rest_protect_draft\u0028\u0029",
+            "name": "graphic_data_rest_protect_draft",
+            "summary": "Require\u0020permission\u0020to\u0020edit\u0020a\u0020draft\u0020before\u0020reading\u0020it\u0020through\u0020a\u0020post\u0020endpoint.",
+            "url": "namespaces/default.html#function_graphic_data_rest_protect_draft"
+        },                {
             "fqsen": "\\graphic_data_register_figure_block_routes\u0028\u0029",
             "name": "graphic_data_register_figure_block_routes",
             "summary": "Registers\u0020REST\u0020API\u0020routes\u0020for\u0020the\u0020figure\u0020block.",
@@ -3891,10 +3921,35 @@ Search.appendIndex(
             "summary": "Enqueues\u0020the\u0020Plotly\u0020time\u0020series\u0020line\u0020chart\u0020settings\u0020script.",
             "url": "classes/Graphic-Data-Settings-Page.html#method_enqueue_admin_interactive_default_bar_styles"
         },                {
+            "fqsen": "\\Graphic_Data_Settings_Page\u003A\u003Aget_pending_tutorial_figures\u0028\u0029",
+            "name": "get_pending_tutorial_figures",
+            "summary": "The\u0020tutorial\u0020figures\u0020still\u0020waiting\u0020for\u0020their\u0020saved\u0020interactive\u0020figure\u0020and\u0020standalone\nHTML\u0020files,\u0020which\u0020the\u0020settings\u0020page\u0020builds\u0020in\u0020the\u0020browser\u0020after\u0020it\u0020creates\u0020the\ntutorial\u0020content\u0020\u0028see\u0020admin\/js\/tutorial\u002Dfigures.js\u0029.",
+            "url": "classes/Graphic-Data-Settings-Page.html#method_get_pending_tutorial_figures"
+        },                {
+            "fqsen": "\\Graphic_Data_Settings_Page\u003A\u003Aenqueue_tutorial_figure_build\u0028\u0029",
+            "name": "enqueue_tutorial_figure_build",
+            "summary": "Enqueues\u0020the\u0020module\u0020that\u0020builds\u0020the\u0020tutorial\u0020figures\u0020with\u0020the\u0020Figure\u0020edit\u0020screen\u0027s\nown\u0020code,\u0020on\u0020the\u0020settings\u0020page\u0020while\u0020tutorial\u0020figures\u0020are\u0020waiting\u0020to\u0020be\u0020built.",
+            "url": "classes/Graphic-Data-Settings-Page.html#method_enqueue_tutorial_figure_build"
+        },                {
+            "fqsen": "\\Graphic_Data_Settings_Page\u003A\u003Arender_tutorial_figure_notice\u0028\u0029",
+            "name": "render_tutorial_figure_notice",
+            "summary": "Shows\u0020the\u0020progress\u0020of\u0020the\u0020tutorial\u0020figure\u0020build\u0020on\u0020the\u0020settings\u0020page.",
+            "url": "classes/Graphic-Data-Settings-Page.html#method_render_tutorial_figure_notice"
+        },                {
             "fqsen": "\\Graphic_Data_Settings_Page\u003A\u003Asettings_init\u0028\u0029",
             "name": "settings_init",
             "summary": "Initializes\u0020the\u0020plugin\u0020settings,\u0020sections,\u0020and\u0020fields.",
             "url": "classes/Graphic-Data-Settings-Page.html#method_settings_init"
+        },                {
+            "fqsen": "\\Graphic_Data_Settings_Page\u003A\u003Ashow_admin_post_ids\u0028\u0029",
+            "name": "show_admin_post_ids",
+            "summary": "Return\u0020whether\u0020the\u0020admin\u0020shows\u0020post\u0020IDs.",
+            "url": "classes/Graphic-Data-Settings-Page.html#method_show_admin_post_ids"
+        },                {
+            "fqsen": "\\Graphic_Data_Settings_Page\u003A\u003Aadmin_post_ids_checkbox_callback\u0028\u0029",
+            "name": "admin_post_ids_checkbox_callback",
+            "summary": "Render\u0020the\u0020post\u0020ID\u0020display\u0020checkbox.",
+            "url": "classes/Graphic-Data-Settings-Page.html#method_admin_post_ids_checkbox_callback"
         },                {
             "fqsen": "\\Graphic_Data_Settings_Page\u003A\u003Asanitize_graphic_data_settings\u0028\u0029",
             "name": "sanitize_graphic_data_settings",
@@ -4096,6 +4151,36 @@ Search.appendIndex(
             "summary": "Create\u0020example\u0020figures\u0020for\u0020the\u0020tutorial.",
             "url": "classes/Graphic-Data-Tutorial-Content.html#method_create_tutorial_figures"
         },                {
+            "fqsen": "\\Graphic_Data_Tutorial_Content\u003A\u003Afill_tutorial_pages\u0028\u0029",
+            "name": "fill_tutorial_pages",
+            "summary": "Fills\u0020in\u0020the\u0020content\u0020of\u0020the\u0020tutorial\u0020pages,\u0020once\u0020their\u0020figures\u0020exist\u003A\u0020a\u0020cover\u0020image\u0020with\nthe\u0020welcome\u0020text,\u0020two\u0020columns,\u0020and\u0020three\u0020Graphic\u0020Data\u0020figures\u0020\u0028the\u0020first\u0020line\u0020chart,\u0020the\nfirst\u0020bar\u0020chart\u0020and\u0020the\u0020first\u0020map\u0029,\u0020each\u0020with\u0020a\u0020short\u0020paragraph\u0020above\u0020it.\u0020Each\u0020page\u0020shows\nthe\u0020copies\u0020of\u0020the\u0020figures\u0020that\u0020belong\u0020to\u0020its\u0020own\u0020instance.",
+            "url": "classes/Graphic-Data-Tutorial-Content.html#method_fill_tutorial_pages"
+        },                {
+            "fqsen": "\\Graphic_Data_Tutorial_Content\u003A\u003Asave_tutorial_figure_fields\u0028\u0029",
+            "name": "save_tutorial_figure_fields",
+            "summary": "Saves\u0020a\u0020tutorial\u0020figure\u0027s\u0020fields\u0020as\u0020the\u0020Figure\u0020edit\u0020screen\u0020saves\u0020them\u003A\u0020every\u0020field\u0020of\nthe\u0020edit\u0020screen,\u0020blank\u0020fields\u0020with\u0020the\u0020edit\u0020screen\u0027s\u0020defaults,\u0020each\u0020value\u0020cleaned\u0020the\nway\u0020the\u0020edit\u0020screen\u0020cleans\u0020it.\u0020This\u0020is\u0020how\u0020a\u0020bulk\u0020import\u0020saves\u0020the\u0020fields\u0020too\u0020\u0028see\nGraphic_Data_Transfer_Tsv\u0029,\u0020and\u0020uses\u0020its\u0020list\u0020of\u0020the\u0020edit\u0020screen\u0027s\u0020fields.",
+            "url": "classes/Graphic-Data-Tutorial-Content.html#method_save_tutorial_figure_fields"
+        },                {
+            "fqsen": "\\Graphic_Data_Tutorial_Content\u003A\u003Acreate_tutorial_interactive_figure\u0028\u0029",
+            "name": "create_tutorial_interactive_figure",
+            "summary": "Saves\u0020the\u0020data\u0020file\u0020of\u0020an\u0020Interactive\u0020tutorial\u0020figure\u0020and\u0020returns\u0020its\u0020settings.",
+            "url": "classes/Graphic-Data-Tutorial-Content.html#method_create_tutorial_interactive_figure"
+        },                {
+            "fqsen": "\\Graphic_Data_Tutorial_Content\u003A\u003Acopy_geojson_to_data_folder\u0028\u0029",
+            "name": "copy_geojson_to_data_folder",
+            "summary": "Copies\u0020a\u0020tutorial\u0020GeoJSON\u0020file\u0020into\u0020a\u0020figure\u0027s\u0020data\u0020folder.",
+            "url": "classes/Graphic-Data-Tutorial-Content.html#method_copy_geojson_to_data_folder"
+        },                {
+            "fqsen": "\\Graphic_Data_Tutorial_Content\u003A\u003Afill_tutorial_image_arguments\u0028\u0029",
+            "name": "fill_tutorial_image_arguments",
+            "summary": "Fills\u0020in\u0020the\u0020Media\u0020Library\u0020fields\u0020of\u0020a\u0020slider\u0027s\u0020or\u0020image\u0020gallery\u0027s\nsettings\u003A\u0020AttachmentId,\u0020Url,\u0020Srcset,\u0020Width\u0020and\u0020Height\u0020for\u0020each\u0020image,\u0020as\u0020the\u0020Figure\u0020edit\nscreen\u0020does\u0020when\u0020an\u0020image\u0020is\u0020chosen\u0020\u0028see\u0020addLibraryImageFields\u0028\u0029\u0020in\nincludes\/figures\/js\/interactive\/image\u002Dfigure\u002Dsettings.js\u0029,\u0020with\u0020the\u0020display\u0020image\u0020that\nits\u0020image\u0020picker\u0020gets\u0020from\u0020graphic_data_carousel_display_image\u0028\u0029.",
+            "url": "classes/Graphic-Data-Tutorial-Content.html#method_fill_tutorial_image_arguments"
+        },                {
+            "fqsen": "\\Graphic_Data_Tutorial_Content\u003A\u003Aget_tutorial_figure_attachment\u0028\u0029",
+            "name": "get_tutorial_figure_attachment",
+            "summary": "Copies\u0020a\u0020tutorial\u0020image\u0020into\u0020the\u0020Media\u0020Library\u0020once\u0020per\u0020instance,\u0020and\u0020returns\u0020its\nattachment\u0020ID.",
+            "url": "classes/Graphic-Data-Tutorial-Content.html#method_get_tutorial_figure_attachment"
+        },                {
             "fqsen": "\\Graphic_Data_Tutorial_Content\u003A\u003Acreate_tutorial_about_page\u0028\u0029",
             "name": "create_tutorial_about_page",
             "summary": "Create\u0020an\u0020example\u0020about\u0020page\u0020for\u0020the\u0020tutorial,\u0020if\u0020such\u0020a\u0020page\u0020does\u0020not\u0020already\u0020exist.",
@@ -4116,135 +4201,25 @@ Search.appendIndex(
             "summary": "Copies\u0020an\u0020image\u0020file\u0020from\u0020the\u0020plugin\u0020directory\u0020to\u0020the\u0020WordPress\u0020media\u0020library.",
             "url": "classes/Graphic-Data-Tutorial-Content.html#method_copy_image_to_media_library"
         },                {
-            "fqsen": "\\Graphic_Data_Tutorial_Figure_Preview",
-            "name": "Graphic_Data_Tutorial_Figure_Preview",
-            "summary": "Class\u0020Graphic_Data_Tutorial_Figure_Preview",
-            "url": "classes/Graphic-Data-Tutorial-Figure-Preview.html"
+            "fqsen": "\\Graphic_Data_Tutorial_Content\u003A\u003ATUTORIAL_FIGURE_TYPE_MODALS",
+            "name": "TUTORIAL_FIGURE_TYPE_MODALS",
+            "summary": "Figure\u0020types\u0020\u0028keys\u0020of\u0020figure_details.json\u0029\u0020of\u0020the\u0020interactive\u0020figure\u0020modals\u0020that\ncreate_tutorial_modals\u0028\u0029\u0020adds\u0020to\u0020each\u0020scene,\u0020in\u0020the\u0020order\u0020of\u0020those\u0020modals.\u0020These\u0020are\ndata\u0020keys,\u0020not\u0020modal\u0020titles\u003A\u0020figures\u0020are\u0020attached\u0020to\u0020modals\u0020by\u0020tutorial_id,\u0020so\u0020the\nmodal\u0020titles\u0020can\u0020change\u0020without\u0020changing\u0020these.",
+            "url": "classes/Graphic-Data-Tutorial-Content.html#constant_TUTORIAL_FIGURE_TYPE_MODALS"
         },                {
-            "fqsen": "\\Graphic_Data_Tutorial_Figure_Preview\u003A\u003Agenerate_and_save_figure_previews\u0028\u0029",
-            "name": "generate_and_save_figure_previews",
-            "summary": "Generates\u0020and\u0020saves\u0020the\u0020\u0022full_figure\u0022\u0020and\u0020\u0022figure_only\u0022\u0020standalone\u0020HTML\u0020files\nfor\u0020a\u0020figure\u0020post,\u0020and\u0020updates\u0020the\u0020associated\u0020post\u0020meta.",
-            "url": "classes/Graphic-Data-Tutorial-Figure-Preview.html#method_generate_and_save_figure_previews"
+            "fqsen": "\\Graphic_Data_Tutorial_Content\u003A\u003A\u0024tutorial_figure_attachments",
+            "name": "tutorial_figure_attachments",
+            "summary": "Media\u0020Library\u0020attachment\u0020IDs\u0020of\u0020tutorial\u0020images\u0020already\u0020copied\u0020for\u0020figures,\u0020keyed\u0020by\ninstance\u0020ID\u0020and\u0020then\u0020plugin\u002Drelative\u0020path,\u0020so\u0020that\u0020each\u0020image\u0020is\u0020copied\u0020once\u0020per\u0020instance.",
+            "url": "classes/Graphic-Data-Tutorial-Content.html#property_tutorial_figure_attachments"
         },                {
-            "fqsen": "\\Graphic_Data_Tutorial_Figure_Preview\u003A\u003Abuild_interactive_figure_data\u0028\u0029",
-            "name": "build_interactive_figure_data",
-            "summary": "PHP\u0020port\u0020of\u0020producePlotlyLineFigure\u0028\u0029\u0020\/\u0020producePlotlyBarFigure\u0028\u0029\u0020\u002B\u0020injectOverlays\u0028\u0029.",
-            "url": "classes/Graphic-Data-Tutorial-Figure-Preview.html#method_build_interactive_figure_data"
+            "fqsen": "\\Graphic_Data_Tutorial_Content\u003A\u003A\u0024tutorial_figures_by_instance",
+            "name": "tutorial_figures_by_instance",
+            "summary": "The\u0020figures\u0020that\u0020create_tutorial_figures\u0028\u0029\u0020made,\u0020by\u0020figure_details.json\u0020key,\u0020then\u0020by\nthe\u0020figure\u0027s\u0020position\u0020in\u0020that\u0020key\u0027s\u0020list,\u0020then\u0020by\u0020instance\u0020ID\u003A\u0020the\u0020first\u0020copy\u0020of\u0020the\nfigure\u0020in\u0020each\u0020instance.\u0020Used\u0020to\u0020put\u0020figures\u0020on\u0020the\u0020tutorial\u0020pages.",
+            "url": "classes/Graphic-Data-Tutorial-Content.html#property_tutorial_figures_by_instance"
         },                {
-            "fqsen": "\\Graphic_Data_Tutorial_Figure_Preview\u003A\u003Agenerate_figure_html\u0028\u0029",
-            "name": "generate_figure_html",
-            "summary": "PHP\u0020port\u0020of\u0020createFigureHtml\u0028\u0029\u0020\u0028admin\/js\/figure\u002Dhtml.js\u0029.",
-            "url": "classes/Graphic-Data-Tutorial-Figure-Preview.html#method_generate_figure_html"
-        },                {
-            "fqsen": "\\Graphic_Data_Tutorial_Figure_Preview\u003A\u003Abuild_image_figure_html\u0028\u0029",
-            "name": "build_image_figure_html",
-            "summary": "PHP\u0020port\u0020of\u0020buildImageFigureHTML\u0028\u0029\u0020\u0028Internal\/External\u0020figure\u0020types\u0029.",
-            "url": "classes/Graphic-Data-Tutorial-Figure-Preview.html#method_build_image_figure_html"
-        },                {
-            "fqsen": "\\Graphic_Data_Tutorial_Figure_Preview\u003A\u003Abuild_interactive_figure_html\u0028\u0029",
-            "name": "build_interactive_figure_html",
-            "summary": "PHP\u0020port\u0020of\u0020buildInteractiveFigureHTML\u0028\u0029.",
-            "url": "classes/Graphic-Data-Tutorial-Figure-Preview.html#method_build_interactive_figure_html"
-        },                {
-            "fqsen": "\\Graphic_Data_Tutorial_Figure_Preview\u003A\u003Abuild_code_figure_html\u0028\u0029",
-            "name": "build_code_figure_html",
-            "summary": "PHP\u0020port\u0020of\u0020buildCodeFigureHTML\u0028\u0029.",
-            "url": "classes/Graphic-Data-Tutorial-Figure-Preview.html#method_build_code_figure_html"
-        },                {
-            "fqsen": "\\Graphic_Data_Tutorial_Figure_Preview\u003A\u003Asave_figure_html_file\u0028\u0029",
-            "name": "save_figure_html_file",
-            "summary": "Writes\u0020a\u0020generated\u0020figure\u0020HTML\u0020string\u0020to\u0020disk\u0020and\u0020updates\u0020upload\u002Drelated\u0020post\u0020meta.",
-            "url": "classes/Graphic-Data-Tutorial-Figure-Preview.html#method_save_figure_html_file"
-        },                {
-            "fqsen": "\\Graphic_Data_Tutorial_Figure_Preview\u003A\u003Aescape_html\u0028\u0029",
-            "name": "escape_html",
-            "summary": "PHP\u0020port\u0020of\u0020escapeHtml\u0028\u0029.",
-            "url": "classes/Graphic-Data-Tutorial-Figure-Preview.html#method_escape_html"
-        },                {
-            "fqsen": "\\Graphic_Data_Tutorial_Figure_Preview\u003A\u003Asafe_url\u0028\u0029",
-            "name": "safe_url",
-            "summary": "PHP\u0020port\u0020of\u0020safeUrl\u0028\u0029.",
-            "url": "classes/Graphic-Data-Tutorial-Figure-Preview.html#method_safe_url"
-        },                {
-            "fqsen": "\\Graphic_Data_Tutorial_Figure_Preview\u003A\u003Asafe_image_url\u0028\u0029",
-            "name": "safe_image_url",
-            "summary": "PHP\u0020port\u0020of\u0020safeImageUrl\u0028\u0029.",
-            "url": "classes/Graphic-Data-Tutorial-Figure-Preview.html#method_safe_image_url"
-        },                {
-            "fqsen": "\\Graphic_Data_Tutorial_Figure_Preview\u003A\u003Aserialize_for_script\u0028\u0029",
-            "name": "serialize_for_script",
-            "summary": "PHP\u0020port\u0020of\u0020serializeForScript\u0028\u0029.",
-            "url": "classes/Graphic-Data-Tutorial-Figure-Preview.html#method_serialize_for_script"
-        },                {
-            "fqsen": "\\Graphic_Data_Tutorial_Figure_Preview\u003A\u003Abuild_information_link\u0028\u0029",
-            "name": "build_information_link",
-            "summary": "PHP\u0020port\u0020of\u0020buildInformationLink\u0028\u0029.",
-            "url": "classes/Graphic-Data-Tutorial-Figure-Preview.html#method_build_information_link"
-        },                {
-            "fqsen": "\\Graphic_Data_Tutorial_Figure_Preview\u003A\u003Aget_info_value\u0028\u0029",
-            "name": "get_info_value",
-            "summary": "PHP\u0020port\u0020of\u0020getInfoValue\u0028\u0029.\u0020Returns\u0020the\u0020first\u0020populated\u0020property\u0020found\u0020in\u0020\u0024info_obj.",
-            "url": "classes/Graphic-Data-Tutorial-Figure-Preview.html#method_get_info_value"
-        },                {
-            "fqsen": "\\Graphic_Data_Tutorial_Figure_Preview\u003A\u003Aflatten_interactive_arguments\u0028\u0029",
-            "name": "flatten_interactive_arguments",
-            "summary": "Flattens\u0020figure_interactive_arguments\u0027\u0020\u005B\u005Bkey,\u0020value\u005D,\u0020...\u005D\u0020pairs\u0020into\u0020an\u0020assoc\u0020array,\nmatching\u0020JS\u0027s\u0020Object.fromEntries\u0028JSON.parse\u0028interactive_arguments\u0029\u0029.",
-            "url": "classes/Graphic-Data-Tutorial-Figure-Preview.html#method_flatten_interactive_arguments"
-        },                {
-            "fqsen": "\\Graphic_Data_Tutorial_Figure_Preview\u003A\u003Adefault_plotly_config\u0028\u0029",
-            "name": "default_plotly_config",
-            "summary": "Default\u0020Plotly\u0020config\u0020object,\u0020identical\u0020for\u0020line\u0020and\u0020bar\u0020charts.",
-            "url": "classes/Graphic-Data-Tutorial-Figure-Preview.html#method_default_plotly_config"
-        },                {
-            "fqsen": "\\Graphic_Data_Tutorial_Figure_Preview\u003A\u003Abuild_line_chart_traces_and_layout\u0028\u0029",
-            "name": "build_line_chart_traces_and_layout",
-            "summary": "PHP\u0020port\u0020of\u0020producePlotlyLineFigure\u0028\u0029\u0027s\u0020trace\/layout\u0020construction.",
-            "url": "classes/Graphic-Data-Tutorial-Figure-Preview.html#method_build_line_chart_traces_and_layout"
-        },                {
-            "fqsen": "\\Graphic_Data_Tutorial_Figure_Preview\u003A\u003Abuild_bar_chart_traces_and_layout\u0028\u0029",
-            "name": "build_bar_chart_traces_and_layout",
-            "summary": "PHP\u0020port\u0020of\u0020producePlotlyBarFigure\u0028\u0029\u0027s\u0020trace\/layout\u0020construction.",
-            "url": "classes/Graphic-Data-Tutorial-Figure-Preview.html#method_build_bar_chart_traces_and_layout"
-        },                {
-            "fqsen": "\\Graphic_Data_Tutorial_Figure_Preview\u003A\u003Ainject_overlays\u0028\u0029",
-            "name": "inject_overlays",
-            "summary": "PHP\u0020port\u0020of\u0020injectOverlays\u0028\u0029.\u0020Mutates\u0020\u0024layout\u0020by\u0020reference\u0020\u0028axis\u0020types,\u0020shapes\u0029\u0020and\nreturns\u0020the\u0020overlay\u0020traces\u0020array\u0020\u0028evaluation\u002Dperiod\u0020shading,\u0020event\u002Dmarker\u0020lines\u0029.",
-            "url": "classes/Graphic-Data-Tutorial-Figure-Preview.html#method_inject_overlays"
-        },                {
-            "fqsen": "\\Graphic_Data_Tutorial_Figure_Preview\u003A\u003Acompute_standard_deviation\u0028\u0029",
-            "name": "compute_standard_deviation",
-            "summary": "PHP\u0020port\u0020of\u0020computeStandardDeviation\u0028\u0029.",
-            "url": "classes/Graphic-Data-Tutorial-Figure-Preview.html#method_compute_standard_deviation"
-        },                {
-            "fqsen": "\\Graphic_Data_Tutorial_Figure_Preview\u003A\u003Acompute_percentile\u0028\u0029",
-            "name": "compute_percentile",
-            "summary": "PHP\u0020port\u0020of\u0020computePercentile\u0028\u0029.",
-            "url": "classes/Graphic-Data-Tutorial-Figure-Preview.html#method_compute_percentile"
-        },                {
-            "fqsen": "\\Graphic_Data_Tutorial_Figure_Preview\u003A\u003Amean_treating_na_as_zero\u0028\u0029",
-            "name": "mean_treating_na_as_zero",
-            "summary": "Mean\u0020of\u0020\u0024values,\u0020treating\u0020null\/\u0027\u0027\/case\u002Dinsensitive\u002D\u0022NA\u0022\/non\u002Dnumeric\u0020entries\u0020as\u00200\u0020in\u0020the\nnumerator\u0020while\u0020excluding\u0020only\u0020null\u0020and\u0020the\u0020exact\u0020literal\u0020\u0022NA\u0022\u0020from\u0020the\u0020denominator.",
-            "url": "classes/Graphic-Data-Tutorial-Figure-Preview.html#method_mean_treating_na_as_zero"
-        },                {
-            "fqsen": "\\Graphic_Data_Tutorial_Figure_Preview\u003A\u003Afilter_out_empty_string\u0028\u0029",
-            "name": "filter_out_empty_string",
-            "summary": "PHP\u0020port\u0020of\u0020the\u0020repeated\u0020\u0060.filter\u0028item\u0020\u003D\u003E\u0020item\u0020\u0021\u003D\u003D\u0020\u0022\u0022\u0029\u0060\u0020pattern.",
-            "url": "classes/Graphic-Data-Tutorial-Figure-Preview.html#method_filter_out_empty_string"
-        },                {
-            "fqsen": "\\Graphic_Data_Tutorial_Figure_Preview\u003A\u003Alighten_color\u0028\u0029",
-            "name": "lighten_color",
-            "summary": "PHP\u0020port\u0020of\u0020the\u0020\u0060lightenColor\u0028\u0029\u0060\u0020helper\u0020in\u0020plotly\u002Dbar.js.",
-            "url": "classes/Graphic-Data-Tutorial-Figure-Preview.html#method_lighten_color"
-        },                {
-            "fqsen": "\\Graphic_Data_Tutorial_Figure_Preview\u003A\u003Ajs_parse_float\u0028\u0029",
-            "name": "js_parse_float",
-            "summary": "Approximates\u0020JS\u0027s\u0020parseFloat\u0028\u0029\u003A\u0020parses\u0020a\u0020leading\u0020numeric\u0020portion\u0020of\u0020a\u0020string,\u0020or\u0020returns\nnull\u0020\u0028JSON.stringify\u0028NaN\u0029\u0020serializes\u0020to\u0020null\u0020in\u0020JS,\u0020so\u0020null\u0020is\u0020the\u0020faithful\u0020equivalent\u0029.",
-            "url": "classes/Graphic-Data-Tutorial-Figure-Preview.html#method_js_parse_float"
-        },                {
-            "fqsen": "\\Graphic_Data_Tutorial_Figure_Preview\u003A\u003Ajs_parse_int\u0028\u0029",
-            "name": "js_parse_int",
-            "summary": "Approximates\u0020JS\u0027s\u0020parseInt\u0028value,\u002010\u0029.\u0020Returns\u0020null\u0020\u0028JSON\u002Dequivalent\u0020of\u0020NaN\u0029\u0020when\u0020the\nvalue\u0020has\u0020no\u0020leading\u0020integer\u0020portion.",
-            "url": "classes/Graphic-Data-Tutorial-Figure-Preview.html#method_js_parse_int"
+            "fqsen": "\\Graphic_Data_Tutorial_Content\u003A\u003A\u0024tutorial_page_image_id",
+            "name": "tutorial_page_image_id",
+            "summary": "Attachment\u0020ID\u0020of\u0020the\u0020image\u0020at\u0020the\u0020top\u0020of\u0020the\u0020tutorial\u0020pages.",
+            "url": "classes/Graphic-Data-Tutorial-Content.html#property_tutorial_page_image_id"
         },                {
             "fqsen": "\\Graphic_Data_Plugin",
             "name": "Graphic_Data_Plugin",
@@ -4290,6 +4265,11 @@ Search.appendIndex(
             "name": "version",
             "summary": "The\u0020current\u0020version\u0020of\u0020the\u0020plugin.",
             "url": "classes/Graphic-Data-Plugin.html#property_version"
+        },                {
+            "fqsen": "\\graphic_data_carousel_display_image\u0028\u0029",
+            "name": "graphic_data_carousel_display_image",
+            "summary": "The\u0020display\u002Dsize\u0020copy\u0020of\u0020a\u0020Media\u0020Library\u0020image,\u0020as\u0020the\u0020Figure\u0020edit\u0020screen\u0027s\nimage\u0020picker\u0020uses\u0020it\u0020for\u0020sliders\u0020and\u0020image\u0020galleries\u003A\u0020the\u0020image\u0020at\u0020most\n2,048\u0020pixels\u0020on\u0020its\u0020longest\u0020edge\u0020\u0028made\u0020now\u0020if\u0020the\u0020image\u0020is\u0020larger\u0020and\u0020has\u0020no\nsuch\u0020copy\u0020yet\u0029,\u0020and\u0020its\u0020responsive\u0020candidates\u0020up\u0020to\u0020that\u0020size.",
+            "url": "namespaces/default.html#function_graphic_data_carousel_display_image"
         },                {
             "fqsen": "\\Graphic_Data_Analytics_Client",
             "name": "Graphic_Data_Analytics_Client",

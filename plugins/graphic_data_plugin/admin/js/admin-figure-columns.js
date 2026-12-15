@@ -4,12 +4,12 @@
 function figureInstanceChange() {
 	const figureInstanceValue =
 		document.getElementById('figure_instance').value;
-	const figure_scene = document.getElementById('figure_scene');
-	figure_scene.innerHTML = null;
-	const figure_scene_first_option = document.createElement('option');
-	figure_scene_first_option.value = '';
-	figure_scene_first_option.text = 'All Scenes';
-	figure_scene.appendChild(figure_scene_first_option);
+	const figureScene = document.getElementById('figure_scene');
+	figureScene.innerHTML = null;
+	const figureSceneFirstOption = document.createElement('option');
+	figureSceneFirstOption.value = '';
+	figureSceneFirstOption.text = 'All Scenes';
+	figureScene.appendChild(figureSceneFirstOption);
 
 	if (figureInstanceValue !== '') {
 		const protocol = window.location.protocol;
@@ -30,27 +30,27 @@ function figureInstanceChange() {
 					const optionScene = document.createElement('option');
 					optionScene.value = targetRow.id;
 					optionScene.text = targetRow.title.rendered;
-					figure_scene.appendChild(optionScene);
+					figureScene.appendChild(optionScene);
 				});
 			})
 			.catch((err) => {
 				console.error(err);
 			});
 	}
-	figure_scene_change();
+	figureSceneChange();
 }
 
 // change contents of Icons dropdown filter based on scene
-function figure_scene_change() {
-	const figure_scene_value = document.getElementById('figure_scene').value;
-	const figure_icon = document.getElementById('figure_icon');
-	figure_icon.innerHTML = null;
-	const figure_icon_first_option = document.createElement('option');
-	figure_icon_first_option.value = '';
-	figure_icon_first_option.text = 'All Icons';
-	figure_icon.appendChild(figure_icon_first_option);
+function figureSceneChange() {
+	const figureSceneValue = document.getElementById('figure_scene').value;
+	const figureIcon = document.getElementById('figure_icon');
+	figureIcon.innerHTML = null;
+	const figureIconFirstOption = document.createElement('option');
+	figureIconFirstOption.value = '';
+	figureIconFirstOption.text = 'All Icons';
+	figureIcon.appendChild(figureIconFirstOption);
 
-	if (figure_scene_value !== '') {
+	if (figureSceneValue !== '') {
 		const protocol = window.location.protocol;
 		const host = window.location.host;
 		const restURL =
@@ -58,7 +58,7 @@ function figure_scene_change() {
 			'//' +
 			host +
 			'/wp-json/wp/v2/modal?_fields=id,title&icon_function=Modal&modal_scene=' +
-			figure_scene_value;
+			figureSceneValue;
 		fetch(restURL)
 			.then((response) => response.json())
 			.then((data) => {
@@ -70,7 +70,7 @@ function figure_scene_change() {
 					optionIcon.value = targetRow.id;
 
 					optionIcon.text = targetRow.title.rendered;
-					figure_icon.appendChild(optionIcon);
+					figureIcon.appendChild(optionIcon);
 				});
 			})
 			.catch((err) => {
@@ -85,5 +85,5 @@ document.addEventListener('DOMContentLoaded', function () {
 		.addEventListener('change', figureInstanceChange);
 	document
 		.getElementById('figure_scene')
-		.addEventListener('change', figure_scene_change);
+		.addEventListener('change', figureSceneChange);
 });

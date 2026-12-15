@@ -17,7 +17,8 @@ module.exports = {
 			{ test: /\.svg$/, dependency: 'url', type: 'asset/inline' },
 			// Webpack applies every matching rule, so keep the SVG-to-React rule off these.
 			...defaultConfig.module.rules.map((rule) =>
-				String(rule.test) === String(/\.svg$/) && rule.type === 'javascript/auto'
+				String(rule.test) === String(/\.svg$/) &&
+				rule.type === 'javascript/auto'
 					? { ...rule, dependency: { not: ['url'] } }
 					: rule
 			),

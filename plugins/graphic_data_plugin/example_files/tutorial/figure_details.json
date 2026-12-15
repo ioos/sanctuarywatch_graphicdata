@@ -6,7 +6,7 @@
             "figure_order": 1,
             "figure_path": "Internal",
             "figure_image": "example_files/tutorial/tutorial_image2.jpg",
-            "figure_caption_short": "Within Graphic Data, Modals contain Figures. You are looking at an example of a Figure right here. To edit this Figure, just select this figure in the WordPress admin dashboard (Figures are in the left-most column of the dashboard). This modal is all about images and this particular figure shows a picture of our fabulous space future, courtesy of the imagination of the 1970s.",
+            "figure_caption_short": "Within Graphic Data, Modals contain Figures. You are looking at an example of a Figure right here. To see how this figure is put together, click the Edit Figure link that is above and to the right. This modal is all about images and this particular figure shows a picture of our fabulous space future, courtesy of the imagination of the 1970s.",
             "figure_caption_long": "In addition to a shorter caption, you can add more detail in this longer caption. You'll notice above in the gray bar that there is a link (the data link) and you have the option for an additional link (the science link). Image credit: <a href='https://www.flickr.com/photos/nasacommons/14052998066/in/album-72157644439092941' target='_blank'>NASA/Ames Research Center/Rick Guidice</a>.",
             "figure_science_info": {
                 "figure_science_link_text": "",
@@ -60,7 +60,7 @@
             "figure_order": 1,
             "figure_path": "Code",
             "figure_code": "<iframe style=\"width: 100%; height: auto; aspect-ratio: 16 / 9;\" src=\"https://www.youtube.com/embed/mhfrL9ku1uA?si=37T91dTbcEfrja48\" title=\"YouTube video player\" frameborder=\"0\" allow=\"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share\" referrerpolicy=\"strict-origin-when-cross-origin\" allowfullscreen></iframe>",
-            "figure_caption_short": "Within Graphic Data, Modals contain Figures. You are looking at an example of a Figure right here. To edit this Figure, just select this figure in the WordPress admin dashboard (Figures are in the left-most column of the dashboard). If there is to be a space colony on Mars, Arnold Schwarzenegger must be on it. Hence, this clip from the classic movie Total Recall (the good original, not the bad remake). The video option is a just special case of the code block figure.",
+            "figure_caption_short": "Within Graphic Data, Modals contain Figures. You are looking at an example of a Figure right here. To see how this figure is put together, click the Edit Figure link that is above and to the right. If there is to be a space colony on Mars, Arnold Schwarzenegger must be on it. Hence, this clip from the classic movie Total Recall (the good original, not the bad remake). The video option is a just special case of the code block figure.",
             "figure_caption_long": "Unlike the other figures in this tutorial, you'll notice that there is no gray bar above this one. That is because both the science and data links contained within the gray bar are optional.",
             "figure_science_info": {
                 "figure_science_link_text": "",
@@ -93,13 +93,13 @@
     ],
     "Interactive Bar Chart": [
         {
-            "title": "Interactive Bar Chart",
+            "title": "Visits from Seven Alien Civilizations, 2870 to 3024",
             "figure_tab": 1,
             "figure_order": 1,
             "figure_path": "Interactive",
             "figure_interactive_arguments": [["graphType","Plotly bar graph"],["showGrid",""],["graphTicks",""],["XAxisTitle","Year"],["XAxisLowBound",""],["XAxisHighBound",""],["YAxisTitle","Alien Visitation"],["YAxisLowBound",""],["YAxisHighBound",""],["NumberOfBars","7"],["XAxisFormat","YYYY"],["StackedBarColumns","on"],["XAxis","Year"],["Bar1","Sorox_Palatinate"],["Bar1Title","Sorox Palatinate"],["Bar1Color","#0c7d83"],["Bar1FillType",""],["Bar1Legend","on"],["Bar1Mean",""],["Bar1MeanField","auto"],["Bar1ErrorBars",""],["Bar1ErrorBarsInputValues","auto"],["Bar1ErrorBarsColor","#000000"],["Bar1Percentiles",""],["Bar1Stacked",""],["Bar1StackedSeparatorLineColor","#000000"],["Bar2","Proxima_Centuri_B"],["Bar2Title","Proxima Centuri B"],["Bar2Color","#ab6426"],["Bar2FillType",""],["Bar2Legend","on"],["Bar2Mean",""],["Bar2MeanField","auto"],["Bar2ErrorBars",""],["Bar2ErrorBarsInputValues","auto"],["Bar2ErrorBarsColor","#000000"],["Bar2Percentiles",""],["Bar2Stacked",""],["Bar2StackedSeparatorLineColor","#000000"],["Bar3","Wolf_359"],["Bar3Title","Wolf 359"],["Bar3Color","#91b027"],["Bar3FillType","/"],["Bar3Legend","on"],["Bar3Mean",""],["Bar3MeanField","auto"],["Bar3ErrorBars",""],["Bar3ErrorBarsInputValues","auto"],["Bar3ErrorBarsColor","#000000"],["Bar3Percentiles",""],["Bar3Stacked",""],["Bar3StackedSeparatorLineColor","#000000"],["Bar4","Keplox_Imperium"],["Bar4Title","Keplox Imperium"],["Bar4Color","#91b027"],["Bar4FillType",""],["Bar4Legend","on"],["Bar4Mean",""],["Bar4MeanField","auto"],["Bar4ErrorBars",""],["Bar4ErrorBarsInputValues","auto"],["Bar4ErrorBarsColor","#000000"],["Bar4Percentiles",""],["Bar4Stacked",""],["Bar4StackedSeparatorLineColor","#000000"],["Bar5","Zeta_Empire"],["Bar5Title","Zeta Empire"],["Bar5Color","#deda6e"],["Bar5FillType",""],["Bar5Legend","on"],["Bar5Mean",""],["Bar5MeanField","auto"],["Bar5ErrorBars",""],["Bar5ErrorBarsInputValues","auto"],["Bar5ErrorBarsColor","#000000"],["Bar5Percentiles",""],["Bar5Stacked",""],["Bar5StackedSeparatorLineColor","#000000"],["Bar6","Zarklon_5"],["Bar6Title","Zarklon 5"],["Bar6Color","#a7fea7"],["Bar6FillType",""],["Bar6Legend","on"],["Bar6Mean",""],["Bar6MeanField","auto"],["Bar6ErrorBars",""],["Bar6ErrorBarsInputValues","auto"],["Bar6ErrorBarsColor","#000000"],["Bar6Percentiles",""],["Bar6Stacked",""],["Bar6StackedSeparatorLineColor","#000000"],["Bar7","Arkanoid_Collective"],["Bar7Title","Arkanoid Collective"],["Bar7Color","#02dc01"],["Bar7FillType",""],["Bar7Legend","on"],["Bar7Mean",""],["Bar7MeanField","auto"],["Bar7ErrorBars",""],["Bar7ErrorBarsInputValues","auto"],["Bar7ErrorBarsColor","#000000"],["Bar7Percentiles",""],["Bar7Stacked",""],["Bar7StackedSeparatorLineColor","#000000"]],
             "uploaded_file_path": "example_files/tutorial/bar_chart",
-            "figure_caption_short": "This figure shows an example of what you can do with bar charts in Graphic Data, but there are loads of other options. To see more options, just select this figure in the WordPress admin dashboard (Figures are in the left-most column of the dashboard).",
+            "figure_caption_short": "This figure shows an example of what you can do with bar charts in Graphic Data, but there are loads of other options. To see how this figure is put together, click the Edit Figure link that is above and to the right.",
             "figure_caption_long": "Bar charts are implemented within Graphic Data using the <a href='https://plotly.com/javascript/bar-charts/' target='_blank'>Plotly Javascript library</a>.",
             "figure_science_info": {
                 "figure_science_link_text": "First Contact",
@@ -109,18 +109,54 @@
                 "figure_data_link_text": "",
                 "figure_data_link_url": ""
             }
+        },
+        {
+            "title": "Cargo Manifests of the Outer Rim Freighters",
+            "figure_tab": 2,
+            "figure_order": 1,
+            "figure_path": "Interactive",
+            "figure_interactive_arguments": [["graphType","Plotly bar graph"],["showGrid","on"],["graphTicks",""],["XAxisTitle","Freighter"],["XAxisLowBound",""],["XAxisHighBound",""],["YAxisTitle","Cargo (metric tons)"],["YAxisLowBound",""],["YAxisHighBound",""],["NumberOfBars","4"],["XAxisDataType","category"],["XAxisFormat","None"],["EvaluationPeriod",""],["EvaluationPeriodStartDate",""],["EvaluationPeriodEndDate",""],["EvaluationPeriodFillColor","#000000"],["EvaluationPeriodFillTransparency","91.8"],["EvaluationPeriodText",""],["EventMarkers",""],["EventMarkersField","1"],["EventMarkersEventAxis0","x"],["EventMarkersLineType0","solid"],["EventMarkersEventDate0",""],["EventMarkersEventYValue0",""],["EventMarkersEventText0",""],["EventMarkersEventColor0","#000000"],["StackedBarColumns","on"],["XAxis","Cargo"],["Bar1","Nostromo_II"],["Bar1Title","Nostromo II"],["Bar1Color","#1b4f72"],["Bar1FillType",""],["Bar1Legend",""],["Bar1Mean",""],["Bar1MeanField","auto"],["Bar1ErrorBars",""],["Bar1ErrorBarsType","symmetric"],["Bar1ErrorBarsInputValues","auto"],["Bar1ErrorBarsUpperInputValues","auto"],["Bar1ErrorBarsLowerInputValues","auto"],["Bar1ErrorBarsColor","#000000"],["Bar1Percentiles",""],["Bar1Stacked","on"],["Bar1StackedSeparatorLineColor","#ffffff"],["Bar2","Star_Mule"],["Bar2Title","Star Mule"],["Bar2Color","#7d3c98"],["Bar2FillType",""],["Bar2Legend",""],["Bar2Mean",""],["Bar2MeanField","auto"],["Bar2ErrorBars",""],["Bar2ErrorBarsType","symmetric"],["Bar2ErrorBarsInputValues","auto"],["Bar2ErrorBarsUpperInputValues","auto"],["Bar2ErrorBarsLowerInputValues","auto"],["Bar2ErrorBarsColor","#000000"],["Bar2Percentiles",""],["Bar2Stacked","on"],["Bar2StackedSeparatorLineColor","#ffffff"],["Bar3","Comet_Hauler"],["Bar3Title","Comet Hauler"],["Bar3Color","#b9770e"],["Bar3FillType","/"],["Bar3Legend",""],["Bar3Mean",""],["Bar3MeanField","auto"],["Bar3ErrorBars",""],["Bar3ErrorBarsType","symmetric"],["Bar3ErrorBarsInputValues","auto"],["Bar3ErrorBarsUpperInputValues","auto"],["Bar3ErrorBarsLowerInputValues","auto"],["Bar3ErrorBarsColor","#000000"],["Bar3Percentiles",""],["Bar3Stacked","on"],["Bar3StackedSeparatorLineColor","#ffffff"],["Bar4","Galactic_Goose"],["Bar4Title","Galactic Goose"],["Bar4Color","#117a65"],["Bar4FillType",""],["Bar4Legend",""],["Bar4Mean",""],["Bar4MeanField","auto"],["Bar4ErrorBars",""],["Bar4ErrorBarsType","symmetric"],["Bar4ErrorBarsInputValues","auto"],["Bar4ErrorBarsUpperInputValues","auto"],["Bar4ErrorBarsLowerInputValues","auto"],["Bar4ErrorBarsColor","#000000"],["Bar4Percentiles",""],["Bar4Stacked","on"],["Bar4StackedSeparatorLineColor","#ffffff"]],
+            "uploaded_file_path": "example_files/tutorial/bar_cargo_manifest",
+            "figure_caption_short": "Space truckers haul all sorts of strange things between the stars. Here each freighter gets a single bar, and the cargo in its hold is stacked inside that bar, one segment per type of cargo. Hover over a segment to see what it is. (We are told the Galactic Goose left port with only a few tons of tribbles.) To see how this figure is put together, click the Edit Figure link that is above and to the right.",
+            "figure_caption_long": "Bar charts are implemented within Graphic Data using the <a href='https://plotly.com/javascript/bar-charts/' target='_blank'>Plotly Javascript library</a>. This chart uses the Stack Categories by Series bar arrangement: every bar column in the data file becomes one bar, and the values in the X axis column (here, the type of cargo) become its stacked segments. Thin white separator lines mark the edges of each segment, and the Comet Hauler is drawn with a slanted line fill pattern.",
+            "figure_science_info": {
+                "figure_science_link_text": "Tribbles",
+                "figure_science_link_url": "https://en.wikipedia.org/wiki/Tribble"
+            },
+            "figure_data_info": {
+                "figure_data_link_text": "",
+                "figure_data_link_url": ""
+            }
+        },
+        {
+            "title": "Ray Gun Field Trials",
+            "figure_tab": 3,
+            "figure_order": 1,
+            "figure_path": "Interactive",
+            "figure_interactive_arguments": [["graphType","Plotly bar graph"],["showGrid","on"],["graphTicks",""],["XAxisTitle","Ray gun model"],["XAxisLowBound",""],["XAxisHighBound",""],["YAxisTitle","Effective range (meters)"],["YAxisLowBound","0"],["YAxisHighBound","700"],["NumberOfBars","3"],["XAxisDataType","category"],["XAxisFormat","None"],["EvaluationPeriod",""],["EvaluationPeriodStartDate",""],["EvaluationPeriodEndDate",""],["EvaluationPeriodFillColor","#000000"],["EvaluationPeriodFillTransparency","91.8"],["EvaluationPeriodText",""],["EventMarkers","on"],["EventMarkersField","1"],["EventMarkersEventAxis0","y"],["EventMarkersLineType0","dash"],["EventMarkersEventDate0",""],["EventMarkersEventYValue0","200"],["EventMarkersEventText0","Galactic Safety Council minimum"],["EventMarkersEventColor0","#c0392b"],["StackedBarColumns",""],["XAxis","Model"],["Bar1","Mars_Proving_Ground"],["Bar1Title","Mars Proving Ground"],["Bar1Color","#c1440e"],["Bar1FillType",""],["Bar1Legend","on"],["Bar1Mean",""],["Bar1MeanField","auto"],["Bar1ErrorBars","on"],["Bar1ErrorBarsType","symmetric"],["Bar1ErrorBarsInputValues","Mars_Error"],["Bar1ErrorBarsUpperInputValues","auto"],["Bar1ErrorBarsLowerInputValues","auto"],["Bar1ErrorBarsColor","#4a1a05"],["Bar1Percentiles",""],["Bar1Stacked",""],["Bar1StackedSeparatorLineColor","#000000"],["Bar2","Lunar_Test_Range"],["Bar2Title","Lunar Test Range"],["Bar2Color","#8e9aaf"],["Bar2FillType","."],["Bar2Legend","on"],["Bar2Mean",""],["Bar2MeanField","auto"],["Bar2ErrorBars","on"],["Bar2ErrorBarsType","asymmetric"],["Bar2ErrorBarsInputValues","auto"],["Bar2ErrorBarsUpperInputValues","Lunar_Error_Upper"],["Bar2ErrorBarsLowerInputValues","Lunar_Error_Lower"],["Bar2ErrorBarsColor","#2e3440"],["Bar2Percentiles",""],["Bar2Stacked",""],["Bar2StackedSeparatorLineColor","#000000"],["Bar3","Venus_Cloud_Station"],["Bar3Title","Venus Cloud Station"],["Bar3Color","#e8b04b"],["Bar3FillType","x"],["Bar3Legend","on"],["Bar3Mean",""],["Bar3MeanField","auto"],["Bar3ErrorBars",""],["Bar3ErrorBarsType","symmetric"],["Bar3ErrorBarsInputValues","auto"],["Bar3ErrorBarsUpperInputValues","auto"],["Bar3ErrorBarsLowerInputValues","auto"],["Bar3ErrorBarsColor","#000000"],["Bar3Percentiles",""],["Bar3Stacked",""],["Bar3StackedSeparatorLineColor","#000000"]],
+            "uploaded_file_path": "example_files/tutorial/bar_ray_gun_trials",
+            "figure_caption_short": "Before any ray gun reaches the shelves of your local space outfitter, it has to survive field trials at three proving grounds. The bars for each model sit side by side, the dashed line marks the minimum range required by the Galactic Safety Council, and the whiskers show how much each result could be off. The Tickle Beam is still awaiting approval. To see how this figure is put together, click the Edit Figure link that is above and to the right.",
+            "figure_caption_long": "Bar charts are implemented within Graphic Data using the <a href='https://plotly.com/javascript/bar-charts/' target='_blank'>Plotly Javascript library</a>. The bars here are arranged side by side, with the X axis treated as categories so that the models keep the order they have in the data file. The Mars results have symmetric error bars, read from a column in the data file. Results from the Moon have asymmetric error bars (low gravity makes long shots overshoot more than they fall short), read from separate columns for the upper and lower errors. The safety minimum is an event marker on the Y axis, and each proving ground has its own fill pattern.",
+            "figure_science_info": {
+                "figure_science_link_text": "Raygun",
+                "figure_science_link_url": "https://en.wikipedia.org/wiki/Raygun"
+            },
+            "figure_data_info": {
+                "figure_data_link_text": "",
+                "figure_data_link_url": ""
+            }
         }
     ],
     "Interactive Line Chart": [
     {
-        "title": "Interactive Line Chart",
+        "title": "Invasion Threat from Seven Alien Civilizations, 3002 to 3024",
         "figure_tab": 1,
         "figure_order": 1,
         "figure_path": "Interactive",
         "figure_interactive_arguments": [["graphType","Plotly line graph (time series)"],["showGrid",""],["graphTicks",""],["XAxisTitle",""],["XAxisLowBound",""],["XAxisHighBound",""],["YAxisTitle","Invasion threat"],["YAxisLowBound","0"],["YAxisHighBound","100"],["NumberOfLines","7"],["XAxisFormat","YYYY"],["EvaluationPeriod",""],["EvaluationPeriodStartDate",""],["EvaluationPeriodEndDate",""],["EvaluationPeriodFillColor","#000000"],["EvaluationPeriodText",""],["EventMarkers",""],["EventMarkersField","1"],["EventMarkersEventAxis0","x"],["EventMarkersEventDate0",""],["EventMarkersEventYValue0",""],["EventMarkersEventText0",""],["EventMarkersEventColor0","#000000"],["XAxis","Date"],["Line1","Zarklon_5"],["Line1Title","Zarklon 5"],["Line1Color","#003087"],["Line1LineType","solid"],["Line1MarkerType","circle"],["Line1MarkerSize","10"],["Line1Legend","on"],["Line1ConnectGaps",""],["Line1Mean",""],["Line1MeanField","auto"],["Line1StdDev",""],["Line1StdDevInputValues","auto"],["Line1StdDevColor","#000000"],["Line1ErrorBars",""],["Line1ErrorBarsInputValues","auto"],["Line1ErrorBarsColor","#000000"],["Line1Percentiles",""],["Line2","Proxima_Centuri_B"],["Line2Title","Proxima Centuri B"],["Line2Color","#0fa6b8"],["Line2LineType","solid"],["Line2MarkerType","square"],["Line2MarkerSize","10"],["Line2Legend","on"],["Line2ConnectGaps",""],["Line2Mean",""],["Line2MeanField","auto"],["Line2StdDev",""],["Line2StdDevInputValues","auto"],["Line2StdDevColor","#000000"],["Line2ErrorBars",""],["Line2ErrorBarsInputValues","auto"],["Line2ErrorBarsColor","#000000"],["Line2Percentiles",""],["Line3","Zeta_Empire"],["Line3Title","Zeta Empire"],["Line3Color","#9c4a92"],["Line3LineType","solid"],["Line3MarkerType","diamond"],["Line3MarkerSize","10"],["Line3Legend","on"],["Line3ConnectGaps",""],["Line3Mean",""],["Line3MeanField","auto"],["Line3StdDev",""],["Line3StdDevInputValues","auto"],["Line3StdDevColor","#000000"],["Line3ErrorBars",""],["Line3ErrorBarsInputValues","auto"],["Line3ErrorBarsColor","#000000"],["Line3Percentiles",""],["Line4","Arkanoid_Collective"],["Line4Title","Arkanoid Collective"],["Line4Color","#ff7f00"],["Line4LineType","solid"],["Line4MarkerType","cross"],["Line4MarkerSize","10"],["Line4Legend","on"],["Line4ConnectGaps",""],["Line4Mean",""],["Line4MeanField","auto"],["Line4StdDev",""],["Line4StdDevInputValues","auto"],["Line4StdDevColor","#000000"],["Line4ErrorBars",""],["Line4ErrorBarsInputValues","auto"],["Line4ErrorBarsColor","#000000"],["Line4Percentiles",""],["Line5","Keplox_Imperium"],["Line5Title","Keplox Imperium"],["Line5Color","#61a021"],["Line5LineType","solid"],["Line5MarkerType","x"],["Line5MarkerSize","10"],["Line5Legend","on"],["Line5ConnectGaps",""],["Line5Mean",""],["Line5MeanField","auto"],["Line5StdDev",""],["Line5StdDevInputValues","auto"],["Line5StdDevColor","#000000"],["Line5ErrorBars",""],["Line5ErrorBarsInputValues","auto"],["Line5ErrorBarsColor","#000000"],["Line5Percentiles",""],["Line6","Wolf_359"],["Line6Title","Wolf 359"],["Line6Color","#5761c0"],["Line6LineType","solid"],["Line6MarkerType","triangle-up"],["Line6MarkerSize","10"],["Line6Legend","on"],["Line6ConnectGaps",""],["Line6Mean",""],["Line6MeanField","auto"],["Line6StdDev",""],["Line6StdDevInputValues","auto"],["Line6StdDevColor","#000000"],["Line6ErrorBars",""],["Line6ErrorBarsInputValues","auto"],["Line6ErrorBarsColor","#000000"],["Line6Percentiles",""],["Line7","Sorox_Palatinate"],["Line7Title","Sorox Palatinate"],["Line7Color","#b08c1f"],["Line7LineType","solid"],["Line7MarkerType","triangle-down"],["Line7MarkerSize","10"],["Line7Legend","on"],["Line7ConnectGaps",""],["Line7Mean",""],["Line7MeanField","auto"],["Line7StdDev",""],["Line7StdDevInputValues","auto"],["Line7StdDevColor","#000000"],["Line7ErrorBars",""],["Line7ErrorBarsInputValues","auto"],["Line7ErrorBarsColor","#000000"],["Line7Percentiles",""]],
         "uploaded_file_path": "example_files/tutorial/line_chart",
-        "figure_caption_short": "This figure shows an example of what you can do with line charts in Graphic Data, but there are loads of other options. To see more options, just select this figure in the WordPress admin dashboard (Figures are in the left-most column of the dashboard).",
-        "figure_caption_long": "Bar charts are implemented within Graphic Data using the <a href='https://plotly.com/javascript/line-charts/' target='_blank'>Plotly Javascript library</a>.",
+        "figure_caption_short": "This figure shows an example of what you can do with line charts in Graphic Data, but there are loads of other options. To see how this figure is put together, click the Edit Figure link that is above and to the right.",
+        "figure_caption_long": "Line charts are implemented within Graphic Data using the <a href='https://plotly.com/javascript/line-charts/' target='_blank'>Plotly Javascript library</a>.",
         "figure_science_info": {
             "figure_science_link_text": "Alien Invasion",
             "figure_science_link_url": "https://en.wikipedia.org/wiki/Alien_invasion"
@@ -129,6 +165,1393 @@
             "figure_data_link_text": "",
             "figure_data_link_url": ""
         }
+    },
+    {
+        "title": "Listening for Aliens: The Wow! Signal",
+        "figure_tab": 2,
+        "figure_order": 1,
+        "figure_path": "Interactive",
+        "figure_interactive_arguments": [["graphType","Plotly line graph (time series)"],["showGrid",""],["graphTicks",""],["XAxisTitle","Night of observation"],["XAxisLowBound",""],["XAxisHighBound",""],["YAxisTitle","Signal strength (sigma)"],["YAxisLowBound","0"],["YAxisHighBound","35"],["NumberOfLines","2"],["XAxisFormat","YYYY-MM-DD"],["EvaluationPeriod",""],["EvaluationPeriodStartDate",""],["EvaluationPeriodEndDate",""],["EvaluationPeriodFillColor","#000000"],["EvaluationPeriodFillTransparency","91.8"],["EvaluationPeriodText",""],["EvaluationPeriodPercentileStatus",""],["EvaluationPeriodSlope",""],["EvaluationPeriodTrendPosition","below"],["EventMarkers","on"],["EventMarkersField","2"],["EventMarkersEventAxis0","x"],["EventMarkersLineType0","dashdot"],["EventMarkersEventDate0","1977-08-15"],["EventMarkersEventYValue0",""],["EventMarkersEventText0","The Wow! signal"],["EventMarkersEventColor0","#6c3483"],["EventMarkersEventAxis1","y"],["EventMarkersLineType1","dot"],["EventMarkersEventDate1",""],["EventMarkersEventYValue1","20"],["EventMarkersEventText1","Alien detection threshold"],["EventMarkersEventColor1","#c0392b"],["XAxis","Date"],["Line1","Channel_2"],["Line1Title","Channel 2"],["Line1Color","#e67e22"],["Line1LineType","solid"],["Line1MarkerType","star"],["Line1MarkerSize","10"],["Line1RemoveLine",""],["Line1Legend","on"],["Line1ConnectGaps",""],["Line1Mean","on"],["Line1MeanField","auto"],["Line1StdDev",""],["Line1StdDevInputValues","auto"],["Line1StdDevColor","#000000"],["Line1ErrorBars","on"],["Line1ErrorBarsType","asymmetric"],["Line1ErrorBarsInputValues","auto"],["Line1ErrorBarsUpperInputValues","Channel_2_Upper"],["Line1ErrorBarsLowerInputValues","Channel_2_Lower"],["Line1ErrorBarsColor","#a04000"],["Line1Percentiles",""],["Line2","Channel_7"],["Line2Title","Channel 7 (background)"],["Line2Color","#16a085"],["Line2LineType","solid"],["Line2MarkerType","hexagon"],["Line2MarkerSize","8"],["Line2RemoveLine","on"],["Line2Legend","on"],["Line2ConnectGaps",""],["Line2Mean",""],["Line2MeanField","auto"],["Line2StdDev","on"],["Line2StdDevInputValues","auto"],["Line2StdDevColor","#16a085"],["Line2ErrorBars",""],["Line2ErrorBarsType","symmetric"],["Line2ErrorBarsInputValues","auto"],["Line2ErrorBarsUpperInputValues","auto"],["Line2ErrorBarsLowerInputValues","auto"],["Line2ErrorBarsColor","#000000"],["Line2Percentiles",""]],
+        "uploaded_file_path": "example_files/tutorial/line_wow_signal",
+        "figure_caption_short": "On the night of August 15, 1977, the Big Ear radio telescope in Ohio picked up a signal so strong that an astronomer circled it on the printout and wrote \"Wow!\" next to it. Was it aliens? This chart plots nightly readings on two channels, with event markers for the date of the signal and for our (entirely unofficial) alien detection threshold. The gap in late August is when the telescope was down for repairs. To see how this figure is put together, click the Edit Figure link that is above and to the right.",
+        "figure_caption_long": "Line charts are implemented within Graphic Data using the <a href='https://plotly.com/javascript/line-charts/' target='_blank'>Plotly Javascript library</a>. This chart shows off a few of the options for each line. Channel 2 is a line with star-shaped markers, a mean line, and asymmetric error bars read from two columns in the data file. Channel 7 is shown as markers only (scatter mode) and has dashed lines one standard deviation above and below its mean. The dates on the X axis are shown as year, month and day. The date of the Wow! signal is real, but the other readings are made up.",
+        "figure_science_info": {
+            "figure_science_link_text": "The Wow! signal",
+            "figure_science_link_url": "https://en.wikipedia.org/wiki/Wow!_signal"
+        },
+        "figure_data_info": {
+            "figure_data_link_text": "",
+            "figure_data_link_url": ""
+        }
+    },
+    {
+        "title": "Oxygen Reserves of the Lunar Colonies",
+        "figure_tab": 3,
+        "figure_order": 1,
+        "figure_path": "Interactive",
+        "figure_interactive_arguments": [["graphType","Plotly line graph (time series)"],["showGrid","on"],["graphTicks",""],["XAxisTitle","Year"],["XAxisLowBound",""],["XAxisHighBound",""],["YAxisTitle","Oxygen reserves (days of supply)"],["YAxisLowBound","0"],["YAxisHighBound","120"],["NumberOfLines","3"],["XAxisFormat","YYYY"],["EvaluationPeriod","on"],["EvaluationPeriodStartDate","2066-01-01"],["EvaluationPeriodEndDate","2075-12-31"],["EvaluationPeriodFillColor","#d4a017"],["EvaluationPeriodFillTransparency","82"],["EvaluationPeriodText","Last 10 years"],["EvaluationPeriodPercentileStatus","within"],["EvaluationPeriodSlope","down"],["EvaluationPeriodTrendPosition","below"],["EventMarkers","on"],["EventMarkersField","1"],["EventMarkersEventAxis0","x"],["EventMarkersLineType0","longdash"],["EventMarkersEventDate0","2057-07-20"],["EventMarkersEventYValue0",""],["EventMarkersEventText0","The Great Moonquake"],["EventMarkersEventColor0","#566573"],["XAxis","Year"],["Line1","Tranquility_Base"],["Line1Title","Tranquility Base"],["Line1Color","#2471a3"],["Line1LineType","dash"],["Line1MarkerType","circle"],["Line1MarkerSize","6"],["Line1RemoveLine",""],["Line1Legend","on"],["Line1ConnectGaps",""],["Line1Mean","on"],["Line1MeanField","auto"],["Line1StdDev",""],["Line1StdDevInputValues","auto"],["Line1StdDevColor","#000000"],["Line1ErrorBars",""],["Line1ErrorBarsType","symmetric"],["Line1ErrorBarsInputValues","auto"],["Line1ErrorBarsUpperInputValues","auto"],["Line1ErrorBarsLowerInputValues","auto"],["Line1ErrorBarsColor","#000000"],["Line1Percentiles",""],["Line2","Copernicus_City"],["Line2Title","Copernicus City"],["Line2Color","#28b463"],["Line2LineType","dot"],["Line2MarkerType","square"],["Line2MarkerSize","6"],["Line2RemoveLine",""],["Line2Legend","on"],["Line2ConnectGaps",""],["Line2Mean",""],["Line2MeanField","auto"],["Line2StdDev",""],["Line2StdDevInputValues","auto"],["Line2StdDevColor","#000000"],["Line2ErrorBars",""],["Line2ErrorBarsType","symmetric"],["Line2ErrorBarsInputValues","auto"],["Line2ErrorBarsUpperInputValues","auto"],["Line2ErrorBarsLowerInputValues","auto"],["Line2ErrorBarsColor","#000000"],["Line2Percentiles",""],["Line3","Shackleton_Station"],["Line3Title","Shackleton Station"],["Line3Color","#cb4335"],["Line3LineType","solid"],["Line3MarkerType","diamond"],["Line3MarkerSize","8"],["Line3RemoveLine",""],["Line3Legend","on"],["Line3ConnectGaps",""],["Line3Mean",""],["Line3MeanField","auto"],["Line3StdDev",""],["Line3StdDevInputValues","auto"],["Line3StdDevColor","#000000"],["Line3ErrorBars",""],["Line3ErrorBarsType","symmetric"],["Line3ErrorBarsInputValues","auto"],["Line3ErrorBarsUpperInputValues","auto"],["Line3ErrorBarsLowerInputValues","auto"],["Line3ErrorBarsColor","#000000"],["Line3Percentiles","on"]],
+        "uploaded_file_path": "example_files/tutorial/line_lunar_oxygen",
+        "figure_caption_short": "Running out of air is bad for morale, so the Lunar Colonial Authority keeps a close eye on how many days of oxygen each dome has in reserve. The shaded band highlights the last ten years, and the panel below the chart sums up the latest status and trend for Shackleton Station, whose reserves have been slipping. The dashed vertical line marks the Great Moonquake of 2057. To see how this figure is put together, click the Edit Figure link that is above and to the right.",
+        "figure_caption_long": "Line charts are implemented within Graphic Data using the <a href='https://plotly.com/javascript/line-charts/' target='_blank'>Plotly Javascript library</a>. This chart uses an evaluation period: the shaded band, whose color and transparency can be set, plus a status and trends panel that can sit above or below the chart. Each line has its own line style and marker shape. Tranquility Base has a mean line, and Shackleton Station has dotted lines at its 10th and 90th percentiles, the range that its status is judged against. All of the data are made up (there is no Great Moonquake on record, yet).",
+        "figure_science_info": {
+            "figure_science_link_text": "Moonbase",
+            "figure_science_link_url": "https://en.wikipedia.org/wiki/Moonbase"
+        },
+        "figure_data_info": {
+            "figure_data_link_text": "",
+            "figure_data_link_url": ""
+        }
     }
-]
+],
+    "Interactive Table": [
+        {
+            "title": "Galactic Freighter Fleet Registry",
+            "figure_tab": 1,
+            "figure_order": 1,
+            "figure_path": "Interactive",
+            "uploaded_file_path": "example_files/tutorial/table_freighter_fleet",
+            "figure_caption_short": "Every fleet admiral needs to know where their ships are, and nothing says \"I am in command\" like a crisp table. This is a table with all of its settings left at their defaults: every row and column is shown, and readers can click any column header to sort by it. To see how this figure is put together, click the Edit Figure link that is above and to the right.",
+            "figure_caption_long": "Tables are implemented within Graphic Data using the <a href='https://tabulator.info/' target='_blank'>Tabulator Javascript library</a>. The rows are read straight from the uploaded data file, so a table can be as long as you like. The only change made here was to give the columns friendlier header labels than the column names in the data file.",
+            "figure_science_info": {
+                "figure_science_link_text": "",
+                "figure_science_link_url": ""
+            },
+            "figure_data_info": {
+                "figure_data_link_text": "",
+                "figure_data_link_url": ""
+            },
+            "figure_interactive_arguments": [
+                [
+                    "graphType",
+                    "Tabulator table"
+                ],
+                [
+                    "TableColumnOrder",
+                    "0,1,2,3,4,5,6"
+                ],
+                [
+                    "TableCol0Show",
+                    "Show"
+                ],
+                [
+                    "TableCol0Title",
+                    "Ship"
+                ],
+                [
+                    "TableCol0Format",
+                    "auto"
+                ],
+                [
+                    "TableCol0Decimals",
+                    ""
+                ],
+                [
+                    "TableCol1Show",
+                    "Show"
+                ],
+                [
+                    "TableCol1Title",
+                    "Class"
+                ],
+                [
+                    "TableCol1Format",
+                    "auto"
+                ],
+                [
+                    "TableCol1Decimals",
+                    ""
+                ],
+                [
+                    "TableCol2Show",
+                    "Show"
+                ],
+                [
+                    "TableCol2Title",
+                    "Home Port"
+                ],
+                [
+                    "TableCol2Format",
+                    "auto"
+                ],
+                [
+                    "TableCol2Decimals",
+                    ""
+                ],
+                [
+                    "TableCol3Show",
+                    "Show"
+                ],
+                [
+                    "TableCol3Title",
+                    "Crew"
+                ],
+                [
+                    "TableCol3Format",
+                    "auto"
+                ],
+                [
+                    "TableCol3Decimals",
+                    ""
+                ],
+                [
+                    "TableCol4Show",
+                    "Show"
+                ],
+                [
+                    "TableCol4Title",
+                    "Cargo Capacity (kilotons)"
+                ],
+                [
+                    "TableCol4Format",
+                    "auto"
+                ],
+                [
+                    "TableCol4Decimals",
+                    ""
+                ],
+                [
+                    "TableCol5Show",
+                    "Show"
+                ],
+                [
+                    "TableCol5Title",
+                    "Top Speed (warp)"
+                ],
+                [
+                    "TableCol5Format",
+                    "auto"
+                ],
+                [
+                    "TableCol5Decimals",
+                    "1"
+                ],
+                [
+                    "TableCol6Show",
+                    "Show"
+                ],
+                [
+                    "TableCol6Title",
+                    "Commissioned"
+                ],
+                [
+                    "TableCol6Format",
+                    "auto"
+                ],
+                [
+                    "TableCol6Decimals",
+                    ""
+                ],
+                [
+                    "TablePageSize",
+                    "All"
+                ],
+                [
+                    "TableLayout",
+                    "fitDataStretch"
+                ],
+                [
+                    "TableNarrowScreens",
+                    "scroll"
+                ],
+                [
+                    "TableFreezeFirstColumn",
+                    "No"
+                ],
+                [
+                    "TableHeaderFilters",
+                    "No"
+                ],
+                [
+                    "TableDownload",
+                    "No"
+                ]
+            ]
+        },
+        {
+            "title": "Catalog of Known Alien Species",
+            "figure_tab": 2,
+            "figure_order": 1,
+            "figure_path": "Interactive",
+            "uploaded_file_path": "example_files/tutorial/table_alien_species",
+            "figure_caption_short": "The galaxy is a crowded place, and keeping track of who is friendly (and who is merely hungry) is a full-time job. This table turns on column filters, so you can type into the box under any header to narrow things down, and shows ten rows per page. The first column is frozen, so the species name stays put as you scroll sideways. To see how this figure is put together, click the Edit Figure link that is above and to the right.",
+            "figure_caption_long": "Tables are implemented within Graphic Data using the <a href='https://tabulator.info/' target='_blank'>Tabulator Javascript library</a>. The rows are read straight from the uploaded data file, so a table can be as long as you like. Behind the scenes, this table also reorders its columns and hides one (the sector) that is in the data file but that we decided you did not need to see. Diplomacy is all about discretion.",
+            "figure_science_info": {
+                "figure_science_link_text": "First contact",
+                "figure_science_link_url": "https://en.wikipedia.org/wiki/First_contact_(science_fiction)"
+            },
+            "figure_data_info": {
+                "figure_data_link_text": "",
+                "figure_data_link_url": ""
+            },
+            "figure_interactive_arguments": [
+                [
+                    "graphType",
+                    "Tabulator table"
+                ],
+                [
+                    "TableColumnOrder",
+                    "0,1,5,7,6,3,4,2"
+                ],
+                [
+                    "TableCol0Show",
+                    "Show"
+                ],
+                [
+                    "TableCol0Title",
+                    "Species"
+                ],
+                [
+                    "TableCol0Format",
+                    "text"
+                ],
+                [
+                    "TableCol0Decimals",
+                    ""
+                ],
+                [
+                    "TableCol1Show",
+                    "Show"
+                ],
+                [
+                    "TableCol1Title",
+                    "Home World"
+                ],
+                [
+                    "TableCol1Format",
+                    "text"
+                ],
+                [
+                    "TableCol1Decimals",
+                    ""
+                ],
+                [
+                    "TableCol2Show",
+                    "Hide"
+                ],
+                [
+                    "TableCol2Title",
+                    "Sector"
+                ],
+                [
+                    "TableCol2Format",
+                    "text"
+                ],
+                [
+                    "TableCol2Decimals",
+                    ""
+                ],
+                [
+                    "TableCol3Show",
+                    "Show"
+                ],
+                [
+                    "TableCol3Title",
+                    "Limbs"
+                ],
+                [
+                    "TableCol3Format",
+                    "number"
+                ],
+                [
+                    "TableCol3Decimals",
+                    ""
+                ],
+                [
+                    "TableCol4Show",
+                    "Show"
+                ],
+                [
+                    "TableCol4Title",
+                    "Average Height (m)"
+                ],
+                [
+                    "TableCol4Format",
+                    "number"
+                ],
+                [
+                    "TableCol4Decimals",
+                    "1"
+                ],
+                [
+                    "TableCol5Show",
+                    "Show"
+                ],
+                [
+                    "TableCol5Title",
+                    "Temperament"
+                ],
+                [
+                    "TableCol5Format",
+                    "text"
+                ],
+                [
+                    "TableCol5Decimals",
+                    ""
+                ],
+                [
+                    "TableCol6Show",
+                    "Show"
+                ],
+                [
+                    "TableCol6Title",
+                    "First Contact (year)"
+                ],
+                [
+                    "TableCol6Format",
+                    "number"
+                ],
+                [
+                    "TableCol6Decimals",
+                    ""
+                ],
+                [
+                    "TableCol7Show",
+                    "Show"
+                ],
+                [
+                    "TableCol7Title",
+                    "Diplomatic Status"
+                ],
+                [
+                    "TableCol7Format",
+                    "text"
+                ],
+                [
+                    "TableCol7Decimals",
+                    ""
+                ],
+                [
+                    "TablePageSize",
+                    "10"
+                ],
+                [
+                    "TableLayout",
+                    "fitDataStretch"
+                ],
+                [
+                    "TableNarrowScreens",
+                    "scroll"
+                ],
+                [
+                    "TableFreezeFirstColumn",
+                    "Yes"
+                ],
+                [
+                    "TableHeaderFilters",
+                    "Yes"
+                ],
+                [
+                    "TableDownload",
+                    "No"
+                ]
+            ]
+        },
+        {
+            "title": "Starship Perihelion Mission Telemetry",
+            "figure_tab": 3,
+            "figure_order": 1,
+            "figure_path": "Interactive",
+            "uploaded_file_path": "example_files/tutorial/table_mission_telemetry",
+            "figure_caption_short": "One hundred and twenty days of telemetry from the good ship Perihelion, from launch at Luna City to the moment the warp drive kicked in. Hit the \"Download CSV\" button to take the data home with you (we will not tell anyone). This table fills the available width, shows 25 rows per page and, on a narrow screen such as a phone, tucks extra columns into expandable rows instead of scrolling sideways. To see how this figure is put together, click the Edit Figure link that is above and to the right.",
+            "figure_caption_long": "Tables are implemented within Graphic Data using the <a href='https://tabulator.info/' target='_blank'>Tabulator Javascript library</a>. The rows are read straight from the uploaded data file, so a table can be as long as you like. Number columns can be rounded to a set number of decimal places, as with the distance and velocity columns here.",
+            "figure_science_info": {
+                "figure_science_link_text": "",
+                "figure_science_link_url": ""
+            },
+            "figure_data_info": {
+                "figure_data_link_text": "",
+                "figure_data_link_url": ""
+            },
+            "figure_interactive_arguments": [
+                [
+                    "graphType",
+                    "Tabulator table"
+                ],
+                [
+                    "TableColumnOrder",
+                    "0,1,7,2,3,4,5,6"
+                ],
+                [
+                    "TableCol0Show",
+                    "Show"
+                ],
+                [
+                    "TableCol0Title",
+                    "Mission Day"
+                ],
+                [
+                    "TableCol0Format",
+                    "number"
+                ],
+                [
+                    "TableCol0Decimals",
+                    ""
+                ],
+                [
+                    "TableCol1Show",
+                    "Show"
+                ],
+                [
+                    "TableCol1Title",
+                    "Stardate"
+                ],
+                [
+                    "TableCol1Format",
+                    "number"
+                ],
+                [
+                    "TableCol1Decimals",
+                    "2"
+                ],
+                [
+                    "TableCol2Show",
+                    "Show"
+                ],
+                [
+                    "TableCol2Title",
+                    "Distance from Earth (AU)"
+                ],
+                [
+                    "TableCol2Format",
+                    "number"
+                ],
+                [
+                    "TableCol2Decimals",
+                    "2"
+                ],
+                [
+                    "TableCol3Show",
+                    "Show"
+                ],
+                [
+                    "TableCol3Title",
+                    "Velocity (km/s)"
+                ],
+                [
+                    "TableCol3Format",
+                    "number"
+                ],
+                [
+                    "TableCol3Decimals",
+                    "1"
+                ],
+                [
+                    "TableCol4Show",
+                    "Show"
+                ],
+                [
+                    "TableCol4Title",
+                    "Hull Temperature (°C)"
+                ],
+                [
+                    "TableCol4Format",
+                    "number"
+                ],
+                [
+                    "TableCol4Decimals",
+                    "0"
+                ],
+                [
+                    "TableCol5Show",
+                    "Show"
+                ],
+                [
+                    "TableCol5Title",
+                    "Oxygen Reserve (%)"
+                ],
+                [
+                    "TableCol5Format",
+                    "number"
+                ],
+                [
+                    "TableCol5Decimals",
+                    "1"
+                ],
+                [
+                    "TableCol6Show",
+                    "Show"
+                ],
+                [
+                    "TableCol6Title",
+                    "Crew Morale"
+                ],
+                [
+                    "TableCol6Format",
+                    "text"
+                ],
+                [
+                    "TableCol6Decimals",
+                    ""
+                ],
+                [
+                    "TableCol7Show",
+                    "Show"
+                ],
+                [
+                    "TableCol7Title",
+                    "Notable Event"
+                ],
+                [
+                    "TableCol7Format",
+                    "text"
+                ],
+                [
+                    "TableCol7Decimals",
+                    ""
+                ],
+                [
+                    "TablePageSize",
+                    "25"
+                ],
+                [
+                    "TableLayout",
+                    "fitColumns"
+                ],
+                [
+                    "TableNarrowScreens",
+                    "collapse"
+                ],
+                [
+                    "TableFreezeFirstColumn",
+                    "No"
+                ],
+                [
+                    "TableHeaderFilters",
+                    "No"
+                ],
+                [
+                    "TableDownload",
+                    "Yes"
+                ]
+            ]
+        }
+    ],
+    "Interactive Map": [
+        {
+            "title": "Famous UFO Reports, 1945 to 1975",
+            "figure_tab": 1,
+            "figure_order": 1,
+            "figure_path": "Interactive",
+            "uploaded_geojson_path": "example_files/tutorial/map_ufo_sightings",
+            "figure_caption_short": "Keep watching the skies! This map plots famous UFO reports from the golden age of flying saucers, alongside the rocket launch sites that may (or may not) explain a few of them. Each layer is a set of points with its own color and size. Hover over a point for the details, and use the checkboxes in the legend to show or hide each layer. To see how this figure is put together, click the Edit Figure link that is above and to the right.",
+            "figure_caption_long": "Maps are implemented within Graphic Data using the <a href='https://leafletjs.com/' target='_blank'>Leaflet Javascript library</a>. Each feature collection in the uploaded GeoJSON file becomes its own map layer, with its own colors, line style and hover text. The dark gray base map gives this one the look of an old radar screen. Locations are approximate, and we make no claims about who (or what) was flying.",
+            "figure_science_info": {
+                "figure_science_link_text": "Flying saucer",
+                "figure_science_link_url": "https://en.wikipedia.org/wiki/Flying_saucer"
+            },
+            "figure_data_info": {
+                "figure_data_link_text": "",
+                "figure_data_link_url": ""
+            },
+            "figure_interactive_arguments": [
+                [
+                    "graphType",
+                    "Leaflet map"
+                ],
+                [
+                    "MapLayerOrder",
+                    "0,1"
+                ],
+                [
+                    "MapLayer0Show",
+                    "Show"
+                ],
+                [
+                    "MapLayer0Name",
+                    "Famous UFO Reports"
+                ],
+                [
+                    "MapLayer0FillColor",
+                    "#39ff14"
+                ],
+                [
+                    "MapLayer0FillOpacity",
+                    "70"
+                ],
+                [
+                    "MapLayer0StrokeColor",
+                    "#b6ff9e"
+                ],
+                [
+                    "MapLayer0StrokeWidth",
+                    "1.5"
+                ],
+                [
+                    "MapLayer0StrokeOpacity",
+                    "100"
+                ],
+                [
+                    "MapLayer0LineStyle",
+                    "solid"
+                ],
+                [
+                    "MapLayer0PointRadius",
+                    "8"
+                ],
+                [
+                    "MapLayer0HoverTitle",
+                    "name"
+                ],
+                [
+                    "MapLayer0HoverDetails",
+                    "all"
+                ],
+                [
+                    "MapLayer1Show",
+                    "Show"
+                ],
+                [
+                    "MapLayer1Name",
+                    "Rocket Launch Sites"
+                ],
+                [
+                    "MapLayer1FillColor",
+                    "#ff7f0e"
+                ],
+                [
+                    "MapLayer1FillOpacity",
+                    "85"
+                ],
+                [
+                    "MapLayer1StrokeColor",
+                    "#ffffff"
+                ],
+                [
+                    "MapLayer1StrokeWidth",
+                    "1"
+                ],
+                [
+                    "MapLayer1StrokeOpacity",
+                    "100"
+                ],
+                [
+                    "MapLayer1LineStyle",
+                    "solid"
+                ],
+                [
+                    "MapLayer1PointRadius",
+                    "6"
+                ],
+                [
+                    "MapLayer1HoverTitle",
+                    "name"
+                ],
+                [
+                    "MapLayer1HoverDetails",
+                    "all"
+                ],
+                [
+                    "MapExtent",
+                    "fit"
+                ],
+                [
+                    "MapExtentWest",
+                    ""
+                ],
+                [
+                    "MapExtentSouth",
+                    ""
+                ],
+                [
+                    "MapExtentEast",
+                    ""
+                ],
+                [
+                    "MapExtentNorth",
+                    ""
+                ],
+                [
+                    "MapBasemap",
+                    "esri-dark-gray"
+                ],
+                [
+                    "MapHeight",
+                    "500"
+                ],
+                [
+                    "MapLegend",
+                    "toggle"
+                ],
+                [
+                    "MapScrollZoom",
+                    "No"
+                ],
+                [
+                    "MapLockExtent",
+                    "No"
+                ]
+            ]
+        },
+        {
+            "title": "The Martian Invasion of New Jersey, 1938",
+            "figure_tab": 2,
+            "figure_order": 1,
+            "figure_path": "Interactive",
+            "uploaded_geojson_path": "example_files/tutorial/map_martian_invasion",
+            "figure_caption_short": "On the night of October 30, 1938, a radio broadcast announced that Martians had landed in Grover's Mill, New Jersey. They had not, but the map below is ready just in case. It mixes polygons (the exclusion and advisory zones), a line (the tripod march route, drawn dashed) and a point (the landing site), each styled separately. To see how this figure is put together, click the Edit Figure link that is above and to the right.",
+            "figure_caption_long": "Maps are implemented within Graphic Data using the <a href='https://leafletjs.com/' target='_blank'>Leaflet Javascript library</a>. Each feature collection in the uploaded GeoJSON file becomes its own map layer, with its own colors, line style and hover text. This map starts at a custom extent and is locked to it, so readers can zoom in but cannot wander off beyond the invasion zone. The legend has no checkboxes, so every layer always stays on. Based on <a href='https://en.wikipedia.org/wiki/The_War_of_the_Worlds_(1938_radio_drama)' target='_blank'>The War of the Worlds radio drama</a>.",
+            "figure_science_info": {
+                "figure_science_link_text": "The War of the Worlds",
+                "figure_science_link_url": "https://en.wikipedia.org/wiki/The_War_of_the_Worlds_(1938_radio_drama)"
+            },
+            "figure_data_info": {
+                "figure_data_link_text": "",
+                "figure_data_link_url": ""
+            },
+            "figure_interactive_arguments": [
+                [
+                    "graphType",
+                    "Leaflet map"
+                ],
+                [
+                    "MapLayerOrder",
+                    "0,1,2,3"
+                ],
+                [
+                    "MapLayer0Show",
+                    "Show"
+                ],
+                [
+                    "MapLayer0Name",
+                    "Martian Cylinder Landing Site"
+                ],
+                [
+                    "MapLayer0FillColor",
+                    "#ffdd00"
+                ],
+                [
+                    "MapLayer0FillOpacity",
+                    "95"
+                ],
+                [
+                    "MapLayer0StrokeColor",
+                    "#000000"
+                ],
+                [
+                    "MapLayer0StrokeWidth",
+                    "2"
+                ],
+                [
+                    "MapLayer0StrokeOpacity",
+                    "100"
+                ],
+                [
+                    "MapLayer0LineStyle",
+                    "solid"
+                ],
+                [
+                    "MapLayer0PointRadius",
+                    "9"
+                ],
+                [
+                    "MapLayer0HoverTitle",
+                    "name"
+                ],
+                [
+                    "MapLayer0HoverDetails",
+                    "all"
+                ],
+                [
+                    "MapLayer1Show",
+                    "Show"
+                ],
+                [
+                    "MapLayer1Name",
+                    "Tripod March Route"
+                ],
+                [
+                    "MapLayer1FillColor",
+                    "#d62728"
+                ],
+                [
+                    "MapLayer1FillOpacity",
+                    "35"
+                ],
+                [
+                    "MapLayer1StrokeColor",
+                    "#d62728"
+                ],
+                [
+                    "MapLayer1StrokeWidth",
+                    "4"
+                ],
+                [
+                    "MapLayer1StrokeOpacity",
+                    "90"
+                ],
+                [
+                    "MapLayer1LineStyle",
+                    "dashed"
+                ],
+                [
+                    "MapLayer1PointRadius",
+                    "6"
+                ],
+                [
+                    "MapLayer1HoverTitle",
+                    "name"
+                ],
+                [
+                    "MapLayer1HoverDetails",
+                    "all"
+                ],
+                [
+                    "MapLayer2Show",
+                    "Show"
+                ],
+                [
+                    "MapLayer2Name",
+                    "Heat-Ray Exclusion Zone"
+                ],
+                [
+                    "MapLayer2FillColor",
+                    "#d62728"
+                ],
+                [
+                    "MapLayer2FillOpacity",
+                    "40"
+                ],
+                [
+                    "MapLayer2StrokeColor",
+                    "#8b0000"
+                ],
+                [
+                    "MapLayer2StrokeWidth",
+                    "2"
+                ],
+                [
+                    "MapLayer2StrokeOpacity",
+                    "100"
+                ],
+                [
+                    "MapLayer2LineStyle",
+                    "solid"
+                ],
+                [
+                    "MapLayer2PointRadius",
+                    "6"
+                ],
+                [
+                    "MapLayer2HoverTitle",
+                    "name"
+                ],
+                [
+                    "MapLayer2HoverDetails",
+                    "all"
+                ],
+                [
+                    "MapLayer3Show",
+                    "Show"
+                ],
+                [
+                    "MapLayer3Name",
+                    "Black Smoke Advisory Area"
+                ],
+                [
+                    "MapLayer3FillColor",
+                    "#3b3b3b"
+                ],
+                [
+                    "MapLayer3FillOpacity",
+                    "30"
+                ],
+                [
+                    "MapLayer3StrokeColor",
+                    "#3b3b3b"
+                ],
+                [
+                    "MapLayer3StrokeWidth",
+                    "2"
+                ],
+                [
+                    "MapLayer3StrokeOpacity",
+                    "80"
+                ],
+                [
+                    "MapLayer3LineStyle",
+                    "dotted"
+                ],
+                [
+                    "MapLayer3PointRadius",
+                    "6"
+                ],
+                [
+                    "MapLayer3HoverTitle",
+                    "name"
+                ],
+                [
+                    "MapLayer3HoverDetails",
+                    "title"
+                ],
+                [
+                    "MapExtent",
+                    "custom"
+                ],
+                [
+                    "MapExtentWest",
+                    "-74.95"
+                ],
+                [
+                    "MapExtentSouth",
+                    "40.12"
+                ],
+                [
+                    "MapExtentEast",
+                    "-73.7"
+                ],
+                [
+                    "MapExtentNorth",
+                    "40.92"
+                ],
+                [
+                    "MapBasemap",
+                    "usgs-topo"
+                ],
+                [
+                    "MapHeight",
+                    "550"
+                ],
+                [
+                    "MapLegend",
+                    "static"
+                ],
+                [
+                    "MapScrollZoom",
+                    "No"
+                ],
+                [
+                    "MapLockExtent",
+                    "Yes"
+                ]
+            ]
+        },
+        {
+            "title": "Apollo Splashdown Sites, 1968 to 1972",
+            "figure_tab": 3,
+            "figure_order": 1,
+            "figure_path": "Interactive",
+            "uploaded_geojson_path": "example_files/tutorial/map_apollo_splashdowns",
+            "figure_caption_short": "What goes up must come down, preferably in the ocean, near a waiting aircraft carrier. This map shows where each crewed Apollo command module splashed down, drawn over a base map of ocean depths. Graphic Data offers a handful of base maps: topographic, ocean, satellite imagery, light gray, dark gray, or none at all. This map also lets readers zoom with their scroll wheel. To see how this figure is put together, click the Edit Figure link that is above and to the right.",
+            "figure_caption_long": "Maps are implemented within Graphic Data using the <a href='https://leafletjs.com/' target='_blank'>Leaflet Javascript library</a>. Each feature collection in the uploaded GeoJSON file becomes its own map layer, with its own colors, line style and hover text. Compare the base map here with the radar-style dark gray of the UFO map and the topographic map of the Martian invasion. Splashdown coordinates are approximate.",
+            "figure_science_info": {
+                "figure_science_link_text": "Apollo program",
+                "figure_science_link_url": "https://www.nasa.gov/the-apollo-program/"
+            },
+            "figure_data_info": {
+                "figure_data_link_text": "NASA Apollo missions",
+                "figure_data_link_url": "https://www.nasa.gov/the-apollo-program/"
+            },
+            "figure_interactive_arguments": [
+                [
+                    "graphType",
+                    "Leaflet map"
+                ],
+                [
+                    "MapLayerOrder",
+                    "0,1"
+                ],
+                [
+                    "MapLayer0Show",
+                    "Show"
+                ],
+                [
+                    "MapLayer0Name",
+                    "Lunar Missions"
+                ],
+                [
+                    "MapLayer0FillColor",
+                    "#ffffff"
+                ],
+                [
+                    "MapLayer0FillOpacity",
+                    "90"
+                ],
+                [
+                    "MapLayer0StrokeColor",
+                    "#0b3d91"
+                ],
+                [
+                    "MapLayer0StrokeWidth",
+                    "2.5"
+                ],
+                [
+                    "MapLayer0StrokeOpacity",
+                    "100"
+                ],
+                [
+                    "MapLayer0LineStyle",
+                    "solid"
+                ],
+                [
+                    "MapLayer0PointRadius",
+                    "8"
+                ],
+                [
+                    "MapLayer0HoverTitle",
+                    "mission"
+                ],
+                [
+                    "MapLayer0HoverDetails",
+                    "all"
+                ],
+                [
+                    "MapLayer1Show",
+                    "Show"
+                ],
+                [
+                    "MapLayer1Name",
+                    "Earth Orbit Missions"
+                ],
+                [
+                    "MapLayer1FillColor",
+                    "#fc3d21"
+                ],
+                [
+                    "MapLayer1FillOpacity",
+                    "90"
+                ],
+                [
+                    "MapLayer1StrokeColor",
+                    "#ffffff"
+                ],
+                [
+                    "MapLayer1StrokeWidth",
+                    "2"
+                ],
+                [
+                    "MapLayer1StrokeOpacity",
+                    "100"
+                ],
+                [
+                    "MapLayer1LineStyle",
+                    "solid"
+                ],
+                [
+                    "MapLayer1PointRadius",
+                    "8"
+                ],
+                [
+                    "MapLayer1HoverTitle",
+                    "mission"
+                ],
+                [
+                    "MapLayer1HoverDetails",
+                    "all"
+                ],
+                [
+                    "MapExtent",
+                    "fit"
+                ],
+                [
+                    "MapExtentWest",
+                    ""
+                ],
+                [
+                    "MapExtentSouth",
+                    ""
+                ],
+                [
+                    "MapExtentEast",
+                    ""
+                ],
+                [
+                    "MapExtentNorth",
+                    ""
+                ],
+                [
+                    "MapBasemap",
+                    "esri-ocean"
+                ],
+                [
+                    "MapHeight",
+                    "450"
+                ],
+                [
+                    "MapLegend",
+                    "toggle"
+                ],
+                [
+                    "MapScrollZoom",
+                    "Yes"
+                ],
+                [
+                    "MapLockExtent",
+                    "No"
+                ]
+            ]
+        }
+    ],
+    "Image Comparison Slider": [
+        {
+            "title": "From Blueprint to Habitat",
+            "figure_tab": 1,
+            "figure_order": 1,
+            "figure_path": "Interactive",
+            "tutorial_images": {
+                "Comparison1Left": "example_files/tutorial/slider_torus_blueprint.jpg",
+                "Comparison1Right": "example_files/tutorial/slider_torus_day.jpg"
+            },
+            "figure_caption_short": "Every great space colony starts as a stack of blueprints and a very large budget request. Drag the divider (or use the slider below the image) to go from the drawing board to the finished habitat. Each image can have its own label, here placed at the top. To see how this figure is put together, click the Edit Figure link that is above and to the right.",
+            "figure_caption_long": "The image comparison slider is built into Graphic Data, so it needs no outside libraries. For the best effect, both images in a pair should show the same thing at the same size and position. Painting credit: <a href='https://www.flickr.com/photos/nasacommons/albums/72157644439092941/' target='_blank'>NASA/Ames Research Center/Don Davis</a>. The blueprint version was made from the painting for this tutorial.",
+            "figure_science_info": {
+                "figure_science_link_text": "Space settlement",
+                "figure_science_link_url": "https://en.wikipedia.org/wiki/Space_settlement"
+            },
+            "figure_data_info": {
+                "figure_data_link_text": "",
+                "figure_data_link_url": ""
+            },
+            "figure_interactive_arguments": [
+                [
+                    "graphType",
+                    "Image Comparison Slider"
+                ],
+                [
+                    "ComparisonCount",
+                    "1"
+                ],
+                [
+                    "Comparison1LeftAttachmentId",
+                    ""
+                ],
+                [
+                    "Comparison1LeftUrl",
+                    ""
+                ],
+                [
+                    "Comparison1LeftSrcset",
+                    ""
+                ],
+                [
+                    "Comparison1LeftWidth",
+                    ""
+                ],
+                [
+                    "Comparison1LeftHeight",
+                    ""
+                ],
+                [
+                    "Comparison1LeftText",
+                    "Blueprint, 1975"
+                ],
+                [
+                    "Comparison1LeftTextPosition",
+                    "top"
+                ],
+                [
+                    "Comparison1LeftAlt",
+                    "A white-on-blue blueprint drawing of the inside of a toroidal space colony."
+                ],
+                [
+                    "Comparison1RightAttachmentId",
+                    ""
+                ],
+                [
+                    "Comparison1RightUrl",
+                    ""
+                ],
+                [
+                    "Comparison1RightSrcset",
+                    ""
+                ],
+                [
+                    "Comparison1RightWidth",
+                    ""
+                ],
+                [
+                    "Comparison1RightHeight",
+                    ""
+                ],
+                [
+                    "Comparison1RightText",
+                    "Habitat Torus, completed"
+                ],
+                [
+                    "Comparison1RightTextPosition",
+                    "top"
+                ],
+                [
+                    "Comparison1RightAlt",
+                    "A painting of the inside of a toroidal space colony, with homes, trees and a lake under a curved, windowed ceiling."
+                ]
+            ]
+        }
+    ],
+    "Image Gallery": [
+        {
+            "title": "Visions of the Space Age",
+            "figure_tab": 1,
+            "figure_order": 1,
+            "figure_path": "Interactive",
+            "tutorial_images": {
+                "CarouselImage1": "example_files/tutorial/slider_torus_day.jpg",
+                "CarouselImage2": "example_files/tutorial/slider_station_restored.jpg",
+                "CarouselImage3": "example_files/tutorial/slider_valley_day.jpg"
+            },
+            "figure_caption_short": "In the 1970s, NASA asked artists to imagine what life in a space colony might look like, and the results were spectacular. Flip through three of our favorites with the arrow buttons. Each image has a short label laid over it, and each label sits in a different corner. To see how this figure is put together, click the Edit Figure link that is above and to the right.",
+            "figure_caption_long": "The image gallery (or carousel) is built into Graphic Data, so it needs no outside libraries. Readers can move between images with the buttons, and with the arrow keys once the gallery has focus. Painting credits: <a href='https://www.flickr.com/photos/nasacommons/albums/72157644439092941/' target='_blank'>NASA/Ames Research Center/Don Davis</a>, <a href='https://www.flickr.com/photos/nasacommons/albums/72157644439092941/' target='_blank'>NASA/Ames Research Center</a> and <a href='https://www.flickr.com/photos/nasacommons/14052998066/in/album-72157644439092941' target='_blank'>NASA/Ames Research Center/Rick Guidice</a>.",
+            "figure_science_info": {
+                "figure_science_link_text": "",
+                "figure_science_link_url": ""
+            },
+            "figure_data_info": {
+                "figure_data_link_text": "NASA space colony art",
+                "figure_data_link_url": "https://www.flickr.com/photos/nasacommons/albums/72157644439092941/"
+            },
+            "figure_interactive_arguments": [
+                [
+                    "graphType",
+                    "Image Carousel"
+                ],
+                [
+                    "CarouselAutoplay",
+                    "No"
+                ],
+                [
+                    "CarouselVisibleSeconds",
+                    "3.5"
+                ],
+                [
+                    "CarouselFadeSeconds",
+                    "1"
+                ],
+                [
+                    "CarouselImageCount",
+                    "3"
+                ],
+                [
+                    "CarouselImage1AttachmentId",
+                    ""
+                ],
+                [
+                    "CarouselImage1Url",
+                    ""
+                ],
+                [
+                    "CarouselImage1Srcset",
+                    ""
+                ],
+                [
+                    "CarouselImage1Width",
+                    ""
+                ],
+                [
+                    "CarouselImage1Height",
+                    ""
+                ],
+                [
+                    "CarouselImage1Text",
+                    "Inside a toroidal colony"
+                ],
+                [
+                    "CarouselImage1TextPosition",
+                    "top-left"
+                ],
+                [
+                    "CarouselImage1Alt",
+                    "A painting of the inside of a toroidal space colony, with homes, trees and a lake under a curved, windowed ceiling."
+                ],
+                [
+                    "CarouselImage1Caption",
+                    ""
+                ],
+                [
+                    "CarouselImage1CaptionFormat",
+                    "html"
+                ],
+                [
+                    "CarouselImage1CaptionPadding",
+                    "0"
+                ],
+                [
+                    "CarouselImage2AttachmentId",
+                    ""
+                ],
+                [
+                    "CarouselImage2Url",
+                    ""
+                ],
+                [
+                    "CarouselImage2Srcset",
+                    ""
+                ],
+                [
+                    "CarouselImage2Width",
+                    ""
+                ],
+                [
+                    "CarouselImage2Height",
+                    ""
+                ],
+                [
+                    "CarouselImage2Text",
+                    "A cylindrical colony, seen from outside"
+                ],
+                [
+                    "CarouselImage2TextPosition",
+                    "bottom-right"
+                ],
+                [
+                    "CarouselImage2Alt",
+                    "A painting of a cylindrical space station with large ring-shaped mirrors, set against a starry sky."
+                ],
+                [
+                    "CarouselImage2Caption",
+                    ""
+                ],
+                [
+                    "CarouselImage2CaptionFormat",
+                    "html"
+                ],
+                [
+                    "CarouselImage2CaptionPadding",
+                    "0"
+                ],
+                [
+                    "CarouselImage3AttachmentId",
+                    ""
+                ],
+                [
+                    "CarouselImage3Url",
+                    ""
+                ],
+                [
+                    "CarouselImage3Srcset",
+                    ""
+                ],
+                [
+                    "CarouselImage3Width",
+                    ""
+                ],
+                [
+                    "CarouselImage3Height",
+                    ""
+                ],
+                [
+                    "CarouselImage3Text",
+                    "Farmland inside a cylindrical colony"
+                ],
+                [
+                    "CarouselImage3TextPosition",
+                    "top-center"
+                ],
+                [
+                    "CarouselImage3Alt",
+                    "A painting of rolling green farmland and a winding river inside a cylindrical space colony."
+                ],
+                [
+                    "CarouselImage3Caption",
+                    ""
+                ],
+                [
+                    "CarouselImage3CaptionFormat",
+                    "html"
+                ],
+                [
+                    "CarouselImage3CaptionPadding",
+                    "0"
+                ]
+            ]
+        }
+    ]
 }

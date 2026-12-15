@@ -157,7 +157,7 @@ class Graphic_Data_Plugin {
 		// Include the GitHub Updater class.
 		require_once plugin_dir_path( __DIR__ ) . 'admin/class-github-updater.php';
 
-		// For deleting all files and folder associated with a figure custom post type from wp-content/data when a figure is deleted
+		// For deleting all files and folder associated with a figure custom post type from wp-content/data when a figure is deleted.
 		require_once plugin_dir_path( __DIR__ ) . 'includes/figures/figure-delete-handler.php';
 
 		// Initialize the GitHub Updater.
@@ -316,6 +316,8 @@ class Graphic_Data_Plugin {
 		$this->loader->add_action( 'rest_api_init', $plugin_admin_settings_page, 'register_rest_settings' );
 		$this->loader->add_action( 'admin_enqueue_scripts', $plugin_admin_settings_page, 'enqueue_admin_interactive_default_line_styles' );
 		$this->loader->add_action( 'admin_enqueue_scripts', $plugin_admin_settings_page, 'enqueue_admin_interactive_default_bar_styles' );
+		$this->loader->add_action( 'admin_enqueue_scripts', $plugin_admin_settings_page, 'enqueue_tutorial_figure_build' );
+		$this->loader->add_action( 'admin_notices', $plugin_admin_settings_page, 'render_tutorial_figure_notice' );
 
 		// Load class and functions associated with Instance Types.
 		$plugin_admin_instance_type = new Graphic_Data_Instance_Type();
@@ -385,9 +387,8 @@ class Graphic_Data_Plugin {
 		$this->loader->add_action( 'wp_ajax_proxy_external_image', $plugin_admin_figure, 'proxy_external_image_handler' );
 		$this->loader->add_action( 'admin_enqueue_scripts', $plugin_admin_figure, 'enqueue_admin_interactive_graph_script', 20 );
 		$this->loader->add_filter( 'exopite_sof_save_meta_options', $plugin_admin_figure, 'restrict_figure_code_save', 10, 3 );
-		$this->loader->add_action( 'admin_action_duplicate_figure', $plugin_admin_figure, 'graphic_data_duplicate_figure');
+		$this->loader->add_action( 'admin_action_duplicate_figure', $plugin_admin_figure, 'graphic_data_duplicate_figure' );
 		$this->loader->add_filter( 'post_row_actions', $plugin_admin_figure, 'graphic_data_figure_duplicate_row_action', 10, 2 );
-		
 
 		// Load class and functions connected to login screen customization.
 		$plugin_admin_logo = new Graphic_Data_Login();

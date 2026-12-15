@@ -16,7 +16,14 @@
     "wp": "readonly",
     "jQuery": "readonly",
     "$": "readonly",
-    "ajaxurl": "readonly"
+    "ajaxurl": "readonly",
+    "Plotly": "readonly",
+    "bootstrap": "readonly",
+    "tinymce": "readonly",
+    "wpLink": "readonly",
+    "wpActiveEditor": "writable",
+    "_": "readonly",
+    "PptxGenJS": "readonly"
   },
   "ignorePatterns": [
     "node_modules/",
@@ -30,5 +37,40 @@
     "no-console": "off",
     "jsdoc/require-jsdoc": "off",
     "no-unused-vars": "warn"
-  }
+  },
+  "overrides": [
+    {
+      "files": [
+        "plugins/graphic_data_plugin/blocks/**/*.js",
+        "plugins/graphic_data_plugin/includes/figures/js/**/*.js",
+        "plugins/graphic_data_plugin/includes/modals/js/**/*.js",
+        "plugins/graphic_data_plugin/includes/scenes/js/**/*.js",
+        "themes/graphic_data_theme/assets/js/script.js",
+        "themes/graphic_data_theme/assets/js/index.js"
+      ],
+      "excludedFiles": [
+        "plugins/graphic_data_plugin/includes/figures/js/interactive/settings-plotly-*.js"
+      ],
+      "parserOptions": {
+        "sourceType": "module"
+      },
+      "settings": {
+        "import/ignore": [
+          "^@graphic-data/",
+          "^@wordpress/"
+        ]
+      },
+      "rules": {
+        "import/no-unresolved": [
+          "error",
+          {
+            "ignore": [
+              "^@graphic-data/",
+              "^@wordpress/"
+            ]
+          }
+        ]
+      }
+    }
+  ]
 }

@@ -4,7 +4,6 @@ import { checkIfFileExistsAndLoadJson } from '@graphic-data/file-upload';
 import {
 	replaceFieldValuesWithTransientValues,
 	redText,
-	displayEntries,
 	applyPlainTextPaste,
 	moveTitleIntoFormFields,
 } from '@graphic-data/admin-utility';
@@ -13,16 +12,16 @@ import {
 replaceFieldValuesWithTransientValues();
 
 // Move the post title into the form so it looks like the other fields.
-moveTitleIntoFormFields('Figure Post Title*', 'What is the post title for the figure? Note that this title is for internal use only and will not be seen by site viewers. There is a separate Figure Title field, below, that will be seen by site viewers.');
+moveTitleIntoFormFields(
+	'Figure Post Title*',
+	'What is the post title for the figure? Note that this title is for internal use only and will not be seen by site viewers. There is a separate Figure Title field, below, that will be seen by site viewers.'
+);
 
-run_admin_figures();
+runAdminFigures();
 
-function run_admin_figures() {
+function runAdminFigures() {
 	groupFigureTitleFormatting();
 	displayCorrectImageField();
-	let jsonColumns;
-	let fieldLabelNumber;
-	let fieldValueSaved;
 	redText();
 
 	// Hide the parent element of the "figure_interactive_arguments" and the "figure_interactive_args_rendered" field
@@ -130,8 +129,8 @@ function run_admin_figures() {
 
 				data.forEach((targetRow) => {
 					if (
-						targetRow.icon_function == 'Modal' &&
-						targetRow.modal_scene == figureScene
+						targetRow.icon_function === 'Modal' &&
+						String(targetRow.modal_scene) === String(figureScene)
 					) {
 						const optionIcon = document.createElement('option');
 						const tempTitleDiv = document.createElement('div');
@@ -188,11 +187,14 @@ function run_admin_figures() {
 				optionTab.value = '';
 				figureTab.add(optionTab);
 
-				if (figureModal != ' ' && figureModal != '') {
+				if (figureModal !== ' ' && figureModal !== '') {
 					let targetField = '';
-					for (const i of getModalTabOrder(data.modal_tab_order, data.modal_tab_number)) {
+					for (const i of getModalTabOrder(
+						data.modal_tab_order,
+						data.modal_tab_number
+					)) {
 						targetField = 'modal_tab_title' + i;
-						if (data[targetField] != '') {
+						if (data[targetField] !== '') {
 							const optionTitleTab =
 								document.createElement('option');
 							const tmp = document.createElement('textarea');
@@ -230,7 +232,7 @@ function run_admin_figures() {
 		);
 
 		// Select the nested container with class ".exopite-sof-btn.figure_preview"
-		const figure_interactive_settings = document.querySelector(
+		const figureInteractiveSettings = document.querySelector(
 			'.exopite-sof-field.exopite-sof-field-button'
 		); // Add an ID or a unique class
 
@@ -240,22 +242,6 @@ function run_admin_figures() {
 		);
 
 		const urlField = document.getElementsByName('figure_internal_url')[0];
-
-		const figure_interactive_settings2 =
-			Array.from(
-				document.querySelectorAll(
-					'.exopite-sof-field.exopite-sof-field-button'
-				)
-			).find((el) => {
-				const h4 = el.querySelector(
-					'h4.exopite-sof-title, .exopite-sof-title h4'
-				);
-				return (
-					h4 &&
-					h4.textContent.trim().replace(/\s+/g, ' ') ===
-						'Interactive Figure Settings'
-				);
-			}) || null;
 
 		// const figure_image_field = //document.querySelectorAll('.exopite-sof-field.exopite-sof-field-image')
 		// Array.from(document.querySelectorAll('.exopite-sof-field.exopite-sof-field-image'))
@@ -273,7 +259,8 @@ function run_admin_figures() {
 				)[0].parentElement.parentElement.parentElement.style.display =
 					'block';
 
-				checkbox.parentElement.parentElement.parentElement.style.display = 'block';
+				checkbox.parentElement.parentElement.parentElement.style.display =
+					'block';
 
 				//Hide the fields we do not want to see
 				urlField.parentElement.parentElement.style.display = 'none';
@@ -281,7 +268,7 @@ function run_admin_figures() {
 				uploadFileContainer.style.display = 'none';
 
 				if (!window.location.href.includes('post-new.php')) {
-					figure_interactive_settings.style.display = 'none';
+					figureInteractiveSettings.style.display = 'none';
 				}
 
 				document.getElementsByName(
@@ -316,12 +303,13 @@ function run_admin_figures() {
 				)[0].parentElement.parentElement.style.display = 'block';
 
 				//Hide the fields we do not want to see
-				checkbox.parentElement.parentElement.parentElement.style.display = 'none';
+				checkbox.parentElement.parentElement.parentElement.style.display =
+					'none';
 				urlField.parentElement.parentElement.style.display = 'none';
 				codeContainer.style.display = 'none';
 				uploadFileContainer.style.display = 'none';
 				if (!window.location.href.includes('post-new.php')) {
-					figure_interactive_settings.style.display = 'none';
+					figureInteractiveSettings.style.display = 'none';
 				}
 				document.getElementsByName(
 					'figure_image'
@@ -337,10 +325,16 @@ function run_admin_figures() {
 			case 'Interactive':
 				//Show the fields we want to see
 				codeContainer.style.display = 'none';
-				checkbox.parentElement.parentElement.parentElement.style.display = 'none';
+				checkbox.parentElement.parentElement.parentElement.style.display =
+					'none';
 				urlField.parentElement.parentElement.style.display = 'none';
-				uploadFileContainer.style.display = ['Image Carousel', 'Image Comparison Slider'].includes(document.getElementById('graphType')?.value) ? 'none' : 'block';
-				figure_interactive_settings.style.display = 'block';
+				uploadFileContainer.style.display = [
+					'Image Carousel',
+					'Image Comparison Slider',
+				].includes(document.getElementById('graphType')?.value)
+					? 'none'
+					: 'block';
+				figureInteractiveSettings.style.display = 'block';
 
 				//Hide the fields we do not want to see and show the fields we want to see
 				document.getElementsByName(
@@ -369,11 +363,12 @@ function run_admin_figures() {
 				codeContainer.style.display = 'block';
 
 				//Hide the fields we do not want to see
-				checkbox.parentElement.parentElement.parentElement.style.display = 'none';
+				checkbox.parentElement.parentElement.parentElement.style.display =
+					'none';
 				urlField.parentElement.parentElement.style.display = 'none';
 				uploadFileContainer.style.display = 'none';
 				if (!window.location.href.includes('post-new.php')) {
-					figure_interactive_settings.style.display = 'none';
+					figureInteractiveSettings.style.display = 'none';
 				}
 				document.getElementsByName(
 					'figure_image'
@@ -412,7 +407,6 @@ function run_admin_figures() {
 
 	// Load the interactive figure settings if an uploaded file exists
 	checkIfFileExistsAndLoadJson();
-
 }
 
 function groupFigureTitleFormatting() {
@@ -454,11 +448,11 @@ document.addEventListener('DOMContentLoaded', function () {
 	}
 });
 
-// //this is for rendering figure and saving them into an html file when the save button is hit. 
+// //this is for rendering figure and saving them into an html file when the save button is hit.
 // (function () {
 // 	// Only run on WordPress post edit screens
 // 	if (!window.location.pathname.includes('post.php')) return;
-  
+
 // 	// Create hidden container if it doesn't exist
 // 	let previewDiv = document.getElementById('figure-preview-container');
 // 	if (!previewDiv) {
@@ -467,20 +461,20 @@ document.addEventListener('DOMContentLoaded', function () {
 // 	  previewDiv.style.display = 'none';
 // 	  document.body.appendChild(previewDiv);
 // 	}
-  
+
 // 	// Get the Save/Publish button
 // 	const saveBtn = document.getElementById('publish');
 // 	if (!saveBtn) return;
-  
+
 // 	saveBtn.addEventListener('click', function (event) {
 // 	  console.log('Save button clicked on post.php');
-  
+
 // 	  // Make sure savedFigure exists
 // 	  if (!window.savedFigure) {
 // 		console.warn('No savedFigure object found');
 // 		return;
 // 	  }
-  
+
 // 	  // Render the Plotly graph into the hidden div
 // 	  Plotly.react(
 // 		previewDiv,
@@ -488,7 +482,7 @@ document.addEventListener('DOMContentLoaded', function () {
 // 		window.savedFigure.layout,
 // 		window.savedFigure.config
 // 	  );
-  
+
 // 	  // Generate HTML from the savedFigure object
 // 	  const figureID = 'plotly-preview-' + window.savedFigure.id;
 // 	  const htmlContent = `
@@ -512,7 +506,7 @@ document.addEventListener('DOMContentLoaded', function () {
 //   </body>
 //   </html>
 // 	  `;
-  
+
 // 	  // Send the HTML to your PHP handler via AJAX
 // 	  const formData = new FormData();
 // 	  formData.append('action', 'custom_file_upload');
@@ -523,7 +517,7 @@ document.addEventListener('DOMContentLoaded', function () {
 // 		new Blob([htmlContent], { type: 'text/html' }),
 // 		`plotly-${window.savedFigure.id}.html`
 // 	  );
-  
+
 // 	  fetch(my_ajax_obj.ajax_url, {
 // 		method: 'POST',
 // 		body: formData,

@@ -106,6 +106,75 @@ class Graphic_Data_Settings_Page {
 	}
 
 	/**
+	 * The tutorial figures still waiting for their saved interactive figure and standalone
+	 * HTML files, which the settings page builds in the browser after it creates the
+	 * tutorial content (see admin/js/tutorial-figures.js).
+	 *
+	 * @since 1.10.0
+	 * @return array<int, array{id: int, title: string}> The figures, or none if the current user cannot build them.
+	 */
+	private function get_pending_tutorial_figures() {
+		if ( empty( $_GET['page'] ) || 'graphic-data-settings' !== $_GET['page'] || ! current_user_can( Graphic_Data_Content_Transfer::CAPABILITY ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only chooses the page.
+			return array();
+		}
+		$figures = array();
+		foreach ( Graphic_Data_Figure_Html_Rebuild::get_queue() as $figure_id ) {
+			if ( '' !== (string) get_post_meta( $figure_id, 'tutorial_id', true ) && current_user_can( 'edit_post', $figure_id ) ) {
+				$figures[] = array(
+					'id'    => $figure_id,
+					'title' => get_the_title( $figure_id ),
+				);
+			}
+		}
+		return $figures;
+	}
+
+	/**
+	 * Enqueues the module that builds the tutorial figures with the Figure edit screen's
+	 * own code, on the settings page while tutorial figures are waiting to be built.
+	 *
+	 * @since 1.10.0
+	 * @return void
+	 */
+	public function enqueue_tutorial_figure_build() {
+		if ( ! $this->get_pending_tutorial_figures() ) {
+			return;
+		}
+		$plugin_url = plugin_dir_url( __DIR__ );
+		Graphic_Data_Figure_Html_Rebuild::register_build_modules( $plugin_url, GRAPHIC_DATA_PLUGIN_VERSION );
+		wp_register_script_module(
+			'@graphic-data/tutorial-figures',
+			$plugin_url . 'admin/js/tutorial-figures.js',
+			array( '@graphic-data/figure-html-build' ),
+			GRAPHIC_DATA_PLUGIN_VERSION
+		);
+		wp_enqueue_script_module( '@graphic-data/tutorial-figures' );
+	}
+
+	/**
+	 * Shows the progress of the tutorial figure build on the settings page.
+	 *
+	 * @since 1.10.0
+	 * @return void
+	 */
+	public function render_tutorial_figure_notice() {
+		$figures = $this->get_pending_tutorial_figures();
+		if ( ! $figures ) {
+			return;
+		}
+		?>
+		<div id="graphic-data-tutorial-figures" class="notice notice-info"
+			data-nonce="<?php echo esc_attr( wp_create_nonce( Graphic_Data_Content_Transfer::NONCE_ACTION ) ); ?>"
+			data-figures="<?php echo esc_attr( wp_json_encode( $figures ) ); ?>">
+			<p class="graphic-data-tutorial-figures__status">
+				<?php echo esc_html( sprintf( 'Finishing the tutorial figures (0 of %d). Keep this page open until they are done.', count( $figures ) ) ); ?>
+			</p>
+			<p><progress max="<?php echo esc_attr( count( $figures ) ); ?>" value="0" style="width: 100%; max-width: 30rem;"></progress></p>
+		</div>
+		<?php
+	}
+
+	/**
 	 * Initializes the plugin settings, sections, and fields.
 	 *
 	 * Registers the main settings group and creates all settings sections
@@ -339,7 +408,7 @@ class Graphic_Data_Settings_Page {
 		add_settings_section(
 			'graphic_data_admin_display',
 			'Admin Display',
-			null,
+			'__return_null',
 			'theme_settings'
 		);
 
@@ -358,11 +427,13 @@ class Graphic_Data_Settings_Page {
 	 */
 	public static function show_admin_post_ids(): bool {
 		$options = get_option( 'graphic_data_settings', [] );
-		return (bool) ( $options['show_admin_post_ids'] ?? false );
+		return is_array( $options ) && ! empty( $options['show_admin_post_ids'] );
 	}
 
 	/**
 	 * Render the post ID display checkbox.
+	 *
+	 * @return void
 	 */
 	public function admin_post_ids_checkbox_callback() {
 		?>
@@ -492,6 +563,7 @@ class Graphic_Data_Settings_Page {
 					$plugin_admin_tutorial->create_tutorial_scenes( $current_user_id );
 					$plugin_admin_tutorial->create_tutorial_modals( $current_user_id );
 					$plugin_admin_tutorial->create_tutorial_figures( $current_user_id );
+					$plugin_admin_tutorial->fill_tutorial_pages();
 					$plugin_admin_tutorial->create_tutorial_about_page( $current_user_id );
 					$sanitized = $plugin_admin_tutorial->create_graphic_data_settings_content( $sanitized );
 				}

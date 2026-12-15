@@ -20,6 +20,7 @@
 }
 
 @media (max-width: 768px) {
+
 	.graphic-data-frontend-figure,
 	.graphic-data-insert-figure-block .graphic-data-figure-preview {
 		width: var(--graphic-data-figure-mobile-width, var(--graphic-data-figure-width, 100%));

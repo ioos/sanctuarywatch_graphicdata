@@ -1,4 +1,7 @@
-import { loadPlotlyScript, fetchFigureUploadMetadata } from '@graphic-data/plotly-utility';
+import {
+	loadPlotlyScript,
+	fetchFigureUploadMetadata,
+} from '@graphic-data/plotly-utility';
 
 // === 1. Wait for Target Element ===
 /**
@@ -8,10 +11,10 @@ import { loadPlotlyScript, fetchFigureUploadMetadata } from '@graphic-data/plotl
  * previous check completes.
  *
  * @async
- * @param {string} id - The ID of the element to wait for.
+ * @param {string} id              - The ID of the element to wait for.
  * @param {number} [timeout=10000] - Maximum time in milliseconds to wait before rejecting.
- * @param {number} [interval=100] - Milliseconds between each DOM poll.
- * @returns {Promise<HTMLElement>} Resolves with the element once it appears in the DOM.
+ * @param {number} [interval=100]  - Milliseconds between each DOM poll.
+ * @return {Promise<HTMLElement>} Resolves with the element once it appears in the DOM.
  * @throws {Error} Rejects if the element is not found within `timeout` milliseconds.
  */
 async function waitForElementById(id, timeout = 10000, interval = 100) {
@@ -37,29 +40,6 @@ async function waitForElementById(id, timeout = 10000, interval = 100) {
 	});
 }
 
-// === 2. Value Classification Function (equal interval) ===
-/**
- * Assigns each value to a class index using equal-interval classification.
- *
- * Divides the range `[min, max]` into `numClasses` equal-width buckets and returns
- * the zero-based class index for each input value. The last class index
- * (`numClasses - 1`) is clamped so that the maximum value doesn't overflow into a
- * non-existent class.
- *
- * @param {number[]} values - Array of numeric values to classify.
- * @param {number} numClasses - Number of equal-interval classes to divide the range into.
- * @returns {number[]} Array of zero-based class indices, one per input value, in the range
- *   `[0, numClasses - 1]`.
- */
-function classifyValues(values, numClasses) {
-	const min = Math.min(...values);
-	const max = Math.max(...values);
-	const interval = (max - min) / numClasses;
-	return values.map((v) =>
-		Math.min(numClasses - 1, Math.floor((v - min) / interval))
-	);
-}
-
 /**
  * Dynamically builds and injects the map parameter UI into the `#graphGUI` element.
  *
@@ -70,14 +50,14 @@ function classifyValues(values, numClasses) {
  * and an optional Mapbox access token.
  *
  * @async
- * @param {Object} jsonColumns - Key/value map of available data columns, used to populate
- *   the "Field for Tooltip Hover" dropdowns for each geometry type.
- * @param {string|null} interactive_arguments - JSON-encoded string containing at minimum a
- *   `postID` property, used to look up the figure's GeoJSON path via the WP REST API.
- *   Falls back to the `post_ID` hidden input in the DOM if `null`.
- * @returns {Promise<void>}
+ * @param {Object}      jsonColumns          - Key/value map of available data columns, used to populate
+ *                                           the "Field for Tooltip Hover" dropdowns for each geometry type.
+ * @param {string|null} interactiveArguments - JSON-encoded string containing at minimum a
+ *                                           `postID` property, used to look up the figure's GeoJSON path via the WP REST API.
+ *                                           Falls back to the `post_ID` hidden input in the DOM if `null`.
+ * @return {Promise<void>}
  */
-async function plotlyMapParameterFields(jsonColumns, interactive_arguments) {
+async function plotlyMapParameterFields(jsonColumns, interactiveArguments) {
 	const targetElement = document.getElementById('graphGUI');
 	const newDiv = document.createElement('div');
 	newDiv.id = 'secondaryGraphFields';
@@ -91,7 +71,7 @@ async function plotlyMapParameterFields(jsonColumns, interactive_arguments) {
 	const graphCol2 = document.createElement('div');
 	graphCol2.className = 'col';
 	const labelGraph = document.createElement('label');
-	labelGraph.for = 'GraphType';
+	labelGraph.htmlFor = 'GraphType';
 	labelGraph.textContent = 'Graph Type';
 	const selectGraph = document.createElement('select');
 	selectGraph.id = 'GraphType';
@@ -133,7 +113,7 @@ async function plotlyMapParameterFields(jsonColumns, interactive_arguments) {
 	const styleCol2 = document.createElement('div');
 	styleCol2.className = 'col';
 	const labelStyle = document.createElement('label');
-	labelStyle.for = 'MapStyle';
+	labelStyle.htmlFor = 'MapStyle';
 	labelStyle.textContent = 'Map Style';
 	const selectStyle = document.createElement('select');
 	selectStyle.id = 'MapStyle';
@@ -158,7 +138,7 @@ async function plotlyMapParameterFields(jsonColumns, interactive_arguments) {
 	const tokenCol2 = document.createElement('div');
 	tokenCol2.className = 'col';
 	const labelToken = document.createElement('label');
-	labelToken.for = 'MapboxToken';
+	labelToken.htmlFor = 'MapboxToken';
 	labelToken.textContent = 'Mapbox Access Token (if required)';
 	const inputToken = document.createElement('input');
 	inputToken.id = 'MapboxToken';
@@ -174,8 +154,8 @@ async function plotlyMapParameterFields(jsonColumns, interactive_arguments) {
 
 	// Detect geometry types in GeoJSON
 	const rootURL = window.location.origin;
-	const postID = interactive_arguments
-		? JSON.parse(interactive_arguments).postID
+	const postID = interactiveArguments
+		? JSON.parse(interactiveArguments).postID
 		: null;
 	const figureID = postID || document.getElementsByName('post_ID')[0]?.value;
 	const data = await fetchFigureUploadMetadata(figureID);
@@ -220,7 +200,7 @@ async function plotlyMapParameterFields(jsonColumns, interactive_arguments) {
 			col2.className = 'col';
 
 			const fieldLabel = document.createElement('label');
-			fieldLabel.for = f.id;
+			fieldLabel.htmlFor = f.id;
 			fieldLabel.textContent = f.label;
 
 			const input = document.createElement('input');
@@ -246,7 +226,7 @@ async function plotlyMapParameterFields(jsonColumns, interactive_arguments) {
 		const classCol2 = document.createElement('div');
 		classCol2.className = 'col';
 		const classLabel = document.createElement('label');
-		classLabel.for = `${type}NumClasses`;
+		classLabel.htmlFor = `${type}NumClasses`;
 		classLabel.textContent = 'Classification Classes';
 		const classInput = document.createElement('input');
 		classInput.type = 'number';
@@ -268,7 +248,7 @@ async function plotlyMapParameterFields(jsonColumns, interactive_arguments) {
 		const tipCol2 = document.createElement('div');
 		tipCol2.className = 'col';
 		const tipLabel = document.createElement('label');
-		tipLabel.for = `${type}ShowTooltip`;
+		tipLabel.htmlFor = `${type}ShowTooltip`;
 		tipLabel.textContent = 'Show Tooltips';
 		const tipCheckbox = document.createElement('input');
 		tipCheckbox.type = 'checkbox';
@@ -288,7 +268,7 @@ async function plotlyMapParameterFields(jsonColumns, interactive_arguments) {
 		const hoverCol2 = document.createElement('div');
 		hoverCol2.className = 'col';
 		const hoverLabel = document.createElement('label');
-		hoverLabel.for = `${type}HoverField`;
+		hoverLabel.htmlFor = `${type}HoverField`;
 		hoverLabel.textContent = 'Field for Tooltip Hover';
 		const selectHover = document.createElement('select');
 		selectHover.id = `${type}HoverField`;
@@ -324,40 +304,30 @@ async function plotlyMapParameterFields(jsonColumns, interactive_arguments) {
  * the post ID embedded in `targetFigureElement`.
  *
  * @async
- * @param {string} targetFigureElement - The DOM element ID of the figure container,
- *   expected to end with `_<postID>` (e.g. `"figure_interactive_42"`).
- * @param {string} interactive_arguments - JSON-encoded array of `[key, value]` pairs
- *   containing figure settings such as `GeometryType`, `ValueProperty`, `ShowTooltip`,
- *   and `NumClasses`.
- * @param {string|number|null} postID - WordPress post ID for the figure. Falls back to
- *   the `post_ID` hidden input in the DOM if `null` or `undefined`.
- * @returns {Promise<void>}
+ * @param {string}             targetFigureElement  - The DOM element ID of the figure container,
+ *                                                  expected to end with `_<postID>` (e.g. `"figure_interactive_42"`).
+ * @param {string}             interactiveArguments - JSON-encoded array of `[key, value]` pairs
+ *                                                  containing figure settings such as `GeometryType`, `ValueProperty`, `ShowTooltip`,
+ *                                                  and `NumClasses`.
+ * @param {string|number|null} postID               - WordPress post ID for the figure. Falls back to
+ *                                                  the `post_ID` hidden input in the DOM if `null` or `undefined`.
+ * @return {Promise<void>}
  */
 export async function producePlotlyMap(
 	targetFigureElement,
-	interactive_arguments,
+	interactiveArguments,
 	postID
 ) {
 	await loadPlotlyScript();
-	const args = Object.fromEntries(JSON.parse(interactive_arguments));
 	const rootURL = window.location.origin;
 	const figureID = postID || document.getElementsByName('post_ID')[0]?.value;
 
 	const data = await fetchFigureUploadMetadata(figureID);
 	const geojsonURL = `${rootURL}/wp-content${data.uploaded_path_json.split('wp-content')[1]}`;
 
-	const geoData = await fetch(geojsonURL).then((r) => r.json());
-	const geometryType = args.GeometryType || geoData.features[0].geometry.type;
-	const valueField = args.ValueProperty || null;
-	const showTooltip = args.ShowTooltip === 'on';
-	const numClasses = parseInt(args.NumClasses || 5);
-
-	const values = valueField
-		? geoData.features.map((f) =>
-				parseFloat(f.properties?.[valueField] || 0)
-			)
-		: [];
-	const classIndices = valueField ? classifyValues(values, numClasses) : [];
+	// The map is drawn from the saved figure; this load only keeps the existing
+	// failure for a missing or invalid data file.
+	await fetch(geojsonURL).then((r) => r.json());
 
 	const plotlyDivID = `plotlyFigure${figureID}`;
 	const newDiv = document.createElement('div');
@@ -368,7 +338,7 @@ export async function producePlotlyMap(
 	const targetElementpostID =
 		targetElementparts[targetElementparts.length - 1];
 
-	if (figureID == targetElementpostID) {
+	if (String(figureID) === String(targetElementpostID)) {
 		console.log(
 			`Figure ID ${figureID} matches target element post ID ${targetElementpostID}`
 		);
@@ -476,3 +446,5 @@ export async function producePlotlyMap(
 		Plotly.newPlot(plotlyDivID, thisdata, layout, config);
 	}
 }
+
+window.plotlyMapParameterFields = plotlyMapParameterFields;

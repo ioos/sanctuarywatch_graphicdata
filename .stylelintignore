@@ -1,0 +1,20 @@
+# Dependencies and build output
+**/node_modules/**
+**/vendor/**
+**/dist/**
+**/build/**
+
+# Minified files
+**/*.min.css
+
+# Generated documentation
+docs/**
+
+# Third-party libraries vendored into the plugin and theme
+plugins/graphic_data_plugin/admin/exopite-simple-options/**
+themes/graphic_data_theme/assets/css/bootstrap.css
+
+# Third-party WordPress plugins (not maintained in this repo)
+plugins/wpdatatables/**
+plugins/svg-support/**
+plugins/visualizer/**

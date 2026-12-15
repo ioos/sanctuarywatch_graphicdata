@@ -1,17 +1,16 @@
 // These functions only fire on the Modal admin columns screen
 
 // change contents of Scenes dropdown filter based on instance
-function modal_instance_change() {
-	const modal_instance_value =
-		document.getElementById('modal_instance').value;
-	const modal_scene = document.getElementById('modal_scene');
-	modal_scene.innerHTML = null;
-	const modal_scene_first_option = document.createElement('option');
-	modal_scene_first_option.value = '';
-	modal_scene_first_option.text = 'All Scenes';
-	modal_scene.appendChild(modal_scene_first_option);
+function modalInstanceChange() {
+	const modalInstanceValue = document.getElementById('modal_instance').value;
+	const modalScene = document.getElementById('modal_scene');
+	modalScene.innerHTML = null;
+	const modalSceneFirstOption = document.createElement('option');
+	modalSceneFirstOption.value = '';
+	modalSceneFirstOption.text = 'All Scenes';
+	modalScene.appendChild(modalSceneFirstOption);
 
-	if (modal_instance_value != '') {
+	if (modalInstanceValue !== '') {
 		const protocol = window.location.protocol;
 		const host = window.location.host;
 		const restURL =
@@ -19,7 +18,7 @@ function modal_instance_change() {
 			'//' +
 			host +
 			'/wp-json/wp/v2/scene?_fields=id,title&scene_location=' +
-			modal_instance_value;
+			modalInstanceValue;
 		fetch(restURL)
 			.then((response) => response.json())
 			.then((data) => {
@@ -32,7 +31,7 @@ function modal_instance_change() {
 					const tempDiv = document.createElement('div');
 					tempDiv.innerHTML = targetRow.title.rendered;
 					optionScene.text = tempDiv.textContent;
-					modal_scene.appendChild(optionScene);
+					modalScene.appendChild(optionScene);
 				});
 			})
 			.catch((err) => {
@@ -44,5 +43,5 @@ function modal_instance_change() {
 document.addEventListener('DOMContentLoaded', function () {
 	document
 		.getElementById('modal_instance')
-		.addEventListener('change', modal_instance_change);
+		.addEventListener('change', modalInstanceChange);
 });

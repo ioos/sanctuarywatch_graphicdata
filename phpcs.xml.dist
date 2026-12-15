@@ -45,6 +45,11 @@
         <exclude name="Squiz.Commenting.FunctionComment.ThrowsNoFullStop"/>
     </rule>
 
+    <!-- Block render.php files are included inside WP_Block::render(), so their variables are local, not globals. -->
+    <rule ref="WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound">
+        <exclude-pattern>plugins/graphic_data_plugin/blocks/*/src/render.php</exclude-pattern>
+    </rule>
+
     <rule ref="Squiz.Commenting.ClassComment"/>
     <rule ref="Squiz.Commenting.FileComment">
         <!-- Don't require file comments for every file (too strict) -->

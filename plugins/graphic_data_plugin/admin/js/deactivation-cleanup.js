@@ -15,46 +15,50 @@
  * via admin-ajax.php using the action `graphic_data_set_uninstall_preference`,
  * guarded by the nonce injected on `window.graphicDataDeactivation`.
  */
-( function () {
+(function () {
 	const config = window.graphicDataDeactivation;
-	if ( ! config ) {
+	if (!config) {
 		return;
 	}
 
-	const row = document.querySelector( 'tr[data-plugin="' + config.pluginFile + '"]' );
-	const deactivateLink = row ? row.querySelector( 'a[href*="action=deactivate"]' ) : null;
-	if ( ! deactivateLink ) {
+	const row = document.querySelector(
+		'tr[data-plugin="' + config.pluginFile + '"]'
+	);
+	const deactivateLink = row
+		? row.querySelector('a[href*="action=deactivate"]')
+		: null;
+	if (!deactivateLink) {
 		return;
 	}
 
-	deactivateLink.addEventListener( 'click', function ( event ) {
+	deactivateLink.addEventListener('click', function (event) {
 		event.preventDefault();
 		const href = deactivateLink.href;
-		const deleteOnUninstall = window.confirm( config.confirmText );
+		const deleteOnUninstall = window.confirm(config.confirmText);
 
-		fetch( config.ajaxUrl, {
+		fetch(config.ajaxUrl, {
 			method: 'POST',
 			credentials: 'same-origin',
 			headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-			body: new URLSearchParams( {
+			body: new URLSearchParams({
 				action: 'graphic_data_set_uninstall_preference',
 				nonce: config.nonce,
 				delete_on_uninstall: deleteOnUninstall ? '1' : '0',
-			} ),
-		} )
-			.then( function ( response ) {
+			}),
+		})
+			.then(function (response) {
 				return response.json();
-			} )
-			.then( function ( result ) {
-				if ( ! result || ! result.success ) {
-					window.alert( config.errorText );
+			})
+			.then(function (result) {
+				if (!result || !result.success) {
+					window.alert(config.errorText);
 				}
-			} )
-			.catch( function () {
-				window.alert( config.errorText );
-			} )
-			.finally( function () {
+			})
+			.catch(function () {
+				window.alert(config.errorText);
+			})
+			.finally(function () {
 				window.location.href = href;
-			} );
-	} );
-} )();
+			});
+	});
+})();

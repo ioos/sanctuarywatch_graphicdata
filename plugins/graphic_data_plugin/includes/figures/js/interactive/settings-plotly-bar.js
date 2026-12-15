@@ -4,10 +4,6 @@
 const jsonBarColumns = {};
 let fieldValueBarSaved;
 
-const interactive_bar_arguments_value = document.getElementById(
-	'interactive_bar_arguments_editor'
-).value;
-
 //Hide the Bar Graph (Time Series) Arguments Editor row on load
 document.addEventListener('DOMContentLoaded', function () {
 	const row = document
@@ -22,7 +18,7 @@ document.addEventListener('DOMContentLoaded', function () {
 async function loadBarJson(targetBarContainer) {
 	// Only build GUI if we actually have columns
 	const lengthJsonColumns = Object.keys(jsonBarColumns).length;
-	if (lengthJsonColumns == 0) {
+	if (lengthJsonColumns === 0) {
 		// Clear any existing GUI
 		const existing = document.getElementById('graphBarGUI');
 		if (existing && existing.parentNode) {
@@ -51,7 +47,7 @@ async function loadBarJson(targetBarContainer) {
 		// const iaEl = <?php echo json_encode($interactive_bar_arguments_value); ?>;
 		const iaEl = document.getElementById('interactive_bar_arguments_value')
 			.dataset.value;
-		const interactive_arguments = iaEl ? iaEl : '';
+		const interactiveArguments = iaEl ? iaEl : '';
 
 		////console.log('interactive_arguments', interactive_arguments);
 
@@ -81,19 +77,19 @@ async function loadBarJson(targetBarContainer) {
 		//console.log('fieldValueBarSaved', fieldValueBarSaved);
 
 		//Write button values is the fields do not have any saved values.
-		if (fieldValueBarSaved == undefined) {
-			plotlyBarParameterFields(jsonBarColumns, interactive_arguments);
+		if (fieldValueBarSaved === null || fieldValueBarSaved === undefined) {
+			plotlyBarParameterFields(jsonBarColumns, interactiveArguments);
 			logFormFieldBarValues();
 		}
 
 		//Trigger secondaries if saved
 		if (fieldValueBarSaved !== undefined) {
-			secondaryGraphBarFields(interactive_arguments);
+			secondaryGraphBarFields(interactiveArguments);
 		}
 	}
 }
 
-function secondaryGraphBarFields(interactive_arguments) {
+function secondaryGraphBarFields(interactiveArguments) {
 	// Remove existing secondary fields wrapper if present
 	const secondaryGraphDiv = document.getElementById(
 		'secondaryGraphBarFields'
@@ -103,7 +99,7 @@ function secondaryGraphBarFields(interactive_arguments) {
 	}
 
 	clearPreviousGraphFields();
-	plotlyBarParameterFields(jsonBarColumns, interactive_arguments);
+	plotlyBarParameterFields(jsonBarColumns, interactiveArguments);
 }
 
 function clearPreviousGraphFields() {
@@ -123,7 +119,7 @@ function clearPreviousGraphFields() {
  * "figure_interactive_arguments" field.
  *
  * @function logFormFieldBarValues
- * @listens change
+ * Listens for `change` events.
  * @example
  * // Assuming you have the following HTML:
  * // <input type="text" name="plotBarFields" id="xAxisTitle" value="Date">
@@ -164,23 +160,29 @@ function fillFormFieldBarValues(elementID) {
 		'interactive_bar_arguments_editor'
 	).value;
 	//console.log('interactiveBarFields', interactiveBarFields);
-	if (interactiveBarFields != '' && interactiveBarFields != null) {
+	if (
+		interactiveBarFields !== '' &&
+		interactiveBarFields !== null &&
+		interactiveBarFields !== undefined
+	) {
 		const resultJSON = Object.fromEntries(JSON.parse(interactiveBarFields));
 
-		if (resultJSON[elementID] != undefined && resultJSON[elementID] != '') {
+		if (
+			resultJSON[elementID] !== null &&
+			resultJSON[elementID] !== undefined &&
+			resultJSON[elementID] !== ''
+		) {
 			return resultJSON[elementID];
 		}
 	}
 }
 
-function plotlyBarParameterFields(jsonBarColumns, interactive_arguments) {
+// Saved values are read from #interactive_bar_arguments_editor (fillFormFieldBarValues), not from these arguments.
+// eslint-disable-next-line no-unused-vars
+function plotlyBarParameterFields(barColumns, interactiveArguments) {
 	const newDiv = document.createElement('div');
 	newDiv.id = 'secondaryGraphBarFields';
 	const targetBarElement = document.getElementById('graphBarGUI');
-
-	let newRow;
-	let newColumn1;
-	let newColumn2;
 
 	//Add checkboxes for showgrid
 	const features = ['showGrid', 'graphTicks'];
@@ -192,28 +194,25 @@ function plotlyBarParameterFields(jsonBarColumns, interactive_arguments) {
 		const feature = features[i];
 		const featureName = featureNames[i];
 
-		const newRow = document.createElement('div');
-		newRow.classList.add('row', 'fieldPadding');
+		const fieldRow = document.createElement('div');
+		fieldRow.classList.add('row', 'fieldPadding');
 
-		const newColumn1 = document.createElement('div');
-		newColumn1.classList.add('col-3');
-		const newColumn2 = document.createElement('div');
-		newColumn2.classList.add('col');
+		const fieldLabelColumn = document.createElement('div');
+		fieldLabelColumn.classList.add('col-3');
+		const fieldInputColumn = document.createElement('div');
+		fieldInputColumn.classList.add('col');
 
 		const label = document.createElement('label');
-		label.for = feature;
+		label.htmlFor = feature;
 		label.innerHTML = `${featureName}`;
 		const checkbox = document.createElement('input');
 		checkbox.type = 'checkbox';
 		checkbox.id = feature;
 		checkbox.name = 'plotBarFields';
 
-		const fieldValueBarSaved = fillFormFieldBarValues(
-			checkbox.id,
-			interactive_arguments
-		);
-		checkbox.value = fieldValueBarSaved === 'on' ? 'on' : '';
-		checkbox.checked = fieldValueBarSaved === 'on';
+		const savedBarFieldValue = fillFormFieldBarValues(checkbox.id);
+		checkbox.value = savedBarFieldValue === 'on' ? 'on' : '';
+		checkbox.checked = savedBarFieldValue === 'on';
 
 		// Toggle visibility dynamically
 		checkbox.addEventListener('change', function () {
@@ -221,15 +220,15 @@ function plotlyBarParameterFields(jsonBarColumns, interactive_arguments) {
 			logFormFieldBarValues();
 		});
 
-		newColumn1.appendChild(label);
-		newColumn2.appendChild(checkbox);
-		newRow.append(newColumn1, newColumn2);
-		newDiv.append(newRow);
+		fieldLabelColumn.appendChild(label);
+		fieldInputColumn.appendChild(checkbox);
+		fieldRow.append(fieldLabelColumn, fieldInputColumn);
+		newDiv.append(fieldRow);
 	}
 
 	//X Axis Date Format
 	const labelSelectXAxisFormat = document.createElement('label');
-	labelSelectXAxisFormat.for = 'XAxisFormat';
+	labelSelectXAxisFormat.htmlFor = 'XAxisFormat';
 	labelSelectXAxisFormat.innerHTML = 'X Axis Date Format';
 	const selectXAxisFormat = document.createElement('select');
 	selectXAxisFormat.id = 'XAxisFormat';
@@ -246,19 +245,16 @@ function plotlyBarParameterFields(jsonBarColumns, interactive_arguments) {
 		selectXAxisFormatOption.innerHTML = dateFormat;
 		selectXAxisFormat.appendChild(selectXAxisFormatOption);
 	});
-	fieldValueBarSaved = fillFormFieldBarValues(
-		selectXAxisFormat.id,
-		interactive_arguments
-	);
-	if (fieldValueBarSaved != undefined) {
+	fieldValueBarSaved = fillFormFieldBarValues(selectXAxisFormat.id);
+	if (fieldValueBarSaved !== null && fieldValueBarSaved !== undefined) {
 		selectXAxisFormat.value = fieldValueBarSaved;
 	}
 
-	newRow = document.createElement('div');
+	const newRow = document.createElement('div');
 	newRow.classList.add('row', 'fieldPadding');
-	newColumn1 = document.createElement('div');
+	const newColumn1 = document.createElement('div');
 	newColumn1.classList.add('col-3');
-	newColumn2 = document.createElement('div');
+	const newColumn2 = document.createElement('div');
 	newColumn2.classList.add('col');
 
 	newColumn1.appendChild(labelSelectXAxisFormat);
@@ -269,11 +265,11 @@ function plotlyBarParameterFields(jsonBarColumns, interactive_arguments) {
 	targetBarElement.appendChild(newDiv);
 
 	// Run display bar fields
-	displayBarFields(14, jsonBarColumns, interactive_arguments); //set the number of bars here
+	displayBarFields(14); //set the number of bars here
 }
 
 // generate the form fields needed for users to indicate preferences for how a figure should appear
-function displayBarFields(numBars, jsonBarColumns, interactive_arguments) {
+function displayBarFields(numBars) {
 	const assignBarColumnsToPlot = document.getElementById(
 		'assignBarColumnsToPlot'
 	);
@@ -294,17 +290,16 @@ function displayBarFields(numBars, jsonBarColumns, interactive_arguments) {
 
 		fieldLabels.forEach((fieldLabel) => {
 			//Select the data source from dropdown menu
-			const labelSelectColumn = document.createElement('label');
-			//labelSelectColumn.for = fieldLabel[0];
+			//labelSelectColumn.htmlFor = fieldLabel[0];
 			//labelSelectColumn.innerHTML = fieldLabel[1];
-			const selectColumn = document.createElement('select');
 
 			let newRow = document.createElement('div');
 			newRow.classList.add('row', 'fieldPadding');
 
-			if (fieldLabel[0] != 'XAxis') {
+			let fieldLabelNumber;
+			if (fieldLabel[0] !== 'XAxis') {
 				fieldLabelNumber = parseInt(fieldLabel[0].slice(-1));
-				if (fieldLabelNumber % 2 != 0) {
+				if (fieldLabelNumber % 2 !== 0) {
 					newRow.classList.add('row', 'fieldBackgroundColor');
 				}
 			}
@@ -320,19 +315,19 @@ function displayBarFields(numBars, jsonBarColumns, interactive_arguments) {
 			newDiv.append(newRow);
 
 			// Add bar label and color fields, bar type, marker type, and marker size
-			if (fieldLabel[0] != 'XAxis') {
+			if (fieldLabel[0] !== 'XAxis') {
 				// Add bar label field
 				newRow = document.createElement('div');
 				newRow.classList.add('row', 'fieldPadding');
 
-				if (fieldLabelNumber % 2 != 0) {
+				if (fieldLabelNumber % 2 !== 0) {
 					newRow.classList.add('row', 'fieldBackgroundColor');
 				}
 
 				// Add color field
 				newRow = document.createElement('div');
 				newRow.classList.add('row', 'fieldPadding');
-				if (fieldLabelNumber % 2 != 0) {
+				if (fieldLabelNumber % 2 !== 0) {
 					newRow.classList.add('row', 'fieldBackgroundColor');
 				}
 				newColumn1 = document.createElement('div');
@@ -341,17 +336,17 @@ function displayBarFields(numBars, jsonBarColumns, interactive_arguments) {
 				newColumn2.classList.add('col');
 
 				const labelInputColor = document.createElement('label');
-				labelInputColor.for = fieldLabel[0] + 'Color';
+				labelInputColor.htmlFor = fieldLabel[0] + 'Color';
 				labelInputColor.innerHTML = fieldLabel[1] + ' Color';
 				const inputColor = document.createElement('input');
 				inputColor.id = fieldLabel[0] + 'Color';
 				inputColor.name = 'plotBarFields';
 				inputColor.type = 'color';
-				fieldValueBarSaved = fillFormFieldBarValues(
-					inputColor.id,
-					interactive_arguments
-				);
-				if (fieldValueBarSaved != undefined) {
+				fieldValueBarSaved = fillFormFieldBarValues(inputColor.id);
+				if (
+					fieldValueBarSaved !== null &&
+					fieldValueBarSaved !== undefined
+				) {
 					inputColor.value = fieldValueBarSaved;
 				}
 				inputColor.addEventListener('change', function () {
@@ -366,7 +361,7 @@ function displayBarFields(numBars, jsonBarColumns, interactive_arguments) {
 				// Add barType type dropdown
 				const barTypeRow = document.createElement('div');
 				barTypeRow.classList.add('row', 'fieldPadding');
-				if (fieldLabelNumber % 2 != 0) {
+				if (fieldLabelNumber % 2 !== 0) {
 					barTypeRow.classList.add('fieldBackgroundColor');
 				}
 
@@ -404,15 +399,14 @@ function displayBarFields(numBars, jsonBarColumns, interactive_arguments) {
 				};
 
 				Object.entries(patternJsonColumns).forEach(([label, value]) => {
-					option = document.createElement('option');
+					const option = document.createElement('option');
 					option.value = value;
 					option.innerHTML = label;
 					selectColumnPattern.appendChild(option);
 				});
 
 				fieldValueBarSaved = fillFormFieldBarValues(
-					selectColumnPattern.id,
-					interactive_arguments
+					selectColumnPattern.id
 				);
 				if (fieldValueBarSaved !== undefined) {
 					selectColumnPattern.value = fieldValueBarSaved;
@@ -450,52 +444,51 @@ function displayBarFields(numBars, jsonBarColumns, interactive_arguments) {
 					const feature = features[i];
 					const featureName = featureNames[i];
 
-					const newRow = document.createElement('div');
-					newRow.classList.add('row', 'fieldPadding');
-					if (fieldLabelNumber % 2 != 0) {
-						newRow.classList.add('row', 'fieldBackgroundColor');
+					const fieldRow = document.createElement('div');
+					fieldRow.classList.add('row', 'fieldPadding');
+					if (fieldLabelNumber % 2 !== 0) {
+						fieldRow.classList.add('row', 'fieldBackgroundColor');
 					}
 
-					const newColumn1 = document.createElement('div');
-					newColumn1.classList.add('col-3');
-					const newColumn2 = document.createElement('div');
-					newColumn2.classList.add('col');
+					const fieldLabelColumn = document.createElement('div');
+					fieldLabelColumn.classList.add('col-3');
+					const fieldInputColumn = document.createElement('div');
+					fieldInputColumn.classList.add('col');
 
 					const label = document.createElement('label');
-					label.for = fieldLabel[0] + feature;
+					label.htmlFor = fieldLabel[0] + feature;
 					label.innerHTML = `${featureName}`;
-					newColumn1.appendChild(label);
+					fieldLabelColumn.appendChild(label);
 
-					if (feature == 'Legend') {
+					if (feature === 'Legend') {
 						const checkbox = document.createElement('input');
 						checkbox.type = 'checkbox';
 						checkbox.id = fieldLabel[0] + feature;
 						checkbox.name = 'plotBarFields';
 
-						const fieldValueBarSaved = fillFormFieldBarValues(
-							checkbox.id,
-							interactive_arguments
+						const savedBarFieldValue = fillFormFieldBarValues(
+							checkbox.id
 						);
 						checkbox.value =
-							fieldValueBarSaved === 'on' ? 'on' : '';
-						checkbox.checked = fieldValueBarSaved === 'on';
+							savedBarFieldValue === 'on' ? 'on' : '';
+						checkbox.checked = savedBarFieldValue === 'on';
 
 						// Toggle visibility dynamically
 						checkbox.addEventListener('change', function () {
 							checkbox.value = checkbox.checked ? 'on' : '';
 							logFormFieldBarValues();
 						});
-						newColumn2.appendChild(checkbox);
+						fieldInputColumn.appendChild(checkbox);
 					}
 
-					newRow.append(newColumn1, newColumn2);
-					newDiv.append(newRow);
+					fieldRow.append(fieldLabelColumn, fieldInputColumn);
+					newDiv.append(fieldRow);
 
 					// === Add dropdowns for feature-specific data ===
 					if (['ErrorBars', 'Stacked'].includes(feature)) {
 						const dropdownContainer = document.createElement('div');
 						dropdownContainer.classList.add('row', 'fieldPadding');
-						if (fieldLabelNumber % 2 != 0) {
+						if (fieldLabelNumber % 2 !== 0) {
 							dropdownContainer.classList.add(
 								'row',
 								'fieldBackgroundColor'
@@ -508,19 +501,17 @@ function displayBarFields(numBars, jsonBarColumns, interactive_arguments) {
 						dropdownInputCol.classList.add('col');
 
 						function createColorfield(labelText, inputId) {
-							const label = document.createElement('label');
-							label.textContent = labelText;
-							label.htmlFor = inputId; // Link label to input
+							const fieldLabelEl =
+								document.createElement('label');
+							fieldLabelEl.textContent = labelText;
+							fieldLabelEl.htmlFor = inputId; // Link label to input
 
 							const input = document.createElement('input'); // Correct element
 							input.type = 'color';
 							input.id = inputId;
 							input.name = 'plotBarFields';
 
-							const saved = fillFormFieldBarValues(
-								input.id,
-								interactive_arguments
-							);
+							const saved = fillFormFieldBarValues(input.id);
 							if (saved) {
 								input.value = saved;
 							}
@@ -529,7 +520,7 @@ function displayBarFields(numBars, jsonBarColumns, interactive_arguments) {
 								'change',
 								logFormFieldBarValues
 							);
-							return { label, input };
+							return { label: fieldLabelEl, input };
 						}
 
 						const controls = [];

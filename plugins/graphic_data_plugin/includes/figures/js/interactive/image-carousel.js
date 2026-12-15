@@ -10,9 +10,13 @@ export const CAROUSEL_TEXT_POSITIONS = [
 	['bottom-right', 'Bottom right'],
 ];
 const textPosition = (value) =>
-	CAROUSEL_TEXT_POSITIONS.some(([position]) => position === value) ? value : 'top-right';
+	CAROUSEL_TEXT_POSITIONS.some(([position]) => position === value)
+		? value
+		: 'top-right';
 export const isCarouselSpec = (value) =>
-	value?.type === 'image-carousel' && value.version === 1 && Array.isArray(value.slides);
+	value?.type === 'image-carousel' &&
+	value.version === 1 &&
+	Array.isArray(value.slides);
 export function carouselSettings(value) {
 	let parsed = value;
 	if (typeof value === 'string') {
@@ -30,7 +34,10 @@ export function carouselSettings(value) {
 	return Array.isArray(parsed) ? Object.fromEntries(parsed) : parsed || {};
 }
 const bounded = (value, fallback, min, max) =>
-	Number.isFinite(Number(value)) && value !== '' && value != null
+	Number.isFinite(Number(value)) &&
+	value !== '' &&
+	value !== null &&
+	value !== undefined
 		? Math.max(min, Math.min(max, Number(value)))
 		: fallback;
 export function buildCarouselSpec(argumentsValue) {
@@ -39,8 +46,11 @@ export function buildCarouselSpec(argumentsValue) {
 	const slides = Array.from({ length: count }, (_, index) => {
 		const prefix = `CarouselImage${index + 1}`;
 		const src = String(fields[`${prefix}Url`] || '');
-		if (!src || !/^(https?:\/\/|\/(?!\/))/.test(src))
-			throw new Error(`Choose a Media Library image for slide ${index + 1}.`);
+		if (!src || !/^(https?:\/\/|\/(?!\/))/.test(src)) {
+			throw new Error(
+				`Choose a Media Library image for slide ${index + 1}.`
+			);
+		}
 		return {
 			attachmentId: Number(fields[`${prefix}AttachmentId`]) || null,
 			src,
@@ -48,11 +58,18 @@ export function buildCarouselSpec(argumentsValue) {
 			width: Number(fields[`${prefix}Width`]) || undefined,
 			height: Number(fields[`${prefix}Height`]) || undefined,
 			text: String(fields[`${prefix}Text`] || ''),
-			caption: fields[`${prefix}CaptionFormat`] === 'html'
-                ? sanitizeCarouselCaption(fields[`${prefix}Caption`])
-                : String(fields[`${prefix}Caption`] || '').trim(),
-            captionPadding: bounded(fields[`${prefix}CaptionPadding`], 0, 0, 100),
-            captionFormat: fields[`${prefix}CaptionFormat`] === 'html' ? 'html' : 'text',
+			caption:
+				fields[`${prefix}CaptionFormat`] === 'html'
+					? sanitizeCarouselCaption(fields[`${prefix}Caption`])
+					: String(fields[`${prefix}Caption`] || '').trim(),
+			captionPadding: bounded(
+				fields[`${prefix}CaptionPadding`],
+				0,
+				0,
+				100
+			),
+			captionFormat:
+				fields[`${prefix}CaptionFormat`] === 'html' ? 'html' : 'text',
 			textPosition: textPosition(fields[`${prefix}TextPosition`]),
 			alt: String(fields[`${prefix}Alt`] || ''),
 		};
@@ -62,18 +79,38 @@ export function buildCarouselSpec(argumentsValue) {
 		version: 1,
 		playback: {
 			autoplay: fields.CarouselAutoplay === 'Yes',
-			visibleDurationMs: bounded(fields.CarouselVisibleSeconds, 3.5, 1, 120) * 1000,
-			fadeDurationMs: bounded(fields.CarouselFadeSeconds, 1, 0, 10) * 1000,
+			visibleDurationMs:
+				bounded(fields.CarouselVisibleSeconds, 3.5, 1, 120) * 1000,
+			fadeDurationMs:
+				bounded(fields.CarouselFadeSeconds, 1, 0, 10) * 1000,
 		},
 		slides,
 	};
 }
 
-/** Mount independent instances, including when Gutenberg moves them between documents. */
-export async function mountImageCarousel(target, spec, { label = 'Image carousel' } = {}) {
-	if (!target || !isCarouselSpec(spec) || !spec.slides.length || spec.slides.length > 16)
+/**
+ * Mount independent instances, including when Gutenberg moves them between documents.
+ * @param {*}      target
+ * @param {*}      spec
+ * @param {Object} root0
+ * @param {*}      root0.label
+ */
+export async function mountImageCarousel(
+	target,
+	spec,
+	{ label = 'Image carousel' } = {}
+) {
+	if (
+		!target ||
+		!isCarouselSpec(spec) ||
+		!spec.slides.length ||
+		spec.slides.length > 16
+	) {
 		throw new Error('The carousel settings are invalid.');
-	target.querySelectorAll('.gd-carousel').forEach((node) => node.graphicDataCarousel?.destroy());
+	}
+	target
+		.querySelectorAll('.gd-carousel')
+		.forEach((node) => node.graphicDataCarousel?.destroy());
 	const doc = target.ownerDocument;
 	const root = doc.createElement('section');
 	root.className = 'gd-carousel';
@@ -121,19 +158,30 @@ export async function mountImageCarousel(target, spec, { label = 'Image carousel
 	status.hidden = true;
 	status.setAttribute('aria-live', 'polite');
 	root.append(status);
-	const motion = doc.defaultView.matchMedia('(prefers-reduced-motion: reduce)');
+	const motion = doc.defaultView.matchMedia(
+		'(prefers-reduced-motion: reduce)'
+	);
 	let index = 0,
 		timer,
 		transitionTimer,
+		// Assigned once below, but destroy() may read it first, so it stays let.
+		// eslint-disable-next-line prefer-const
 		lifecycle,
 		destroyed = false,
 		busy = false;
 	let playing = Boolean(spec.playback?.autoplay) && !motion.matches;
 	let visible = false,
 		ready = false;
-	const visibleDuration = bounded(spec.playback?.visibleDurationMs, 3500, 1000, 120000);
+	const visibleDuration = bounded(
+		spec.playback?.visibleDurationMs,
+		3500,
+		1000,
+		120000
+	);
 	const fadeDuration = () =>
-		motion.matches ? 0 : bounded(spec.playback?.fadeDurationMs, 1000, 0, 10000);
+		motion.matches
+			? 0
+			: bounded(spec.playback?.fadeDurationMs, 1000, 0, 10000);
 	root.style.setProperty('--gd-fade', `${fadeDuration()}ms`);
 	function button(text, labelText, action) {
 		const el = doc.createElement('button');
@@ -144,7 +192,8 @@ export async function mountImageCarousel(target, spec, { label = 'Image carousel
 		controls.append(el);
 		return el;
 	}
-	const previous = button('❮', 'Previous image', () => change(index - 1, true));
+	// Buttons are appended as they are created, so creation order sets control order.
+	button('❮', 'Previous image', () => change(index - 1, true));
 	const dots = [];
 	const loads = [];
 	const loadTimeouts = [];
@@ -169,18 +218,26 @@ export async function mountImageCarousel(target, spec, { label = 'Image carousel
 			el.append(text);
 		}
 		stage.append(el);
-		dots.push(button(String(i + 1), `Go to image ${i + 1}`, () => change(i, true)));
+		dots.push(
+			button(String(i + 1), `Go to image ${i + 1}`, () => change(i, true))
+		);
 		return { el, img };
 	});
-	const next = button('❯', 'Next image', () => change(index + 1, true));
-	const play = button(playing ? 'Pause' : 'Play', 'Toggle automatic playback', () => {
-		playing = !playing;
-		update();
-		schedule();
-	});
-	if (slides.length === 1) controls.hidden = true;
+	button('❯', 'Next image', () => change(index + 1, true));
+	const play = button(
+		playing ? 'Pause' : 'Play',
+		'Toggle automatic playback',
+		() => {
+			playing = !playing;
+			update();
+			schedule();
+		}
+	);
+	if (slides.length === 1) {
+		controls.hidden = true;
+	}
 	function load(i) {
-		if (!loads[i])
+		if (!loads[i]) {
 			loads[i] = new Promise((resolve) => {
 				const { img } = slides[i];
 				const done = () => {
@@ -197,32 +254,58 @@ export async function mountImageCarousel(target, spec, { label = 'Image carousel
 					img.sizes = '(max-width: 2048px) 100vw, 2048px';
 				}
 				img.src = spec.slides[i].src;
-				if (img.complete) done();
+				if (img.complete) {
+					done();
+				}
 			});
+		}
 		return loads[i];
 	}
 	function update() {
 		caption.style.padding = `${bounded(spec.slides[index].captionPadding, 0, 0, 100)}px`;
-		caption.dataset.format = spec.slides[index].captionFormat === 'html' ? 'html' : 'text';
-        if (caption.dataset.format === 'html') caption.innerHTML = sanitizeCarouselCaption(spec.slides[index].caption, caption.ownerDocument);
-        else caption.textContent = String(spec.slides[index].caption || '').trim();
-        caption.hidden = !caption.textContent.replace(/[\s\u00a0\u200b\ufeff]/g, '');
+		caption.dataset.format =
+			spec.slides[index].captionFormat === 'html' ? 'html' : 'text';
+		if (caption.dataset.format === 'html') {
+			caption.innerHTML = sanitizeCarouselCaption(
+				spec.slides[index].caption,
+				caption.ownerDocument
+			);
+		} else {
+			caption.textContent = String(
+				spec.slides[index].caption || ''
+			).trim();
+		}
+		caption.hidden = !caption.textContent.replace(
+			/[\s\u00a0\u200b\ufeff]/g,
+			''
+		);
 		caption.setAttribute('aria-live', playing ? 'off' : 'polite');
-		dots.forEach((dot, i) => dot.setAttribute('aria-current', String(i === index)));
+		dots.forEach((dot, i) =>
+			dot.setAttribute('aria-current', String(i === index))
+		);
 		play.textContent = playing ? 'Pause' : 'Play';
 		play.setAttribute(
 			'aria-label',
-			playing ? 'Pause automatic playback' : 'Start automatic playback',
+			playing ? 'Pause automatic playback' : 'Start automatic playback'
 		);
 		status.setAttribute('aria-live', playing ? 'off' : 'polite');
-		status.textContent = slides[index].img.complete && !slides[index].img.naturalWidth
-			? 'This image is unavailable.' : '';
+		status.textContent =
+			slides[index].img.complete && !slides[index].img.naturalWidth
+				? 'This image is unavailable.'
+				: '';
 		status.hidden = !status.textContent;
 	}
 	function isVisible() {
-		if (!root.isConnected || root.ownerDocument.hidden || !root.getClientRects().length)
+		if (
+			!root.isConnected ||
+			root.ownerDocument.hidden ||
+			!root.getClientRects().length
+		) {
 			return false;
-		if (root.closest('[aria-hidden="true"], [hidden]')) return false;
+		}
+		if (root.closest('[aria-hidden="true"], [hidden]')) {
+			return false;
+		}
 		const view = root.ownerDocument.defaultView;
 		return view.getComputedStyle(root).visibility !== 'hidden';
 	}
@@ -235,12 +318,17 @@ export async function mountImageCarousel(target, spec, { label = 'Image carousel
 			!busy &&
 			visible &&
 			slides.length > 1
-		)
+		) {
 			timer = setTimeout(() => change(index + 1), visibleDuration);
+		}
 	}
 	async function change(nextIndex, manual = false) {
-		if (destroyed || busy) return;
-		if (manual) playing = false;
+		if (destroyed || busy) {
+			return;
+		}
+		if (manual) {
+			playing = false;
+		}
 		nextIndex = (nextIndex + slides.length) % slides.length;
 		if (nextIndex === index) {
 			update();
@@ -250,7 +338,9 @@ export async function mountImageCarousel(target, spec, { label = 'Image carousel
 		clearTimeout(timer);
 		busy = true;
 		await load(nextIndex);
-		if (destroyed) return;
+		if (destroyed) {
+			return;
+		}
 		const old = slides[index].el;
 		// Keep the outgoing image visible beneath the incoming fade.
 		old.style.opacity = '1';
@@ -272,7 +362,9 @@ export async function mountImageCarousel(target, spec, { label = 'Image carousel
 	// Focusing Play must not cancel the playback it explicitly requests. Hovering
 	// never silently pauses; other keyboard controls stop rotation for navigation.
 	root.addEventListener('focusin', (event) => {
-		if (event.target === play) return;
+		if (event.target === play) {
+			return;
+		}
 		playing = false;
 		update();
 		schedule();
@@ -284,7 +376,9 @@ export async function mountImageCarousel(target, spec, { label = 'Image carousel
 		}
 	});
 	const onMotion = () => {
-		if (motion.matches) playing = false;
+		if (motion.matches) {
+			playing = false;
+		}
 		root.style.setProperty('--gd-fade', `${fadeDuration()}ms`);
 		update();
 		schedule();
@@ -329,7 +423,9 @@ export async function mountImageCarousel(target, spec, { label = 'Image carousel
 		update();
 		visible = isVisible();
 		schedule();
-		if (slides.length > 1) load(1);
+		if (slides.length > 1) {
+			load(1);
+		}
 	}
 	return handle;
 }
@@ -343,24 +439,46 @@ export async function renderCarouselFigure({
 }) {
 	const fields = carouselSettings(interactiveArguments);
 	const editor =
-		Boolean(document.getElementsByName('figure_interactive_arguments')[0]) &&
-		/post(?:-new)?\.php/.test(location.pathname);
-	if (!(editor ? fields.graphType === CAROUSEL_TYPE : isCarouselSpec(savedSpec))) return false;
-	const rendered = document.getElementsByName('figure_interactive_args_rendered')[0];
+		Boolean(
+			document.getElementsByName('figure_interactive_arguments')[0]
+		) && /post(?:-new)?\.php/.test(location.pathname);
+	if (
+		!(editor
+			? fields.graphType === CAROUSEL_TYPE
+			: isCarouselSpec(savedSpec))
+	) {
+		return false;
+	}
+	const rendered = document.getElementsByName(
+		'figure_interactive_args_rendered'
+	)[0];
 	try {
 		if (
 			editor &&
-			Number(document.getElementById('secondaryGraphFields')?.dataset.preparingImages || 0) > 0
-		)
-			throw new Error('Please wait for the image display copies to finish preparing.');
+			Number(
+				document.getElementById('secondaryGraphFields')?.dataset
+					.preparingImages || 0
+			) > 0
+		) {
+			throw new Error(
+				'Please wait for the image display copies to finish preparing.'
+			);
+		}
 		const spec = editor ? buildCarouselSpec(fields) : savedSpec;
-		if (editor && rendered) rendered.value = JSON.stringify(spec).replace(/</g, '\\u003c').replace(/>/g, '\\u003e');
+		if (editor && rendered) {
+			rendered.value = JSON.stringify(spec)
+				.replace(/</g, '\\u003c')
+				.replace(/>/g, '\\u003e');
+		}
 		const target =
-			(targetDocument || document).getElementById(targetId) || document.getElementById(targetId);
+			(targetDocument || document).getElementById(targetId) ||
+			document.getElementById(targetId);
 		await mountImageCarousel(target, spec, { label });
 		return true;
 	} catch (error) {
-		if (editor && rendered) rendered.value = '';
+		if (editor && rendered) {
+			rendered.value = '';
+		}
 		throw error;
 	}
 }

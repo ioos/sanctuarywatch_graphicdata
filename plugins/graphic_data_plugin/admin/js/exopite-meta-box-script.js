@@ -1,17 +1,17 @@
-/* global console */ (function ($) {
+(function ($) {
 	'use strict';
 
 	$(document).ready(function () {
 		let metaImageFrame;
 
-		$('.exopite-meta-boxes-upload-preview-close').on('click', function (e) {
+		$('.exopite-meta-boxes-upload-preview-close').on('click', function () {
 			$(this).parent().css({
 				display: 'none',
 			});
 			$(this).parent().next().val('');
 		});
 
-		$('.exopite-meta-boxes-upload-button').on('click', function (e) {
+		$('.exopite-meta-boxes-upload-button').on('click', function () {
 			// Sets up the media library frame
 			metaImageFrame = wp.media.frames.metaImageFrame = wp.media({
 				title: 'bla',
@@ -30,7 +30,7 @@
 			// Runs when an image is selected.
 			metaImageFrame.on('select', function () {
 				// Grabs the attachment selection and creates a JSON representation of the model.
-				const media_attachment = metaImageFrame
+				const mediaAttachment = metaImageFrame
 					.state()
 					.get('selection')
 					.first()
@@ -43,12 +43,12 @@
 					.children('.exopite-meta-boxes-upload-preview');
 
 				$mediaPreviewElement.css({
-					'background-image': 'url("' + media_attachment.url + '")',
+					'background-image': 'url("' + mediaAttachment.url + '")',
 					display: 'block',
 				});
 
 				// Sends the attachment URL to our custom image input field.
-				$mediaUrlField.val(media_attachment.url);
+				$mediaUrlField.val(mediaAttachment.url);
 			});
 
 			// Opens the media library frame.
@@ -59,12 +59,12 @@
 	});
 })(jQuery);
 
-(function ($, window, document, undefined) {
+(function ($) {
 	'use strict';
 
 	const pluginName = 'exopiteSOFGallery';
 
-	function Plugin(element, options) {
+	function Plugin(element) {
 		this.element = element;
 		this._name = pluginName;
 		this.meta_gallery_frame = null;
@@ -86,7 +86,7 @@
 			plugin.$galleryList.sortable({
 				tolerance: 'pointer',
 				cursor: 'grabbing',
-				stop(event, ui) {
+				stop() {
 					const imageIDs = [];
 					plugin.$galleryList
 						.children('span')
@@ -151,7 +151,6 @@
 			const title =
 				plugin.$element.data('media-frame-title') || 'Select Images';
 			const button = plugin.$element.data('media-frame-button') || 'Add';
-			const image = plugin.$element.data('media-frame-type') || 'image';
 
 			// Sets up the media library frame
 			plugin.meta_gallery_frame = wp.media.frames.meta_gallery_frame =
@@ -191,9 +190,6 @@
 				const selection = plugin.meta_gallery_frame
 					.state()
 					.get('selection');
-				const library = plugin.meta_gallery_frame
-					.state('gallery-edit')
-					.get('library');
 				const ids = plugin.$imageIDs.val();
 				if (ids) {
 					const idsArray = ids.split(',');
@@ -214,15 +210,16 @@
 				const imageIDArray = [];
 				let imageHTML = '';
 				let metadataString = '';
-				let images;
-				images = plugin.meta_gallery_frame.state().get('selection');
+				const images = plugin.meta_gallery_frame
+					.state()
+					.get('selection');
 				// imageHTML += '<ul class="exopite-meta-boxes-gallery">';
 				images.each(function (attachment) {
 					imageIDArray.push(attachment.attributes.id);
 
 					// console.log('attrs: ' + JSON.stringify(attachment.attributes)); //video/mp4
 
-					if (attachment.attributes.type == 'video') {
+					if (attachment.attributes.type === 'video') {
 						imageHTML +=
 							'<span class="exopite-meta-boxes-image-item"><span class="exopite-meta-boxes-image-delete"></span><video class="exopite-meta-boxes-video-thumbs" id="' +
 							attachment.attributes.id +
@@ -276,4 +273,4 @@
 			}
 		});
 	};
-})(jQuery, window, document);
+})(jQuery);

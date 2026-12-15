@@ -1,3 +1,4 @@
+/* global sceneQuickEdit */
 // This script is used to add validation to the Quick Edit slug field for the 'scene' post type.
 
 (function () {

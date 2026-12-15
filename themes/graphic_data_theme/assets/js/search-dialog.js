@@ -1,5 +1,5 @@
 /**
- * @graphic-data/search-dialog
+ * Module `@graphic-data/search-dialog`.
  *
  * Wires the navbar's search-trigger button to the native <dialog> element.
  * The <dialog> element handles focus trapping, escape-to-close, backdrop

@@ -7,12 +7,22 @@
 
 defined( 'ABSPATH' ) || exit;
 
-/** Validate alignment without allowing arbitrary CSS. */
+/**
+ * Validate alignment without allowing arbitrary CSS.
+ *
+ * @param mixed $value Submitted alignment.
+ * @return string The alignment, or '' for theme default.
+ */
 function graphic_data_sanitize_page_title_align( $value ) {
 	return in_array( $value, array( 'left', 'center', 'right' ), true ) ? $value : '';
 }
 
-/** Empty means theme default; otherwise accept whole pixels from 0 to 200. */
+/**
+ * Empty means theme default; otherwise accept whole pixels from 0 to 200.
+ *
+ * @param mixed $value Submitted padding.
+ * @return string The padding in pixels, or '' for theme default.
+ */
 function graphic_data_sanitize_page_title_padding( $value ) {
 	if ( ! is_scalar( $value ) || '' === (string) $value || ! is_numeric( $value ) ) {
 		return '';
@@ -64,7 +74,11 @@ function graphic_data_enqueue_page_title_editor() {
 }
 add_action( 'enqueue_block_editor_assets', 'graphic_data_enqueue_page_title_editor' );
 
-/** Build only explicitly selected overrides; empty values preserve theme CSS. */
+/**
+ * Build only explicitly selected overrides; empty values preserve theme CSS.
+ *
+ * @param int $post_id The page ID.
+ */
 function graphic_data_page_title_declarations( $post_id ) {
 	$css   = '';
 	$align = graphic_data_sanitize_page_title_align( get_post_meta( $post_id, '_graphic_data_page_title_align', true ) );

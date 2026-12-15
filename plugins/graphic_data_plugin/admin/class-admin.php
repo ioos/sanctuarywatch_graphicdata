@@ -33,8 +33,8 @@ class Graphic_Data_Admin {
 	/**
 	 * Add the ID after the existing list table columns.
 	 *
-	 * @param array $columns The list table columns.
-	 * @return array The updated columns.
+	 * @param array<string, string> $columns The list table columns.
+	 * @return array<string, string> The updated columns.
 	 */
 	public function add_post_id_column( $columns ) {
 		$columns['graphic_data_post_id'] = 'ID';
@@ -69,7 +69,8 @@ class Graphic_Data_Admin {
 			return $search;
 		}
 
-		$term = trim( (string) $query->get( 's' ) );
+		$search_term = $query->get( 's' );
+		$term        = is_scalar( $search_term ) ? trim( (string) $search_term ) : '';
 		if ( ! ctype_digit( $term ) || ! preg_match( '/^\s*AND\s+(.+)$/s', $search, $matches ) ) {
 			return $search;
 		}

@@ -5,7 +5,8 @@
  * @package Graphic_Data_Plugin
  */
 
-require_once __DIR__ . '/admin-tutorial-figure-preview.php';
+require_once __DIR__ . '/carousel-images.php';
+require_once dirname( __DIR__ ) . '/admin/class-figure-html-rebuild.php';
 require_once ABSPATH . 'wp-admin/includes/file.php';
 require_once ABSPATH . 'wp-admin/includes/media.php';
 require_once ABSPATH . 'wp-admin/includes/image.php';
@@ -18,6 +19,38 @@ require_once ABSPATH . 'wp-admin/includes/image.php';
  * @since 1.0.0
  */
 class Graphic_Data_Tutorial_Content {
+
+	/**
+	 * Figure types (keys of figure_details.json) of the interactive figure modals that
+	 * create_tutorial_modals() adds to each scene, in the order of those modals. These are
+	 * data keys, not modal titles: figures are attached to modals by tutorial_id, so the
+	 * modal titles can change without changing these.
+	 */
+	const TUTORIAL_FIGURE_TYPE_MODALS = array( 'Interactive Table', 'Interactive Map', 'Image Comparison Slider', 'Image Gallery' );
+
+	/**
+	 * Media Library attachment IDs of tutorial images already copied for figures, keyed by
+	 * instance ID and then plugin-relative path, so that each image is copied once per instance.
+	 *
+	 * @var array<int, array<string, int>>
+	 */
+	private $tutorial_figure_attachments = array();
+
+	/**
+	 * The figures that create_tutorial_figures() made, by figure_details.json key, then by
+	 * the figure's position in that key's list, then by instance ID: the first copy of the
+	 * figure in each instance. Used to put figures on the tutorial pages.
+	 *
+	 * @var array<string, array<int, array<int, int>>>
+	 */
+	private $tutorial_figures_by_instance = array();
+
+	/**
+	 * Attachment ID of the image at the top of the tutorial pages.
+	 *
+	 * @var int
+	 */
+	private $tutorial_page_image_id = 0;
 
 	/**
 	 * Create example instance type taxonomy terms for the tutorial.
@@ -666,7 +699,7 @@ class Graphic_Data_Tutorial_Content {
 		$page_title = [ 'Example Page 1', 'Example Page 2', 'Example Page 3' ];
 		$page_location = [ 3, 4, 5 ];
 		$file_prefix = 'example_files/tutorial/';
-		$image_path = GRAPHIC_DATA_PLUGIN_DIR . 'example_files/tutorial/torus_space_station.png';
+		$image_path = GRAPHIC_DATA_PLUGIN_DIR . 'example_files/tutorial/torus_space_station.jpg';
 		// media_handle_sideload() deletes whatever file 'tmp_name' points to, so hand it a
 		// throwaway copy rather than the plugin's permanent asset.
 		$tmp_image_path = wp_tempnam( basename( $image_path ) );
@@ -679,11 +712,8 @@ class Graphic_Data_Tutorial_Content {
 		$attachment_id = media_handle_sideload( $file_array );
 		update_post_meta( $attachment_id, 'image_tutorial_id', $tutorial_id );
 
-		$page_tagline = '<!-- wp:paragraph --><p>Welcome to an example page, Space Commander! Thanks to the busy beavers at Graphic Data, you have lots of options on how you can present things within our framework. But, sometimes, even our voluminous list of choices might not cover every possible way that you might want to present your stuff. Enter the WordPress Page!</p><!-- /wp:paragraph -->'
-		. '<!-- wp:paragraph --><p>With a WordPress page, you have all of the freeform options that you have come to expect with the Gutenberg editor. So create away with your imagination unconstrained!</p><!-- /wp:paragraph -->'
-		. '<!-- wp:image {"id":' . $attachment_id . ',"sizeSlug":"large"} -->'
-		. '<figure class="wp-block-image size-large"><img src="' . esc_url( wp_get_attachment_image_url( $attachment_id, 'large' ) ) . '" class="wp-image-' . $attachment_id . '"/></figure>'
-		. '<!-- /wp:image -->';
+		// The image at the top of the pages (see fill_tutorial_pages()).
+		$this->tutorial_page_image_id = is_wp_error( $attachment_id ) ? 0 : (int) $attachment_id;
 
 		$page_order = 5;
 
@@ -701,12 +731,6 @@ class Graphic_Data_Tutorial_Content {
 
 			// Check if post was created successfully.
 			if ( ! is_wp_error( $post_id ) ) {
-				wp_update_post(
-					[
-						'ID'           => $post_id,
-						'post_content' => $page_tagline,
-					]
-				);
 				$tutorial_instance_id = $wpdb->get_var(
 					$wpdb->prepare(
 						"SELECT post_id FROM {$wpdb->postmeta} WHERE meta_key = %s AND meta_value = %s",
@@ -747,7 +771,7 @@ class Graphic_Data_Tutorial_Content {
 			'Welcome to Instance One, Space Commander! There are three instances in the tutorial content, each of which are there to highlight a different way to organize content. Here in Instance One, we are illustrating an Instance that contains multiple Scenes. When we have multiple Scenes in an Instance, the recommended practice is for the first Scene (the Overview Scene) to link to the other Scenes of the Instance. And so we demonstrate here! The three robots below, link to the same information displayed in three different ways. To see how this Scene is put together, just hit the Edit Scene button at the top of the screen.',
 			'<p>Here we are, Orbital Lieutenant, in the Default Scene! The central mechanic of Graphic Data is the clickable image. The thing is that the clickable image needs to be created in a very particular way. We have <a href="https://ioos.github.io/sanctuarywatch_graphicdata/creating_svg_files/">extensive documentation</a> on how to create the image so that it is ready for Graphic Data. But maybe you don\'t like to read (Who does? Reading is the worst). Not to worry Jack (Space Jack), we\'ve got your back on this one. We have built a tool, within the Graphic Data plugin itself to help you build a clickable image that is formatted in just the right way. You can find this tool - "Create SVG" - under, well, Tools in the admin dashboard.</p><p>The tool will build an image that will look remarkably like what you see below - a scalable vector graphic (or SVG) that will work great with Graphic Data. This image looks admittedly a little plain, but stop with the complaining. All you will need to do from here is to bring the SVG into your vector graphic editing software and swap out the artwork elements (while holding onto the image formatting) so that your clickable image sings. To see examples of what you can do, check out the two scintillating other scene examples in this instance.</p><p>In the scene below, you\'ll see six options. These are the major categories of things you can do with a clickable image within Graphic Data. Click around and be prepared to be floored in wonderment and awe. And, dear space traveler, you might just be wondering how this scene is put together. Well, put your mind at ease: just hit the Edit Scene button at the top of the screen.</p>',
 			'We have arrived at the Table Scene and what a galactic journey it has been. The content within the clickable image below is exactly the same as in the two other example scenes in this instance. The only difference is that the content is arranged in a report card form. And, just as with the other example scenes, the options below show all of the magical things you can do in a scene. Want to know how this scene was created? Hit Edit Scene above!',
-			'<p>Using all of our cunning and - a little worryingly - all of our remaining rocket fuel, we have landed at the Space Scene. All of the example scenes in this instance have the same content, showing the six things you can do with a clickable image. Did I say six? Then how come there are <em>seven</em> clickable icons in the image? Well, that is an excellent eye - nicely done! The semi-transparent drone in the foreground is a non-clickable icon - it represents an icon that has yet to be wired up to do anything. It shows yet another way that the master software designers behind Graphic Data have got you covered - you don\'t have to have the content for a given scene completely ready when you go live. You can go live with what you\'ve got and work to completion over time.</p><p>You\'ll notice in the image that there are no captions. You can change that though by clicking the small "Show Text" button in the upper right of the image. Whether this button is turned on or off is an adjustable parameter in the scene.</p>',
+			'<p>Using all of our cunning and - a little worryingly - all of our remaining rocket fuel, we have landed at the Space Scene. All of the example scenes in this instance have the same content, showing the eleven things you can do with a clickable image. Did I say eleven? Then how come there are <em>twelve</em> clickable icons in the image? Well, that is an excellent eye - nicely done! The semi-transparent drone in the foreground is a non-clickable icon - it represents an icon that has yet to be wired up to do anything. It shows yet another way that the master software designers behind Graphic Data have got you covered - you don\'t have to have the content for a given scene completely ready when you go live. You can go live with what you\'ve got and work to completion over time.</p><p>You\'ll notice in the image that there are no captions. You can change that though by clicking the small "Show Text" button in the upper right of the image. Whether this button is turned on or off is an adjustable parameter in the scene.</p>',
 			'<p>They say in space, no one can hear you scream - but they\'ve never heard <em>me</em> scream. Where was I? Right, talking (screaming) about Graphic Data. Okay, here we are in an instance (Instance 2) that contains only one scene. This scene contains all of the same fabulous clickable options as the other scenes, PLUS a special bonus non-clickable option (the helmeted fellow to the right). What\'s that guy\'s deal? We\'ll never know, but check out the Edit Scene above to see how this page is put together.</p><p>You\'ll notice that the clickable icons in this scene are organized into what we\'re calling a sectioned list, with two categories. This is yet another way that the kind authors of Graphic Data provide you with content options.</p>',
 			'Here on the surface of a planet cruel and merciless, we find another instance (Instance 3) that contains a single scene. This scene contains the same clickable options as the other scenes in this demo, BUT with a (lemon lime) twist. You\'ll see that the icons are organized into two categories that we\'re calling accordions. Now these accordions are great at organizing content, but they are not very good at playing music - but in the vacuum of space it is hard to play a jig in the first place, so you are fine. You\'ll notice the small "Hide Text" button in the upper right of the image. Whether this button is turned on or off is an adjustable parameter in the scene.',
 		];
@@ -876,11 +900,32 @@ class Graphic_Data_Tutorial_Content {
 	public function create_tutorial_figures( $current_user_id ) {
 
 		global $wpdb;
-		$target_icon_array = [ 'Image', 'Video', 'Interactive Bar Chart', 'Interactive Line Chart', 'Code Block' ];
-		$figure_tutorial_id = 45;
-		// tutorial_id of each scene's Image modal: create_tutorial_modals() gives
-		// each scene seven modals numbered from ( $q + 1 ) * 7 + 9.
+		$figure_tutorial_id  = 45;
+		$tutorial_figure_ids = array();
+
+		// The tutorial_id of the modal, in each of the five scenes, that each type of figure is attached to.
+		$figure_modal_tutorial_ids = array();
+		// create_tutorial_modals() gives each scene seven modals numbered from ( $q + 1 ) * 7 + 9,
+		// starting with the Image modal: 16, 23, 30, 37 and 44.
 		$modal_tutorial_id_array = [ 16, 23, 30, 37, 44 ];
+		// Keys of figure_details.json (not modal titles), in the order of the scene's first five modals.
+		foreach ( [ 'Image', 'Video', 'Interactive Bar Chart', 'Interactive Line Chart', 'Code Block' ] as $a => $target_icon ) {
+			$figure_modal_tutorial_ids[ $target_icon ] = array_map(
+				function ( $id ) use ( $a ) {
+					return $id + $a;
+				},
+				$modal_tutorial_id_array
+			);
+		}
+		// It then gives each scene four interactive figure modals numbered from 200 + $q * 4.
+		foreach ( self::TUTORIAL_FIGURE_TYPE_MODALS as $a => $target_icon ) {
+			$figure_modal_tutorial_ids[ $target_icon ] = array_map(
+				function ( $q ) use ( $a ) {
+					return 200 + $q * 4 + $a;
+				},
+				range( 0, 4 )
+			);
+		}
 
 		// Load the details of the figures to be saved as tutorial figures from a json.
 		$figure_details_json_path = GRAPHIC_DATA_PLUGIN_DIR . 'example_files/tutorial/figure_details.json';
@@ -888,23 +933,27 @@ class Graphic_Data_Tutorial_Content {
 		$figure_details_data = json_decode( $figure_details_json, true );
 
 		// Iterate through each type of figure.
-		for ( $a = 0; $a < 5; $a++ ) {
-			$target_icon = $target_icon_array[ $a ];
+		foreach ( $figure_modal_tutorial_ids as $target_icon => $target_tutorial_id_array ) {
+			if ( empty( $figure_details_data[ $target_icon ] ) ) {
+				continue;
+			}
+			// Figures for the interactive figure modals get tutorial IDs from 300, clear of the
+			// pages (100-102) and of the interactive figure modals (200-219).
+			if ( in_array( $target_icon, self::TUTORIAL_FIGURE_TYPE_MODALS, true ) && $figure_tutorial_id < 300 ) {
+				$figure_tutorial_id = 300;
+			}
 			$target_figure_details = $figure_details_data[ $target_icon ];
 			$target_array_length = count( $target_figure_details );
-			// THE COMMENTED OUT FUNCTION IF THE CORRECT ONE AS PER JAI AND ROBBIE FIXING AN ISSUE.
-			// $target_tutorial_id_array = array_map( fn( $id ) => $id + $a, $modal_tutorial_id_array );.
-			$target_tutorial_id_array = array_map(
-				function ( $id ) use ( $a ) {
-					return $id + $a;
-				},
-				$modal_tutorial_id_array
-			);
 			// Iterate through every figure in each figure type.
 			for ( $b = 0; $b < $target_array_length; $b++ ) {
 				$target_figure_details_element = $target_figure_details[ $b ];
 				// Make a copy of each figure for every scene to which it is to be attached.
 				for ( $q = 0; $q < 5; $q++ ) {
+					// The other figures use tutorial IDs 45-99; any that do not fit there continue
+					// from 300, so that they never take the tutorial IDs of the pages (100-102).
+					if ( $figure_tutorial_id >= 100 && $figure_tutorial_id < 300 ) {
+						$figure_tutorial_id = 300;
+					}
 					// Figures get tutorial IDs from 45 too, so match modals only.
 					$tutorial_modal_id = $wpdb->get_var(
 						$wpdb->prepare(
@@ -941,99 +990,65 @@ class Graphic_Data_Tutorial_Content {
 
 					// Check if post was created successfully.
 					if ( ! is_wp_error( $post_id ) ) {
-						update_post_meta( $post_id, 'figure_published', 'published' );
-						update_post_meta( $post_id, 'figure_modal', $tutorial_modal_id );
-						update_post_meta( $post_id, 'figure_scene', $tutorial_scene_id );
-						update_post_meta( $post_id, 'location', $tutorial_instance_id );
-						update_post_meta( $post_id, 'figure_tab', $target_figure_details_element['figure_tab'] );
-						update_post_meta( $post_id, 'figure_order', $target_figure_details_element['figure_order'] );
-						update_post_meta( $post_id, 'figure_science_info', $target_figure_details_element['figure_science_info'] );
-						update_post_meta( $post_id, 'figure_data_info', $target_figure_details_element['figure_data_info'] );
-						update_post_meta( $post_id, 'figure_caption_short', $target_figure_details_element['figure_caption_short'] );
-						update_post_meta( $post_id, 'figure_caption_long', $target_figure_details_element['figure_caption_long'] );
-						update_post_meta( $post_id, 'figure_path', $target_figure_details_element['figure_path'] );
 						update_post_meta( $post_id, 'tutorial_id', $figure_tutorial_id );
-						switch ( $target_figure_details_element['figure_path'] ) {
+
+						// The fields of the Figure edit screen, as an author would fill them in.
+						$details = $target_figure_details_element;
+						$fields  = array(
+							'figure_published'     => 'published',
+							'location'             => (string) $tutorial_instance_id,
+							'figure_scene'         => (string) $tutorial_scene_id,
+							'figure_modal'         => (string) $tutorial_modal_id,
+							'figure_tab'           => (string) $details['figure_tab'],
+							'figure_order'         => (string) $details['figure_order'],
+							'figure_path'          => $details['figure_path'],
+							'figure_title'         => $details['title'],
+							'figure_caption_short' => $details['figure_caption_short'],
+							'figure_caption_long'  => $details['figure_caption_long'],
+						);
+						foreach ( array( 'figure_science_info', 'figure_data_info' ) as $fieldset ) {
+							$fields += isset( $details[ $fieldset ] ) && is_array( $details[ $fieldset ] ) ? $details[ $fieldset ] : array();
+						}
+						$needs_render = false;
+						switch ( $details['figure_path'] ) {
 							case 'Code':
-								update_post_meta( $post_id, 'figure_code', $target_figure_details_element['figure_code'] );
+								$fields['figure_code'] = $details['figure_code'];
 								break;
 							case 'External':
-								update_post_meta( $post_id, 'figure_external_url', $target_figure_details_element['figure_external_url'] );
-								update_post_meta( $post_id, 'figure_external_alt', $target_figure_details_element['figure_external_alt'] );
+								$fields['figure_external_url'] = $details['figure_external_url'];
+								$fields['figure_external_alt'] = $details['figure_external_alt'];
 								break;
 							case 'Internal':
-								$figure_image = $this->copy_image_to_media_library( $target_figure_details_element['figure_image'], $figure_tutorial_id, $tutorial_instance_id );
-								update_post_meta( $post_id, 'figure_image', $figure_image );
+								$fields['figure_image'] = $this->copy_image_to_media_library( $details['figure_image'], $figure_tutorial_id, $tutorial_instance_id );
 								break;
 							case 'Interactive':
-								$figure_file_path = $this->copy_files_to_data_folder( $target_figure_details_element['uploaded_file_path'], $post_id );
-								if ( false != $figure_file_path ) {
-									update_post_meta( $post_id, 'uploaded_path_json', $figure_file_path . '.json' );
-									update_post_meta( $post_id, 'uploaded_path_csv', $figure_file_path . '.csv' );
-									update_post_meta( $post_id, 'uploaded_file', basename( $figure_file_path ) . '.json' );
-									update_post_meta( $post_id, 'figure_interactive_arguments', wp_json_encode( $target_figure_details_element['figure_interactive_arguments'] ) );
+								$arguments = $this->create_tutorial_interactive_figure( $post_id, $details, $figure_tutorial_id, $tutorial_instance_id );
+								if ( null !== $arguments ) {
+									$fields['figure_interactive_arguments'] = (string) wp_json_encode( $arguments, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE );
+									$needs_render                           = true;
+									foreach ( $arguments as $pair ) {
+										if ( 'graphType' === $pair[0] ) {
+											$fields['plotFields'] = (string) $pair[1];
+										}
+									}
 								}
 								break;
 						}
+						$this->save_tutorial_figure_fields( $post_id, $fields );
 
-						// Generate the standalone preview HTML files for this figure (mirrors what
-						// admin/js/admin-preview-buttons.js does in the browser for editor-created figures).
-						$preview_science_info = isset( $target_figure_details_element['figure_science_info'] ) && is_array( $target_figure_details_element['figure_science_info'] ) ? $target_figure_details_element['figure_science_info'] : array();
-						$preview_data_info    = isset( $target_figure_details_element['figure_data_info'] ) && is_array( $target_figure_details_element['figure_data_info'] ) ? $target_figure_details_element['figure_data_info'] : array();
-
-						$preview_image_url = '';
-						if ( 'Internal' === $target_figure_details_element['figure_path'] && isset( $figure_image ) ) {
-							$preview_image_url = $figure_image;
-						} elseif ( 'External' === $target_figure_details_element['figure_path'] && isset( $target_figure_details_element['figure_external_url'] ) ) {
-							$preview_image_url = $target_figure_details_element['figure_external_url'];
+						// The saved interactive figure and the standalone HTML files are built
+						// in the browser with the Figure edit screen's own code, when the
+						// settings page reloads (see admin/js/tutorial-figures.js).
+						if ( $needs_render ) {
+							update_post_meta( $post_id, Graphic_Data_Figure_Html_Rebuild::RENDER_META_KEY, '1' );
+						}
+						$tutorial_figure_ids[] = $post_id;
+						if ( ! isset( $this->tutorial_figures_by_instance[ $target_icon ][ $b ][ (int) $tutorial_instance_id ] ) ) {
+							$this->tutorial_figures_by_instance[ $target_icon ][ $b ][ (int) $tutorial_instance_id ] = $post_id;
 						}
 
-						$preview_info_obj_full = array(
-							'status'                   => 'full_figure',
-							'figureType'               => $target_figure_details_element['figure_path'],
-							'figureTitle'              => $target_figure_details_element['title'],
-							'figure_science_link_url'  => isset( $preview_science_info['figure_science_link_url'] ) ? $preview_science_info['figure_science_link_url'] : '',
-							'figure_science_link_text' => isset( $preview_science_info['figure_science_link_text'] ) ? $preview_science_info['figure_science_link_text'] : '',
-							'figure_data_link_url'     => isset( $preview_data_info['figure_data_link_url'] ) ? $preview_data_info['figure_data_link_url'] : '',
-							'figure_data_link_text'    => isset( $preview_data_info['figure_data_link_text'] ) ? $preview_data_info['figure_data_link_text'] : '',
-							'figure_caption_short'     => isset( $target_figure_details_element['figure_caption_short'] ) ? $target_figure_details_element['figure_caption_short'] : '',
-							'figure_caption_long'      => isset( $target_figure_details_element['figure_caption_long'] ) ? $target_figure_details_element['figure_caption_long'] : '',
-							'figure_image'             => $preview_image_url,
-							'figure_external_alt'      => isset( $target_figure_details_element['figure_external_alt'] ) ? $target_figure_details_element['figure_external_alt'] : '',
-							'figure_code'              => isset( $target_figure_details_element['figure_code'] ) ? $target_figure_details_element['figure_code'] : '',
-						);
-
-						$preview_info_obj_figure_only                             = $preview_info_obj_full;
-						$preview_info_obj_figure_only['status']                   = 'figure_only';
-						$preview_info_obj_figure_only['figure_science_link_url']  = '';
-						$preview_info_obj_figure_only['figure_science_link_text'] = '';
-						$preview_info_obj_figure_only['figure_data_link_url']     = '';
-						$preview_info_obj_figure_only['figure_data_link_text']    = '';
-						$preview_info_obj_figure_only['figure_caption_short']     = '';
-						$preview_info_obj_figure_only['figure_caption_long']      = '';
-
-						$preview_saved_figure = null;
-						if ( 'Interactive' === $target_figure_details_element['figure_path'] && isset( $figure_file_path ) && false !== $figure_file_path ) {
-							$preview_saved_figure = Graphic_Data_Tutorial_Figure_Preview::build_interactive_figure_data(
-								$target_figure_details_element['figure_interactive_arguments'],
-								$figure_file_path . '.json'
-							);
-							// The theme side (includes/figures/js/figure-render.js) replays this saved
-							// {data, layout, config} directly instead of recomputing the chart, exactly
-							// as it does for figures generated through the live editor.
-							update_post_meta( $post_id, 'figure_interactive_args_rendered', wp_json_encode( $preview_saved_figure ) );
-						}
-
-						Graphic_Data_Tutorial_Figure_Preview::generate_and_save_figure_previews(
-							$post_id,
-							$preview_info_obj_full,
-							$preview_info_obj_figure_only,
-							$preview_saved_figure
-						);
-
-						// generate_and_save_figure_previews() always creates a
-						// wp-content/data/figure_{$post_id}/ folder, regardless of figure type, so
-						// every figure (not just Interactive ones) must be tracked for cleanup.
+						// The standalone HTML files go in wp-content/data/figure_{$post_id}/
+						// whatever the figure type, so every figure's folder is tracked for cleanup.
 						$this->record_tutorial_figure_data_folder( $post_id );
 
 						++$figure_tutorial_id;
@@ -1041,6 +1056,247 @@ class Graphic_Data_Tutorial_Content {
 				}
 			}
 		}
+
+		Graphic_Data_Figure_Html_Rebuild::enqueue( $tutorial_figure_ids );
+	}
+
+	/**
+	 * Fills in the content of the tutorial pages, once their figures exist: a cover image with
+	 * the welcome text, two columns, and three Graphic Data figures (the first line chart, the
+	 * first bar chart and the first map), each with a short paragraph above it. Each page shows
+	 * the copies of the figures that belong to its own instance.
+	 *
+	 * The content is example_files/tutorial/page_content.html: blocks as the block editor saves
+	 * them, with {{TOKENS}} for the image and the figures. The figures are Graphic Data - Figure
+	 * blocks at 70% width (not used on mobile), aligned left. Run after
+	 * create_tutorial_standard_pages() and create_tutorial_figures().
+	 *
+	 * @return void
+	 */
+	public function fill_tutorial_pages() {
+		$template = file_get_contents( GRAPHIC_DATA_PLUGIN_DIR . 'example_files/tutorial/page_content.html' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
+		if ( false === $template ) {
+			return;
+		}
+		$figure_keys = array(
+			'LINE' => 'Interactive Line Chart',
+			'BAR'  => 'Interactive Bar Chart',
+			'MAP'  => 'Interactive Map',
+		);
+
+		$pages = get_posts(
+			array(
+				'post_type'      => 'page',
+				'post_status'    => 'any',
+				'posts_per_page' => -1,
+				'meta_query'     => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
+					array(
+						'key'     => 'tutorial_id',
+						'value'   => array( 100, 101, 102 ),
+						'compare' => 'IN',
+					),
+				),
+			)
+		);
+
+		foreach ( $pages as $page ) {
+			$instance_id = (int) get_post_meta( $page->ID, 'scene_location', true );
+			$tokens      = array(
+				'{{IMAGE_ID}}'  => (string) (int) $this->tutorial_page_image_id,
+				'{{IMAGE_URL}}' => esc_url( (string) wp_get_attachment_url( $this->tutorial_page_image_id ) ),
+			);
+			foreach ( $figure_keys as $token => $figure_key ) {
+				$copies = $this->tutorial_figures_by_instance[ $figure_key ][0] ?? array();
+				// The block editor gives each block its own instance ID.
+				$tokens[ '{{' . $token . '_FIGURE_ID}}' ]   = (string) (int) ( $copies[ $instance_id ] ?? ( $copies ? reset( $copies ) : 0 ) );
+				$tokens[ '{{' . $token . '_INSTANCE_ID}}' ] = wp_generate_uuid4();
+			}
+			wp_update_post(
+				array(
+					'ID'           => $page->ID,
+					'post_content' => wp_slash( strtr( rtrim( $template ), $tokens ) ),
+				)
+			);
+		}
+	}
+
+	/**
+	 * Saves a tutorial figure's fields as the Figure edit screen saves them: every field of
+	 * the edit screen, blank fields with the edit screen's defaults, each value cleaned the
+	 * way the edit screen cleans it. This is how a bulk import saves the fields too (see
+	 * Graphic_Data_Transfer_Tsv), and uses its list of the edit screen's fields.
+	 *
+	 * @param int   $post_id Figure post ID.
+	 * @param array $values  Field values by field ID; the fields of fieldsets by their own IDs.
+	 * @return void
+	 */
+	private function save_tutorial_figure_fields( $post_id, array $values ) {
+		require_once plugin_dir_path( __DIR__ ) . 'admin/class-transfer-tsv.php';
+		if ( ! class_exists( 'Exopite_Simple_Options_Framework_Sanitize' ) ) {
+			require_once plugin_dir_path( __DIR__ ) . 'admin/exopite-simple-options/sanitize-class.php';
+		}
+		$sanitizer = new Exopite_Simple_Options_Framework_Sanitize( false, '', array(), array() );
+
+		$meta = array();
+		foreach ( Graphic_Data_Transfer_Tsv::get_columns( 'figure' ) as $name => $column ) {
+			if ( in_array( $column['kind'], array( 'ref', 'existing', 'title', 'slug', 'data' ), true ) ) {
+				continue;
+			}
+			$value = isset( $values[ $name ] ) ? (string) $values[ $name ] : '';
+			if ( '' === $value && null !== $column['default'] && ! in_array( $column['kind'], array( 'post', 'term' ), true ) ) {
+				$value = $column['default'];
+			}
+			// Code is saved exactly as written, as the edit screen saves it.
+			if ( 'code' !== $column['kind'] ) {
+				$value = $sanitizer->sanitize( $column['field'], $value );
+			}
+			if ( '' !== $column['parent'] ) {
+				$meta[ $column['parent'] ][ $name ] = $value;
+			} else {
+				$meta[ $name ] = $value;
+			}
+		}
+		if ( isset( $values['plotFields'] ) ) {
+			$meta['plotFields'] = $values['plotFields'];
+		}
+
+		foreach ( $meta as $key => $value ) {
+			update_post_meta( $post_id, $key, wp_slash( $value ) );
+		}
+	}
+
+	/**
+	 * Saves the data file of an Interactive tutorial figure and returns its settings.
+	 *
+	 * Bar and line graphs, and tables, copy a JSON and CSV data file; maps copy a GeoJSON file;
+	 * sliders and image galleries bring their images into the Media Library, and their settings
+	 * get the images' fields as the edit screen's image picker fills them in. The saved figure
+	 * is built from the settings later, in the browser (see create_tutorial_figures()).
+	 *
+	 * @param int   $post_id              Figure post ID.
+	 * @param array $details              The figure's entry in figure_details.json.
+	 * @param int   $figure_tutorial_id   Tutorial ID of the figure, recorded on its images.
+	 * @param int   $tutorial_instance_id ID of the instance that the figure belongs to.
+	 * @return array|null The settings, as [name, value] pairs, or null if the data file could not be copied.
+	 */
+	private function create_tutorial_interactive_figure( $post_id, array $details, $figure_tutorial_id, $tutorial_instance_id ) {
+		$arguments  = $details['figure_interactive_arguments'];
+		$graph_type = '';
+		foreach ( $arguments as $pair ) {
+			if ( 'graphType' === $pair[0] ) {
+				$graph_type = $pair[1];
+			}
+		}
+
+		// The editor's graphType values (see includes/figures/js/interactive/), not modal
+		// titles, so they must match it exactly.
+		switch ( $graph_type ) {
+			case 'Leaflet map':
+				$geojson_path = $this->copy_geojson_to_data_folder( $details['uploaded_geojson_path'], $post_id );
+				if ( false === $geojson_path ) {
+					return null;
+				}
+				// As custom_file_upload_handler() records an uploaded GeoJSON file.
+				update_post_meta( $post_id, 'uploaded_path_geojson', $geojson_path );
+				update_post_meta( $post_id, 'uploaded_path_json', $geojson_path );
+				update_post_meta( $post_id, 'uploaded_file', basename( $geojson_path ) );
+				return $arguments;
+
+			case 'Image Comparison Slider':
+			case 'Image Carousel':
+				// Sliders and image galleries have no data file.
+				return $this->fill_tutorial_image_arguments( $arguments, $details['tutorial_images'], $figure_tutorial_id, $tutorial_instance_id );
+
+			default:
+				// Bar and line graphs, and tables.
+				$figure_file_path = $this->copy_files_to_data_folder( $details['uploaded_file_path'], $post_id );
+				if ( false == $figure_file_path ) {
+					return null;
+				}
+				update_post_meta( $post_id, 'uploaded_path_json', $figure_file_path . '.json' );
+				update_post_meta( $post_id, 'uploaded_path_csv', $figure_file_path . '.csv' );
+				update_post_meta( $post_id, 'uploaded_file', basename( $figure_file_path ) . '.json' );
+				return $arguments;
+		}
+	}
+
+	/**
+	 * Copies a tutorial GeoJSON file into a figure's data folder.
+	 *
+	 * @param string $file_path Plugin-relative path to the file, without its .geojson extension.
+	 * @param int    $post_id   ID of the figure whose folder receives the file.
+	 * @return string|false Absolute path of the copied file, or false if the copy failed.
+	 */
+	private function copy_geojson_to_data_folder( $file_path, $post_id ) {
+		$tutorial_folder = WP_CONTENT_DIR . '/data/figure_' . $post_id;
+		if ( ! file_exists( $tutorial_folder ) ) {
+			wp_mkdir_p( $tutorial_folder );
+		}
+
+		$destination = $tutorial_folder . '/' . basename( $file_path ) . '.geojson';
+		if ( ! file_exists( $destination ) && ! copy( GRAPHIC_DATA_PLUGIN_DIR . $file_path . '.geojson', $destination ) ) {
+			return false;
+		}
+		$this->record_tutorial_figure_data_folder( $post_id );
+		return $destination;
+	}
+
+	/**
+	 * Fills in the Media Library fields of a slider's or image gallery's
+	 * settings: AttachmentId, Url, Srcset, Width and Height for each image, as the Figure edit
+	 * screen does when an image is chosen (see addLibraryImageFields() in
+	 * includes/figures/js/interactive/image-figure-settings.js), with the display image that
+	 * its image picker gets from graphic_data_carousel_display_image().
+	 *
+	 * @param array $arguments            Settings, as [name, value] pairs.
+	 * @param array $tutorial_images      Plugin-relative image paths keyed by settings prefix, e.g. 'CarouselImage1'.
+	 * @param int   $figure_tutorial_id   Tutorial ID recorded on newly copied images.
+	 * @param int   $tutorial_instance_id ID of the instance that the figure belongs to.
+	 * @return array The settings with the image fields filled in.
+	 */
+	private function fill_tutorial_image_arguments( array $arguments, array $tutorial_images, $figure_tutorial_id, $tutorial_instance_id ) {
+		$images = array();
+		foreach ( $tutorial_images as $prefix => $image_path ) {
+			$attachment_id = $this->get_tutorial_figure_attachment( $image_path, $figure_tutorial_id, $tutorial_instance_id );
+			$image = $attachment_id ? graphic_data_carousel_display_image( $attachment_id ) : null;
+			if ( is_array( $image ) ) {
+				$images[ $prefix ] = $image + array( 'id' => $attachment_id );
+			}
+		}
+
+		foreach ( $arguments as $index => $pair ) {
+			foreach ( $images as $prefix => $image ) {
+				$fields = array(
+					$prefix . 'AttachmentId' => (string) $image['id'],
+					$prefix . 'Url'          => $image['src'],
+					$prefix . 'Srcset'       => $image['srcset'],
+					$prefix . 'Width'        => (string) $image['width'],
+					$prefix . 'Height'       => (string) $image['height'],
+				);
+				if ( isset( $fields[ $pair[0] ] ) ) {
+					$arguments[ $index ][1] = $fields[ $pair[0] ];
+				}
+			}
+		}
+		return $arguments;
+	}
+
+	/**
+	 * Copies a tutorial image into the Media Library once per instance, and returns its
+	 * attachment ID.
+	 *
+	 * @param string $image_path           Plugin-relative path to the image.
+	 * @param int    $figure_tutorial_id   Tutorial ID recorded on the image if it is copied now.
+	 * @param int    $tutorial_instance_id ID of the instance that the image is associated with.
+	 * @return int Attachment ID, or 0 if the image could not be copied.
+	 */
+	private function get_tutorial_figure_attachment( $image_path, $figure_tutorial_id, $tutorial_instance_id ) {
+		$instance_key = (int) $tutorial_instance_id;
+		if ( ! isset( $this->tutorial_figure_attachments[ $instance_key ][ $image_path ] ) ) {
+			$url = $this->copy_image_to_media_library( $image_path, $figure_tutorial_id, $tutorial_instance_id );
+			$this->tutorial_figure_attachments[ $instance_key ][ $image_path ] = $url ? attachment_url_to_postid( $url ) : 0;
+		}
+		return $this->tutorial_figure_attachments[ $instance_key ][ $image_path ];
 	}
 
 	/**
@@ -1131,7 +1387,7 @@ class Graphic_Data_Tutorial_Content {
 				)
 			);
 			$scene_title = get_the_title( $tutorial_scene_id );
-			$repeat_array['post_title'] = [ 'Image', 'Video', 'Interactive Bar Chart', 'Interactive Line Chart', 'Code Block', 'External Link', 'Page' ];
+			$repeat_array['post_title'] = [ 'Image', 'Video', 'Bar Chart', 'Line Chart', 'Code Block', 'External Link', 'Page' ];
 			$repeat_array['modal_location'] = $modal_location[ $q ];
 			$repeat_array['modal_scene'] = $modal_scene[ $q ];
 			$repeat_array['icon_page_out'] = [ '', '', '', '', '', '', $icon_page_out[ $q ] ];
@@ -1142,22 +1398,51 @@ class Graphic_Data_Tutorial_Content {
 			$repeat_array['modal_icon_order'] = [ 1, 1, 1, 1, 1, 1, 1 ];
 			$repeat_array['icon_function'] = [ 'Modal', 'Modal', 'Modal', 'Modal', 'Modal', 'External URL', 'Page' ];
 			$repeat_array['modal_tagline'] = [
-				'Within the iron fist of the Graphic Data organizational structure, Scenes contain multiple Modals. A modal defines what happens when you click on an icon in the scene. One option is for a modal window, which is this pop out box that has opened on the screen. This particular box is the Image Modal, which is here to show you - with humbleness and grace - various ways you can display images. You\'ll also notice that this particular window contains mutiple tabs. To see out how all of this is put together, check out this modal in Modals within the WordPress admin dashboard (it is an option in the left panel).',
-				'If you remember one thing about the mind-bending vastness of Graphic Data (and also space), remember this: Scenes contain multiple Modals. Modals define what happens with clickable icons. In this case, we\'re highlighting Graphic Data\'s ability to show videos. This particular implementation of the video is just a special case of the Code Block, another modal option in this scene.  To see out how this modal is put together, check out Modals in the WordPress admin dashboard (it is an option in the left panel).',
-				'Despite all of our technological progress, there are no bars in space (that we know of, anyway). It is for this reason (and solely for this reason) that we have included the ability to show interactive bar charts within Graphic Data. There are only a billion different options we have available for the bar charts, so the one below is just an example - though it is a mighty example. To see out how this modal is put together, check out Modals in the WordPress admin dashboard (it is an option in the left panel).',
-				'If I have said it once, I have said it a thousand times - Scenes contain Modals. Modals can do all kind of things: open a new web page, open a new scene, open a new line of credit, etc. (we\'re still working on the last one). This particular modal opens a window that shows a handy-dandy interactive line chart. Graphic Data has a lot of options available for line charts. See below for more information, but only if you dare!',
-				'Okay, time for some real talk. We, the fastidious creators of Graphic Data, have done our absolute best to anticipate what users of our humble software might need. But have we thought of everything? Well, almost everything. But for everything else, we have created something called the Code Block, which allows you to inject your own custom web magic into a modal window.  To see out how this modal is put together, check out Modals in the WordPress admin dashboard (it is an option in the left panel).',
+				'Within the iron fist of the Graphic Data organizational structure, Scenes contain multiple Modals. A modal defines what happens when you click on an icon in the scene. One option is for a modal window, which is this pop out box that has opened on the screen. This particular box is the Image Modal, which is here to show you - with humbleness and grace - various ways you can display images. You\'ll also notice that this particular window contains mutiple tabs. To see how this modal is put together, click the Edit Modal link that is above and to the right.',
+				'If you remember one thing about the mind-bending vastness of Graphic Data (and also space), remember this: Scenes contain multiple Modals. Modals define what happens with clickable icons. In this case, we\'re highlighting Graphic Data\'s ability to show videos. This particular implementation of the video is just a special case of the Code Block, another modal option in this scene.  To see how this modal is put together, click the Edit Modal link that is above and to the right.',
+				'Despite all of our technological progress, there are no bars in space (that we know of, anyway). It is for this reason (and solely for this reason) that we have included the ability to show interactive bar charts within Graphic Data. There are only a billion different options we have available for the bar charts, so the three tabs below are just examples - though they are mighty examples, showing off stacked bars, stacked categories, error bars and more. To see how this modal is put together, click the Edit Modal link that is above and to the right.',
+				'If I have said it once, I have said it a thousand times - Scenes contain Modals. Modals can do all kind of things: open a new web page, open a new scene, open a new line of credit, etc. (we\'re still working on the last one). This particular modal opens a window that shows a handy-dandy interactive line chart. Graphic Data has a lot of options available for line charts, and the three tabs below show off a few of them: lines by the dozen, markers and spread, and an evaluation period with its own status and trends. See below for more information, but only if you dare! To see how this modal is put together, click the Edit Modal link that is above and to the right.',
+				'Okay, time for some real talk. We, the fastidious creators of Graphic Data, have done our absolute best to anticipate what users of our humble software might need. But have we thought of everything? Well, almost everything. But for everything else, we have created something called the Code Block, which allows you to inject your own custom web magic into a modal window.  To see how this modal is put together, click the Edit Modal link that is above and to the right.',
 				'',
 			];
 			$repeat_array['modal_info_entries'] = 2;
 			$repeat_array['modal_photo_entries'] = 3;
-			$repeat_array['modal_tab_number'] = [ 2, 1, 1, 1, 1, 1, 1 ];
-			$repeat_array['modal_tab_title1'] = [ 'Internal link', 'Video', 'Bar Chart', 'Line Chart', 'Code Block', 'External Link', 'Page' ];
-			$repeat_array['modal_tab_title2'] = [ 'External link', '', '', '', '', '', '' ];
+			$repeat_array['modal_tab_number'] = [ 2, 1, 3, 3, 1, 1, 1 ];
+			$repeat_array['modal_tab_title1'] = [ 'Internal link', 'Video', 'Stacked Bars', 'Many Lines', 'Code Block', 'External Link', 'Page' ];
+			$repeat_array['modal_tab_title2'] = [ 'External link', '', 'Stacked Categories', 'Markers and Spread', '', '', '' ];
+			$repeat_array['modal_tab_title3'] = [ '', '', 'Error Bars', 'Evaluation Period', '', '', '' ];
 			$min_id = ( $q + 1 ) * 7 + 9;
 			$max_id = ( $q + 1 ) * 7 + 15;
 			$repeat_array['tutorial_id'] = range( $min_id, $max_id );
 			$this->write_modals_to_database( $repeat_array, $current_user_id );
+
+			// Interactive figure modals (Table, Map, Slider, Gallery). The table and map modals have three tabs; the slider and gallery modals have one.
+			// These get tutorial IDs 200-219 (four per scene) so that the numbering of the
+			// modals above, which create_tutorial_figures() relies on, is left untouched.
+			$figure_type_array = array();
+			$figure_type_array['post_title'] = [ 'Table', 'Map', 'Slider', 'Image Gallery' ];
+			$figure_type_array['modal_location'] = $modal_location[ $q ];
+			$figure_type_array['modal_scene'] = $modal_scene[ $q ];
+			$figure_type_array['modal_icons'] = [ 'Table', 'Map', 'Slider', 'Gallery' ];
+			if ( $q > 2 ) {
+				$figure_type_array['icon_toc_section'] = [ 2, 1, 2, 1 ];
+			}
+			$figure_type_array['modal_icon_order'] = [ 1, 1, 1, 1 ];
+			$figure_type_array['icon_function'] = [ 'Modal', 'Modal', 'Modal', 'Modal' ];
+			$figure_type_array['modal_tagline'] = [
+				'Rows! Columns! Cells! Behold the humble table, the unsung workhorse of data presentation since long before humanity first slipped the surly bonds of Earth. Graphic Data lets you turn a plain old spreadsheet into a table that your visitors can sort, filter, and even download for their own inscrutable purposes. This modal has three tabs, each showing off a different table trick, so click around. To see how this modal is put together, click the Edit Modal link that is above and to the right.',
+				'Lost in space? We\'ve all been there. Fortunately, Graphic Data can display interactive maps, so at least your visitors will know where they are (even if you don\'t). Bring in your geographic data, pick a basemap, add a legend, and presto - you have a map that users can pan, zoom, and click to their heart\'s content. Each of the three tabs below highlights a different flavor of map. To see how this modal is put together, click the Edit Modal link that is above and to the right.',
+				'Space is big. Really big. But you know what else is big? Change. That is why Graphic Data lets you compare two images with a slider. Grab the handle and drag it back and forth to reveal the differences between a pair of images - before and after, then and now, day and night. Mesmerizing, isn\'t it? Try not to spend the rest of your shift doing it. To see how this modal is put together, click the Edit Modal link that is above and to the right.',
+				'Every great space explorer needs a scrapbook, and this one is ours. The image gallery lets you bundle a whole collection of images into a single carousel that your visitors can flip through at their leisure, captions and all. Think of it as a slide show at your aunt\'s house, but with fewer vacation photos of the Grand Canyon and more nebulae. To see how this modal is put together, click the Edit Modal link that is above and to the right.',
+			];
+			$figure_type_array['modal_info_entries'] = 2;
+			$figure_type_array['modal_photo_entries'] = 3;
+			$figure_type_array['modal_tab_number'] = [ 3, 3, 1, 1 ];
+			$figure_type_array['modal_tab_title1'] = [ 'Simple Table', 'Points', 'Before and After', 'Space Art' ];
+			$figure_type_array['modal_tab_title2'] = [ 'Filter and Sort', 'Polygons', '', '' ];
+			$figure_type_array['modal_tab_title3'] = [ 'Download Data', 'Basemaps', '', '' ];
+			$figure_type_array['tutorial_id'] = range( 200 + $q * 4, 203 + $q * 4 );
+			$this->write_modals_to_database( $figure_type_array, $current_user_id );
 		}
 	}
 
@@ -1312,9 +1597,12 @@ class Graphic_Data_Tutorial_Content {
 							break;
 						case 'modal_tab_title1':
 							if ( 5 != $i ) { // We don't want modal tab title recorded for link out modals.
-								update_post_meta( $post_id, 'modal_tab_title1', $modal_array['modal_tab_title1'][ $i ] );
-								if ( '' != $modal_array['modal_tab_title2'] ) {
-									update_post_meta( $post_id, 'modal_tab_title2', $modal_array['modal_tab_title2'][ $i ] );
+								// Record every non-empty tab title (up to six) supplied for this modal.
+								for ( $t = 1; $t < 7; $t++ ) {
+									$tab_title_key = 'modal_tab_title' . $t;
+									if ( ! empty( $modal_array[ $tab_title_key ][ $i ] ) ) {
+										update_post_meta( $post_id, $tab_title_key, $modal_array[ $tab_title_key ][ $i ] );
+									}
 								}
 							}
 							break;

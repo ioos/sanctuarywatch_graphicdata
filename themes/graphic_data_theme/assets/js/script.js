@@ -1,38 +1,25 @@
-import { make_title, loadSVG, init } from '@graphic-data/scene-render';
+import { init } from '@graphic-data/scene-render';
 import {
-    child_obj, setChildObj, sorted_child_objs, setSortedChildObjs, sectionObj,
-    is_mobile, is_touchscreen, slugify, debounce, hexToRgba, deviceDetector,
-    get_mobile_layer, remove_outer_div, createAccordionItem, getSceneData, handleHashNavigation
+	childObj,
+	setChildObj,
+	setSortedChildObjs,
+	isMobile,
+	getSceneData,
+	handleHashNavigation,
 } from '@graphic-data/scene-shared';
 
-let url;
-
-
-// console.log('url', url);
-
 if (document.body.classList.contains('error404')) {
-	alert(
-		'The requested scene cannot be found or has not been specified.'
-	);
+	// Intentional: tells the visitor why the action failed.
+	// eslint-disable-next-line no-alert
+	alert('The requested scene cannot be found or has not been specified.');
 }
-
 
 const graphicDataSceneData = getSceneData();
 
-//Checking the page title to see if we are in admin edit mode for a scene
-let adminEditTitle;
-try {
-	adminEditTitle = document
-		.querySelector('h1.wp-heading-inline')
-		?.textContent.trim();
-} catch {
-	adminEditTitle = 'none';
-}
-
 const isAdminEditor =
-    window.location.href.includes('post.php') ||
-    window.location.href.includes('post-new.php') ||
-    window.location.href.includes('edit.php');
+	window.location.href.includes('post.php') ||
+	window.location.href.includes('post-new.php') ||
+	window.location.href.includes('edit.php');
 
 //Allows for declaration of child_obj variable for theme and for admin side preview mode
 if (isAdminEditor) {
@@ -41,33 +28,10 @@ if (isAdminEditor) {
 	setChildObj(JSON.parse(JSON.stringify(graphicDataSceneData.childIds)));
 }
 
-// Convert the svgUrl variable to a JSON string, then extract the actual URL by removing the first two and last two characters.
-// This is likely done to strip extra quotes or escape characters from the serialized string.
-
-let url1 = {};
-
-//Allows for declaration of url1 variable for theme and for admin side preview mode
-if (isAdminEditor && adminEditTitle !== 'Edit Scene') {
-	url = '';
-}
-if (!isAdminEditor) {
-	url1 = JSON.stringify(graphicDataSceneData.svgUrl);
-	url = url1.substring(2, url1.length - 2);
-}
-
-// Declare variables to hold data and state throughout the script.
-// These will be assigned values later as the script loads and processes scene/instance data.
-let testData; // Will hold instance data or API results
-let thisInstance; // Will reference the current instance object
-let thisScene; // Will reference the current scene object
-let sceneLoc; // Will store the current scene location or identifier
-
-const sectColors = {};
-
 // If the current device is NOT mobile, inject custom CSS styles for tablet/desktop layouts.
 // This block creates a <style> element with specific CSS rules for elements in the 512px–768px width range,
 // ensuring proper alignment and sizing for the table of contents, scene row, title container, and buttons.
-if (!is_mobile()) {
+if (!isMobile()) {
 	// Create a new style element
 	const style = document.createElement('style');
 
@@ -108,7 +72,7 @@ if (!is_mobile()) {
 // The lines below from step 1 through step 3 are used for organizing child_obj(of modals) when it is fed into the toc as sortedChildEntries.
 // If all modals are set to 1 then it now organized alphabetically. other wise it respects the modal order.
 
-process_child_obj();
+processChildObj();
 
 // Step 1: get [key, value] pairs
 
@@ -118,7 +82,7 @@ let sortedChildEntries = {};
 if (isAdminEditor) {
 	sortedChildEntries = null;
 } else {
-	sortedChildEntries = Object.entries(child_obj);
+	sortedChildEntries = Object.entries(childObj);
 }
 
 // Step 2: check if all modal_icon_order are 1 (or missing)
@@ -137,7 +101,7 @@ let allOrdersAreOne = null;
 
 if (!isAdminEditor) {
 	allOrdersAreOne = sortedChildEntries.every(
-		([_, obj]) => parseInt(obj.modal_icon_order) === 1
+		([, obj]) => parseInt(obj.modal_icon_order) === 1
 	);
 }
 // Step 3: sort conditionally
@@ -158,11 +122,11 @@ try {
 
 // Step 4: extract the objects (no keys) to match your original format
 if (!isAdminEditor) {
-	setSortedChildObjs(sortedChildEntries.map(([_, val]) => val));
+	setSortedChildObjs(sortedChildEntries.map(([, val]) => val));
 }
 
 // Step 5: build childIdsHelper for title-to-key mapping
-let childIdsHelper = {};
+const childIdsHelper = {};
 if (!isAdminEditor) {
 	for (const [key, value] of sortedChildEntries) {
 		childIdsHelper[value.title] = key;
@@ -174,21 +138,21 @@ document.addEventListener('DOMContentLoaded', () => {
 	if (!isAdminEditor) {
 		init();
 	}
-	console.log("TEST SCENE LOAD");
+	console.log('TEST SCENE LOAD');
 	handleHashNavigation();
 });
 
 /**
- * This function pre-processes the `child_obj` dictionary to ensure that each element (scene icon) belongs to the 
+ * This function pre-processes the `child_obj` dictionary to ensure that each element (scene icon) belongs to the
  * current scene by checking if its scene ID matches the post ID.
  * This ensures that elements from other scenes are excluded, and keys are updated as needed to avoid duplicates.
  *
- * @returns {void} Modifies child_obj dictionary in place
+ * @return {void} Modifies child_obj dictionary in place
  */
-function process_child_obj() {
-	for (const key in child_obj) {
-		if (child_obj[key].scene !== parseInt(graphicDataSceneData.postId)) {
-			delete child_obj[key];
+function processChildObj() {
+	for (const key in childObj) {
+		if (childObj[key].scene !== parseInt(graphicDataSceneData.postId)) {
+			delete childObj[key];
 		} else {
 			const oldkey = String(key);
 			const lastChar = oldkey.charAt(oldkey.length - 1);
@@ -197,9 +161,9 @@ function process_child_obj() {
 
 			//prevent duplicates:  For example, if there is a separate mobile icon for the icon named "whales", then in the mobile layer, that icon should be named "whales-mobile".
 			if (isNumeric) {
-				const newkey = child_obj[key].original_name;
-				child_obj[newkey] = child_obj[key];
-				delete child_obj[key];
+				const newkey = childObj[key].original_name;
+				childObj[newkey] = childObj[key];
+				delete childObj[key];
 			}
 		}
 	}
@@ -263,16 +227,16 @@ function process_child_obj() {
 // 			try {
 // 				decoded = decodeURIComponent(rawHash);
 // 			} catch (_) {}
-		
+
 // 			return decoded.split("/")[0] || "";
 // 		}
-		
+
 // 		function getTabFromHash(rawHash) {
 // 			let decoded = rawHash;
 // 			try {
 // 			  decoded = decodeURIComponent(rawHash);
 // 			} catch (_) {}
-	
+
 // 			if (decoded.includes('?')) {
 // 				const hashWithoutQuery = decoded.split('?')[0];
 // 				return hashWithoutQuery.split('/')[1] || hashWithoutQuery || '';
@@ -307,7 +271,6 @@ function process_child_obj() {
 // 		console.log('modName', modName);
 // 		let modalButton = await waitForElement(`#${modName}`);
 
-
 // 		// Sometimes a <g tag is sent insteast of an <a tag. This break the way the modal loads. This is a good work around
 // 		// if <g then change method of waiting for click, if not then proceed as normal
 // 		if (modalButton.tagName.toLowerCase() === 'g') {
@@ -323,4 +286,3 @@ function process_child_obj() {
 // 	} else {
 // 	}
 // }
-
