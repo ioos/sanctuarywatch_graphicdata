@@ -819,13 +819,16 @@ class Graphic_Data_Settings_Page {
 				grid-template-columns: minmax(0, 1fr) auto;
 				padding: 0 1rem;
 				border-radius: 0;
-				background-color: var(--gd-modal-tab-highlight, var(--gd-modal-control-background, #03386c));
-				color: var(--gd-modal-tab-highlight-text, var(--gd-modal-control-text, #fff));
+				background-color: #fff;
+				color: <?php echo $styles['modal_tab_selected_text'] ? esc_html( $styles['modal_tab_selected_text'] ) : 'var(--gd-modal-control-background, #03386c)'; ?>;
 			}
 			.nav-tabs .gd-modal-topic-picker label > select {
 				grid-area: 2 / 1 / 3 / -1;
 				min-height: 3.5rem;
 				font-size: 1.125rem;
+				background-color: #fff;
+				color: inherit;
+				border-color: currentColor;
 			}
 			<?php if ( $classic ) : ?>
 				.nav-tabs .gd-modal-topic-picker label,
@@ -834,7 +837,7 @@ class Graphic_Data_Settings_Page {
 					color: #024880;
 				}
 				.nav-tabs .gd-modal-topic-picker label > select {
-					border: 2px solid #ced4da;
+					border: 2px solid currentColor;
 				}
 			<?php endif; ?>
 			<?php if ( $highlight || $selected_text ) : ?>
@@ -844,15 +847,9 @@ class Graphic_Data_Settings_Page {
 					<?php endif; ?>
 					color: var(--gd-modal-tab-highlight-text) !important;
 				}
-				.nav-tabs .gd-modal-topic-picker label > select {
-					appearance: auto;
-					background: var(--gd-modal-tab-highlight, var(--gd-modal-control-background, #03386c));
-					color: var(--gd-modal-tab-highlight-text);
-				}
 			<?php endif; ?>
 			<?php if ( $selected_border ) : ?>
-				.modal-content :is(#myTab, .graphic-data-modal-tabs).nav-tabs > .nav-item > .nav-link.active,
-				.nav-tabs .gd-modal-topic-picker label > select {
+				.modal-content :is(#myTab, .graphic-data-modal-tabs).nav-tabs > .nav-item > .nav-link.active {
 					border-color: <?php echo esc_html( $selected_border ); ?> !important;
 				}
 			<?php endif; ?>
@@ -860,7 +857,13 @@ class Graphic_Data_Settings_Page {
 				.modal-content :is(#myTab, .graphic-data-modal-tabs).nav-tabs > .nav-item > .nav-link.active::after {
 					content: "▼" / "" !important;
 					margin-left: 0.3rem;
-					font-size: 0.9em;
+					font-size: <?php echo $classic ? '0.9em' : '0.65em'; ?>;
+					<?php if ( ! $classic ) : ?>
+						display: inline-block;
+						line-height: 1;
+						vertical-align: middle;
+						transform: translateY(-1px);
+					<?php endif; ?>
 				}
 			<?php endif; ?>
 			.gd-modal-topic-picker label > strong {

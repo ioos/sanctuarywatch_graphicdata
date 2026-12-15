@@ -209,11 +209,10 @@ export function createEvaluationPeriodTrends(doc, settings, chartId) {
 			grid-template-columns: minmax(0, 1.625fr) minmax(0, 1.25fr) minmax(0, 1.125fr);
 		}
 		@container gd-period (max-width: 36rem) {
-			.gd-evaluation-trends .gd-period-layout { grid-template-columns: repeat(var(--gd-period-indicators), minmax(0, 1fr)); }
-			.gd-evaluation-trends .gd-period-heading { grid-column: 1 / -1; }
-		}
-		@container gd-period (max-width: 20rem) {
-			.gd-evaluation-trends .gd-period-layout { grid-template-columns: minmax(0, 1fr); }
+			.gd-evaluation-trends .gd-period-layout {
+				grid-template-columns: repeat(var(--gd-period-indicators), minmax(0, 1fr)); column-gap: .75rem;
+			}
+			.gd-evaluation-trends .gd-period-heading { grid-column: 1 / -1; text-align: center; }
 		}
 		.gd-evaluation-trends .gd-period-title { position: relative; font-weight: 500; }
 		.gd-evaluation-trends .gd-period-title-end { display: inline-flex; align-items: center; gap: .25rem; }
@@ -240,7 +239,7 @@ export function createEvaluationPeriodTrends(doc, settings, chartId) {
 		}
 		@container gd-period (max-width: 36rem) {
 			.gd-evaluation-trends .gd-period-layout { text-align: left; }
-			.gd-evaluation-trends .gd-period-readout { justify-content: start; }
+			.gd-evaluation-trends .gd-period-readout { align-self: stretch; align-items: center; overflow-wrap: anywhere; }
 		}
 		.gd-evaluation-trends .gd-period-label, .gd-evaluation-trends .gd-period-readout small { display: block; }
 		.gd-evaluation-trends .gd-period-label .gd-period-info-icon { display: inline-grid; margin-inline-start: .25rem; vertical-align: middle; }
