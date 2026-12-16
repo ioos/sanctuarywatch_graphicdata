@@ -235,12 +235,14 @@ class Graphic_Data_Plugin {
 		$this->loader->add_action( 'login_head', $plugin_admin, 'add_favicon' );
 		$this->loader->add_action( 'admin_head', $plugin_admin, 'add_favicon' );
 		$this->loader->add_filter( 'posts_search', $plugin_admin, 'search_admin_posts_by_id', 10, 2 );
-		if ( Graphic_Data_Settings_Page::show_admin_post_ids() ) {
-			$this->loader->add_action( 'admin_head-post.php', $plugin_admin, 'add_post_id_to_edit_heading' );
-			foreach ( Graphic_Data_Admin::POST_ID_POST_TYPES as $post_type ) {
-				$this->loader->add_filter( "manage_{$post_type}_posts_columns", $plugin_admin, 'add_post_id_column', 20 );
-				$this->loader->add_action( "manage_{$post_type}_posts_custom_column", $plugin_admin, 'render_post_id_column', 10, 2 );
-			}
+		// Per-user "show post IDs" option (Profile → Personal Options); the callbacks check the current user's choice.
+		$this->loader->add_action( 'personal_options', $plugin_admin, 'render_post_ids_profile_option' );
+		$this->loader->add_action( 'personal_options_update', $plugin_admin, 'save_post_ids_profile_option' );
+		$this->loader->add_action( 'edit_user_profile_update', $plugin_admin, 'save_post_ids_profile_option' );
+		$this->loader->add_action( 'admin_head-post.php', $plugin_admin, 'add_post_id_to_edit_heading' );
+		foreach ( Graphic_Data_Admin::POST_ID_POST_TYPES as $post_type ) {
+			$this->loader->add_filter( "manage_{$post_type}_posts_columns", $plugin_admin, 'add_post_id_column', 20 );
+			$this->loader->add_action( "manage_{$post_type}_posts_custom_column", $plugin_admin, 'render_post_id_column', 10, 2 );
 		}
 		$this->loader->add_action( 'wp_before_admin_bar_render', $plugin_admin, 'change_admin_bar_options' );
 		$this->loader->add_action( 'admin_menu', $plugin_admin, 'change_elements_in_menu', 20 );
@@ -318,6 +320,7 @@ class Graphic_Data_Plugin {
 		$this->loader->add_action( 'admin_enqueue_scripts', $plugin_admin_settings_page, 'enqueue_admin_interactive_default_bar_styles' );
 		$this->loader->add_action( 'admin_enqueue_scripts', $plugin_admin_settings_page, 'enqueue_tutorial_figure_build' );
 		$this->loader->add_action( 'admin_notices', $plugin_admin_settings_page, 'render_tutorial_figure_notice' );
+		$this->loader->add_action( 'admin_post_graphic_data_tutorial_content', $plugin_admin_settings_page, 'handle_tutorial_content_action' );
 
 		// Load class and functions associated with Instance Types.
 		$plugin_admin_instance_type = new Graphic_Data_Instance_Type();

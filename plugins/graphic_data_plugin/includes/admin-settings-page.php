@@ -18,6 +18,24 @@ class Graphic_Data_Settings_Page {
 
 	private const DEFAULT_MODAL_FIGURE_BACKGROUND = '#f1f4fa';
 
+	/**
+	 * Tabs of the settings page, in display order. Every tab but "tutorial" is a part of
+	 * the one settings form (its sections are registered on the settings page
+	 * "theme_settings_{tab}"), so saving always submits every setting. The tutorial tab
+	 * holds its own install and remove actions outside that form.
+	 */
+	private const TABS = [
+		'site'     => 'Site',
+		'modals'   => 'Modals & Figures',
+		'advanced' => 'Advanced',
+		'tutorial' => 'Tutorial',
+	];
+
+	/**
+	 * Nonce action and admin-post action of the tutorial content install / remove form.
+	 */
+	private const TUTORIAL_ACTION = 'graphic_data_tutorial_content';
+
 	private const DESKTOP_MODAL_TAB_SIZES = [
 		'large'  => [ '10px', 'clamp(8px, 1.4vw, 22px)', 'calc(2lh + 24px)', '98%' ],
 		'medium' => [ '7px', 'clamp(7px, 1.2vw, 16px)', 'calc(2lh + 12px)', '88%' ],
@@ -193,59 +211,32 @@ class Graphic_Data_Settings_Page {
 			[ 'sanitize_callback' => [ $this, 'sanitize_graphic_data_settings' ] ]
 		);
 
-		// Tutorial Content section.
-		add_settings_section(
-			'tutorial_content_section',
-			'Tutorial Content',
-			null,
-			'theme_settings'
-		);
-
-		add_settings_field(
-			'tutorial_content_description',
-			'Information',
-			[ $this, 'tutorial_content_description_callback' ],
-			'theme_settings',
-			'tutorial_content_section'
-		);
-
-		add_settings_field(
-			'tutorial_content_toggle',
-			'Include tutorial content?',
-			[ $this, 'tutorial_content_toggle_callback' ],
-			'theme_settings',
-			'tutorial_content_section'
-		);
-
-		// Theme Display section.
-		add_settings_section(
-			'settings_section',
-			'Theme Display',
-			null,
-			'theme_settings'
-		);
-
-		add_settings_field(
-			'front_page_code_block',
-			'Front Page Code Block',
-			[ $this, 'front_page_code_block_field_callback' ],
-			'theme_settings',
-			'settings_section'
-		);
+		// Site tab.
+		add_settings_section( 'front_page_section', 'Front Page', null, 'theme_settings_site' );
 
 		add_settings_field(
 			'intro_text',
 			'Front Page Introduction',
 			[ $this, 'intro_text_field_callback' ],
-			'theme_settings',
-			'settings_section'
+			'theme_settings_site',
+			'front_page_section'
 		);
+
+		add_settings_field(
+			'front_page_break_text',
+			'Front Page Break Text',
+			[ $this, 'front_page_break_text_field_callback' ],
+			'theme_settings_site',
+			'front_page_section'
+		);
+
+		add_settings_section( 'settings_section', 'Site-wide Footer', null, 'theme_settings_site' );
 
 		add_settings_field(
 			'sitewide_footer_title',
 			'Site-wide footer title',
 			[ $this, 'sitewide_footer_title_field_callback' ],
-			'theme_settings',
+			'theme_settings_site',
 			'settings_section'
 		);
 
@@ -253,44 +244,29 @@ class Graphic_Data_Settings_Page {
 			'sitewide_footer',
 			'Site-wide footer',
 			[ $this, 'sitewide_footer_field_callback' ],
-			'theme_settings',
+			'theme_settings_site',
 			'settings_section'
 		);
 
-		add_settings_field(
-			'front_page_break_text',
-			'Front Page Break Text',
-			[ $this, 'front_page_break_text_field_callback' ],
-			'theme_settings',
-			'settings_section'
-		);
+		add_settings_section( 'link_behavior_default_section', 'Link Behavior Defaults', null, 'theme_settings_site' );
 
 		add_settings_field(
-			'modal_figure_backgrounds',
-			'Modal figure backgrounds',
-			[ $this, 'modal_figure_backgrounds_field_callback' ],
-			'theme_settings',
-			'settings_section',
-			[ 'label_for' => 'modal-figure-alternate-backgrounds' ]
+			'link_behavior_checkbox',
+			'Should all links open in a new tab by default?',
+			[ $this, 'link_behavior_checkbox_callback' ],
+			'theme_settings_site',
+			'link_behavior_default_section'
 		);
 
-		add_settings_field(
-			'condense_figure_resource_links',
-			'Figure resource links',
-			[ $this, 'figure_resource_links_field_callback' ],
-			'theme_settings',
-			'settings_section',
-			[ 'label_for' => 'condense-figure-resource-links' ]
-		);
-
+		// Modals & Figures tab.
 		// Modal tab styles section.
-		add_settings_section( 'modal_tab_styles', 'Modal Tab Styles', null, 'theme_settings' );
+		add_settings_section( 'modal_tab_styles', 'Modal Tab Styles', null, 'theme_settings_modals' );
 
 		add_settings_field(
 			'modal_tab_layout',
 			'Layout',
 			[ $this, 'modal_tab_style_field_callback' ],
-			'theme_settings',
+			'theme_settings_modals',
 			'modal_tab_styles',
 			[ 'label_for' => 'modal_tab_layout' ]
 		);
@@ -299,7 +275,7 @@ class Graphic_Data_Settings_Page {
 			'desktop_modal_tab_size',
 			'Desktop tab size',
 			[ $this, 'desktop_modal_tab_size_field_callback' ],
-			'theme_settings',
+			'theme_settings_modals',
 			'modal_tab_styles',
 			[ 'label_for' => 'desktop-modal-tab-size' ]
 		);
@@ -319,49 +295,40 @@ class Graphic_Data_Settings_Page {
 				$key,
 				$label,
 				[ $this, 'modal_tab_style_field_callback' ],
-				'theme_settings',
+				'theme_settings_modals',
 				'modal_tab_styles',
 				[ 'label_for' => $key ]
 			);
 		}
 
-		// Google Analytics/Tags section.
-		add_settings_section(
-			'google_settings_section',
-			'Google Analytics/Tags',
-			null,
-			'theme_settings'
+		add_settings_section( 'modal_figures_section', 'Figures in Modals', null, 'theme_settings_modals' );
+
+		add_settings_field(
+			'modal_figure_backgrounds',
+			'Modal figure backgrounds',
+			[ $this, 'modal_figure_backgrounds_field_callback' ],
+			'theme_settings_modals',
+			'modal_figures_section',
+			[ 'label_for' => 'modal-figure-alternate-backgrounds' ]
 		);
 
 		add_settings_field(
-			'google_analytics_measurement_id',
-			'Google Analytics Measurement ID',
-			[ $this, 'google_analytics_measurement_id_field_callback' ],
-			'theme_settings',
-			'google_settings_section'
+			'condense_figure_resource_links',
+			'Figure resource links',
+			[ $this, 'figure_resource_links_field_callback' ],
+			'theme_settings_modals',
+			'modal_figures_section',
+			[ 'label_for' => 'condense-figure-resource-links' ]
 		);
 
-		add_settings_field(
-			'google_tags_container_id',
-			'Google Tags Container ID',
-			[ $this, 'google_tags_container_id_field_callback' ],
-			'theme_settings',
-			'google_settings_section'
-		);
-
-		// Interactive Figure Defaults section.
-		add_settings_section(
-			'interactive_figures_defaults_section',
-			'Interactive Figure Defaults',
-			null,
-			'theme_settings'
-		);
+		// Advanced tab.
+		add_settings_section( 'interactive_figures_defaults_section', 'Interactive Figure Defaults', null, 'theme_settings_advanced' );
 
 		add_settings_field(
 			'interactive_line_arguments',
 			'Line Graph (Time Series) Arguments',
 			[ $this, 'interactive_line_arguments_callback' ],
-			'theme_settings',
+			'theme_settings_advanced',
 			'interactive_figures_defaults_section'
 		);
 
@@ -369,7 +336,7 @@ class Graphic_Data_Settings_Page {
 			'interactive_line_defaults',
 			'Line Graph, Time Series, & Scatter Plot Custom Style Settings',
 			[ $this, 'interactive_line_defaults_callback' ],
-			'theme_settings',
+			'theme_settings_advanced',
 			'interactive_figures_defaults_section'
 		);
 
@@ -377,7 +344,7 @@ class Graphic_Data_Settings_Page {
 			'interactive_bar_arguments',
 			'Bar Graph Arguments',
 			[ $this, 'interactive_bar_arguments_callback' ],
-			'theme_settings',
+			'theme_settings_advanced',
 			'interactive_figures_defaults_section'
 		);
 
@@ -385,72 +352,45 @@ class Graphic_Data_Settings_Page {
 			'interactive_bar_defaults',
 			'Bar Graph Custom Style Settings',
 			[ $this, 'interactive_bar_defaults_callback' ],
-			'theme_settings',
+			'theme_settings_advanced',
 			'interactive_figures_defaults_section'
 		);
 
-		// Default link behavior (within same tab or different tab).
-		add_settings_section(
-			'link_behavior_default_section',
-			'Link Behavior Defaults',
-			null,
-			'theme_settings'
+		add_settings_section( 'google_settings_section', 'Google Analytics/Tags', null, 'theme_settings_advanced' );
+
+		add_settings_field(
+			'google_analytics_measurement_id',
+			'Google Analytics Measurement ID',
+			[ $this, 'google_analytics_measurement_id_field_callback' ],
+			'theme_settings_advanced',
+			'google_settings_section'
 		);
 
 		add_settings_field(
-			'link_behavior_checkbox',
-			'Should all links open in a new tab by default?',
-			[ $this, 'link_behavior_checkbox_callback' ],
-			'theme_settings',
-			'link_behavior_default_section'
+			'google_tags_container_id',
+			'Google Tags Container ID',
+			[ $this, 'google_tags_container_id_field_callback' ],
+			'theme_settings_advanced',
+			'google_settings_section'
 		);
 
-		add_settings_section(
-			'graphic_data_admin_display',
-			'Admin Display',
-			'__return_null',
-			'theme_settings'
-		);
+		add_settings_section( 'front_page_code_section', 'Front Page Code Block', null, 'theme_settings_advanced' );
 
 		add_settings_field(
-			'graphic_data_show_admin_post_ids',
-			'Show post IDs in Instances, Scenes, Modals, and Figures',
-			[ $this, 'admin_post_ids_checkbox_callback' ],
-			'theme_settings',
-			'graphic_data_admin_display',
-			[ 'label_for' => 'graphic_data_show_admin_post_ids' ]
+			'front_page_code_block',
+			'Front Page Code Block',
+			[ $this, 'front_page_code_block_field_callback' ],
+			'theme_settings_advanced',
+			'front_page_code_section'
 		);
 	}
 
 	/**
-	 * Return whether the admin shows post IDs.
-	 */
-	public static function show_admin_post_ids(): bool {
-		$options = get_option( 'graphic_data_settings', [] );
-		return is_array( $options ) && ! empty( $options['show_admin_post_ids'] );
-	}
-
-	/**
-	 * Render the post ID display checkbox.
-	 *
-	 * @return void
-	 */
-	public function admin_post_ids_checkbox_callback() {
-		?>
-		<input type="hidden" name="graphic_data_settings[show_admin_post_ids]" value="0">
-		<input type="checkbox" id="graphic_data_show_admin_post_ids" name="graphic_data_settings[show_admin_post_ids]" value="1" aria-describedby="graphic_data_admin_post_ids_description" <?php checked( self::show_admin_post_ids() ); ?>>
-		<p class="description" id="graphic_data_admin_post_ids_description">Show IDs next to edit page headings and in the last column of the list tables.</p>
-		<?php
-	}
-
-	/**
-	 * Sanitize all plugin settings before saving and also activates/deactivates tutorial content.
+	 * Sanitize all plugin settings before saving.
 	 *
 	 * Validates and sanitizes each field in the graphic data settings array to ensure
-	 * data integrity and security before saving to the database.
-	 *
-	 * Additionally, this function also is the master function controlling tutorial content. It is weird to have this
-	 * stuffed into the sanitization function, but it was the best place to put this.
+	 * data integrity and security before saving to the database. Tutorial content is
+	 * installed and removed separately, by handle_tutorial_content_action().
 	 *
 	 * @since 1.0.0
 	 * @param array $input The raw input values from the settings form.
@@ -505,9 +445,7 @@ class Graphic_Data_Settings_Page {
 		}
 
 		// Sanitize boolean toggles - handles both checked and unchecked states.
-		$sanitized['tutorial_content'] = isset( $input['tutorial_content'] ) ? (bool) $input['tutorial_content'] : false;
 		$sanitized['links_new_tab_by_default'] = isset( $input['links_new_tab_by_default'] ) ? (bool) $input['links_new_tab_by_default'] : false;
-		$sanitized['show_admin_post_ids'] = (bool) ( $input['show_admin_post_ids'] ?? self::show_admin_post_ids() );
 		$sanitized['desktop_modal_tab_size'] = $this->normalize_desktop_modal_tab_size( $input['desktop_modal_tab_size'] ?? $this->get_desktop_modal_tab_size() );
 		foreach ( self::MODAL_TAB_COLOR_FIELDS as $key => [ , $default_toggle ] ) {
 			if ( ! empty( $input[ $default_toggle ] ) ) {
@@ -519,56 +457,6 @@ class Graphic_Data_Settings_Page {
 		$sanitized['modal_figure_background_color'] = $this->sanitize_modal_figure_background_color( $input['modal_figure_background_color'] ?? '' );
 		$sanitized['condense_figure_resource_links'] = ! empty( $input['condense_figure_resource_links'] );
 
-		// The class that define the tutorial content for the plugin.
-		require_once plugin_dir_path( __DIR__ ) . 'includes/admin-tutorial-content.php';
-		$plugin_admin_tutorial = new Graphic_Data_Tutorial_Content();
-
-		$options = get_option( 'graphic_data_settings' );
-		$sanitized['tutorial_content_present'] = isset( $options['tutorial_content_present'] ) ? (bool) $options['tutorial_content_present'] : false;
-
-		switch ( $sanitized['tutorial_content'] ) {
-			// no tutorial content wanted. If it hasn't been done already, delete all existing tutorial content.
-			case false:
-				if ( true == $options['tutorial_content_present'] ) {
-					$sanitized['tutorial_content_present'] = false;
-					$plugin_admin_tutorial->delete_data_json_files();
-					$plugin_admin_tutorial->delete_tutorial_instance_types();
-					$plugin_admin_tutorial->delete_tutorial_images();
-					$plugin_admin_tutorial->delete_tutorial_posts();
-					$sanitized = $plugin_admin_tutorial->delete_graphic_data_settings_content( $sanitized );
-				}
-				break;
-			// Tutorial content wanted. If it hasn't been done already, create tutorial content.
-			case true:
-				if ( false == $options['tutorial_content_present'] ) {
-					$sanitized['tutorial_content_present'] = true;
-					// get current user ID or default to first user if no user is logged in.
-					$current_user_id = get_current_user_id();
-					if ( 0 === $current_user_id ) {
-						$users = get_users(
-							array(
-								'number'  => 1,
-								'orderby' => 'ID',
-								'order'   => 'ASC',
-							)
-						);
-						if ( ! empty( $users ) ) {
-							$current_user_id = $users[0]->ID;
-						}
-					}
-
-					$plugin_admin_tutorial->create_tutorial_instance_types();
-					$plugin_admin_tutorial->create_tutorial_instances( $current_user_id );
-					$plugin_admin_tutorial->create_tutorial_standard_pages( $current_user_id );
-					$plugin_admin_tutorial->create_tutorial_scenes( $current_user_id );
-					$plugin_admin_tutorial->create_tutorial_modals( $current_user_id );
-					$plugin_admin_tutorial->create_tutorial_figures( $current_user_id );
-					$plugin_admin_tutorial->fill_tutorial_pages();
-					$plugin_admin_tutorial->create_tutorial_about_page( $current_user_id );
-					$sanitized = $plugin_admin_tutorial->create_graphic_data_settings_content( $sanitized );
-				}
-				break;
-		}
 		return $sanitized;
 	}
 
@@ -1011,96 +899,6 @@ class Graphic_Data_Settings_Page {
 		</p>
 		<?php
 	}
-
-	/**
-	 * Callback function to render the Tutorial Content description text.
-	 *
-	 * @since 1.0.0
-	 * @return void
-	 */
-	public function tutorial_content_description_callback() {
-		?>
-		<p>
-			New to Graphic Data? Turn on the tutorial content to see working examples of everything in action! 
-			Once you're done with the tutorial content, you can remove it by turning the tutorial content off. 
-			Word of warning! If you turn the tutorial content off, all tutorial content will be permanently 
-			deleted from your site, including any modifications you may have made to the tutorial content. 
-		</p>
-		<?php
-	}
-
-	/**
-	 * Callback function to render the tutorial content toggle switch.
-	 *
-	 * Displays a checkbox toggle for enabling/disabling tutorial content.
-	 * The value is saved to wp_options as tutorial_content.
-	 *
-	 * @since 1.0.0
-	 * @return void
-	 */
-	public function tutorial_content_toggle_callback() {
-		$options = get_option( 'graphic_data_settings' );
-		$value = isset( $options['tutorial_content'] ) ? $options['tutorial_content'] : false;
-		$checked = $value ? 'checked' : '';
-		?>
-		<label class="switch">
-			<input type="checkbox" name="graphic_data_settings[tutorial_content]" value="1" <?php echo esc_attr( $checked ); ?>>
-			<span class="slider"></span>
-		</label>
-		<style>
-			/* Toggle switch styling */
-			.switch {
-				position: relative;
-				display: inline-block;
-				width: 60px;
-				height: 34px;
-			}
-
-			.switch input {
-				opacity: 0;
-				width: 0;
-				height: 0;
-			}
-
-			.slider {
-				position: absolute;
-				cursor: pointer;
-				top: 0;
-				left: 0;
-				right: 0;
-				bottom: 0;
-				background-color: #ccc;
-				transition: .4s;
-				border-radius: 34px;
-			}
-
-			.slider:before {
-				position: absolute;
-				content: "";
-				height: 26px;
-				width: 26px;
-				left: 4px;
-				bottom: 4px;
-				background-color: white;
-				transition: .4s;
-				border-radius: 50%;
-			}
-
-			input:checked + .slider {
-				background-color: #2196F3;
-			}
-
-			input:focus + .slider {
-				box-shadow: 0 0 1px #2196F3;
-			}
-
-			input:checked + .slider:before {
-				transform: translateX(26px);
-			}
-		</style>
-		<?php
-	}
-
 
 	/**
 	 * Callback function to render the link behavior toggle switch.
@@ -1570,11 +1368,209 @@ class Graphic_Data_Settings_Page {
 	}
 
 	/**
+	 * The settings page tab to show first: the "tab" query argument, or the first tab.
+	 *
+	 * @return string A key of self::TABS.
+	 */
+	private function get_current_tab(): string {
+		$tab = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only chooses the tab to show.
+		return isset( self::TABS[ $tab ] ) ? $tab : array_key_first( self::TABS );
+	}
+
+	/**
+	 * URL of a settings page tab.
+	 *
+	 * @param string               $tab  A key of self::TABS.
+	 * @param array<string, mixed> $args Extra query arguments.
+	 * @return string The admin URL.
+	 */
+	private function get_tab_url( string $tab, array $args = [] ): string {
+		return add_query_arg(
+			[
+				'page' => 'graphic-data-settings',
+				'tab'  => $tab,
+			] + $args,
+			admin_url( 'admin.php' )
+		);
+	}
+
+	/**
+	 * Whether the tutorial content is on the site: any post made by the tutorial.
+	 *
+	 * Looks at the content itself instead of a stored flag, so the answer is right
+	 * however the content got there (the settings page, or a WordPress Playground blueprint).
+	 *
+	 * @return bool
+	 */
+	public static function is_tutorial_content_present(): bool {
+		$posts = get_posts(
+			[
+				'post_type'              => [ 'instance', 'scene', 'modal', 'figure', 'about', 'page' ],
+				'post_status'            => 'any',
+				'posts_per_page'         => 1,
+				'fields'                 => 'ids',
+				'no_found_rows'          => true,
+				'update_post_term_cache' => false,
+				'meta_query'             => [ // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- Runs only on the settings page.
+					[
+						'key'     => 'tutorial_id',
+						'compare' => 'EXISTS',
+					],
+				],
+			]
+		);
+		return ! empty( $posts );
+	}
+
+	/**
+	 * Handle the Install / Remove buttons of the Tutorial tab (admin-post.php).
+	 *
+	 * @return void
+	 */
+	public function handle_tutorial_content_action() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( 'Only administrators can install or remove the tutorial content.', '', [ 'response' => 403 ] );
+		}
+		check_admin_referer( self::TUTORIAL_ACTION );
+
+		$action = isset( $_POST['tutorial_action'] ) ? sanitize_key( wp_unslash( $_POST['tutorial_action'] ) ) : '';
+		$present = self::is_tutorial_content_present();
+
+		if ( 'install' === $action ) {
+			$result = $present ? 'already-installed' : 'installed';
+			if ( ! $present ) {
+				$this->install_tutorial_content();
+			}
+		} elseif ( 'remove' === $action ) {
+			if ( empty( $_POST['confirm_remove'] ) ) {
+				$result = 'not-confirmed';
+			} else {
+				$this->remove_tutorial_content();
+				$result = 'removed';
+			}
+		} else {
+			$result = 'unknown';
+		}
+
+		wp_safe_redirect( $this->get_tab_url( 'tutorial', [ 'gd_tutorial' => $result ] ) );
+		exit;
+	}
+
+	/**
+	 * Create the tutorial content, and put the tutorial's example text in the
+	 * front page introduction, site-wide footer and front page code block.
+	 *
+	 * The figures' saved interactive figures and standalone HTML are then built in the
+	 * browser when the settings page opens (see enqueue_tutorial_figure_build()).
+	 *
+	 * @return void
+	 */
+	private function install_tutorial_content() {
+		require_once plugin_dir_path( __DIR__ ) . 'includes/admin-tutorial-content.php';
+		$tutorial = new Graphic_Data_Tutorial_Content();
+		$user_id  = get_current_user_id();
+
+		$tutorial->create_tutorial_instance_types();
+		$tutorial->create_tutorial_instances( $user_id );
+		$tutorial->create_tutorial_standard_pages( $user_id );
+		$tutorial->create_tutorial_scenes( $user_id );
+		$tutorial->create_tutorial_modals( $user_id );
+		$tutorial->create_tutorial_figures( $user_id );
+		$tutorial->fill_tutorial_pages();
+		$tutorial->create_tutorial_about_page( $user_id );
+
+		update_option( 'graphic_data_settings', $tutorial->create_graphic_data_settings_content( $this->get_graphic_data_settings() ) );
+	}
+
+	/**
+	 * Permanently delete the tutorial content, including any changes made to it, and
+	 * clear the front page introduction, site-wide footer and front page code block.
+	 *
+	 * @return void
+	 */
+	private function remove_tutorial_content() {
+		require_once plugin_dir_path( __DIR__ ) . 'includes/admin-tutorial-content.php';
+		$tutorial = new Graphic_Data_Tutorial_Content();
+
+		$tutorial->delete_data_json_files();
+		$tutorial->delete_tutorial_instance_types();
+		$tutorial->delete_tutorial_images();
+		$tutorial->delete_tutorial_posts();
+
+		update_option( 'graphic_data_settings', $tutorial->delete_graphic_data_settings_content( $this->get_graphic_data_settings() ) );
+	}
+
+	/**
+	 * Show the outcome of a tutorial install or remove.
+	 *
+	 * @return void
+	 */
+	private function render_tutorial_result_notice() {
+		$result = isset( $_GET['gd_tutorial'] ) ? sanitize_key( wp_unslash( $_GET['gd_tutorial'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only chooses a message.
+		$notices = [
+			'installed'         => [ 'success', 'The tutorial content was installed.' ],
+			'already-installed' => [ 'info', 'The tutorial content is already installed.' ],
+			'removed'           => [ 'success', 'The tutorial content was removed.' ],
+			'not-confirmed'     => [ 'error', 'Nothing was removed. Tick the confirmation box to remove the tutorial content.' ],
+		];
+		if ( isset( $notices[ $result ] ) ) {
+			printf(
+				'<div class="notice notice-%s is-dismissible"><p>%s</p></div>',
+				esc_attr( $notices[ $result ][0] ),
+				esc_html( $notices[ $result ][1] )
+			);
+		}
+	}
+
+	/**
+	 * Render the Tutorial tab: what the tutorial content is, and a button to install or remove it.
+	 *
+	 * @return void
+	 */
+	private function render_tutorial_panel() {
+		$present = self::is_tutorial_content_present();
+		?>
+		<h2>Tutorial Content</h2>
+		<p>New to Graphic Data? The tutorial content adds working examples of everything in action: example Instances, Scenes, Modals, Figures, pages and an About page.</p>
+		<p>
+			<strong>Status:</strong>
+			<?php echo $present ? 'The tutorial content is installed.' : 'The tutorial content is not installed.'; ?>
+		</p>
+		<?php if ( ! current_user_can( 'manage_options' ) ) : ?>
+			<p class="description">Only site administrators can install or remove the tutorial content.</p>
+			<?php
+			return;
+		endif;
+		?>
+		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="gd-tutorial-form">
+			<input type="hidden" name="action" value="<?php echo esc_attr( self::TUTORIAL_ACTION ); ?>">
+			<?php wp_nonce_field( self::TUTORIAL_ACTION ); ?>
+			<?php if ( $present ) : ?>
+				<input type="hidden" name="tutorial_action" value="remove">
+				<p>Removing the tutorial content <strong>permanently deletes</strong> all of it, including any changes you made to it. It also clears the front page introduction, the site-wide footer and the front page code block.</p>
+				<p>
+					<label>
+						<input type="checkbox" name="confirm_remove" value="1" required>
+						Yes, permanently delete the tutorial content
+					</label>
+				</p>
+				<?php submit_button( 'Remove Tutorial Content', 'gd-button-danger', 'submit', false ); ?>
+			<?php else : ?>
+				<input type="hidden" name="tutorial_action" value="install">
+				<p>Installing replaces the front page introduction, the site-wide footer and the front page code block with the tutorial's example text. When you are done with the tutorial, remove it from this tab.</p>
+				<?php submit_button( 'Install Tutorial Content', 'primary', 'submit', false ); ?>
+			<?php endif; ?>
+		</form>
+		<?php
+	}
+
+	/**
 	 * Renders the plugin settings page in the WordPress admin.
 	 *
-	 * Outputs the HTML form for the settings page, including all registered
-	 * settings sections and fields. Only accessible to users with the
-	 * administrator capability.
+	 * The settings are split over tabs that are parts of one form, so saving always
+	 * submits every setting (the sanitizer treats a missing checkbox as off). The
+	 * Tutorial tab has its own form. Tab links work without JavaScript; with it, tabs
+	 * switch in place so unsaved changes on other tabs are kept.
 	 *
 	 * @since 1.0.0
 	 * @return void
@@ -1585,18 +1581,78 @@ class Graphic_Data_Settings_Page {
 		if ( in_array( 'author', (array) $user->roles, true ) ) {
 			return;
 		}
+		$current = $this->get_current_tab();
 		?>
-	   <div class="wrap">
-		   <h1><?php echo esc_html( get_admin_page_title() ); ?></h1>
-		   <form action="options.php" method="post">
-			   <?php settings_fields( 'theme_settings_group' ); ?>
-			   <div class="gd-settings-save-bar">
-				   <?php submit_button( 'Save Changes', 'primary', 'submit', false ); ?>
-			   </div>
-			   <?php do_settings_sections( 'theme_settings' ); ?>
-		   </form>
+		<div class="wrap gd-settings">
+			<h1><?php echo esc_html( get_admin_page_title() ); ?></h1>
+			<?php $this->render_tutorial_result_notice(); ?>
+			<nav class="nav-tab-wrapper gd-settings-tabs" aria-label="Settings sections">
+				<?php foreach ( self::TABS as $tab => $label ) : ?>
+					<a href="<?php echo esc_url( $this->get_tab_url( $tab ) ); ?>" data-tab="<?php echo esc_attr( $tab ); ?>"
+						class="nav-tab<?php echo $tab === $current ? ' nav-tab-active' : ''; ?>"
+						<?php echo $tab === $current ? 'aria-current="page"' : ''; ?>><?php echo esc_html( $label ); ?></a>
+				<?php endforeach; ?>
+			</nav>
+			<form id="gd-settings-form" action="options.php" method="post" <?php echo 'tutorial' === $current ? 'hidden' : ''; ?>>
+				<?php settings_fields( 'theme_settings_group' ); ?>
+				<div class="gd-settings-save-bar">
+					<?php submit_button( 'Save Changes', 'primary', 'submit', false ); ?>
+				</div>
+				<?php foreach ( array_keys( self::TABS ) as $tab ) : ?>
+					<?php
+					if ( 'tutorial' === $tab ) {
+						continue;
+					}
+					?>
+					<div class="gd-settings-panel" data-tab="<?php echo esc_attr( $tab ); ?>" <?php echo $tab === $current ? '' : 'hidden'; ?>>
+						<?php do_settings_sections( 'theme_settings_' . $tab ); ?>
+					</div>
+				<?php endforeach; ?>
+			</form>
+			<div class="gd-settings-panel" data-tab="tutorial" <?php echo 'tutorial' === $current ? '' : 'hidden'; ?>>
+				<?php $this->render_tutorial_panel(); ?>
+			</div>
 		</div>
 		<script>
+			(() => {
+				const form = document.getElementById('gd-settings-form');
+				const tabs = document.querySelectorAll('.gd-settings-tabs [data-tab]');
+				const panels = document.querySelectorAll('.gd-settings-panel');
+				function showTab(tab) {
+					for (const link of tabs) {
+						const active = link.dataset.tab === tab;
+						link.classList.toggle('nav-tab-active', active);
+						if (active) {
+							link.setAttribute('aria-current', 'page');
+						} else {
+							link.removeAttribute('aria-current');
+						}
+					}
+					for (const panel of panels) {
+						panel.hidden = panel.dataset.tab !== tab;
+					}
+					form.hidden = tab === 'tutorial';
+					// Return to this tab after saving.
+					const url = new URL(window.location.href);
+					url.searchParams.set('tab', tab);
+					url.searchParams.delete('gd_tutorial');
+					url.searchParams.delete('settings-updated');
+					window.history.replaceState(null, '', url);
+					const referer = form.elements.namedItem('_wp_http_referer');
+					if (referer) {
+						referer.value = url.pathname + url.search;
+					}
+					// Editors and previews that were laid out while hidden.
+					window.dispatchEvent(new Event('resize'));
+				}
+				for (const link of tabs) {
+					link.addEventListener('click', event => {
+						event.preventDefault();
+						showTab(link.dataset.tab);
+					});
+				}
+			})();
+
 			const layout = document.getElementById('modal_tab_layout');
 			const styleControls = Array.from(layout.closest('table').querySelectorAll('select, input'))
 				.filter(control => control !== layout);
@@ -1620,10 +1676,27 @@ class Graphic_Data_Settings_Page {
 		</script>
 		<style>
 			/* Section heading styling */
-			h2 {
+			.gd-settings h2 {
 				font-size: 1.3rem;
 				font-weight: 400;
 				text-decoration: underline;
+			}
+			.gd-settings .gd-settings-tabs {
+				margin-bottom: 0;
+			}
+			.gd-settings .gd-settings-panel > h2:first-child {
+				margin-top: 1.5em;
+			}
+			.gd-settings .gd-button-danger {
+				color: #fff;
+				background: #b32d2e;
+				border-color: #b32d2e;
+			}
+			.gd-settings .gd-button-danger:hover,
+			.gd-settings .gd-button-danger:focus {
+				color: #fff;
+				background: #8a2424;
+				border-color: #8a2424;
 			}
 		</style>
 		<?php

@@ -17,12 +17,70 @@ class Graphic_Data_Admin {
 	public const POST_ID_POST_TYPES = array( 'instance', 'scene', 'modal', 'figure' );
 
 	/**
+	 * User meta key for the per-user "show post IDs" preference.
+	 */
+	public const SHOW_POST_IDS_META_KEY = 'graphic_data_show_admin_post_ids';
+
+	/**
+	 * Return whether a user has chosen to see post IDs in the admin.
+	 *
+	 * @param int $user_id User ID; defaults to the current user.
+	 * @return bool
+	 */
+	public static function show_admin_post_ids( $user_id = 0 ): bool {
+		$user_id = $user_id ? (int) $user_id : get_current_user_id();
+		return $user_id && (bool) get_user_meta( $user_id, self::SHOW_POST_IDS_META_KEY, true );
+	}
+
+	/**
+	 * Render the "show post IDs" checkbox in the Personal Options section of the user profile.
+	 *
+	 * @param WP_User $user The user being edited.
+	 * @return void
+	 */
+	public function render_post_ids_profile_option( $user ) {
+		?>
+		<tr class="graphic-data-show-post-ids-wrap">
+			<th scope="row">Graphic Data post IDs</th>
+			<td>
+				<label for="graphic_data_show_admin_post_ids">
+					<input type="hidden" name="graphic_data_show_admin_post_ids" value="0">
+					<input type="checkbox" id="graphic_data_show_admin_post_ids" name="graphic_data_show_admin_post_ids" value="1" <?php checked( self::show_admin_post_ids( $user->ID ) ); ?>>
+					Show post IDs in Instances, Scenes, Modals, and Figures
+				</label>
+				<p class="description">Show IDs next to edit page headings and in the last column of the list tables.</p>
+			</td>
+		</tr>
+		<?php
+	}
+
+	/**
+	 * Save the "show post IDs" profile option.
+	 *
+	 * The core profile form's nonce has already been checked when these hooks fire.
+	 *
+	 * @param int $user_id The ID of the user being saved.
+	 * @return void
+	 */
+	public function save_post_ids_profile_option( $user_id ) {
+		if ( ! current_user_can( 'edit_user', $user_id ) || ! isset( $_POST['graphic_data_show_admin_post_ids'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Verified by core (update-user_{id}).
+			return;
+		}
+		$show = '1' === sanitize_text_field( wp_unslash( $_POST['graphic_data_show_admin_post_ids'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Verified by core (update-user_{id}).
+		update_user_meta( $user_id, self::SHOW_POST_IDS_META_KEY, $show ? '1' : '0' );
+	}
+
+	/**
 	 * Append the post ID to custom post edit headings.
 	 *
 	 * @return void
 	 */
 	public function add_post_id_to_edit_heading() {
 		global $title;
+
+		if ( ! self::show_admin_post_ids() ) {
+			return;
+		}
 
 		$post = get_post();
 		if ( $post && in_array( $post->post_type, self::POST_ID_POST_TYPES, true ) ) {
@@ -37,6 +95,9 @@ class Graphic_Data_Admin {
 	 * @return array<string, string> The updated columns.
 	 */
 	public function add_post_id_column( $columns ) {
+		if ( ! self::show_admin_post_ids() ) {
+			return $columns;
+		}
 		$columns['graphic_data_post_id'] = 'ID';
 		return $columns;
 	}
