@@ -6,6 +6,21 @@ Search.appendIndex(
             "summary": "The\u0020admin\u002Dspecific\u0020functionality\u0020of\u0020the\u0020plugin.",
             "url": "classes/Graphic-Data-Admin.html"
         },                {
+            "fqsen": "\\Graphic_Data_Admin\u003A\u003Ashow_admin_post_ids\u0028\u0029",
+            "name": "show_admin_post_ids",
+            "summary": "Return\u0020whether\u0020a\u0020user\u0020has\u0020chosen\u0020to\u0020see\u0020post\u0020IDs\u0020in\u0020the\u0020admin.",
+            "url": "classes/Graphic-Data-Admin.html#method_show_admin_post_ids"
+        },                {
+            "fqsen": "\\Graphic_Data_Admin\u003A\u003Arender_post_ids_profile_option\u0028\u0029",
+            "name": "render_post_ids_profile_option",
+            "summary": "Render\u0020the\u0020\u0022show\u0020post\u0020IDs\u0022\u0020checkbox\u0020in\u0020the\u0020Personal\u0020Options\u0020section\u0020of\u0020the\u0020user\u0020profile.",
+            "url": "classes/Graphic-Data-Admin.html#method_render_post_ids_profile_option"
+        },                {
+            "fqsen": "\\Graphic_Data_Admin\u003A\u003Asave_post_ids_profile_option\u0028\u0029",
+            "name": "save_post_ids_profile_option",
+            "summary": "Save\u0020the\u0020\u0022show\u0020post\u0020IDs\u0022\u0020profile\u0020option.",
+            "url": "classes/Graphic-Data-Admin.html#method_save_post_ids_profile_option"
+        },                {
             "fqsen": "\\Graphic_Data_Admin\u003A\u003Aadd_post_id_to_edit_heading\u0028\u0029",
             "name": "add_post_id_to_edit_heading",
             "summary": "Append\u0020the\u0020post\u0020ID\u0020to\u0020custom\u0020post\u0020edit\u0020headings.",
@@ -125,6 +140,11 @@ Search.appendIndex(
             "name": "POST_ID_POST_TYPES",
             "summary": "",
             "url": "classes/Graphic-Data-Admin.html#constant_POST_ID_POST_TYPES"
+        },                {
+            "fqsen": "\\Graphic_Data_Admin\u003A\u003ASHOW_POST_IDS_META_KEY",
+            "name": "SHOW_POST_IDS_META_KEY",
+            "summary": "User\u0020meta\u0020key\u0020for\u0020the\u0020per\u002Duser\u0020\u0022show\u0020post\u0020IDs\u0022\u0020preference.",
+            "url": "classes/Graphic-Data-Admin.html#constant_SHOW_POST_IDS_META_KEY"
         },                {
             "fqsen": "\\Graphic_Data_Content_Transfer",
             "name": "Graphic_Data_Content_Transfer",
@@ -3941,19 +3961,9 @@ Search.appendIndex(
             "summary": "Initializes\u0020the\u0020plugin\u0020settings,\u0020sections,\u0020and\u0020fields.",
             "url": "classes/Graphic-Data-Settings-Page.html#method_settings_init"
         },                {
-            "fqsen": "\\Graphic_Data_Settings_Page\u003A\u003Ashow_admin_post_ids\u0028\u0029",
-            "name": "show_admin_post_ids",
-            "summary": "Return\u0020whether\u0020the\u0020admin\u0020shows\u0020post\u0020IDs.",
-            "url": "classes/Graphic-Data-Settings-Page.html#method_show_admin_post_ids"
-        },                {
-            "fqsen": "\\Graphic_Data_Settings_Page\u003A\u003Aadmin_post_ids_checkbox_callback\u0028\u0029",
-            "name": "admin_post_ids_checkbox_callback",
-            "summary": "Render\u0020the\u0020post\u0020ID\u0020display\u0020checkbox.",
-            "url": "classes/Graphic-Data-Settings-Page.html#method_admin_post_ids_checkbox_callback"
-        },                {
             "fqsen": "\\Graphic_Data_Settings_Page\u003A\u003Asanitize_graphic_data_settings\u0028\u0029",
             "name": "sanitize_graphic_data_settings",
-            "summary": "Sanitize\u0020all\u0020plugin\u0020settings\u0020before\u0020saving\u0020and\u0020also\u0020activates\/deactivates\u0020tutorial\u0020content.",
+            "summary": "Sanitize\u0020all\u0020plugin\u0020settings\u0020before\u0020saving.",
             "url": "classes/Graphic-Data-Settings-Page.html#method_sanitize_graphic_data_settings"
         },                {
             "fqsen": "\\Graphic_Data_Settings_Page\u003A\u003Asanitize_modal_figure_background_color\u0028\u0029",
@@ -4026,16 +4036,6 @@ Search.appendIndex(
             "summary": "Render\u0020the\u0020\u0022Modal\u0020figure\u0020backgrounds\u0022\u0020settings\u0020field\u003A\u0020the\u0020alternate\u002Dbackgrounds\u0020checkbox\u0020and\u0020its\u0020color.",
             "url": "classes/Graphic-Data-Settings-Page.html#method_modal_figure_backgrounds_field_callback"
         },                {
-            "fqsen": "\\Graphic_Data_Settings_Page\u003A\u003Atutorial_content_description_callback\u0028\u0029",
-            "name": "tutorial_content_description_callback",
-            "summary": "Callback\u0020function\u0020to\u0020render\u0020the\u0020Tutorial\u0020Content\u0020description\u0020text.",
-            "url": "classes/Graphic-Data-Settings-Page.html#method_tutorial_content_description_callback"
-        },                {
-            "fqsen": "\\Graphic_Data_Settings_Page\u003A\u003Atutorial_content_toggle_callback\u0028\u0029",
-            "name": "tutorial_content_toggle_callback",
-            "summary": "Callback\u0020function\u0020to\u0020render\u0020the\u0020tutorial\u0020content\u0020toggle\u0020switch.",
-            "url": "classes/Graphic-Data-Settings-Page.html#method_tutorial_content_toggle_callback"
-        },                {
             "fqsen": "\\Graphic_Data_Settings_Page\u003A\u003Alink_behavior_checkbox_callback\u0028\u0029",
             "name": "link_behavior_checkbox_callback",
             "summary": "Callback\u0020function\u0020to\u0020render\u0020the\u0020link\u0020behavior\u0020toggle\u0020switch.",
@@ -4106,6 +4106,46 @@ Search.appendIndex(
             "summary": "Callback\u0020function\u0020for\u0020rendering\u0020the\u0020Google\u0020Tags\u0020Container\u0020ID\u0020field\u0020in\u0020the\u0020settings\u0020page.",
             "url": "classes/Graphic-Data-Settings-Page.html#method_google_tags_container_id_field_callback"
         },                {
+            "fqsen": "\\Graphic_Data_Settings_Page\u003A\u003Aget_current_tab\u0028\u0029",
+            "name": "get_current_tab",
+            "summary": "The\u0020settings\u0020page\u0020tab\u0020to\u0020show\u0020first\u003A\u0020the\u0020\u0022tab\u0022\u0020query\u0020argument,\u0020or\u0020the\u0020first\u0020tab.",
+            "url": "classes/Graphic-Data-Settings-Page.html#method_get_current_tab"
+        },                {
+            "fqsen": "\\Graphic_Data_Settings_Page\u003A\u003Aget_tab_url\u0028\u0029",
+            "name": "get_tab_url",
+            "summary": "URL\u0020of\u0020a\u0020settings\u0020page\u0020tab.",
+            "url": "classes/Graphic-Data-Settings-Page.html#method_get_tab_url"
+        },                {
+            "fqsen": "\\Graphic_Data_Settings_Page\u003A\u003Ais_tutorial_content_present\u0028\u0029",
+            "name": "is_tutorial_content_present",
+            "summary": "Whether\u0020the\u0020tutorial\u0020content\u0020is\u0020on\u0020the\u0020site\u003A\u0020any\u0020post\u0020made\u0020by\u0020the\u0020tutorial.",
+            "url": "classes/Graphic-Data-Settings-Page.html#method_is_tutorial_content_present"
+        },                {
+            "fqsen": "\\Graphic_Data_Settings_Page\u003A\u003Ahandle_tutorial_content_action\u0028\u0029",
+            "name": "handle_tutorial_content_action",
+            "summary": "Handle\u0020the\u0020Install\u0020\/\u0020Remove\u0020buttons\u0020of\u0020the\u0020Tutorial\u0020tab\u0020\u0028admin\u002Dpost.php\u0029.",
+            "url": "classes/Graphic-Data-Settings-Page.html#method_handle_tutorial_content_action"
+        },                {
+            "fqsen": "\\Graphic_Data_Settings_Page\u003A\u003Ainstall_tutorial_content\u0028\u0029",
+            "name": "install_tutorial_content",
+            "summary": "Create\u0020the\u0020tutorial\u0020content,\u0020and\u0020put\u0020the\u0020tutorial\u0027s\u0020example\u0020text\u0020in\u0020the\nfront\u0020page\u0020introduction,\u0020site\u002Dwide\u0020footer\u0020and\u0020front\u0020page\u0020code\u0020block.",
+            "url": "classes/Graphic-Data-Settings-Page.html#method_install_tutorial_content"
+        },                {
+            "fqsen": "\\Graphic_Data_Settings_Page\u003A\u003Aremove_tutorial_content\u0028\u0029",
+            "name": "remove_tutorial_content",
+            "summary": "Permanently\u0020delete\u0020the\u0020tutorial\u0020content,\u0020including\u0020any\u0020changes\u0020made\u0020to\u0020it,\u0020and\nclear\u0020the\u0020front\u0020page\u0020introduction,\u0020site\u002Dwide\u0020footer\u0020and\u0020front\u0020page\u0020code\u0020block.",
+            "url": "classes/Graphic-Data-Settings-Page.html#method_remove_tutorial_content"
+        },                {
+            "fqsen": "\\Graphic_Data_Settings_Page\u003A\u003Arender_tutorial_result_notice\u0028\u0029",
+            "name": "render_tutorial_result_notice",
+            "summary": "Show\u0020the\u0020outcome\u0020of\u0020a\u0020tutorial\u0020install\u0020or\u0020remove.",
+            "url": "classes/Graphic-Data-Settings-Page.html#method_render_tutorial_result_notice"
+        },                {
+            "fqsen": "\\Graphic_Data_Settings_Page\u003A\u003Arender_tutorial_panel\u0028\u0029",
+            "name": "render_tutorial_panel",
+            "summary": "Render\u0020the\u0020Tutorial\u0020tab\u003A\u0020what\u0020the\u0020tutorial\u0020content\u0020is,\u0020and\u0020a\u0020button\u0020to\u0020install\u0020or\u0020remove\u0020it.",
+            "url": "classes/Graphic-Data-Settings-Page.html#method_render_tutorial_panel"
+        },                {
             "fqsen": "\\Graphic_Data_Settings_Page\u003A\u003Asettings_page\u0028\u0029",
             "name": "settings_page",
             "summary": "Renders\u0020the\u0020plugin\u0020settings\u0020page\u0020in\u0020the\u0020WordPress\u0020admin.",
@@ -4120,6 +4160,16 @@ Search.appendIndex(
             "name": "DEFAULT_MODAL_FIGURE_BACKGROUND",
             "summary": "",
             "url": "classes/Graphic-Data-Settings-Page.html#constant_DEFAULT_MODAL_FIGURE_BACKGROUND"
+        },                {
+            "fqsen": "\\Graphic_Data_Settings_Page\u003A\u003ATABS",
+            "name": "TABS",
+            "summary": "Tabs\u0020of\u0020the\u0020settings\u0020page,\u0020in\u0020display\u0020order.\u0020Every\u0020tab\u0020but\u0020\u0022tutorial\u0022\u0020is\u0020a\u0020part\u0020of\nthe\u0020one\u0020settings\u0020form\u0020\u0028its\u0020sections\u0020are\u0020registered\u0020on\u0020the\u0020settings\u0020page\n\u0022theme_settings_\u007Btab\u007D\u0022\u0029,\u0020so\u0020saving\u0020always\u0020submits\u0020every\u0020setting.\u0020The\u0020tutorial\u0020tab\nholds\u0020its\u0020own\u0020install\u0020and\u0020remove\u0020actions\u0020outside\u0020that\u0020form.",
+            "url": "classes/Graphic-Data-Settings-Page.html#constant_TABS"
+        },                {
+            "fqsen": "\\Graphic_Data_Settings_Page\u003A\u003ATUTORIAL_ACTION",
+            "name": "TUTORIAL_ACTION",
+            "summary": "Nonce\u0020action\u0020and\u0020admin\u002Dpost\u0020action\u0020of\u0020the\u0020tutorial\u0020content\u0020install\u0020\/\u0020remove\u0020form.",
+            "url": "classes/Graphic-Data-Settings-Page.html#constant_TUTORIAL_ACTION"
         },                {
             "fqsen": "\\Graphic_Data_Settings_Page\u003A\u003ADESKTOP_MODAL_TAB_SIZES",
             "name": "DESKTOP_MODAL_TAB_SIZES",

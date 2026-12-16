@@ -138,6 +138,13 @@ enqueue the admin-specific stylesheet and JavaScript.</p>
         &nbsp;: mixed&nbsp;= array(&#039;instance&#039;, &#039;scene&#039;, &#039;modal&#039;, &#039;figure&#039;)                            </span>
 </dt>
 
+            <dt class="phpdocumentor-table-of-contents__entry -constant -public">
+    <a class="" href="classes/Graphic-Data-Admin.html#constant_SHOW_POST_IDS_META_KEY">SHOW_POST_IDS_META_KEY</a>
+    <span>
+        &nbsp;: mixed&nbsp;= &#039;graphic_data_show_admin_post_ids&#039;                            </span>
+</dt>
+<dd>User meta key for the per-user &quot;show post IDs&quot; preference.</dd>
+
     </dl>
 
 
@@ -296,11 +303,32 @@ enqueue the admin-specific stylesheet and JavaScript.</p>
 <dd>Display the post ID in the admin list table.</dd>
 
             <dt class="phpdocumentor-table-of-contents__entry -method -public">
+    <a class="" href="classes/Graphic-Data-Admin.html#method_render_post_ids_profile_option">render_post_ids_profile_option()</a>
+    <span>
+                                &nbsp;: void    </span>
+</dt>
+<dd>Render the &quot;show post IDs&quot; checkbox in the Personal Options section of the user profile.</dd>
+
+            <dt class="phpdocumentor-table-of-contents__entry -method -public">
+    <a class="" href="classes/Graphic-Data-Admin.html#method_save_post_ids_profile_option">save_post_ids_profile_option()</a>
+    <span>
+                                &nbsp;: void    </span>
+</dt>
+<dd>Save the &quot;show post IDs&quot; profile option.</dd>
+
+            <dt class="phpdocumentor-table-of-contents__entry -method -public">
     <a class="" href="classes/Graphic-Data-Admin.html#method_search_admin_posts_by_id">search_admin_posts_by_id()</a>
     <span>
                                 &nbsp;: string    </span>
 </dt>
 <dd>Include exact post IDs in numeric searches on the admin list tables.</dd>
+
+            <dt class="phpdocumentor-table-of-contents__entry -method -public">
+    <a class="" href="classes/Graphic-Data-Admin.html#method_show_admin_post_ids">show_admin_post_ids()</a>
+    <span>
+                                &nbsp;: bool    </span>
+</dt>
+<dd>Return whether a user has chosen to see post IDs in the admin.</dd>
 
             <dt class="phpdocumentor-table-of-contents__entry -method -public">
     <a class="" href="classes/Graphic-Data-Admin.html#method_wppversionremove">wppversionremove()</a>
@@ -350,6 +378,37 @@ enqueue the admin-specific stylesheet and JavaScript.</p>
 
         
     </article>
+                    <article class="phpdocumentor-element -constant -public ">
+    <h4 class="phpdocumentor-element__name" id="constant_SHOW_POST_IDS_META_KEY">
+        SHOW_POST_IDS_META_KEY
+        <a href="classes/Graphic-Data-Admin.html#constant_SHOW_POST_IDS_META_KEY" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-admin.php"><a href="files/plugins-graphic-data-plugin-admin-class-admin.html"><abbr title="plugins/graphic_data_plugin/admin/class-admin.php">class-admin.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">22</span>
+
+    </aside>
+
+        <p class="phpdocumentor-summary">User meta key for the per-user &quot;show post IDs&quot; preference.</p>
+
+    
+    <code class="phpdocumentor-signature phpdocumentor-code ">
+    <span class="phpdocumentor-signature__visibility">public</span>
+        <span class="phpdocumentor-signature__type">mixed</span>
+    <span class="phpdocumentor-signature__name">SHOW_POST_IDS_META_KEY</span>
+    = <span class="phpdocumentor-signature__default-value">&#039;graphic_data_show_admin_post_ids&#039;</span>
+</code>
+
+
+    
+    
+    
+
+        
+    </article>
             </section>
 
         
@@ -374,7 +433,7 @@ enqueue the admin-specific stylesheet and JavaScript.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-admin.php"><a href="files/plugins-graphic-data-plugin-admin-class-admin.html"><abbr title="plugins/graphic_data_plugin/admin/class-admin.php">class-admin.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">584</span>
+    <span class="phpdocumentor-element-found-in__line">645</span>
 
     </aside>
 
@@ -423,7 +482,7 @@ enqueue the admin-specific stylesheet and JavaScript.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-admin.php"><a href="files/plugins-graphic-data-plugin-admin-class-admin.html"><abbr title="plugins/graphic_data_plugin/admin/class-admin.php">class-admin.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">39</span>
+    <span class="phpdocumentor-element-found-in__line">97</span>
 
     </aside>
 
@@ -478,7 +537,7 @@ enqueue the admin-specific stylesheet and JavaScript.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-admin.php"><a href="files/plugins-graphic-data-plugin-admin-class-admin.html"><abbr title="plugins/graphic_data_plugin/admin/class-admin.php">class-admin.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">24</span>
+    <span class="phpdocumentor-element-found-in__line">78</span>
 
     </aside>
 
@@ -513,7 +572,7 @@ enqueue the admin-specific stylesheet and JavaScript.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-admin.php"><a href="files/plugins-graphic-data-plugin-admin-class-admin.html"><abbr title="plugins/graphic_data_plugin/admin/class-admin.php">class-admin.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">758</span>
+    <span class="phpdocumentor-element-found-in__line">819</span>
 
     </aside>
 
@@ -584,7 +643,7 @@ Uses jQuery to dynamically replace the #timestamp element content after DOM read
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-admin.php"><a href="files/plugins-graphic-data-plugin-admin-class-admin.html"><abbr title="plugins/graphic_data_plugin/admin/class-admin.php">class-admin.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">703</span>
+    <span class="phpdocumentor-element-found-in__line">764</span>
 
     </aside>
 
@@ -639,7 +698,7 @@ Uses jQuery to dynamically replace the #timestamp element content after DOM read
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-admin.php"><a href="files/plugins-graphic-data-plugin-admin-class-admin.html"><abbr title="plugins/graphic_data_plugin/admin/class-admin.php">class-admin.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">450</span>
+    <span class="phpdocumentor-element-found-in__line">511</span>
 
     </aside>
 
@@ -694,7 +753,7 @@ post types are only meaningful under the Graphic Data theme.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-admin.php"><a href="files/plugins-graphic-data-plugin-admin-class-admin.html"><abbr title="plugins/graphic_data_plugin/admin/class-admin.php">class-admin.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">488</span>
+    <span class="phpdocumentor-element-found-in__line">549</span>
 
     </aside>
 
@@ -749,7 +808,7 @@ only relevant under the Graphic Data theme.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-admin.php"><a href="files/plugins-graphic-data-plugin-admin-class-admin.html"><abbr title="plugins/graphic_data_plugin/admin/class-admin.php">class-admin.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">468</span>
+    <span class="phpdocumentor-element-found-in__line">529</span>
 
     </aside>
 
@@ -798,7 +857,7 @@ only relevant under the Graphic Data theme.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-admin.php"><a href="files/plugins-graphic-data-plugin-admin-class-admin.html"><abbr title="plugins/graphic_data_plugin/admin/class-admin.php">class-admin.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">129</span>
+    <span class="phpdocumentor-element-found-in__line">190</span>
 
     </aside>
 
@@ -867,7 +926,7 @@ scripts based on the current screen context. Scripts are loaded for:</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-admin.php"><a href="files/plugins-graphic-data-plugin-admin-class-admin.html"><abbr title="plugins/graphic_data_plugin/admin/class-admin.php">class-admin.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">91</span>
+    <span class="phpdocumentor-element-found-in__line">152</span>
 
     </aside>
 
@@ -902,7 +961,7 @@ scripts based on the current screen context. Scripts are loaded for:</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-admin.php"><a href="files/plugins-graphic-data-plugin-admin-class-admin.html"><abbr title="plugins/graphic_data_plugin/admin/class-admin.php">class-admin.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">608</span>
+    <span class="phpdocumentor-element-found-in__line">669</span>
 
     </aside>
 
@@ -972,7 +1031,7 @@ the <code class="prettyprint">$target_fields</code> array inside this method.</p
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-admin.php"><a href="files/plugins-graphic-data-plugin-admin-class-admin.html"><abbr title="plugins/graphic_data_plugin/admin/class-admin.php">class-admin.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">539</span>
+    <span class="phpdocumentor-element-found-in__line">600</span>
 
     </aside>
 
@@ -1021,7 +1080,7 @@ the <code class="prettyprint">$target_fields</code> array inside this method.</p
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-admin.php"><a href="files/plugins-graphic-data-plugin-admin-class-admin.html"><abbr title="plugins/graphic_data_plugin/admin/class-admin.php">class-admin.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">688</span>
+    <span class="phpdocumentor-element-found-in__line">749</span>
 
     </aside>
 
@@ -1119,7 +1178,7 @@ in the WordPress post editor, changing &quot;Publish&quot; and &quot;Update&quot
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-admin.php"><a href="files/plugins-graphic-data-plugin-admin-class-admin.html"><abbr title="plugins/graphic_data_plugin/admin/class-admin.php">class-admin.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">575</span>
+    <span class="phpdocumentor-element-found-in__line">636</span>
 
     </aside>
 
@@ -1168,7 +1227,7 @@ in the WordPress post editor, changing &quot;Publish&quot; and &quot;Update&quot
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-admin.php"><a href="files/plugins-graphic-data-plugin-admin-class-admin.html"><abbr title="plugins/graphic_data_plugin/admin/class-admin.php">class-admin.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">507</span>
+    <span class="phpdocumentor-element-found-in__line">568</span>
 
     </aside>
 
@@ -1217,7 +1276,7 @@ in the WordPress post editor, changing &quot;Publish&quot; and &quot;Update&quot
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-admin.php"><a href="files/plugins-graphic-data-plugin-admin-class-admin.html"><abbr title="plugins/graphic_data_plugin/admin/class-admin.php">class-admin.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">566</span>
+    <span class="phpdocumentor-element-found-in__line">627</span>
 
     </aside>
 
@@ -1266,7 +1325,7 @@ in the WordPress post editor, changing &quot;Publish&quot; and &quot;Update&quot
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-admin.php"><a href="files/plugins-graphic-data-plugin-admin-class-admin.html"><abbr title="plugins/graphic_data_plugin/admin/class-admin.php">class-admin.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">517</span>
+    <span class="phpdocumentor-element-found-in__line">578</span>
 
     </aside>
 
@@ -1315,7 +1374,7 @@ in the WordPress post editor, changing &quot;Publish&quot; and &quot;Update&quot
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-admin.php"><a href="files/plugins-graphic-data-plugin-admin-class-admin.html"><abbr title="plugins/graphic_data_plugin/admin/class-admin.php">class-admin.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">548</span>
+    <span class="phpdocumentor-element-found-in__line">609</span>
 
     </aside>
 
@@ -1364,7 +1423,7 @@ in the WordPress post editor, changing &quot;Publish&quot; and &quot;Update&quot
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-admin.php"><a href="files/plugins-graphic-data-plugin-admin-class-admin.html"><abbr title="plugins/graphic_data_plugin/admin/class-admin.php">class-admin.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">557</span>
+    <span class="phpdocumentor-element-found-in__line">618</span>
 
     </aside>
 
@@ -1413,7 +1472,7 @@ in the WordPress post editor, changing &quot;Publish&quot; and &quot;Update&quot
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-admin.php"><a href="files/plugins-graphic-data-plugin-admin-class-admin.html"><abbr title="plugins/graphic_data_plugin/admin/class-admin.php">class-admin.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">715</span>
+    <span class="phpdocumentor-element-found-in__line">776</span>
 
     </aside>
 
@@ -1483,7 +1542,7 @@ in the WordPress post editor, changing &quot;Publish&quot; and &quot;Update&quot
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-admin.php"><a href="files/plugins-graphic-data-plugin-admin-class-admin.html"><abbr title="plugins/graphic_data_plugin/admin/class-admin.php">class-admin.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">51</span>
+    <span class="phpdocumentor-element-found-in__line">112</span>
 
     </aside>
 
@@ -1531,6 +1590,102 @@ in the WordPress post editor, changing &quot;Publish&quot; and &quot;Update&quot
             -public
                                                         "
 >
+    <h4 class="phpdocumentor-element__name" id="method_render_post_ids_profile_option">
+        render_post_ids_profile_option()
+        <a href="classes/Graphic-Data-Admin.html#method_render_post_ids_profile_option" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-admin.php"><a href="files/plugins-graphic-data-plugin-admin-class-admin.html"><abbr title="plugins/graphic_data_plugin/admin/class-admin.php">class-admin.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">41</span>
+
+    </aside>
+
+        <p class="phpdocumentor-summary">Render the &quot;show post IDs&quot; checkbox in the Personal Options section of the user profile.</p>
+
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility">public</span>
+                    <span class="phpdocumentor-signature__name">render_post_ids_profile_option</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type"><abbr title="\WP_User">WP_User</abbr>&nbsp;</span><span class="phpdocumentor-signature__argument__name">$user</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">void</span></code>
+
+    <div class="phpdocumentor-label-line">
+        </div>
+    
+    
+        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
+    <dl class="phpdocumentor-argument-list">
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$user</span>
+                : <span class="phpdocumentor-argument-list__argument__type"><abbr title="\WP_User">WP_User</abbr></span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>The user being edited.</p>
+</section>
+
+            </dd>
+            </dl>
+
+    
+
+        
+    
+    
+</article>
+                    <article
+        class="phpdocumentor-element
+            -method
+            -public
+                                                        "
+>
+    <h4 class="phpdocumentor-element__name" id="method_save_post_ids_profile_option">
+        save_post_ids_profile_option()
+        <a href="classes/Graphic-Data-Admin.html#method_save_post_ids_profile_option" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-admin.php"><a href="files/plugins-graphic-data-plugin-admin-class-admin.html"><abbr title="plugins/graphic_data_plugin/admin/class-admin.php">class-admin.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">65</span>
+
+    </aside>
+
+        <p class="phpdocumentor-summary">Save the &quot;show post IDs&quot; profile option.</p>
+
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility">public</span>
+                    <span class="phpdocumentor-signature__name">save_post_ids_profile_option</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">int&nbsp;</span><span class="phpdocumentor-signature__argument__name">$user_id</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">void</span></code>
+
+    <div class="phpdocumentor-label-line">
+        </div>
+    
+        <section class="phpdocumentor-description"><p>The core profile form's nonce has already been checked when these hooks fire.</p>
+</section>
+
+        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
+    <dl class="phpdocumentor-argument-list">
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$user_id</span>
+                : <span class="phpdocumentor-argument-list__argument__type">int</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>The ID of the user being saved.</p>
+</section>
+
+            </dd>
+            </dl>
+
+    
+
+        
+    
+    
+</article>
+                    <article
+        class="phpdocumentor-element
+            -method
+            -public
+                                                        "
+>
     <h4 class="phpdocumentor-element__name" id="method_search_admin_posts_by_id">
         search_admin_posts_by_id()
         <a href="classes/Graphic-Data-Admin.html#method_search_admin_posts_by_id" class="headerlink"><i class="fas fa-link"></i></a>
@@ -1539,7 +1694,7 @@ in the WordPress post editor, changing &quot;Publish&quot; and &quot;Update&quot
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-admin.php"><a href="files/plugins-graphic-data-plugin-admin-class-admin.html"><abbr title="plugins/graphic_data_plugin/admin/class-admin.php">class-admin.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">64</span>
+    <span class="phpdocumentor-element-found-in__line">125</span>
 
     </aside>
 
@@ -1593,6 +1748,57 @@ in the WordPress post editor, changing &quot;Publish&quot; and &quot;Update&quot
         class="phpdocumentor-element
             -method
             -public
+                                    -static                    "
+>
+    <h4 class="phpdocumentor-element__name" id="method_show_admin_post_ids">
+        show_admin_post_ids()
+        <a href="classes/Graphic-Data-Admin.html#method_show_admin_post_ids" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-admin.php"><a href="files/plugins-graphic-data-plugin-admin-class-admin.html"><abbr title="plugins/graphic_data_plugin/admin/class-admin.php">class-admin.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">30</span>
+
+    </aside>
+
+        <p class="phpdocumentor-summary">Return whether a user has chosen to see post IDs in the admin.</p>
+
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility">public</span>
+            <span class="phpdocumentor-signature__static">static</span>        <span class="phpdocumentor-signature__name">show_admin_post_ids</span><span>(</span><span class="phpdocumentor-signature__argument"><span>[</span><span class="phpdocumentor-signature__argument__type">int&nbsp;</span><span class="phpdocumentor-signature__argument__name">$user_id</span><span> = </span><span class="phpdocumentor-signature__argument__default-value">0</span><span> ]</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">bool</span></code>
+
+    <div class="phpdocumentor-label-line">
+        </div>
+    
+    
+        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
+    <dl class="phpdocumentor-argument-list">
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$user_id</span>
+                : <span class="phpdocumentor-argument-list__argument__type">int</span>
+                 = <span class="phpdocumentor-argument-list__argument__default-value">0</span>            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>User ID; defaults to the current user.</p>
+</section>
+
+            </dd>
+            </dl>
+
+    
+
+        
+    
+            <section>
+        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
+        <span class="phpdocumentor-signature__response_type">bool</span>
+            </section>
+
+</article>
+                    <article
+        class="phpdocumentor-element
+            -method
+            -public
                                                         "
 >
     <h4 class="phpdocumentor-element__name" id="method_wppversionremove">
@@ -1603,7 +1809,7 @@ in the WordPress post editor, changing &quot;Publish&quot; and &quot;Update&quot
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-admin.php"><a href="files/plugins-graphic-data-plugin-admin-class-admin.html"><abbr title="plugins/graphic_data_plugin/admin/class-admin.php">class-admin.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">530</span>
+    <span class="phpdocumentor-element-found-in__line">591</span>
 
     </aside>
 
@@ -1660,6 +1866,7 @@ in the WordPress post editor, changing &quot;Publish&quot; and &quot;Update&quot
                 <li>
                     <ul class="phpdocumentor-list -clean">
                                                     <li class=""><a href="classes/Graphic-Data-Admin.html#constant_POST_ID_POST_TYPES">POST_ID_POST_TYPES</a></li>
+                                                    <li class=""><a href="classes/Graphic-Data-Admin.html#constant_SHOW_POST_IDS_META_KEY">SHOW_POST_IDS_META_KEY</a></li>
                                             </ul>
                 </li>
             
@@ -1688,7 +1895,10 @@ in the WordPress post editor, changing &quot;Publish&quot; and &quot;Update&quot
                                             <li class=""><a href="classes/Graphic-Data-Admin.html#method_remove_thank_you">remove_thank_you()</a></li>
                                             <li class=""><a href="classes/Graphic-Data-Admin.html#method_remove_view_link_from_post_type">remove_view_link_from_post_type()</a></li>
                                             <li class=""><a href="classes/Graphic-Data-Admin.html#method_render_post_id_column">render_post_id_column()</a></li>
+                                            <li class=""><a href="classes/Graphic-Data-Admin.html#method_render_post_ids_profile_option">render_post_ids_profile_option()</a></li>
+                                            <li class=""><a href="classes/Graphic-Data-Admin.html#method_save_post_ids_profile_option">save_post_ids_profile_option()</a></li>
                                             <li class=""><a href="classes/Graphic-Data-Admin.html#method_search_admin_posts_by_id">search_admin_posts_by_id()</a></li>
+                                            <li class=""><a href="classes/Graphic-Data-Admin.html#method_show_admin_post_ids">show_admin_post_ids()</a></li>
                                             <li class=""><a href="classes/Graphic-Data-Admin.html#method_wppversionremove">wppversionremove()</a></li>
                                     </ul>
             </li>
