@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Issue #1 · What’s new in Graphic Data</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#102f3b;--sea:#006964;--line:#cedbd6;--paper:#fcfbf6}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.62 system-ui,sans-serif}
+main{max-width:1220px;padding:0 4vw 70px;margin:auto}
+header,footer,.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{padding:22px 0 18px;border-top:5px solid var(--ink)}
+.brand{display:flex;align-items:center;gap:12px;font:bold clamp(27px,4vw,50px)/1 Georgia,serif;letter-spacing:-.055em}
+.brand img{width:1.1em;height:auto;margin:0;border:0;cursor:default}
+.issue, .eyebrow,nav h2,.section-head a,footer{font:700 12px/1.5 system-ui,sans-serif;letter-spacing:.13em;text-transform:uppercase}
+.issue{font-size:22px;text-align:right;color:var(--sea)}
+.issue time{display:block;letter-spacing:.025em;color:var(--ink);font-weight:500;text-transform:none;font-size:14px}
+.cover{background:linear-gradient(90deg,#032b37f5 0%,#042f3bd6 32%,#042f3b00 85%),url(kelp-cover.jpg) center 44%/cover;color:white;padding:clamp(26px,4vw,58px)}
+.eyebrow{color:#a1ece0;display:flex;align-items:center;gap:10px}
+.eyebrow:before{content:"";width:30px;height:3px;background:#ff9b6e}
+h1,h2,h3,h4{line-height:1.12;scroll-margin-top:24px;text-wrap:balance}
+h1{font:normal clamp(39px,5.4vw,74px)/1.01 Georgia,serif;letter-spacing:-.045em;margin:17px 0;max-width:14ch}
+.cover p{max-width:44ch;margin:0 0 20px;font-size:clamp(16px,1.45vw,19px);line-height:1.45}
+.cover a{color:white;font-weight:650;text-decoration-color:#fc996e;text-decoration-thickness:2px;text-underline-offset:6px}
+.credit{display:block;text-align:right;font-size:11px;color:#506669;margin:5px 0 24px}
+.columns{display:grid;grid-template-columns:minmax(220px,26%) minmax(0,1fr);gap:5%}
+nav{align-self:start;position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto;border-top:3px solid var(--ink);scrollbar-width:thin}
+nav h2{margin:15px 0 10px;color:var(--sea)}
+ul{margin:0;padding:0 4px 0 18px;font-size:14px;line-height:1.35}
+li{padding:6px 0}li::marker{color:var(--sea)}
+nav{counter-reset:group}
+nav p{counter-increment:group;margin:13px 0 4px;padding-top:12px;border-top:1px solid var(--line);font: bold 18px/1.25 Georgia,serif}
+nav p:first-of-type{margin-top:0}
+nav p:before{content:counter(group,decimal-leading-zero) " / ";color:var(--sea);font:600 12px system-ui}
+nav li{padding:4px 0}
+article :target{color:var(--sea)}
+a{color:var(--sea);text-underline-offset:3px}
+nav a{color:var(--ink);text-decoration:none}
+a:hover,nav a:focus{color:#a13d1e;text-decoration:underline}
+.cover a{display:inline-block;margin-right:16px;margin-bottom:6px}
+.cover a:hover{color:#ffcfac}
+article{min-width:0;counter-reset:section}
+.section-head{border-top:3px solid var(--ink);padding:15px 0 17px;border-bottom:1px solid var(--line);counter-increment:section}
+.section-head:not(:first-child){margin-top:66px}
+.section-head h2{font:normal clamp(28px,3vw,40px)/1.1 Georgia,serif;letter-spacing:-.035em;margin:0}
+.section-head h2:before{content:counter(section,decimal-leading-zero) " / ";font:600 15px system-ui;color:var(--sea);vertical-align:middle;letter-spacing:0}
+.section-head a{font-size:10px;white-space:nowrap;text-decoration:none}
+h3,h4{font-size:clamp(23px,2vw,29px);margin:42px 0 16px;letter-spacing:-.035em}
+.section-head+h3{margin-top:25px}
+h4{font-size:22px}
+p{margin:15px 0}
+img{display:block;max-width:100%;height:auto;margin:24px auto;border:1px solid var(--line);cursor:zoom-in}
+table{border-collapse:collapse;width:100%;font-size:.92em}
+th,td{text-align:left;vertical-align:top;padding:12px;border-bottom:1px solid var(--line)}
+th{background:#dfeee8}em{color:#466168;font:italic 17px/1.5 Georgia,serif}
+footer{margin-top:58px;border-top:2px solid var(--ink);padding:18px 0}
+@media(max-width:780px){
+.columns{display:block}nav{position:static;max-height:none;margin-bottom:32px}
+.cover{background-image:linear-gradient(90deg,#042b37ed,#042b3780),url(kelp-cover.jpg)}
+header{flex-wrap:wrap}.issue{font-size:17px}.issue time{font-size:13px}
+body{font-size:16px}th,td{padding:8px;overflow-wrap:anywhere}.credit{font-size:10px}
+}
+@media(max-width:480px){.issue{text-align:left}.issue time{display:inline;margin-left:8px}.section-head a{letter-spacing:0}}
+</style>
+<main>Loading the guide…</main>
+<!-- GitHub Pages embeds the Markdown here. LocalWP reads the same file directly. -->
+<script type="text/plain" id="issue-source">{% include_relative README.md %}</script>
+<script type="module">
+const main = document.querySelector('main');
+const inline = text => text.replaceAll('&','&amp;').replaceAll('<','&lt;')
+  .replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>').replace(/\*([^*]+)\*/g,'<em>$1</em>')
+  .replace(/\x60([^\x60]+)\x60/g,'<code>$1</code>')
+  .replace(/\[([^\]]+)\]\((#[\w-]+)\)/g,'<a href="$2">$1</a>');
+function block(text) {
+  const lines = text.split('\n');
+  const heading = text.match(/^(#+) (.+)$/);
+  if (heading) {
+    const tag = 'h'+heading[1].length;
+    const id = heading[2].toLowerCase().replace(/[^a-z0-9 -]/g,'').replaceAll(' ','-');
+    return '<'+tag+' id="'+id+'">'+inline(heading[2])+'</'+tag+'>';
+  }
+  const photo = text.match(/^!\[([^\]]*)\]\(([\w-]+\.(?:jpg|svg))\)$/) ||
+    text.match(/^<img src="phone.jpg" width="300" alt="([^"]+)">$/);
+  if (photo) {
+    const img = new Image();
+    img.alt = photo[1];
+    img.src = photo[2] || 'phone.jpg';
+    if (!photo[2]) img.width = 300;
+    return '<a href="'+img.getAttribute('src')+'">'+img.outerHTML+'</a>';
+  }
+  if (text.startsWith('|')) return '<table>'+lines.map((row,i)=>{
+    if(i===1) return '';
+    const tag=i?'td':'th';
+    return '<tr>'+row.split('|').slice(1,-1).map(cell=>'<'+tag+'>'+inline(cell.trim())+'</'+tag+'>').join('')+'</tr>';
+  }).join('')+'</table>';
+  if(text.startsWith('- ')) return '<ul>'+lines.map(line=>'<li>'+inline(line.slice(2))+'</li>').join('')+'</ul>';
+  return '<p>'+inline(text)+'</p>';
+}
+try {
+  let source=document.querySelector('#issue-source').textContent.trim();
+  if (!source.startsWith('# ')) {
+    const response=await fetch('README.md',{cache:'no-store'});
+    if(!response.ok) throw Error();
+    source=(await response.text()).trim();
+  }
+  const [title,date,indexTitle,...blocks]=source.split(/\r?\n\r?\n+/);
+  const [issue,period]=date.replaceAll('**','').split(' · ');
+  const firstStory=blocks.findIndex(text=>text.startsWith('## '));
+  const contents=blocks.slice(0,firstStory);
+  const stories=blocks.slice(firstStory);
+  main.innerHTML=`
+    <header id="top">
+      <div class="brand"><img src="graphic-data-logo.png" alt="">Graphic Data</div>
+      <div class="issue">${inline(issue)}<time>${inline(period)}</time></div>
+    </header>
+    <div class="cover">
+      <div class="eyebrow">Sanctuary Watch edition</div>
+      ${block(title)}
+      <p>Configure GeoJSON map layers, stack bars by category or series, and highlight evaluation periods on time series charts. Preview desktop and mobile layouts directly in WordPress.</p>
+      <a href="#interactive-maps">Explore the new maps →</a> <a class="pdf" href="graphic-data-issue-1.pdf" download>Download PDF</a>
+    </div>
+    <small class="credit">Kelp at Point Conception Marine Reserve · Photo by Robert Schwemmer</small>
+    <div class="columns">
+      <nav id="contents" aria-label="In this issue"><h2>${inline(indexTitle)}</h2>${contents.map(block).join('')}</nav>
+      <article>${stories.map(text=>text.startsWith('## ')
+        ? '<div class="section-head">'+block(text)+'<a href="#contents">Contents ↑</a></div>'
+        : block(text)).join('')}</article>
+    </div>
+    <footer><a href="${location.hostname==='graphicdata.local'?'https://ioos.github.io/sanctuarywatch_graphicdata/':'../'}">Graphic Data docs</a> ${inline(issue)} · ${inline(period)} <a href="#top">Back to top ↑</a></footer>`;
+  if (location.hash) {
+    await Promise.allSettled([...document.images].map(img=>img.decode()));
+    document.getElementById(location.hash.slice(1))?.scrollIntoView();
+  }
+} catch {
+  main.innerHTML='<a href="README.md">Open the Markdown guide</a>';
+}
+</script>
+</html>

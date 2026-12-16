@@ -26,6 +26,7 @@ kramdown:
 # Navigation 
 header_pages:
   - index.md
+  - whats-new-2026/issue-1.html
   - installation.md
   - instance_types/instance_types.md
   - instances/instance_fields.md

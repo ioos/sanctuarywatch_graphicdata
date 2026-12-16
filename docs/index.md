@@ -5,6 +5,14 @@ title: Home
 
 Welcome to the documentation for Graphic Data, a WordPress plugin and theme. 
 
+## Latest newsletter
+
+**[Issue #1 · What’s new in Graphic Data]({{ '/whats-new-2026/issue-1.html' | relative_url }})**
+
+December 2026
+
+Explore interactive maps, charts and tables with Sanctuary Watch examples. See how to customize topic buttons, preview changes on mobile and restore earlier versions in WordPress.
+
 ## Overview
 
 Graphic Data is an open-source framework for combining artwork with data in a way that is: 1) easy (and attractive!) to use by web users and 2) easy to use by those tasked with entering content. This framework is intended for the small-yet-mighty organizations and people who have big website ambitions, but don’t necessarily have big website capacity.

@@ -1,41 +1,86 @@
 # What’s new in Graphic Data
 
-**November 15 – December 15, 2026** · [Exploring figures](#exploring-figures) · [Interactive figures](#interactive-figures) · [Editing in WordPress](#editing-in-wordpress) · [Managing content](#managing-content)
+**Issue #1 · December 2026**
 
-How unusual is a measurement? Is it rising or falling? Figures with an evaluation period now put both answers next to the chart. This walkthrough follows one example from the Biological scene, **Alaska Chlorophyll-a**.
+**In this issue**
+
+**[Exploring figures](#exploring-figures)**
+
+- [Read the recent trend against the full record](#read-the-recent-trend-against-the-full-record)
+- [Choose topics with buttons or classic tabs](#choose-topics-with-buttons-or-classic-tabs)
+- [Send someone directly to a figure](#send-someone-directly-to-a-figure)
+
+**[Interactive figures](#interactive-figures)**
+
+- [Choose an interactive figure type](#interactive-figures)
+- [Image Carousel](#image-carousel)
+- [Image Comparison Slider](#image-comparison-slider)
+- [Interactive maps](#interactive-maps)
+- [Bar charts](#bar-charts)
+- [Time series](#time-series)
+- [Interactive tables](#interactive-tables)
+
+**[Editing in WordPress](#editing-in-wordpress)**
+
+- [Go from the live site straight to the editor](#go-from-the-live-site-straight-to-the-editor)
+- [Preview desktop and mobile layouts](#preview-desktop-and-mobile-layouts)
+- [Duplicate a saved figure](#duplicate-a-saved-figure)
+- [Save without scrolling back up](#save-without-scrolling-back-up)
+
+**[Organizing content](#organizing-content)**
+
+- [Search blocks and explore tutorial examples](#more-editing-shortcuts)
+- [Find the right figure](#find-the-right-figure)
+- [Put topics in reading order](#put-topics-in-reading-order)
+- [Compare and restore revisions](#compare-and-restore-revisions)
+
+**[Site settings](#site-settings)**
+
+- [Customize topic buttons in Settings](#modal-tab-styles)
+- [Choose where source links appear](#figure-resource-links)
+- [Show post IDs in WordPress](#admin-display)
 
 ## Exploring figures
 
 ### Read the recent trend against the full record
 
-![Alaska Chlorophyll-a line chart with a green evaluation period and a summary showing Above 90th and Increasing](trend.jpg)
+Graphic Data’s **Alaska Chlorophyll-a** example highlights 2020–2024 in green. The summary above the chart shows that levels were above the 90th percentile of the historical record and increased during the selected period.
 
-*The shaded years on the right correspond to the dates in the green summary above the chart.*
+![Alaska Chlorophyll-a chart from graphicdata.local with the evaluation period shaded in green and the status and slope above the plot](trend.jpg)
 
-In this example, the two labels answer different questions about 2020–2024.
+The two labels answer different questions.
 
-| Look at | What it tells you |
+| Indicator | Question it answers |
 | --- | --- |
-| **Percentile Status** · Above 90th | Values during the evaluation period were high compared with the full historical record. |
-| **Slope** · Increasing | Values rose over the evaluation period, even though the line dips in the final year. |
+| Percentile Status | How high or low were recent values compared with the historical record? |
+| Slope | During the selected period, were values rising, falling or relatively stable? |
 
-Use the **i** icons for definitions. The revised bar and time-series layouts give labels and plotted data more room. When a figure includes source links, you can also go straight to the monitoring program or its data.
+The line dips in the final year, but the slope describes the full evaluation period. [See how to configure a time series](#time-series).
 
-### Switch regions on a desktop or phone
+### Choose topics with buttons or classic tabs
 
-Open **Biological → Chlorophyll a**. On desktop, the selected topic has a dark background. Choose **Atlantic & Gulf** to see a different group of figures without leaving the scene.
+At **Flower Garden Banks → Coral Reef Community → Coral bleaching**, look just below the introduction. The outline and down arrow mark **Coral bleaching** as the active topic. Select **Coral bleaching curves** to switch figures in the same window. The highlight moves with your selection.
 
-![Chlorophyll a window with Pacific selected beside Atlantic and Gulf above the first of three figures](indicator.jpg)
+![Flower Garden Banks topic buttons with an outline and arrow marking Coral bleaching beside Coral bleaching curves](indicator.jpg)
 
-On a phone, the same choices appear in a dropdown. Look for **Make a selection** below **More Info**. The count shows how many topics are available, while **Figure 1 of 3** counts figures within the selected topic.
+**Classic mode** keeps the original folder tabs with a white selected tab and disables custom styling. The new layouts let editors choose how the buttons fit and how the current topic stands out.
 
-<img src="phone.jpg" width="300" alt="Phone view showing the Pacific dropdown, two topics and the first Alaska figure">
+| Layout | What readers see |
+| --- | --- |
+| Standard grid | Equal-width buttons, even when topic names differ in length. |
+| Compact wrap | Buttons that fit each label and wrap onto another row as needed. |
+| Folder tabs | A tab outline sized to each label, as in the example above. |
+| Standard grid folder tabs | The folder outline with equal-width tabs. |
+
+In [Modal Tab Styles](#modal-tab-styles), editors can adjust spacing, colors and the arrow. In the mobile preview below, **More Info** and **Media** span the content column. **Make a selection** puts the same topics in a dropdown. The count tells you how many choices are available.
+
+<img src="phone.jpg" width="300" alt="Flower Garden Banks coral bleaching topic picker on a phone with two choices">
 
 ### Send someone directly to a figure
 
 Open **Share** beside the figure number and choose **Copy Figure Link**. A colleague can open the figure you were discussing without retracing your steps through the scene.
 
-![Share menu above the Alaska chart with two embed choices and Copy Figure Link](share.jpg)
+![Share menu on the Flower Garden Banks coral bleaching figure with two embed choices and Copy Figure Link](share.jpg)
 
 For a web page, choose **Embed Figure & Context** to include the surrounding explanation or **Embed Figure Only** when your page already supplies it. Standalone figure pages also support interactive tables, image comparisons and carousels.
 
@@ -49,19 +94,18 @@ In the WordPress figure editor, set **Figure type** to **Interactive**, then cho
 | Compare two aligned views of the same place | [Image Comparison Slider](#image-comparison-slider) |
 | Compare groups or see what contributes to a total | [Bar chart](#bar-charts) |
 | Follow a measurement over time or explore individual points | [Timeseries / line / scatter plot](#time-series) |
-| Explore locations or look up individual values | Map or Table |
+| Explore locations and boundaries | [Map](#interactive-maps) |
+| Sort, filter and download individual records | [Table](#interactive-tables) |
 
 ### Image Carousel
 
-Readers can move through a sequence with the arrows, jump to a numbered image or pause playback. For example, a sanctuary could show the same reef over several survey years.
+In the Papahānaumokuākea invasive species example, the **Photos** topic brings three reef images together. Use the arrows to step through them, jump to a numbered photo or choose **Play** to start playback.
 
-![Front-end carousel showing a valley with previous, next, numbered and Play controls](carousel-front.jpg)
-
-*Tutorial example · Use the numbered buttons to jump to a view or select Play to cycle through all three.*
+![Sanctuary Watch carousel showing a diver collecting algae, three numbered buttons and photo credit](carousel-front.jpg)
 
 **In the editor**, choose **Image Carousel** and select up to 16 images. Leave **Autoplay** off for reader-controlled browsing, or turn it on and set how long each image stays visible. **Fade duration** controls the transition separately. Set it to zero for an instant switch.
 
-![Carousel editor with autoplay on, 3.5 seconds per image, no fade and three images](carousel.jpg)
+![Carousel editor with autoplay off, 3.5 seconds per image, a one-second fade and three images](carousel.jpg)
 
 For each image, add a short overlay such as the survey year, a caption below the photo and alternative text describing the scene.
 
@@ -69,78 +113,101 @@ For each image, add a short overlay such as the survey year, a caption below the
 
 Readers drag the divider left or right to reveal changes between two images. Keyboard users can focus the slider and use the arrow keys.
 
-![Front-end comparison slider showing a space station blueprint on the left and its daylight view on the right](slider-front.jpg)
+![Flower Garden Banks reef photographs on opposite sides of a movable divider](slider-front.jpg)
 
-*Tutorial example · Drag the center handle to compare the blueprint with the daylight view. Both image examples use the plugin’s front-end controls with bundled tutorial artwork.*
+*This demonstration uses two Flower Garden Banks photographs from Sanctuary Watch. Compare the color of the same coral colonies on either side of the divider.*
 
 **In the editor**, choose **Image Comparison Slider** and select a left and right image for each pair. Match the crop, scale and camera angle before uploading so features stay in place as the divider moves. The slider supports up to 16 pairs.
 
-![Comparison editor with left and right reef photographs, image labels, position and alternative text fields](slider.jpg)
+![Comparison editor with left and right image pickers, image labels, position and alternative text fields](slider.jpg)
 
-Use labels such as “Before restoration” and “One year later.” Position each label at the top, center or bottom, away from the feature readers should compare.
+Use labels such as “Coral reef” and “Bleaching.” Position each label at the top, center or bottom, away from the feature readers should compare.
+
+### Interactive maps
+
+Use **+** and **−** to zoom, then drag the map to explore a boundary. In the legend, clear **Test Points** to see the sanctuary outlines alone. Select **Test Lines** to add the third layer.
+
+![Map of five California sanctuary boundaries with test points visible and test lines switched off](map-front.jpg)
+
+*This preview uses Sanctuary Watch’s sample GeoJSON over a local Natural Earth basemap with a generalized coastline. The points and lines are synthetic examples. They do not represent monitoring observations.*
+
+**In the editor**, choose **Interactive → Map**. Save the figure first to enable uploads. Select one **.geojson** file, upload it, then save the figure to configure its layers.
+
+![Sanctuary Watch Map editor showing the GeoJSON upload and reminder to save a new figure first](map-setup.jpg)
+
+Choose a background map and decide which layers readers see first. Give the layers meaningful names, set colors and symbols, then preview the map to check its opening extent and legend.
 
 ### Bar charts
 
-![Published stacked bar chart with a color legend and a gap between the first two years](bar-front.jpg)
+In Monterey Bay’s **Whale entanglement** topic, the second figure breaks the annual total down by species. Read the full bar height for the total and match the colored segments to the legend to see which species contributed. Hover over a segment to inspect its value.
 
-*On the live site, the gap between the first two bars shows how the date axis preserves uneven time intervals.*
-
-In the desktop preview below, each bar represents one year. Read the full height to compare annual totals, then use the legend to see how each series contributes. Hover over a segment to inspect its value.
-
-![Stacked bar chart with seven series distinguished by colors and patterns and years along the horizontal axis](stacked.jpg)
+![Sanctuary Watch stacked bars showing reported West Coast whale entanglements by species and year](bar-front.jpg)
 
 **In the editor**, choose **Bar chart** and select the column for the horizontal axis. **X Axis Data Type** lets you control how the chart handles gaps. For example, with observations in 2018, 2019 and 2023, **Date** preserves the four-year gap after 2019. **Category** spaces the three labels evenly. Date labels can show a year, month or full date.
 
-![Bar chart X Axis Options showing the Year column, Date data type and date format selector](bar-options.jpg)
+![Bar chart X Axis Options showing the Year column, Automatic data type and date formatting guidance](bar-options.jpg)
 
 Under **Bar Arrangement**, choose **Side by Side** to compare individual series. For the chart above, choose **Stack Series by X Value**. **Stack Categories by Series** reverses the grouping so each bar represents a series.
 
-![Bar Arrangement set to Stack Series by X Value with seven series](arrange.jpg)
+![Bar Arrangement set to Stack Series by X Value with nine series](arrange.jpg)
 
 ### Time series
 
-The [Alaska chlorophyll chart](#read-the-recent-trend-against-the-full-record) shows a long record with the most recent evaluation period shaded. The summary tells readers how those years compare with the full record.
+The first **Whale entanglement** figure shows annual totals. The highest points in the mid-2010s sit well above the dashed range. Compare those years with the [species breakdown](#bar-charts) to see which groups account for the peaks.
 
-![Published Alaska time series with a shaded evaluation period, trend summary and reference lines identified below the plot](time-front.jpg)
-
-*On the live site, match the green shading to the dates above the chart. The legend below identifies the mean and percentile lines.*
+![Monterey Bay time series of reported West Coast whale entanglements with a historical mean and dashed reference lines](time-front.jpg)
 
 **In the editor**, choose **Timeseries / line / scatter plot**. Select the time column and date format, then enable **Evaluation Period**. Set the dates, fill color, transparency and label. Under **Trend indicators**, choose the assessed **Percentile Status** and **Slope**, then place the summary above or below the graph. These are editor selections, so use the results of your analysis.
 
-![Alaska editor showing the 2020–2024 evaluation period, green fill, percentile status, slope and summary position](period.jpg)
+![Sanctuary Watch evaluation period options expanded with dates, fill, percentile status, slope and position still to be set](period.jpg)
 
 Both chart editors offer **Event Markers** to call out dates and controls to apply a shared style to all bars or lines. For site-wide styling, open **Graphic Data → Settings → Interactive Figure Defaults** and expand the bar or line chart options.
+
+### Interactive tables
+
+Use a table when readers need exact values. In this fictional mission log from Graphic Data’s tutorial, select **Mission day** to reverse the order, or type **Wistful** in the **Crew morale** filter to find the matching days. The footer shows which rows are on screen.
+
+![Graphic Data tutorial table showing day, distance, oxygen and crew morale with column filters, pagination and Download CSV](table.jpg)
+
+**In the editor**, choose **Interactive → Table** and upload a CSV or JSON file. Choose the columns and their order, rename headings and set the number of rows per page. Enable column filters and **Download CSV** if readers need to search or reuse the records.
 
 ## Editing in WordPress
 
 ### Go from the live site straight to the editor
 
-If you spot a broken data link while reading **Alaska Chlorophyll-a**, choose **Edit Figure** beside **Share**. WordPress opens that chart directly. These shortcuts appear when you’re signed in and have permission to edit the content.
+**Sign in to WordPress first.** The edit links appear on the public site only when your account has permission to edit that content. Open **Monterey Bay → Human Connections → Whale entanglement** to see the three shortcuts marked in red.
 
-![Chlorophyll a window with Edit Modal and Edit All Figures in the header and Edit Figure beside Share above the Alaska chart](edit-links.jpg)
+![Monterey Bay Human Connections window with Edit Modal and Edit All Figures in the header and Edit Figure beside Share above the whale entanglement chart](edit-controls.svg)
 
-![Signed-in front-end view of the Alaska figure with Edit Figure immediately before Share and Close](editor-front.jpg)
+![Signed-in front-end view of the annual whale entanglement figure with Edit Figure immediately before Share and Close](edit-detail.svg)
 
-*Look beside Share for the pencil icon. This link opens just the Alaska figure. Visitors without editing permission won’t see it.*
+*Look beside Share for the pencil icon. This link opens just the annual whale entanglement figure. Visitors without editing permission won’t see it.*
 
 For a change that affects the whole window, use **Edit Modal** at the top to revise the introduction or reorder the topics. Choose **Edit All Figures** to find the other charts in that modal.
 
-### Preview your changes or duplicate a figure
+### Preview desktop and mobile layouts
 
 The WordPress top bar keeps the preview links and **Duplicate Figure** together. They use different versions of your work.
 
-![WordPress toolbar with Preview Figure (Desktop), Preview Figure (Mobile) and Duplicate Figure](toolbar.jpg)
+![WordPress toolbar with red boxes around Preview Figure (Desktop) and Preview Figure (Mobile)](previews.svg)
 
-- **Preview Figure (Desktop)** and **Preview Figure (Mobile)** show your current edits before you save. Scene and modal editors also have both preview links.
-- **Duplicate Figure** creates a new draft from the last saved version. Save first if you want the copy to include your latest changes.
+**Preview Figure (Desktop)** and **Preview Figure (Mobile)** show your current edits before you save. Scene and modal editors also have both preview links.
+
+### Duplicate a saved figure
+
+**Duplicate Figure** creates a new draft from the last saved version. Save first if you want the copy to include your latest changes.
+
+![Duplicate Figure outlined in red to the right of the two preview controls](duplicate.svg)
 
 ### Save without scrolling back up
 
-On long scene, modal and figure forms, the right sidebar follows you as you scroll. Here the editor is down at **Monitoring program link**, and **Save** is still in the upper right.
+On long scene, modal and figure forms, the right sidebar follows you as you scroll. Here the editor is down at **Figure type**, and **Save** is still in the upper right.
 
-![Figure editor scrolled to the monitoring program fields with the blue Save button still visible in the right sidebar](save.jpg)
+![Figure editor scrolled to the figure type and title with the blue Save button still visible in the right sidebar](save-control.svg)
 
 On short screens or in a single-column editor, the sidebar scrolls with the page. In **Graphic Data → Settings**, **Save Changes** stays at the top as you move through the options.
+
+## Organizing content
 
 ### More editing shortcuts
 
@@ -152,70 +219,50 @@ On short screens or in a single-column editor, the sidebar scrolls with the page
 
 ### Find the right figure
 
-In **Figures**, check the ID in the last column. The Alaska chart from the walkthrough is **524**. If your list has no ID column, see [Admin Display](#admin-display).
+In **Figures**, search for **whale**. The first two Monterey Bay results belong to the same topic. Use the title and order to distinguish the species breakdown from the annual total. To display numeric IDs too, see [Admin Display](#admin-display).
 
-![Figures list showing Alaska Chlorophyll-a in the Biological scene with ID 524](figure.jpg)
+![Sanctuary Watch figure search showing two Monterey Bay whale entanglement results](figure.jpg)
 
 ### Put topics in reading order
 
 Use **Move Up** or **Move Down** beside a tab title. The display order shows which topic comes first. Use the two **Preview** buttons below the list to check both layouts.
 
-![Modal editor with Pacific first, Atlantic and Gulf second, and desktop and mobile previews](order.jpg)
+![Modal editor with Coral bleaching first, Coral bleaching curves second, and desktop and mobile previews](order.jpg)
 
 ### Compare and restore revisions
 
-Open a figure and expand **Post Revisions**. Choose a timestamp to inspect that version, or use **Browse** beside the revision count. This Gulf of America figure has 16 saved versions.
+Open **Post Revisions** in the figure editor or select **Browse** next to the revision count. This example from graphicdata.local shows 16 versions of the Gulf of America Chlorophyll-a figure.
 
-![Figure 527 with Post Revisions expanded and the Browse link in the right column](revisions.jpg)
+![Graphic Data figure history with Post Revisions and Browse outlined in red](history.svg)
 
-Use **Previous** and **Next** to step through saves. Check **Compare any two revisions** to compare versions farther apart. Here the **Status** row shows the change from draft to published.
+Choose a timestamp to inspect a save. Use **Previous** and **Next** to step through versions or select **Compare any two revisions**. In the example, the status changed from draft to published.
 
-![Revision comparison highlighting draft under Removed and published under Added](compare.jpg)
+![Comparison showing the status change from draft to published and Restore This Revision outlined in red](restore.svg)
 
 To recover a version, select it and choose **Restore This Revision**. A figure revision retains its associated data file even after you replace the file. To leave without restoring anything, choose **Go to editor**.
 
-## Managing content
-
-### Update a collection in bulk
-
-**1. Choose a format.** Open **Graphic Data → Content Transfer**. Choose **Spreadsheets (TSV)** to edit a collection on this site. Choose **Package** to move content, images and figure data to another site. Packages can match items by slug so subsequent imports can update them without creating duplicates.
-
-![Content Transfer export formats with Spreadsheets selected](export.jpg)
-
-**2. Select the figures.** Choose **Selected Scenes, Modals and Figures** and expand the instance. Checking **Chlorophyll a** selects the five figures beneath it. Uncheck any you want to leave out, then choose **Preview export** and **Download spreadsheets**.
-
-![Biological scene with the Chlorophyll a modal and five regional figures checked](selection.jpg)
-
-**3. Check the import.** Keep the `existing_id` column unchanged so each row matches its original item. Save the files as UTF-8 tab-delimited text, bundle them with the required images and data in a ZIP, then choose **Upload and check package**.
-
-![Import panel with the bulk spreadsheet template, ZIP file picker and Upload and check package button](transfer.jpg)
-
-Review the proposed changes and link destinations before confirming. For matching items, choose whether to update them or create draft copies. Validation errors block affected updates. New items with errors arrive as drafts.
-
-**4. Verify the results.** Open the affected figures and check their data. If you need to reverse overlapping imports, start with the most recent one under **Recent imports**.
-
-### Customize the display
+## Site settings
 
 Open **Graphic Data → Settings**. The screenshots show this site's choices. Your settings may differ.
 
-#### Modal Tab Styles
+### Modal Tab Styles
 
 Choose a layout and a small, medium or large desktop tab size. Adjust the gap, alignment and corners to fit your topic labels.
 
 ![Modal Tab Styles with Folder tabs, Medium size and centered alignment](topics.jpg)
 
-The selected tab can have its own colors and arrow. **Topic prompt** controls placement on desktop. Phones always show a prompt. **Topic prompt text** supplies the “Make a selection” wording in the [phone example](#switch-regions-on-a-desktop-or-phone).
+The selected tab can have its own colors and arrow. **Topic prompt** controls placement on desktop. Phones always show a prompt. **Topic prompt text** supplies the “Make a selection” wording in the [phone example](#choose-topics-with-buttons-or-classic-tabs).
 
 ![Selected tab colors, prompt placement, custom prompt text and arrow option](prompt.jpg)
 
-#### Figure resource links
+### Figure resource links
 
-Under **Theme Display**, leave **Figure resource links** unchecked for the separate gray bar shown in the Alaska example. Check it to move **Monitoring Program** and **Data** into the figure information bar.
+Under **Theme Display**, leave **Figure resource links** unchecked for the separate gray bar shown in the Monterey Bay example. Check it to move **Monitoring Program** and **Data** into the figure information bar.
 
-![Theme Display with alternating figure backgrounds enabled and condensed links unchecked](resources.jpg)
+![Figure resource links setting with the option to condense links unchecked](resources.jpg)
 
-#### Admin Display
+### Admin Display
 
-Turn on **Show post IDs** to see IDs beside edit headings and in the final column of the Instances, Scenes, Modals and Figures lists.
+**Post IDs appear only in the WordPress admin area.** Visitors won’t see them on the public site. Under **Graphic Data → Settings → Admin Display**, turn on **Show post IDs** to see IDs beside edit headings and in the final column of the Instances, Scenes, Modals and Figures lists.
 
-![Admin Display with the post ID checkbox selected](ids.jpg)
+![Admin Display with the post ID checkbox switched off](ids.jpg)
