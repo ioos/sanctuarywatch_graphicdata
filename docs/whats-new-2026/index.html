@@ -11,7 +11,7 @@ main{max-width:1220px;padding:0 4vw 70px;margin:auto}
 header,footer,.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
 header{padding:22px 0 18px;border-top:5px solid var(--ink)}
 .brand{display:flex;align-items:center;gap:12px;font:bold clamp(27px,4vw,50px)/1 Georgia,serif;letter-spacing:-.055em}
-.brand svg{width:1em;color:var(--sea)}
+.brand img{width:1.1em;height:auto;margin:0;border:0;cursor:default}
 .issue, .eyebrow,nav h2,.section-head a,footer{font:700 12px/1.5 system-ui,sans-serif;letter-spacing:.13em;text-transform:uppercase}
 .issue{font-size:22px;text-align:right;color:var(--sea)}
 .issue time{display:block;letter-spacing:.025em;color:var(--ink);font-weight:500;text-transform:none;font-size:14px}
@@ -110,9 +110,7 @@ try {
   const stories=blocks.slice(firstStory);
   main.innerHTML=`
     <header id="top">
-      <div class="brand"><svg viewBox="0 0 48 42" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="4">
-        <path d="M2 12 Q13 1 24 12 T46 12 M2 22 Q13 11 24 22 T46 22 M2 32 Q13 21 24 32 T46 32"/>
-      </svg>Graphic Data</div>
+      <div class="brand"><img src="graphic-data-logo.png" alt="">Graphic Data</div>
       <div class="issue">${inline(issue)}<time>${inline(period)}</time></div>
     </header>
     <div class="cover">
