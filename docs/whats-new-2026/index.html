@@ -13,7 +13,7 @@ header{padding:22px 0 18px;border-top:5px solid var(--ink)}
 .brand{display:flex;align-items:center;gap:12px;font:bold clamp(27px,4vw,50px)/1 Georgia,serif;letter-spacing:-.055em}
 .brand svg{width:1em;color:var(--sea)}
 .issue, .eyebrow,nav h2,.section-head a,footer{font:700 12px/1.5 system-ui,sans-serif;letter-spacing:.13em;text-transform:uppercase}
-.issue{text-align:right;color:var(--sea)}
+.issue{font-size:22px;text-align:right;color:var(--sea)}
 .issue time{display:block;letter-spacing:.025em;color:var(--ink);font-weight:500;text-transform:none;font-size:14px}
 .cover{background:linear-gradient(90deg,#032b37f5 0%,#042f3bd6 32%,#042f3b00 85%),url(kelp-cover.jpg) center 44%/cover;color:white;padding:clamp(26px,4vw,58px)}
 .eyebrow{color:#a1ece0;display:flex;align-items:center;gap:10px}
@@ -37,6 +37,7 @@ article :target{color:var(--sea)}
 a{color:var(--sea);text-underline-offset:3px}
 nav a{color:var(--ink);text-decoration:none}
 a:hover,nav a:focus{color:#a13d1e;text-decoration:underline}
+.cover a{display:inline-block;margin-right:16px;margin-bottom:6px}
 .cover a:hover{color:#ffcfac}
 article{min-width:0;counter-reset:section}
 .section-head{border-top:3px solid var(--ink);padding:15px 0 17px;border-bottom:1px solid var(--line);counter-increment:section}
@@ -56,7 +57,7 @@ footer{margin-top:58px;border-top:2px solid var(--ink);padding:18px 0}
 @media(max-width:780px){
 .columns{display:block}nav{position:static;max-height:none;margin-bottom:32px}
 .cover{background-image:linear-gradient(90deg,#042b37ed,#042b3780),url(kelp-cover.jpg)}
-header{flex-wrap:wrap}.issue{font-size:10px}.issue time{font-size:11px}
+header{flex-wrap:wrap}.issue{font-size:17px}.issue time{font-size:13px}
 body{font-size:16px}th,td{padding:8px;overflow-wrap:anywhere}.credit{font-size:10px}
 }
 @media(max-width:480px){.issue{text-align:left}.issue time{display:inline;margin-left:8px}.section-head a{letter-spacing:0}}
@@ -112,13 +113,13 @@ try {
       <div class="brand"><svg viewBox="0 0 48 42" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="4">
         <path d="M2 12 Q13 1 24 12 T46 12 M2 22 Q13 11 24 22 T46 22 M2 32 Q13 21 24 32 T46 32"/>
       </svg>Graphic Data</div>
-      <div class="issue">Monthly newsletter · ${inline(issue)}<time>${inline(period)}</time></div>
+      <div class="issue">${inline(issue)}<time>${inline(period)}</time></div>
     </header>
     <div class="cover">
       <div class="eyebrow">Sanctuary Watch edition</div>
       ${block(title)}
-      <p>Compare coral photos, explore sanctuary boundaries and follow whale entanglement reports from year to year.</p>
-      <a href="#interactive-maps">Explore the new maps →</a>
+      <p>Configure GeoJSON map layers, stack bars by category or series, and highlight evaluation periods on time series charts. Preview desktop and mobile layouts directly in WordPress.</p>
+      <a href="#interactive-maps">Explore the new maps →</a> <a class="pdf" href="graphic-data-issue-1.pdf" download>Download PDF</a>
     </div>
     <small class="credit">Kelp at Point Conception Marine Reserve · Photo by Robert Schwemmer</small>
     <div class="columns">
@@ -127,7 +128,7 @@ try {
         ? '<div class="section-head">'+block(text)+'<a href="#contents">Contents ↑</a></div>'
         : block(text)).join('')}</article>
     </div>
-    <footer><a href="${location.hostname==='graphicdata.local'?'https://ioos.github.io/sanctuarywatch_graphicdata/':'../'}">Graphic Data docs</a> ${inline(issue)} · December 2026 <a href="#top">Back to top ↑</a></footer>`;
+    <footer><a href="${location.hostname==='graphicdata.local'?'https://ioos.github.io/sanctuarywatch_graphicdata/':'../'}">Graphic Data docs</a> ${inline(issue)} · ${inline(period)} <a href="#top">Back to top ↑</a></footer>`;
   if (location.hash) {
     await Promise.allSettled([...document.images].map(img=>img.decode()));
     document.getElementById(location.hash.slice(1))?.scrollIntoView();

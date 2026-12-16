@@ -7,9 +7,9 @@ Welcome to the documentation for Graphic Data, a WordPress plugin and theme.
 
 ## Latest newsletter
 
-**[What’s new in Graphic Data · Issue #1]({{ '/whats-new-2026/issue-1.html' | relative_url }})**
+**[Issue #1 · What’s new in Graphic Data]({{ '/whats-new-2026/issue-1.html' | relative_url }})**
 
-November 15 – December 15, 2026
+December 2026
 
 Explore interactive maps, charts and tables with Sanctuary Watch examples. See how to customize topic buttons, preview changes on mobile and restore earlier versions in WordPress.
 

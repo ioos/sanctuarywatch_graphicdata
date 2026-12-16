@@ -1,6 +1,6 @@
 # What’s new in Graphic Data
 
-**Issue #1 · November 15 – December 15, 2026**
+**Issue #1 · December 2026**
 
 **In this issue**
 
