@@ -10,6 +10,8 @@
  * selected values are persisted as the `scene_location`,
  * `graphic_data_page_instance_in_navbar`, and `scene_order` post meta and
  * registered with the REST API so the block editor can read them.
+ *
+ * @package GraphicData_Plugin
  */
 class Graphic_Data_Page_Options {
 

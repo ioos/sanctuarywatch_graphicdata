@@ -26,7 +26,7 @@
  * figure's chart is rebuilt from its settings on import. The preview lists
  * what applies to the selection.
  *
- * @package Graphic_Data_Plugin
+ * @package GraphicData_Plugin
  */
 
 // Prevent direct access.

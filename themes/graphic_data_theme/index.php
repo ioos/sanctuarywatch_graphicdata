@@ -19,7 +19,7 @@
  * for specific design needs. This setup ensures that the theme maintains a coherent look while also providing specific
  * functionality and information layout tailored to the 'Sanctuary Watch' theme.
  *
- * @package Graphic_Data_Theme
+ * @package GraphicData_Theme
  */
 
 defined( 'ABSPATH' ) || exit;

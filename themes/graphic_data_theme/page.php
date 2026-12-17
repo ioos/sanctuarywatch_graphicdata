@@ -7,7 +7,7 @@
  * index.php, which is a custom instance-grid template and does not call
  * the_content().
  *
- * @package Graphic_Data_Theme
+ * @package GraphicData_Theme
  */
 
 defined( 'ABSPATH' ) || exit;

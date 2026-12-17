@@ -7,7 +7,7 @@
  * link checker that scans postmeta across the instance, scene, modal,
  * and figure post types.
  *
- * @package Graphic_Data_Plugin
+ * @package GraphicData_Plugin
  */
 
 // Prevent direct access.

@@ -5,6 +5,8 @@
  *
  * Adds an Instance association dropdown to the media editor and persists
  * the selected value as `graphic_data_instance_id` post meta on the attachment.
+ *
+ * @package GraphicData_Plugin
  */
 class Graphic_Data_Media_Manager {
 

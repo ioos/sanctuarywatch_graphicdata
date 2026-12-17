@@ -8,13 +8,13 @@
  * that starts the plugin.
  *
  * @link              https://github.com/ioos/sanctuarywatch_graphicdata
- * @package           Graphic_Data_Plugin
+ * @package           GraphicData_Plugin
  *
  * @wordpress-plugin
  * Plugin Name:       Graphic Data Plugin
  * Plugin URI:        https://github.com/ioos/sanctuarywatch_graphicdata
  * Description:       This plugin customizes a Wordpress installation for the requirements of the Graphic Data framework.
- * Version:           1.10.0
+ * Version:           1.10.1
  * Author:            Graphic Data Team
  * Author URI:        https://www.noaa.gov
  * License:           GPL-2.0+

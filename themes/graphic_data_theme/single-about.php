@@ -1,4 +1,9 @@
 <?php
+/**
+ * Template for the single About page.
+ *
+ * @package GraphicData_Theme
+ */
 
 defined( 'ABSPATH' ) || exit;
 

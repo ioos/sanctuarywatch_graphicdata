@@ -49,7 +49,7 @@
  * Interactive figures are marked for their saved figure to be built in the
  * browser with their HTML.
  *
- * @package Graphic_Data_Plugin
+ * @package GraphicData_Plugin
  */
 
 // Prevent direct access.

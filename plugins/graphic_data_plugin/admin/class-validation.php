@@ -12,8 +12,7 @@ include_once plugin_dir_path( __DIR__ ) . 'admin/class-graphic-data-SVGValidator
  * accessibility, and stores errors/warnings in transients for display after page reload.
  *
  * @since      1.0.0
- * @package    Graphic_Data_Plugin
- * @subpackage Graphic_Data_Plugin/admin
+ * @package    GraphicData_Plugin
  */
 class Graphic_Data_Validation {
 

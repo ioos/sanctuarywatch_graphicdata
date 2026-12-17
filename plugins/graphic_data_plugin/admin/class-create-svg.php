@@ -1,6 +1,8 @@
 <?php
 /**
  * Register class that defines Create SVG functions
+ *
+ * @package GraphicData_Plugin
  */
 class Graphic_Data_Create_SVG {
 

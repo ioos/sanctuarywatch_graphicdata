@@ -1,6 +1,8 @@
 <?php
 /**
  * Enhanced SVG validation for WordPress plugin
+ *
+ * @package GraphicData_Plugin
  */
 class Graphic_Data_SVG_Validator {
 

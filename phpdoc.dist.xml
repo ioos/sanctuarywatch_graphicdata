@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <phpdocumentor configVersion="3">
+    <title>Graphic Data Function Documentation</title>
     <paths>
         <output>/data/docs/function_documentation</output>
     </paths>
@@ -7,10 +8,19 @@
         <api>
             <source dsn="/data">
                 <path>plugins/graphic_data_plugin</path>
+                <path>themes/graphic_data_theme</path>
             </source>
             <ignore>
                 <path>plugins/graphic_data_plugin/admin/exopite-simple-options</path>
+                <path>plugins/graphic_data_plugin/node_modules</path>
+                <path>plugins/graphic_data_plugin/vendor</path>
+                <path>themes/graphic_data_theme/node_modules</path>
+                <path>themes/graphic_data_theme/vendor</path>
             </ignore>
+            <!-- phpDocumentor reads "_" in a @package name as a level separator,
+                 so @package GraphicData_Plugin shows as GraphicData > Plugin.
+                 Anything without a @package tag goes in the top-level package. -->
+            <default-package-name>GraphicData</default-package-name>
         </api>
     </version>
 </phpdocumentor>

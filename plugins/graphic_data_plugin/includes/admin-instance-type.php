@@ -1,6 +1,8 @@
 <?php
 /**
  * Register class that defines the Instance Type functions
+ *
+ * @package GraphicData_Plugin
  */
 class Graphic_Data_Instance_Type {
 

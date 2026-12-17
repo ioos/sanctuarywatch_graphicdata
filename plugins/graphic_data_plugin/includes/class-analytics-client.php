@@ -2,7 +2,7 @@
 /**
  * Read-only GA4 reporting and server-side service-account authentication.
  *
- * @package Graphic_Data_Plugin
+ * @package GraphicData_Plugin
  */
 
 if ( ! defined( 'ABSPATH' ) ) {

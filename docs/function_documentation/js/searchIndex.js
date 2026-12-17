@@ -6,6 +6,21 @@ Search.appendIndex(
             "summary": "The\u0020admin\u002Dspecific\u0020functionality\u0020of\u0020the\u0020plugin.",
             "url": "classes/Graphic-Data-Admin.html"
         },                {
+            "fqsen": "\\Graphic_Data_Admin\u003A\u003Ashow_admin_post_ids\u0028\u0029",
+            "name": "show_admin_post_ids",
+            "summary": "Return\u0020whether\u0020a\u0020user\u0020has\u0020chosen\u0020to\u0020see\u0020post\u0020IDs\u0020in\u0020the\u0020admin.",
+            "url": "classes/Graphic-Data-Admin.html#method_show_admin_post_ids"
+        },                {
+            "fqsen": "\\Graphic_Data_Admin\u003A\u003Arender_post_ids_profile_option\u0028\u0029",
+            "name": "render_post_ids_profile_option",
+            "summary": "Render\u0020the\u0020\u0022show\u0020post\u0020IDs\u0022\u0020checkbox\u0020in\u0020the\u0020Personal\u0020Options\u0020section\u0020of\u0020the\u0020user\u0020profile.",
+            "url": "classes/Graphic-Data-Admin.html#method_render_post_ids_profile_option"
+        },                {
+            "fqsen": "\\Graphic_Data_Admin\u003A\u003Asave_post_ids_profile_option\u0028\u0029",
+            "name": "save_post_ids_profile_option",
+            "summary": "Save\u0020the\u0020\u0022show\u0020post\u0020IDs\u0022\u0020profile\u0020option.",
+            "url": "classes/Graphic-Data-Admin.html#method_save_post_ids_profile_option"
+        },                {
             "fqsen": "\\Graphic_Data_Admin\u003A\u003Aadd_post_id_to_edit_heading\u0028\u0029",
             "name": "add_post_id_to_edit_heading",
             "summary": "Append\u0020the\u0020post\u0020ID\u0020to\u0020custom\u0020post\u0020edit\u0020headings.",
@@ -125,6 +140,11 @@ Search.appendIndex(
             "name": "POST_ID_POST_TYPES",
             "summary": "",
             "url": "classes/Graphic-Data-Admin.html#constant_POST_ID_POST_TYPES"
+        },                {
+            "fqsen": "\\Graphic_Data_Admin\u003A\u003ASHOW_POST_IDS_META_KEY",
+            "name": "SHOW_POST_IDS_META_KEY",
+            "summary": "User\u0020meta\u0020key\u0020for\u0020the\u0020per\u002Duser\u0020\u0022show\u0020post\u0020IDs\u0022\u0020preference.",
+            "url": "classes/Graphic-Data-Admin.html#constant_SHOW_POST_IDS_META_KEY"
         },                {
             "fqsen": "\\Graphic_Data_Content_Transfer",
             "name": "Graphic_Data_Content_Transfer",
@@ -3941,19 +3961,9 @@ Search.appendIndex(
             "summary": "Initializes\u0020the\u0020plugin\u0020settings,\u0020sections,\u0020and\u0020fields.",
             "url": "classes/Graphic-Data-Settings-Page.html#method_settings_init"
         },                {
-            "fqsen": "\\Graphic_Data_Settings_Page\u003A\u003Ashow_admin_post_ids\u0028\u0029",
-            "name": "show_admin_post_ids",
-            "summary": "Return\u0020whether\u0020the\u0020admin\u0020shows\u0020post\u0020IDs.",
-            "url": "classes/Graphic-Data-Settings-Page.html#method_show_admin_post_ids"
-        },                {
-            "fqsen": "\\Graphic_Data_Settings_Page\u003A\u003Aadmin_post_ids_checkbox_callback\u0028\u0029",
-            "name": "admin_post_ids_checkbox_callback",
-            "summary": "Render\u0020the\u0020post\u0020ID\u0020display\u0020checkbox.",
-            "url": "classes/Graphic-Data-Settings-Page.html#method_admin_post_ids_checkbox_callback"
-        },                {
             "fqsen": "\\Graphic_Data_Settings_Page\u003A\u003Asanitize_graphic_data_settings\u0028\u0029",
             "name": "sanitize_graphic_data_settings",
-            "summary": "Sanitize\u0020all\u0020plugin\u0020settings\u0020before\u0020saving\u0020and\u0020also\u0020activates\/deactivates\u0020tutorial\u0020content.",
+            "summary": "Sanitize\u0020all\u0020plugin\u0020settings\u0020before\u0020saving.",
             "url": "classes/Graphic-Data-Settings-Page.html#method_sanitize_graphic_data_settings"
         },                {
             "fqsen": "\\Graphic_Data_Settings_Page\u003A\u003Asanitize_modal_figure_background_color\u0028\u0029",
@@ -4026,16 +4036,6 @@ Search.appendIndex(
             "summary": "Render\u0020the\u0020\u0022Modal\u0020figure\u0020backgrounds\u0022\u0020settings\u0020field\u003A\u0020the\u0020alternate\u002Dbackgrounds\u0020checkbox\u0020and\u0020its\u0020color.",
             "url": "classes/Graphic-Data-Settings-Page.html#method_modal_figure_backgrounds_field_callback"
         },                {
-            "fqsen": "\\Graphic_Data_Settings_Page\u003A\u003Atutorial_content_description_callback\u0028\u0029",
-            "name": "tutorial_content_description_callback",
-            "summary": "Callback\u0020function\u0020to\u0020render\u0020the\u0020Tutorial\u0020Content\u0020description\u0020text.",
-            "url": "classes/Graphic-Data-Settings-Page.html#method_tutorial_content_description_callback"
-        },                {
-            "fqsen": "\\Graphic_Data_Settings_Page\u003A\u003Atutorial_content_toggle_callback\u0028\u0029",
-            "name": "tutorial_content_toggle_callback",
-            "summary": "Callback\u0020function\u0020to\u0020render\u0020the\u0020tutorial\u0020content\u0020toggle\u0020switch.",
-            "url": "classes/Graphic-Data-Settings-Page.html#method_tutorial_content_toggle_callback"
-        },                {
             "fqsen": "\\Graphic_Data_Settings_Page\u003A\u003Alink_behavior_checkbox_callback\u0028\u0029",
             "name": "link_behavior_checkbox_callback",
             "summary": "Callback\u0020function\u0020to\u0020render\u0020the\u0020link\u0020behavior\u0020toggle\u0020switch.",
@@ -4106,6 +4106,46 @@ Search.appendIndex(
             "summary": "Callback\u0020function\u0020for\u0020rendering\u0020the\u0020Google\u0020Tags\u0020Container\u0020ID\u0020field\u0020in\u0020the\u0020settings\u0020page.",
             "url": "classes/Graphic-Data-Settings-Page.html#method_google_tags_container_id_field_callback"
         },                {
+            "fqsen": "\\Graphic_Data_Settings_Page\u003A\u003Aget_current_tab\u0028\u0029",
+            "name": "get_current_tab",
+            "summary": "The\u0020settings\u0020page\u0020tab\u0020to\u0020show\u0020first\u003A\u0020the\u0020\u0022tab\u0022\u0020query\u0020argument,\u0020or\u0020the\u0020first\u0020tab.",
+            "url": "classes/Graphic-Data-Settings-Page.html#method_get_current_tab"
+        },                {
+            "fqsen": "\\Graphic_Data_Settings_Page\u003A\u003Aget_tab_url\u0028\u0029",
+            "name": "get_tab_url",
+            "summary": "URL\u0020of\u0020a\u0020settings\u0020page\u0020tab.",
+            "url": "classes/Graphic-Data-Settings-Page.html#method_get_tab_url"
+        },                {
+            "fqsen": "\\Graphic_Data_Settings_Page\u003A\u003Ais_tutorial_content_present\u0028\u0029",
+            "name": "is_tutorial_content_present",
+            "summary": "Whether\u0020the\u0020tutorial\u0020content\u0020is\u0020on\u0020the\u0020site\u003A\u0020any\u0020post\u0020made\u0020by\u0020the\u0020tutorial.",
+            "url": "classes/Graphic-Data-Settings-Page.html#method_is_tutorial_content_present"
+        },                {
+            "fqsen": "\\Graphic_Data_Settings_Page\u003A\u003Ahandle_tutorial_content_action\u0028\u0029",
+            "name": "handle_tutorial_content_action",
+            "summary": "Handle\u0020the\u0020Install\u0020\/\u0020Remove\u0020buttons\u0020of\u0020the\u0020Tutorial\u0020tab\u0020\u0028admin\u002Dpost.php\u0029.",
+            "url": "classes/Graphic-Data-Settings-Page.html#method_handle_tutorial_content_action"
+        },                {
+            "fqsen": "\\Graphic_Data_Settings_Page\u003A\u003Ainstall_tutorial_content\u0028\u0029",
+            "name": "install_tutorial_content",
+            "summary": "Create\u0020the\u0020tutorial\u0020content,\u0020and\u0020put\u0020the\u0020tutorial\u0027s\u0020example\u0020text\u0020in\u0020the\nfront\u0020page\u0020introduction,\u0020site\u002Dwide\u0020footer\u0020and\u0020front\u0020page\u0020code\u0020block.",
+            "url": "classes/Graphic-Data-Settings-Page.html#method_install_tutorial_content"
+        },                {
+            "fqsen": "\\Graphic_Data_Settings_Page\u003A\u003Aremove_tutorial_content\u0028\u0029",
+            "name": "remove_tutorial_content",
+            "summary": "Permanently\u0020delete\u0020the\u0020tutorial\u0020content,\u0020including\u0020any\u0020changes\u0020made\u0020to\u0020it,\u0020and\nclear\u0020the\u0020front\u0020page\u0020introduction,\u0020site\u002Dwide\u0020footer\u0020and\u0020front\u0020page\u0020code\u0020block.",
+            "url": "classes/Graphic-Data-Settings-Page.html#method_remove_tutorial_content"
+        },                {
+            "fqsen": "\\Graphic_Data_Settings_Page\u003A\u003Arender_tutorial_result_notice\u0028\u0029",
+            "name": "render_tutorial_result_notice",
+            "summary": "Show\u0020the\u0020outcome\u0020of\u0020a\u0020tutorial\u0020install\u0020or\u0020remove.",
+            "url": "classes/Graphic-Data-Settings-Page.html#method_render_tutorial_result_notice"
+        },                {
+            "fqsen": "\\Graphic_Data_Settings_Page\u003A\u003Arender_tutorial_panel\u0028\u0029",
+            "name": "render_tutorial_panel",
+            "summary": "Render\u0020the\u0020Tutorial\u0020tab\u003A\u0020what\u0020the\u0020tutorial\u0020content\u0020is,\u0020and\u0020a\u0020button\u0020to\u0020install\u0020or\u0020remove\u0020it.",
+            "url": "classes/Graphic-Data-Settings-Page.html#method_render_tutorial_panel"
+        },                {
             "fqsen": "\\Graphic_Data_Settings_Page\u003A\u003Asettings_page\u0028\u0029",
             "name": "settings_page",
             "summary": "Renders\u0020the\u0020plugin\u0020settings\u0020page\u0020in\u0020the\u0020WordPress\u0020admin.",
@@ -4120,6 +4160,16 @@ Search.appendIndex(
             "name": "DEFAULT_MODAL_FIGURE_BACKGROUND",
             "summary": "",
             "url": "classes/Graphic-Data-Settings-Page.html#constant_DEFAULT_MODAL_FIGURE_BACKGROUND"
+        },                {
+            "fqsen": "\\Graphic_Data_Settings_Page\u003A\u003ATABS",
+            "name": "TABS",
+            "summary": "Tabs\u0020of\u0020the\u0020settings\u0020page,\u0020in\u0020display\u0020order.\u0020Every\u0020tab\u0020but\u0020\u0022tutorial\u0022\u0020is\u0020a\u0020part\u0020of\nthe\u0020one\u0020settings\u0020form\u0020\u0028its\u0020sections\u0020are\u0020registered\u0020on\u0020the\u0020settings\u0020page\n\u0022theme_settings_\u007Btab\u007D\u0022\u0029,\u0020so\u0020saving\u0020always\u0020submits\u0020every\u0020setting.\u0020The\u0020tutorial\u0020tab\nholds\u0020its\u0020own\u0020install\u0020and\u0020remove\u0020actions\u0020outside\u0020that\u0020form.",
+            "url": "classes/Graphic-Data-Settings-Page.html#constant_TABS"
+        },                {
+            "fqsen": "\\Graphic_Data_Settings_Page\u003A\u003ATUTORIAL_ACTION",
+            "name": "TUTORIAL_ACTION",
+            "summary": "Nonce\u0020action\u0020and\u0020admin\u002Dpost\u0020action\u0020of\u0020the\u0020tutorial\u0020content\u0020install\u0020\/\u0020remove\u0020form.",
+            "url": "classes/Graphic-Data-Settings-Page.html#constant_TUTORIAL_ACTION"
         },                {
             "fqsen": "\\Graphic_Data_Settings_Page\u003A\u003ADESKTOP_MODAL_TAB_SIZES",
             "name": "DESKTOP_MODAL_TAB_SIZES",
@@ -4630,6 +4680,236 @@ Search.appendIndex(
             "name": "graphic_data_enqueue_page_title_style",
             "summary": "Target\u0020only\u0020the\u0020main\u0020Page\u0020title,\u0020never\u0020navigation,\u0020scenes,\u0020or\u0020modal\u0020titles.",
             "url": "namespaces/default.html#function_graphic_data_enqueue_page_title_style"
+        },                {
+            "fqsen": "\\Graphic_Data_Customizer_Settings",
+            "name": "Graphic_Data_Customizer_Settings",
+            "summary": "Register\u0020class\u0020that\u0020defines\u0020the\u0020Customizer\u0020settings\u0020for\u0020the\u0020theme",
+            "url": "classes/Graphic-Data-Customizer-Settings.html"
+        },                {
+            "fqsen": "\\Graphic_Data_Customizer_Settings\u003A\u003Asanctuary_watch_customize_register\u0028\u0029",
+            "name": "sanctuary_watch_customize_register",
+            "summary": "Adds\u0020theme\u0020customizer\u0020options\u0020for\u0020the\u0020site.",
+            "url": "classes/Graphic-Data-Customizer-Settings.html#method_sanctuary_watch_customize_register"
+        },                {
+            "fqsen": "\\Graphic_Data_Customizer_Settings\u003A\u003Aheader_row_validate_image\u0028\u0029",
+            "name": "header_row_validate_image",
+            "summary": "Validates\u0020header\u0020image\u0020dimensions\u0020and\u0020requirement.",
+            "url": "classes/Graphic-Data-Customizer-Settings.html#method_header_row_validate_image"
+        },                {
+            "fqsen": "\\Graphic_Data_Customizer_Settings\u003A\u003Avalidate_required_when_header_enabled\u0028\u0029",
+            "name": "validate_required_when_header_enabled",
+            "summary": "Validates\u0020that\u0020a\u0020field\u0020is\u0020not\u0020empty\u0020when\u0020header\u0020row\u0020is\u0020enabled.",
+            "url": "classes/Graphic-Data-Customizer-Settings.html#method_validate_required_when_header_enabled"
+        },                {
+            "fqsen": "\\Graphic_Data_Customizer_Settings\u003A\u003Aheader_row_sanitize_image\u0028\u0029",
+            "name": "header_row_sanitize_image",
+            "summary": "Sanitizes\u0020the\u0020header\u0020image\u0020setting\u0020value.",
+            "url": "classes/Graphic-Data-Customizer-Settings.html#method_header_row_sanitize_image"
+        },                {
+            "fqsen": "\\Graphic_Data_Customizer_Settings\u003A\u003Aheader_row_validation_script\u0028\u0029",
+            "name": "header_row_validation_script",
+            "summary": "Add\u0020JavaScript\u0020for\u0020enhanced\u0020client\u002Dside\u0020validation",
+            "url": "classes/Graphic-Data-Customizer-Settings.html#method_header_row_validation_script"
+        },                {
+            "fqsen": "\\Graphic_Data_Customizer_Settings\u003A\u003Avalidate_header_settings_on_save\u0028\u0029",
+            "name": "validate_header_settings_on_save",
+            "summary": "Additional\u0020helper\u0020function\u0020to\u0020check\u0020validation\u0020on\u0020theme\u0020activation\u0020or\u0020updates",
+            "url": "classes/Graphic-Data-Customizer-Settings.html#method_validate_header_settings_on_save"
+        },                {
+            "fqsen": "\\Graphic_Data_Customizer_Settings\u003A\u003Aget_header_row_default_image_id\u0028\u0029",
+            "name": "get_header_row_default_image_id",
+            "summary": "Get\u0020the\u0020default\u0020header\u0020image\u0020attachment\u0020ID\nThis\u0020function\u0020checks\u0020if\u0020the\u0020default\u0020image\u0020exists\u0020in\u0020the\u0020media\u0020library\nand\u0020returns\u0020its\u0020attachment\u0020ID,\u0020or\u00200\u0020if\u0020not\u0020found",
+            "url": "classes/Graphic-Data-Customizer-Settings.html#method_get_header_row_default_image_id"
+        },                {
+            "fqsen": "\\Graphic_Data_Customizer_Settings\u003A\u003Aadd_default_header_image_to_media_library\u0028\u0029",
+            "name": "add_default_header_image_to_media_library",
+            "summary": "Add\u0020the\u0020default\u0020header\u0020image\u0020to\u0020the\u0020media\u0020library",
+            "url": "classes/Graphic-Data-Customizer-Settings.html#method_add_default_header_image_to_media_library"
+        },                {
+            "fqsen": "\\Graphic_Data_Customizer_Settings\u003A\u003Ais_header_row_enabled\u0028\u0029",
+            "name": "is_header_row_enabled",
+            "summary": "Determines\u0020whether\u0020header\u0020row\u0020controls\u0020should\u0020be\u0020visible.",
+            "url": "classes/Graphic-Data-Customizer-Settings.html#method_is_header_row_enabled"
+        },                {
+            "fqsen": "\\Graphic_Data_Customizer_Settings\u003A\u003Aheader_row_customizer_inline_script\u0028\u0029",
+            "name": "header_row_customizer_inline_script",
+            "summary": "Add\u0020inline\u0020JavaScript\u0020to\u0020control\u0020the\u0020visibility\u0020of\u0020header\u0020row\u0020settings",
+            "url": "classes/Graphic-Data-Customizer-Settings.html#method_header_row_customizer_inline_script"
+        },                {
+            "fqsen": "\\Graphic_Data_Customizer_Settings\u003A\u003Amodal_control_colors_css\u0028\u0029",
+            "name": "modal_control_colors_css",
+            "summary": "Expose\u0020the\u0020shared\u0020modal\u0020palette\u0020to\u0020frontend\u0020views\u0020and\u0020admin\u0020previews.",
+            "url": "classes/Graphic-Data-Customizer-Settings.html#method_modal_control_colors_css"
+        },                {
+            "fqsen": "\\Graphic_Data_Customizer_Settings\u003A\u003Asanctuary_watch_customizer_css\u0028\u0029",
+            "name": "sanctuary_watch_customizer_css",
+            "summary": "Outputs\u0020custom\u0020CSS\u0020from\u0020the\u0020Theme\u0020Customizer.",
+            "url": "classes/Graphic-Data-Customizer-Settings.html#method_sanctuary_watch_customizer_css"
+        },                {
+            "fqsen": "\\Graphic_Data_Customizer_Settings\u003A\u003Ais_header_row_active\u0028\u0029",
+            "name": "is_header_row_active",
+            "summary": "Helper\u0020function\u0020to\u0020check\u0020if\u0020header\u0020row\u0020is\u0020enabled",
+            "url": "classes/Graphic-Data-Customizer-Settings.html#method_is_header_row_active"
+        },                {
+            "fqsen": "\\Graphic_Data_Customizer_Settings\u003A\u003Aget_header_row_image\u0028\u0029",
+            "name": "get_header_row_image",
+            "summary": "Helper\u0020function\u0020to\u0020get\u0020header\u0020row\u0020image\u0020URL",
+            "url": "classes/Graphic-Data-Customizer-Settings.html#method_get_header_row_image"
+        },                {
+            "fqsen": "\\Graphic_Data_Customizer_Settings\u003A\u003Aget_header_row_image_alt\u0028\u0029",
+            "name": "get_header_row_image_alt",
+            "summary": "Helper\u0020function\u0020to\u0020get\u0020header\u0020row\u0020image\u0020alt\u0020text",
+            "url": "classes/Graphic-Data-Customizer-Settings.html#method_get_header_row_image_alt"
+        },                {
+            "fqsen": "\\Graphic_Data_Customizer_Settings\u003A\u003Aget_header_row_image_link\u0028\u0029",
+            "name": "get_header_row_image_link",
+            "summary": "Helper\u0020function\u0020to\u0020get\u0020header\u0020row\u0020image\u0020link",
+            "url": "classes/Graphic-Data-Customizer-Settings.html#method_get_header_row_image_link"
+        },                {
+            "fqsen": "\\Graphic_Data_Customizer_Settings\u003A\u003Aget_header_row_breadcrumb_name\u0028\u0029",
+            "name": "get_header_row_breadcrumb_name",
+            "summary": "Helper\u0020function\u0020to\u0020get\u0020header\u0020row\u0020breadcrumb\u0020name",
+            "url": "classes/Graphic-Data-Customizer-Settings.html#method_get_header_row_breadcrumb_name"
+        },                {
+            "fqsen": "\\Graphic_Data_Customizer_Settings\u003A\u003Aenqueue_single_instance_scripts\u0028\u0029",
+            "name": "enqueue_single_instance_scripts",
+            "summary": "Return\u0020the\u0020preview\u0020to\u0020the\u0020homepage\u0020when\u0020changing\u0020the\u0020selected\u0020instance.",
+            "url": "classes/Graphic-Data-Customizer-Settings.html#method_enqueue_single_instance_scripts"
+        },                {
+            "fqsen": "\\Graphic_Data_Customizer_Settings\u003A\u003Avalidate_single_instance\u0028\u0029",
+            "name": "validate_single_instance",
+            "summary": "Reject\u0020an\u0020instance\u0020whose\u0020overview\u0020is\u0020no\u0020longer\u0020available\u0020when\u0020saving.",
+            "url": "classes/Graphic-Data-Customizer-Settings.html#method_validate_single_instance"
+        },                {
+            "fqsen": "\\Graphic_Data_Customizer_Settings\u003A\u003Aremove_customizer_sections\u0028\u0029",
+            "name": "remove_customizer_sections",
+            "summary": "Remove\u0020specific\u0020sections\u0020and\u0020panels\u0020from\u0020the\u0020WordPress\u0020Customizer.",
+            "url": "classes/Graphic-Data-Customizer-Settings.html#method_remove_customizer_sections"
+        },                {
+            "fqsen": "\\graphic_data_get_theme_asset_version\u0028\u0029",
+            "name": "graphic_data_get_theme_asset_version",
+            "summary": "Get\u0020the\u0020current\u0020theme\u0020version\u0020number\u0020from\u0020style.css",
+            "url": "namespaces/default.html#function_graphic_data_get_theme_asset_version"
+        },                {
+            "fqsen": "\\graphic_data_single_instance_front_page_redirect\u0028\u0029",
+            "name": "graphic_data_single_instance_front_page_redirect",
+            "summary": "Redirects\u0020the\u0020front\u0020page\u0020to\u0020a\u0020specific\u0020scene\u0020if\u0020single\u0020instance\u0020mode\u0020is\u0020enabled.",
+            "url": "namespaces/default.html#function_graphic_data_single_instance_front_page_redirect"
+        },                {
+            "fqsen": "\\graphic_data_get_scene_location\u0028\u0029",
+            "name": "graphic_data_get_scene_location",
+            "summary": "Retrieve\u0020the\u0020raw\u0020scene_location\u0020meta\u0020value\u0020for\u0020a\u0020page\u0020or\u0020scene.",
+            "url": "namespaces/default.html#function_graphic_data_get_scene_location"
+        },                {
+            "fqsen": "\\graphic_data_scene_location_is_global\u0028\u0029",
+            "name": "graphic_data_scene_location_is_global",
+            "summary": "Determine\u0020whether\u0020a\u0020page\u0020or\u0020scene\u0020is\u0020configured\u0020as\u0020site\u002Dwide\u0020\u0028\u0022global\u0022\u0029.",
+            "url": "namespaces/default.html#function_graphic_data_scene_location_is_global"
+        },                {
+            "fqsen": "\\graphic_data_page_instance_redirect\u0028\u0029",
+            "name": "graphic_data_page_instance_redirect",
+            "summary": "Redirect\u0020Pages\u0020with\u0020no\u0020usable\u0020Instance\u0020to\u0020the\u0020front\u0020page.",
+            "url": "namespaces/default.html#function_graphic_data_page_instance_redirect"
+        },                {
+            "fqsen": "\\graphic_data_compare_navbar_items\u0028\u0029",
+            "name": "graphic_data_compare_navbar_items",
+            "summary": "Sort\u0020callback\u0020for\u0020navigation\u002Dbar\u0020item\u0020tuples.",
+            "url": "namespaces/default.html#function_graphic_data_compare_navbar_items"
+        },                {
+            "fqsen": "\\graphic_data_get_navbar_pages\u0028\u0029",
+            "name": "graphic_data_get_navbar_pages",
+            "summary": "Retrieve\u0020the\u0020Pages\u0020that\u0020have\u0020opted\u0020in\u0020to\u0020an\u0020Instance\u0027s\u0020navigation\u0020bar.",
+            "url": "namespaces/default.html#function_graphic_data_get_navbar_pages"
+        },                {
+            "fqsen": "\\graphic_data_enqueue_fonts\u0028\u0029",
+            "name": "graphic_data_enqueue_fonts",
+            "summary": "Enqueues\u0020Google\u0020Fonts\u0020for\u0020the\u0020theme.",
+            "url": "namespaces/default.html#function_graphic_data_enqueue_fonts"
+        },                {
+            "fqsen": "\\graphic_data_get_instance_overview\u0028\u0029",
+            "name": "graphic_data_get_instance_overview",
+            "summary": "Resolve\u0020a\u0020selectable\u0020instance\u0020to\u0020its\u0020published\u0020overview\u0020scene\u0020or\u0020page.",
+            "url": "namespaces/default.html#function_graphic_data_get_instance_overview"
+        },                {
+            "fqsen": "\\graphic_data_single_instance_check\u0028\u0029",
+            "name": "graphic_data_single_instance_check",
+            "summary": "Get\u0020the\u0020explicitly\u0020selected\u0020instance,\u0020regardless\u0020of\u0020other\u0020instances\u0020on\u0020the\u0020site.",
+            "url": "namespaces/default.html#function_graphic_data_single_instance_check"
+        },                {
+            "fqsen": "\\graphic_data_instance_tile_image\u0028\u0029",
+            "name": "graphic_data_instance_tile_image",
+            "summary": "Build\u0020the\u0020\u003Cimg\u003E\u0020tag\u0020for\u0020an\u0020instance\u0020tile\u0020on\u0020the\u0020front\u0020page.",
+            "url": "namespaces/default.html#function_graphic_data_instance_tile_image"
+        },                {
+            "fqsen": "\\graphic_data_enqueue_google_analytics\u0028\u0029",
+            "name": "graphic_data_enqueue_google_analytics",
+            "summary": "Enqueue\u0020Google\u0020Analytics\u0020gtag.js\u0020script\u0020and\u0020initialization\u0020code.",
+            "url": "namespaces/default.html#function_graphic_data_enqueue_google_analytics"
+        },                {
+            "fqsen": "\\graphic_data_add_async_to_gtag\u0028\u0029",
+            "name": "graphic_data_add_async_to_gtag",
+            "summary": "Add\u0020async\u0020attribute\u0020to\u0020Google\u0020Analytics\u0020gtag.js\u0020script\u0020tag.",
+            "url": "namespaces/default.html#function_graphic_data_add_async_to_gtag"
+        },                {
+            "fqsen": "\\graphic_data_enqueue_font_awesome\u0028\u0029",
+            "name": "graphic_data_enqueue_font_awesome",
+            "summary": "Enqueues\u0020the\u0020Font\u0020Awesome\u0020icon\u0020library\u0020stylesheet.",
+            "url": "namespaces/default.html#function_graphic_data_enqueue_font_awesome"
+        },                {
+            "fqsen": "\\graphic_data_enqueue_main_css\u0028\u0029",
+            "name": "graphic_data_enqueue_main_css",
+            "summary": "Enqueues\u0020the\u0020theme\u0027s\u0020main\u0020stylesheet.",
+            "url": "namespaces/default.html#function_graphic_data_enqueue_main_css"
+        },                {
+            "fqsen": "\\graphic_data_enqueue_bootstrap\u0028\u0029",
+            "name": "graphic_data_enqueue_bootstrap",
+            "summary": "Enqueues\u0020the\u0020Bootstrap\u0020JavaScript\u0020bundle\u0020from\u0020local\u0020theme\u0020assets.",
+            "url": "namespaces/default.html#function_graphic_data_enqueue_bootstrap"
+        },                {
+            "fqsen": "\\graphic_data_enqueue_api_script\u0028\u0029",
+            "name": "graphic_data_enqueue_api_script",
+            "summary": "Enqueues\u0020the\u0020WordPress\u0020REST\u0020API\u0020JavaScript\u0020client.",
+            "url": "namespaces/default.html#function_graphic_data_enqueue_api_script"
+        },                {
+            "fqsen": "\\graphic_data_set_theme_default_site_icon\u0028\u0029",
+            "name": "graphic_data_set_theme_default_site_icon",
+            "summary": "Sets\u0020a\u0020default\u0020site\u0020icon\u0020if\u0020none\u0020is\u0020configured.",
+            "url": "namespaces/default.html#function_graphic_data_set_theme_default_site_icon"
+        },                {
+            "fqsen": "\\graphic_data_theme_add_page_block_support\u0028\u0029",
+            "name": "graphic_data_theme_add_page_block_support",
+            "summary": "Add\u0020block\u002Deditor\u0020support\u0020for\u0020normal\u0020WordPress\u0020Pages.",
+            "url": "namespaces/default.html#function_graphic_data_theme_add_page_block_support"
+        },                {
+            "fqsen": "\\graphic_data_document_title_parts\u0028\u0029",
+            "name": "graphic_data_document_title_parts",
+            "summary": "Create\u0020document\u0020title.",
+            "url": "namespaces/default.html#function_graphic_data_document_title_parts"
+        },                {
+            "fqsen": "\\graphic_data_theme_check_required_plugin\u0028\u0029",
+            "name": "graphic_data_theme_check_required_plugin",
+            "summary": "Check\u0020if\u0020the\u0020Graphic\u0020Data\u0020plugin\u0020is\u0020active\u0020and\u0020display\u0020an\u0020admin\u0020notice\u0020if\u0020not.",
+            "url": "namespaces/default.html#function_graphic_data_theme_check_required_plugin"
+        },                {
+            "fqsen": "\\graphic_data_enqueue_scripts\u0028\u0029",
+            "name": "graphic_data_enqueue_scripts",
+            "summary": "Enqueue\u0020JavaScript\u0020files\u0020for\u0020the\u0020theme.",
+            "url": "namespaces/default.html#function_graphic_data_enqueue_scripts"
+        },                {
+            "fqsen": "\\graphic_data_extend_search_to_postmeta\u0028\u0029",
+            "name": "graphic_data_extend_search_to_postmeta",
+            "summary": "Extend\u0020WP_Query\u0027s\u0020search\u0020SQL\u0020to\u0020also\u0020match\u0020against\u0020non\u002Dprivate\u0020postmeta\u0020values.",
+            "url": "namespaces/default.html#function_graphic_data_extend_search_to_postmeta"
+        },                {
+            "fqsen": "\\graphic_data_instance_type_array\u0028\u0029",
+            "name": "graphic_data_instance_type_array",
+            "summary": "Retrieves\u0020published\u0020instances\u0020belonging\u0020to\u0020a\u0020specific\u0020instance\u0020type.",
+            "url": "namespaces/default.html#function_graphic_data_instance_type_array"
+        },                {
+            "fqsen": "\\graphic_data_search_trim_description\u0028\u0029",
+            "name": "graphic_data_search_trim_description",
+            "summary": "Trim\u0020a\u0020description\u0020for\u0020display\u0020in\u0020search\u0020results.",
+            "url": "namespaces/default.html#function_graphic_data_search_trim_description"
         },                {
             "fqsen": "\\",
             "name": "\\",

@@ -1,6 +1,8 @@
 <?php
 /**
  * Register class that has the functions used to modify the login WordPress scene
+ *
+ * @package GraphicData_Plugin
  */
 class Graphic_Data_Login {
 

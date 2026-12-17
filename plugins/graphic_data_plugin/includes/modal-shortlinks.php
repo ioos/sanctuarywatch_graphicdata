@@ -2,7 +2,7 @@
 /**
  * Stable modal links that open the modal in its parent scene.
  *
- * @package Graphic_Data_Plugin
+ * @package GraphicData_Plugin
  */
 
 if ( ! defined( 'ABSPATH' ) ) {

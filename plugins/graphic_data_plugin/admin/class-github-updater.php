@@ -4,6 +4,8 @@
  *
  * Enables WordPress plugins and themes to update from GitHub, including pre-releases.
  * Optimized to reduce API calls and prevent GitHub rate limiting.
+ *
+ * @package GraphicData_Plugin
  */
 class Graphic_Data_GitHub_Updater {
 	/**

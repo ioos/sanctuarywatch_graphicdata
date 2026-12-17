@@ -8,7 +8,7 @@
  * because create_tutorial_figures() creates "figure" posts with pure server-side PHP (no
  * browser present), so the normal browser-driven HTML-generation flow never runs for them.
  *
- * @package Graphic_Data_Plugin
+ * @package GraphicData_Plugin
  */
 
 if ( ! defined( 'ABSPATH' ) ) {

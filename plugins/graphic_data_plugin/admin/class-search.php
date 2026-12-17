@@ -10,7 +10,7 @@
  * Users with the Author role are restricted to results associated
  * with the Instances listed in their 'assigned_instances' usermeta.
  *
- * @package Graphic_Data_Plugin
+ * @package GraphicData_Plugin
  */
 
 defined( 'ABSPATH' ) || exit;

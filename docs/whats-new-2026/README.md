@@ -33,12 +33,12 @@
 - [Find the right figure](#find-the-right-figure)
 - [Put topics in reading order](#put-topics-in-reading-order)
 - [Compare and restore revisions](#compare-and-restore-revisions)
+- [Show post IDs in WordPress](#show-post-ids)
 
 **[Site settings](#site-settings)**
 
 - [Customize topic buttons in Settings](#modal-tab-styles)
 - [Choose where source links appear](#figure-resource-links)
-- [Show post IDs in WordPress](#admin-display)
 
 ## Exploring figures
 
@@ -161,7 +161,7 @@ The first **Whale entanglement** figure shows annual totals. The highest points 
 
 ![Sanctuary Watch evaluation period options expanded with dates, fill, percentile status, slope and position still to be set](period.jpg)
 
-Both chart editors offer **Event Markers** to call out dates and controls to apply a shared style to all bars or lines. For site-wide styling, open **Graphic Data → Settings → Interactive Figure Defaults** and expand the bar or line chart options.
+Both chart editors offer **Event Markers** to call out dates and controls to apply a shared style to all bars or lines. For site-wide styling, open **Graphic Data → Settings**, choose the **Advanced** tab and, under **Interactive Figure Defaults**, expand the bar or line chart options.
 
 ### Interactive tables
 
@@ -213,13 +213,13 @@ On short screens or in a single-column editor, the sidebar scrolls with the page
 
 | When you want to… | What to do |
 | --- | --- |
-| Find one figure among similar titles | In a Graphic Data block, search by title or post ID. Narrow the figure list by instance, scene or modal. Administrators can show IDs in lists and edit screens. |
+| Find one figure among similar titles | In a Graphic Data block, search by title or post ID. Narrow the figure list by instance, scene or modal. Each user can choose to show IDs in lists and edit screens. |
 | Change which topic readers see first | Reorder the tabs in the modal editor, then check the desktop and mobile previews. Switching previews no longer leaves the screen dimmed. |
-| Try a new figure type | Explore the refreshed space-themed tutorial examples, including charts, maps, tables and image sliders. The map upload options also offer a sample GeoJSON file. |
+| Try a new figure type | Explore the refreshed space-themed tutorial examples, including charts, maps, tables and image sliders. Administrators install or remove them on the **Tutorial** tab of **Graphic Data → Settings**. The map upload options also offer a sample GeoJSON file. |
 
 ### Find the right figure
 
-In **Figures**, search for **whale**. The first two Monterey Bay results belong to the same topic. Use the title and order to distinguish the species breakdown from the annual total. To display numeric IDs too, see [Admin Display](#admin-display).
+In **Figures**, search for **whale**. The first two Monterey Bay results belong to the same topic. Use the title and order to distinguish the species breakdown from the annual total. To display numeric IDs too, see [Show post IDs](#show-post-ids).
 
 ![Sanctuary Watch figure search showing two Monterey Bay whale entanglement results](figure.jpg)
 
@@ -241,9 +241,15 @@ Choose a timestamp to inspect a save. Use **Previous** and **Next** to step thro
 
 To recover a version, select it and choose **Restore This Revision**. A figure revision retains its associated data file even after you replace the file. To leave without restoring anything, choose **Go to editor**.
 
+### Show post IDs
+
+**Post IDs appear only in the WordPress admin area.** Visitors won’t see them on the public site. This is a personal setting, so each user chooses it for themselves. Go to **Users → Profile** and, under **Personal Options**, turn on **Show post IDs** to see IDs beside edit headings and in the final column of the Instances, Scenes, Modals and Figures lists.
+
+![Profile page Personal Options with the Graphic Data post IDs checkbox switched off](ids.jpg)
+
 ## Site settings
 
-Open **Graphic Data → Settings**. The screenshots show this site's choices. Your settings may differ.
+Open **Graphic Data → Settings**. Its tabs are **Site** (front page, site-wide footer and link behavior), **Modals & Figures** (the settings below), **Advanced** (chart defaults, analytics and the front page code block) and **Tutorial**. The screenshots show this site's choices. Your settings may differ.
 
 ### Modal Tab Styles
 
@@ -257,12 +263,6 @@ The selected tab can have its own colors and arrow. **Topic prompt** controls pl
 
 ### Figure resource links
 
-Under **Theme Display**, leave **Figure resource links** unchecked for the separate gray bar shown in the Monterey Bay example. Check it to move **Monitoring Program** and **Data** into the figure information bar.
+On the **Modals & Figures** tab, under **Figures in Modals**, leave **Figure resource links** unchecked for the separate gray bar shown in the Monterey Bay example. Check it to move **Monitoring Program** and **Data** into the figure information bar.
 
 ![Figure resource links setting with the option to condense links unchecked](resources.jpg)
-
-### Admin Display
-
-**Post IDs appear only in the WordPress admin area.** Visitors won’t see them on the public site. Under **Graphic Data → Settings → Admin Display**, turn on **Show post IDs** to see IDs beside edit headings and in the final column of the Instances, Scenes, Modals and Figures lists.
-
-![Admin Display with the post ID checkbox switched off](ids.jpg)

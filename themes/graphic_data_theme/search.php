@@ -9,7 +9,7 @@
  * non-private postmeta value (the latter via the posts_search filter
  * registered in functions.php).
  *
- * @package Graphic_Data_Theme
+ * @package GraphicData_Theme
  */
 
 defined( 'ABSPATH' ) || exit;

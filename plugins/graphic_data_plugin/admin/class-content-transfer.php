@@ -13,7 +13,7 @@
  * Not to be confused with "Figure Reports" (Graphic_Data_Export_Figures),
  * which turns figure content into documents and slides.
  *
- * @package Graphic_Data_Plugin
+ * @package GraphicData_Plugin
  */
 
 // Prevent direct access.
