@@ -6,8 +6,7 @@
 
 **[Exploring figures](#exploring-figures)**
 
-- [Read the recent trend against the full record](#read-the-recent-trend-against-the-full-record)
-- [Choose topics with buttons or classic tabs](#choose-topics-with-buttons-or-classic-tabs)
+- [Switch topics with the new buttons](#switch-topics-with-the-new-buttons)
 - [Send someone directly to a figure](#send-someone-directly-to-a-figure)
 
 **[Interactive figures](#interactive-figures)**
@@ -15,10 +14,8 @@
 - [Choose an interactive figure type](#interactive-figures)
 - [Image Carousel](#image-carousel)
 - [Image Comparison Slider](#image-comparison-slider)
-- [Interactive maps](#interactive-maps)
 - [Bar charts](#bar-charts)
 - [Time series](#time-series)
-- [Interactive tables](#interactive-tables)
 
 **[Editing in WordPress](#editing-in-wordpress)**
 
@@ -29,50 +26,24 @@
 
 **[Organizing content](#organizing-content)**
 
-- [Search blocks and explore tutorial examples](#more-editing-shortcuts)
 - [Find the right figure](#find-the-right-figure)
 - [Put topics in reading order](#put-topics-in-reading-order)
 - [Compare and restore revisions](#compare-and-restore-revisions)
-- [Show post IDs in WordPress](#show-post-ids)
 
-**[Site settings](#site-settings)**
+**[Coming soon](#coming-soon)**
 
-- [Customize topic buttons in Settings](#modal-tab-styles)
-- [Choose where source links appear](#figure-resource-links)
+- [Interactive maps](#interactive-maps)
+- [Interactive tables](#interactive-tables)
 
 ## Exploring figures
 
-### Read the recent trend against the full record
+### Switch topics with the new buttons
 
-Graphic Data’s **Alaska Chlorophyll-a** example highlights 2020–2024 in green. The summary above the chart shows that levels were above the 90th percentile of the historical record and increased during the selected period.
+Sanctuary Watch will use the same topic buttons across all sites. The rounded buttons line up on the left, are medium in height and fit the length of each topic name. The active button is **white with blue text and a down arrow**.
 
-![Alaska Chlorophyll-a chart from graphicdata.local with the evaluation period shaded in green and the status and slope above the plot](trend.jpg)
+At **Flower Garden Banks → Coral Reef Community**, select **Coral bleaching curves** to switch figures without closing the window. The down arrow moves to the topic you select.
 
-The two labels answer different questions.
-
-| Indicator | Question it answers |
-| --- | --- |
-| Percentile Status | How high or low were recent values compared with the historical record? |
-| Slope | During the selected period, were values rising, falling or relatively stable? |
-
-The line dips in the final year, but the slope describes the full evaluation period. [See how to configure a time series](#time-series).
-
-### Choose topics with buttons or classic tabs
-
-At **Flower Garden Banks → Coral Reef Community → Coral bleaching**, look just below the introduction. The outline and down arrow mark **Coral bleaching** as the active topic. Select **Coral bleaching curves** to switch figures in the same window. The highlight moves with your selection.
-
-![Flower Garden Banks topic buttons with an outline and arrow marking Coral bleaching beside Coral bleaching curves](indicator.jpg)
-
-**Classic mode** keeps the original folder tabs with a white selected tab and disables custom styling. The new layouts let editors choose how the buttons fit and how the current topic stands out.
-
-| Layout | What readers see |
-| --- | --- |
-| Standard grid | Equal-width buttons, even when topic names differ in length. |
-| Compact wrap | Buttons that fit each label and wrap onto another row as needed. |
-| Folder tabs | A tab outline sized to each label, as in the example above. |
-| Standard grid folder tabs | The folder outline with equal-width tabs. |
-
-In [Modal Tab Styles](#modal-tab-styles), editors can adjust spacing, colors and the arrow. In the mobile preview below, **More Info** and **Media** span the content column. **Make a selection** puts the same topics in a dropdown. The count tells you how many choices are available.
+On a phone, open **Make a selection** to switch topics. **More Info** and **Media** each span the full width of the window.
 
 <img src="phone.jpg" width="300" alt="Flower Garden Banks coral bleaching topic picker on a phone with two choices">
 
@@ -82,7 +53,7 @@ Open **Share** beside the figure number and choose **Copy Figure Link**. A colle
 
 ![Share menu on the Flower Garden Banks coral bleaching figure with two embed choices and Copy Figure Link](share.jpg)
 
-For a web page, choose **Embed Figure & Context** to include the surrounding explanation or **Embed Figure Only** when your page already supplies it. Standalone figure pages also support interactive tables, image comparisons and carousels.
+For a web page, choose **Embed Figure & Context** to include the surrounding explanation or **Embed Figure Only** when your page already supplies it.
 
 ## Interactive figures
 
@@ -94,8 +65,6 @@ In the WordPress figure editor, set **Figure type** to **Interactive**, then cho
 | Compare two aligned views of the same place | [Image Comparison Slider](#image-comparison-slider) |
 | Compare groups or see what contributes to a total | [Bar chart](#bar-charts) |
 | Follow a measurement over time or explore individual points | [Timeseries / line / scatter plot](#time-series) |
-| Explore locations and boundaries | [Map](#interactive-maps) |
-| Sort, filter and download individual records | [Table](#interactive-tables) |
 
 ### Image Carousel
 
@@ -123,20 +92,6 @@ Readers drag the divider left or right to reveal changes between two images. Key
 
 Use labels such as “Coral reef” and “Bleaching.” Position each label at the top, center or bottom, away from the feature readers should compare.
 
-### Interactive maps
-
-Use **+** and **−** to zoom, then drag the map to explore a boundary. In the legend, clear **Test Points** to see the sanctuary outlines alone. Select **Test Lines** to add the third layer.
-
-![Map of five California sanctuary boundaries with test points visible and test lines switched off](map-front.jpg)
-
-*This preview uses Sanctuary Watch’s sample GeoJSON over a local Natural Earth basemap with a generalized coastline. The points and lines are synthetic examples. They do not represent monitoring observations.*
-
-**In the editor**, choose **Interactive → Map**. Save the figure first to enable uploads. Select one **.geojson** file, upload it, then save the figure to configure its layers.
-
-![Sanctuary Watch Map editor showing the GeoJSON upload and reminder to save a new figure first](map-setup.jpg)
-
-Choose a background map and decide which layers readers see first. Give the layers meaningful names, set colors and symbols, then preview the map to check its opening extent and legend.
-
 ### Bar charts
 
 In Monterey Bay’s **Whale entanglement** topic, the second figure breaks the annual total down by species. Read the full bar height for the total and match the colored segments to the legend to see which species contributed. Hover over a segment to inspect its value.
@@ -157,19 +112,9 @@ The first **Whale entanglement** figure shows annual totals. The highest points 
 
 ![Monterey Bay time series of reported West Coast whale entanglements with a historical mean and dashed reference lines](time-front.jpg)
 
-**In the editor**, choose **Timeseries / line / scatter plot**. Select the time column and date format, then enable **Evaluation Period**. Set the dates, fill color, transparency and label. Under **Trend indicators**, choose the assessed **Percentile Status** and **Slope**, then place the summary above or below the graph. These are editor selections, so use the results of your analysis.
+**In the editor**, choose **Timeseries / line / scatter plot**. Select the column that contains the dates and match the date format to your data. Preview the chart to check that each point lines up with the correct year.
 
-![Sanctuary Watch evaluation period options expanded with dates, fill, percentile status, slope and position still to be set](period.jpg)
-
-Both chart editors offer **Event Markers** to call out dates and controls to apply a shared style to all bars or lines. For site-wide styling, open **Graphic Data → Settings**, choose the **Advanced** tab and, under **Interactive Figure Defaults**, expand the bar or line chart options.
-
-### Interactive tables
-
-Use a table when readers need exact values. In this fictional mission log from Graphic Data’s tutorial, select **Mission day** to reverse the order, or type **Wistful** in the **Crew morale** filter to find the matching days. The footer shows which rows are on screen.
-
-![Graphic Data tutorial table showing day, distance, oxygen and crew morale with column filters, pagination and Download CSV](table.jpg)
-
-**In the editor**, choose **Interactive → Table** and upload a CSV or JSON file. Choose the columns and their order, rename headings and set the number of rows per page. Enable column filters and **Download CSV** if readers need to search or reuse the records.
+Both time series and bar charts let you flag important dates with **Event Markers**. You can also apply the same style to all lines or bars at once.
 
 ## Editing in WordPress
 
@@ -205,64 +150,46 @@ On long scene, modal and figure forms, the right sidebar follows you as you scro
 
 ![Figure editor scrolled to the figure type and title with the blue Save button still visible in the right sidebar](save-control.svg)
 
-On short screens or in a single-column editor, the sidebar scrolls with the page. In **Graphic Data → Settings**, **Save Changes** stays at the top as you move through the options.
+On short screens or in a single-column editor, the sidebar scrolls with the page.
 
 ## Organizing content
 
-### More editing shortcuts
-
-| When you want to… | What to do |
-| --- | --- |
-| Find one figure among similar titles | In a Graphic Data block, search by title or post ID. Narrow the figure list by instance, scene or modal. Each user can choose to show IDs in lists and edit screens. |
-| Change which topic readers see first | Reorder the tabs in the modal editor, then check the desktop and mobile previews. Switching previews no longer leaves the screen dimmed. |
-| Try a new figure type | Explore the refreshed space-themed tutorial examples, including charts, maps, tables and image sliders. Administrators install or remove them on the **Tutorial** tab of **Graphic Data → Settings**. The map upload options also offer a sample GeoJSON file. |
-
 ### Find the right figure
 
-In **Figures**, search for **whale**. The first two Monterey Bay results belong to the same topic. Use the title and order to distinguish the species breakdown from the annual total. To display numeric IDs too, see [Show post IDs](#show-post-ids).
+In WordPress, open **Figures** and search for **whale**. Two Monterey Bay charts have similar names. Choose the annual total to edit the number of reports each year, or the species breakdown to edit the stacked bars.
 
 ![Sanctuary Watch figure search showing two Monterey Bay whale entanglement results](figure.jpg)
 
 ### Put topics in reading order
 
-Use **Move Up** or **Move Down** beside a tab title. The display order shows which topic comes first. Use the two **Preview** buttons below the list to check both layouts.
+Open the window that contains your topics and choose **Edit Modal**. Use **Move Up** or **Move Down** beside a topic name to put the topic you want readers to see first at the top. Check the order in both desktop and mobile previews before saving.
 
 ![Modal editor with Coral bleaching first, Coral bleaching curves second, and desktop and mobile previews](order.jpg)
 
 ### Compare and restore revisions
 
-Open **Post Revisions** in the figure editor or select **Browse** next to the revision count. This example from graphicdata.local shows 16 versions of the Gulf of America Chlorophyll-a figure.
+To see who changed a figure and when, open the figure in WordPress. Choose **Post Revisions** or select **Browse** beside the number of saved versions.
 
 ![Graphic Data figure history with Post Revisions and Browse outlined in red](history.svg)
 
-Choose a timestamp to inspect a save. Use **Previous** and **Next** to step through versions or select **Compare any two revisions**. In the example, the status changed from draft to published.
+Select a date and time to see what changed. Use **Previous** and **Next** to move between saves. In this example, someone published a draft.
 
 ![Comparison showing the status change from draft to published and Restore This Revision outlined in red](restore.svg)
 
-To recover a version, select it and choose **Restore This Revision**. A figure revision retains its associated data file even after you replace the file. To leave without restoring anything, choose **Go to editor**.
+Choose **Restore This Revision** to bring back the selected version, including the data file saved with it. Choose **Go to editor** to leave without changing the figure.
 
-### Show post IDs
+## Coming soon
 
-**Post IDs appear only in the WordPress admin area.** Visitors won’t see them on the public site. This is a personal setting, so each user chooses it for themselves. Go to **Users → Profile** and, under **Personal Options**, turn on **Show post IDs** to see IDs beside edit headings and in the final column of the Instances, Scenes, Modals and Figures lists.
+We’re preparing Sanctuary Watch recommendations for maps and tables. Please wait for the guidance before creating your own. **If you need a map or table now, contact Grace or Kelly** for help getting started.
 
-![Profile page Personal Options with the Graphic Data post IDs checkbox switched off](ids.jpg)
+### Interactive maps
 
-## Site settings
+Readers can zoom in on sanctuary boundaries and turn layers on or off. Our guidance will cover how to choose a background map, colors and symbols so readers can tell the layers apart.
 
-Open **Graphic Data → Settings**. Its tabs are **Site** (front page, site-wide footer and link behavior), **Modals & Figures** (the settings below), **Advanced** (chart defaults, analytics and the front page code block) and **Tutorial**. The screenshots show this site's choices. Your settings may differ.
+![Map of five California sanctuary boundaries with test points visible and test lines switched off](map-front.jpg)
 
-### Modal Tab Styles
+*This preview shows sample points and lines, not monitoring observations.*
 
-Choose a layout and a small, medium or large desktop tab size. Adjust the gap, alignment and corners to fit your topic labels.
+### Interactive tables
 
-![Modal Tab Styles with Folder tabs, Medium size and centered alignment](topics.jpg)
-
-The selected tab can have its own colors and arrow. **Topic prompt** controls placement on desktop. Phones always show a prompt. **Topic prompt text** supplies the “Make a selection” wording in the [phone example](#choose-topics-with-buttons-or-classic-tabs).
-
-![Selected tab colors, prompt placement, custom prompt text and arrow option](prompt.jpg)
-
-### Figure resource links
-
-On the **Modals & Figures** tab, under **Figures in Modals**, leave **Figure resource links** unchecked for the separate gray bar shown in the Monterey Bay example. Check it to move **Monitoring Program** and **Data** into the figure information bar.
-
-![Figure resource links setting with the option to condense links unchecked](resources.jpg)
+Readers can sort records and filter them to find exact values. We’ll recommend how many columns to display and a maximum number of rows so tables stay easy to read on desktop and mobile.
