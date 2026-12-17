@@ -1,16 +1,29 @@
 name: Generate API Documentation
 
+# Generates the function documentation for the Graphic Data plugin and theme
+# with phpDocumentor and commits it to docs/function_documentation/.
+#
+# The generated HTML is published exactly as phpDocumentor writes it. It has
+# no Jekyll front matter, so GitHub Pages copies it as static files. Do not
+# wrap it in a Jekyll layout: each page's <head> holds phpDocumentor's CSS,
+# its search scripts and a <base href> tag that every relative link depends on.
 on:
   push:
     branches: [ main ]
     paths:
       - 'plugins/graphic_data_plugin/**'
+      - 'themes/graphic_data_theme/**'
       - '.github/workflows/phpdoc.yml'
       - 'phpdoc.dist.xml'
   workflow_dispatch:
 
 permissions:
   contents: write
+
+# Two runs at once would race to push the same files.
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
 
 jobs:
   generate-docs:
@@ -22,58 +35,43 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Ensure output directory
+      # Start from an empty folder so pages for removed classes and files
+      # don't linger.
+      - name: Clear previous output
         run: |
+          rm -rf docs/function_documentation
           mkdir -p docs/function_documentation
 
       - name: Generate HTML documentation with phpDocumentor
         run: |
           docker run --rm -v "${PWD}":/data phpdoc/phpdoc:3 \
-            --config /data/phpdoc.dist.xml || true
+            --config /data/phpdoc.dist.xml
 
+      # The container runs as root, so its files must be handed back before git
+      # can stage them.
       - name: Fix file permissions after Docker
-        run: |
-          if [ -d docs/function_documentation ]; then
-            sudo chown -R $(id -u):$(id -g) docs/function_documentation
-          fi
+        run: sudo chown -R "$(id -u):$(id -g)" docs/function_documentation
 
-      - name: Convert phpDocumentor HTML to Jekyll pages
+      - name: Check the output
         run: |
-          if [ -d docs/function_documentation ]; then
-            python3 .github/scripts/convert_phpdoc_to_jekyll.py docs/function_documentation || true
-          else
-            echo "No phpDocumentor output found at docs/function_documentation"
+          if [ ! -f docs/function_documentation/index.html ]; then
+            echo "::error::phpDocumentor did not write docs/function_documentation/index.html"
+            exit 1
           fi
-
-      - name: Add Jekyll front matter to generated pages
-        run: |
-          if [ -f docs/function_documentation/index.md ]; then
-            printf '%s\n' '---' 'layout: page' 'title: Function Documentation' 'permalink: /function_documentation/' '---' > docs/function_documentation/index_temp.md
-            cat docs/function_documentation/index.md >> docs/function_documentation/index_temp.md
-            mv docs/function_documentation/index_temp.md docs/function_documentation/index.md
-          fi
-
-          if [ -f docs/function_documentation/api-reference.md ]; then
-            printf '%s\n' '---' 'layout: page' 'title: Full API Reference' 'permalink: /function_documentation/reference/' '---' > docs/function_documentation/api-reference_temp.md
-            cat docs/function_documentation/api-reference.md >> docs/function_documentation/api-reference_temp.md
-            mv docs/function_documentation/api-reference_temp.md docs/function_documentation/api-reference.md
-          fi
-
-      - name: Update navigation in docs/_config.yml
-        run: |
-          if ! grep -q "function_documentation/index.md" docs/_config.yml; then
-            sed -i "/^# Exclude files from processing/i\  - function_documentation/index.md" docs/_config.yml || true
+          if head -c 3 docs/function_documentation/index.html | grep -q -- '---'; then
+            echo "::error::Generated pages must not have Jekyll front matter"
+            exit 1
           fi
 
       - name: Commit and push generated docs
         run: |
           git config --local user.email "github-actions[bot]@users.noreply.github.com"
           git config --local user.name "github-actions[bot]"
-          git add docs/function_documentation/ || true
-          git add docs/_config.yml || true
+          git add -A docs/function_documentation/
           if git diff --staged --quiet; then
             echo "No changes to commit"
           else
             git commit -m "docs: Update function documentation [skip ci]"
+            git pull --rebase
             git push
           fi
