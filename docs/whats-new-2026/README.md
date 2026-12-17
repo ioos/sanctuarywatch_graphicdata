@@ -6,7 +6,7 @@
 
 **[Exploring figures](#exploring-figures)**
 
-- [Switch topics with the new buttons](#switch-topics-with-the-new-buttons)
+- [Switch between tabs](#switch-between-tabs)
 - [Send someone directly to a figure](#send-someone-directly-to-a-figure)
 
 **[Interactive figures](#interactive-figures)**
@@ -27,7 +27,7 @@
 **[Organizing content](#organizing-content)**
 
 - [Find the right figure](#find-the-right-figure)
-- [Put topics in reading order](#put-topics-in-reading-order)
+- [Put tabs in reading order](#put-tabs-in-reading-order)
 - [Compare and restore revisions](#compare-and-restore-revisions)
 
 **[Coming soon](#coming-soon)**
@@ -37,15 +37,15 @@
 
 ## Exploring figures
 
-### Switch topics with the new buttons
+### Switch between tabs
 
-Sanctuary Watch will use the same topic buttons across all sites. The rounded buttons line up on the left, are medium in height and fit the length of each topic name. The active button is **white with blue text and a down arrow**.
+Sanctuary Watch will use the same tab style across all sites. On desktop, the tabs have rounded corners, line up on the left and share a medium height. Each tab fits the width of its label. The active tab is **white with blue text and a down arrow**.
 
-At **Flower Garden Banks → Coral Reef Community**, select **Coral bleaching curves** to switch figures without closing the window. The down arrow moves to the topic you select.
+At **Flower Garden Banks → Coral Reef Community**, select **Coral bleaching curves** to switch figures without closing the window. The down arrow moves to the tab you select.
 
-On a phone, open **Make a selection** to switch topics. **More Info** and **Media** each span the full width of the window.
+On a phone, choose a tab from the **Make a selection** dropdown. **More Info** and **Media** each span the full width of the window.
 
-<img src="phone.jpg" width="300" alt="Flower Garden Banks coral bleaching topic picker on a phone with two choices">
+<img src="phone.jpg" width="300" alt="Flower Garden Banks coral bleaching tab dropdown on a phone with two choices">
 
 ### Send someone directly to a figure
 
@@ -68,7 +68,7 @@ In the WordPress figure editor, set **Figure type** to **Interactive**, then cho
 
 ### Image Carousel
 
-In the Papahānaumokuākea invasive species example, the **Photos** topic brings three reef images together. Use the arrows to step through them, jump to a numbered photo or choose **Play** to start playback.
+In the Papahānaumokuākea invasive species example, the **Photos** tab brings three reef images together. Use the arrows to step through them, jump to a numbered photo or choose **Play** to start playback.
 
 ![Sanctuary Watch carousel showing a diver collecting algae, three numbered buttons and photo credit](carousel-front.jpg)
 
@@ -94,7 +94,7 @@ Use labels such as “Coral reef” and “Bleaching.” Position each label at 
 
 ### Bar charts
 
-In Monterey Bay’s **Whale entanglement** topic, the second figure breaks the annual total down by species. Read the full bar height for the total and match the colored segments to the legend to see which species contributed. Hover over a segment to inspect its value.
+On Monterey Bay’s **Whale entanglement** tab, the second figure breaks the annual total down by species. Read the full bar height for the total and match the colored segments to the legend to see which species contributed. Hover over a segment to inspect its value.
 
 ![Sanctuary Watch stacked bars showing reported West Coast whale entanglements by species and year](bar-front.jpg)
 
@@ -128,7 +128,7 @@ Both time series and bar charts let you flag important dates with **Event Marker
 
 *Look beside Share for the pencil icon. This link opens just the annual whale entanglement figure. Visitors without editing permission won’t see it.*
 
-For a change that affects the whole window, use **Edit Modal** at the top to revise the introduction or reorder the topics. Choose **Edit All Figures** to find the other charts in that modal.
+For a change that affects the whole window, use **Edit Modal** at the top to revise the introduction or reorder the tabs. Choose **Edit All Figures** to find the other charts in that modal.
 
 ### Preview desktop and mobile layouts
 
@@ -160,9 +160,9 @@ In WordPress, open **Figures** and search for **whale**. Two Monterey Bay charts
 
 ![Sanctuary Watch figure search showing two Monterey Bay whale entanglement results](figure.jpg)
 
-### Put topics in reading order
+### Put tabs in reading order
 
-Open the window that contains your topics and choose **Edit Modal**. Use **Move Up** or **Move Down** beside a topic name to put the topic you want readers to see first at the top. Check the order in both desktop and mobile previews before saving.
+Open the window that contains the tabs and choose **Edit Modal**. Use **Move Up** or **Move Down** beside a tab name to change the order. The first tab opens by default. Check both desktop and mobile previews before saving.
 
 ![Modal editor with Coral bleaching first, Coral bleaching curves second, and desktop and mobile previews](order.jpg)
 
