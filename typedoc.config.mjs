@@ -53,6 +53,8 @@ const config = {
 		'Documentation home': 'https://ioos.github.io/sanctuarywatch_graphicdata/',
 		'How the code works':
 			'https://ioos.github.io/sanctuarywatch_graphicdata/developers/architecture/',
+		'PHP reference':
+			'https://ioos.github.io/sanctuarywatch_graphicdata/function_documentation/index.html',
 		GitHub: 'https://github.com/ioos/sanctuarywatch_graphicdata',
 	},
 	// JSDoc tags used in the code that TypeDoc doesn't know. Listing them

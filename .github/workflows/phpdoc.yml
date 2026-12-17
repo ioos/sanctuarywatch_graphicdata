@@ -18,6 +18,7 @@ on:
       - 'themes/graphic_data_theme/**'
       - '.github/workflows/phpdoc.yml'
       - 'phpdoc.dist.xml'
+      - '.phpdoc/**'
       - 'typedoc.config.mjs'
       - 'typedoc-plugin-graphic-data.mjs'
       - 'tsconfig.checkjs.json'
@@ -50,9 +51,14 @@ jobs:
           rm -rf docs/function_documentation
           mkdir -p docs/function_documentation
 
+      # .phpdoc/template/ (next to the config file) restyles the output to
+      # match the JavaScript reference. Two of its files are copies of
+      # phpDocumentor 3.10's templates, so the version is pinned: when you
+      # upgrade it, compare layout.html.twig and index.html.twig with the new
+      # version's.
       - name: Generate HTML documentation with phpDocumentor
         run: |
-          docker run --rm -v "${PWD}":/data phpdoc/phpdoc:3 \
+          docker run --rm -v "${PWD}":/data phpdoc/phpdoc:3.10 \
             --config /data/phpdoc.dist.xml
 
       # The container runs as root, so its files must be handed back before git

@@ -274,6 +274,604 @@
 .phpdocumentor-tag-link {
     margin-right: var(--spacing-sm);
 }
+
+:root {
+    --gd-background: #f2f4f8;
+    --gd-background-secondary: #eff0f1;
+    --gd-background-active: #d6d8da;
+    --gd-accent: #c5c7c9;
+    --gd-text: #222;
+    --gd-text-aside: #5e5e5e;
+    --gd-link: #1f70c2;
+    --gd-kind-class: #1f70c2;
+    --gd-kind-function: #572be7;
+    --gd-kind-method: #be3989;
+    --gd-kind-property: #9f5f30;
+    --gd-kind-constant: #4760ec;
+    --gd-kind-folder: #b111c9;
+
+    --font-primary: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+    --font-secondary: var(--font-primary);
+    --font-monospace: Menlo, Monaco, Consolas, "Courier New", monospace;
+    --letter-spacing--primary: normal;
+    --line-height--primary: 1.5;
+
+    --text-color: var(--gd-text);
+    --title-text-color: var(--gd-text);
+    --link-color-primary: var(--gd-link);
+    --link-hover-color-primary: var(--gd-link);
+    --primary-color: var(--gd-link);
+    --primary-color-darken: var(--gd-link);
+    --primary-color-darker: var(--gd-text);
+    --primary-color-lighten: var(--gd-accent);
+    --primary-color-lighter: var(--gd-background-secondary);
+    --code-background-color: var(--gd-background-secondary);
+    --sidebar-border-color: transparent;
+    --table-separator-color: var(--gd-accent);
+    --header-height: 2.5rem;
+    --container-width: 1700px;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --gd-background: #2b2e33;
+        --gd-background-secondary: #1e2024;
+        --gd-background-active: #5d5d6a;
+        --gd-accent: #9096a2;
+        --gd-text: #f5f5f5;
+        --gd-text-aside: #dddddd;
+        --gd-link: #00aff4;
+        --gd-kind-class: #8ac4ff;
+        --gd-kind-function: #a280ff;
+        --gd-kind-method: #ff4db8;
+        --gd-kind-property: #ff984d;
+        --gd-kind-constant: #798dff;
+        --gd-kind-folder: #e15ff5;
+        color-scheme: dark;
+    }
+}
+
+/* Page */
+
+html,
+body {
+    background: var(--gd-background);
+    color: var(--gd-text);
+    font-family: var(--font-primary);
+    font-size: 16px;
+    letter-spacing: normal;
+}
+
+.phpdocumentor a {
+    color: var(--gd-link);
+    text-decoration: none;
+}
+
+.phpdocumentor a:hover {
+    text-decoration: underline;
+}
+
+.phpdocumentor h1,
+.phpdocumentor h2,
+.phpdocumentor h3,
+.phpdocumentor h4 {
+    color: var(--gd-text);
+    font-family: var(--font-primary);
+    letter-spacing: normal;
+    font-weight: 600;
+}
+
+.phpdocumentor h2.phpdocumentor-content__title {
+    font-size: 2rem;
+    line-height: 1.2;
+    margin-bottom: 0.5rem;
+}
+
+.phpdocumentor code,
+.phpdocumentor pre,
+.phpdocumentor .phpdocumentor-code {
+    font-family: var(--font-monospace);
+    letter-spacing: normal;
+}
+
+.phpdocumentor code {
+    background: var(--gd-background-secondary);
+    border: 0;
+    border-radius: 0.8em;
+    padding: 0.2em 0.4em;
+    font-size: 0.875rem;
+}
+
+.phpdocumentor-section {
+    max-width: 1700px;
+}
+
+main.phpdocumentor {
+    padding: 0 2rem;
+}
+
+/* Toolbar */
+
+.phpdocumentor-header.gd-toolbar {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    max-width: none;
+    min-height: 0;
+    height: var(--header-height);
+    padding: 0 2rem;
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 1.5rem;
+    background: var(--gd-background-secondary);
+    border-bottom: 1px solid var(--gd-accent);
+}
+
+.gd-toolbar__title {
+    margin-right: auto;
+    color: var(--gd-text);
+    font-weight: bold;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.gd-toolbar__links {
+    display: flex;
+    gap: 1.5rem;
+}
+
+.gd-toolbar__links a {
+    color: var(--gd-text);
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.gd-toolbar__title:hover,
+.gd-toolbar__links a:hover {
+    text-decoration: underline;
+}
+
+.gd-toolbar .phpdocumentor-search {
+    flex: 0 1 14rem;
+    min-width: 8rem;
+    margin: 0;
+}
+
+.gd-toolbar .phpdocumentor-search__icon {
+    color: var(--gd-text);
+}
+
+.gd-toolbar .phpdocumentor-search__field,
+.gd-toolbar .phpdocumentor-search__field:focus {
+    background: var(--gd-background);
+    color: var(--gd-text);
+    border: 1px solid var(--gd-accent);
+    border-radius: 3px;
+    padding: 0.15rem 0.5rem;
+    height: 1.75rem;
+    font-size: 0.875rem;
+}
+
+.phpdocumentor-header__menu-icon {
+    color: var(--gd-text);
+    font-size: 1.25rem;
+}
+
+@media (max-width: 1000px) {
+    .gd-toolbar__links {
+        display: none;
+    }
+}
+
+/* Sidebar: folder tree */
+
+.phpdocumentor .phpdocumentor-sidebar.gd-nav {
+    padding-top: 1.5rem;
+    border-right: 0;
+    font-size: 1rem;
+}
+
+.gd-nav__project {
+    display: block;
+    padding: 0.25rem;
+    margin-bottom: 0.25rem;
+    color: var(--gd-text) !important;
+}
+
+.gd-nav ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.phpdocumentor .phpdocumentor-sidebar.gd-nav li {
+    padding: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.gd-nav__folder > ul {
+    padding-left: 1.25rem;
+}
+
+.gd-nav__folder > summary {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.25rem;
+    cursor: pointer;
+    list-style: none;
+    color: var(--gd-text);
+}
+
+.gd-nav__folder > summary::-webkit-details-marker {
+    display: none;
+}
+
+.gd-nav__chevron {
+    width: 1rem;
+    height: 1rem;
+    flex: none;
+    transition: transform 0.1s;
+}
+
+.gd-nav__folder[open] > summary > .gd-nav__chevron {
+    transform: rotate(90deg);
+}
+
+.gd-nav__folder-icon {
+    width: 1.25rem;
+    height: 1.25rem;
+    flex: none;
+}
+
+.phpdocumentor .phpdocumentor-sidebar.gd-nav a {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.25rem;
+    color: var(--gd-text);
+    font-size: 1rem;
+    transition: none;
+}
+
+.phpdocumentor .phpdocumentor-sidebar.gd-nav a:hover {
+    padding-left: 0.25rem;
+    font-weight: normal;
+    text-decoration: underline;
+}
+
+.phpdocumentor .phpdocumentor-sidebar.gd-nav a.current {
+    background: var(--gd-background-active);
+}
+
+.gd-nav__heading {
+    margin: 1.5rem 0 0.25rem;
+    padding: 0.25rem;
+    font-size: 0.875rem !important;
+    font-weight: 600;
+    color: var(--gd-text-aside) !important;
+    text-transform: uppercase;
+    letter-spacing: 0.05em !important;
+}
+
+.phpdocumentor .phpdocumentor-sidebar.gd-nav .gd-nav__links a {
+    font-size: 0.875rem;
+    color: var(--gd-text-aside);
+}
+
+/* Kind badges, like TypeDoc's icons */
+
+.gd-kind {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 1.1rem;
+    height: 1.1rem;
+    border: 1.5px solid currentColor;
+    border-radius: 4px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    line-height: 1;
+}
+
+.gd-kind.-class { color: var(--gd-kind-class); }
+.gd-kind.-function { color: var(--gd-kind-function); }
+
+/* Content */
+
+.phpdocumentor .phpdocumentor-breadcrumbs,
+.phpdocumentor .phpdocumentor-breadcrumbs a,
+.phpdocumentor-element__package,
+.phpdocumentor-element-found-in {
+    color: var(--gd-text-aside);
+    font-size: 0.875rem;
+}
+
+.phpdocumentor .phpdocumentor-elements__header {
+    font-size: 1.5rem;
+    margin-top: 2.5rem;
+    margin-bottom: 1rem;
+    padding-bottom: 0.25rem;
+    border-bottom: 1px solid var(--gd-accent);
+}
+
+.phpdocumentor .phpdocumentor-element .phpdocumentor-element {
+    border: 0;
+    border-bottom: 1px solid var(--gd-accent);
+    border-radius: 0;
+    padding: 0 0 1.5rem;
+    margin-bottom: 1.5rem;
+}
+
+.phpdocumentor .phpdocumentor-element__name {
+    font-size: 1.25rem;
+    font-weight: 600;
+    letter-spacing: normal;
+}
+
+.phpdocumentor .phpdocumentor-element.-method > .phpdocumentor-element__name { color: var(--gd-kind-method); }
+.phpdocumentor .phpdocumentor-element.-function > .phpdocumentor-element__name { color: var(--gd-kind-function); }
+.phpdocumentor .phpdocumentor-element.-property > .phpdocumentor-element__name { color: var(--gd-kind-property); }
+.phpdocumentor .phpdocumentor-element.-constant > .phpdocumentor-element__name { color: var(--gd-kind-constant); }
+
+.phpdocumentor .phpdocumentor-signature {
+    margin-left: 0;
+    width: auto;
+    padding: 0.75rem 1rem;
+    background: var(--gd-background-secondary);
+    border: 1px solid var(--gd-accent);
+    border-radius: 0;
+    font-size: 0.875rem;
+    line-height: 1.6;
+    color: var(--gd-text);
+}
+
+.phpdocumentor .phpdocumentor-signature__name {
+    color: var(--gd-kind-method);
+    font-weight: normal;
+}
+
+.phpdocumentor .phpdocumentor-signature__argument__name {
+    color: var(--gd-kind-constant);
+}
+
+.phpdocumentor .phpdocumentor-signature__type,
+.phpdocumentor .phpdocumentor-signature__response_type,
+.phpdocumentor .phpdocumentor-signature__argument__type {
+    font-style: italic;
+    color: var(--gd-text);
+}
+
+.phpdocumentor .phpdocumentor-signature__visibility,
+.phpdocumentor .phpdocumentor-signature__static {
+    color: var(--gd-text-aside);
+}
+
+.phpdocumentor .phpdocumentor-summary,
+.phpdocumentor .phpdocumentor-description {
+    font-style: normal;
+}
+
+.phpdocumentor .phpdocumentor-argument-list__heading,
+.phpdocumentor .phpdocumentor-return-value__heading,
+.phpdocumentor .phpdocumentor-tag-list__heading {
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.phpdocumentor .phpdocumentor-argument-list__argument__name {
+    color: var(--gd-kind-constant);
+}
+
+.phpdocumentor .phpdocumentor-table-of-contents__entry {
+    border-color: var(--gd-accent);
+}
+
+/* On this page */
+
+.phpdocumentor-on-this-page__content {
+    border-left: 0 !important;
+}
+
+.phpdocumentor-on-this-page__title {
+    color: var(--gd-text) !important;
+    font-size: 1.1rem;
+}
+
+.phpdocumentor-on-this-page__content a {
+    color: var(--gd-text) !important;
+}
+
+/* Back to top button */
+
+.phpdocumentor-back-to-top {
+    color: var(--gd-accent);
+}
+
+/* Fixes on top of the default layout */
+
+/* The toolbar spans the window, like TypeDoc's. */
+header.phpdocumentor-header.gd-toolbar {
+    max-width: none;
+    width: 100%;
+    margin: 0;
+    box-sizing: border-box;
+}
+
+/* Wrap long class names instead of cutting them off. */
+.phpdocumentor .phpdocumentor-sidebar.gd-nav li {
+    white-space: normal;
+    overflow: visible;
+}
+
+.phpdocumentor .phpdocumentor-sidebar.gd-nav a {
+    align-items: flex-start;
+    overflow-wrap: anywhere;
+}
+
+.gd-nav .gd-kind {
+    margin-top: 0.15rem;
+}
+
+/* "Found in" sits under the title rather than over it. */
+.phpdocumentor .phpdocumentor-element-found-in {
+    position: static;
+    display: block;
+    margin: 0 0 1rem;
+}
+
+/* Summaries in upright text. */
+.phpdocumentor .phpdocumentor-summary,
+.phpdocumentor .phpdocumentor-table-of-contents__entry > span {
+    font-style: normal;
+    color: var(--gd-text-aside);
+}
+
+/* Table of contents icons as TypeDoc-style badges. */
+.phpdocumentor .phpdocumentor-table-of-contents .phpdocumentor-table-of-contents__entry:before {
+    background: none;
+    box-sizing: border-box;
+    width: 1.1rem;
+    height: 1.1rem;
+    line-height: calc(1.1rem - 3px);
+    border: 1.5px solid currentColor;
+    border-radius: 4px;
+    font-size: 0.7rem;
+    color: var(--gd-kind-method);
+}
+
+.phpdocumentor .phpdocumentor-table-of-contents .phpdocumentor-table-of-contents__entry.-function:before { color: var(--gd-kind-function); }
+.phpdocumentor .phpdocumentor-table-of-contents .phpdocumentor-table-of-contents__entry.-property:before { color: var(--gd-kind-property); }
+.phpdocumentor .phpdocumentor-table-of-contents .phpdocumentor-table-of-contents__entry.-constant:before { color: var(--gd-kind-constant); }
+.phpdocumentor .phpdocumentor-table-of-contents .phpdocumentor-table-of-contents__entry.-class:before,
+.phpdocumentor .phpdocumentor-table-of-contents .phpdocumentor-table-of-contents__entry.-interface:before,
+.phpdocumentor .phpdocumentor-table-of-contents .phpdocumentor-table-of-contents__entry.-trait:before,
+.phpdocumentor .phpdocumentor-table-of-contents .phpdocumentor-table-of-contents__entry.-enum:before { color: var(--gd-kind-class); }
+.phpdocumentor .phpdocumentor-table-of-contents .phpdocumentor-table-of-contents__entry.-namespace:before,
+.phpdocumentor .phpdocumentor-table-of-contents .phpdocumentor-table-of-contents__entry.-package:before { color: var(--gd-kind-folder); }
+
+.phpdocumentor .phpdocumentor-back-to-top:hover {
+    color: var(--gd-link);
+}
+
+.phpdocumentor .phpdocumentor-table-of-contents .phpdocumentor-table-of-contents__entry.-function:before { content: 'F'; }
+
+.phpdocumentor .phpdocumentor-table-of-contents dd {
+    font-style: normal;
+    color: var(--gd-text-aside);
+}
+
+.phpdocumentor .phpdocumentor-sidebar.gd-nav a {
+    overflow-wrap: normal;
+}
+
+.phpdocumentor-content {
+    padding-top: 1.5rem;
+}
+
+.phpdocumentor .phpdocumentor-sidebar.gd-nav {
+    padding-left: 0;
+    padding-right: 1rem;
+}
+
+/*
+ * Lay the columns out with flexbox instead of floats, so the page has a height
+ * and the toolbar, menu and "On this page" can stay in view while scrolling,
+ * as they do in the JavaScript reference.
+ */
+main.phpdocumentor > .phpdocumentor-section {
+    display: flex;
+    align-items: flex-start;
+}
+
+main.phpdocumentor > .phpdocumentor-section > .phpdocumentor-content {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+@media (min-width: 1000px) {
+    .phpdocumentor .phpdocumentor-sidebar.gd-nav {
+        position: sticky;
+        top: var(--header-height);
+        flex: 0 0 18rem;
+        max-height: calc(100vh - var(--header-height));
+        overflow-y: auto;
+        box-sizing: border-box;
+        padding-bottom: 1.5rem;
+    }
+
+    .phpdocumentor-on-this-page__content {
+        top: var(--header-height) !important;
+        height: calc(100vh - var(--header-height)) !important;
+        padding-top: 1.5rem;
+    }
+}
+
+/* Headings reached by a link aren't hidden under the toolbar. */
+.phpdocumentor [id] {
+    scroll-margin-top: calc(var(--header-height) + 1rem);
+}
+
+/* Plain links, like TypeDoc's. */
+.phpdocumentor a,
+.phpdocumentor a:hover {
+    border-bottom: 0;
+}
+
+/* Line the menu up with the toolbar title. */
+main.phpdocumentor {
+    padding: 0;
+}
+
+main.phpdocumentor > .phpdocumentor-section {
+    padding: 0 2rem;
+}
+
+.gd-intro {
+    max-width: 50rem;
+}
+
+/* phpDocumentor wraps names in <abbr title="\Full\Name">, which browsers underline. */
+.phpdocumentor abbr[title] {
+    border-bottom: 0;
+    text-decoration: none;
+}
+
+/* Search results dialog in the page colours (readable in dark mode too). */
+.phpdocumentor-search-results__dialog {
+    background: var(--gd-background) !important;
+    color: var(--gd-text);
+    border: 1px solid var(--gd-accent);
+}
+
+.phpdocumentor-search-results__header {
+    background: var(--gd-background-secondary) !important;
+    color: var(--gd-text) !important;
+    border-bottom: 1px solid var(--gd-accent);
+}
+
+.phpdocumentor-search-results__title,
+.phpdocumentor-search-results__close {
+    color: var(--gd-text) !important;
+}
+
+.phpdocumentor-search-results__entries a,
+.phpdocumentor-search-results__entry h3 a {
+    color: var(--gd-link) !important;
+}
+
+.phpdocumentor-search-results__entry small,
+.phpdocumentor-search-results__entry .phpdocumentor-summary {
+    color: var(--gd-text-aside) !important;
+}
+
+.phpdocumentor-search-results__entry {
+    border-color: var(--gd-accent) !important;
+}
 .phpdocumentor-uml-diagram svg {
     cursor: zoom-in;
 }

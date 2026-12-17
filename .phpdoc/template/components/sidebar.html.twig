@@ -1,0 +1,64 @@
+{#
+    Navigation in the style of the JavaScript reference (TypeDoc): a tree with
+    one folder per package (Plugin, Theme) listing its classes, and a link to
+    its global functions. The package holding the current page starts open.
+#}
+{% macro package_tree(package, current) %}
+    {% set classes = package.classes|default([])|sort((a, b) => a.name <=> b.name) %}
+    {% set children = package.children|default([])|sort((a, b) => a.name <=> b.name) %}
+    {% set hasFunctions = package.functions|default([])|length > 0 %}
+    {% if classes|length > 0 or hasFunctions %}
+        {% set packageUrl = link(package) %}
+        {% set open = current == packageUrl %}
+        {% for class in classes %}
+            {% if current == link(class) %}{% set open = true %}{% endif %}
+        {% endfor %}
+        <li>
+            <details class="gd-nav__folder" {{ open ? 'open' }}>
+                <summary>
+                    <svg class="gd-nav__chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+                    <svg class="gd-nav__folder-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2h8.5A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+                    <span>{{ package.name }}</span>
+                </summary>
+                <ul>
+                    {% if hasFunctions %}
+                        <li>
+                            <a href="{{ packageUrl }}#functions" class="{{ current == packageUrl ? 'current' }}">
+                                <span class="gd-kind -function" aria-hidden="true">F</span>Functions
+                            </a>
+                        </li>
+                    {% endif %}
+                    {% for class in classes %}
+                        <li>
+                            <a href="{{ link(class) }}" class="{{ current == link(class) ? 'current' }}">
+                                <span class="gd-kind -class" aria-hidden="true">C</span><span>{{ class.name|e|replace({'_': '_<wbr>'})|raw }}</span>
+                            </a>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </details>
+        </li>
+    {% endif %}
+    {% for child in children %}
+        {{ _self.package_tree(child, current) }}
+    {% endfor %}
+{% endmacro %}
+
+<input class="phpdocumentor-sidebar__menu-button" type="checkbox" id="sidebar-button" name="sidebar-button" />
+<label class="phpdocumentor-sidebar__menu-icon" for="sidebar-button">
+    Menu
+</label>
+<aside class="phpdocumentor-column -three phpdocumentor-sidebar gd-nav">
+    <a class="gd-nav__project" href="{{ path('/') }}">{{ project.name }}</a>
+    <ul class="gd-nav__tree">
+        {{ _self.package_tree(project.package, destinationPath|trim('/', 'left')) }}
+    </ul>
+
+    <h2 class="gd-nav__heading">Reports</h2>
+    <ul class="gd-nav__links">
+        <li><a href="reports/deprecated.html">Deprecated</a></li>
+        <li><a href="reports/errors.html">Errors</a></li>
+        <li><a href="reports/markers.html">Markers</a></li>
+        <li><a href="indices/files.html">Files</a></li>
+    </ul>
+</aside>

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <phpdocumentor configVersion="3">
-    <title>Graphic Data Function Documentation</title>
+    <title>Graphic Data PHP reference</title>
     <paths>
         <output>/data/docs/function_documentation</output>
     </paths>

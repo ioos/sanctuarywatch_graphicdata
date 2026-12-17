@@ -1,0 +1,27 @@
+{# Copy of phpDocumentor's default index.html.twig with an introduction in place of the "Documentation" heading. #}
+{% extends 'base.html.twig' %}
+
+{% block content %}
+    <section>
+        <h2 class="phpdocumentor-content__title">{{ project.name }}</h2>
+        <div class="gd-intro">
+            <p>Reference for the PHP classes and functions in the Graphic Data plugin and theme, generated from their docblocks with <a href="https://www.phpdoc.org/">phpDocumentor</a>. For an overview of how the classes fit together, read <a href="https://ioos.github.io/sanctuarywatch_graphicdata/developers/architecture/">How the code works</a> first.</p>
+            <p>The menu lists the classes and global functions of the plugin and the theme. This page is generated automatically: edit the docblocks in the code, or the templates in <code>.phpdoc/template/</code>, not the HTML.</p>
+        </div>
+
+        {% set node = project.namespace %}
+
+        {{
+        include(
+            'components/table-of-contents.html.twig',
+            {
+                'node': project.namespace,
+                'namespaces': usesNamespaces or not usesPackages ? node.children : [],
+                'packages': usesPackages ? project.package.children : []
+            }
+        )
+        }}
+        {{ include('components/constants.html.twig', {'node': project.namespace}) }}
+        {{ include('components/functions.html.twig', {'node': project.namespace}) }}
+    </section>
+{% endblock %}
