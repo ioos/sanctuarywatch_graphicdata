@@ -11,7 +11,7 @@ Welcome to the documentation for Graphic Data, a WordPress plugin and theme.
 
 December 2026
 
-Explore interactive maps, charts and tables with Sanctuary Watch examples. See how to customize topic buttons, preview changes on mobile and restore earlier versions in WordPress.
+Learn how to compare reef photos, create stacked bar charts and restore an earlier version of a figure. Find out what’s coming next for Sanctuary Watch maps and tables.
 
 ## Overview
 
