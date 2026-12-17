@@ -34,7 +34,7 @@ Graphic Data is built for small-yet-mighty organizations that have big website a
 
 ## How content is organized
 
-Every piece of Graphic Data content sits inside the one above it:
+Learn how to compare reef photos, create stacked bar charts and restore an earlier version of a figure. Find out what’s coming next for Sanctuary Watch maps and tables.
 
 ```mermaid
 flowchart LR

@@ -291,6 +291,10 @@
     height: auto;
   }
 
+  :where(.modal-content:has(:is(#accordion-container, .graphic-data-modal-accordion) .accordion-button)) :is(#myTab, .graphic-data-modal-tabs).nav-tabs:not(.gd-modal-topic-mode, .gd-mobile-modal-preview *):has(> .nav-item > .nav-link:not([style*="display: none"])) {
+    margin-block-start: var(--bs-modal-padding, 1rem);
+  }
+
   :where(.modal-content:not(.gd-mobile-modal-preview)) :is(#myTab, .graphic-data-modal-tabs).nav-tabs > .nav-item {
     display: grid;
     flex: 0 0 var(--gd-modal-tab-basis, calc((100% - 2 * var(--modal-tab-gap)) / 3));

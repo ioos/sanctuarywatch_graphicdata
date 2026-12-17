@@ -484,6 +484,10 @@ body > h1{
       margin-inline: auto !important;
     }
 
+    #myModal:has(#accordion-container .accordion-button) #myTab.nav-tabs:not(.gd-modal-topic-mode, .gd-mobile-modal-preview *):has(> .nav-item > .nav-link:not([style*="display: none"])) {
+      margin-block-start: var(--bs-modal-padding, 1rem);
+    }
+
     #myModal #myTab > .nav-item {
       display: grid;
       flex: 0 0 var(--gd-modal-tab-basis, calc((100% - 2 * var(--modal-tab-gap)) / 3));

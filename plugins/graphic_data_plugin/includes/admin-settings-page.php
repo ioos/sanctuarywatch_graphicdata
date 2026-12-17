@@ -575,7 +575,8 @@ class Graphic_Data_Settings_Page {
 			gap: 0;
 			width: 98%;
 			padding: 0;
-			margin: 0 auto !important;
+			margin-inline: auto !important;
+			margin-block-end: 0;
 			border-bottom: 2px solid #dee2e6;
 
 			& > .nav-item {
