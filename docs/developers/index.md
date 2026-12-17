@@ -33,6 +33,7 @@ From the repository root, `npm run lint:all` runs the JavaScript, CSS and type c
 
 | Page | |
 |:--|:--|
+| [How the code works]({{ '/developers/architecture/' | relative_url }}) | Start here: how the plugin and theme fit together, with diagrams of the main classes and flows. |
 | [Development setup]({{ '/development/development.html' | relative_url }}) | Set up a local WordPress environment with Local, VS Code and Xdebug. |
 | [Function documentation]({{ '/function_documentation.html' | relative_url }}) | Reference for the plugin's and theme's PHP classes and functions. |
 
