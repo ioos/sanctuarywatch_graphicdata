@@ -6,7 +6,7 @@
  * public-facing side of the site and the admin area.
  *
  * @link       https://github.com/ioos/sanctuarywatch_graphicdata
- * @package    Graphic_Data_Plugin
+ * @package    GraphicData_Plugin
  * @since      1.0.0
  */
 

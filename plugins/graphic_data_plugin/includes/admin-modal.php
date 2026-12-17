@@ -2,6 +2,8 @@
 
 /**
  * Register class that defines the Modal custom content type as well as associated Modal functions
+ *
+ * @package GraphicData_Plugin
  */
 include_once plugin_dir_path( __DIR__ ) . 'admin/class-utility.php';
 /**

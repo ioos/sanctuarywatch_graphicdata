@@ -2,7 +2,7 @@
 /**
  * Instance custom content type registration and administration.
  *
- * @package Graphic_Data_Plugin
+ * @package GraphicData_Plugin
  */
 
 include_once plugin_dir_path( __DIR__ ) . 'admin/class-utility.php';
@@ -15,7 +15,7 @@ include_once plugin_dir_path( __DIR__ ) . 'admin/class-utility.php';
  * edit actions for the Instance and related post types.
  *
  * @since   1.0.0
- * @package Graphic_Data_Plugin
+ * @package GraphicData_Plugin
  */
 class Graphic_Data_Instance {
 

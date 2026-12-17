@@ -2,7 +2,7 @@
 /**
  * Register class that defines the tutorial content
  *
- * @package Graphic_Data_Plugin
+ * @package GraphicData_Plugin
  */
 
 require_once __DIR__ . '/carousel-images.php';

@@ -2,7 +2,7 @@
 /**
  * Per-page title positioning, supplied entirely by the plugin.
  *
- * @package Graphic_Data_Plugin
+ * @package GraphicData_Plugin
  */
 
 defined( 'ABSPATH' ) || exit;

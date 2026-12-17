@@ -4,7 +4,7 @@
  *
  * @link       https://github.com/ioos/sanctuarywatch_graphicdata
  * @since      1.0.0
- * @package    Graphic_Data_Plugin
+ * @package    GraphicData_Plugin
  */
 
 /**

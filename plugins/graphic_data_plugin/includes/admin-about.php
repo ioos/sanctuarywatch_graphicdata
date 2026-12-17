@@ -2,7 +2,7 @@
 /**
  * Register class that defines the About custom content post type as well as associated functions.
  *
- * @package    Graphic_Data_Plugin
+ * @package    GraphicData_Plugin
  */
 class Graphic_Data_About {
 

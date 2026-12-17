@@ -1,4 +1,10 @@
 <?php
+/**
+ * Theme footer.
+ *
+ * @package GraphicData_Theme
+ */
+
 defined( 'ABSPATH' ) || exit;
 $graphic_data_instance_num = get_post_meta( get_the_ID(), 'scene_location', true );
 

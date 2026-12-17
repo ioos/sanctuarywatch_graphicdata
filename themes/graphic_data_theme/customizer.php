@@ -1,6 +1,8 @@
 <?php
 /**
  * Register class that defines the Customizer settings for the theme
+ *
+ * @package GraphicData_Theme
  */
 class Graphic_Data_Customizer_Settings {
 	/**

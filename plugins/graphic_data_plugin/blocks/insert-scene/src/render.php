@@ -2,7 +2,7 @@
 /**
  * Dynamic render callback for the Graphic Data Scene block.
  *
- * @package Graphic_Data_Plugin
+ * @package GraphicData_Plugin
  */
 
 $scene_id = isset( $attributes['sceneId'] ) ? absint( $attributes['sceneId'] ) : 0;

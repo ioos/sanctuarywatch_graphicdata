@@ -5,7 +5,7 @@
  *
  * This file creates custom user capabilities for Administrators, Editors and Authors
  *
- * @package Graphic_Data_Plugin
+ * @package GraphicData_Plugin
  */
 
 // Don't allow direct access.
@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Manages custom user capabilities for the Graphic Data Plugin.
  *
  * @since   1.0.0
- * @package Graphic_Data_Plugin
+ * @package GraphicData_Plugin
  */
 class Graphic_Data_Custom_Capabilities {
 

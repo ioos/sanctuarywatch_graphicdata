@@ -8,7 +8,7 @@
  * label when the instance is not yet published. Draft instances render nothing,
  * as on the front page.
  *
- * @package Graphic_Data_Plugin
+ * @package GraphicData_Plugin
  */
 
 $instance_post_id = isset( $attributes['instancePostId'] ) ? absint( $attributes['instancePostId'] ) : 0;

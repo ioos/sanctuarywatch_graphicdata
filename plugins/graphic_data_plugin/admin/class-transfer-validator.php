@@ -16,7 +16,7 @@
  * Whether web addresses can be reached is checked separately, after the
  * review is shown, because it can take a long time (see check_urls()).
  *
- * @package Graphic_Data_Plugin
+ * @package GraphicData_Plugin
  */
 
 // Prevent direct access.

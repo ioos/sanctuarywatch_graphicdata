@@ -23,7 +23,7 @@
  * This template is critical for providing a detailed and interactive view of individual scenes, facilitating
  * better user engagement and content discovery through well-structured and dynamic data presentation.
  *
- * @package Graphic_Data_Theme
+ * @package GraphicData_Theme
  */
 
 defined( 'ABSPATH' ) || exit;

@@ -7,7 +7,7 @@
  * This implementation is essential for a user-friendly navigation setup that allows visitors to find relevant information
  * quickly and efficiently, categorized under intuitive groupings.
  *
- * @package Graphic_Data_Theme
+ * @package GraphicData_Theme
  */
 
 /**

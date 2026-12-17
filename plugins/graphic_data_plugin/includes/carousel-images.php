@@ -2,7 +2,7 @@
 /**
  * Display derivatives for carousel Media Library selections. Originals are never modified.
  *
- * @package Graphic_Data_Plugin
+ * @package GraphicData_Plugin
  */
 
 add_action(

@@ -2,7 +2,7 @@
 /**
  * Dynamic render callback for the Graphic Data Modal block.
  *
- * @package Graphic_Data_Plugin
+ * @package GraphicData_Plugin
  */
 
 $modal_id = isset( $attributes['modalId'] ) ? absint( $attributes['modalId'] ) : 0;

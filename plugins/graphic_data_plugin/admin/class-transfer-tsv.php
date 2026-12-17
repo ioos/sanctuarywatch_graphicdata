@@ -42,7 +42,7 @@
  *     figure is built in the browser after the import, like its HTML (see
  *     Graphic_Data_Figure_Html_Rebuild).
  *
- * @package Graphic_Data_Plugin
+ * @package GraphicData_Plugin
  */
 
 // Prevent direct access.

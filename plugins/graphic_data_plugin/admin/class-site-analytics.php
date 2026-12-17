@@ -2,7 +2,7 @@
 /**
  * Graphic Data > Site Analytics. No frontend tracking is changed.
  *
- * @package Graphic_Data_Plugin
+ * @package GraphicData_Plugin
  */
 
 if ( ! defined( 'ABSPATH' ) ) {

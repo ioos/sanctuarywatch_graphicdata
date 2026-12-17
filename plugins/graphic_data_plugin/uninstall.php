@@ -13,7 +13,7 @@
  * @see Graphic_Data_Deactivation_Cleanup::delete_all_data()
  * @link       https://github.com/ioos/sanctuarywatch_graphicdata
  * @since      1.0.0
- * @package    Graphic_Data_Plugin
+ * @package    GraphicData_Plugin
  */
 
 // If uninstall not called from WordPress, then exit.

@@ -2,7 +2,7 @@
 /**
  * Register class that defines the functions used to create the Graphic Data Settings page in the admin dashboard.
  *
- * @package Graphic_Data_Plugin
+ * @package GraphicData_Plugin
  */
 
 /**

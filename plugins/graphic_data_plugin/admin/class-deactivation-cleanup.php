@@ -2,7 +2,7 @@
 /**
  * Handles the optional deletion of all Graphic Data plugin data on uninstall.
  *
- * @package Graphic_Data_Plugin
+ * @package GraphicData_Plugin
  */
 
 /**

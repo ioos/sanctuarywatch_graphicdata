@@ -8,7 +8,7 @@
  * that starts the plugin.
  *
  * @link              https://github.com/ioos/sanctuarywatch_graphicdata
- * @package           Graphic_Data_Plugin
+ * @package           GraphicData_Plugin
  *
  * @wordpress-plugin
  * Plugin Name:       Graphic Data Plugin

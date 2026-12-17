@@ -2,7 +2,7 @@
 /**
  * Authenticated edit links for frontend figures and modals.
  *
- * @package Graphic_Data_Plugin
+ * @package GraphicData_Plugin
  */
 
 if ( ! defined( 'ABSPATH' ) ) {

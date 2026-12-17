@@ -1,6 +1,8 @@
 <?php
 /**
  * The code for creating the "Graphic Data Support" menu item and page in the plugin.
+ *
+ * @package GraphicData_Plugin
  */
 class Graphic_Data_Support {
 

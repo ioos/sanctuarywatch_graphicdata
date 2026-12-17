@@ -3,7 +3,7 @@
  * The admin-specific functionality of the plugin.
  *
  * @link       https://github.com/ioos/sanctuarywatch_graphicdata
- * @package    Graphic_Data_Plugin
+ * @package    GraphicData_Plugin
  */
 
 /**

@@ -2,7 +2,7 @@
 /**
  * Export Figures admin page.
  *
- * @package Graphic_Data_Plugin
+ * @package GraphicData_Plugin
  */
 
 require_once plugin_dir_path( __DIR__ ) . 'admin/class-utility.php';

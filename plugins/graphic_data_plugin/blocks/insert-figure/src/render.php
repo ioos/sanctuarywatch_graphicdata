@@ -2,7 +2,7 @@
 /**
  * Dynamic render callback for the Graphic Data Figure block.
  *
- * @package Graphic_Data_Plugin
+ * @package GraphicData_Plugin
  */
 
 $figure_id = isset( $attributes['figureId'] ) ? absint( $attributes['figureId'] ) : 0;

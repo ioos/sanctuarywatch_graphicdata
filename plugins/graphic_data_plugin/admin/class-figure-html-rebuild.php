@@ -28,7 +28,7 @@
  * settings with the edit screen's chart, table and map code (see
  * save_render()), then their HTML.
  *
- * @package Graphic_Data_Plugin
+ * @package GraphicData_Plugin
  */
 
 // Prevent direct access.

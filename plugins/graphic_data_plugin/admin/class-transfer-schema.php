@@ -13,7 +13,7 @@
  * postmeta, because some posts carry stray form-submission values such as
  * `_wpnonce` or `hidden_mm` that must not travel to another site.
  *
- * @package Graphic_Data_Plugin
+ * @package GraphicData_Plugin
  */
 
 // Prevent direct access.

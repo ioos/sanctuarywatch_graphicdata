@@ -2,7 +2,7 @@
 /**
  * Register class that defines Graphic Data plugin only content
  *
- * @package Graphic_Data_Plugin
+ * @package GraphicData_Plugin
  */
 
 /**

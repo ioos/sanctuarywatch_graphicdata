@@ -2,7 +2,7 @@
 /**
  * Admin-only Site Analytics view, included by Graphic_Data_Site_Analytics::page().
  *
- * @package Graphic_Data_Plugin
+ * @package GraphicData_Plugin
  */
 
 if ( ! defined( 'ABSPATH' ) ) {

@@ -2,7 +2,7 @@
 /**
  * Deletes a figure's data folder when the figure is permanently deleted.
  *
- * @package Graphic_Data_Plugin
+ * @package GraphicData_Plugin
  */
 
 /**

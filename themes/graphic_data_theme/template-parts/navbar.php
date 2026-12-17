@@ -20,7 +20,7 @@
  * This navigation bar is crucial for user navigation, offering both adaptability and robust functionality to enhance
  * user experience and site usability.
  *
- * @package Graphic_Data_Theme
+ * @package GraphicData_Theme
  */
 
  defined( 'ABSPATH' ) || exit;

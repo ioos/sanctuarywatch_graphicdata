@@ -24,7 +24,7 @@
  * gets its earlier data back. When a revision is deleted, the data files only
  * it used are removed.
  *
- * @package Graphic_Data_Plugin
+ * @package GraphicData_Plugin
  */
 
 // Prevent direct access.

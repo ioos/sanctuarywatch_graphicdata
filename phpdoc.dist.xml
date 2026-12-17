@@ -17,6 +17,10 @@
                 <path>themes/graphic_data_theme/node_modules</path>
                 <path>themes/graphic_data_theme/vendor</path>
             </ignore>
+            <!-- phpDocumentor reads "_" in a @package name as a level separator,
+                 so @package GraphicData_Plugin shows as GraphicData > Plugin.
+                 Anything without a @package tag goes in the top-level package. -->
+            <default-package-name>GraphicData</default-package-name>
         </api>
     </version>
 </phpdocumentor>

@@ -1,4 +1,9 @@
 <?php
+/**
+ * Short figure links (/f/<ID>/) that redirect to the figure.
+ *
+ * @package GraphicData_Plugin
+ */
 
 /**
  * Force figure shortlinks to the beginning of WordPress rewrite rules.

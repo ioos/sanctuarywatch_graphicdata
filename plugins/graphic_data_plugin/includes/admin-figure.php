@@ -1,6 +1,8 @@
 <?php
 /**
  * Register class that defines the Figure custom content type as well as associated Figure functions
+ *
+ * @package GraphicData_Plugin
  */
 include_once plugin_dir_path( __DIR__ ) . 'admin/class-utility.php';
 require_once __DIR__ . '/carousel-images.php';

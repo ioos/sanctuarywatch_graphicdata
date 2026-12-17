@@ -9,7 +9,7 @@
  * Proper security and compatibility practices are followed to ensure that the theme performs reliably across
  * different browsers and devices.
  *
- * @package Graphic_Data_Theme
+ * @package GraphicData_Theme
  */
 
 defined( 'ABSPATH' ) || exit;

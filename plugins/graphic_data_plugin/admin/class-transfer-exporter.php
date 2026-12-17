@@ -15,7 +15,7 @@
  *
  * Generated figure HTML is not packaged; it is rebuilt on the target site.
  *
- * @package Graphic_Data_Plugin
+ * @package GraphicData_Plugin
  */
 
 // Prevent direct access.
