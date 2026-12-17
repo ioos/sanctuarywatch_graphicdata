@@ -1,12 +1,15 @@
 name: Generate API Documentation
 
-# Generates the function documentation for the Graphic Data plugin and theme
-# with phpDocumentor and commits it to docs/function_documentation/.
+# Generates the reference documentation for the Graphic Data plugin and theme
+# and commits it:
+#   - PHP: phpDocumentor  -> docs/function_documentation/
+#   - JavaScript: TypeDoc -> docs/js_documentation/ (typedoc.config.mjs)
 #
-# The generated HTML is published exactly as phpDocumentor writes it. It has
+# The generated HTML is published exactly as the tools write it. It has
 # no Jekyll front matter, so GitHub Pages copies it as static files. Do not
 # wrap it in a Jekyll layout: each page's <head> holds phpDocumentor's CSS,
 # its search scripts and a <base href> tag that every relative link depends on.
+# The same applies to TypeDoc's pages.
 on:
   push:
     branches: [ main ]
@@ -15,6 +18,11 @@ on:
       - 'themes/graphic_data_theme/**'
       - '.github/workflows/phpdoc.yml'
       - 'phpdoc.dist.xml'
+      - 'typedoc.config.mjs'
+      - 'typedoc-plugin-graphic-data.mjs'
+      - 'tsconfig.checkjs.json'
+      - 'docs/_js-reference-home.md'
+      - 'package-lock.json'
   workflow_dispatch:
 
 permissions:
@@ -63,11 +71,44 @@ jobs:
             exit 1
           fi
 
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+
+      - name: Cache node modules
+        uses: actions/cache@v5
+        with:
+          path: ~/.npm
+          key: ${{ runner.os }}-node-${{ hashFiles('**/package-lock.json') }}
+          restore-keys: |
+            ${{ runner.os }}-node-
+
+      - name: Install dependencies
+        run: npm ci
+
+      # typedoc.config.mjs sets cleanOutputDir, so pages for removed modules
+      # don't linger.
+      - name: Generate JavaScript documentation with TypeDoc
+        run: npm run docs:js
+
+      - name: Check the JavaScript output
+        run: |
+          if [ ! -f docs/js_documentation/index.html ]; then
+            echo "::error::TypeDoc did not write docs/js_documentation/index.html"
+            exit 1
+          fi
+          # Jekyll doesn't publish files whose names start with "_".
+          if find docs/js_documentation -name '_*' | grep -q .; then
+            echo "::error::Generated file names must not start with an underscore"
+            exit 1
+          fi
+
       - name: Commit and push generated docs
         run: |
           git config --local user.email "github-actions[bot]@users.noreply.github.com"
           git config --local user.name "github-actions[bot]"
-          git add -A docs/function_documentation/
+          git add -A docs/function_documentation/ docs/js_documentation/
           if git diff --staged --quiet; then
             echo "No changes to commit"
           else

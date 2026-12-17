@@ -438,4 +438,4 @@ When you add, rename or remove a field on any content type, add the meta key to 
 - **End-to-end tests:** `tests/e2e/` runs Playwright against WordPress Playground with the tutorial content. Any uncaught JavaScript error fails a test. See its `README.md` for setup.
 - **By hand:** the tutorial content covers every figure type. Create it from **Graphic Data → Settings → Tutorial**, or start a Playground with `blueprint.json`.
 
-Next: [set up a development environment]({{ '/development/development.html' | relative_url }}), or browse the [function documentation]({{ '/function_documentation.html' | relative_url }}).
+Next: [set up a development environment]({{ '/development/development.html' | relative_url }}), or browse the [PHP reference]({{ '/function_documentation.html' | relative_url }}) and the [JavaScript reference]({{ '/js_reference.html' | relative_url }}).
