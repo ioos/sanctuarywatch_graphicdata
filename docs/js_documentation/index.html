@@ -11,7 +11,7 @@
 <div class="tsd-panel tsd-typography"><p>Reference for the JavaScript modules in the Graphic Data plugin, generated from their JSDoc comments with <a href="https://typedoc.org/">TypeDoc</a>. For an overview of how the modules fit together, read <a href="https://ioos.github.io/sanctuarywatch_graphicdata/developers/architecture/">How the code works</a> first.</p>
 <p>This page is generated automatically: edit <code>docs/_js-reference-home.md</code> and the JSDoc comments in the code, not the HTML.</p>
 <h2 id="whats-here" class="tsd-anchor-link">What's here<a href="#whats-here" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2>
-<p>Each page is one ES module, named by its path in <code>plugins/graphic_data_plugin/</code>. The menu groups them by folder:</p>
+<p>Each page is one ES module, named by its path in <code>plugins/graphic_data_plugin/</code> (or, for the theme, <code>theme/</code> and its path in <code>themes/graphic_data_theme/</code>). The menu groups them by folder:</p>
 <table>
 <thead>
 <tr>
@@ -38,23 +38,21 @@
 </tr>
 <tr>
 <td style="text-align:left"><code>admin/js/</code></td>
-<td style="text-align:left">Edit-screen helpers (<code>utility</code>), the Preview and Publish buttons, and the standalone figure HTML generator shared with Content Transfer (<code>figure-html</code>, <code>figure-html-build</code>).</td>
+<td style="text-align:left">The edit-screen scripts for each content type (<code>admin-scene</code>, <code>admin-modal</code>, <code>admin-figure</code> and so on) and their helpers (<code>utility</code>), the Preview and Publish buttons, the Content Transfer page, and the standalone figure HTML generator (<code>figure-html</code>, <code>figure-html-build</code>).</td>
 </tr>
 <tr>
 <td style="text-align:left"><code>blocks/</code></td>
 <td style="text-align:left">The editor blocks' React components and front-end helpers.</td>
 </tr>
+<tr>
+<td style="text-align:left"><code>theme/</code></td>
+<td style="text-align:left">The theme's Scene page script (<code>theme/assets/js/script</code>).</td>
+</tr>
 </tbody>
 </table>
 <p>Most modules are loaded in the browser under an <code>@graphic-data/...</code> import name, registered in PHP with <code>wp_register_script_module()</code>. The names are mapped to files in <code>plugins/graphic_data_plugin/jsconfig.json</code>.</p>
-<h2 id="whats-not-here" class="tsd-anchor-link">What's not here<a href="#whats-not-here" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2>
-<p>TypeDoc documents what a module <strong>exports</strong>. Scripts that export nothing don't get a page, because their functions are only used inside the file. These include:</p>
-<ul>
-<li>the edit-screen scripts for each content type (<code>admin/js/admin-scene.js</code>, <code>admin-modal.js</code>, <code>admin-figure.js</code> and so on), the Content Transfer and Site Checker pages, and other admin scripts;</li>
-<li>the theme's scripts in <code>themes/graphic_data_theme/assets/js/</code> (the Scene page's entry script, search dialog and analytics tags);</li>
-<li>each block's <code>index.js</code>, which only registers the block.</li>
-</ul>
-<p>Read those files directly; most start with a comment that explains what they do.</p>
+<h2 id="scripts" class="tsd-anchor-link">Scripts<a href="#scripts" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<p>TypeDoc documents what a module <strong>exports</strong>. JavaScript files that export nothing are listed on the <a href="documents/Scripts.html" class="tsd-kind-document">Scripts</a> page instead: the plain scripts loaded with <code>wp_enqueue_script()</code> (for example the Figure Reports, Create SVG and Site Checker pages), each block's <code>index.js</code> and <code>view.js</code>, and the theme's scripts. For each file it shows the description at the top of the file, the PHP or <code>block.json</code> that loads it, and its top-level functions.</p>
 <h2 id="keeping-it-up-to-date" class="tsd-anchor-link">Keeping it up to date<a href="#keeping-it-up-to-date" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2>
 <p>The reference is rebuilt by the <em>Generate API Documentation</em> GitHub Action whenever the plugin changes on <code>main</code>. To build it locally, run <code>npm run docs:js</code> from the repository root, then open <code>docs/js_documentation/index.html</code>.</p>
 <p>When you write or change an exported function, give it a JSDoc comment with a description, <code>@param</code> for each parameter and <code>@return</code>. The types in those comments are also checked by <code>npm run typecheck:js</code>.</p>
@@ -72,7 +70,7 @@
 <div class="tsd-theme-toggle"><label class="settings-label" for="tsd-theme">Theme</label><select id="tsd-theme"><option value="os">OS</option><option value="light">Light</option><option value="dark">Dark</option></select></div></div></details></div>
 <details open class="tsd-accordion tsd-page-navigation"><summary class="tsd-accordion-summary"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="assets/icons.svg#icon-chevronDown"></use></svg>
 <h3>On This Page</h3></summary>
-<div class="tsd-accordion-details"><a href="#whats-here"><span>What&#39;s here</span></a><a href="#whats-not-here"><span>What&#39;s not here</span></a><a href="#keeping-it-up-to-date"><span>Keeping it up to date</span></a></div></details></div>
+<div class="tsd-accordion-details"><a href="#whats-here"><span>What&#39;s here</span></a><a href="#scripts"><span>Scripts</span></a><a href="#keeping-it-up-to-date"><span>Keeping it up to date</span></a></div></details></div>
 <div class="site-menu">
 <nav id="tsd-sidebar-links" class="tsd-navigation"><a href="https://ioos.github.io/sanctuarywatch_graphicdata/" class="tsd-nav-link">Documentation home</a><a href="https://ioos.github.io/sanctuarywatch_graphicdata/developers/architecture/" class="tsd-nav-link">How the code works</a><a href="https://ioos.github.io/sanctuarywatch_graphicdata/function_documentation/index.html" class="tsd-nav-link">PHP reference</a><a href="https://github.com/ioos/sanctuarywatch_graphicdata" class="tsd-nav-link">GitHub</a></nav>
 <nav class="tsd-navigation"><a href="modules.html">Graphic Data JavaScript reference</a>

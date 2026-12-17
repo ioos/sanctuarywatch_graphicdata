@@ -84,7 +84,7 @@ document
  * - Assumes the existence of the helper function displaySceneEntries.
  */
 // function to show hover color field, based on table of contents type
-function tableOfContentsFieldOptions() {
+export function tableOfContentsFieldOptions() {
 	const tocStyle = document.getElementsByName('scene_toc_style')[0].value;
 	// document.getElementsByName("scene_section1[scene_section_hover_color1]")[0].parentElement.parentElement.parentElement;
 
@@ -189,7 +189,7 @@ function tableOfContentsFieldOptions() {
  * - Assumes the parent containers are structured such that setting their style.display property will show/hide the section fields.
  */
 // function to display Scene Section fields
-function displaySceneEntries(entryNumber) {
+export function displaySceneEntries(entryNumber) {
 	let targetTitleElement = '';
 
 	for (let i = 6; i > entryNumber; i--) {
@@ -244,7 +244,7 @@ function displaySceneEntries(entryNumber) {
  *   elements with data-depend-id="scene_photo_internal{n}" in the DOM, where {n} is the field number.
  */
 // Function to display either URL or image under scene image link
-function displayScenePhotoPath(fieldNumber) {
+export function displayScenePhotoPath(fieldNumber) {
 	const targetElement =
 		'scene_photo' +
 		fieldNumber +
@@ -474,7 +474,7 @@ if (OnSceneEditPage === 1 && SceneError === 'post_error') {
  * - Assumes the existence of form fields named "scene_orphan_icon_action" and "scene_orphan_icon_color" in the DOM.
  */
 // make the field scene_orphan_icon_color visible or not visible based upon the value for the field scene_orphan_icon_action
-function orphanColorFieldVisibility() {
+export function orphanColorFieldVisibility() {
 	const iconOrphanAction = document.getElementsByName(
 		'scene_orphan_icon_action'
 	)[0].value;
@@ -493,7 +493,7 @@ function orphanColorFieldVisibility() {
 // 1. The scene post is validated. If there are errors, the field values are not saved to the database but they are saved to a temporary cookie.
 // 2. The user is redirected back to the edit page for the scene post and an error message is displayed.
 // 3. The cookie is read and the field values are written to the fields on the edit page. It is this last step that is done by this function.
-function writeCookieValuesToSceneFields() {
+export function writeCookieValuesToSceneFields() {
 	if (onCorrectEditPage('scene') === true) {
 		if (cookieExists('scene_error_all_fields')) {
 			const sceneCookie = getCookie('scene_error_all_fields');

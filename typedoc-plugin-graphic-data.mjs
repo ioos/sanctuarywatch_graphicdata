@@ -3,7 +3,8 @@
  * (loaded by typedoc.config.mjs).
  *
  * - Names every module by its path inside plugins/graphic_data_plugin/
- *   (for example "includes/figures/js/figure-render"), even when its header
+ *   (for example "includes/figures/js/figure-render"), or for the theme
+ *   "theme/" plus its path in themes/graphic_data_theme/, even when its header
  *   has an `@module @graphic-data/...` tag. Names are consistent in the menu,
  *   and no page name starts with "_", which Jekyll would skip.
  * - Uses the comment at the top of a file as the module's description. TypeDoc
@@ -14,7 +15,10 @@
 import path from 'node:path';
 import { Comment, Converter, ReflectionKind } from 'typedoc';
 
-const BASE = path.resolve( 'plugins/graphic_data_plugin' );
+const BASES = [
+	[path.resolve('plugins/graphic_data_plugin'), ''],
+	[path.resolve('themes/graphic_data_theme'), 'theme/'],
+];
 
 /**
  * Returns the text of a file's header comment, without its tags.
@@ -27,31 +31,31 @@ const BASE = path.resolve( 'plugins/graphic_data_plugin' );
  * @param {string} text The file's source.
  * @return {string} The description, or '' if the file has no header comment.
  */
-function leadingComment( text ) {
+function leadingComment(text) {
 	const imports =
 		/^(?:\s*import\s(?:[^;'"]|'[^']*'|"[^"]*")*?['"][^'"]+['"]\s*;?)*/;
-	const rest = text.slice( imports.exec( text )[ 0 ].length );
-	const match = /^\s*\/\*\*([\s\S]*?)\*\/\s*/.exec( rest );
-	if ( ! match ) {
+	const rest = text.slice(imports.exec(text)[0].length);
+	const match = /^\s*\/\*\*([\s\S]*?)\*\/\s*/.exec(rest);
+	if (!match) {
 		return '';
 	}
-	const after = rest.slice( match[ 0 ].length );
+	const after = rest.slice(match[0].length);
 	const isHeader =
-		/@(module|file|package|packageDocumentation)\b/.test( match[ 1 ] ) ||
-		/^(import\s|\/\*\*)/.test( after );
-	if ( ! isHeader ) {
+		/@(module|file|package|packageDocumentation)\b/.test(match[1]) ||
+		/^(import\s|\/\*\*)/.test(after);
+	if (!isHeader) {
 		return '';
 	}
-	const lines = match[ 1 ]
-		.split( '\n' )
-		.map( ( line ) => line.replace( /^\s*\* ?/, '' ) );
-	const firstTag = lines.findIndex( ( line ) => /^@\w/.test( line.trim() ) );
+	const lines = match[1]
+		.split('\n')
+		.map((line) => line.replace(/^\s*\* ?/, ''));
+	const firstTag = lines.findIndex((line) => /^@\w/.test(line.trim()));
 	// The description is rendered as Markdown: escape "<" so that text such as
 	// figure-<ID>.html isn't read as an HTML tag.
-	return ( firstTag === -1 ? lines : lines.slice( 0, firstTag ) )
-		.join( '\n' )
+	return (firstTag === -1 ? lines : lines.slice(0, firstTag))
+		.join('\n')
 		.trim()
-		.replace( /</g, '&lt;' );
+		.replace(/</g, '&lt;');
 }
 
 /**
@@ -59,32 +63,35 @@ function leadingComment( text ) {
  *
  * @param {import('typedoc').Application} app The TypeDoc application.
  */
-export function load( app ) {
+export function load(app) {
 	app.converter.on(
 		Converter.EVENT_CREATE_DECLARATION,
-		( context, reflection ) => {
-			if ( ! reflection.kindOf( ReflectionKind.Module ) ) {
+		(context, reflection) => {
+			if (!reflection.kindOf(ReflectionKind.Module)) {
 				return;
 			}
-			const symbol = context.getSymbolFromReflection( reflection );
-			const sourceFile = symbol?.declarations?.[ 0 ]?.getSourceFile();
-			if ( ! sourceFile ) {
+			const symbol = context.getSymbolFromReflection(reflection);
+			const sourceFile = symbol?.declarations?.[0]?.getSourceFile();
+			if (!sourceFile) {
 				return;
 			}
 
-			const relative = path
-				.relative( BASE, sourceFile.fileName )
-				.split( path.sep )
-				.join( '/' );
-			if ( ! relative.startsWith( '..' ) ) {
-				reflection.name = relative.replace( /\.js$/, '' );
+			for (const [base, prefix] of BASES) {
+				const relative = path
+					.relative(base, sourceFile.fileName)
+					.split(path.sep)
+					.join('/');
+				if (!relative.startsWith('..')) {
+					reflection.name = prefix + relative.replace(/\.js$/, '');
+					break;
+				}
 			}
 
-			const description = leadingComment( sourceFile.text );
-			if ( description && ! reflection.comment?.summary?.length ) {
-				reflection.comment = new Comment( [
+			const description = leadingComment(sourceFile.text);
+			if (description && !reflection.comment?.summary?.length) {
+				reflection.comment = new Comment([
 					{ kind: 'text', text: description },
-				] );
+				]);
 			}
 		}
 	);

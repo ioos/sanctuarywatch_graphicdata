@@ -2,11 +2,12 @@
  * TypeDoc configuration for the JavaScript reference on the documentation site
  * (docs/js_documentation/). Run with: npm run docs:js
  *
- * TypeDoc documents what a module exports. Scripts that export nothing (the
- * admin screen scripts, the theme's scripts, the blocks' index.js files) would
- * only produce empty pages, so the entry points are the plugin's JavaScript
- * files that have at least one `export` statement. New modules are picked up
- * automatically.
+ * TypeDoc documents what a module exports, so the entry points are the plugin
+ * and theme JavaScript files that have at least one `export` statement. Files
+ * that export nothing (plain scripts loaded with wp_enqueue_script(), the
+ * blocks' index.js and view.js) would only produce empty pages: they are listed
+ * on a generated "Scripts" page instead (typedoc-scripts-page.mjs). New files
+ * land in one or the other automatically.
  *
  * The code is read through tsconfig.checkjs.json, the same configuration as
  * `npm run typecheck:js`, so the @graphic-data/... import names and the JSDoc
@@ -14,31 +15,52 @@
  * reports them.
  */
 
-import { readFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
 import { globSync } from 'glob';
+import { buildScriptsPage } from './typedoc-scripts-page.mjs';
 
-const entryPoints = globSync(
+const files = globSync(
 	[
 		'plugins/graphic_data_plugin/includes/**/*.js',
 		'plugins/graphic_data_plugin/admin/js/*.js',
 		'plugins/graphic_data_plugin/blocks/*/src/**/*.js',
 		'plugins/graphic_data_plugin/blocks/shared/**/*.js',
+		'themes/graphic_data_theme/assets/js/*.js',
 	],
-	{ ignore: [ '**/node_modules/**', '**/build/**', '**/*.min.js' ] }
-)
-	.filter( ( file ) => /^export\s/m.test( readFileSync( file, 'utf8' ) ) )
-	.sort();
+	{
+		ignore: [
+			'**/node_modules/**',
+			'**/build/**',
+			'**/*.min.js',
+			'**/*.bundle.js',
+		],
+	}
+).sort();
+
+const hasExports = (file) => /^export\s/m.test(readFileSync(file, 'utf8'));
+const entryPoints = files.filter(hasExports);
+
+// The Scripts page is generated into a temporary folder, not the repository.
+const scriptsPage = path.join(tmpdir(), 'graphic-data-typedoc', 'scripts.md');
+mkdirSync(path.dirname(scriptsPage), { recursive: true });
+writeFileSync(
+	scriptsPage,
+	buildScriptsPage(files.filter((file) => !hasExports(file)))
+);
 
 /** @type {Partial<import('typedoc').TypeDocOptions>} */
 const config = {
 	name: 'Graphic Data JavaScript reference',
 	tsconfig: 'tsconfig.checkjs.json',
 	// Names modules by path and uses file header comments as their descriptions.
-	plugin: [ './typedoc-plugin-graphic-data.mjs' ],
+	plugin: ['./typedoc-plugin-graphic-data.mjs'],
 	entryPoints,
 	entryPointStrategy: 'resolve',
 	out: 'docs/js_documentation',
 	readme: 'docs/_js-reference-home.md',
+	projectDocuments: [scriptsPage],
 	skipErrorChecking: true,
 	excludeExternals: true,
 	disableSources: false,
@@ -50,7 +72,8 @@ const config = {
 		includeCategories: false,
 	},
 	navigationLinks: {
-		'Documentation home': 'https://ioos.github.io/sanctuarywatch_graphicdata/',
+		'Documentation home':
+			'https://ioos.github.io/sanctuarywatch_graphicdata/',
 		'How the code works':
 			'https://ioos.github.io/sanctuarywatch_graphicdata/developers/architecture/',
 		'PHP reference':
@@ -98,7 +121,7 @@ const config = {
 		'@license',
 		'@version',
 	],
-	sort: [ 'kind', 'alphabetical' ],
+	sort: ['kind', 'alphabetical'],
 	hideGenerator: true,
 	cleanOutputDir: true,
 };

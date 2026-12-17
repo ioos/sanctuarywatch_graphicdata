@@ -157,7 +157,7 @@ if (rebuildSection) {
  *
  * @param {HTMLElement} container Wrapper of the filter dropdowns.
  */
-function setUpFigureFilters(container) {
+export function setUpFigureFilters(container) {
 	const figureSelect = document.getElementById(
 		'graphic-data-transfer-item-figure'
 	);
@@ -250,7 +250,7 @@ function setUpFigureFilters(container) {
  * About options when exporting spreadsheets, are disabled so they are not
  * submitted.
  */
-function updateVisibility() {
+export function updateVisibility() {
 	const scopeInput =
 		form.querySelector('[name="scope"]:checked') ||
 		form.querySelector('[name="scope"]');
@@ -287,7 +287,7 @@ function updateVisibility() {
  * Sync each group's "select everything" checkbox (checked, unchecked or
  * mixed) and the count of selected items.
  */
-function updateTreeState() {
+export function updateTreeState() {
 	form.querySelectorAll(TREE_GROUP_SELECTOR).forEach((group) => {
 		const inputs = group.querySelectorAll('input[name="post_ids[]"]');
 		const checked = group.querySelectorAll(
@@ -313,7 +313,7 @@ function updateTreeState() {
 /**
  * Ask the server what the current selection would export and render it.
  */
-async function runPreview() {
+export async function runPreview() {
 	const body = new FormData(form);
 	body.set('action', 'graphic_data_transfer_preview');
 
@@ -351,7 +351,7 @@ async function runPreview() {
  *
  * @param {string} message Error message.
  */
-function renderError(message) {
+export function renderError(message) {
 	output.replaceChildren(notice('error', message));
 }
 
@@ -360,7 +360,7 @@ function renderError(message) {
  *
  * @param {ExportSummary} summary Preview data.
  */
-function renderSummary(summary) {
+export function renderSummary(summary) {
 	const parts = [];
 
 	const spreadsheets = summary.format === 'tsv';
@@ -489,7 +489,7 @@ function renderSummary(summary) {
  * @param {string} text Item text.
  * @return {HTMLLIElement} List item.
  */
-function listItem(text) {
+export function listItem(text) {
 	const li = document.createElement('li');
 	li.textContent = text;
 	return li;
@@ -502,7 +502,7 @@ function listItem(text) {
  * @param {string} message Notice text.
  * @return {HTMLDivElement} Notice element.
  */
-function notice(type, message) {
+export function notice(type, message) {
 	const div = document.createElement('div');
 	div.className = 'notice inline notice-' + type;
 	const p = document.createElement('p');
@@ -518,7 +518,7 @@ function notice(type, message) {
  * @param {Array<Array<string|Node>>} rows    Cell text (or content) per row.
  * @return {HTMLTableElement} Table element.
  */
-function table(headers, rows) {
+export function table(headers, rows) {
 	const tableEl = document.createElement('table');
 	tableEl.className = 'widefat striped';
 	const headRow = tableEl.createTHead().insertRow();
@@ -613,7 +613,7 @@ function table(headers, rows) {
  *
  * @param {HTMLElement} section Import section element.
  */
-function setUpImport(section) {
+export function setUpImport(section) {
 	const fileInput = document.getElementById(
 		'graphic-data-transfer-import-file'
 	);
@@ -1204,7 +1204,7 @@ function setUpImport(section) {
  * @param {ImportPlan} plan Dry-run report.
  * @return {{element: HTMLElement|null, problems: HTMLElement, getChoices: function(): {update: number[], terms: number[]}}} Controls, problems and a reader for the choices.
  */
-function existingChooser(plan) {
+export function existingChooser(plan) {
 	const problems = document.createElement('div');
 	const matched = plan.items.filter((item) => item.action === 'copy');
 	const selects = new Map();
@@ -1394,7 +1394,7 @@ function existingChooser(plan) {
  * @param {ImportPlan} plan Dry-run report.
  * @return {{element: HTMLElement, getChoices: function(): {links: Object<string, number>, tabs: Object<string, number>}}} Controls and a reader for the choices.
  */
-function linkChooser(plan) {
+export function linkChooser(plan) {
 	const element = document.createElement('div');
 	const targets = new Map(plan.links.map((target) => [target.key, target]));
 	const optionsById = {};
@@ -1658,7 +1658,7 @@ function linkChooser(plan) {
  * @param {Array<{from_type: string, from_title: string}>} uses Items.
  * @return {string} Description.
  */
-function usedBy(uses) {
+export function usedBy(uses) {
 	const names = [
 		...new Set(
 			uses.map(
@@ -1681,7 +1681,7 @@ function usedBy(uses) {
  * @param {{built: number, failed: Array<{title: string, message: string}>}} result Outcome.
  * @return {HTMLElement[]} Notices.
  */
-function describeBuild(result) {
+export function describeBuild(result) {
 	const parts = [];
 	if (result.built) {
 		parts.push(
@@ -1725,7 +1725,7 @@ function describeBuild(result) {
  *
  * @param {HTMLElement} section Panel element.
  */
-function setUpRebuild(section) {
+export function setUpRebuild(section) {
 	const nonce = section.dataset.nonce;
 	const statusLine = document.getElementById(
 		'graphic-data-transfer-rebuild-status'
@@ -1808,7 +1808,7 @@ function setUpRebuild(section) {
  * @param {string} text Link text.
  * @return {HTMLAnchorElement|Text} Link, or plain text without a URL.
  */
-function link(href, text) {
+export function link(href, text) {
 	if (!href) {
 		return document.createTextNode(text);
 	}
@@ -1823,7 +1823,7 @@ function link(href, text) {
  *
  * @return {HTMLParagraphElement} Paragraph.
  */
-function reloadLink() {
+export function reloadLink() {
 	const p = document.createElement('p');
 	p.append(link(window.location.href, 'Refresh the page'));
 	p.append(' to see this import in the history, where it can be undone.');

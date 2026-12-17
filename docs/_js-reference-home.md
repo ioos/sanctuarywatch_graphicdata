@@ -4,7 +4,7 @@ This page is generated automatically: edit `docs/_js-reference-home.md` and the 
 
 ## What's here
 
-Each page is one ES module, named by its path in `plugins/graphic_data_plugin/`. The menu groups them by folder:
+Each page is one ES module, named by its path in `plugins/graphic_data_plugin/` (or, for the theme, `theme/` and its path in `themes/graphic_data_theme/`). The menu groups them by folder:
 
 | Folder | Modules |
 |:--|:--|
@@ -12,20 +12,15 @@ Each page is one ES module, named by its path in `plugins/graphic_data_plugin/`.
 | `includes/modals/js/` | Drawing a Modal and its tabs (`modal-render`). |
 | `includes/figures/js/` | Drawing Figures (`figure-render`), the info bar under each Figure and the image viewer. |
 | `includes/figures/js/interactive/` | One module per interactive figure type (Plotly bar and line charts, Tabulator tables, Leaflet maps, image carousels and comparison sliders), each with a `*-settings` module for its edit-screen controls, plus the shared Plotly helpers and the Evaluation Period panel. |
-| `admin/js/` | Edit-screen helpers (`utility`), the Preview and Publish buttons, and the standalone figure HTML generator shared with Content Transfer (`figure-html`, `figure-html-build`). |
+| `admin/js/` | The edit-screen scripts for each content type (`admin-scene`, `admin-modal`, `admin-figure` and so on) and their helpers (`utility`), the Preview and Publish buttons, the Content Transfer page, and the standalone figure HTML generator (`figure-html`, `figure-html-build`). |
 | `blocks/` | The editor blocks' React components and front-end helpers. |
+| `theme/` | The theme's Scene page script (`theme/assets/js/script`). |
 
 Most modules are loaded in the browser under an `@graphic-data/...` import name, registered in PHP with `wp_register_script_module()`. The names are mapped to files in `plugins/graphic_data_plugin/jsconfig.json`.
 
-## What's not here
+## Scripts
 
-TypeDoc documents what a module **exports**. Scripts that export nothing don't get a page, because their functions are only used inside the file. These include:
-
-- the edit-screen scripts for each content type (`admin/js/admin-scene.js`, `admin-modal.js`, `admin-figure.js` and so on), the Content Transfer and Site Checker pages, and other admin scripts;
-- the theme's scripts in `themes/graphic_data_theme/assets/js/` (the Scene page's entry script, search dialog and analytics tags);
-- each block's `index.js`, which only registers the block.
-
-Read those files directly; most start with a comment that explains what they do.
+TypeDoc documents what a module **exports**. JavaScript files that export nothing are listed on the {@link Scripts | Scripts} page instead: the plain scripts loaded with `wp_enqueue_script()` (for example the Figure Reports, Create SVG and Site Checker pages), each block's `index.js` and `view.js`, and the theme's scripts. For each file it shows the description at the top of the file, the PHP or `block.json` that loads it, and its top-level functions.
 
 ## Keeping it up to date
 

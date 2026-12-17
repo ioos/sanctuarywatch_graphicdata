@@ -21,6 +21,7 @@ on:
       - '.phpdoc/**'
       - 'typedoc.config.mjs'
       - 'typedoc-plugin-graphic-data.mjs'
+      - 'typedoc-scripts-page.mjs'
       - 'tsconfig.checkjs.json'
       - 'docs/_js-reference-home.md'
       - 'package-lock.json'

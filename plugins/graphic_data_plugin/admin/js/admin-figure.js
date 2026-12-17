@@ -19,7 +19,7 @@ moveTitleIntoFormFields(
 
 runAdminFigures();
 
-function runAdminFigures() {
+export function runAdminFigures() {
 	groupFigureTitleFormatting();
 	displayCorrectImageField();
 	redText();
@@ -409,7 +409,7 @@ function runAdminFigures() {
 	checkIfFileExistsAndLoadJson();
 }
 
-function groupFigureTitleFormatting() {
+export function groupFigureTitleFormatting() {
 	const titleRow = document
 		.querySelector('input[name="figure_title"]')
 		?.closest('.exopite-sof-field');

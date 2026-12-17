@@ -30,7 +30,7 @@ if (panel) {
  *
  * @param {HTMLElement} notice Notice holding the nonce and the figures.
  */
-async function buildTutorialFigures(notice) {
+export async function buildTutorialFigures(notice) {
 	const figures = JSON.parse(notice.dataset.figures || '[]');
 	const status = notice.querySelector(
 		'.graphic-data-tutorial-figures__status'
