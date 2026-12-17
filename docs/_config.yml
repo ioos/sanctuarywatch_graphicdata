@@ -1,43 +1,100 @@
 # Site settings
 title: Graphic Data
 description: >-
-  Documentation for the Graphic Data WordPress plugin and theme. Graphic Data is a platform for displaying graphics and data in fascinating ways.
-
-# Build settings
-markdown: kramdown
-theme: minima
-plugins:
-  - jekyll-feed          # RSS feed for updates
-  - jekyll-sitemap       # Help search engines
-  - jekyll-seo-tag       # Better SEO
+  Documentation for the Graphic Data WordPress plugin and theme. Graphic Data
+  combines artwork with data in clickable scenes, modal windows and interactive figures.
 
 # GitHub Pages settings
 baseurl: "/sanctuarywatch_graphicdata"
 url: "https://ioos.github.io"
 
-# Markdown settings
+# Theme: Just the Docs (https://just-the-docs.com), loaded as a remote theme so
+# that the standard GitHub Pages build works without a Gemfile.
+remote_theme: just-the-docs/just-the-docs@v0.10.1
+color_scheme: light
+logo: "/assets/images/graphic-data-logo.png"
+
+plugins:
+  - jekyll-remote-theme
+  - jekyll-seo-tag
+  - jekyll-sitemap
+  - jekyll-redirect-from
+  - jekyll-include-cache
+
+markdown: kramdown
 kramdown:
   syntax_highlighter: rouge
-  syntax_highlighter_opts:
-    block:
-      line_numbers: true
 
+# Search
+search_enabled: true
+search:
+  heading_level: 2
+  previews: 3
+  preview_words_before: 5
+  preview_words_after: 10
+  button: true
 
-# Navigation 
-header_pages:
-  - index.md
-  - whats-new-2026/issue-1.html
-  - installation.md
-  - instance_types/instance_types.md
-  - instances/instance_fields.md
-  - scenes/scene_fields.md
-  - creating_svg_files/creating_svg_files.md
-  - modals/modal_fields.md
-  - figures/figure_fields.md
-  - figures/figure_types.md
-  - figures/interactive_figures.md
-  - development/development.md
-  - function_documentation.md
+# Header links (top right)
+aux_links:
+  "Try the demo":
+    - "https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/ioos/sanctuarywatch_graphicdata/refs/heads/main/blueprint.json"
+  "GitHub":
+    - "https://github.com/ioos/sanctuarywatch_graphicdata"
+aux_links_new_tab: true
+
+# Links at the bottom of the navigation sidebar
+nav_external_links:
+  - title: "What's new (newsletter)"
+    url: "https://ioos.github.io/sanctuarywatch_graphicdata/whats-new-2026/issue-1.html"
+  - title: Releases
+    url: "https://github.com/ioos/sanctuarywatch_graphicdata/releases"
+
+back_to_top: true
+back_to_top_text: "Back to top"
+
+heading_anchors: true
+
+footer_content: >-
+  Graphic Data is open source software developed for
+  <a href="https://sanctuarywatch.ioos.us/">Sanctuary Watch</a>.
+  Questions or suggestions? Open an
+  <a href="https://github.com/ioos/sanctuarywatch_graphicdata/issues">issue on GitHub</a>.
+
+gh_edit_link: true
+gh_edit_link_text: "Edit this page on GitHub"
+gh_edit_repository: "https://github.com/ioos/sanctuarywatch_graphicdata"
+gh_edit_branch: "main"
+gh_edit_source: docs
+gh_edit_view_mode: "tree"
+
+# Callouts: {: .note }, {: .tip }, {: .warning }, {: .important }
+callouts_level: quiet
+callouts:
+  note:
+    title: Note
+    color: blue
+  tip:
+    title: Tip
+    color: green
+  important:
+    title: Important
+    color: purple
+  warning:
+    title: Warning
+    color: red
+
+mermaid:
+  version: "10.9.1"
+
 # Exclude files from processing
 exclude:
   - training_images/
+  - whats-new-2026/README.md
+
+# Give every Markdown page the theme layout. (GitHub Pages would add it anyway;
+# setting it here keeps local builds the same.)
+defaults:
+  - scope:
+      path: ""
+    values:
+      layout: default

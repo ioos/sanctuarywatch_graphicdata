@@ -1,6 +1,7 @@
 ---
-layout: page
-title: Function Documentation
+title: Function documentation
+parent: Developers
+nav_order: 2
 permalink: /function_documentation.html
 ---
 
