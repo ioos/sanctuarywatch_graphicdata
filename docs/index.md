@@ -19,7 +19,7 @@ Graphic Data is an open-source WordPress plugin and theme for combining artwork 
 
 ![The front page of the Graphic Data demo site, with two Instance tiles under the heading First Instance Type]({{ '/assets/images/front-page.jpg' | relative_url }})
 
-Graphic Data is built for small-yet-mighty organizations that have big website ambitions but not necessarily big website capacity. It powers [Sanctuary Watch](https://sanctuarywatch.ioos.us/), which presents condition reports for the National Marine Sanctuary System.
+Graphic Data is built for small-yet-mighty organizations that have big website ambitions but not necessarily big website capacity. It powers [Sanctuary Watch](https://sanctuarywatch.ioos.us/), which reports conditions for the National Marine Sanctuary System.
 
 ## What you can build
 
