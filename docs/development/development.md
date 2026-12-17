@@ -1,4 +1,13 @@
-# Development
+---
+title: Development setup
+parent: Developers
+nav_order: 1
+permalink: /development/development.html
+redirect_from:
+  - /graphic_data_development/graphic_data_development.html
+---
+
+# Development setup
 
 This guide is intended for those interested in Graphic Data development. It provides an on-ramp for setting up the environment that you will need to be involved with Graphic Data development in a WordPress environment that is installed locally.
 

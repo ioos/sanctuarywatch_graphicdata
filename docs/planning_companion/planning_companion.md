@@ -1,6 +1,7 @@
 ---
-layout: page
-title: Planning Companion
+title: Planning companion
+parent: Getting started
+nav_order: 4
 permalink: /planning-companion/
 ---
 
@@ -12,7 +13,7 @@ permalink: /planning-companion/
 
 ## Page 1 — Title Slide
 
-![Page 1 – Title Slide](Condition_Tracking_Tool_staging_companion_images/page-01.jpg)
+![Page 1 – Title Slide]({{ '/planning_companion/Condition_Tracking_Tool_staging_companion_images/page-01.jpg' | relative_url }})
 
 This user guide contains screenshots, terminology and instructions to help teams edit and augment content in the staging spreadsheets.
 
@@ -27,7 +28,7 @@ Questions or comments about this user guide should be directed to:
 
 ## Page 2 — Sanctuary Watch Organization Hierarchy (Overview)
 
-![Page 2 – Organization Hierarchy (simple)](Condition_Tracking_Tool_staging_companion_images/page-02.jpg)
+![Page 2 – Organization Hierarchy (simple)]({{ '/planning_companion/Condition_Tracking_Tool_staging_companion_images/page-02.jpg' | relative_url }})
 
 Organization of each Graphic Data instance starts with an **overview scene** (containing clickable icons). **Icons** in an **overview scene** lead to **thematic scenes** (habitat or other). Icons in a **thematic scene** lead to **modals**, and **modals** with **tabs** contain **figures**.
 
@@ -54,7 +55,7 @@ Overview Scene
 
 ## Page 3 — Sanctuary Watch Organization Hierarchy (Detailed)
 
-![Page 3 – Organization Hierarchy (detailed)](Condition_Tracking_Tool_staging_companion_images/page-03.jpg)
+![Page 3 – Organization Hierarchy (detailed)]({{ '/planning_companion/Condition_Tracking_Tool_staging_companion_images/page-03.jpg' | relative_url }})
 
 Organization of each Graphic Data instance starts with an **overview scene** (containing clickable icons). **Icons** in an **overview scene** lead to **thematic scenes** (habitat or other). Icons in a **thematic scene** lead to **modals**, and **modals** with **tabs** contain **figures**.
 
@@ -77,7 +78,7 @@ There is an alternative where an icon in an **overview scene** leads directly to
 
 ## Page 4 — Overview Scene Example: NMSAS Overview
 
-![Page 4 – Overview Scene Example: NMSAS Overview](Condition_Tracking_Tool_staging_companion_images/page-05.jpg)
+![Page 4 – Overview Scene Example: NMSAS Overview]({{ '/planning_companion/Condition_Tracking_Tool_staging_companion_images/page-05.jpg' | relative_url }})
 
 ### Component Descriptions
 
@@ -96,7 +97,7 @@ There is an alternative where an icon in an **overview scene** leads directly to
 
 ## Page 5 — Thematic Scene Example: NMSAS Ocean Conditions
 
-![Page 5 – Thematic Scene Example: NMSAS Ocean Conditions](Condition_Tracking_Tool_staging_companion_images/page-06.jpg)
+![Page 5 – Thematic Scene Example: NMSAS Ocean Conditions]({{ '/planning_companion/Condition_Tracking_Tool_staging_companion_images/page-06.jpg' | relative_url }})
 
 ### Component Descriptions
 
@@ -115,7 +116,7 @@ There is an alternative where an icon in an **overview scene** leads directly to
 
 ## Page 6 — Clickable Icon List Options
 
-![Page 6 – Clickable Icon List Options](Condition_Tracking_Tool_staging_companion_images/page-07.jpg)
+![Page 6 – Clickable Icon List Options]({{ '/planning_companion/Condition_Tracking_Tool_staging_companion_images/page-07.jpg' | relative_url }})
 
 There are three display options for the clickable icon list on the right side of a scene:
 
@@ -132,7 +133,7 @@ Icons are grouped under collapsible/expandable section headers (e.g., HABITAT, H
 
 ## Page 7 — Sanctuary Watch Content Guidelines: Scene
 
-![Page 7 – Content Guidelines - Scene](Condition_Tracking_Tool_staging_companion_images/page-08.jpg)
+![Page 7 – Content Guidelines - Scene]({{ '/planning_companion/Condition_Tracking_Tool_staging_companion_images/page-08.jpg' | relative_url }})
 
 ### More Info Link and Other Hyperlinks Requirements
 
@@ -152,7 +153,7 @@ Icons are grouped under collapsible/expandable section headers (e.g., HABITAT, H
 
 ## Page 8 — Modal Example
 
-![Page 8 – Modal Example](Condition_Tracking_Tool_staging_companion_images/page-09.jpg)
+![Page 8 – Modal Example]({{ '/planning_companion/Condition_Tracking_Tool_staging_companion_images/page-09.jpg' | relative_url }})
 
 ### Component Descriptions
 
@@ -169,7 +170,7 @@ Icons are grouped under collapsible/expandable section headers (e.g., HABITAT, H
 
 ## Page 9 — Modal Tab in Staging Spreadsheet
 
-![Page 9 – Modal Tab in Staging Spreadsheet](Condition_Tracking_Tool_staging_companion_images/page-10.jpg)
+![Page 9 – Modal Tab in Staging Spreadsheet]({{ '/planning_companion/Condition_Tracking_Tool_staging_companion_images/page-10.jpg' | relative_url }})
 
 | Field | Column | Guidelines |
 |---|---|---|
@@ -187,7 +188,7 @@ Icons are grouped under collapsible/expandable section headers (e.g., HABITAT, H
 
 ## Page 10 — Figure Example
 
-![Page 10 – Figure Example](Condition_Tracking_Tool_staging_companion_images/page-11.jpg)
+![Page 10 – Figure Example]({{ '/planning_companion/Condition_Tracking_Tool_staging_companion_images/page-11.jpg' | relative_url }})
 
 > **REMINDER:** Tabs shown in figure examples are a modal component.
 
@@ -205,7 +206,7 @@ Icons are grouped under collapsible/expandable section headers (e.g., HABITAT, H
 
 ## Page 11 — Figures Tab in Staging Spreadsheet
 
-![Page 11 – Figures Tab in Staging Spreadsheet](Condition_Tracking_Tool_staging_companion_images/page-12.jpg)
+![Page 11 – Figures Tab in Staging Spreadsheet]({{ '/planning_companion/Condition_Tracking_Tool_staging_companion_images/page-12.jpg' | relative_url }})
 
 | Field | Column | Guidelines |
 |---|---|---|
@@ -227,7 +228,7 @@ Icons are grouped under collapsible/expandable section headers (e.g., HABITAT, H
 
 ## Page 12 — Static Figure Requirements
 
-![Page 12 – Static Figure Requirements](Condition_Tracking_Tool_staging_companion_images/page-13.jpg)
+![Page 12 – Static Figure Requirements]({{ '/planning_companion/Condition_Tracking_Tool_staging_companion_images/page-13.jpg' | relative_url }})
 
 - Static graphs and maps are usually the same or similar to those used in a site's Condition Report.
 - Follow **Condition Report Figure Guidelines** so that figures can be easily exported for use in future reports.
@@ -247,7 +248,7 @@ Icons are grouped under collapsible/expandable section headers (e.g., HABITAT, H
 
 ## Page 13 — Data Requirements for Interactive Figures *(in progress)*
 
-![Page 13 – Data Requirements for Interactive Figures](Condition_Tracking_Tool_staging_companion_images/page-14.jpg)
+![Page 13 – Data Requirements for Interactive Figures]({{ '/planning_companion/Condition_Tracking_Tool_staging_companion_images/page-14.jpg' | relative_url }})
 
 **Interactive figure type 1:** Time series data to be plotted as lines *(other figure types to be added)*
 
@@ -266,7 +267,7 @@ Icons are grouped under collapsible/expandable section headers (e.g., HABITAT, H
 
 ## Page 14 — In-text Citation Recommendations: Short Figure Caption
 
-![Page 14 – In-text Citation: Short Figure Caption](Condition_Tracking_Tool_staging_companion_images/page-15.jpg)
+![Page 14 – In-text Citation: Short Figure Caption]({{ '/planning_companion/Condition_Tracking_Tool_staging_companion_images/page-15.jpg' | relative_url }})
 
 - In-text citation is **not required** for the short figure caption.
 - If there is an image/photo credit, **italicize** it on a second line.
@@ -281,7 +282,7 @@ Icons are grouped under collapsible/expandable section headers (e.g., HABITAT, H
 
 ## Page 15 — In-text Citation Recommendations: Long Figure Caption
 
-![Page 15 – In-text Citation: Long Figure Caption](Condition_Tracking_Tool_staging_companion_images/page-16.jpg)
+![Page 15 – In-text Citation: Long Figure Caption]({{ '/planning_companion/Condition_Tracking_Tool_staging_companion_images/page-16.jpg' | relative_url }})
 
 ### If No DOI Is Available
 
@@ -305,7 +306,7 @@ Include an **APA style in-text citation** and **hyperlink** to the reference.
 
 ## Page 16 — Staging Spreadsheet: A Collaborative Workspace
 
-![Page 16 – Staging Spreadsheet Overview](Condition_Tracking_Tool_staging_companion_images/page-17.jpg)
+![Page 16 – Staging Spreadsheet Overview]({{ '/planning_companion/Condition_Tracking_Tool_staging_companion_images/page-17.jpg' | relative_url }})
 
 The staging spreadsheet is a collaborative workspace for drafting and reviewing content.
 
@@ -320,7 +321,7 @@ The staging spreadsheet is a collaborative workspace for drafting and reviewing 
 
 ## Page 17 — Transferring Content to WordPress
 
-![Page 17 – Transferring to WordPress](Condition_Tracking_Tool_staging_companion_images/page-18.jpg)
+![Page 17 – Transferring to WordPress]({{ '/planning_companion/Condition_Tracking_Tool_staging_companion_images/page-18.jpg' | relative_url }})
 
 Once content is reviewed, you are ready to transfer it to the **WordPress content management system** — an easy to use set of web forms.
 
@@ -337,7 +338,7 @@ Once content is reviewed, you are ready to transfer it to the **WordPress conten
 
 ## Page 18 — Interactive Figures: Time Series CSV Format Requirements
 
-![Page 18 – Interactive Figures: Time Series CSV Format](Condition_Tracking_Tool_staging_companion_images/page-19.jpg)
+![Page 18 – Interactive Figures: Time Series CSV Format]({{ '/planning_companion/Condition_Tracking_Tool_staging_companion_images/page-19.jpg' | relative_url }})
 
 ### Column Structure
 
@@ -368,7 +369,7 @@ date_yyyy   Whales  Dolphins  Length(m)  WhalesMean  WhalesStdDev  WhalesSymmetr
 
 ## Page 19 — Interactive Figures: Example 1 — Simple Line Graph (Form)
 
-![Page 19 – Interactive Figures: Example 1 (Form)](Condition_Tracking_Tool_staging_companion_images/page-20.jpg)
+![Page 19 – Interactive Figures: Example 1 (Form)]({{ '/planning_companion/Condition_Tracking_Tool_staging_companion_images/page-20.jpg' | relative_url }})
 
 ### Form Settings for a Simple Line Graph with 2 Lines
 
@@ -410,7 +411,7 @@ date_yyyy   Whales  Dolphins  Length(m)  WhalesMean  WhalesStdDev  WhalesSymmetr
 
 ## Page 20 — Interactive Figures: Example 1 — Simple Line Graph (Output)
 
-![Page 20 – Interactive Figures: Example 1 (Output)](Condition_Tracking_Tool_staging_companion_images/page-21.jpg)
+![Page 20 – Interactive Figures: Example 1 (Output)]({{ '/planning_companion/Condition_Tracking_Tool_staging_companion_images/page-21.jpg' | relative_url }})
 
 The resulting chart shows a Plotly interactive time series line graph with:
 
@@ -424,7 +425,7 @@ The resulting chart shows a Plotly interactive time series line graph with:
 
 ## Page 21 — Interactive Figures: Example 2 — Mean Line with Error Bars (Form)
 
-![Page 21 – Interactive Figures: Example 2 (Form)](Condition_Tracking_Tool_staging_companion_images/page-22.jpg)
+![Page 21 – Interactive Figures: Example 2 (Form)]({{ '/planning_companion/Condition_Tracking_Tool_staging_companion_images/page-22.jpg' | relative_url }})
 
 ### Form Settings for a Single Mean Line with Error Bars, Mean Line, and St. Deviation Lines
 
@@ -462,7 +463,7 @@ The resulting chart shows a Plotly interactive time series line graph with:
 
 ## Page 22 — Interactive Figures: Example 2 — Mean Line with Error Bars (Output)
 
-![Page 22 – Interactive Figures: Example 2 (Output)](Condition_Tracking_Tool_staging_companion_images/page-23.jpg)
+![Page 22 – Interactive Figures: Example 2 (Output)]({{ '/planning_companion/Condition_Tracking_Tool_staging_companion_images/page-23.jpg' | relative_url }})
 
 The resulting chart shows:
 

@@ -1,0 +1,40 @@
+---
+title: Developers
+nav_order: 7
+has_children: true
+permalink: /developers/
+---
+
+# Developers
+{: .no_toc }
+
+Graphic Data is open source. The code is on [GitHub](https://github.com/ioos/sanctuarywatch_graphicdata), where you can report issues and contribute changes.
+{: .fs-5 .fw-300 }
+
+## The code
+
+The repository holds the WordPress `wp-content` folder:
+
+| Folder | Contents |
+|:--|:--|
+| `plugins/graphic_data_plugin/` | The plugin: content types, edit screens, figure rendering, blocks, admin tools. |
+| `themes/graphic_data_theme/` | The theme: front page, Scene and Modal display, navigation, footer, Customizer options. |
+| `docs/` | This documentation site, built by GitHub Pages with [Just the Docs](https://just-the-docs.com/). |
+
+Figures are drawn with [Plotly](https://plotly.com/javascript/) (charts), [Tabulator](https://tabulator.info/) (tables) and [Leaflet](https://leafletjs.com/) (maps).
+
+## Building and checking
+
+From `plugins/graphic_data_plugin/`, build the editor blocks with `npm run build:insert-figure`, `build:insert-scene`, `build:insert-modal` and `build:insert-instance` (or `start:…` to watch for changes). The Figure and Scene blocks bundle the figure-rendering code, so rebuild them after changing it.
+
+From the repository root, `npm run lint:all` runs the JavaScript, CSS and type checks that are also part of the *Code Quality* GitHub Action.
+
+## In this section
+
+| Page | |
+|:--|:--|
+| [Development setup]({{ '/development/development.html' | relative_url }}) | Set up a local WordPress environment with Local, VS Code and Xdebug. |
+| [Function documentation]({{ '/function_documentation.html' | relative_url }}) | Reference for the plugin's and theme's PHP classes and functions. |
+
+{: .tip }
+To try Graphic Data without installing anything, open the [demo in WordPress Playground]({{ '/tutorial/' | relative_url }}). The `blueprint.json` at the repository root defines it.

@@ -1,49 +1,59 @@
 ---
-layout: page
-title: Creating the images 
+title: Creating SVG illustrations
+parent: Building a site
+nav_order: 3
 permalink: /creating_svg_files/
 ---
 
-# Creating an .svg file for use in Graphic Data #
+# Creating SVG illustrations
+{: .no_toc }
 
-Scalable Vector Graphics files (.svg files or SVG files) are vector-based images ending in .svg that will be set up specifically to allow the individual components of the SVG image to be responsive objects that are highlighted when a mouse hovers over them. This is a core feature of Graphic Data. In the context of Graphic Data, where there are Instances, Scenes, Modals, and Figures; .svg files are the "Scene" and provide access to either other Scenes (also with .svg files using the method below), or modal windows (Modals) that contain figures that are interactive, images, or code.
+Every [Scene]({{ '/scenes/' | relative_url }}) is built on an illustration in SVG (Scalable Vector Graphics) format. Graphic Data makes parts of the illustration clickable, so the file has to be organized in a particular way: the clickable **icons** must sit in a layer named `icons`, each in its own named group. This page explains that structure and how to produce it in Adobe Illustrator or Inkscape.
+{: .fs-5 .fw-300 }
 
+1. TOC
+{:toc}
 
-Hierarchy: **Instance Type → Instances → <span style="color:red;">Scenes(We are Here)</span> → Modals → Figures**.
-
-
-Here we provide instructions for two vector graphics packages: 
-- <a href="https://www.adobe.com/products/illustrator.html" target="_blank">Adobe Illustrator (.ai)</a> (requires a paid subscription)
-- <a href="https://inkscape.org/" target="_blank">Inkscape (.svg)</a> (free)
-
-
-## Download the Example Files ##
-For this tutorial, you will need to download and expand the .zip file which contains the example files. This. zip file  provides a full working example that you can fiddle around with. We will be referring to this folder extensively in this guide and you can download a .zip file containing and example [here](https://github.com/ioos/sanctuarywatch/blob/robbiebranch/docs/creating_svg_files/creating_svg_files.zip) (click the down facing arrow on the right side of the page), Then, unzip or extract the files from the .zip file after it has been downloaded.
-
-
-## Working Example ##
-You can see a working example of a different file created using this method in action as a finished product <a href="https://sanctuarywatch.ioos.us/american-samoa/overview/" target="_blank">here</a>
-
-
-&nbsp;
 ---
-&nbsp;
-## Fields Covered:
-- [4.1 Adobe Illustrator](#41-adobe-illustrator)
-    - [4.1.1 Layer organization](#411-layer-organization)
-    - [4.1.2 Dealing with raster-based elements](#412-dealing-with-raster-based-elements#)
-    - [4.1.3 Saving The Image](#413-saving-the-image)
-    - [4.1.4 Special considerations in Illustrator](#414-special-considerations-in-illustrator)
-- [4.2 Inkscape SVGs](#42-inkscape)
-    - [4.2.1 Layer organization](#421-layer-organization)
-    - [4.2.2 Editing The Layer's XML](#422-editing-the-layer-xml)
-    - [4.2.3 Dealing with raster-based elements](#423-dealing-with-raster-based-elements)
-    - [4.2.4 Saving The Image](#424-saving-the-image)
 
+## How a Graphic Data SVG is organized
 
-&nbsp;
+| Layer | Required | Contents |
+|:--|:--|:--|
+| `icons` | Yes | One group per clickable icon. Each group's name (for example `Interactive-Bar-Chart`) is the icon name you choose when you create its [Modal]({{ '/modals/' | relative_url }}). |
+| `text` | No | Labels and captions that visitors can show or hide with the Scene's [Text Toggle]({{ '/scenes/#illustration-options' | relative_url }}). |
+| `mobile` | No | Separate versions of the icons for the phone layout's button grid. |
+| Background layers | No | Everything else: the artwork that isn't clickable. |
+
+Icon names may contain only letters, numbers, dashes and underscores, and must be unique within the file. When you upload the SVG to a Scene, Graphic Data checks that it is a valid SVG with an `icons` layer.
+
+## The Create SVG tool
+
+The quickest way to get a correctly structured file is to let Graphic Data build one. Go to **Tools → Create SVG** in the dashboard.
+
+![The Create SVG tool, with the SVG Title, text layer and number of icons controls]({{ '/assets/images/create-svg.png' | relative_url }})
+
+1. Enter an **SVG Title**.
+2. Choose whether the SVG should contain a **text layer**.
+3. Set the **Number of clickable icons** and name each one. For each icon you can also choose whether it has a separate mobile version.
+4. Select **Preview SVG** to check it, then **Download SVG**.
+5. Open the file in Illustrator or Inkscape. Keep its layers and groups, but replace the placeholder artwork with your own.
+
+The tutorial's **Example Scene 1 (Default)** uses an illustration made with this tool, and **Example Scene 3 (Space)** shows the same structure with finished artwork.
+
+The rest of this page explains the structure in detail, for when you're preparing an illustration yourself or adapting an existing one.
+
+## Download the example files
+
+Download [creating_svg_files.zip](https://github.com/ioos/sanctuarywatch_graphicdata/raw/main/docs/creating_svg_files/creating_svg_files.zip) and unzip it. It contains a complete working example in both formats, which this guide refers to throughout:
+
+- `test-image-AdobeIllustrator.ai` and `test-image-AdobeIllustrator.svg` for Adobe Illustrator (paid);
+- `test-image-inkscape.svg` for [Inkscape](https://inkscape.org/) (free).
+
+To see a finished illustration made this way, visit the [American Samoa overview on Sanctuary Watch](https://sanctuarywatch.ioos.us/american-samoa/overview/).
+
 ---
-&nbsp;
+
 ## 4.1 Adobe Illustrator ##
 
 This guide assumes you have a basic knowledge of using Illustrator (<a href="https://www.adobe.com/learn/illustrator" target="_blank">here is a great series of tutorials</a>). In particular, you’ll need to understand how "layers" work in Illustrator (<a href="https://helpx.adobe.com/illustrator/using/layers.html" target="_blank">and here’s a tutorial for that</a>). 
@@ -83,7 +93,7 @@ If you don't see "Layers", use this access path: *Top Navigation Bar > Windows >
 
     **When creating text, be sure to use a <a href="https://www.w3schools.com/cssref/css_websafe_fonts.php" target="_blank">web-safe font</a> to ensure that your text displays correctly in a web browser.** 
 
-    In the Layers panel, after we click ">" to expand the "text" layer, we can see that this layer contains several elements denoted by <Group>:
+    In the Layers panel, after we click ">" to expand the "text" layer, we can see that this layer contains several elements denoted by `<Group>`:
      - ![Illustrator3](images/image3-illustrator.png)
 
     There are three essential things here:
@@ -196,7 +206,7 @@ One dead give-away that an image is raster-based is if the file is saved in a ra
 
     .tiff (Tag Image File Format)
 
-Checking the file extension isn’t a fool-proof system though. Just because an image is saved in some other format than those above doesn’t mean that it isn’t a raster-based image. So, how can you know for sure? Well, open the image up in Illustrator and take a close look at the Layer panel. If the image is raster-based, it will say <Image> under the appropriate layer (be sure to click the arrow just to the left of the layer name to see what it contains). See below for an example:
+Checking the file extension isn’t a fool-proof system though. Just because an image is saved in some other format than those above doesn’t mean that it isn’t a raster-based image. So, how can you know for sure? Well, open the image up in Illustrator and take a close look at the Layer panel. If the image is raster-based, it will say `<Image>` under the appropriate layer (be sure to click the arrow just to the left of the layer name to see what it contains). See below for an example:
 
 ![Illustrator10](images/image10-illustrator.png)
 
@@ -334,7 +344,7 @@ In order for the Graphic Data image to behave properly, you will need to edit th
 
 Let’s zoom in on these panels for the image inkscape_example.svg:
 
-![Inkscape17](images/image17-inkscape.png.png)
+![Inkscape17](images/image17-inkscape.png)
 
 For each of your layers:
 
