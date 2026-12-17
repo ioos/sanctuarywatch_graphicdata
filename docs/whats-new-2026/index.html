@@ -61,9 +61,9 @@ header{flex-wrap:wrap}.issue{font-size:17px}.issue time{font-size:13px}
 body{font-size:16px}th,td{padding:8px;overflow-wrap:anywhere}.credit{font-size:10px}
 }
 @media(max-width:480px){.issue{text-align:left}.issue time{display:inline;margin-left:8px}.section-head a{letter-spacing:0}}
-.example{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0;font:600 15px system-ui}
-.example span{background:#175a92;color:white;border:2px solid #175a92;border-radius:10px;padding:10px 16px}
-.example span:first-child{background:white;color:#175a92}
+.example{display:flex;flex-wrap:wrap;gap:5px;margin:20px 0;font:400 17px system-ui}
+.example span{background:#f2f2f3;color:#024880;border:2px solid #dee2e6;border-radius:8px;padding:12px 16px}
+.example span:first-child{background:white;color:#03386c;border-color:#03386c;font-weight:600}
 </style>
 <main>Loading the guide…</main>
 <!-- GitHub Pages embeds the Markdown here. LocalWP reads the same file directly. -->
@@ -82,7 +82,7 @@ function block(text) {
     const id = heading[2].toLowerCase().replace(/[^a-z0-9 -]/g,'').replaceAll(' ','-');
     return '<'+tag+' id="'+id+'">'+inline(heading[2])+'</'+tag+'>';
   }
-  if(text.startsWith('Sanctuary Watch will use')) return '<p>'+inline(text)+'</p><div class="example" role="img" aria-label="Example showing Coral bleaching selected beside Coral bleaching curves"><span>Coral bleaching ↓</span><span>Coral bleaching curves</span></div>';
+  if(text.startsWith('Sanctuary Watch will use')) return '<p>'+inline(text)+'</p><div class="example" role="img" aria-label="Example showing Coral bleaching selected beside Coral bleaching curves"><span>Coral bleaching ▾</span><span>Coral bleaching curves</span></div>';
   const photo = text.match(/^!\[([^\]]*)\]\(([\w-]+\.(?:jpg|svg))\)$/) ||
     text.match(/^<img src="phone.jpg" width="300" alt="([^"]+)">$/);
   if (photo) {
