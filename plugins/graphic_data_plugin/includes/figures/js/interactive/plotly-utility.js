@@ -39,6 +39,8 @@ export const PINNED_PLOTLY_MODEBAR_CSS = `
 
 export function pinPlotlyModebar(plot, figurePreview = false) {
 	plot.classList.add(PINNED_PLOTLY_MODEBAR_CLASS);
+	const target = plot.closest('[data-figure-toolbar="compact"]');
+	if (target) target.style.paddingTop = '0.2rem';
 	if (figurePreview) {
 		plot.classList.add('gd-plotly-figure-preview');
 	}
@@ -103,14 +105,17 @@ export function placePlotlyLegend(plot, plotly, legendBelow = false) {
 		const legendBox = plot.querySelector('.legend .bg');
 		const legendHeight = Math.ceil(legendBox?.getBBox().height ?? 0);
 		const modebarHeight = plot.querySelector('.modebar')?.offsetHeight ?? 0;
-		const modebarSpace = Math.max(36, modebarHeight + 12);
+		const toolbarGap = plot.closest('[data-figure-toolbar="compact"]') && modebarHeight
+			? parseFloat(view.getComputedStyle(plot.ownerDocument.documentElement).fontSize) * 0.1
+			: 0;
+		const modebarSpace = Math.max(36, modebarHeight + 12) + toolbarGap;
 		const topMargin =
 			!legendBelow && legendHeight
 				? Math.max(
 						originalTopMargin,
 						modebarSpace + legendHeight + legendGap
 					)
-				: Math.max(originalTopMargin, modebarHeight + legendGap);
+				: Math.max(originalTopMargin, modebarHeight + legendGap) + toolbarGap;
 		const bottomMargin =
 			originalBottomMargin +
 			(legendBelow && legendHeight ? legendHeight + 2 * legendGap : 0);

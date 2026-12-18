@@ -133,7 +133,13 @@ try {
     <footer><a href="${location.hostname==='graphicdata.local'?'https://ioos.github.io/sanctuarywatch_graphicdata/':'../'}">Graphic Data docs</a> ${inline(issue)} · ${inline(period)} <a href="#top">Back to top ↑</a></footer>`;
   if (location.hash) {
     await Promise.allSettled([...document.images].map(img=>img.decode()));
-    document.getElementById(location.hash.slice(1))?.scrollIntoView();
+    const previousLinks = {
+      '#put-topic-tabs-in-reading-order': 'put-tabs-in-reading-order',
+      '#put-topics-in-reading-order': 'put-tabs-in-reading-order',
+      '#switch-topics-with-the-new-buttons': 'switch-between-tabs',
+      '#choose-topics-with-buttons-or-classic-tabs': 'switch-between-tabs'
+    };
+    document.getElementById(previousLinks[location.hash] || location.hash.slice(1))?.scrollIntoView();
   }
 } catch {
   main.innerHTML='<a href="README.md">Open the Markdown guide</a>';
