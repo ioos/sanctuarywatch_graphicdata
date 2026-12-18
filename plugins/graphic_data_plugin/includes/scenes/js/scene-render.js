@@ -5,7 +5,7 @@ import {
     visibleModals, setVisibleModals,
     sceneData, setSceneData,
     getSceneData, deviceDetector,
-    isMobile, isTouchscreen, slugify, modalTitleSlug, debounce, hexToRgba,
+    isMobile, isTouchscreen, slugify, decodeHtmlEntities, modalTitleSlug, debounce, hexToRgba,
     getMobileLayer, removeOuterDiv, createAccordionItem
 } from '@graphic-data/scene-shared';
 import { renderModal } from '@graphic-data/modal-render';
@@ -366,7 +366,7 @@ export function mobileHelper(svgElement, iconsArr, mobile_icons) {
 
             const header = document.createElement("div");
             header.classList.add("accordion-header");
-            header.textContent = sectionTitle;
+            header.textContent = decodeHtmlEntities(sectionTitle);
             header.style.cursor = "pointer";
             header.style.padding = "12px";
             header.style.marginRight = "7px";
@@ -474,7 +474,7 @@ export function mobileHelper(svgElement, iconsArr, mobile_icons) {
                             // Add a caption below the icon using childObj data
                             let caption = document.createElement("div");
                             if (childObj[currIcon]) {
-                                caption.innerText = childObj[currIcon].title;
+                                caption.innerText = decodeHtmlEntities(childObj[currIcon].title);
                             } else {
                                 caption.innerText = "not in wp yet, have to add";
                             }
@@ -657,7 +657,7 @@ export function mobileHelper(svgElement, iconsArr, mobile_icons) {
                         // Add a caption below the icon using childObj data
                         let caption = document.createElement("div");
                         if (childObj[currIcon]) {
-                            caption.innerText = childObj[currIcon].title;
+                            caption.innerText = decodeHtmlEntities(childObj[currIcon].title);
                         } else {
                             caption.innerText = "not in wp yet, have to add";
                         }
