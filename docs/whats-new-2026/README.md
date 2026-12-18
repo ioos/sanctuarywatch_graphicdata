@@ -8,6 +8,7 @@
 
 - [Switch topics with the new buttons](#switch-topics-with-the-new-buttons)
 - [Send someone directly to a figure](#send-someone-directly-to-a-figure)
+- [Put a figure on another website](#put-a-figure-on-another-website)
 
 **[Interactive figures](#interactive-figures)**
 
@@ -53,7 +54,20 @@ Open **Share** beside the figure number and choose **Copy Figure Link**. A colle
 
 ![Share menu on the Flower Garden Banks coral bleaching figure with two embed choices and Copy Figure Link](share.jpg)
 
-For a web page, choose **Embed Figure & Context** to include the surrounding explanation or **Embed Figure Only** when your page already supplies it.
+To show the figure on a web page instead, see [Put a figure on another website](#put-a-figure-on-another-website).
+
+### Put a figure on another website
+
+Any published Sanctuary Watch figure can appear on another website, such as a partner’s site, a project page or a news story. The figure stays interactive there. Readers can still hover over values, zoom in on charts, sort tables and step through photos.
+
+Open **Share** beside the figure number and choose one of the two embed options. The embed code is copied to your clipboard. Paste it anywhere the other website accepts HTML, such as a **Custom HTML** block in WordPress.
+
+| Choose | When the other page… |
+| --- | --- |
+| **Embed Figure & Context** | Needs the figure’s title, captions and resource links to make sense |
+| **Embed Figure Only** | Already explains the figure, so it only needs the figure and its title |
+
+You don’t need to update embedded copies. When you save a change to the figure in WordPress, every website that embeds it shows the new version. If the figure looks cut off, increase the `min-height` value in the embed code.
 
 ## Interactive figures
 

@@ -90,6 +90,7 @@ mermaid:
 exclude:
   - training_images/
   - whats-new-2026/README.md
+  - whats-new-2026/print/
 
 # Give every Markdown page the theme layout. (GitHub Pages would add it anyway;
 # setting it here keeps local builds the same.)

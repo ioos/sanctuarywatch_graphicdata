@@ -32,6 +32,8 @@ Graphic Data is built for small-yet-mighty organizations that have big website a
 | **Sharing** | Every figure has a short link and two embed codes, so it can be [shared or placed on another website]({{ '/sharing/' | relative_url }}). |
 | **Site tools** | [Bulk import and export]({{ '/content-transfer/' | relative_url }}), [figure reports]({{ '/figure-reports/' | relative_url }}), a [broken link checker]({{ '/site-checker/' | relative_url }}), [usage analytics]({{ '/site-analytics/' | relative_url }}) and [revisions]({{ '/editing/#compare-and-restore-revisions' | relative_url }}). |
 
+For a fuller tour, see [Features]({{ '/features/' | relative_url }}).
+
 ## How content is organized
 
 Learn how to compare reef photos, create stacked bar charts and restore an earlier version of a figure. Find out what’s coming next for Sanctuary Watch maps and tables.
@@ -49,6 +51,7 @@ Because each level belongs to the one above it, you build content from the top d
 
 | If you want to… | Read |
 |:--|:--|
+| Find out what Graphic Data can do | [Features]({{ '/features/' | relative_url }}) |
 | See Graphic Data working before installing anything | [Try the demo and tour the tutorial content]({{ '/tutorial/' | relative_url }}) |
 | Set up your own site | [Installation]({{ '/installation/' | relative_url }}) |
 | Plan the content for a new site | [How Graphic Data is organized]({{ '/concepts/' | relative_url }}) and the [Planning Companion]({{ '/planning-companion/' | relative_url }}) |

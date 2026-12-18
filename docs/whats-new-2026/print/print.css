@@ -1,0 +1,70 @@
+/* Print layout for the What's new newsletter PDF. Used by build_pdf.py, which
+   replaces __FOOTER__ with the issue and date from ../README.md. Sizes are in
+   points for US Letter pages. */
+@page {
+  size: letter;
+  margin: 31pt 40pt 52pt;
+  @bottom-left {
+    content: "__FOOTER__";
+    font: 700 7.4pt/1 system-ui, sans-serif; letter-spacing: .13em; text-transform: uppercase;
+    color: #006964; vertical-align: top; padding-top: 11pt; border-top: .8pt solid #102f3b;
+    margin-top: 6pt;
+  }
+  @bottom-center { content: ""; border-top: .8pt solid #102f3b; margin-top: 6pt; }
+  @bottom-right {
+    content: counter(page, decimal-leading-zero);
+    font: 700 7.4pt/1 system-ui, sans-serif; letter-spacing: .13em;
+    color: #006964; vertical-align: top; padding-top: 11pt; border-top: .8pt solid #102f3b;
+    margin-top: 6pt;
+  }
+}
+* { box-sizing: border-box }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact }
+body { margin: 0; color: #102f3b; font: 10.2pt/1.42 system-ui, sans-serif; background: white }
+a { color: #006964; text-underline-offset: 2pt }
+strong { font-weight: 700 }
+em { color: #466168; font: italic 10.2pt/1.45 Georgia, serif }
+code { font: 9.4pt ui-monospace, Menlo, monospace }
+p { margin: 0 0 8pt }
+
+/* Cover page */
+header { display: flex; justify-content: space-between; align-items: center;
+  border-top: 3.4pt solid #102f3b; padding: 22pt 0 15pt }
+.brand { display: flex; align-items: center; gap: 10pt; font: bold 27pt/1 Georgia, serif; letter-spacing: -.055em }
+.brand img { width: 25pt; height: auto; margin: 0 }
+.issue { font: 700 15pt/1.3 system-ui, sans-serif; letter-spacing: .13em; text-transform: uppercase; color: #006964; text-align: right }
+.issue time { display: block; font: 500 10pt/1.5 system-ui; letter-spacing: .025em; text-transform: none; color: #102f3b }
+.cover { color: white; padding: 22pt 20pt 24pt; background-position: center 44%; background-size: cover; height: 239pt }
+.eyebrow { color: #a1ece0; display: flex; align-items: center; gap: 8pt;
+  font: 700 7.9pt/1.5 system-ui; letter-spacing: .2em; text-transform: uppercase }
+.eyebrow:before { content: ""; width: 22pt; height: 2pt; background: #ff9b6e }
+h1 { font: normal 35pt/1.02 Georgia, serif; letter-spacing: -.045em; margin: 14pt 0 15pt; max-width: 7.2em }
+.cover p { max-width: 33em; font-size: 11pt; line-height: 1.45; margin: 0 0 15pt }
+.cover a { color: white; font-weight: 650; font-size: 10.2pt; text-decoration-color: #fc996e;
+  text-decoration-thickness: 1.5pt; text-underline-offset: 4pt }
+.credit { display: block; text-align: right; font-size: 7.5pt; color: #506669; margin: 4pt 0 9pt }
+nav { border-top: 2.4pt solid #102f3b; padding-top: 12pt }
+nav h2 { margin: 0 0 9pt; color: #006964; font: 700 8pt/1.5 system-ui; letter-spacing: .2em; text-transform: uppercase }
+nav .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 26pt; counter-reset: group }
+nav a { color: #102f3b; text-decoration: none }
+.group { border-top: .6pt solid #cedbd6; padding: 9pt 0 10pt }
+.group .gh { counter-increment: group; margin: 0 0 4pt; font: bold 13.6pt/1.25 Georgia, serif }
+.group .gh:before { content: counter(group, decimal-leading-zero) " / "; color: #006964; font: 600 8pt system-ui }
+ul { margin: 0; padding: 0 0 0 14pt; font-size: 10.2pt; line-height: 1.3 }
+li { padding: 3.3pt 0 } li::marker { color: #006964 }
+
+/* Story pages */
+.page { break-before: page }
+.runhead { display: flex; justify-content: space-between; align-items: center;
+  border-top: 3.4pt solid #102f3b; padding: 9pt 0 0; margin-bottom: 8pt;
+  font: 700 8pt/1.5 system-ui; letter-spacing: .13em; text-transform: uppercase; color: #006964 }
+.runhead a { color: #006964 }
+h3 { font: normal 21.5pt/1.12 Georgia, serif; letter-spacing: -.035em; margin: 15pt 0 7pt; break-after: avoid }
+.runhead + h3, .runhead + span + h3 { margin-top: 13pt }
+img { display: block; max-width: 100%; height: auto; margin: 10pt auto; border: .6pt solid #cedbd6; object-fit: contain }
+table { border-collapse: collapse; width: 100%; font-size: 9.2pt; margin: 6pt 0 10pt; break-inside: avoid }
+th, td { text-align: left; vertical-align: top; padding: 6pt 8pt; border-bottom: .6pt solid #cedbd6 }
+th { background: #dfeee8 }
+.example { display: flex; gap: 6pt; margin: 10pt 0 }
+.example span { background: #f2f2f3; color: #024880; border: 1.5pt solid #dee2e6; border-radius: 6pt; padding: 7pt 12pt; font: 400 10.5pt system-ui }
+.example span:first-child { background: white; color: #03386c; border-color: #03386c; font-weight: 600 }

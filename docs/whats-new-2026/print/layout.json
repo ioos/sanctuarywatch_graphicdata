@@ -1,0 +1,46 @@
+{
+  "output": "graphic-data-issue-1.pdf",
+  "cover_text": "Compare reef photos with an image slider, stack bar charts by species and mark key dates on time series charts. Preview desktop and mobile layouts in WordPress.",
+  "cover_link": ["#interactive-figures", "Explore interactive figures →"],
+  "cover_credit": "Kelp at Point Conception Marine Reserve · Photo by Robert Schwemmer",
+  "contents_left_groups": 2,
+  "pages": [
+    ["switch-topics-with-the-new-buttons"],
+    ["send-someone-directly-to-a-figure", "put-a-figure-on-another-website"],
+    ["interactive-figures", "image-carousel"],
+    ["image-comparison-slider"],
+    ["bar-charts"],
+    ["time-series"],
+    ["go-from-the-live-site-straight-to-the-editor"],
+    ["preview-desktop-and-mobile-layouts", "duplicate-a-saved-figure"],
+    ["save-without-scrolling-back-up"],
+    ["find-the-right-figure", "put-topics-in-reading-order"],
+    ["compare-and-restore-revisions"],
+    ["coming-soon", "interactive-maps", "interactive-tables"]
+  ],
+  "section_intro_titles": {
+    "interactive-figures": "Choose an interactive figure type"
+  },
+  "image_max_height_pt": {
+    "phone.jpg": 300,
+    "share.jpg": 230,
+    "carousel-front.jpg": 125,
+    "carousel.jpg": 135,
+    "slider-front.jpg": 190,
+    "slider.jpg": 200,
+    "bar-front.jpg": 175,
+    "bar-options.jpg": 140,
+    "arrange.jpg": 140,
+    "time-front.jpg": 360,
+    "edit-controls.svg": 260,
+    "edit-detail.svg": 150,
+    "previews.svg": 140,
+    "duplicate.svg": 140,
+    "save-control.svg": 260,
+    "figure.jpg": 190,
+    "order.jpg": 190,
+    "history.svg": 230,
+    "restore.svg": 230,
+    "map-front.jpg": 300
+  }
+}
