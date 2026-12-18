@@ -1,7 +1,7 @@
 ---
 title: Development setup
 parent: Developers
-nav_order: 1
+nav_order: 2
 permalink: /development/development.html
 redirect_from:
   - /graphic_data_development/graphic_data_development.html

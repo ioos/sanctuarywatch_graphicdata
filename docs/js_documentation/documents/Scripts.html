@@ -1,0 +1,391 @@
+<!DOCTYPE html><html class="default" lang="en" data-base="../"><head><meta charset="utf-8"/><meta http-equiv="x-ua-compatible" content="IE=edge"/><title>Scripts | Graphic Data JavaScript reference</title><meta name="description" content="Documentation for Graphic Data JavaScript reference"/><meta name="viewport" content="width=device-width, initial-scale=1"/><link rel="stylesheet" href="../assets/style.css"/><link rel="stylesheet" href="../assets/highlight.css"/><script defer src="../assets/main.js"></script><script async src="../assets/icons.js" id="tsd-icons-script"></script><script async src="../assets/search.js" id="tsd-search-script"></script><script async src="../assets/navigation.js" id="tsd-nav-script"></script></head><body><script>document.documentElement.dataset.theme = localStorage.getItem("tsd-theme") || "os";document.body.style.display="none";setTimeout(() => window.app?app.showPage():document.body.style.removeProperty("display"),500)</script><header class="tsd-page-toolbar">
+<div class="tsd-toolbar-contents container"><a href="../index.html" class="title">Graphic Data JavaScript reference</a>
+<div id="tsd-toolbar-links"><a href="https://ioos.github.io/sanctuarywatch_graphicdata/">Documentation home</a><a href="https://ioos.github.io/sanctuarywatch_graphicdata/developers/architecture/">How the code works</a><a href="https://ioos.github.io/sanctuarywatch_graphicdata/function_documentation/index.html">PHP reference</a><a href="https://github.com/ioos/sanctuarywatch_graphicdata">GitHub</a></div><button id="tsd-search-trigger" class="tsd-widget" aria-label="Search"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-search"></use></svg></button><dialog id="tsd-search" aria-label="Search"><input role="combobox" id="tsd-search-input" aria-controls="tsd-search-results" aria-autocomplete="list" aria-expanded="true" autocapitalize="off" autocomplete="off" placeholder="Search the docs" maxLength="100"/>
+<ul role="listbox" id="tsd-search-results"></ul>
+<div id="tsd-search-status" aria-live="polite" aria-atomic="true">
+<div>Preparing search index...</div></div></dialog><a href="#" class="tsd-widget menu" id="tsd-toolbar-menu-trigger" data-toggle="menu" aria-label="Menu"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-menu"></use></svg></a></div></header>
+<div class="container container-main">
+<div class="col-content">
+<div class="tsd-page-title">
+<ul class="tsd-breadcrumb" aria-label="Breadcrumb">
+<li><a href="" aria-current="page">Scripts</a></li></ul></div>
+<div class="tsd-panel tsd-typography"><h1 id="scripts" class="tsd-anchor-link">Scripts<a href="#scripts" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h1>
+<p>The JavaScript files on this page export nothing, so they have no module page: they are plain scripts loaded with <code>wp_enqueue_script()</code>, the blocks' <code>index.js</code> and <code>view.js</code>, and the theme's scripts. For each one, this page shows the description at the top of the file, what loads it, and its top-level functions. It is generated from the code each time the reference is built.</p>
+<p>Functions defined inside an event handler or another function aren't listed. Read the file for those.</p>
+<h2 id="adminjs" class="tsd-anchor-link">admin/js<a href="#adminjs" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<h3 id="admin-create-svgjs" class="tsd-anchor-link">admin-create-svg.js<a href="#admin-create-svgjs" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<p><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/admin/js/admin-create-svg.js"><code>plugins/graphic_data_plugin/admin/js/admin-create-svg.js</code></a></p>
+<p><strong>Loaded by:</strong> <a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/admin/class-create-svg.php#L46"><code>admin/class-create-svg.php:46</code></a></p>
+<p><em>No top-level functions: its code runs inside an event handler or a wrapper function.</em></p>
+<h3 id="admin-export-figuresjs" class="tsd-anchor-link">admin-export-figures.js<a href="#admin-export-figuresjs" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<p><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/admin/js/admin-export-figures.js"><code>plugins/graphic_data_plugin/admin/js/admin-export-figures.js</code></a></p>
+<p>Export Figures Tool.</p>
+<p>Lets an admin pick an Instance, browse its Scenes &gt; Modals &gt; Figures as a
+checkbox tree, and export the selected figures (title, captions and image)
+as either an RTF document or a PPTX slide deck, generated client-side.</p>
+<p><strong>Loaded by:</strong> <a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/admin/class-admin.php#L476"><code>admin/class-admin.php:476</code></a></p>
+<p><strong>Functions:</strong></p>
+<ul>
+<li><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/admin/js/admin-export-figures.js#L39"><code>getInteractiveFigureImageURL()</code></a>: Renders a figure's standalone &quot;figure only&quot; HTML page in a hidden iframe, waits for its Plotly chart to finish rendering, and snapshots it as a PNG saved to the figure's data folder on the server.</li>
+<li><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/admin/js/admin-export-figures.js#L141"><code>savePngToServer()</code></a>: Uploads a PNG blob to the server via the same custom_file_upload AJAX action used to save generated figure HTML files, saving it into the figure's wp-content/data/figure_{id}/ folder.</li>
+<li><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/admin/js/admin-export-figures.js#L200"><code>fetchFigureImage()</code></a>: Fetches the bytes for a figure's image, for embedding into an exported PPTX or RTF file.</li>
+<li><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/admin/js/admin-export-figures.js#L255"><code>downloadFile()</code></a>: Click handler for the &quot;Export Figures&quot; button.</li>
+<li><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/admin/js/admin-export-figures.js#L322"><code>removeHtmlTagsForPPTX()</code></a>: Strips the HTML tags that commonly appear in figure captions (&lt;span&gt;, &lt;em&gt; and &lt;a&gt;) so the caption can be placed as plain text on a PPTX slide. Link text is kept; the href is dropped.</li>
+<li><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/admin/js/admin-export-figures.js#L344"><code>addDividerLine()</code></a>: Draws a thin accent-colored horizontal rule across a slide, used as a divider under slide/section titles.</li>
+<li><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/admin/js/admin-export-figures.js#L368"><code>downloadPPTX()</code></a>: Builds a PPTX deck of the selected figures and triggers its download as export-figures.pptx.</li>
+<li><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/admin/js/admin-export-figures.js#L513"><code>addImageToSlide()</code></a>: Fetches a figure image and places it on a slide, 6 inches wide with its height scaled to preserve the image's aspect ratio. Errors are logged and the slide is left without an image.</li>
+<li><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/admin/js/admin-export-figures.js#L553"><code>convertBlobToBase64()</code></a>: Converts a blob to a base64 data URL, the format PptxGenJS expects for embedded image data.</li>
+<li><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/admin/js/admin-export-figures.js#L569"><code>selectAll()</code></a>: Click handler for the &quot;Select all figures&quot; checkbox. Checks every figure checkbox and disables them while the master box is checked; unchecking the master box unchecks and re-enables them.</li>
+<li><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/admin/js/admin-export-figures.js#L586"><code>getFormattedDate()</code></a>: Formats today's date for the export's intro sentence.</li>
+<li><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/admin/js/admin-export-figures.js#L624"><code>imageToRtf()</code></a>: Fetches a figure image and encodes it as an RTF \pict group (hex-encoded bytes), displayed at up to 6 inches wide with its aspect ratio preserved, followed by two paragraph breaks. Only PNG and JPEG images are supported.</li>
+<li><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/admin/js/admin-export-figures.js#L712"><code>downloadRTF()</code></a>: Builds an RTF document of the selected figures and triggers its download as figure-export.rtf.</li>
+<li><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/admin/js/admin-export-figures.js#L817"><code>escapeRtfSpecialChars()</code></a>: Escapes RTF's structural control characters so literal backslashes or curly braces in source text can't unbalance the document's group nesting - unbalanced groups cause RTF readers to silently drop everything rendered after the mismatch, which looks like only the first figure exported.</li>
+<li><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/admin/js/admin-export-figures.js#L829"><code>htmlToRtfText()</code></a>: Converts caption HTML to RTF text: escapes RTF special characters, strips &lt;span&gt; tags, turns &lt;em&gt; into RTF italics and &lt;a href&gt; into RTF HYPERLINK fields.</li>
+<li><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/admin/js/admin-export-figures.js#L872"><code>generateFigureOptions()</code></a>: Click handler for the &quot;Choose Instance&quot; button.</li>
+</ul>
+<h3 id="admin-figure-columnsjs" class="tsd-anchor-link">admin-figure-columns.js<a href="#admin-figure-columnsjs" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<p><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/admin/js/admin-figure-columns.js"><code>plugins/graphic_data_plugin/admin/js/admin-figure-columns.js</code></a></p>
+<p>These functions only fire on the Figure admin columns screen</p>
+<p>change contents of Scenes dropdown filter based on instance</p>
+<p><strong>Loaded by:</strong> <a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/admin/class-admin.php#L463"><code>admin/class-admin.php:463</code></a></p>
+<p><strong>Functions:</strong></p>
+<ul>
+<li><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/admin/js/admin-figure-columns.js#L4"><code>figureInstanceChange()</code></a></li>
+<li><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/admin/js/admin-figure-columns.js#L44"><code>figureSceneChange()</code></a></li>
+</ul>
+<h3 id="admin-modal-columnsjs" class="tsd-anchor-link">admin-modal-columns.js<a href="#admin-modal-columnsjs" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<p><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/admin/js/admin-modal-columns.js"><code>plugins/graphic_data_plugin/admin/js/admin-modal-columns.js</code></a></p>
+<p>These functions only fire on the Modal admin columns screen</p>
+<p>change contents of Scenes dropdown filter based on instance</p>
+<p><strong>Loaded by:</strong> <a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/admin/class-admin.php#L452"><code>admin/class-admin.php:452</code></a></p>
+<p><strong>Functions:</strong></p>
+<ul>
+<li><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/admin/js/admin-modal-columns.js#L4"><code>modalInstanceChange()</code></a></li>
+</ul>
+<h3 id="admin-tinymce-new-tabjs" class="tsd-anchor-link">admin-tinymce-new-tab.js<a href="#admin-tinymce-new-tabjs" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<p><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/admin/js/admin-tinymce-new-tab.js"><code>plugins/graphic_data_plugin/admin/js/admin-tinymce-new-tab.js</code></a></p>
+<p>admin-tinymce-new-tab.js</p>
+<p>Manages default &quot;open in new tab&quot; behavior for links inserted via TinyMCE
+editor fields in the Graphic Data plugin admin.</p>
+<p>When the plugin setting <code>links_new_tab_by_default</code> is enabled, this script
+does two things for each targeted editor field:</p>
+<ol>
+<li>
+<p>INSERTION DEFAULT — Hooks TinyMCE's <code>BeforeExecCommand</code> event to
+intercept every <code>mceInsertLink</code> call.  If the link attrs object
+contains no <code>target</code> property (i.e. the user has not explicitly chosen
+a target), <code>target=&quot;_blank&quot;</code> and <code>rel=&quot;noopener noreferrer&quot;</code> are
+injected before the command executes.  This covers both the modern
+inline link popover (which never touches the wpLink modal checkbox)
+and the full wpLink modal dialog.</p>
+</li>
+<li>
+<p>DIALOG CHECKBOX DEFAULT — Additionally pre-checks the &quot;Open link in a
+new tab&quot; checkbox in the full wpLink modal dialog when it is opened
+from a targeted field, so the UI reflects the default behaviour.
+Because WordPress's internal <code>setData()</code> runs synchronously inside
+<code>wpLink.open()</code> and resets the checkbox, the check is applied via
+<code>setTimeout( fn, 0 )</code> after the call stack has fully unwound.</p>
+</li>
+</ol>
+<p>Background: Since WordPress 4.5 the TinyMCE link button opens a lightweight
+inline popover rather than the full wpLink modal.  The popover constructs
+its own attrs object and calls <code>mceInsertLink</code> directly, completely
+bypassing <code>#wp-link-target</code>.  The <code>BeforeExecCommand</code> hook is therefore the
+only reliable place to ensure <code>target=&quot;_blank&quot;</code> is present regardless of
+which UI path the user took.</p>
+<p>The <code>BeforeExecCommand</code> handler deliberately does NOT override an explicit
+<code>target</code> value.  If the user opened the full modal and unchecked &quot;Open in
+new tab&quot;, the attrs object will contain <code>target: ''</code>; this script leaves
+that empty string in place and does not replace it, respecting the user's
+explicit choice.</p>
+<p>Targeted fields are supplied by PHP via the <code>script_module_data_*</code> filter
+as a JSON data island; <code>config.targetFields</code> is an array of TinyMCE editor
+textarea IDs.</p>
+<p><strong>Loaded by:</strong> <a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/admin/class-admin.php#L690"><code>admin/class-admin.php:690</code></a></p>
+<p><strong>Functions:</strong></p>
+<ul>
+<li><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/admin/js/admin-tinymce-new-tab.js#L93"><code>isTargetField()</code></a>: Determines whether a given TinyMCE editor ID is in the list of fields that should default new links to opening in a new tab.</li>
+<li><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/admin/js/admin-tinymce-new-tab.js#L104"><code>getActiveEditorId()</code></a>: Returns the ID of the TinyMCE editor that was most recently active, by reading <code>wpActiveEditor</code> — the global WordPress updates on focus.</li>
+<li><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/admin/js/admin-tinymce-new-tab.js#L136"><code>attachInsertLinkHook()</code></a>: Attaches the <code>BeforeExecCommand</code> listener to a single TinyMCE editor instance that is in the targeted fields list.</li>
+<li><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/admin/js/admin-tinymce-new-tab.js#L187"><code>attachModalCheckboxHook()</code></a>: Patches <code>wpLink.open</code> to pre-check the &quot;Open link in a new tab&quot; checkbox in the full wpLink modal when it is opened from a targeted field and the link being edited has no existing target attribute.</li>
+<li><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/admin/js/admin-tinymce-new-tab.js#L252"><code>init()</code></a>: Wires up both hooks once TinyMCE and wpLink are available.</li>
+</ul>
+<h3 id="deactivation-cleanupjs" class="tsd-anchor-link">deactivation-cleanup.js<a href="#deactivation-cleanupjs" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<p><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/admin/js/deactivation-cleanup.js"><code>plugins/graphic_data_plugin/admin/js/deactivation-cleanup.js</code></a></p>
+<p>Asks, when the plugin is deactivated from the Plugins screen, whether all
+Graphic Data plugin data should be permanently deleted the next time the
+plugin is deleted, and saves that preference.</p>
+<p>The preference-saving AJAX request is fired while the plugin is still
+active, before the deactivate link is followed — a deactivated plugin's
+PHP no longer loads on subsequent requests, including the request where
+the &quot;Delete&quot; link on the Plugins screen is clicked (WordPress only shows
+that link once a plugin is inactive). So there is no later point where
+this plugin could still ask the question; deactivation is used as a
+stand-in, and uninstall.php reads back the saved preference.</p>
+<p>Communicates with <code>Graphic_Data_Deactivation_Cleanup::ajax_set_uninstall_preference()</code>
+via admin-ajax.php using the action <code>graphic_data_set_uninstall_preference</code>,
+guarded by the nonce injected on <code>window.graphicDataDeactivation</code>.</p>
+<p><strong>Loaded by:</strong> <a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/admin/class-deactivation-cleanup.php#L53"><code>admin/class-deactivation-cleanup.php:53</code></a></p>
+<p><em>No top-level functions: its code runs inside an event handler or a wrapper function.</em></p>
+<h3 id="exopite-meta-box-scriptjs" class="tsd-anchor-link">exopite-meta-box-script.js<a href="#exopite-meta-box-scriptjs" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<p><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/admin/js/exopite-meta-box-script.js"><code>plugins/graphic_data_plugin/admin/js/exopite-meta-box-script.js</code></a></p>
+<p><strong>Loaded by:</strong> nothing found. No PHP file or block.json in the plugin or theme loads this file, so it may be unused.</p>
+<p><em>No top-level functions: its code runs inside an event handler or a wrapper function.</em></p>
+<h3 id="media-filterjs" class="tsd-anchor-link">media-filter.js<a href="#media-filterjs" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<p><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/admin/js/media-filter.js"><code>plugins/graphic_data_plugin/admin/js/media-filter.js</code></a></p>
+<p><strong>Loaded by:</strong> <a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/admin/class-media-manager.php#L185"><code>admin/class-media-manager.php:185</code></a></p>
+<p><em>No top-level functions: its code runs inside an event handler or a wrapper function.</em></p>
+<h3 id="page-title-appearancejs" class="tsd-anchor-link">page-title-appearance.js<a href="#page-title-appearancejs" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<p><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/admin/js/page-title-appearance.js"><code>plugins/graphic_data_plugin/admin/js/page-title-appearance.js</code></a></p>
+<p><strong>Loaded by:</strong> <a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/includes/page-title-appearance.php#L69"><code>includes/page-title-appearance.php:69</code></a></p>
+<p><em>No top-level functions: its code runs inside an event handler or a wrapper function.</em></p>
+<h3 id="scene-quick-edit-validationjs" class="tsd-anchor-link">scene-quick-edit-validation.js<a href="#scene-quick-edit-validationjs" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<p><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/admin/js/scene-quick-edit-validation.js"><code>plugins/graphic_data_plugin/admin/js/scene-quick-edit-validation.js</code></a></p>
+<p>This script is used to add validation to the Quick Edit slug field for the 'scene' post type.</p>
+<p><strong>Loaded by:</strong> <a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/includes/admin-scene.php#L154"><code>includes/admin-scene.php:154</code></a></p>
+<p><em>No top-level functions: its code runs inside an event handler or a wrapper function.</em></p>
+<h3 id="site-checkerjs" class="tsd-anchor-link">site-checker.js<a href="#site-checkerjs" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<p><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/admin/js/site-checker.js"><code>plugins/graphic_data_plugin/admin/js/site-checker.js</code></a></p>
+<p>Graphic Data Site Checker admin module.</p>
+<p>Loaded on the &quot;Site Checker&quot; submenu page under <code>graphic-data-search</code>.
+Drives the broken-link scan end-to-end:</p>
+<ol>
+<li>Requests the full URL inventory from the server in a single call.</li>
+<li>Dedupes URLs and probes them in fixed-size batches, updating a
+<code>&amp;lt;progress&gt;</code> bar between batches.</li>
+<li>Fans each per-URL result back out across every (post, field)
+occurrence and renders a report grouped by post.</li>
+</ol>
+<p>Communicates with the PHP class <code>Graphic_Data_Site_Checker</code> via
+admin-ajax.php using the actions <code>graphic_data_gather_urls</code> and
+<code>graphic_data_check_url_batch</code>, both guarded by the shared nonce injected
+on <code>window.graphicDataSiteChecker</code>.</p>
+<p><strong>Loaded by:</strong> <a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/admin/class-graphic-data-site-checker.php#L136"><code>admin/class-graphic-data-site-checker.php:136</code></a></p>
+<p><strong>Functions:</strong></p>
+<ul>
+<li><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/admin/js/site-checker.js#L149"><code>byId()</code></a>: Shorthand for <code>document.getElementById</code>.</li>
+<li><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/admin/js/site-checker.js#L167"><code>setStatus()</code></a>: Show the status region with a message and optionally an animated spinner.</li>
+<li><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/admin/js/site-checker.js#L190"><code>hideStatus()</code></a>: Hide a status region. No-op if the region is not on the page.</li>
+<li><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/admin/js/site-checker.js#L207"><code>setProgress()</code></a>: Show the progress region and update the <code>&amp;lt;progress&gt;</code> bar and its label.</li>
+<li><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/admin/js/site-checker.js#L231"><code>hideProgress()</code></a>: Hide the progress region. No-op if the region is not on the page.</li>
+<li><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/admin/js/site-checker.js#L247"><code>setBlockHidden()</code></a>: Show or hide a report block — the wrapper around a report's <code>&amp;lt;h4&gt;</code> heading and its content region. Headings stay hidden until a scan has actually produced a result for that report, rather than being visible up front.</li>
+<li><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/admin/js/site-checker.js#L262"><code>clearReport()</code></a>: Reset the report region: hide it (and its heading) and empty its contents.</li>
+<li><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/admin/js/site-checker.js#L277"><code>clearAltTextReport()</code></a>: Reset the alt-text report region: hide it (and its heading) and empty its contents.</li>
+<li><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/admin/js/site-checker.js#L294"><code>clearIssuesReport()</code></a>: Reset a content-issues report region (instance/scene/modal): hide it (and its heading) and empty its contents.</li>
+<li><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/admin/js/site-checker.js#L315"><code>ajax()</code></a>: POST to admin-ajax.php with the shared nonce automatically attached.</li>
+<li><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/admin/js/site-checker.js#L354"><code>escapeHtml()</code></a>: Escape a value for safe interpolation into HTML text or attribute contexts.</li>
+<li><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/admin/js/site-checker.js#L389"><code>shortenUrl()</code></a>: Produce a display-shortened version of a URL that keeps the host and the tail of the path visible (both usually informative) and drops the middle with an ellipsis. Falls back to plain end-truncation if the URL cannot be parsed by the <code>URL</code> constructor.</li>
+<li><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/admin/js/site-checker.js#L432"><code>renderReport()</code></a>: Render the final report inside the report container.</li>
+<li><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/admin/js/site-checker.js#L540"><code>renderAltTextReport()</code></a>: Render the missing-alt-text report inside its container.</li>
+<li><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/admin/js/site-checker.js#L635"><code>renderIssuesReport()</code></a>: Render a content-structure issues report (instance/scene/modal) inside its container.</li>
+<li><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/admin/js/site-checker.js#L710"><code>runBrokenLinkCheck()</code></a>: Kick off the whole broken-link scan and drive the UI through its phases.</li>
+<li><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/admin/js/site-checker.js#L850"><code>init()</code></a>: Attach the broken-link scan handler to its trigger button.</li>
+</ul>
+<h2 id="blocksinsert-figuresrc" class="tsd-anchor-link">blocks/insert-figure/src<a href="#blocksinsert-figuresrc" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<h3 id="indexjs" class="tsd-anchor-link">index.js<a href="#indexjs" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<p><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/blocks/insert-figure/src/index.js"><code>plugins/graphic_data_plugin/blocks/insert-figure/src/index.js</code></a></p>
+<p>Registers the Graphic Data Figure block in the editor.</p>
+<p>Important:</p>
+<ul>
+<li>This file is for the Gutenberg editor bundle.</li>
+<li>Do not import ./view here.</li>
+<li>The frontend view script should be declared in block.json with &quot;viewScript&quot;: &quot;file:./view.js&quot;.</li>
+</ul>
+<p><strong>Loaded as:</strong> the <code>editorScript</code> of <a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/blocks/insert-figure/src/block.json"><code>plugins/graphic_data_plugin/blocks/insert-figure/src/block.json</code></a> (built into <code>build/</code>)</p>
+<p><em>No functions.</em></p>
+<h3 id="viewjs" class="tsd-anchor-link">view.js<a href="#viewjs" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<p><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/blocks/insert-figure/src/view.js"><code>plugins/graphic_data_plugin/blocks/insert-figure/src/view.js</code></a></p>
+<p><strong>Loaded as:</strong> the <code>viewScript</code> of <a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/blocks/insert-figure/src/block.json"><code>plugins/graphic_data_plugin/blocks/insert-figure/src/block.json</code></a> (built into <code>build/</code>)</p>
+<p><strong>Functions:</strong></p>
+<ul>
+<li><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/blocks/insert-figure/src/view.js#L8"><code>formatFigureMeta()</code></a></li>
+<li><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/blocks/insert-figure/src/view.js#L39"><code>focusLinkedFigure()</code></a></li>
+<li><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/blocks/insert-figure/src/view.js#L51"><code>renderFigureBlock()</code></a></li>
+<li><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/blocks/insert-figure/src/view.js#L214"><code>renderGraphicDataInsertFigures()</code></a></li>
+</ul>
+<h2 id="blocksinsert-instancesrc" class="tsd-anchor-link">blocks/insert-instance/src<a href="#blocksinsert-instancesrc" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<h3 id="indexjs-1" class="tsd-anchor-link">index.js<a href="#indexjs-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<p><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/blocks/insert-instance/src/index.js"><code>plugins/graphic_data_plugin/blocks/insert-instance/src/index.js</code></a></p>
+<p>Registers the Graphic Data Instance block in the editor.</p>
+<p>The tile is fully server-rendered by render.php, so there is no view script.</p>
+<p><strong>Loaded as:</strong> the <code>editorScript</code> of <a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/blocks/insert-instance/src/block.json"><code>plugins/graphic_data_plugin/blocks/insert-instance/src/block.json</code></a> (built into <code>build/</code>)</p>
+<p><em>No functions.</em></p>
+<h2 id="blocksinsert-modalsrc" class="tsd-anchor-link">blocks/insert-modal/src<a href="#blocksinsert-modalsrc" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<h3 id="indexjs-2" class="tsd-anchor-link">index.js<a href="#indexjs-2" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<p><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/blocks/insert-modal/src/index.js"><code>plugins/graphic_data_plugin/blocks/insert-modal/src/index.js</code></a></p>
+<p>Registers the Graphic Data Modal block in the editor.</p>
+<p>Important:</p>
+<ul>
+<li>This file is for the Gutenberg editor bundle.</li>
+<li>Do not import ./view here.</li>
+<li>The frontend view script should be declared in block.json with &quot;viewScript&quot;: &quot;file:./view.js&quot;.</li>
+</ul>
+<p><strong>Loaded as:</strong> the <code>editorScript</code> of <a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/blocks/insert-modal/src/block.json"><code>plugins/graphic_data_plugin/blocks/insert-modal/src/block.json</code></a> (built into <code>build/</code>)</p>
+<p><em>No functions.</em></p>
+<h3 id="viewjs-1" class="tsd-anchor-link">view.js<a href="#viewjs-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<p><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/blocks/insert-modal/src/view.js"><code>plugins/graphic_data_plugin/blocks/insert-modal/src/view.js</code></a></p>
+<p><strong>Loaded as:</strong> the <code>viewScript</code> of <a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/blocks/insert-modal/src/block.json"><code>plugins/graphic_data_plugin/blocks/insert-modal/src/block.json</code></a> (built into <code>build/</code>)</p>
+<p><strong>Functions:</strong></p>
+<ul>
+<li><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/blocks/insert-modal/src/view.js#L8"><code>renderModalBlock()</code></a>: Render each saved modal with the same content and chart styling as edit.js.</li>
+<li><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/blocks/insert-modal/src/view.js#L69"><code>renderGraphicDataInsertModals()</code></a></li>
+</ul>
+<h2 id="blocksinsert-scenesrc" class="tsd-anchor-link">blocks/insert-scene/src<a href="#blocksinsert-scenesrc" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<h3 id="indexjs-3" class="tsd-anchor-link">index.js<a href="#indexjs-3" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<p><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/blocks/insert-scene/src/index.js"><code>plugins/graphic_data_plugin/blocks/insert-scene/src/index.js</code></a></p>
+<p>Registers the Graphic Data Scene block in the editor.</p>
+<p>Important:</p>
+<ul>
+<li>This file is for the Gutenberg editor bundle.</li>
+<li>Do not import ./view here.</li>
+<li>The frontend view script should be declared in block.json with &quot;viewScript&quot;: &quot;file:./view.js&quot;.</li>
+</ul>
+<p><strong>Loaded as:</strong> the <code>editorScript</code> of <a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/blocks/insert-scene/src/block.json"><code>plugins/graphic_data_plugin/blocks/insert-scene/src/block.json</code></a> (built into <code>build/</code>)</p>
+<p><em>No functions.</em></p>
+<h3 id="viewjs-2" class="tsd-anchor-link">view.js<a href="#viewjs-2" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<p><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/blocks/insert-scene/src/view.js"><code>plugins/graphic_data_plugin/blocks/insert-scene/src/view.js</code></a></p>
+<p><strong>Loaded as:</strong> the <code>viewScript</code> of <a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/blocks/insert-scene/src/block.json"><code>plugins/graphic_data_plugin/blocks/insert-scene/src/block.json</code></a> (built into <code>build/</code>)</p>
+<p><strong>Functions:</strong></p>
+<ul>
+<li><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/blocks/insert-scene/src/view.js#L9"><code>renderSceneBlock()</code></a>: Render each saved scene with the same content and chart styling as edit.js.</li>
+<li><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/blocks/insert-scene/src/view.js#L77"><code>renderGraphicDataInsertScenes()</code></a></li>
+</ul>
+<h2 id="includesfiguresjsinteractive" class="tsd-anchor-link">includes/figures/js/interactive<a href="#includesfiguresjsinteractive" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<h3 id="settings-plotly-barjs" class="tsd-anchor-link">settings-plotly-bar.js<a href="#settings-plotly-barjs" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<p><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/includes/figures/js/interactive/settings-plotly-bar.js"><code>plugins/graphic_data_plugin/includes/figures/js/interactive/settings-plotly-bar.js</code></a></p>
+<p>---- globals used across your helpers</p>
+<p>These are already called in settings-plotly-timeseries-bar.js</p>
+<p><strong>Loaded by:</strong> <a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/includes/admin-settings-page.php#L119"><code>includes/admin-settings-page.php:119</code></a></p>
+<p><strong>Functions:</strong></p>
+<ul>
+<li><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/includes/figures/js/interactive/settings-plotly-bar.js#L18"><code>loadBarJson()</code></a></li>
+<li><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/includes/figures/js/interactive/settings-plotly-bar.js#L92"><code>secondaryGraphBarFields()</code></a></li>
+<li><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/includes/figures/js/interactive/settings-plotly-bar.js#L105"><code>clearPreviousGraphFields()</code></a></li>
+<li><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/includes/figures/js/interactive/settings-plotly-bar.js#L129"><code>logFormFieldBarValues()</code></a>: Logs the values of form fields (inputs, selects, etc.) associated with JavaScript figure parameters to a hidden input field, so that they are saved in the WordPress database. This function finds all elements with the name &quot;plotBarFields&quot;, extracts their ID and value, and stores them as a JSON string in the &quot;figure_interactive_arguments&quot; field.</li>
+<li><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/includes/figures/js/interactive/settings-plotly-bar.js#L156"><code>fillFormFieldBarValues()</code></a>: Fills in the values of form fields associated with JavaScript figure parameters. It retrieves the values from the hidden &quot;figure_interactive_arguments&quot; field and populates the corresponding form fields.</li>
+<li><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/includes/figures/js/interactive/settings-plotly-bar.js#L182"><code>plotlyBarParameterFields()</code></a></li>
+<li><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/includes/figures/js/interactive/settings-plotly-bar.js#L272"><code>displayBarFields()</code></a></li>
+<li><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/includes/figures/js/interactive/settings-plotly-bar.js#L581"><code>startLoadBarJson()</code></a></li>
+</ul>
+<h3 id="settings-plotly-timeseries-linejs" class="tsd-anchor-link">settings-plotly-timeseries-line.js<a href="#settings-plotly-timeseries-linejs" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<p><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/includes/figures/js/interactive/settings-plotly-timeseries-line.js"><code>plugins/graphic_data_plugin/includes/figures/js/interactive/settings-plotly-timeseries-line.js</code></a></p>
+<p>---- globals used across your helpers</p>
+<p><strong>Loaded by:</strong> <a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/includes/admin-settings-page.php#L95"><code>includes/admin-settings-page.php:95</code></a></p>
+<p><strong>Functions:</strong></p>
+<ul>
+<li><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/includes/figures/js/interactive/settings-plotly-timeseries-line.js#L16"><code>loadJson()</code></a></li>
+<li><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/includes/figures/js/interactive/settings-plotly-timeseries-line.js#L96"><code>secondaryGraphFields()</code></a></li>
+<li><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/includes/figures/js/interactive/settings-plotly-timeseries-line.js#L107"><code>clearPreviousGraphFields()</code></a></li>
+<li><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/includes/figures/js/interactive/settings-plotly-timeseries-line.js#L129"><code>logFormFieldValues()</code></a>: Logs the values of form fields (inputs, selects, etc.) associated with JavaScript figure parameters to a hidden input field, so that they are saved in the WordPress database. This function finds all elements with the name &quot;plotFields&quot;, extracts their ID and value, and stores them as a JSON string in the &quot;figure_interactive_arguments&quot; field.</li>
+<li><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/includes/figures/js/interactive/settings-plotly-timeseries-line.js#L155"><code>fillFormFieldValues()</code></a>: Fills in the values of form fields associated with JavaScript figure parameters. It retrieves the values from the hidden &quot;figure_interactive_arguments&quot; field and populates the corresponding form fields.</li>
+<li><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/includes/figures/js/interactive/settings-plotly-timeseries-line.js#L200"><code>plotlyLineParameterFields()</code></a></li>
+<li><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/includes/figures/js/interactive/settings-plotly-timeseries-line.js#L296"><code>displayLineFields()</code></a></li>
+<li><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/includes/figures/js/interactive/settings-plotly-timeseries-line.js#L687"><code>startLoadJson()</code></a></li>
+</ul>
+<h2 id="includesutilitiesjs" class="tsd-anchor-link">includes/utilities/js<a href="#includesutilitiesjs" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<h3 id="utilityjs" class="tsd-anchor-link">utility.js<a href="#utilityjs" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<p><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/includes/utilities/js/utility.js"><code>plugins/graphic_data_plugin/includes/utilities/js/utility.js</code></a></p>
+<p><strong>Loaded by:</strong> nothing found. No PHP file or block.json in the plugin or theme loads this file, so it may be unused.</p>
+<p><strong>Functions:</strong></p>
+<ul>
+<li><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/includes/utilities/js/utility.js#L23"><code>loadExternalScript()</code></a></li>
+<li><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/includes/utilities/js/utility.js#L65"><code>logFormFieldValues()</code></a></li>
+<li><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/includes/utilities/js/utility.js#L94"><code>fillFormFieldValues()</code></a></li>
+</ul>
+<h2 id="themeassetsjs" class="tsd-anchor-link">theme/assets/js<a href="#themeassetsjs" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<h3 id="googletagsjs" class="tsd-anchor-link">googletags.js<a href="#googletagsjs" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<p><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/themes/graphic_data_theme/assets/js/googletags.js"><code>themes/graphic_data_theme/assets/js/googletags.js</code></a></p>
+<p><strong>Loaded by:</strong> <a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/themes/graphic_data_theme/functions.php#L772"><code>theme/functions.php:772</code></a></p>
+<p><strong>Functions:</strong></p>
+<ul>
+<li><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/themes/graphic_data_theme/assets/js/googletags.js#L8"><code>setupFigureLinkTracking()</code></a></li>
+<li><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/themes/graphic_data_theme/assets/js/googletags.js#L40"><code>setupAccordionLinkTracking()</code></a></li>
+<li><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/themes/graphic_data_theme/assets/js/googletags.js#L94"><code>figureScienceLinkClick()</code></a>: Pushes a custom event to the dataLayer for tracking figure science link interactions when clicked.</li>
+<li><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/themes/graphic_data_theme/assets/js/googletags.js#L127"><code>figureDataLinkClick()</code></a>: Pushes a custom event to the dataLayer for tracking figure data link interactions when clicked.</li>
+<li><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/themes/graphic_data_theme/assets/js/googletags.js#L229"><code>modalMoreInfoLinkClicked()</code></a>: Tracks the &quot;More Info&quot; button click event within a modal and pushes the event data to the dataLayer.</li>
+<li><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/themes/graphic_data_theme/assets/js/googletags.js#L263"><code>modalImagesLinkClicked()</code></a>: Tracks the event when modal images are clicked and pushes relevant data to the dataLayer.</li>
+<li><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/themes/graphic_data_theme/assets/js/googletags.js#L319"><code>sceneMoreInfoLinkClicked()</code></a>: Tracks the &quot;More Info&quot; click event for a scene and pushes the event data to the dataLayer.</li>
+<li><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/themes/graphic_data_theme/assets/js/googletags.js#L353"><code>sceneImagesLinkClicked()</code></a>: Tracks when a scene image is clicked and pushes the event data to the dataLayer.</li>
+</ul>
+<h3 id="indexjs-4" class="tsd-anchor-link">index.js<a href="#indexjs-4" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<p><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/themes/graphic_data_theme/assets/js/index.js"><code>themes/graphic_data_theme/assets/js/index.js</code></a></p>
+<p><strong>Loaded by:</strong> nothing found. No PHP file or block.json in the plugin or theme loads this file, so it may be unused.</p>
+<p><strong>Functions:</strong></p>
+<ul>
+<li><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/themes/graphic_data_theme/assets/js/index.js#L1"><code>getInstanceInfo()</code></a></li>
+</ul>
+<h3 id="search-dialogjs" class="tsd-anchor-link">search-dialog.js<a href="#search-dialogjs" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<p><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/themes/graphic_data_theme/assets/js/search-dialog.js"><code>themes/graphic_data_theme/assets/js/search-dialog.js</code></a></p>
+<p><strong>Loaded by:</strong> <a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/themes/graphic_data_theme/functions.php#L780"><code>theme/functions.php:780</code></a></p>
+<p><em>No top-level functions: its code runs inside an event handler or a wrapper function.</em></p>
+</div></div>
+<div class="col-sidebar">
+<div class="page-menu">
+<div class="tsd-navigation settings">
+<details class="tsd-accordion"><summary class="tsd-accordion-summary"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>
+<h3>Settings</h3></summary>
+<div class="tsd-accordion-details">
+<div class="tsd-filter-visibility"><span class="settings-label">Member Visibility</span>
+<ul id="tsd-filter-options">
+<li class="tsd-filter-item"><label class="tsd-filter-input"><input type="checkbox" id="tsd-filter-protected" name="protected"/><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect class="tsd-checkbox-background" width="30" height="30" x="1" y="1" rx="6" fill="none"></rect><path class="tsd-checkbox-checkmark" d="M8.35422 16.8214L13.2143 21.75L24.6458 10.25" stroke="none" stroke-width="3.5" stroke-linejoin="round" fill="none"></path></svg><span>Protected</span></label></li>
+<li class="tsd-filter-item"><label class="tsd-filter-input"><input type="checkbox" id="tsd-filter-inherited" name="inherited" checked/><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect class="tsd-checkbox-background" width="30" height="30" x="1" y="1" rx="6" fill="none"></rect><path class="tsd-checkbox-checkmark" d="M8.35422 16.8214L13.2143 21.75L24.6458 10.25" stroke="none" stroke-width="3.5" stroke-linejoin="round" fill="none"></path></svg><span>Inherited</span></label></li></ul></div>
+<div class="tsd-theme-toggle"><label class="settings-label" for="tsd-theme">Theme</label><select id="tsd-theme"><option value="os">OS</option><option value="light">Light</option><option value="dark">Dark</option></select></div></div></details></div>
+<details open class="tsd-accordion tsd-page-navigation"><summary class="tsd-accordion-summary"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>
+<h3>On This Page</h3></summary>
+<div class="tsd-accordion-details"><a href="#scripts"><span>Scripts</span></a>
+<ul>
+<li><a href="#adminjs"><span>admin/js</span></a></li>
+<li>
+<ul>
+<li><a href="#admin-create-svgjs"><span>admin-<wbr/>create-<wbr/>svg.js</span></a></li>
+<li><a href="#admin-export-figuresjs"><span>admin-<wbr/>export-<wbr/>figures.js</span></a></li>
+<li><a href="#admin-figure-columnsjs"><span>admin-<wbr/>figure-<wbr/>columns.js</span></a></li>
+<li><a href="#admin-modal-columnsjs"><span>admin-<wbr/>modal-<wbr/>columns.js</span></a></li>
+<li><a href="#admin-tinymce-new-tabjs"><span>admin-<wbr/>tinymce-<wbr/>new-<wbr/>tab.js</span></a></li>
+<li><a href="#deactivation-cleanupjs"><span>deactivation-<wbr/>cleanup.js</span></a></li>
+<li><a href="#exopite-meta-box-scriptjs"><span>exopite-<wbr/>meta-<wbr/>box-<wbr/>script.js</span></a></li>
+<li><a href="#media-filterjs"><span>media-<wbr/>filter.js</span></a></li>
+<li><a href="#page-title-appearancejs"><span>page-<wbr/>title-<wbr/>appearance.js</span></a></li>
+<li><a href="#scene-quick-edit-validationjs"><span>scene-<wbr/>quick-<wbr/>edit-<wbr/>validation.js</span></a></li>
+<li><a href="#site-checkerjs"><span>site-<wbr/>checker.js</span></a></li></ul></li>
+<li><a href="#blocksinsert-figuresrc"><span>blocks/insert-<wbr/>figure/src</span></a></li>
+<li>
+<ul>
+<li><a href="#indexjs"><span>index.js</span></a></li>
+<li><a href="#viewjs"><span>view.js</span></a></li></ul></li>
+<li><a href="#blocksinsert-instancesrc"><span>blocks/insert-<wbr/>instance/src</span></a></li>
+<li>
+<ul>
+<li><a href="#indexjs-1"><span>index.js</span></a></li></ul></li>
+<li><a href="#blocksinsert-modalsrc"><span>blocks/insert-<wbr/>modal/src</span></a></li>
+<li>
+<ul>
+<li><a href="#indexjs-2"><span>index.js</span></a></li>
+<li><a href="#viewjs-1"><span>view.js</span></a></li></ul></li>
+<li><a href="#blocksinsert-scenesrc"><span>blocks/insert-<wbr/>scene/src</span></a></li>
+<li>
+<ul>
+<li><a href="#indexjs-3"><span>index.js</span></a></li>
+<li><a href="#viewjs-2"><span>view.js</span></a></li></ul></li>
+<li><a href="#includesfiguresjsinteractive"><span>includes/figures/js/interactive</span></a></li>
+<li>
+<ul>
+<li><a href="#settings-plotly-barjs"><span>settings-<wbr/>plotly-<wbr/>bar.js</span></a></li>
+<li><a href="#settings-plotly-timeseries-linejs"><span>settings-<wbr/>plotly-<wbr/>timeseries-<wbr/>line.js</span></a></li></ul></li>
+<li><a href="#includesutilitiesjs"><span>includes/utilities/js</span></a></li>
+<li>
+<ul>
+<li><a href="#utilityjs"><span>utility.js</span></a></li></ul></li>
+<li><a href="#themeassetsjs"><span>theme/assets/js</span></a></li>
+<li>
+<ul>
+<li><a href="#googletagsjs"><span>googletags.js</span></a></li>
+<li><a href="#indexjs-4"><span>index.js</span></a></li>
+<li><a href="#search-dialogjs"><span>search-<wbr/>dialog.js</span></a></li></ul></li></ul></div></details></div>
+<div class="site-menu">
+<nav id="tsd-sidebar-links" class="tsd-navigation"><a href="https://ioos.github.io/sanctuarywatch_graphicdata/" class="tsd-nav-link">Documentation home</a><a href="https://ioos.github.io/sanctuarywatch_graphicdata/developers/architecture/" class="tsd-nav-link">How the code works</a><a href="https://ioos.github.io/sanctuarywatch_graphicdata/function_documentation/index.html" class="tsd-nav-link">PHP reference</a><a href="https://github.com/ioos/sanctuarywatch_graphicdata" class="tsd-nav-link">GitHub</a></nav>
+<nav class="tsd-navigation"><a href="../modules.html">Graphic Data JavaScript reference</a>
+<ul class="tsd-small-nested-navigation" id="tsd-nav-container">
+<li>Loading...</li></ul></nav></div></div></div><footer></footer>
+<div class="overlay"></div></body></html>

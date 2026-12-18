@@ -9,7 +9,7 @@ replaceFieldValuesWithTransientValues();
 // The following code changes the number of visible about boxes depending on the value of "Number of About Boxes"
 displayAboutBoxes();
 
-function displayAboutBoxes() {
+export function displayAboutBoxes() {
 	const numAboutBoxes =
 		document.getElementsByName('numberAboutBoxes')[0].value;
 	let targetElement = '';

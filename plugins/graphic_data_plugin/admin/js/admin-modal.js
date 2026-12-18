@@ -39,7 +39,7 @@ displayTabEntries(openingTabEntries);
 
 // used by modal_scene_change function to determine if the page has just loaded
 let isPageLoad = true;
-function changePageLoad() {
+export function changePageLoad() {
 	isPageLoad = false;
 }
 
@@ -80,7 +80,7 @@ hideIconSection();
  * - Assumes the existence of a select element named "icon_toc_section" in the DOM.
  */
 // If a given Scene does not have any sections, then let's hide the Icon Section field in the modal page
-function hideIconSection() {
+export function hideIconSection() {
 	const sectionField = document.getElementsByName('icon_toc_section')[0];
 	if (sectionField.options.length < 2) {
 		sectionField.parentElement.parentElement.style.display = 'none';
@@ -119,7 +119,7 @@ function hideIconSection() {
  *   elements with data-depend-id="modal_photo_internal{n}" in the DOM, where {n} is the field number.
  */
 // Function to display either URL or image under scene image link
-function displayModalPhotoPath(fieldNumber) {
+export function displayModalPhotoPath(fieldNumber) {
 	const targetElement =
 		'modal_photo' +
 		fieldNumber +
@@ -211,7 +211,7 @@ for (let i = 1; i < 7; i++) {
  * - Assumes the existence of select elements named "modal_location", "icon_scene_out", and "modal_scene" in the DOM.
  * - Requires the WordPress REST API to be available and accessible.
  */
-function iconSceneOutDropdown() {
+export function iconSceneOutDropdown() {
 	const modalLocation = document.getElementsByName('modal_location')[0].value;
 	const iconSceneOut = document.getElementsByName('icon_scene_out')[0];
 	iconSceneOut.innerHTML = '';
@@ -279,7 +279,7 @@ function iconSceneOutDropdown() {
  *   "modal_info_entries", "modal_photo_entries", "modal_tab_number", and elements with class "modal_preview" in the DOM.
  * - Assumes the existence of helper functions `displayTabEntries` and `displayEntries`.
  */
-function modalWindow() {
+export function modalWindow() {
 	const iconFunctionValue =
 		document.getElementsByName('icon_function')[0].value;
 	if (iconFunctionValue === 'Modal') {
@@ -388,7 +388,7 @@ function modalWindow() {
  * - Assumes the existence of form fields named "icon_function", "icon_external_url", and "icon_scene_out" in the DOM.
  * - Assumes the existence of the `modalWindow` function.
  */
-function iconFunction() {
+export function iconFunction() {
 	const iconFunctionType =
 		document.getElementsByName('icon_function')[0].value;
 	switch (iconFunctionType) {
@@ -449,7 +449,7 @@ function iconFunction() {
  * Keep tab identities and titles intact while changing presentation order.
  * @param {*} entryNumber
  */
-function displayTabEntries(entryNumber) {
+export function displayTabEntries(entryNumber) {
 	const orderField = document.getElementsByName('modal_tab_order')[0];
 	const order = getModalTabOrder(orderField?.value);
 	const active = order.filter((id) => id <= Number(entryNumber));
@@ -563,7 +563,7 @@ function displayTabEntries(entryNumber) {
  * Globals:
  * - Assumes the existence of a select element named "modal_scene" in the DOM.
  */
-function modalSceneDropdown(dropdownElements = []) {
+export function modalSceneDropdown(dropdownElements = []) {
 	const sceneDropdown = document.getElementsByName('modal_scene')[0];
 	//   if (!(sceneDropdown.value > 0)) {
 
@@ -611,7 +611,7 @@ function modalSceneDropdown(dropdownElements = []) {
  * Globals:
  * - Assumes the existence of a select element named "modal_icons" in the DOM.
  */
-function modalIconsDropdown(dropdownElements = []) {
+export function modalIconsDropdown(dropdownElements = []) {
 	const iconsDropdown = document.getElementsByName('modal_icons')[0];
 	const currentFieldValue = iconsDropdown.value;
 	iconsDropdown.innerHTML = '';
@@ -656,7 +656,7 @@ function modalIconsDropdown(dropdownElements = []) {
  * // Returns '%20%20LeadingSpaces'
  * urlifyRecursiveFunc('  LeadingSpaces');
  */
-function urlifyRecursiveFunc(str) {
+export function urlifyRecursiveFunc(str) {
 	if (str.length === 0) {
 		return '';
 	}
@@ -701,7 +701,7 @@ function urlifyRecursiveFunc(str) {
  * - Requires the WordPress REST API to be available and accessible.
  * - Uses the global variable isPageLoad to determine if the page is in its initial load state.
  */
-function modalLocationChange() {
+export function modalLocationChange() {
 	if (isPageLoad === false) {
 		// let's remove all options from the Icon Section field and make it invisible
 		const sectionField = document.getElementsByName('icon_toc_section')[0];
@@ -792,7 +792,7 @@ function modalLocationChange() {
  */
 // Change the options for the select field with the name icon_toc_section when the scene changes.
 // This is done to reflect the sections associated with the new scene
-function modalSectionOptions() {
+export function modalSectionOptions() {
 	const sceneID = document.getElementsByName('modal_scene')[0].value;
 	const modalSection = document.getElementsByName('icon_toc_section')[0];
 	modalSection.innerHTML = '';
@@ -905,7 +905,7 @@ function modalSectionOptions() {
  * - Uses the global variable hoverColor for icon highlight color.
  * - Requires the WordPress REST API to be available and accessible.
  */
-function modalSceneChange() {
+export function modalSceneChange() {
 	// Let's remove the preview window if it already exists
 	const previewWindow = document.getElementById('preview_window');
 	// If the element exists
@@ -1088,7 +1088,7 @@ function modalSceneChange() {
  * - Uses the global variable hoverColor for the highlight color.
  * - Requires the WordPress REST API to be available and accessible.
  */
-function modalIconsChange() {
+export function modalIconsChange() {
 	const iconValue = document.getElementsByName('modal_icons')[0].value;
 	if (iconValue !== null && iconValue !== undefined && iconValue !== ' ') {
 		const svg = document.getElementById('previewSvg');

@@ -1,0 +1,20 @@
+{#
+    Toolbar in the style of the JavaScript reference (TypeDoc): the title on the
+    left, then search and links to the rest of the documentation.
+    Relative links resolve against the <base href> of the output folder, so
+    "../js_documentation/" is the JavaScript reference next to it in docs/.
+#}
+<header class="phpdocumentor-header phpdocumentor-section gd-toolbar">
+    <a class="gd-toolbar__title" href="{{ path('/') }}">{{ project.name }}</a>
+    <input class="phpdocumentor-header__menu-button" type="checkbox" id="menu-button" name="menu-button" />
+    <label class="phpdocumentor-header__menu-icon" for="menu-button">
+        <i class="fas fa-bars"></i>
+    </label>
+    <nav class="gd-toolbar__links">
+        <a href="https://ioos.github.io/sanctuarywatch_graphicdata/">Documentation home</a>
+        <a href="https://ioos.github.io/sanctuarywatch_graphicdata/developers/architecture/">How the code works</a>
+        <a href="../js_documentation/index.html">JavaScript reference</a>
+        <a href="https://github.com/ioos/sanctuarywatch_graphicdata">GitHub</a>
+    </nav>
+    {{ include('components/search.html.twig') }}
+</header>

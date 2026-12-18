@@ -36,7 +36,7 @@ document
 	.nextElementSibling.addEventListener('change', displayFooterEntries);
 
 // should the "legacy content url" field be shown?
-function displayLegacyContentField() {
+export function displayLegacyContentField() {
 	const legacyContent = document.getElementsByName(
 		'instance_legacy_content'
 	)[0].value;
@@ -57,7 +57,7 @@ document
 	.addEventListener('change', displayLegacyContentField);
 
 // Show relevant footer entries
-function displayFooterEntries() {
+export function displayFooterEntries() {
 	const footerColumnNumber = document.getElementsByName(
 		'instance_footer_columns'
 	)[0].value;
@@ -120,7 +120,7 @@ function displayFooterEntries() {
 // 1. The instance post is validated. If there are errors, the field values are not saved to the database but they are saved to a temporary cookie.
 // 2. The user is redirected back to the edit page for the instance post and an error message is displayed.
 // 3. The cookie is read and the field values are written to the fields on the edit page. It is this last step that is done by this function.
-function writeCookieValuesToInstanceFields() {
+export function writeCookieValuesToInstanceFields() {
 	if (onCorrectEditPage('instance') === true) {
 		if (cookieExists('instance_error_all_fields')) {
 			const instanceCookie = getCookie('instance_error_all_fields');

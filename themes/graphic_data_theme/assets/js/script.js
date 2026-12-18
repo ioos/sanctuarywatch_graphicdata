@@ -149,7 +149,7 @@ document.addEventListener('DOMContentLoaded', () => {
  *
  * @return {void} Modifies child_obj dictionary in place
  */
-function processChildObj() {
+export function processChildObj() {
 	for (const key in childObj) {
 		if (childObj[key].scene !== parseInt(graphicDataSceneData.postId)) {
 			delete childObj[key];

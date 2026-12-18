@@ -1,0 +1,79 @@
+<!DOCTYPE html><html class="default" lang="en" data-base="./"><head><meta charset="utf-8"/><meta http-equiv="x-ua-compatible" content="IE=edge"/><title>Graphic Data JavaScript reference</title><meta name="description" content="Documentation for Graphic Data JavaScript reference"/><meta name="viewport" content="width=device-width, initial-scale=1"/><link rel="stylesheet" href="assets/style.css"/><link rel="stylesheet" href="assets/highlight.css"/><script defer src="assets/main.js"></script><script async src="assets/icons.js" id="tsd-icons-script"></script><script async src="assets/search.js" id="tsd-search-script"></script><script async src="assets/navigation.js" id="tsd-nav-script"></script></head><body><script>document.documentElement.dataset.theme = localStorage.getItem("tsd-theme") || "os";document.body.style.display="none";setTimeout(() => window.app?app.showPage():document.body.style.removeProperty("display"),500)</script><header class="tsd-page-toolbar">
+<div class="tsd-toolbar-contents container"><a href="index.html" class="title">Graphic Data JavaScript reference</a>
+<div id="tsd-toolbar-links"><a href="https://ioos.github.io/sanctuarywatch_graphicdata/">Documentation home</a><a href="https://ioos.github.io/sanctuarywatch_graphicdata/developers/architecture/">How the code works</a><a href="https://ioos.github.io/sanctuarywatch_graphicdata/function_documentation/index.html">PHP reference</a><a href="https://github.com/ioos/sanctuarywatch_graphicdata">GitHub</a></div><button id="tsd-search-trigger" class="tsd-widget" aria-label="Search"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><use href="assets/icons.svg#icon-search"></use></svg></button><dialog id="tsd-search" aria-label="Search"><input role="combobox" id="tsd-search-input" aria-controls="tsd-search-results" aria-autocomplete="list" aria-expanded="true" autocapitalize="off" autocomplete="off" placeholder="Search the docs" maxLength="100"/>
+<ul role="listbox" id="tsd-search-results"></ul>
+<div id="tsd-search-status" aria-live="polite" aria-atomic="true">
+<div>Preparing search index...</div></div></dialog><a href="#" class="tsd-widget menu" id="tsd-toolbar-menu-trigger" data-toggle="menu" aria-label="Menu"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><use href="assets/icons.svg#icon-menu"></use></svg></a></div></header>
+<div class="container container-main">
+<div class="col-content">
+<div class="tsd-page-title">
+<h1>Graphic Data JavaScript reference</h1></div>
+<div class="tsd-panel tsd-typography"><p>Reference for the JavaScript modules in the Graphic Data plugin, generated from their JSDoc comments with <a href="https://typedoc.org/">TypeDoc</a>. For an overview of how the modules fit together, read <a href="https://ioos.github.io/sanctuarywatch_graphicdata/developers/architecture/">How the code works</a> first.</p>
+<p>This page is generated automatically: edit <code>docs/_js-reference-home.md</code> and the JSDoc comments in the code, not the HTML.</p>
+<h2 id="whats-here" class="tsd-anchor-link">What's here<a href="#whats-here" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<p>Each page is one ES module, named by its path in <code>plugins/graphic_data_plugin/</code> (or, for the theme, <code>theme/</code> and its path in <code>themes/graphic_data_theme/</code>). The menu groups them by folder:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">Folder</th>
+<th style="text-align:left">Modules</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><code>includes/scenes/js/</code></td>
+<td style="text-align:left">Drawing a Scene: the SVG, its icons, the table of contents and mobile layout (<code>scene-render</code>), and the state and helpers shared with Modals (<code>scene-shared</code>).</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>includes/modals/js/</code></td>
+<td style="text-align:left">Drawing a Modal and its tabs (<code>modal-render</code>).</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>includes/figures/js/</code></td>
+<td style="text-align:left">Drawing Figures (<code>figure-render</code>), the info bar under each Figure and the image viewer.</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>includes/figures/js/interactive/</code></td>
+<td style="text-align:left">One module per interactive figure type (Plotly bar and line charts, Tabulator tables, Leaflet maps, image carousels and comparison sliders), each with a <code>*-settings</code> module for its edit-screen controls, plus the shared Plotly helpers and the Evaluation Period panel.</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>admin/js/</code></td>
+<td style="text-align:left">The edit-screen scripts for each content type (<code>admin-scene</code>, <code>admin-modal</code>, <code>admin-figure</code> and so on) and their helpers (<code>utility</code>), the Preview and Publish buttons, the Content Transfer page, and the standalone figure HTML generator (<code>figure-html</code>, <code>figure-html-build</code>).</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>blocks/</code></td>
+<td style="text-align:left">The editor blocks' React components and front-end helpers.</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>theme/</code></td>
+<td style="text-align:left">The theme's Scene page script (<code>theme/assets/js/script</code>).</td>
+</tr>
+</tbody>
+</table>
+<p>Most modules are loaded in the browser under an <code>@graphic-data/...</code> import name, registered in PHP with <code>wp_register_script_module()</code>. The names are mapped to files in <code>plugins/graphic_data_plugin/jsconfig.json</code>.</p>
+<h2 id="scripts" class="tsd-anchor-link">Scripts<a href="#scripts" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<p>TypeDoc documents what a module <strong>exports</strong>. JavaScript files that export nothing are listed on the <a href="documents/Scripts.html" class="tsd-kind-document">Scripts</a> page instead: the plain scripts loaded with <code>wp_enqueue_script()</code> (for example the Figure Reports, Create SVG and Site Checker pages), each block's <code>index.js</code> and <code>view.js</code>, and the theme's scripts. For each file it shows the description at the top of the file, the PHP or <code>block.json</code> that loads it, and its top-level functions.</p>
+<h2 id="keeping-it-up-to-date" class="tsd-anchor-link">Keeping it up to date<a href="#keeping-it-up-to-date" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<p>The reference is rebuilt by the <em>Generate API Documentation</em> GitHub Action whenever the plugin changes on <code>main</code>. To build it locally, run <code>npm run docs:js</code> from the repository root, then open <code>docs/js_documentation/index.html</code>.</p>
+<p>When you write or change an exported function, give it a JSDoc comment with a description, <code>@param</code> for each parameter and <code>@return</code>. The types in those comments are also checked by <code>npm run typecheck:js</code>.</p>
+</div></div>
+<div class="col-sidebar">
+<div class="page-menu">
+<div class="tsd-navigation settings">
+<details class="tsd-accordion"><summary class="tsd-accordion-summary"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="assets/icons.svg#icon-chevronDown"></use></svg>
+<h3>Settings</h3></summary>
+<div class="tsd-accordion-details">
+<div class="tsd-filter-visibility"><span class="settings-label">Member Visibility</span>
+<ul id="tsd-filter-options">
+<li class="tsd-filter-item"><label class="tsd-filter-input"><input type="checkbox" id="tsd-filter-protected" name="protected"/><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect class="tsd-checkbox-background" width="30" height="30" x="1" y="1" rx="6" fill="none"></rect><path class="tsd-checkbox-checkmark" d="M8.35422 16.8214L13.2143 21.75L24.6458 10.25" stroke="none" stroke-width="3.5" stroke-linejoin="round" fill="none"></path></svg><span>Protected</span></label></li>
+<li class="tsd-filter-item"><label class="tsd-filter-input"><input type="checkbox" id="tsd-filter-inherited" name="inherited" checked/><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect class="tsd-checkbox-background" width="30" height="30" x="1" y="1" rx="6" fill="none"></rect><path class="tsd-checkbox-checkmark" d="M8.35422 16.8214L13.2143 21.75L24.6458 10.25" stroke="none" stroke-width="3.5" stroke-linejoin="round" fill="none"></path></svg><span>Inherited</span></label></li></ul></div>
+<div class="tsd-theme-toggle"><label class="settings-label" for="tsd-theme">Theme</label><select id="tsd-theme"><option value="os">OS</option><option value="light">Light</option><option value="dark">Dark</option></select></div></div></details></div>
+<details open class="tsd-accordion tsd-page-navigation"><summary class="tsd-accordion-summary"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="assets/icons.svg#icon-chevronDown"></use></svg>
+<h3>On This Page</h3></summary>
+<div class="tsd-accordion-details"><a href="#whats-here"><span>What&#39;s here</span></a><a href="#scripts"><span>Scripts</span></a><a href="#keeping-it-up-to-date"><span>Keeping it up to date</span></a></div></details></div>
+<div class="site-menu">
+<nav id="tsd-sidebar-links" class="tsd-navigation"><a href="https://ioos.github.io/sanctuarywatch_graphicdata/" class="tsd-nav-link">Documentation home</a><a href="https://ioos.github.io/sanctuarywatch_graphicdata/developers/architecture/" class="tsd-nav-link">How the code works</a><a href="https://ioos.github.io/sanctuarywatch_graphicdata/function_documentation/index.html" class="tsd-nav-link">PHP reference</a><a href="https://github.com/ioos/sanctuarywatch_graphicdata" class="tsd-nav-link">GitHub</a></nav>
+<nav class="tsd-navigation"><a href="modules.html">Graphic Data JavaScript reference</a>
+<ul class="tsd-small-nested-navigation" id="tsd-nav-container">
+<li>Loading...</li></ul></nav></div></div></div><footer></footer>
+<div class="overlay"></div></body></html>

@@ -39,13 +39,13 @@
 
 ### Switch between tabs
 
-Sanctuary Watch will use the same tab style across all sites. On desktop, the tabs have rounded corners, line up on the left and share a medium height. Each tab fits the width of its label. The active tab is **white with blue text and a down arrow**.
+Sanctuary Watch will use the same topic buttons across all sites. The rounded buttons line up on the left, are medium in height and fit the length of each topic name. The active button is **white with a dark blue outline, bold blue text and a small ▼ triangle**. The other topics are light gray with blue text.
 
-At **Flower Garden Banks → Coral Reef Community**, select **Coral bleaching curves** to switch figures without closing the window. The down arrow moves to the tab you select.
+At **Flower Garden Banks → Coral Reef Community**, select **Coral bleaching curves** to switch figures without closing the window. The ▼ triangle moves to the topic you select.
 
-On a phone, choose a tab from the **Make a selection** dropdown. **More Info** and **Media** each span the full width of the window.
+On a phone, open **Make a selection** to switch topics. **More Info** and **Media** sit above the topic picker.
 
-<img src="phone.jpg" width="300" alt="Flower Garden Banks coral bleaching tab dropdown on a phone with two choices">
+<img src="phone.jpg" width="300" alt="Flower Garden Banks coral bleaching window on a phone, with More Info and Media above the Make a selection topic picker">
 
 ### Send someone directly to a figure
 
