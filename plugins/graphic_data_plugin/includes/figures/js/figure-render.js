@@ -14,6 +14,21 @@ import { renderLeafletMapFigure } from './interactive/leaflet-map.js';
 import { fitCartesianPlotlyRightMargin, isCartesianPlotlyChart, loadPlotlyScript, pinPlotlyModebar, PINNED_PLOTLY_MODEBAR_CLASS, placePlotlyLegend, waitForElementById } from '@graphic-data/plotly-utility';
 import { isMobile } from '@graphic-data/scene-shared';
 
+const modebarOffset = 28;
+
+function raisePlotlyModebar(plot) {
+    const modebar = plot?.querySelector('.modebar');
+    if (!modebar || plot.classList.contains(PINNED_PLOTLY_MODEBAR_CLASS)) return;
+
+    modebar.style.top = `-${modebarOffset}px`;
+    const target = plot.closest('[data-figure-toolbar="compact"]');
+    if (target) {
+        // Reserve 0.2rem above the toolbar and 0.1rem below it.
+        target.style.marginTop = `calc(${modebarOffset}px + 0.3rem)`;
+        modebar.style.top = `calc(-${modebarOffset}px - 0.1rem)`;
+    }
+}
+
 /** Append the modal's return link after the figures in a tab finish rendering. */
 export function appendModalGoToTop(tabPane) {
     const title = tabPane.closest('.modal-content')?.querySelector('.modal-header .modal-title[id]');
@@ -142,20 +157,7 @@ async function renderSavedFigure(
                 ? document.getElementById(plotlyDivID)
                 : plotlyDivID;
 
-            const modebar = plotlyElement?.querySelector('.modebar');
-
-            if (modebar) {
-                const modebarOffset = 28;
-                modebar.style.top = `-${modebarOffset}px`;
-                const figure = target.closest('.figure');
-                const linePlot = !barPlot && savedFigure.data.some((trace) => trace.type === 'scatter');
-                if (linePlot && !trends &&
-                    figure?.querySelector(':scope > .figure-info-bar') &&
-                    !figure.querySelector(':scope > .figureTitle')?.textContent.trim()) {
-                    // Replace the title's clearance so the raised toolbar stays below the info bar.
-                    plotDiv.style.marginBlockStart = `${modebarOffset}px`;
-                }
-            }
+            raisePlotlyModebar(plotlyElement);
 
             return targetElement;
         } catch {
@@ -573,6 +575,8 @@ export async function renderInteractivePlots(tabContentElement, info_obj, target
                 if (info_obj.isFigurePreview && plotlyElement?.classList.contains('js-plotly-plot')) {
                     const legendPlacementStarted = plotlyElement.classList.contains(PINNED_PLOTLY_MODEBAR_CLASS);
                     pinPlotlyModebar(plotlyElement, true);
+                    const target = plotlyElement.closest('[data-figure-toolbar="compact"]');
+                    if (target) target.style.marginTop = '0';
                     if (!legendPlacementStarted) placePlotlyLegend(plotlyElement, Plotly);
 
                     const refreshPreview = () => {
@@ -584,8 +588,7 @@ export async function renderInteractivePlots(tabContentElement, info_obj, target
                     plotlyElement.closest('.modal')?.addEventListener('shown.bs.modal', refreshPreview, { once: true });
                     refreshPreview();
                 } else {
-                    const modebar = plotlyElement?.querySelector('.modebar');
-                    if (modebar) modebar.style.top = '-28px';
+                    raisePlotlyModebar(plotlyElement);
                 }
 
         		break;
@@ -1329,6 +1332,7 @@ export async function renderTabInfo(tabContentElement, tabContentContainer, info
         caption.style.margin = '2%';
     }
 
+    if (isModal && isMobile()) caption.style.marginTop = '0.5rem';
     figureDiv.appendChild(caption);
 
 
@@ -1377,6 +1381,13 @@ export async function renderTabInfo(tabContentElement, tabContentContainer, info
             break;
         case "Interactive":
                 img.setAttribute("style", "width: 100% !important; height: auto; display: flex; margin: 0; margin-top: 2%");
+                // Pinned toolbars already sit inside the graph. Only raised ones need clearance.
+                const heading = img.previousElementSibling;
+                if (heading?.matches('.figureTitle, .figure-resource-bar, .figure-info-bar')) {
+                    img.dataset.figureToolbar = 'compact';
+                    img.style.marginTop = '0';
+                    if (heading.matches('.figure-resource-bar')) heading.style.marginBottom = '2px';
+                }
                 if (figurePreview) {
                     img.style.display = 'block';
                     img.style.minWidth = '0';
