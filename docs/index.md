@@ -62,7 +62,7 @@ Because each level belongs to the one above it, you build content from the top d
 
 ## What's new
 
-**[Issue #1 of the Graphic Data newsletter]({{ '/whats-new-2026/issue-1.html' | relative_url }})** (December 2026) introduces interactive maps, tables, image carousels and comparison sliders, evaluation periods with status and trends, customizable topic buttons, desktop and mobile previews, and revisions.
+**[Issue #1 of the Graphic Data newsletter]({{ '/whats-new-2026/issue-1.html' | relative_url }})** (December 2026) covers tab navigation, image carousels, comparison sliders, charts, desktop and mobile previews, and revisions. It also previews upcoming guidance for maps and tables.
 
 ## Getting help
 
