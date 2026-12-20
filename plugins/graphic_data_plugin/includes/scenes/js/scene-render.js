@@ -229,64 +229,32 @@ export function mobileHelper(svgElement, iconsArr, mobile_icons) {
         const sectionOrderMap = {};
         iconsArr.forEach(iconId => {
 
-            if (graphicDataSceneData.sceneSameHoverColorSections !== "yes" && childObj[iconId] !== "None") {
-                let section_num = childObj[iconId].section_name;
-                let modal_icon_order = childObj[iconId].modal_icon_order;
-                let modal_title = childObj[iconId].title;
-                let this_scene_section = `scene_section${section_num}`;
-                let this_scene_section_title = `scene_section_title${section_num}`;
-                let this_color = `scene_section_hover_color${section_num}`;
-                let text_color = `scene_section_hover_text_color${section_num}`;
-                const hoverColor = sceneData[this_scene_section][this_color];
-                const sectionTitle = sceneData[this_scene_section][this_scene_section_title];
-                const hoverTextColor = sceneData[this_scene_section][text_color];
-                const groupTitle = sectionTitle || "Other";
-                
-                // Track section_num for sorting later
-                sectionOrderMap[groupTitle] = parseInt(section_num);
+            const { section_name: section_num, modal_icon_order, title: modal_title } = childObj[iconId];
+            const noSection = section_num === 'None';
+            const section = sceneData[`scene_section${section_num}`];
+            const useSectionColors = graphicDataSceneData.sceneSameHoverColorSections !== "yes" && !noSection;
+            const groupTitle = noSection ? 'No Section' : section[`scene_section_title${section_num}`] || "Other";
 
-                if (!grouped[groupTitle]) {
-                    grouped[groupTitle] = {
-                        sectionNum: parseInt(section_num),
-                        sectionColor: hoverColor,
-                        textColor: hoverTextColor,
-                        modal_titles: [],
-                        modal_orders: [],
-                        iconIds: []
-                    };
-                }
-                grouped[groupTitle].iconIds.push(iconId);
-                grouped[groupTitle].modal_titles.push(modal_title);
-                grouped[groupTitle].modal_orders.push(modal_icon_order);
+            // Track section_num for sorting later; icons without a section go last
+            sectionOrderMap[groupTitle] = noSection ? Infinity : parseInt(section_num);
+
+            if (!grouped[groupTitle]) {
+                grouped[groupTitle] = {
+                    sectionNum: section_num,
+                    sectionColor: useSectionColors
+                        ? section[`scene_section_hover_color${section_num}`]
+                        : graphicDataSceneData.sceneDefaultHoverColor,
+                    textColor: useSectionColors
+                        ? section[`scene_section_hover_text_color${section_num}`]
+                        : graphicDataSceneData.sceneDefaultHoverTextColor,
+                    modal_titles: [],
+                    modal_orders: [],
+                    iconIds: []
+                };
             }
-            if (graphicDataSceneData.sceneSameHoverColorSections == "yes") {
-                let section_num = childObj[iconId].section_name;
-                let modal_icon_order = childObj[iconId].modal_icon_order;
-                let modal_title = childObj[iconId].title;
-                let this_scene_section = `scene_section${section_num}`;
-                let this_scene_section_title = `scene_section_title${section_num}`;
-                const hoverColor = graphicDataSceneData.sceneDefaultHoverColor;
-                const sectionTitle = sceneData[this_scene_section][this_scene_section_title] ;
-                const hoverTextColor = graphicDataSceneData.sceneDefaultHoverTextColor;
-                const groupTitle = sectionTitle || "Other";
-
-                // Track section_num for sorting later
-                sectionOrderMap[groupTitle] = parseInt(section_num);
-
-                if (!grouped[groupTitle]) {
-                    grouped[groupTitle] = {
-                        sectionNum: parseInt(section_num),
-                        sectionColor: hoverColor,
-                        textColor: hoverTextColor,
-                        modal_titles: [],
-                        modal_orders: [],
-                        iconIds: []
-                    };
-                }
-                grouped[groupTitle].iconIds.push(iconId);
-                grouped[groupTitle].modal_titles.push(modal_title);
-                grouped[groupTitle].modal_orders.push(modal_icon_order);
-            }
+            grouped[groupTitle].iconIds.push(iconId);
+            grouped[groupTitle].modal_titles.push(modal_title);
+            grouped[groupTitle].modal_orders.push(modal_icon_order);
         });
 
         // Sort group titles by section_num
@@ -1004,6 +972,31 @@ function has_mobile_layer(mob_icons, elemname) {
 	return false;
 }
 
+/**
+ * Marks icons as having no section ('None') when their section is blank or isn't set up in the scene.
+ *
+ * A modal keeps the section it was saved with, so this happens when a list scene is switched to sections,
+ * or its number of sections is reduced, after the modals were made. Scenes that show section titles
+ * also need the section to have one.
+ *
+ * @return {void}
+ */
+function normalizeIconSections() {
+	const needsTitle = ['accordion', 'sectioned_list'].includes(
+		graphicDataSceneData.sceneTocStyle
+	);
+	for (const child of Object.values(childObj ?? {})) {
+		const section = sceneData?.[`scene_section${child.section_name}`];
+		if (
+			!section ||
+			(needsTitle &&
+				!section[`scene_section_title${child.section_name}`])
+		) {
+			child.section_name = 'None';
+		}
+	}
+}
+
 // Below is the function that will be used to include SVGs within each scene
 /**
  * Accesses the SVG image for the scene, checks type of device, renders appropriate scene layout by calling other helper functions.
@@ -1124,6 +1117,8 @@ export async function loadSVG(url, containerId) {
             const modalWindow = document.querySelector('.modal-dialog.modal-xl.modal-dialog-scrollable');
             modalWindow.style.paddingTop = "1%";
         }
+
+        normalizeIconSections();
 
         // checking if user device is touchscreen
         const wantsMobileLayout = isMobile() && deviceDetector.device != 'tablet';
@@ -1463,16 +1458,12 @@ function flicker_highlight_icons() {
 				graphicDataSceneData.sceneSameHoverColorSections != 'yes' &&
 				sectionObj[key] != 'None'
 			) {
-				//this should be done on the SCENE side of things, will havet o bring this back
-				const section_name = sectionObj[key];
-				const section_num = section_name.substring(
-					section_name.length - 1,
-					section_name.length
-				);
-
-				const this_color = `scene_section_hover_color${section_num}`;
-				const text_color = `scene_section_hover_text_color${section_num}`;
-				highlight_color = sceneData[sectionObj[key]][this_color];
+				const section_num = sectionObj[key];
+				// Use the scene's color if the section has none.
+				highlight_color =
+					sceneData[`scene_section${section_num}`]?.[
+						`scene_section_hover_color${section_num}`
+					] || graphicDataSceneData.sceneDefaultHoverColor;
 			} else {
 				highlight_color = graphicDataSceneData.sceneDefaultHoverColor;
 			}
@@ -1755,7 +1746,9 @@ function sectioned_list() {
 	sections.sort();
 	sections.push('None');
 
-	const sectionNoneCount = sections.filter((s) => s === 'None').length;
+	const hasIconsWithoutSection = Object.values(childObj).some(
+		(child) => child.section_name === 'None'
+	);
 
 	const toc_container = document.querySelector('#toc-container');
 	const toc_group = document.createElement('div');
@@ -1773,11 +1766,11 @@ function sectioned_list() {
 		) {
 			heading.innerHTML =
 				sceneData[`scene_section${sections[i]}`][
-					`scene_section_title${i + 1}`
+					`scene_section_title${sections[i]}`
 				];
 			const color =
 				sceneData[`scene_section${sections[i]}`][
-					`scene_section_hover_color${i + 1}`
+					`scene_section_hover_color${sections[i]}`
 				];
 			heading.style.backgroundColor = hexToRgba(color, 0.2);
 			heading.style.color = 'black';
@@ -1792,7 +1785,7 @@ function sectioned_list() {
 
 			heading.innerHTML =
 				sceneData[`scene_section${sections[i]}`][
-					`scene_section_title${i + 1}`
+					`scene_section_title${sections[i]}`
 				];
 			const color = graphicDataSceneData.sceneDefaultHoverColor;
 			heading.style.backgroundColor = hexToRgba(color, 0.2);
@@ -1800,12 +1793,13 @@ function sectioned_list() {
 			heading.style.display = 'inline-block';
 			heading.style.padding = '0 5px';
 		}
-		if (sections[i] == 'None' && sectionNoneCount > 1) {
+		if (sections[i] == 'None' && hasIconsWithoutSection) {
 			heading.innerHTML = 'No Section';
 			const color = graphicDataSceneData.sceneDefaultHoverColor;
 			heading.style.backgroundColor = hexToRgba(color, 0.2);
 			heading.style.color = 'black';
 			heading.style.display = 'inline-block';
+			heading.style.padding = '0 5px';
 		} else {
 			//use the section above in here to put it back the way it was before.
 		}
@@ -1858,7 +1852,7 @@ function toc_sections() {
     sections.push('None');
 
 
-    let sectionNoneCount = sections.filter(s => s === "None").length;
+    const hasIconsWithoutSection = Object.values(childObj).some((child) => child.section_name === 'None');
 
     let toc_container = document.querySelector("#toc-container");
     let toc_group = document.createElement("div");
@@ -1881,7 +1875,7 @@ function toc_sections() {
         button.setAttribute("aria-controls", `toccollapse${i}`);
 
 
-        let title_test = sceneData?.[`scene_section${sections[i]}`]?.[`scene_section_title${i + 1}`];
+        let title_test = sceneData?.[`scene_section${sections[i]}`]?.[`scene_section_title${sections[i]}`];
         if (!title_test) {
             title_test = "None";
         } 
@@ -1889,11 +1883,11 @@ function toc_sections() {
 
         if (sections[i]!="None" && title_test != "None"){
 
-            let scene_section_title = sceneData[`scene_section${sections[i]}`][`scene_section_title${i+1}`];
+            let scene_section_title = sceneData[`scene_section${sections[i]}`][`scene_section_title${sections[i]}`];
             if (sceneData['scene_same_hover_color_sections'] == "no" && scene_section_title != ""){
                 button.innerHTML = scene_section_title;
 
-                let scene_section_color =  sceneData[`scene_section${sections[i]}`][`scene_section_hover_color${i+1}`];
+                let scene_section_color =  sceneData[`scene_section${sections[i]}`][`scene_section_hover_color${sections[i]}`];
                 button.style.backgroundColor = hexToRgba(scene_section_color, 0.2);
             } 
             if (sceneData['scene_same_hover_color_sections'] == "yes" && scene_section_title != ""){
@@ -1904,13 +1898,14 @@ function toc_sections() {
             }
         }
 
-        if (sectionNoneCount > 1 && (sections[i]=="None" || title_test == "None")){
+        const showNoSection = sections[i] == "None" && hasIconsWithoutSection;
+        if (showNoSection){
             button.innerHTML = 'No Section';
             let color = graphicDataSceneData.sceneDefaultHoverColor;
             button.style.backgroundColor = hexToRgba(color, 0.2);
         } 
 
-        if (title_test != "None"){
+        if (title_test != "None" || showNoSection){
         
             let arrowSpan = document.createElement("span");
             arrowSpan.classList.add("arrow");
@@ -2071,7 +2066,7 @@ function table_of_contents() {
 					subElements.forEach((subElement) => {
 						if (
 							graphicDataSceneData.sceneSameHoverColorSections != 'yes' &&
-							childObj[key] != 'None'
+							childObj[key].section_name != 'None'
 						) {
 							//this should be done on the SCENE side of things, will havet o bring this back
 
