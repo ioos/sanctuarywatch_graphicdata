@@ -35,20 +35,21 @@ Measured on 2026-12-19 at version 1.10.2 (PHP 8.3, WordPress 6.8).
 | Settings page loads | **Plugin bug** (B2) |
 | Figure block picker, filters by parents | **Plugin bug** (B3) |
 | Content Transfer, every field is transferred | **Plugin bug** (B4) |
-| Content Transfer, spreadsheet update and undo | Probably the rig. The import builds figures that the test site never built (R2), so they show up as changes. Confirm once R2 is fixed |
+| Content Transfer, spreadsheet update and undo | The rig (R2). The import builds figures that the test site never built, so they show up as changes. Passes once they are built |
+| Content Transfer, whole Instances move (failed in a later run) | The rig (R2). Passes once the figures are built |
 
 The four Node unit tests (`bar-order`, `carousel`, `comparison`, `line-order`) could not start. They load `jsdom` from the plugin's `node_modules`, which is not installed here; the repository root has a copy. No CI job runs them. The PHP schema test passes.
 
 ### 2.2 Plugin bugs found while preparing this strategy
 
-B1, B2, B3 and B6 are fixed but not yet released; the rest are open. Each gets a regression test.
+B1–B4 and B6 are fixed but not yet released; B5 is an open question. Each gets a regression test.
 
 | # | Bug | Evidence |
 |---|---|---|
 | B1 | **Sectioned scenes fail on tablets and touchscreen laptops.** *Fixed 19 Dec 2026.* An error stops the icon highlighting on Space Base and Space Dome | `flicker_highlight_icons()`, `scene-render.js:1475`: cannot read `scene_section_hover_color2` of undefined. Reproduced with iPad Mini and touch-enabled desktop profiles |
 | B2 | **The Settings page's default chart style controls don't load while tutorial figures are waiting to be built.** *Fixed 20 Dec 2026.* One error each from the line and bar controls; they work again once the queue is empty | `tutorial-figures.js` loaded the figure editor's `plotly-bar.js` and `plotly-timeseries-line.js`, which replaced the page's own `plotlyBarParameterFields()` and `plotlyLineParameterFields()` on `window`. The replacements read `figure_interactive_arguments` (`plotly-utility.js:531`), a field this page doesn't have. Present since 14 Dec 2026 (b6b39c41). The page's functions now have their own names |
 | B3 | **The Figure block's Instance and Scene filters can't match anything.** *Fixed 20 Dec 2026.* | `post-picker.js` filters on `location` and `figure_scene`. `register_figure_rest_fields()` exposed neither. It did when the picker was added (d1faed54, 1 Dec 2026); a merge conflict the next day (301220e0) dropped both. They are now back |
-| B4 | **Content Transfer drops a modal's custom tab order.** | `modal_tab_order` is missing from `Graphic_Data_Transfer_Schema::get_meta_keys()` |
+| B4 | **Content Transfer drops a modal's custom tab order.** *Fixed 20 Dec 2026.* | `modal_tab_order` was missing from `Graphic_Data_Transfer_Schema::get_meta_keys()` |
 | B5 | **To confirm:** the short link of a draft modal still redirects visitors to its scene instead of returning 404 | `modal-shortlinks.php` checks the WordPress status but not `modal_published` |
 | B6 | **One icon without a usable section breaks its whole scene.** *Fixed 19 Dec 2026.* The contents list and modals failed on desktop and tablet, and phones showed no icons. An empty first section broke desktop and tablet the same way | Reproduced by switching a list scene to sections in the scene form, which leaves its modals with a blank `icon_toc_section`. Such icons now go in a "No Section" group |
 
@@ -68,6 +69,7 @@ B1, B2, B3 and B6 are fixed but not yet released; the rest are open. Each gets a
 | R10 | **Tests need the live internet** | Plotly, Leaflet, Tabulator, Bootstrap, Font Awesome, Google Fonts and map tiles all load from CDNs | Serve them from a local cache (§4.4) |
 | R11 | **Only one desktop browser profile** | `playwright.config.ts` | Add the device matrix (§3) |
 | R12 | **Block builds can go stale** | `blocks/*/build` is committed and bundles the rendering code | CI rebuilds them and fails if they differ |
+| R13 | **Two Content Transfer tests are out of date,** hidden until now because they come after a failure | "New data for a figure" expects `line_chart.csv`, but the figure it picks uses `line_lunar_oxygen.csv`. "The target exports the same package" compares a table's `dataUrl`, which holds the figure's own ID and so differs between sites | Use the figure's own file name, and don't read its HTML page after the undo if it has none. Ignore the ID in `dataUrl`. With these changes and R2 worked around, all 13 Content Transfer tests pass, with 20 reordered Modals in the site-to-site file |
 
 The good news: with R1 and R2 worked around, the tutorial's public pages loaded on desktop, narrow desktop, Pixel 7 and iPhone profiles with no console errors, PHP notices or sideways scrolling. 52 admin screens loaded without PHP notices.
 
@@ -322,7 +324,7 @@ Additional figure tests:
 | TL-04 | **Site Checker** | Gather URLs, check URLs in batches (external checks stubbed), alt-text check, structure check. Seed one known defect of each kind and assert it is reported | ✓ | D |
 | TL-05 | **Site Analytics** | With no credentials: a clear message. With stubbed Google responses: each report group shows the right rows. The saved credential is never sent to the browser | | D |
 | TL-06 | **Support** | Loads | | D |
-| TL-07 | **Content Transfer** | *Existing specs*, kept, moved to nightly. The field check stays on PRs (**regression for B4**). Add the Rebuild screen | ✓ | D |
+| TL-07 | **Content Transfer** | *Existing specs*, kept, moved to nightly. The field check stays on PRs (**regression for B4**). Give one Modal a custom tab order first, so the round trips also cover it as a new copy, an update and a spreadsheet row. Add the Rebuild screen | ✓ | D |
 | TL-08 | **Revisions** | *Existing.* Extend to scene and figure settings | ✓ | D |
 | TL-09 | **Media** | Instance field on attachments; instance filter on grid and list views | ✓ | D |
 | TL-10 | **Login** | Custom logo, logo URL, title | | D |
@@ -478,7 +480,7 @@ Each phase is useful on its own and leaves the suite green.
 
 | Phase | Scope | Done when |
 |---|---|---|
-| **0. Trustworthy rig** | R1–R12, golden site, fixtures, CI. Update the four out-of-date tests and repair the Node unit tests. B4 fixed, or marked as known failures linked to issues | Every existing test runs on GitHub on every PR, signed-out tests really are signed out, and a deliberate PHP warning or JavaScript error fails the build |
+| **0. Trustworthy rig** | R1–R12, golden site, fixtures, CI. Update the four out-of-date tests and repair the Node unit tests. B5 decided | Every existing test runs on GitHub on every PR, signed-out tests really are signed out, and a deliberate PHP warning or JavaScript error fails the build |
 | **1. Broad safety net** | Crawls (M), scenes and modals on desktop, phone and tablet (N1–N3), access rules, inventory guard | Every public page, admin screen and AJAX action is touched by at least one test |
 | **2. Forms** | Shared form tests, then Instance, Scene, Modal, About, Page, Settings and Customizer | Every field round-trips and every validation message has a case |
 | **3. Figures** | Create, preview, publish and view each figure type; duplicate, replace and delete; all 95 tutorial figures; blocks | Every figure type is proven from upload to visitor and standalone page |

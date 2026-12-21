@@ -161,6 +161,7 @@ class Graphic_Data_Transfer_Schema {
 						'modal_info_entries',
 						'modal_photo_entries',
 						'modal_tab_number',
+						'modal_tab_order',
 					),
 					self::numbered( 'modal_info', 6 ),
 					self::numbered( 'modal_photo', 6 ),
