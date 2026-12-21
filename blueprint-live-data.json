@@ -32,7 +32,7 @@
       "pluginData": {
         "resource": "git:directory",
         "url": "https://github.com/bbest/sanctuarywatch_graphicdata",
-        "ref": "live-data-url",
+        "ref": "live-data-url-playground",
         "refType": "branch",
         "path": "plugins/graphic_data_plugin"
       },
@@ -50,7 +50,7 @@
       "themeData": {
         "resource": "git:directory",
         "url": "https://github.com/bbest/sanctuarywatch_graphicdata",
-        "ref": "live-data-url",
+        "ref": "live-data-url-playground",
         "refType": "branch",
         "path": "themes/graphic_data_theme"
       },
