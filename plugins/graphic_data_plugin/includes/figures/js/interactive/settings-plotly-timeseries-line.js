@@ -82,7 +82,7 @@ async function loadJson(targetContainer) {
 			(fieldValueSaved === undefined && interactiveArguments === '') ||
 			interactiveArguments === undefined
 		) {
-			plotlyLineParameterFields(jsonColumns, interactiveArguments);
+			defaultLineParameterFields(jsonColumns, interactiveArguments);
 			logFormFieldValues();
 		}
 
@@ -101,7 +101,7 @@ function secondaryGraphFields(interactiveArguments) {
 	}
 
 	clearPreviousGraphFields();
-	plotlyLineParameterFields(jsonColumns, interactiveArguments);
+	defaultLineParameterFields(jsonColumns, interactiveArguments);
 }
 
 function clearPreviousGraphFields() {
@@ -197,7 +197,7 @@ function fillFormFieldValues(elementID) {
 	}
 }
 
-function plotlyLineParameterFields(lineColumns, interactiveArguments) {
+function defaultLineParameterFields(lineColumns, interactiveArguments) {
 	const newDiv = document.createElement('div');
 	newDiv.id = 'secondaryGraphFields';
 	const targetElement = document.getElementById('graphGUI');

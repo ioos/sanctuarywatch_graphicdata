@@ -78,7 +78,7 @@ async function loadBarJson(targetBarContainer) {
 
 		//Write button values is the fields do not have any saved values.
 		if (fieldValueBarSaved === null || fieldValueBarSaved === undefined) {
-			plotlyBarParameterFields(jsonBarColumns, interactiveArguments);
+			defaultBarParameterFields(jsonBarColumns, interactiveArguments);
 			logFormFieldBarValues();
 		}
 
@@ -99,7 +99,7 @@ function secondaryGraphBarFields(interactiveArguments) {
 	}
 
 	clearPreviousGraphFields();
-	plotlyBarParameterFields(jsonBarColumns, interactiveArguments);
+	defaultBarParameterFields(jsonBarColumns, interactiveArguments);
 }
 
 function clearPreviousGraphFields() {
@@ -179,7 +179,7 @@ function fillFormFieldBarValues(elementID) {
 
 // Saved values are read from #interactive_bar_arguments_editor (fillFormFieldBarValues), not from these arguments.
 // eslint-disable-next-line no-unused-vars
-function plotlyBarParameterFields(barColumns, interactiveArguments) {
+function defaultBarParameterFields(barColumns, interactiveArguments) {
 	const newDiv = document.createElement('div');
 	newDiv.id = 'secondaryGraphBarFields';
 	const targetBarElement = document.getElementById('graphBarGUI');

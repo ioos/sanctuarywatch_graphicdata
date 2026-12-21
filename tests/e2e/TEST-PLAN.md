@@ -41,12 +41,12 @@ The four Node unit tests (`bar-order`, `carousel`, `comparison`, `line-order`) c
 
 ### 2.2 Plugin bugs found while preparing this strategy
 
-B1 and B6 are fixed but not yet released; the rest are open. Each gets a regression test.
+B1, B2 and B6 are fixed but not yet released; the rest are open. Each gets a regression test.
 
 | # | Bug | Evidence |
 |---|---|---|
 | B1 | **Sectioned scenes fail on tablets and touchscreen laptops.** *Fixed 19 Dec 2026.* An error stops the icon highlighting on Space Base and Space Dome | `flicker_highlight_icons()`, `scene-render.js:1475`: cannot read `scene_section_hover_color2` of undefined. Reproduced with iPad Mini and touch-enabled desktop profiles |
-| B2 | **The Settings page throws two errors on load,** one each from the line and bar default controls | `fillFormFieldValues()`, `plotly-utility.js:531`, reads `figure_interactive_arguments`, a field that page doesn't have |
+| B2 | **The Settings page's default chart style controls don't load while tutorial figures are waiting to be built.** *Fixed 20 Dec 2026.* One error each from the line and bar controls; they work again once the queue is empty | `tutorial-figures.js` loaded the figure editor's `plotly-bar.js` and `plotly-timeseries-line.js`, which replaced the page's own `plotlyBarParameterFields()` and `plotlyLineParameterFields()` on `window`. The replacements read `figure_interactive_arguments` (`plotly-utility.js:531`), a field this page doesn't have. Present since 14 Dec 2026 (b6b39c41). The page's functions now have their own names |
 | B3 | **The Figure block's Instance and Scene filters can't match anything.** | `post-picker.js` filters on `location` and `figure_scene`. `register_figure_rest_fields()` exposes neither |
 | B4 | **Content Transfer drops a modal's custom tab order.** | `modal_tab_order` is missing from `Graphic_Data_Transfer_Schema::get_meta_keys()` |
 | B5 | **To confirm:** the short link of a draft modal still redirects visitors to its scene instead of returning 404 | `modal-shortlinks.php` checks the WordPress status but not `modal_published` |
@@ -159,7 +159,7 @@ Each row is one test or one parameterised family. **M** = changes content. **Dev
 | SET-02 | **Remove** it | Needs the confirmation tick. Removes all tutorial posts, terms, images and `data/figure_*` folders and clears the example text. **Non-tutorial content survives** | ✓ | D |
 | SET-03 | Leave the page while figures are building, then return | Building resumes and finishes; no duplicates | ✓ | D |
 | SET-04 | Blueprint seeding matches a Tutorial-tab install | Same content by `tutorial_id`. Known difference: the blueprint also sets Mars theme colours | ✓ | D |
-| SET-05 | Page loads on each tab | No errors (**regression for B2**); tab stays selected after saving; unsaved edits survive switching tabs | | D |
+| SET-05 | Page loads on each tab, both **while tutorial figures are waiting** and with none waiting | No errors, and all line and bar default controls are there, show the saved values and survive a save (**regression for B2**); tab stays selected after saving; unsaved edits survive switching tabs | | D |
 | SET-06 | Every setting saves, reloads, and reaches the public site | Front page introduction, break text and code block; site-wide footer; link behaviour; figure backgrounds; condensed resource links | ✓ | D |
 | SET-07 | Modal tab styles: each layout, size, prompt and colour option | Applied in the open modal on desktop and phone. Switching to Classic and back keeps the other style settings | ✓ | D, P |
 | SET-08 | Google Analytics and Tag Manager IDs | Tags appear only when set; opening a scene, modal and figure sends the expected events (stubbed) | ✓ | D |
@@ -478,7 +478,7 @@ Each phase is useful on its own and leaves the suite green.
 
 | Phase | Scope | Done when |
 |---|---|---|
-| **0. Trustworthy rig** | R1–R12, golden site, fixtures, CI. Update the four out-of-date tests and repair the Node unit tests. B2–B4 fixed, or marked as known failures linked to issues | Every existing test runs on GitHub on every PR, signed-out tests really are signed out, and a deliberate PHP warning or JavaScript error fails the build |
+| **0. Trustworthy rig** | R1–R12, golden site, fixtures, CI. Update the four out-of-date tests and repair the Node unit tests. B3–B4 fixed, or marked as known failures linked to issues | Every existing test runs on GitHub on every PR, signed-out tests really are signed out, and a deliberate PHP warning or JavaScript error fails the build |
 | **1. Broad safety net** | Crawls (M), scenes and modals on desktop, phone and tablet (N1–N3), access rules, inventory guard | Every public page, admin screen and AJAX action is touched by at least one test |
 | **2. Forms** | Shared form tests, then Instance, Scene, Modal, About, Page, Settings and Customizer | Every field round-trips and every validation message has a case |
 | **3. Figures** | Create, preview, publish and view each figure type; duplicate, replace and delete; all 95 tutorial figures; blocks | Every figure type is proven from upload to visitor and standalone page |
