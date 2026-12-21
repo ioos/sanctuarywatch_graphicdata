@@ -41,13 +41,13 @@ The four Node unit tests (`bar-order`, `carousel`, `comparison`, `line-order`) c
 
 ### 2.2 Plugin bugs found while preparing this strategy
 
-B1, B2 and B6 are fixed but not yet released; the rest are open. Each gets a regression test.
+B1, B2, B3 and B6 are fixed but not yet released; the rest are open. Each gets a regression test.
 
 | # | Bug | Evidence |
 |---|---|---|
 | B1 | **Sectioned scenes fail on tablets and touchscreen laptops.** *Fixed 19 Dec 2026.* An error stops the icon highlighting on Space Base and Space Dome | `flicker_highlight_icons()`, `scene-render.js:1475`: cannot read `scene_section_hover_color2` of undefined. Reproduced with iPad Mini and touch-enabled desktop profiles |
 | B2 | **The Settings page's default chart style controls don't load while tutorial figures are waiting to be built.** *Fixed 20 Dec 2026.* One error each from the line and bar controls; they work again once the queue is empty | `tutorial-figures.js` loaded the figure editor's `plotly-bar.js` and `plotly-timeseries-line.js`, which replaced the page's own `plotlyBarParameterFields()` and `plotlyLineParameterFields()` on `window`. The replacements read `figure_interactive_arguments` (`plotly-utility.js:531`), a field this page doesn't have. Present since 14 Dec 2026 (b6b39c41). The page's functions now have their own names |
-| B3 | **The Figure block's Instance and Scene filters can't match anything.** | `post-picker.js` filters on `location` and `figure_scene`. `register_figure_rest_fields()` exposes neither |
+| B3 | **The Figure block's Instance and Scene filters can't match anything.** *Fixed 20 Dec 2026.* | `post-picker.js` filters on `location` and `figure_scene`. `register_figure_rest_fields()` exposed neither. It did when the picker was added (d1faed54, 1 Dec 2026); a merge conflict the next day (301220e0) dropped both. They are now back |
 | B4 | **Content Transfer drops a modal's custom tab order.** | `modal_tab_order` is missing from `Graphic_Data_Transfer_Schema::get_meta_keys()` |
 | B5 | **To confirm:** the short link of a draft modal still redirects visitors to its scene instead of returning 404 | `modal-shortlinks.php` checks the WordPress status but not `modal_published` |
 | B6 | **One icon without a usable section breaks its whole scene.** *Fixed 19 Dec 2026.* The contents list and modals failed on desktop and tablet, and phones showed no icons. An empty first section broke desktop and tablet the same way | Reproduced by switching a list scene to sections in the scene form, which leaves its modals with a blank `icon_toc_section`. Such icons now go in a "No Section" group |
@@ -478,7 +478,7 @@ Each phase is useful on its own and leaves the suite green.
 
 | Phase | Scope | Done when |
 |---|---|---|
-| **0. Trustworthy rig** | R1–R12, golden site, fixtures, CI. Update the four out-of-date tests and repair the Node unit tests. B3–B4 fixed, or marked as known failures linked to issues | Every existing test runs on GitHub on every PR, signed-out tests really are signed out, and a deliberate PHP warning or JavaScript error fails the build |
+| **0. Trustworthy rig** | R1–R12, golden site, fixtures, CI. Update the four out-of-date tests and repair the Node unit tests. B4 fixed, or marked as known failures linked to issues | Every existing test runs on GitHub on every PR, signed-out tests really are signed out, and a deliberate PHP warning or JavaScript error fails the build |
 | **1. Broad safety net** | Crawls (M), scenes and modals on desktop, phone and tablet (N1–N3), access rules, inventory guard | Every public page, admin screen and AJAX action is touched by at least one test |
 | **2. Forms** | Shared form tests, then Instance, Scene, Modal, About, Page, Settings and Customizer | Every field round-trips and every validation message has a case |
 | **3. Figures** | Create, preview, publish and view each figure type; duplicate, replace and delete; all 95 tutorial figures; blocks | Every figure type is proven from upload to visitor and standalone page |
