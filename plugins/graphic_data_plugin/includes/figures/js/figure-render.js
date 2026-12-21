@@ -11,7 +11,7 @@ import { producePlotlyBarFigure } from '@graphic-data/plotly-bar';
 import { producePlotlyMap } from '@graphic-data/plotly-map';
 import { renderTabulatorFigure } from '@graphic-data/tabulator-table';
 import { renderLeafletMapFigure } from './interactive/leaflet-map.js';
-import { fitCartesianPlotlyRightMargin, isCartesianPlotlyChart, loadPlotlyScript, pinPlotlyModebar, PINNED_PLOTLY_MODEBAR_CLASS, placePlotlyLegend, waitForElementById } from '@graphic-data/plotly-utility';
+import { fitCartesianPlotlyRightMargin, isCartesianPlotlyChart, liveDataUrl, loadPlotlyScript, pinPlotlyModebar, PINNED_PLOTLY_MODEBAR_CLASS, placePlotlyLegend, waitForElementById } from '@graphic-data/plotly-utility';
 import { isMobile } from '@graphic-data/scene-shared';
 
 const modebarOffset = 28;
@@ -369,10 +369,31 @@ export async function renderInteractivePlots(tabContentElement, info_obj, target
             throw new Error(`Plotly div ${plotlyDivID} not found after ${retries * interval}ms`);
         }
 
+        // A line or bar figure with a live data URL (the DataURL setting) is drawn from that
+        // URL each time it is shown, as in the editor's preview; every other figure is drawn
+        // from the chart saved with it. fetchFigureData falls back to the uploaded file.
+        async function renderPublicFigure() {
+            let figureArguments = {};
+            try {
+                figureArguments = Object.fromEntries(JSON.parse(String(interactive_arguments || '[]').replace(/\\/g, '')));
+            } catch {}
+            if (liveDataUrl(figureArguments)) {
+                if (figureArguments.graphType === 'Plotly line graph (time series)') {
+                    await producePlotlyLineFigure(targetId, interactive_arguments, postID, targetDocument, plotlyDivID);
+                    return;
+                }
+                if (figureArguments.graphType === 'Plotly bar graph') {
+                    await producePlotlyBarFigure(targetId, interactive_arguments, postID, targetDocument, plotlyDivID);
+                    return;
+                }
+            }
+            await renderSavedFigure(targetId, savedFigure, plotlyDivID, targetDocument, postID, interactive_arguments);
+        }
+
         try {
 
             await waitForElementByIdPolling(targetId, 15000);
-            await renderSavedFigure(targetId, savedFigure, plotlyDivID, targetDocument, postID, interactive_arguments);
+            await renderPublicFigure();
             await waitForPlotlyDiv(plotlyDivID);
             await adjustPlotlyLayoutForMobile(plotlyDivID);
             // console.log('RIP - PLOT1', postID);
@@ -381,7 +402,7 @@ export async function renderInteractivePlots(tabContentElement, info_obj, target
             const activeTab = document.querySelector('.tab-pane.active');
             if (activeTab && activeTab.id === tabContentElement.id) {
                 if (!document.getElementById(plotlyDivID)) {
-                    await renderSavedFigure(targetId, savedFigure, plotlyDivID, targetDocument, postID, interactive_arguments);
+                    await renderPublicFigure();
                     await waitForPlotlyDiv(plotlyDivID);
                     await adjustPlotlyLayoutForMobile(plotlyDivID);
                     // console.log('RIP - PLOT2', postID);
