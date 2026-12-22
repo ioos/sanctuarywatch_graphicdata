@@ -431,6 +431,13 @@ from uninstall.php if the answer was yes.</dd>            <dt class="phpdocument
 <dd>Hide Graphic Data drafts from REST collections and search.</dd>
 
             <dt class="phpdocumentor-table-of-contents__entry -function -">
+    <a class="" href="namespaces/default.html#function_graphic_data_exclude_drafts_where">graphic_data_exclude_drafts_where()</a>
+    <span>
+                                &nbsp;: string    </span>
+</dt>
+<dd>Leave drafts out of queries marked by graphic_data_rest_exclude_drafts().</dd>
+
+            <dt class="phpdocumentor-table-of-contents__entry -function -">
     <a class="" href="namespaces/default.html#function_graphic_data_rest_protect_draft">graphic_data_rest_protect_draft()</a>
     <span>
                                 &nbsp;: mixed    </span>
@@ -1108,6 +1115,65 @@ so it can be surfaced via admin notices; on success that option is deleted.</p>
 
 </article>
                     <article class="phpdocumentor-element -function - ">
+    <h4 class="phpdocumentor-element__name" id="function_graphic_data_exclude_drafts_where">
+        graphic_data_exclude_drafts_where()
+        <a href="namespaces/default.html#function_graphic_data_exclude_drafts_where" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/graphic_data_plugin.php"><a href="files/plugins-graphic-data-plugin-graphic-data-plugin.html"><abbr title="plugins/graphic_data_plugin/graphic_data_plugin.php">graphic_data_plugin.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">338</span>
+
+    </aside>
+
+        <p class="phpdocumentor-summary">Leave drafts out of queries marked by graphic_data_rest_exclude_drafts().</p>
+
+    
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility"></span>
+                    <span class="phpdocumentor-signature__name">graphic_data_exclude_drafts_where</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">string&nbsp;</span><span class="phpdocumentor-signature__argument__name">$where</span></span><span class="phpdocumentor-signature__argument"><span>, </span><span class="phpdocumentor-signature__argument__type"><abbr title="\WP_Query">WP_Query</abbr>&nbsp;</span><span class="phpdocumentor-signature__argument__name">$query</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">string</span></code>
+
+        <section class="phpdocumentor-description"><p>This is a subquery rather than a meta_query. A meta_query needs two joins to
+the post meta table for each post type, and the second matches every meta row
+of a post, so REST search multiplied them into a query that took minutes.</p>
+</section>
+
+        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
+    <dl class="phpdocumentor-argument-list">
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$where</span>
+                : <span class="phpdocumentor-argument-list__argument__type">string</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>WHERE clause of the query.</p>
+</section>
+
+            </dd>
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$query</span>
+                : <span class="phpdocumentor-argument-list__argument__type"><abbr title="\WP_Query">WP_Query</abbr></span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>The query.</p>
+</section>
+
+            </dd>
+            </dl>
+
+    
+
+            <section>
+        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
+        <span class="phpdocumentor-signature__response_type">string</span>
+                    &mdash;
+                <section class="phpdocumentor-description"><p>Filtered WHERE clause.</p>
+</section>
+
+            </section>
+
+</article>
+                    <article class="phpdocumentor-element -function - ">
     <h4 class="phpdocumentor-element__name" id="function_graphic_data_rest_protect_draft">
         graphic_data_rest_protect_draft()
         <a href="namespaces/default.html#function_graphic_data_rest_protect_draft" class="headerlink"><i class="fas fa-link"></i></a>
@@ -1116,7 +1182,7 @@ so it can be surfaced via admin notices; on success that option is deleted.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/graphic_data_plugin.php"><a href="files/plugins-graphic-data-plugin-graphic-data-plugin.html"><abbr title="plugins/graphic_data_plugin/graphic_data_plugin.php">graphic_data_plugin.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">356</span>
+    <span class="phpdocumentor-element-found-in__line">365</span>
 
     </aside>
 
@@ -1180,7 +1246,7 @@ so it can be surfaced via admin notices; on success that option is deleted.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/graphic_data_plugin.php"><a href="files/plugins-graphic-data-plugin-graphic-data-plugin.html"><abbr title="plugins/graphic_data_plugin/graphic_data_plugin.php">graphic_data_plugin.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">397</span>
+    <span class="phpdocumentor-element-found-in__line">406</span>
 
     </aside>
 
@@ -1215,7 +1281,7 @@ Editors may also read drafts. Saving requires <code class="prettyprint">edit_pos
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/graphic_data_plugin.php"><a href="files/plugins-graphic-data-plugin-graphic-data-plugin.html"><abbr title="plugins/graphic_data_plugin/graphic_data_plugin.php">graphic_data_plugin.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">448</span>
+    <span class="phpdocumentor-element-found-in__line">457</span>
 
     </aside>
 
@@ -1268,7 +1334,7 @@ matching a post of type <code class="prettyprint">figure</code>.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/graphic_data_plugin.php"><a href="files/plugins-graphic-data-plugin-graphic-data-plugin.html"><abbr title="plugins/graphic_data_plugin/graphic_data_plugin.php">graphic_data_plugin.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">515</span>
+    <span class="phpdocumentor-element-found-in__line">524</span>
 
     </aside>
 
@@ -2270,6 +2336,7 @@ usually published as far as WordPress is concerned.</p>
                                                     <li class=""><a href="namespaces/default.html#function_graphic_data_enqueue_page_title_editor">graphic_data_enqueue_page_title_editor()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_graphic_data_enqueue_page_title_style">graphic_data_enqueue_page_title_style()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_graphic_data_ensure_public_data_dir">graphic_data_ensure_public_data_dir()</a></li>
+                                                    <li class=""><a href="namespaces/default.html#function_graphic_data_exclude_drafts_where">graphic_data_exclude_drafts_where()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_graphic_data_figure_edit_link">graphic_data_figure_edit_link()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_graphic_data_figure_edit_link_config">graphic_data_figure_edit_link_config()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_graphic_data_get_figure_block_meta">graphic_data_get_figure_block_meta()</a></li>

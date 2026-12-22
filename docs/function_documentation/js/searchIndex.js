@@ -3306,6 +3306,11 @@ Search.appendIndex(
             "summary": "Hide\u0020Graphic\u0020Data\u0020drafts\u0020from\u0020REST\u0020collections\u0020and\u0020search.",
             "url": "namespaces/default.html#function_graphic_data_rest_exclude_drafts"
         },                {
+            "fqsen": "\\graphic_data_exclude_drafts_where\u0028\u0029",
+            "name": "graphic_data_exclude_drafts_where",
+            "summary": "Leave\u0020drafts\u0020out\u0020of\u0020queries\u0020marked\u0020by\u0020graphic_data_rest_exclude_drafts\u0028\u0029.",
+            "url": "namespaces/default.html#function_graphic_data_exclude_drafts_where"
+        },                {
             "fqsen": "\\graphic_data_rest_protect_draft\u0028\u0029",
             "name": "graphic_data_rest_protect_draft",
             "summary": "Require\u0020permission\u0020to\u0020edit\u0020a\u0020draft\u0020before\u0020reading\u0020it\u0020through\u0020a\u0020post\u0020endpoint.",
