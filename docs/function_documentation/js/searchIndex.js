@@ -4611,6 +4611,11 @@ Search.appendIndex(
             "summary": "Register\u0020the\u0020custom\u0020figure\u0020shortlink\u0020query\u0020variable.",
             "url": "namespaces/default.html#function_graphic_data_add_figure_query_var"
         },                {
+            "fqsen": "\\graphic_data_require_figure_shortlink_target\u0028\u0029",
+            "name": "graphic_data_require_figure_shortlink_target",
+            "summary": "Stop\u0020with\u0020an\u0020\u0022unavailable\u0022\u0020page\u0020when\u0020a\u0020shortlink\u0020leads\u0020to\u0020draft\u0020content.",
+            "url": "namespaces/default.html#function_graphic_data_require_figure_shortlink_target"
+        },                {
             "fqsen": "\\graphic_data_redirect_figure_shortlink\u0028\u0029",
             "name": "graphic_data_redirect_figure_shortlink",
             "summary": "Redirect\u0020a\u0020figure\u0020shortlink\u0020to\u0020its\u0020actual\u0020location.",
@@ -4635,6 +4640,11 @@ Search.appendIndex(
             "name": "graphic_data_parse_modal_shortlink",
             "summary": "Support\u0020existing\u0020installations\u0020before\u0020their\u0020next\u0020rewrite\u002Drule\u0020refresh.",
             "url": "namespaces/default.html#function_graphic_data_parse_modal_shortlink"
+        },                {
+            "fqsen": "\\graphic_data_is_shortlink_target_available\u0028\u0029",
+            "name": "graphic_data_is_shortlink_target_available",
+            "summary": "Whether\u0020a\u0020figure,\u0020modal\u0020or\u0020scene\u0020can\u0020be\u0020opened\u0020from\u0020a\u0020shortlink.",
+            "url": "namespaces/default.html#function_graphic_data_is_shortlink_target_available"
         },                {
             "fqsen": "\\graphic_data_get_modal_shortlink_destination\u0028\u0029",
             "name": "graphic_data_get_modal_shortlink_destination",
