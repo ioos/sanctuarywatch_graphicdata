@@ -13,25 +13,19 @@ import { test, expect } from '../../fixtures/playground';
  *   - A CSV upload gets a name whose JSON (made from it in the browser) is
  *     also free, and that JSON is saved next to it
  *
- * Uses the Interactive Line Chart figure in Example Scene 2 (Table), which no
- * other test touches.
+ * Uses the first figure of the Line Chart modal in Example Scene 2 (tutorial ID
+ * 81), whose data file is line_chart.
  */
 
 test.describe('Revisions: Figure data files', () => {
-    test('a replaced data file is kept and comes back with its revision', async ({ adminPage, allowConsoleErrors }) => {
+    test('a replaced data file is kept and comes back with its revision', async ({ adminPage, tutorial, allowConsoleErrors }) => {
         // Saving an Interactive figure without a file (as Delete File does) logs this.
         allowConsoleErrors([/has no uploaded JSON file path/]);
         // Upload and delete report through alert() and confirm().
         adminPage.on('dialog', (dialog) => dialog.accept());
 
-        await adminPage.goto('/wp-admin/edit.php?post_type=figure&s=Interactive+Line+Chart');
-        const row = adminPage.locator('#the-list tr').filter({
-            has: adminPage.locator('.row-title', { hasText: /^Interactive Line Chart$/ }),
-        }).filter({ hasText: 'Example Scene 2 (Table)' });
-        await expect(row).toHaveCount(1);
-        await row.locator('.row-title').click();
-        await adminPage.waitForURL(/post\.php\?post=\d+/);
-        const figureId = new URL(adminPage.url()).searchParams.get('post');
+        const { id: figureId, editUrl } = await tutorial('figure', 81);
+        await adminPage.goto(editUrl);
         const dataUrl = (name: string) => `/wp-content/data/figure_${figureId}/${name}`;
 
         const fileName = adminPage.locator('#existing-file-name');

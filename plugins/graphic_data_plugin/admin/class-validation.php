@@ -240,7 +240,8 @@ class Graphic_Data_Validation {
 				finfo_close( $file_info );
 
 				// Return false for SVG and other vector formats.
-				if ( 'image/svg+xml' === $mime_type ) {
+				// PHP before 8.0 calls some SVG files image/svg.
+				if ( in_array( $mime_type, array( 'image/svg+xml', 'image/svg' ), true ) ) {
 					array_push( $instance_errors, "The image specified by the 'Tile image' field has a SVG format. Only pixel-based formats like jpeg or png are allowed." );
 					$save_instance_fields = false;
 				} else {

@@ -1,3 +1,4 @@
+import type { Page } from '@playwright/test';
 import { test, expect } from '../../fixtures/playground';
 
 /**
@@ -12,13 +13,12 @@ import { test, expect } from '../../fixtures/playground';
  *   - The Revisions screen shows the tagline change as its own row
  *   - Restoring the first revision puts the original tagline back
  *
- * Uses the Code Block modal in Example Scene 2 (Table), which no other test
- * touches and whose scene has no sections (so no Icon Section to wait for),
- * and leaves its tagline as it found it.
+ * Uses the Code Block modal in Example Scene 2 (tutorial ID 27), whose scene
+ * has no sections (so no Icon Section to wait for).
  */
 
 /** Wait for the modal_tagline TinyMCE editor to be ready. */
-async function waitForTagline(page) {
+async function waitForTagline(page: Page) {
     await page.waitForFunction(
         () => {
             // @ts-expect-error — TinyMCE global
@@ -33,7 +33,7 @@ async function waitForTagline(page) {
 }
 
 /** Text of the modal_tagline field. */
-async function readTagline(page): Promise<string> {
+async function readTagline(page: Page): Promise<string> {
     await waitForTagline(page);
     return page.evaluate(() =>
         // @ts-expect-error
@@ -46,7 +46,7 @@ async function readTagline(page): Promise<string> {
  * modal preview's REST requests first, which fail noisily if the page is
  * left while they are running.
  */
-async function update(page) {
+async function update(page: Page) {
     await page.waitForLoadState('networkidle');
     await page.locator('#publish').click();
     await page.waitForURL(/post\.php\?post=\d+.*action=edit/, { timeout: 30_000 });
@@ -55,16 +55,9 @@ async function update(page) {
 }
 
 test.describe('Revisions: Graphic Data fields', () => {
-    test('a Modal field change is revisioned, compared and restored', async ({ adminPage }) => {
-        // The list runs over several pages; search narrows it to the Code Blocks.
-        await adminPage.goto('/wp-admin/edit.php?post_type=modal&s=Code+Block');
-        const row = adminPage.locator('#the-list tr').filter({
-            has: adminPage.locator('.row-title', { hasText: /^Code Block$/ }),
-        }).filter({ hasText: 'Example Scene 2 (Table)' });
-        await expect(row).toHaveCount(1);
-        await row.locator('.row-title').click();
-        await adminPage.waitForURL(/post\.php\?post=\d+/);
-        const editUrl = adminPage.url();
+    test('a Modal field change is revisioned, compared and restored', async ({ adminPage, tutorial }) => {
+        const { editUrl } = await tutorial('modal', 27);
+        await adminPage.goto(editUrl);
 
         const original = await readTagline(adminPage);
         expect(original.length).toBeGreaterThan(0);

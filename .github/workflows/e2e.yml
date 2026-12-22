@@ -1,0 +1,171 @@
+name: Tests
+
+# Tests for the plugin and theme, run as parallel jobs:
+#   - unit:   Node and PHP tests that need no WordPress
+#   - blocks: the committed block builds match their source
+#   - e2e:    Playwright against WordPress Playground (tests/e2e/README.md)
+#
+# Pushes and pull requests test one PHP and WordPress version. The nightly run
+# also tests the oldest ones that docs/getting-started/installation.md promises,
+# and the newest.
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'plugins/graphic_data_plugin/**'
+      - 'themes/graphic_data_theme/**'
+      - 'tests/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/e2e.yml'
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'plugins/graphic_data_plugin/**'
+      - 'themes/graphic_data_theme/**'
+      - 'tests/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/e2e.yml'
+  schedule:
+    - cron: '17 8 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A newer push to the same branch cancels the run still in progress.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  unit:
+    name: Unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+          cache: 'npm'
+          cache-dependency-path: package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run the Node tests
+        run: npm run test:unit
+
+      # PHP is preinstalled on the runner.
+      - name: Run the PHP test
+        run: php tests/content-transfer/schema-upgrade.test.php
+
+  blocks:
+    name: Block builds are up to date
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: plugins/graphic_data_plugin
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+          cache: 'npm'
+          cache-dependency-path: plugins/graphic_data_plugin/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Build the blocks
+        run: |
+          for block in figure modal scene instance; do
+            npm run "build:insert-$block"
+          done
+
+      # The .asset.php files are laid out differently from one version of
+      # wp-scripts to the next, so their spacing is ignored.
+      - name: Compare with the committed builds
+        run: |
+          stale=0
+          while read -r file; do
+            if [[ "$file" == *.asset.php ]] && cmp -s \
+              <(git show "HEAD:./$file" 2>/dev/null | tr -d '[:space:]') \
+              <(tr -d '[:space:]' < "$file"); then
+              continue
+            fi
+            echo "::error file=plugins/graphic_data_plugin/$file::Out of date. Run the build:insert-* scripts in plugins/graphic_data_plugin and commit the result."
+            stale=1
+          done < <(git diff --name-only --relative -- blocks; git ls-files --others --exclude-standard -- blocks)
+          exit $stale
+
+  e2e:
+    name: Playwright (PHP ${{ matrix.php }}, WordPress ${{ matrix.wp }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    strategy:
+      # Show the failures of every version, rather than stop at the first.
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON((github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && '[{"php":"8.3","wp":"6.8"},{"php":"7.4","wp":"6.8"},{"php":"8.4","wp":"latest"}]' || '[{"php":"8.3","wp":"6.8"}]') }}
+
+    defaults:
+      run:
+        working-directory: tests/e2e
+    env:
+      GD_PHP: ${{ matrix.php }}
+      GD_WP: ${{ matrix.wp }}
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+          cache: 'npm'
+          cache-dependency-path: tests/e2e/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install the browser
+        run: npx playwright install --with-deps chromium
+
+      - name: Check types
+        run: npm run typecheck
+
+      # Plotly, Leaflet and other files the pages load from CDNs. The test
+      # site itself is always built anew.
+      - name: Cache CDN files
+        uses: actions/cache@v5
+        with:
+          path: tests/e2e/.cache/cdn
+          key: e2e-cdn-${{ github.run_id }}-${{ matrix.wp }}
+          restore-keys: e2e-cdn-
+
+      - name: Run the tests
+        run: npm test
+
+      - name: Upload the report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v6
+        with:
+          name: playwright-report-php${{ matrix.php }}-wp${{ matrix.wp }}
+          path: tests/e2e/playwright-report/
+          retention-days: 14

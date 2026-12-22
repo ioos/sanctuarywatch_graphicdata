@@ -307,7 +307,8 @@ class Graphic_Data_Transfer_Validator {
 		}
 		$file_info = finfo_open( FILEINFO_MIME_TYPE );
 		$mime_type = finfo_file( $file_info, $path );
-		if ( 'image/svg+xml' === $mime_type ) {
+		// PHP before 8.0 calls some SVG files image/svg.
+		if ( in_array( $mime_type, array( 'image/svg+xml', 'image/svg' ), true ) ) {
 			$this->errors[] = "The image specified by the 'Tile image' field has a SVG format. Only pixel-based formats like jpeg or png are allowed.";
 			return;
 		}

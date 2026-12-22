@@ -36,6 +36,9 @@ test.beforeAll(async () => {
         startPlayground(),
         startPlayground({ tutorialContent: false }),
     ]);
+    // A custom tab order, which no tutorial Modal has.
+    const reordered = await php(source, `$n = 0; foreach (get_posts(array('post_type' => 'modal', 'numberposts' => -1)) as $m) { if ((int) get_post_meta($m->ID, 'modal_tab_number', true) >= 3) { update_post_meta($m->ID, 'modal_tab_order', '3,1,2,4,5,6'); ++$n; } } echo wp_json_encode($n);`);
+    expect(reordered).toBeGreaterThan(0);
 });
 
 test.afterAll(async () => {
@@ -151,12 +154,9 @@ async function runImport(page: Page) {
  */
 function canonical({ manifest, content }: any) {
     const labels = new Map<number, string>();
-    const counts: Record<string, number> = {};
-    for (const post of content.posts) {
-        const base = `${post.post_type}:${post.post_title}`;
-        counts[base] = (counts[base] ?? 0) + 1;
-        labels.set(post.source_id, `${base}#${counts[base]}`);
-    }
+    // By slug: many posts share a title, and sites can hold them in another order.
+    for (const post of content.posts) labels.set(post.source_id, `${post.post_type}:${post.post_name}`);
+    expect(new Set(labels.values()).size).toBe(content.posts.length);
     const terms = new Map(content.terms.map((term: any) => [String(term.source_id), `term:${term.slug}`]));
     const urls: Array<[string, string]> = [];
     for (const media of content.media) {
@@ -170,7 +170,7 @@ function canonical({ manifest, content }: any) {
 
     const text = (value: string) => {
         for (const [url, name] of urls) value = value.split(url).join(name);
-        value = value.replace(/\/[^"']*?\/wp-content\/data\/figure_(\d+)\//g, (_, id) => `DATA(${labels.get(Number(id)) ?? id})/`);
+        value = value.replace(/(?:\/[^"']*?)?\/wp-content\/data\/figure_(\d+)\//g, (_, id) => `DATA(${labels.get(Number(id)) ?? id})/`);
         value = value.replace(/("figureId":\s*"?)(\d+)/g, (_, key, id) => key + (labels.get(Number(id)) ?? id));
         return value.split(site).join('SITE');
     };

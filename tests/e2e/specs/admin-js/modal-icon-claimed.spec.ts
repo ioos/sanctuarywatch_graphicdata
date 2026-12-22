@@ -10,23 +10,17 @@ import { test, expect } from '../../fixtures/playground';
  *   - Going back to its own icon clears the warning
  *   - Messages are shown once, on that Modal only (Graphic_Data_Utility)
  *
- * Uses the Interactive Bar Chart modal in Example Scene 2 (Table), and leaves
- * it with the icon it started with.
+ * Uses the Bar Chart modal in Example Scene 2 (tutorial ID 25) and the icon of
+ * that scene's Code Block modal (27), and leaves it with its own icon.
  */
 
 const WARNING = 'This icon has already been claimed by one or more other modals.';
 
 test.describe('Modal: icon already claimed', () => {
-    test('warns only when another Modal of the Scene has the icon', async ({ adminPage }) => {
+    test('warns only when another Modal of the Scene has the icon', async ({ adminPage, tutorial }) => {
         test.slow(); // Several saves and page loads.
-        await adminPage.goto('/wp-admin/edit.php?post_type=modal&s=Code+Block');
-        const otherUrl = (await adminPage.locator('#the-list tr')
-            .filter({ hasText: 'Example Scene 2 (Table)' }).locator('.row-title').first().getAttribute('href'))!;
-        await adminPage.goto('/wp-admin/edit.php?post_type=modal&s=Interactive+Bar');
-        const row = adminPage.locator('#the-list tr').filter({ hasText: 'Example Scene 2 (Table)' });
-        await expect(row).toHaveCount(1);
-        await row.locator('.row-title').click();
-        await adminPage.waitForURL(/post\.php\?post=\d+/);
+        const { editUrl: otherUrl } = await tutorial('modal', 27);
+        await adminPage.goto((await tutorial('modal', 25)).editUrl);
 
         const icons = adminPage.locator('select[name="modal_icons"]');
         const saveWithIcon = async (icon: string) => {

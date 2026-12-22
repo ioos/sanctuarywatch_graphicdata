@@ -1,303 +1,219 @@
-import { test as base, expect, Page, ConsoleMessage } from '@playwright/test';
-import { runCLI } from '@wp-playground/cli';
-import fs from 'node:fs';
-import net from 'node:net';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { test as base, expect, type Browser, type BrowserContextOptions, type Page } from '@playwright/test';
+import { openSites, startSite, type PlaygroundSite } from './golden-site';
+import { useSavedNetwork } from './network';
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
+export { expect };
+export type { PlaygroundSite };
 
 /**
- * Host-side paths for the plugin and theme.
+ * Playwright's test, with WordPress sites.
  *
- * The sanctuarywatch_graphicdata repo is organized as a wp-content overlay:
- * the repo root contains `plugins/`, `themes/`, `tests/`, etc. side-by-side,
- * exactly as a WordPress wp-content directory is laid out. This file lives
- * at <repo-root>/tests/e2e/fixtures/playground.ts, so three directories up
- * from __dirname is the repo root (= the virtual wp-content).
- */
-const REPO_ROOT = path.resolve(__dirname, '..', '..', '..');
-const PLUGIN_HOST_PATH = path.resolve(REPO_ROOT, 'plugins', 'graphic_data_plugin');
-const THEME_HOST_PATH = path.resolve(REPO_ROOT, 'themes', 'graphic_data_theme');
-
-/**
- * Extended test with Playground-aware fixtures.
+ * Each spec file gets a fresh copy of the tutorial site (golden-site.ts),
+ * which its tests share, so nothing a file changes can affect another.
  *
- * Fixtures exposed:
- *   - serverUrl:          Base URL of the Playground HTTP server.
- *   - adminPage:          Logged-in admin Page with console/pageerror
- *                         listeners attached. Any JS error or
- *                         console.error fails the test at teardown.
- *   - allowConsoleErrors: Opt out of strict JS-error assertion for
- *                         known-noisy tests.
+ * Page fixtures (`visitorPage`, `adminPage`, `editorPage`, `authorPage`) fail
+ * the test on any JavaScript error. Every test, with or without one, also
+ * fails on a PHP error in the plugin or theme, in any request it caused.
  */
+type Role = 'admin' | 'editor' | 'author' | 'subscriber';
 
-type PlaygroundFixtures = {
+type TestFixtures = {
+    /** This file's copy of the tutorial site. */
+    site: PlaygroundSite;
     serverUrl: string;
+    /** Run PHP on the site, with WordPress loaded as an administrator; returns what it `return`s. */
+    php: (code: string) => Promise<any>;
+    /** Look up tutorial content by its tutorial_id, which doesn't change when titles do. */
+    tutorial: (type: 'instance' | 'scene' | 'modal' | 'figure' | 'about', tutorialId: number) => Promise<TutorialPost>;
+    /** Signed out, as a visitor sees the site. */
+    visitorPage: Page;
     adminPage: Page;
+    editorPage: Page;
+    authorPage: Page;
+    /**
+     * Accept the JavaScript errors that match, or all of them without
+     * patterns, on this test's pages.
+     */
     allowConsoleErrors: (patterns?: RegExp[]) => void;
+    /** Accept the PHP errors that match. */
+    allowPhpErrors: (patterns: RegExp[]) => void;
+    allowed: { js: RegExp[]; php: RegExp[] };
+    failOnPhpErrors: void;
 };
+
+export type TutorialPost = { id: number; title: string; slug: string; url: string; editUrl: string };
 
 type WorkerFixtures = {
-    playgroundServer: PlaygroundSite;
+    /** The site of the spec file that is running. */
+    siteForFile: (file: string) => Promise<PlaygroundSite>;
 };
 
-export const test = base.extend<PlaygroundFixtures, WorkerFixtures>({
-    /**
-     * Worker-scoped: one Playground server per parallel worker.
-     *
-     * @wp-playground/cli v3.x API notes:
-     *   - `blueprint` is a parsed JSON object (NOT a filepath).
-     *   - `mount` is an ARRAY of { hostPath, vfsPath } pairs. (In v2.x it
-     *     was an object; they flipped it.)
-     *   - `php` and `wp` must be passed as top-level options; the CLI
-     *     does NOT read preferredVersions from the blueprint at boot.
-     *   - `wp: 'latest'` worked on a 2.x CLI bug where it resolved to
-     *     the 2014 7.0-RC2 beta. Pinning a real version is more reliable
-     *     across CLI updates anyway.
-     */
-    playgroundServer: [
-        async ({}, use) => {
-            const site = await startPlayground();
-            await use(site);
-            await site.close();
+export const test = base.extend<TestFixtures, WorkerFixtures>({
+    /** Every context the tests open uses the saved copies of CDN files. */
+    browser: [
+        async ({ browser }, use) => {
+            const newContext = browser.newContext.bind(browser);
+            browser.newContext = async (options?: BrowserContextOptions) => {
+                const context = await newContext(options);
+                await useSavedNetwork(context);
+                return context;
+            };
+            await use(browser);
+            browser.newContext = newContext;
         },
-        { scope: 'worker', timeout: 180_000 },
+        { scope: 'worker' },
     ],
 
-    /** Convenience: just the URL string. */
-    serverUrl: async ({ playgroundServer }, use) => {
-        await use(playgroundServer.serverUrl);
-    },
-
-    /**
-     * Test-scoped: a Page that's already logged in as admin and wired with
-     * JS error listeners. At teardown we assert zero console errors and
-     * zero uncaught page errors — unless the test opted out.
-     */
-    adminPage: async ({ browser, serverUrl }, use, testInfo) => {
-        const context = await browser.newContext({ baseURL: serverUrl });
-        const page = await context.newPage();
-
-        const errors: string[] = [];
-        const allowedPatterns: RegExp[] = [
-            /heartbeat\.php/i,
-            /wp-emoji-release/i,
-            /cron\.php/i,
-        ];
-
-        page.on('console', (msg: ConsoleMessage) => {
-            if (msg.type() !== 'error') return;
-            const text = msg.text();
-            if (allowedPatterns.some((re) => re.test(text))) return;
-            errors.push(`console.error: ${text}`);
-        });
-        page.on('pageerror', (err) => {
-            const text = err.message;
-            if (allowedPatterns.some((re) => re.test(text))) return;
-            errors.push(`pageerror: ${text}`);
-        });
-
-        const allowConsoleErrors = (patterns: RegExp[] = []) => {
-            allowedPatterns.push(...patterns);
-            for (let i = errors.length - 1; i >= 0; i--) {
-                if (patterns.some((re) => re.test(errors[i]))) errors.splice(i, 1);
-            }
-        };
-        (page as any).__allowConsoleErrors = allowConsoleErrors;
-
-        await loginAsAdmin(page, serverUrl);
-
-        await use(page);
-
-        if (errors.length > 0) {
-            await testInfo.attach('js-errors.txt', {
-                body: errors.join('\n'),
-                contentType: 'text/plain',
+    siteForFile: [
+        async ({}, use) => {
+            let current: { file: string; site: PlaygroundSite } | undefined;
+            await use(async (file) => {
+                if (current?.file !== file) {
+                    await current?.site.close();
+                    current = undefined;
+                    current = { file, site: await startSite('tutorial') };
+                }
+                return current.site;
             });
-            if (!(page as any).__consoleErrorsAllowedAll) {
-                throw new Error(
-                    `Test produced ${errors.length} unexpected JS error(s):\n` +
-                        errors.join('\n'),
-                );
-            }
-        }
+            await current?.site.close();
+        },
+        { scope: 'worker' },
+    ],
 
-        await context.close();
+    site: [
+        async ({ siteForFile }, use, testInfo) => {
+            await use(await siteForFile(testInfo.file));
+        },
+        { timeout: 120_000 },
+    ],
+
+    serverUrl: async ({ site }, use) => {
+        await use(site.serverUrl);
     },
 
-    allowConsoleErrors: async ({ adminPage }, use) => {
-        const fn = (patterns?: RegExp[]) => {
-            if (!patterns || patterns.length === 0) {
-                (adminPage as any).__consoleErrorsAllowedAll = true;
-            } else {
-                (adminPage as any).__allowConsoleErrors?.(patterns);
+    php: async ({ site }, use) => {
+        await use((code) => runPhp(site, code));
+    },
+
+    tutorial: async ({ php }, use) => {
+        await use(async (type, tutorialId) => {
+            const post = await php(`
+                $posts = get_posts(array('post_type' => '${type}', 'post_status' => 'any', 'numberposts' => -1, 'meta_key' => 'tutorial_id', 'meta_value' => ${tutorialId}));
+                if (1 !== count($posts)) return count($posts);
+                $post = $posts[0];
+                return array('id' => $post->ID, 'title' => $post->post_title, 'slug' => $post->post_name, 'url' => get_permalink($post), 'editUrl' => get_edit_post_link($post, 'raw'));
+            `);
+            if (typeof post === 'number') throw new Error(`Expected one ${type} with tutorial_id ${tutorialId}, found ${post}.`);
+            return post;
+        });
+    },
+
+    allowed: async ({}, use) => {
+        await use({ js: [/heartbeat\.php/i, /wp-emoji-release/i], php: [] });
+    },
+    allowConsoleErrors: async ({ allowed }, use) => {
+        await use((patterns) => void allowed.js.push(...(patterns?.length ? patterns : [/^/])));
+    },
+    allowPhpErrors: async ({ allowed }, use) => {
+        await use((patterns) => void allowed.php.push(...patterns));
+    },
+
+    failOnPhpErrors: [
+        async ({ allowed }, use, testInfo) => {
+            await use();
+            const errors = [...openSites]
+                .flatMap((site) => site.takePhpErrors())
+                .filter((error) => !allowed.php.some((pattern) => pattern.test(error)));
+            if (errors.length) {
+                await testInfo.attach('php-errors.txt', { body: errors.join('\n'), contentType: 'text/plain' });
+                throw new Error(`PHP logged ${errors.length} error(s):\n${errors.slice(0, 20).join('\n')}`);
             }
-        };
-        await use(fn);
+        },
+        { auto: true },
+    ],
+
+    visitorPage: async ({ browser, serverUrl, allowed }, use) => {
+        await withPage(browser, serverUrl, allowed.js, null, async (page) => {
+            await use(page);
+            if (page.url().startsWith(serverUrl)) {
+                await expect(page.locator('#wpadminbar'), 'A visitor must not be signed in.').toHaveCount(0);
+            }
+        });
+    },
+    adminPage: async ({ browser, serverUrl, allowed }, use) => {
+        await withPage(browser, serverUrl, allowed.js, 'admin', use);
+    },
+    editorPage: async ({ browser, serverUrl, allowed }, use) => {
+        await withPage(browser, serverUrl, allowed.js, 'editor', use);
+    },
+    authorPage: async ({ browser, serverUrl, allowed }, use) => {
+        await withPage(browser, serverUrl, allowed.js, 'author', use);
     },
 });
 
-export { expect };
-
-export type PlaygroundSite = {
-    serverUrl: string;
-    /** Playground's PHP API, for running PHP against the site (`run({ code })`). */
-    playground: any;
-    close: () => Promise<void>;
-};
-
-/**
- * Boot a Playground server with the local plugin and theme mounted.
- *
- * Specs that need more than one site (for example the Content Transfer
- * round trip) call this directly; other specs use the playgroundServer
- * fixture.
- *
- * @wp-playground/cli API notes:
- *   - `blueprint` is a parsed JSON object (NOT a filepath).
- *   - `mount` is an ARRAY of { hostPath, vfsPath } pairs.
- *   - `php` and `wp` must be passed as top-level options; the CLI
- *     does NOT read preferredVersions from the blueprint at boot.
- *   - Pinning a real `wp` version is more reliable across CLI updates
- *     than 'latest'.
- *   - v3.x returns `serverUrl`; the locked v1.x only returns the HTTP
- *     server, so the URL is built from its port.
- *
- * @param options.tutorialContent Seed the tutorial content (default true).
- *                                Without it the site has the plugin and
- *                                theme but no Graphic Data content.
- */
-export async function startPlayground(
-    { tutorialContent = true }: { tutorialContent?: boolean } = {},
-): Promise<PlaygroundSite> {
-    const blueprintPath = path.resolve(
-        __dirname,
-        '..',
-        'blueprints',
-        'blueprint.test.json',
-    );
-    const blueprint = JSON.parse(fs.readFileSync(blueprintPath, 'utf8'));
-    if (!tutorialContent) {
-        blueprint.steps = blueprint.steps.filter(
-            (step: any) =>
-                !(step.step === 'runPHP' && step.code.includes('create_playground_tutorial_content')) &&
-                !(step.step === 'setSiteOptions' && step.options?.graphic_data_settings),
-        );
-        blueprint.steps.push({
-            step: 'setSiteOptions',
-            options: { blueprint_setup_notice: 'success' },
-        });
-    }
-
-    // Fail fast with a clear error if either host path is missing.
-    if (!fs.existsSync(PLUGIN_HOST_PATH)) {
-        throw new Error(
-            `Plugin directory not found at ${PLUGIN_HOST_PATH}. ` +
-                `Edit PLUGIN_HOST_PATH in fixtures/playground.ts if your ` +
-                `graphic_data_plugin lives somewhere else.`,
-        );
-    }
-    if (!fs.existsSync(THEME_HOST_PATH)) {
-        throw new Error(
-            `Theme directory not found at ${THEME_HOST_PATH}. ` +
-                `Edit THEME_HOST_PATH in fixtures/playground.ts if your ` +
-                `graphic_data_theme lives somewhere else.`,
-        );
-    }
-
-    const cli: any = await runCLI({
-        command: 'server',
-        php: '8.3',
-        wp: '6.8',
-        // Without a port every site asks for 9400; a second site then
-        // listens elsewhere but its WordPress address still says 9400.
-        port: await getFreePort(),
-        blueprint,
-        mount: [
-            {
-                hostPath: PLUGIN_HOST_PATH,
-                vfsPath: '/wordpress/wp-content/plugins/graphic_data_plugin',
-            },
-            {
-                hostPath: THEME_HOST_PATH,
-                vfsPath: '/wordpress/wp-content/themes/graphic_data_theme',
-            },
-        ],
+/** Open a page as a role, or signed out, and fail if it had JavaScript errors. */
+async function withPage(
+    browser: Browser,
+    serverUrl: string,
+    allowed: RegExp[],
+    role: Role | null,
+    use: (page: Page) => Promise<void>,
+): Promise<void> {
+    const context = await browser.newContext({ baseURL: serverUrl });
+    const page = await context.newPage();
+    const errors: string[] = [];
+    page.on('console', (message) => {
+        if (message.type() !== 'error') return;
+        const { url } = message.location();
+        errors.push(`console.error: ${message.text()}${url ? ` (${url})` : ''}`);
     });
-    const serverUrl: string =
-        cli.serverUrl ?? `http://127.0.0.1:${cli.server.address().port}`;
-    const close = async () => {
-        await new Promise((resolve) => cli.server?.close(resolve));
-    };
+    page.on('pageerror', (error) => errors.push(`pageerror: ${error.message}`));
 
-    // Sanity-check blueprint success before running any tests.
-    //
-    // We disable redirect-following so an infinite redirect loop
-    // (which previously happened when the helper hooked `init`
-    // instead of `muplugins_loaded`) surfaces as a clear HTTP
-    // status rather than a 20-deep "redirect count exceeded" from
-    // undici.
-    const statusUrl = `${serverUrl}/?graphic_data_test_status=1`;
-    const res = await fetch(statusUrl, { redirect: 'manual' });
+    if (role) await login(page, serverUrl, role);
+    await use(page);
 
-    if (res.status !== 200) {
-        await close();
-        throw new Error(
-            `Status endpoint returned HTTP ${res.status} (expected 200). ` +
-                `Location header: ${res.headers.get('location') ?? 'none'}. ` +
-                `This usually means the helper mu-plugin isn't being loaded, ` +
-                `or WordPress is canonicalizing the URL before our handler runs.`,
-        );
+    await context.close();
+    const unexpected = errors.filter((error) => !allowed.some((pattern) => pattern.test(error)));
+    if (unexpected.length) {
+        throw new Error(`The page had ${unexpected.length} JavaScript error(s):\n${unexpected.join('\n')}`);
     }
-
-    const status: any = await res.json();
-    if (status.setup !== 'success') {
-        await close();
-        throw new Error(
-            `Blueprint setup did not complete cleanly. ` +
-                `Status endpoint returned: ${JSON.stringify(status)}`,
-        );
-    }
-
-    return { serverUrl, playground: cli.playground, close };
 }
 
-/** A port nothing is listening on. */
-function getFreePort(): Promise<number> {
-    return new Promise((resolve, reject) => {
-        const server = net.createServer();
-        server.unref();
-        server.on('error', reject);
-        server.listen(0, '127.0.0.1', () => {
-            const { port } = server.address() as net.AddressInfo;
-            server.close(() => resolve(port));
-        });
+/** Run PHP on a site, with WordPress loaded, signed in as the administrator. */
+export async function runPhp(site: PlaygroundSite, code: string): Promise<any> {
+    const mark = '===gd-result===';
+    const { text } = await site.playground.run({
+        code: `<?php require_once '/wordpress/wp-load.php'; require_once ABSPATH . 'wp-admin/includes/admin.php'; wp_set_current_user(1);
+            $gd_result = (function () { ${code}
+            })(); echo '${mark}' . wp_json_encode($gd_result);`,
     });
+    const at = text.lastIndexOf(mark);
+    if (at < 0) throw new Error(`PHP did not finish: ${text.slice(0, 2000)}`);
+    return JSON.parse(text.slice(at + mark.length));
 }
 
 /**
- * Log in as admin via wp-login.php. The blueprint's `login: true` creates
- * a session only for the request that applied the blueprint; test pages
- * launch fresh browser contexts with no cookies, so we re-auth here.
+ * Start a site besides the one of the spec file, such as the second site of a
+ * Content Transfer. Close it when done.
+ *
+ * @param options.tutorialContent Whether the site has the tutorial content (default true).
  */
-export async function loginAsAdmin(page: Page, serverUrl: string): Promise<void> {
-    // Visiting the form sets WordPress's test cookie. The form is then
-    // posted directly: typing into it races wp-login.php's own script,
-    // which can empty the password field as it starts.
-    await page.goto(`${serverUrl}/wp-login.php`);
-    if (await page.locator('#loginform').isVisible().catch(() => false)) {
-        await page.request.post(`${serverUrl}/wp-login.php`, {
-            form: {
-                log: 'admin',
-                pwd: 'password',
-                'wp-submit': 'Log In',
-                redirect_to: `${serverUrl}/wp-admin/`,
-                testcookie: '1',
-            },
-        });
-        await page.goto(`${serverUrl}/wp-admin/`);
-        await page.waitForURL(/wp-admin/);
-        await expect(page.locator('#loginform')).toHaveCount(0);
-    }
+export function startPlayground({ tutorialContent = true }: { tutorialContent?: boolean } = {}): Promise<PlaygroundSite> {
+    return startSite(tutorialContent ? 'tutorial' : 'empty');
+}
+
+export function loginAsAdmin(page: Page, serverUrl: string): Promise<void> {
+    return login(page, serverUrl, 'admin');
+}
+
+async function login(page: Page, serverUrl: string, role: Role): Promise<void> {
+    // Loading the form sets WordPress's test cookie. The form is then posted
+    // directly: typing into it races wp-login.php's own script, which can
+    // empty the password field as it starts.
+    await page.request.get(`${serverUrl}/wp-login.php`);
+    await page.request.post(`${serverUrl}/wp-login.php`, {
+        form: { log: role, pwd: 'password', 'wp-submit': 'Log In', testcookie: '1' },
+    });
+    await page.goto(`${serverUrl}/wp-admin/`);
+    await expect(page.locator('#wpadminbar'), `Signing in as ${role} failed.`).toBeVisible();
 }

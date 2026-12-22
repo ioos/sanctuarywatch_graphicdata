@@ -58,6 +58,30 @@ add_filter(
 );
 
 /**
+ * Stop with an "unavailable" page when a shortlink leads to draft content.
+ *
+ * Without this, the redirect would show the title of a draft modal in the
+ * address and open nothing.
+ *
+ * @param int $post_id The figure, or its modal or scene.
+ * @return void
+ */
+function graphic_data_require_figure_shortlink_target( int $post_id ): void {
+	$post = get_post( $post_id );
+	if ( $post && graphic_data_is_shortlink_target_available( $post ) ) {
+		return;
+	}
+	wp_die(
+		esc_html__( 'This figure is unavailable, or its modal or scene is not published.', 'graphic-data' ),
+		esc_html__( 'Figure unavailable', 'graphic-data' ),
+		array(
+			'response'  => 404,
+			'back_link' => true,
+		)
+	);
+}
+
+/**
  * Redirect a figure shortlink to its actual location.
  *
  * @return void
@@ -124,6 +148,8 @@ function graphic_data_redirect_figure_shortlink() {
 		return;
 	}
 
+	graphic_data_require_figure_shortlink_target( $figure_id );
+
 	$figure_modal_number = absint(
 		get_post_meta(
 			$figure_id,
@@ -168,6 +194,8 @@ function graphic_data_redirect_figure_shortlink() {
 		);
 		return;
 	}
+
+	graphic_data_require_figure_shortlink_target( $modal_id );
 
 	$modal_title = get_the_title(
 		$modal_id
@@ -223,6 +251,8 @@ function graphic_data_redirect_figure_shortlink() {
 		);
 		return;
 	}
+
+	graphic_data_require_figure_shortlink_target( $scene_id );
 
 	$scene_slug = get_post_field(
 		'post_name',

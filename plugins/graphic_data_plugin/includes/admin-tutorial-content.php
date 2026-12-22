@@ -1404,6 +1404,7 @@ class Graphic_Data_Tutorial_Content {
 				'If I have said it once, I have said it a thousand times - Scenes contain Modals. Modals can do all kind of things: open a new web page, open a new scene, open a new line of credit, etc. (we\'re still working on the last one). This particular modal opens a window that shows a handy-dandy interactive line chart. Graphic Data has a lot of options available for line charts, and the three tabs below show off a few of them: lines by the dozen, markers and spread, and an evaluation period with its own status and trends. See below for more information, but only if you dare! To see how this modal is put together, click the Edit Modal link that is above and to the right.',
 				'Okay, time for some real talk. We, the fastidious creators of Graphic Data, have done our absolute best to anticipate what users of our humble software might need. But have we thought of everything? Well, almost everything. But for everything else, we have created something called the Code Block, which allows you to inject your own custom web magic into a modal window.  To see how this modal is put together, click the Edit Modal link that is above and to the right.',
 				'',
+				'',
 			];
 			$repeat_array['modal_info_entries'] = 2;
 			$repeat_array['modal_photo_entries'] = 3;

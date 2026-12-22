@@ -201,21 +201,22 @@ test('new data for a figure redraws its chart and keeps the old file', async ({ 
             `$fig = 0; foreach (get_posts(array('post_type' => 'figure', 'numberposts' => -1)) as $p) { if (false !== strpos((string) get_post_meta($p->ID, 'figure_interactive_arguments', true), 'Plotly line graph')) { $fig = $p->ID; break; } }
             gd_sheets(array((int) get_post_meta($fig, 'location', true)), '/tmp/data.zip');
             $csv = file_get_contents(get_post_meta($fig, 'uploaded_path_csv', true)); $new = preg_replace('/\\n(\\d+),[\\d.]+,/', "\\n$1,77.25,", $csv, 1);
-            $zip = new ZipArchive(); $zip->open('/tmp/data.zip'); $zip->addFromString('data/line_chart.csv', $new); $zip->close();
+            $zip = new ZipArchive(); $zip->open('/tmp/data.zip'); $zip->addFromString('data/' . basename(get_post_meta($fig, 'uploaded_path_csv', true)), $new); $zip->close();
             foreach (array('instances.tsv', 'scenes.tsv', 'modals.tsv') as $f) { gd_edit_tsv('/tmp/data.zip', $f, function ($rows) { return array(); }); }
-            gd_edit_tsv('/tmp/data.zip', 'figures.tsv', function ($rows) use ($fig) { $rows = array_filter($rows, function ($r) use ($fig) { return $fig === (int) $r['existing_id']; }); return array_map(function ($r) { return array('existing_id' => $r['existing_id'], 'figure_upload_file' => 'data/line_chart.csv'); }, $rows); });
+            gd_edit_tsv('/tmp/data.zip', 'figures.tsv', function ($rows) use ($fig) { $rows = array_filter($rows, function ($r) use ($fig) { return $fig === (int) $r['existing_id']; }); return array_map(function ($r) use ($fig) { return array('existing_id' => $r['existing_id'], 'figure_upload_file' => 'data/' . basename(get_post_meta($fig, 'uploaded_path_csv', true))); }, $rows); });
             echo wp_json_encode(array('id' => $fig, 'path' => get_post_meta($fig, 'uploaded_path_json', true), 'hash' => md5_file(get_post_meta($fig, 'uploaded_path_json', true)), 'rendered' => get_post_meta($fig, 'figure_interactive_args_rendered', true), 'changed' => $new !== $csv));`,
     );
     expect(info.changed).toBe(true);
+    const stem = info.path.split('/').pop().replace('.json', '');
     await importFile(browser, '/tmp/data.zip', async (output) => {
         await output.getByLabel('Update the existing items').check();
     });
     const read = () =>
         php(`$id = ${info.id}; echo wp_json_encode(array('path' => get_post_meta($id, 'uploaded_path_json', true), 'csv' => get_post_meta($id, 'uploaded_path_csv', true), 'file' => get_post_meta($id, 'uploaded_file', true), 'rendered' => get_post_meta($id, 'figure_interactive_args_rendered', true), 'old' => md5_file('${info.path}'), 'pending' => Graphic_Data_Figure_Html_Rebuild::needs_render($id), 'status' => get_post_meta($id, 'figure_published', true), 'html' => file_get_contents(get_post_meta($id, 'uploaded_path_html', true))));`);
     const after = await read();
-    expect(after.path).toMatch(/line_chart-1\.json$/);
-    expect(after.csv).toMatch(/line_chart-1\.csv$/);
-    expect(after.file).toBe('line_chart-1.csv');
+    expect(after.path).toContain(`/${stem}-1.json`);
+    expect(after.csv).toContain(`/${stem}-1.csv`);
+    expect(after.file).toBe(`${stem}-1.csv`);
     expect(after.old).toBe(info.hash);
     expect(after.pending).toBe(false);
     expect(after.status).toBe('published');

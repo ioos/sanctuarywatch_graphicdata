@@ -11,26 +11,9 @@ import { test, expect } from '../../fixtures/playground';
  */
 
 test.describe('Frontend: scene hotspot opens the correct modal', () => {
-	test('clicking inside Interactive-Bar-Chart opens the Interactive Bar Chart modal', async ({
-		browser,
-		serverUrl,
-	}) => {
-		// Fresh context — public frontend, no admin cookies. Matches what a
-		// real visitor sees.
-		const ctx = await browser.newContext({ baseURL: serverUrl });
-		const page = await ctx.newPage();
-
-		// Track JS errors inline for this test rather than via the fixture,
-		// since we're using browser/serverUrl directly instead of adminPage.
-		const jsErrors: string[] = [];
-		page.on('pageerror', (err) => jsErrors.push(err.message));
-		page.on('console', (msg) => {
-			if (msg.type() === 'error') {
-				jsErrors.push(`console.error: ${msg.text()}`);
-			}
-		});
-
-		await page.goto('/example-instance-1/example-scene-3-space/');
+	test('clicking the bar chart icon opens the Bar Chart modal', async ({ visitorPage: page, tutorial }, testInfo) => {
+		test.skip(testInfo.project.name === 'phone', 'Phones have no scene to click.');
+		await page.goto((await tutorial('scene', 9)).url);
 
 		// Step 1: the scene rendered at all.
 		// If the custom rewrite rules didn't flush, we'd 404 here with a
@@ -66,7 +49,7 @@ test.describe('Frontend: scene hotspot opens the correct modal', () => {
 
 		// Step 6: correct modal content.
 		const modalTitle = modal.locator('#modal-title');
-		await expect(modalTitle).toHaveText('Interactive Bar Chart');
+		await expect(modalTitle).toHaveText((await tutorial('modal', 32)).title);
 
 		// Step 7: the Plotly chart inside the modal has rendered.
 		//
@@ -75,7 +58,10 @@ test.describe('Frontend: scene hotspot opens the correct modal', () => {
 		// containing an SVG. This is asynchronous — Plotly fetches config,
 		// initializes, and then renders the SVG in a subsequent tick. We wait
 		// for the SVG to appear rather than assume it's there immediately.
-		const plotlyContainer = modal.locator('.plot-container.plotly');
+		//
+		// The modal has a chart in each of its tabs, so look in the open one:
+		// hidden tabs have no tabpanel role.
+		const plotlyContainer = modal.getByRole('tabpanel').locator('.plot-container.plotly');
 		await expect(plotlyContainer).toBeVisible({ timeout: 10_000 });
 
 		// The container exists early (Plotly creates it before drawing), so
@@ -83,13 +69,5 @@ test.describe('Frontend: scene hotspot opens the correct modal', () => {
 		// drawn. That's the signal that the chart actually rendered.
 		const plotlySvg = plotlyContainer.locator('svg').first();
 		await expect(plotlySvg).toBeVisible({ timeout: 10_000 });
-
-		// Sanity: no JS errors during the whole flow.
-		expect(
-			jsErrors,
-			`JavaScript errors check (${jsErrors.length} found): ${jsErrors.join('\n')}`
-		).toEqual([]);
-
-		await ctx.close();
 	});
 });

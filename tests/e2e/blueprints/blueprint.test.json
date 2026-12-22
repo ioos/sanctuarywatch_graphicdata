@@ -1,11 +1,23 @@
 {
   "$schema": "https://playground.wordpress.net/blueprint-schema.json",
-  "preferredVersions": {
-    "php": "8.3",
-    "wp": "6.8"
-  },
-  "login": true,
   "steps": [
+    {
+      "step": "defineWpConfigConsts",
+      "method": "rewrite-wp-config",
+      "consts": {
+        "WP_DEBUG": true,
+        "WP_DEBUG_DISPLAY": false,
+        "WP_DEBUG_LOG": false,
+        "AUTOMATIC_UPDATER_DISABLED": true,
+        "WP_AUTO_UPDATE_CORE": false,
+        "DISABLE_WP_CRON": true
+      }
+    },
+    {
+      "step": "writeFile",
+      "path": "/wordpress/wp-content/mu-plugins/graphic-data-test-helpers.php",
+      "data": "<?php\n// Test-only helpers. Do NOT ship in production.\n\n// Endpoint: /?graphic_data_test_status=1 -> JSON { setup: 'success'|'error: ...' }\n// Hooks muplugins_loaded (NOT init) so the response fires before WordPress's\n// canonical-redirect logic runs. Using init caused an infinite redirect\n// loop in Playground's server mode.\nadd_action('muplugins_loaded', function () {\n    if (!isset($_GET['graphic_data_test_status'])) return;\n    header('Content-Type: application/json');\n    echo json_encode([\n        'setup'          => get_option('blueprint_setup_notice', 'MISSING'),\n        'active_plugins' => get_option('active_plugins', []),\n        'stylesheet'     => get_option('stylesheet'),\n        'template'       => get_option('template'),\n    ]);\n    exit;\n});\n\n// Log the PHP errors of the plugin and theme, for every kind of request, so\n// that tests can fail on them (takePhpErrors() in fixtures/golden-site.ts).\nfunction gd_e2e_log_php_error($level, $message, $file, $line) {\n    $uri = $_SERVER['REQUEST_URI'] ?? 'no request';\n    $entry = str_replace([\"\\r\", \"\\n\"], ' ', \"$level: $message in $file:$line (\" . ($_SERVER['REQUEST_METHOD'] ?? 'PHP') . \" $uri)\");\n    file_put_contents(WP_CONTENT_DIR . '/gd-e2e-php-errors.log', $entry . \"\\n\", FILE_APPEND);\n}\n\nset_error_handler(function ($level, $message, $file, $line) {\n    if (!(error_reporting() & $level)) return false; // Includes errors silenced with @.\n    // WordPress reports misuse from inside its own functions; the culprit is the first caller outside them.\n    $source = $file;\n    if (false !== strpos($file, '/wp-includes/') || false !== strpos($file, '/wp-admin/includes/')) {\n        if (E_DEPRECATED === $level) return false; // WordPress itself on a newer PHP.\n        foreach (debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS) as $frame) {\n            if (empty($frame['file']) || __FILE__ === $frame['file']) continue;\n            if (false === strpos($frame['file'], '/wp-includes/') && false === strpos($frame['file'], '/wp-admin/includes/')) {\n                $source = $frame['file'];\n                $line = $frame['line'];\n                break;\n            }\n        }\n    }\n    if (false !== strpos($source, '/graphic_data_')) {\n        $names = [E_WARNING => 'Warning', E_NOTICE => 'Notice', E_DEPRECATED => 'Deprecated', E_USER_ERROR => 'Error', E_USER_WARNING => 'Warning', E_USER_NOTICE => 'Notice', E_USER_DEPRECATED => 'Deprecated'];\n        gd_e2e_log_php_error($names[$level] ?? \"Error $level\", $message, $source, $line);\n    }\n    return false;\n});\n\nregister_shutdown_function(function () {\n    $error = error_get_last();\n    if ($error && in_array($error['type'], [E_ERROR, E_PARSE, E_CORE_ERROR, E_COMPILE_ERROR], true)) {\n        gd_e2e_log_php_error('Fatal error', $error['message'], $error['file'], $error['line']);\n    }\n});\n"
+    },
     {
       "step": "setSiteOptions",
       "options": {
@@ -34,7 +46,7 @@
     {
       "step": "writeFile",
       "path": "/wordpress/wp-content/mu-plugins/gd-playground-overrides.php",
-      "data": "<?php\nadd_filter('gd_skip_url_accessibility_check', '__return_true');\n"
+      "data": "<?php\nadd_filter('graphic_data_skip_url_accessibility_check', '__return_true');\n"
     },
     {
       "step": "setSiteOptions",
@@ -46,12 +58,11 @@
     },
     {
       "step": "runPHP",
-      "code": "<?php define('WP_USE_THEMES', false); require_once '/wordpress/wp-load.php'; do_action('plugins_loaded'); do_action('init'); try { if (!file_exists('/wordpress/wp-content/plugins/graphic_data_plugin/includes/admin-tutorial-content.php')) { update_option('blueprint_setup_notice', 'error: File admin-tutorial-content.php not found.'); } else { require_once '/wordpress/wp-content/plugins/graphic_data_plugin/includes/admin-tutorial-content.php'; if (class_exists('Graphic_Data_Tutorial_Content')) { $tutorial = new Graphic_Data_Tutorial_Content(); if (method_exists($tutorial, 'create_playground_tutorial_content')) { $tutorial->create_playground_tutorial_content(); update_option('blueprint_setup_notice', 'success'); } else { update_option('blueprint_setup_notice', 'error: Method create_playground_tutorial_content not found.'); } } else { update_option('blueprint_setup_notice', 'error: Class Graphic_Data_Tutorial_Content not found after require.'); } } } catch (Throwable $e) { update_option('blueprint_setup_notice', 'error: ' . $e->getMessage() . ' in ' . $e->getFile() . ' on line ' . $e->getLine()); } ?>"
+      "code": "<?php define('WP_USE_THEMES', false); require_once '/wordpress/wp-load.php'; try { if (!file_exists('/wordpress/wp-content/plugins/graphic_data_plugin/includes/admin-tutorial-content.php')) { update_option('blueprint_setup_notice', 'error: File admin-tutorial-content.php not found.'); } else { require_once '/wordpress/wp-content/plugins/graphic_data_plugin/includes/admin-tutorial-content.php'; if (class_exists('Graphic_Data_Tutorial_Content')) { $tutorial = new Graphic_Data_Tutorial_Content(); if (method_exists($tutorial, 'create_playground_tutorial_content')) { $tutorial->create_playground_tutorial_content(); update_option('blueprint_setup_notice', 'success'); } else { update_option('blueprint_setup_notice', 'error: Method create_playground_tutorial_content not found.'); } } else { update_option('blueprint_setup_notice', 'error: Class Graphic_Data_Tutorial_Content not found after require.'); } } } catch (Throwable $e) { update_option('blueprint_setup_notice', 'error: ' . $e->getMessage() . ' in ' . $e->getFile() . ' on line ' . $e->getLine()); } ?>"
     },
     {
-      "step": "writeFile",
-      "path": "/wordpress/wp-content/mu-plugins/graphic-data-test-helpers.php",
-      "data": "<?php\n// Test-only helpers. Do NOT ship in production.\n\nif (!defined('WP_DEBUG'))         define('WP_DEBUG', true);\nif (!defined('WP_DEBUG_DISPLAY'))  define('WP_DEBUG_DISPLAY', true);\nif (!defined('WP_DEBUG_LOG'))      define('WP_DEBUG_LOG', true);\n@ini_set('display_errors', '1');\nerror_reporting(E_ALL);\n\n// Endpoint: /?graphic_data_test_status=1 -> JSON { setup: 'success'|'error: ...' }\n// Hooks muplugins_loaded (NOT init) so the response fires before WordPress's\n// canonical-redirect logic runs. Using init caused an infinite redirect\n// loop in Playground's server mode.\nadd_action('muplugins_loaded', function () {\n    if (!isset($_GET['graphic_data_test_status'])) return;\n    header('Content-Type: application/json');\n    echo json_encode([\n        'setup'          => get_option('blueprint_setup_notice', 'MISSING'),\n        'active_plugins' => get_option('active_plugins', []),\n        'stylesheet'     => get_option('stylesheet'),\n        'template'       => get_option('template'),\n    ]);\n    exit;\n});\n"
+      "step": "runPHP",
+      "code": "<?php require_once '/wordpress/wp-load.php'; foreach (array('editor', 'author', 'subscriber') as $role) { wp_insert_user(array('user_login' => $role, 'user_pass' => 'password', 'user_email' => $role . '@example.test', 'role' => $role)); } ?>"
     }
   ]
 }

@@ -41,6 +41,8 @@ Figures and Modals have short, stable links:
 
 These keep working if you rename the Scene or the figure's title. They're also what the **View** links in the Figures and Modals lists open. To find an ID, turn on [Show post IDs]({{ '/editing/#show-post-ids' | relative_url }}).
 
+If the Figure or Modal is a draft, or its Scene is, the link shows visitors a page saying it's unavailable.
+
 In a page that uses the [Figure or Scene blocks]({{ '/blocks/' | relative_url }}), **Copy Figure Link** copies the page's address with a link to the figure on it.
 
 ## Standalone figure pages

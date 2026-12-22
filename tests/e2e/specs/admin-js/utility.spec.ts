@@ -62,13 +62,8 @@ test.describe('utility.js: plain-text paste into TinyMCE', () => {
         // readiness flag.
         await adminPage.waitForFunction(
             () => {
-                // @ts-expect-error — TinyMCE global.
-                return (
-                    typeof tinymce !== 'undefined' &&
-                    tinymce.editors?.length > 0 &&
-                    tinymce.editors[0].initialized === true &&
-                    tinymce.editors[0].getBody() !== null
-                );
+                const editor = (window as any).tinymce?.editors?.[0];
+                return editor?.initialized === true && editor.getBody() !== null;
             },
             null,
             { timeout: 30_000 },

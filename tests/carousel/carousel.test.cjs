@@ -1,5 +1,5 @@
 /** Run: node --experimental-vm-modules tests/carousel/carousel.test.cjs
- * Uses the plugin's existing jsdom/fake-timers development dependencies. No server or database.
+ * Uses the repository root's development dependencies (npm ci there first). No server or database.
  */
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -7,8 +7,8 @@ const path = require('node:path');
 const vm = require('node:vm');
 const { pathToFileURL } = require('node:url');
 const plugin = path.resolve(__dirname, '../../plugins/graphic_data_plugin');
-const { JSDOM } = require(path.join(plugin, 'node_modules/jsdom'));
-const FakeTimers = require(path.join(plugin, 'node_modules/@sinonjs/fake-timers'));
+const { JSDOM } = require('jsdom');
+const FakeTimers = require('@sinonjs/fake-timers');
 const interactive = path.join(plugin, 'includes/figures/js/interactive');
 
 async function environment() {
@@ -23,7 +23,7 @@ async function environment() {
     const context = dom.getInternalVMContext(); const cache = new Map();
     async function module(file) {
         if (cache.has(file)) return cache.get(file);
-        const mod = new vm.SourceTextModule(fs.readFileSync(file, 'utf8'), { context, identifier: file, initializeImportMeta(meta) { meta.url = pathToFileURL(file).href; } });
+        const mod = new vm.SourceTextModule(fs.readFileSync(file, 'utf8'), { context, identifier: file, initializeImportMeta(meta) { meta.url = pathToFileURL(file).href; meta.resolve = (specifier) => pathToFileURL(path.join(interactive, specifier.split('/')[1] + '.js')).href; } });
         cache.set(file, mod);
 
         return mod;
@@ -141,15 +141,10 @@ async function exportAndValidation() {
         await assert.rejects(api.renderCarouselFigure({targetId:'target',interactiveArguments:JSON.stringify({...config,CarouselImage1Url:''})}), /slide 1/);
         assert.equal(rendered.value,'', 'invalid selections clear the old rendered spec');
         e.w.document.querySelector('.gd-carousel').graphicDataCarousel.destroy();
-        const acorn = require(path.join(plugin,'node_modules/acorn'));
-        const source = fs.readFileSync(path.join(plugin,'admin/js/admin-preview-buttons.js'),'utf8');
-        const ast = acorn.parse(source,{ecmaVersion:'latest',sourceType:'module'});
-        const fn = ast.body.find(node=>node.type==='ExportNamedDeclaration' && node.declaration?.id?.name==='createFigureHtml');
-        const context = vm.createContext({URL, console, graphicDataSiteTitle:'Test site', CAROUSEL_MODULE_URL:'/wp-content/plugins/graphic_data_plugin/includes/figures/js/interactive/image-carousel.js', isCarouselSpec:api.isCarouselSpec, isComparisonSpec:()=>false, isTabulatorSpec:()=>false});
-        vm.runInContext(source.slice(fn.declaration.start,fn.declaration.end), context);
+        const { createFigureHtml } = await e.load('../../../../admin/js/figure-html.js');
         const spec = api.buildCarouselSpec(config);
         spec.slides[0].text='</script><script>alert(1)</script>';
-        const output = await context.createFigureHtml(spec,42,'https://example.test',{figureTitle:'Carousel'},'Interactive');
+        const output = await createFigureHtml(spec,42,'https://example.test',{figureTitle:'Carousel'},'Interactive');
         assert.ok(output.figIframeHtml.includes('mountImageCarousel'));
         assert.ok(!output.figIframeHtml.includes('</script><script>alert(1)</script>'));
         assert.ok(!output.figIframeHtml.includes('Plotly.newPlot'));

@@ -1,11 +1,17 @@
 const fs=require('fs'),vm=require('vm'),assert=require('assert/strict');
 const root=require('path').resolve(__dirname, '../../plugins/graphic_data_plugin');
-const {JSDOM}=require(root+'/node_modules/jsdom'),parser=require(root+'/node_modules/@babel/parser');
+const {JSDOM}=require('jsdom'),parser=require('@babel/parser');
 const dom=new JSDOM('<div id="graphGUI"></div><textarea name="figure_interactive_arguments"></textarea>',{runScripts:'outside-only'});
 const w=dom.window,ctx=dom.getInternalVMContext(),saved=w.document.querySelector('textarea');
 const utility=fs.readFileSync(root+'/includes/figures/js/interactive/plotly-utility.js','utf8');
 for(const n of parser.parse(utility,{sourceType:'module'}).program.body){
  if(n.type==='ExportNamedDeclaration'&&['logFormFieldValues','fillFormFieldValues'].includes(n.declaration?.id?.name))vm.runInContext(utility.slice(n.declaration.start,n.declaration.end),ctx);
+}
+// The transparency field it adds comes from another module, whose exports use import.meta: take what is needed.
+const trends=fs.readFileSync(root+'/includes/figures/js/interactive/evaluation-period-trends.js','utf8');
+for(const n of parser.parse(trends,{sourceType:'module'}).program.body){
+ const d=n.type==='ExportNamedDeclaration'?n.declaration:n,name=d?.id?.name??d?.declarations?.[0]?.id.name;
+ if(['DEFAULT_FILL_TRANSPARENCY','EVALUATION_PERIOD_FILL_TRANSPARENCY','fillTransparency','createEvaluationPeriodTransparencyField'].includes(name))vm.runInContext(trends.slice(d.start,d.end),ctx);
 }
 const source=fs.readFileSync(root+'/includes/figures/js/interactive/plotly-bar.js','utf8');
 const fn=parser.parse(source,{sourceType:'module'}).program.body.find(n=>n.type==='FunctionDeclaration'&&n.id.name==='displayBarFields');

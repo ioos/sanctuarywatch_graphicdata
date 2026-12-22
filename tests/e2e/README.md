@@ -6,110 +6,97 @@ Playwright end-to-end tests for the Graphic Data WordPress plugin and theme, run
 
 The JavaScript in `admin/js/` and the theme's `script.js` uses a lot of free-floating functions in the global scope. The refactor target is a class-based architecture per admin screen (`SceneAdmin`, `ModalAdmin`, etc.) plus a shared `GraphicDataUtils` module. That refactor is risky without tests — this harness is the safety net.
 
-There are three tiers:
+There are four groups:
 
-1. **Smoke** (`specs/smoke/`): plugin activates, admin loads, tutorial content seeded, no PHP fatals. Seconds.
-2. **Admin JS** (`specs/admin-js/`): specific behaviors in `admin-scene.js`, `admin-modal.js`, `utility.js`, etc. These pin down the public contract so a refactored class has to produce the same DOM effects. This is the main reason this harness exists.
-3. **Frontend** (`specs/frontend/`): single-scene page rendering, hotspot-to-modal flow in `script.js`.
-4. **Content Transfer** (`specs/content-transfer/`): two Playground sites, one with the tutorial content and one without. Instances are exported from one and imported into the other through the Content Transfer screen, the second site's export is compared with the first's, newer-format packages and a spreadsheet (TSV) bulk import with bar and line charts are imported, and Instances exported as spreadsheets are edited and bulk imported back. `update-validate.spec.ts` covers imports that update existing content, their undo, and the validation checks. The schema upgrade steps have a separate test that needs no WordPress: `php tests/content-transfer/schema-upgrade.test.php` from the repo root.
+1. **Smoke** (`specs/smoke/`): the plugin activates, admin screens load and the tutorial content is there.
+2. **Admin** (`specs/admin-js/`, `specs/blocks/`): the edit screens' JavaScript, revisions and the block editor's post picker. These pin down behavior that a refactor has to keep.
+3. **Frontend** (`specs/frontend/`): what a signed-out visitor sees. These run three times: on a computer, a phone and a tablet.
+4. **Content Transfer** (`specs/content-transfer/`): Instances move between two sites as packages and as spreadsheets, including updates, undo and validation. The schema upgrade steps have a separate test that needs no WordPress: `php tests/content-transfer/schema-upgrade.test.php` from the repo root.
 
-Every test runs with console/pageerror listeners attached. Any uncaught JS error or `console.error` fails the test at teardown. That's the single most valuable feature for catching the "small JS change, unanticipated bug" pattern.
+Any test fails if a page it opened has a JavaScript error, or if any request it caused, AJAX and REST included, has a PHP error in the plugin or theme.
+
+[TEST-PLAN.md](TEST-PLAN.md) describes what the suite will cover as it grows.
 
 ## Setup
 
 From the `tests/e2e/` directory:
 
 ```bash
-npm install
+npm ci
 npm run install:browsers
 ```
+
+You need Node 22.13 or newer. Use `npm ci` rather than `npm install`, so that you test with the same version of Playground as GitHub does.
 
 ## Running
 
 ```bash
-npm test                 # all tiers
-npm run test:smoke       # tier 1 only (fast)
-npm run test:admin-js    # tier 2 — the refactor safety net
-npm run test:frontend    # tier 3
-npx playwright test specs/content-transfer   # tier 4 (about 4 minutes)
-npm run test:ui          # interactive UI mode — best for iterating
+npm test                 # everything, about 10 minutes
+npm run test:smoke       # one group
+npm run test:admin-js
+npm run test:frontend
+npm run test:transfer
+npx playwright test specs/blocks
+npm run test:ui          # interactive UI mode, best for iterating
 npm run test:debug       # step through a test with the inspector
 npm run test:report      # open the HTML report from the last run
+npx playwright test --project=phone   # one device: desktop, phone or tablet
+npm run typecheck        # TypeScript errors in the tests
 ```
+
+The first run also builds the test site, which takes about 5 minutes. It is kept in `.cache/` for the next runs, and built again when the tutorial content or the code that draws its figures changes.
+
+| Variable | Effect |
+|:--|:--|
+| `GD_FRESH=1` | Build the test site again. Use it if other plugin code you changed affects what the tutorial content saves |
+| `GD_PHP=7.4`, `GD_WP=latest` | Test with other versions (default PHP 8.3 and WordPress 6.8). The plugin can't work on WordPress before 6.7, and supports 6.8 or later. Each combination keeps its own test site |
+| `PW_WORKERS=1` | Spec files to run at once (default 3) |
+| `GD_LIVE_NETWORK=1` | Load CDN files, map tiles and analytics from the internet |
+
+The Node unit tests in `tests/` run from the repo root: `npm ci`, then `npm run test:unit`.
 
 ## How it works
 
-```
-┌───────────────────┐       ┌───────────────────────┐        ┌────────┐
-│ playwright.config │──────▶│ fixtures/playground.ts│───────▶│  tests │
-└───────────────────┘       └───────────┬───────────┘        └────────┘
-                                        │
-                                        │ runCLI({ blueprint, mount })
-                                        ▼
-                            ┌──────────────────────┐
-                            │ WP Playground server │
-                            │  (WASM PHP, SQLite)  │
-                            └──────────────────────┘
-```
+1. **Global setup** (`fixtures/golden-site.ts`) runs WordPress in Playground, applies `blueprints/blueprint.test.json`, and opens the Settings page as an administrator so that the tutorial's figures are built. It saves the result, the **golden site**, in `.cache/`. A second one has no Graphic Data content.
+2. **Each spec file gets its own copy** on its own port, which takes about 2 seconds. Tests in a file share the copy; nothing they change reaches another file.
+3. **The plugin and theme come from your working tree.** They are mounted, not copied, so edits take effect on the next run.
+4. **Files from CDNs** (Plotly, Leaflet, Bootstrap and others) are downloaded once and then served from `.cache/cdn`. Map tiles are blank images (`fixtures/network.ts`).
+5. **PHP errors** are logged by a test-only mu-plugin in the blueprint. The fixtures in `fixtures/playground.ts` read the log after each test.
 
-The `playgroundServer` worker-scoped fixture in `fixtures/playground.ts` calls `@wp-playground/cli`'s `runCLI` once per worker. It:
-
-- Applies `blueprints/blueprint.test.json`, which installs `svg-support`, activates our plugin and theme, and runs `create_playground_tutorial_content()` to seed scenes/modals/figures/instances.
-- **Mounts the local plugin and theme directories** into the Playground filesystem. Edits to PHP/JS in your working tree are picked up on the next test run — no rebuild.
-- Writes a test-only mu-plugin that exposes `/?graphic_data_test_status=1` for the harness to verify setup succeeded, and enables `WP_DEBUG_DISPLAY` so PHP errors show up in the DOM where Playwright can see them.
-
-The `adminPage` test-scoped fixture gives you a logged-in page with JS-error listeners pre-attached.
+On GitHub, `.github/workflows/e2e.yml` runs everything on pushes and pull requests to `main`, and every night with the oldest and newest PHP and WordPress too.
 
 ## Differences from the production `blueprint.json`
 
 The repo's top-level `blueprint.json` is what users click to launch the public Playground demo. It downloads the plugin and theme from GitHub release zips. That's wrong for testing — you'd be testing the last released version, not your working copy.
 
-`blueprints/blueprint.test.json` is a test-variant that **omits the `installPlugin` / `installTheme` steps** for our plugin and theme. Instead, they're mounted via `runCLI({ mount: [...] })` from the host filesystem. The two blueprints should otherwise stay in sync.
-
-## Directory layout expected by the fixture
-
-```
-sanctuarywatch_graphicdata/     <-- PLUGIN_HOST_PATH in fixture
-  graphic_data_plugin.php
-  includes/
-  admin/
-  tests/
-    e2e/                        <-- you are here
-      fixtures/
-      specs/
-      blueprints/
-
-graphic_data_theme/             <-- THEME_HOST_PATH (sibling of the plugin repo)
-  functions.php
-  ...
-```
-
-If your theme lives somewhere else on disk, edit `THEME_HOST_PATH` near the top of `fixtures/playground.ts`.
+`blueprints/blueprint.test.json` is a test-variant that **omits the `installPlugin` / `installTheme` steps** for our plugin and theme. Instead, they're mounted from your working tree. It also adds a user of each role and the PHP error log. The two blueprints should otherwise stay in sync.
 
 ## Writing new tests
 
-For admin-screen behaviors, use the `adminPage` fixture. The pattern:
+Import `test` and `expect` from `fixtures/playground`, and use these fixtures:
+
+| Fixture | Gives you |
+|:--|:--|
+| `visitorPage` | A page, signed out |
+| `adminPage`, `editorPage`, `authorPage` | A page, signed in as that role (the user name is the role, and the password is `password`) |
+| `tutorial(type, id)` | A piece of tutorial content by its `tutorial_id`: its `id`, `title`, `url` and `editUrl` |
+| `php(code)` | Runs PHP on the site and gives you what it `return`s, to check what was saved |
+| `allowConsoleErrors(patterns)`, `allowPhpErrors(patterns)` | Accepts errors the test causes on purpose |
 
 ```ts
 import { test, expect } from '../../fixtures/playground';
 
-test('my feature', async ({ adminPage }) => {
-    await adminPage.goto('/wp-admin/edit.php?post_type=scene');
-    // ...interact...
-    // teardown: zero console errors asserted automatically
+test('the Bar Chart modal can be saved', async ({ adminPage, tutorial, php }) => {
+    const modal = await tutorial('modal', 25);
+    await adminPage.goto(modal.editUrl);
+    // ...interact, save...
+    expect(await php(`return get_post_meta(${modal.id}, 'modal_tagline', true);`)).toBe('...');
 });
 ```
 
-For tests that need more than one site, call `startPlayground()` from `fixtures/playground.ts` once per site (pass `{ tutorialContent: false }` for a site without the tutorial content). Each site gets its own port, and `site.playground.run({ code })` runs PHP against it. See `specs/content-transfer/round-trip.spec.ts`.
+Look content up with `tutorial()`, not by its title: titles are edited, `tutorial_id`s aren't. They are set in `includes/admin-tutorial-content.php`.
 
-For tests that intentionally trigger errors, opt out:
-
-```ts
-test('handles bad input gracefully', async ({ adminPage, allowConsoleErrors }) => {
-    allowConsoleErrors([/expected warning about .*/]);
-    // ...
-});
-```
+For tests that need more than one site, call `startPlayground()` once per extra site (pass `{ tutorialContent: false }` for one without content), and close it when done. See `specs/content-transfer/round-trip.spec.ts`.
 
 ### Selector strategy
 
@@ -140,19 +127,10 @@ The intended use during your class-based refactor:
 
 ## Troubleshooting
 
-**"Blueprint setup did not complete cleanly"** — the mu-plugin's status endpoint returned something other than `success`. Check the error detail in the test output. Most common cause: a PHP fatal in `create_playground_tutorial_content()` after you changed something in the plugin.
+**"The blueprint did not complete"** or **"PHP errors while building the test site"**: something in the plugin failed while the tutorial content was created. The message names it.
 
-**Tests hang on first run** — the first `runCLI` call downloads PHP/WP WASM blobs. Expect 30-60s. Subsequent runs use cached blobs.
+**"PHP logged N error(s)"**: the plugin or theme caused a PHP warning, notice or fatal error during the test. The message gives the file, line and request.
 
-**Downloads are corrupt or about twice their size** — `@wp-playground/cli` 1.x passes PHP's binary output through as text. `package.json` asks for 3.x; if `node_modules` still has 1.x, run `npm install`.
+**"The test site has not been built, or its sources changed during the run"**: you edited the tutorial content or figure code while the tests ran. Run them again.
 
-**Port conflicts** — the fixture picks a free port for each site, because Playground otherwise uses 9400 for every site. If you're seeing bind errors, some other process is likely holding ports at the OS level; restarting your shell usually clears it.
-
-**JS errors from unrelated code (Heartbeat, emoji)** — add patterns to `allowedPatterns` in `fixtures/playground.ts`.
-
-## What this harness deliberately does NOT do
-
-- **Visual regression** — premature before the JS refactor is stable. Add later with [`@playwright/test` screenshot comparisons](https://playwright.dev/docs/test-snapshots) if needed.
-- **Unit tests for JS** — Playwright is for E2E. For isolated unit tests of utility functions post-refactor, add Vitest or Jest separately.
-- **PHP unit tests** — you already have PHPUnit; no overlap intended.
-- **Cross-browser by default** — only Chromium is enabled. Uncomment Firefox/WebKit projects in `playwright.config.ts` if needed.
+**Tests behave as if an old version of the tutorial content were there**: run once with `GD_FRESH=1`.

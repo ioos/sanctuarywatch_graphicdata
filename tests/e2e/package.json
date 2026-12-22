@@ -12,13 +12,18 @@
     "test:smoke": "playwright test specs/smoke",
     "test:admin-js": "playwright test specs/admin-js",
     "test:frontend": "playwright test specs/frontend",
+    "test:transfer": "playwright test specs/content-transfer",
     "test:report": "playwright show-report",
+    "typecheck": "tsc -p .",
     "install:browsers": "playwright install chromium"
+  },
+  "engines": {
+    "node": ">=22.13"
   },
   "devDependencies": {
     "@playwright/test": "^1.48.0",
-    "@wp-playground/cli": "^3.1.0",
-    "@types/node": "^20.0.0",
+    "@types/node": "^24.19.5",
+    "@wp-playground/cli": "3.1.61",
     "typescript": "^5.4.0"
   }
 }

@@ -25,7 +25,7 @@ The tutorial content is the main fixture. It covers every table-of-contents styl
 
 Measured on 2026-12-19 at version 1.10.2 (PHP 8.3, WordPress 6.8).
 
-### 2.1 Baseline
+### 2.1 Baseline, before phase 0
 
 **39 tests: 20 passed, 8 failed, 11 did not run. 23 minutes, one worker.** The 11 were skipped because they come after a failure in the two Content Transfer files.
 
@@ -38,11 +38,13 @@ Measured on 2026-12-19 at version 1.10.2 (PHP 8.3, WordPress 6.8).
 | Content Transfer, spreadsheet update and undo | The rig (R2). The import builds figures that the test site never built, so they show up as changes. Passes once they are built |
 | Content Transfer, whole Instances move (failed in a later run) | The rig (R2). Passes once the figures are built |
 
-The four Node unit tests (`bar-order`, `carousel`, `comparison`, `line-order`) could not start. They load `jsdom` from the plugin's `node_modules`, which is not installed here; the repository root has a copy. No CI job runs them. The PHP schema test passes.
+The four Node unit tests (`bar-order`, `carousel`, `comparison`, `line-order`) could not start: they loaded `jsdom` from the plugin's `node_modules`. Once they could, all four turned out to be out of date with the code too. The PHP schema test passed.
+
+**After phase 0 (21 Dec 2026): all 51 test runs pass, except one that is skipped on purpose: phones have no scene to click.** That takes about 10 minutes with three workers, plus about 5 when the test site has to be built. They also pass on PHP 8.4 with WordPress 7.2, and on PHP 7.4 with WordPress 6.8, the oldest versions that the installation guide promises. The four Node tests and the PHP test pass.
 
 ### 2.2 Plugin bugs found while preparing this strategy
 
-B1–B4 and B6 are fixed but not yet released; B5 is an open question. Each gets a regression test.
+All eight are fixed but not yet released. Each gets a regression test.
 
 | # | Bug | Evidence |
 |---|---|---|
@@ -50,10 +52,14 @@ B1–B4 and B6 are fixed but not yet released; B5 is an open question. Each gets
 | B2 | **The Settings page's default chart style controls don't load while tutorial figures are waiting to be built.** *Fixed 20 Dec 2026.* One error each from the line and bar controls; they work again once the queue is empty | `tutorial-figures.js` loaded the figure editor's `plotly-bar.js` and `plotly-timeseries-line.js`, which replaced the page's own `plotlyBarParameterFields()` and `plotlyLineParameterFields()` on `window`. The replacements read `figure_interactive_arguments` (`plotly-utility.js:531`), a field this page doesn't have. Present since 14 Dec 2026 (b6b39c41). The page's functions now have their own names |
 | B3 | **The Figure block's Instance and Scene filters can't match anything.** *Fixed 20 Dec 2026.* | `post-picker.js` filters on `location` and `figure_scene`. `register_figure_rest_fields()` exposed neither. It did when the picker was added (d1faed54, 1 Dec 2026); a merge conflict the next day (301220e0) dropped both. They are now back |
 | B4 | **Content Transfer drops a modal's custom tab order.** *Fixed 20 Dec 2026.* | `modal_tab_order` was missing from `Graphic_Data_Transfer_Schema::get_meta_keys()` |
-| B5 | **To confirm:** the short link of a draft modal still redirects visitors to its scene instead of returning 404 | `modal-shortlinks.php` checks the WordPress status but not `modal_published` |
+| B5 | **Short links to draft content send visitors to a page where nothing opens, and show the draft modal's title in the address.** *Fixed 21 Dec 2026.* They now return the "unavailable" page (404) | `modal-shortlinks.php` checked the WordPress status but not `modal_published` or `scene_published`; `figure-shortlinks.php` checked neither status |
 | B6 | **One icon without a usable section breaks its whole scene.** *Fixed 19 Dec 2026.* The contents list and modals failed on desktop and tablet, and phones showed no icons. An empty first section broke desktop and tablet the same way | Reproduced by switching a list scene to sections in the scene form, which leaves its modals with a blank `icon_toc_section`. Such icons now go in a "No Section" group |
+| B7 | **Installing the tutorial causes a PHP warning,** once per example scene. *Fixed 21 Dec 2026.* It had no visible effect | `create_tutorial_modals()` lists 7 modals but had 6 taglines. Found by the new PHP error check (R8) |
+| B8 | **On PHP 7.4, an Instance's tile image can be an SVG,** which the form and Content Transfer should refuse. *Fixed 21 Dec 2026* | PHP 7.4 identifies some SVG files as `image/svg`; both checks looked only for `image/svg+xml`. Found by running the suite on PHP 7.4 (R4) |
 
 ### 2.3 Problems in the rig
+
+*All fixed 21 Dec 2026, except where the last column says otherwise.*
 
 | # | Problem | Evidence | Fix |
 |---|---|---|---|
@@ -62,12 +68,12 @@ B1–B4 and B6 are fixed but not yet released; B5 is an open question. Each gets
 | R3 | **CI never runs the suite.** | The workflow is in `tests/e2e/.github/workflows/`. GitHub reads only the root `.github/workflows/` | Move it |
 | R4 | **The PHP and WordPress versions in CI have no effect.** | The fixture hard-codes PHP 8.3 and WordPress 6.8 | Read them from environment variables |
 | R5 | **Setup is slow.** | 97 s to boot and seed, plus 226 s to build the figures | Build once and reuse (§4.1) |
-| R6 | **Playground sometimes answers 503.** | Three page opens in a row failed this way in one run. Likely cause: WordPress auto-updating itself mid-run, since one failed page named its `.maintenance` file | Turn off auto-updates (`AUTOMATIC_UPDATER_DISABLED`) in the test blueprint. Retry any remaining 503s, count them, and tune `--workers` (§4.4) |
-| R7 | **The URL-check bypass is broken.** | The test blueprint sets `gd_skip_url_accessibility_check`; the plugin now reads `graphic_data_skip_url_accessibility_check` | Rename it. Add a check that both blueprints use hooks that exist |
+| R6 | **Playground sometimes answers 503.** | Three page opens in a row failed this way in one run. Likely cause: WordPress auto-updating itself mid-run, since one failed page named its `.maintenance` file | Turn off auto-updates (`AUTOMATIC_UPDATER_DISABLED`) in the test blueprint. No 503 has been seen since. A retry will be added only if they come back |
+| R7 | **The URL-check bypass is broken.** | The test blueprint sets `gd_skip_url_accessibility_check`; the plugin now reads `graphic_data_skip_url_accessibility_check` | Renamed. *Still to do:* a check that both blueprints use hooks that exist (phase 1) |
 | R8 | **PHP warnings are never caught.** | Nothing scans the HTML for them | Scan every page (§4.2) |
 | R9 | **Tests select content by title,** so renaming breaks them | Four of the eight failures | Select by `tutorial_id` (§4.2) |
 | R10 | **Tests need the live internet** | Plotly, Leaflet, Tabulator, Bootstrap, Font Awesome, Google Fonts and map tiles all load from CDNs | Serve them from a local cache (§4.4) |
-| R11 | **Only one desktop browser profile** | `playwright.config.ts` | Add the device matrix (§3) |
+| R11 | **Only one desktop browser profile** | `playwright.config.ts` | `desktop`, `phone` and `tablet` added. *Still to do:* the other projects in §3 (phases 1 and 4) |
 | R12 | **Block builds can go stale** | `blocks/*/build` is committed and bundles the rendering code | CI rebuilds them and fails if they differ |
 | R13 | **Two Content Transfer tests are out of date,** hidden until now because they come after a failure | "New data for a figure" expects `line_chart.csv`, but the figure it picks uses `line_lunar_oxygen.csv`. "The target exports the same package" compares a table's `dataUrl`, which holds the figure's own ID and so differs between sites | Use the figure's own file name, and don't read its HTML page after the undo if it has none. Ignore the ID in `dataUrl`. With these changes and R2 worked around, all 13 Content Transfer tests pass, with 20 reordered Modals in the site-to-site file |
 
@@ -103,25 +109,27 @@ CSS breakpoints (mainly 600, 768 and 992 px) and parts of the modal also depend 
 
 ### 4.1 Build the site once, then reuse it
 
-1. **Global setup** boots one Playground, seeds the tutorial, opens the Settings page as an administrator and waits for "The tutorial figures are ready (95)". It saves the database, `data/` and `uploads/` as the **golden site**.
-2. **Each worker** boots from a copy instead of seeding again.
-3. **Tests that change content** restore the golden copy afterwards. In a trial, copying the database took 0.7 s and restoring it about 5 ms, and the site carried on working. The `data/` and `uploads/` folders must be restored with it.
+*Built in phase 0; [README.md](README.md) describes how to use it.*
 
-**Prove this first:** saved content contains the site's address, so a copy served on another port needs a fixed address (`--site-url`) or a rewrite at boot. If neither works, each worker builds its own golden site once and restores within the worker.
+1. **Global setup** boots one Playground, seeds the tutorial, opens the Settings page as an administrator and waits for all 95 figures to be built. It saves the whole site as the **golden site**. A second golden site has no Graphic Data content.
+2. **Each spec file** gets its own copy, which starts in about 2 seconds. Saved content contains the site's address, so the port in it is replaced in the copy.
+3. **Tests that change content** therefore can't affect another file. Tests within a file share a copy.
 
-One nightly test installs the tutorial the way users do, from **Settings → Tutorial**, and compares the result with the golden site.
+*Still to do:* one nightly test that installs the tutorial the way users do, from **Settings → Tutorial**, and compares the result with the golden site.
 
 ### 4.2 Fixtures
 
 | Fixture | Purpose |
 |---|---|
 | `visitorPage` | Signed out. Fails if an admin bar appears |
-| `adminPage`, `editorPage`, `authorPage` | Signed in as each role. The Author is assigned to Instance 2 only |
-| `tutorial` | Looks up content by `tutorial_id`: `tutorial.scene(9)`, never a title |
+| `adminPage`, `editorPage`, `authorPage` | Signed in as each role. *Still to do:* assign the Author to Instance 2 only (phase 1, with the access rules) |
+| `tutorial` | Looks up content by `tutorial_id`: `tutorial('scene', 9)`, never by title |
 | `php(code)` | Runs PHP on the site, to check saved fields, files and options |
-| `restoreSite()` | Returns to the golden copy |
+| `allowConsoleErrors`, `allowPhpErrors` | Lists errors a test causes on purpose |
 
-Every page fixture fails the test on a JavaScript error, a PHP warning or notice in the HTML, a same-origin 4xx/5xx response, or (frontend) sideways scrolling. Exceptions must be listed by name.
+A test fails on a JavaScript error in any page fixture, or a PHP warning, notice or fatal error in the plugin or theme. PHP errors come from a log, so ones in AJAX and REST requests count too. Exceptions must be listed by name.
+
+*Still to do, with the phase 1 crawls:* fail on a same-origin 4xx/5xx response and on sideways scrolling.
 
 ### 4.3 Helpers
 
@@ -129,10 +137,9 @@ Small page objects: `ExopiteForm` (fill, save, read notices), `ScenePage`, `Moda
 
 ### 4.4 Network and reliability
 
-- CDN libraries come from a local cache; map tiles and analytics are stubbed and recorded. A nightly job runs against the real internet.
-- A 503 from Playground is retried and counted. A run with many is reported as a rig problem, not a product failure.
+- CDN libraries come from a local cache; map tiles and analytics are stubbed. *Still to do:* a nightly job against the real internet (phase 4).
 - No fixed waits. Tests wait for a visible result.
-- No automatic retries for new tests until they have passed 20 runs in a row.
+- No automatic retries.
 
 ### 4.5 Inventory guard
 
@@ -143,9 +150,9 @@ Small page objects: `ExopiteForm` (fill, save, read notices), `ScenePage`, `Moda
 | Job | Runs | Contents | Budget |
 |---|---|---|---|
 | Pull request | Every PR | Crawls, forms, access rules, core frontend on desktop, phone and tablet; Node and PHP unit tests; block-build check | 15 min, sharded |
-| Nightly | Daily | Full matrix, Content Transfer, all 95 figures, WebKit, live network, oldest and newest supported PHP and WordPress | 60 min |
+| Nightly | Daily | Full matrix, Content Transfer, all 95 figures, WebKit, live network, oldest and newest supported PHP and WordPress (PHP 7.4 with WordPress 6.8, and PHP 8.4 with the latest) | 60 min |
 
-These are targets to design towards, not measurements. Traces, video and the HTML report are kept for failures.
+These are targets to design towards, not measurements. So far, the pull request job runs every existing test, Content Transfer included, and the nightly job repeats them on the oldest and newest PHP and WordPress. Traces, screenshots and the HTML report are kept for failures.
 
 ---
 
@@ -351,7 +358,7 @@ Additional figure tests:
 | ID | Test | Key assertions | M | Dev |
 |---|---|---|---|---|
 | ACC-01 | Draft scene, modal, figure and About as a visitor | Hidden from the page, navbar, search, REST lists, REST search, single REST requests (404) and the figure-block route | ✓ | D |
-| ACC-02 | Short links `/f/<id>/` and `/m/<id>/` to draft, deleted, unassigned or wrong-type content | No draft content is revealed and the visitor gets a clear result (**settles B5**) | ✓ | D |
+| ACC-02 | Short links `/f/<id>/` and `/m/<id>/` to draft, deleted, unassigned or wrong-type content | Drafts return 404 and never show a title, for figure links too when their modal or scene is a draft (**regression for B5**). A signed-in author's `/m/` link into a draft scene still opens | ✓ | D |
 | ACC-03 | All 25 AJAX actions and every `admin_post` action | Refused when signed out, without a valid nonce, and for a role that lacks permission | | D |
 | ACC-04 | An Author calls the same actions on another Instance's content | Refused | | D |
 | ACC-05 | File uploads: wrong type, misleading extension, empty, broken CSV/JSON/GeoJSON, path tricks in the name | Rejected with a message; nothing written outside the figure's folder | ✓ | D |
@@ -480,7 +487,7 @@ Each phase is useful on its own and leaves the suite green.
 
 | Phase | Scope | Done when |
 |---|---|---|
-| **0. Trustworthy rig** | R1–R12, golden site, fixtures, CI. Update the four out-of-date tests and repair the Node unit tests. B5 decided | Every existing test runs on GitHub on every PR, signed-out tests really are signed out, and a deliberate PHP warning or JavaScript error fails the build |
+| **0. Trustworthy rig** | *Done 21 Dec 2026, but not yet run on GitHub.* R1–R13, golden site, fixtures, CI. Update the four out-of-date tests and repair the Node unit tests. | Every existing test runs on GitHub on every PR, signed-out tests really are signed out, and a deliberate PHP warning or JavaScript error fails the build |
 | **1. Broad safety net** | Crawls (M), scenes and modals on desktop, phone and tablet (N1–N3), access rules, inventory guard | Every public page, admin screen and AJAX action is touched by at least one test |
 | **2. Forms** | Shared form tests, then Instance, Scene, Modal, About, Page, Settings and Customizer | Every field round-trips and every validation message has a case |
 | **3. Figures** | Create, preview, publish and view each figure type; duplicate, replace and delete; all 95 tutorial figures; blocks | Every figure type is proven from upload to visitor and standalone page |
@@ -497,7 +504,7 @@ Access rules and the crawls come early because they cover the most ground for th
 
 ---
 
-## 8. Choices made, and one open question
+## 8. Choices made
 
 | Topic | Choice |
 |---|---|
@@ -506,5 +513,3 @@ Access rules and the crawls come early because they cover the most ground for th
 | WebKit | Nightly only |
 | `data-testid` | Added only where no stable selector exists |
 | Known plugin bugs | Tests are written to the correct behaviour and marked as expected failures, so a fix shows up at once |
-
-**Open question (B5):** should the short link of a draft modal return "unavailable", or is sending visitors to the parent scene intended?

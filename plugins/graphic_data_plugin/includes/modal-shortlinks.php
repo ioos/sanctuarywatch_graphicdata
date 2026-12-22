@@ -49,6 +49,27 @@ function graphic_data_parse_modal_shortlink( $wp ): void {
 }
 
 /**
+ * Whether a figure, modal or scene can be opened from a shortlink.
+ *
+ * Checks the Graphic Data status as well as the WordPress one: drafts are
+ * usually published as far as WordPress is concerned.
+ *
+ * @param WP_Post $post              The figure, modal or scene.
+ * @param bool    $allow_draft_scene Optional. Whether a draft scene counts as available. Default false.
+ * @return bool
+ */
+function graphic_data_is_shortlink_target_available( WP_Post $post, bool $allow_draft_scene = false ): bool {
+	if ( ! is_post_publicly_viewable( $post ) ) {
+		return false;
+	}
+	$status = get_post_meta( $post->ID, $post->post_type . '_published', true );
+	if ( 'scene' === $post->post_type ) {
+		return 'draft' !== $status || $allow_draft_scene;
+	}
+	return 'published' === $status;
+}
+
+/**
  * Resolve a publicly available modal and its parent scene.
  *
  * @param int $modal_id The modal post ID.
@@ -60,13 +81,14 @@ function graphic_data_get_modal_shortlink_destination( int $modal_id ): string {
 		return '';
 	}
 	$modal = get_post( $modal_id );
-	if ( ! $modal || 'modal' !== $modal->post_type || ! is_post_publicly_viewable( $modal ) || '' !== $modal->post_password ) {
+	if ( ! $modal || 'modal' !== $modal->post_type || ! graphic_data_is_shortlink_target_available( $modal ) || '' !== $modal->post_password ) {
 		return '';
 	}
 
 	$scene_id = get_post_meta( $modal->ID, 'modal_scene', true );
 	$scene    = is_numeric( $scene_id ) && absint( $scene_id ) ? get_post( absint( $scene_id ) ) : null;
-	if ( ! $scene || 'scene' !== $scene->post_type || ! is_post_publicly_viewable( $scene ) || '' !== $scene->post_password ) {
+	// Signed-in users can open draft scenes; see the theme's single-scene.php.
+	if ( ! $scene || 'scene' !== $scene->post_type || ! graphic_data_is_shortlink_target_available( $scene, is_user_logged_in() ) || '' !== $scene->post_password ) {
 		return '';
 	}
 

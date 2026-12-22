@@ -4,7 +4,7 @@ import { test, expect } from '../../fixtures/playground';
  * Tier 2: modal post-type edit form.
  *
  * Walks through the full edit-and-save flow for a Modal post:
- *   - Open modal list, find the right row by instance + scene + title
+ *   - Open modal list, find the modal
  *   - Edit, capture initial preview SVG
  *   - Change Instance, Scene, Icons selects
  *   - Verify preview SVG updates after Instance + Scene change
@@ -30,34 +30,20 @@ import { test, expect } from '../../fixtures/playground';
  */
 
 test.describe('Modal admin: edit form full flow', () => {
-    test('edit Interactive Line Chart modal in Example Instance 3 / Space Dome', async ({
-        adminPage,
-    }) => {
+    test('edit the Line Chart modal of Space Dome', async ({ adminPage, tutorial }) => {
+        // The modal to edit, and the scene to move it to.
+        const target = await tutorial('modal', 47);
+        const newInstance = await tutorial('instance', 3);
+        const newScene = await tutorial('scene', 9);
+
         // Step 1: open the modals admin screen.
         await adminPage.goto('/wp-admin/edit.php?post_type=modal');
         await expect(adminPage.locator('.wp-list-table')).toBeVisible();
 
-        // Step 2: find the right row.
-        //
-        // The list has Instance and Scene as columns. We can't just match
-        // the title "Interactive Line Chart" because it likely exists in
-        // multiple scenes. We need a row whose title cell, instance cell,
-        // AND scene cell all match.
-        const targetRow = adminPage.locator('#the-list tr').filter({
-            has: adminPage.locator('.row-title', { hasText: /^Interactive Line Chart$/ }),
-        }).filter({
-            hasText: 'Example Instance 3',
-        }).filter({
-            hasText: 'Space Dome',
-        });
-
-        await expect(
-            targetRow,
-            'Expected exactly one row matching title=Interactive Line Chart, ' +
-                'instance=Example Instance 3, scene=Space Dome.',
-        ).toHaveCount(1);
-
-        await targetRow.locator('.row-title').click();
+        // Step 2: find the modal. The list runs over several pages, and each
+        // scene has a modal of this title, so search and match the post ID.
+        await adminPage.goto(`/wp-admin/edit.php?post_type=modal&s=${encodeURIComponent(target.title)}`);
+        await adminPage.locator(`#post-${target.id} .row-title`).click();
         await adminPage.waitForURL(/post\.php\?post=\d+/);
 
         // Step 3: capture the initial preview SVG.
@@ -81,7 +67,7 @@ test.describe('Modal admin: edit form full flow', () => {
         await adminPage.waitForLoadState('load');
         await adminPage.waitForTimeout(1200);
 
-        // Step 4: change Instance to "Example Instance 1".
+        // Step 4: change Instance to the new scene's.
         const modalLocation = adminPage.locator(
             '[data-depend-id="modal_location"] select, select[data-depend-id="modal_location"]',
         ).first();
@@ -93,27 +79,27 @@ test.describe('Modal admin: edit form full flow', () => {
             'Instance field should have multiple options to choose between.',
         ).toBeGreaterThan(1);
 
-        await modalLocation.selectOption({ label: 'Example Instance 1' });
+        await modalLocation.selectOption(String(newInstance.id));
 
-        // Step 5: change Scene to "Example Scene 3 (Space)".
+        // Step 5: change Scene.
         //
         // Field name is "modal_scene". modal_location_change() repopulates
         // this dropdown via REST fetch when Instance changes; we poll
-        // until "Example Scene 3 (Space)" appears as an option.
+        // until the new scene appears as an option.
         const modalScene = adminPage.locator(
             '[data-depend-id="modal_scene"] select, select[data-depend-id="modal_scene"]',
         ).first();
 
         await expect(async () => {
-            const labels = await modalScene
+            const values = await modalScene
                 .locator('option')
                 .evaluateAll((opts) =>
-                    (opts as HTMLOptionElement[]).map((o) => o.textContent?.trim() ?? ''),
+                    (opts as HTMLOptionElement[]).map((o) => o.value),
                 );
-            expect(labels).toContain('Example Scene 3 (Space)');
+            expect(values).toContain(String(newScene.id));
         }).toPass({ timeout: 10_000 });
 
-        await modalScene.selectOption({ label: 'Example Scene 3 (Space)' });
+        await modalScene.selectOption(String(newScene.id));
 
         // Step 6: verify the preview SVG changed.
         //

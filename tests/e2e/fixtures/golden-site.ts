@@ -1,0 +1,315 @@
+import { chromium } from '@playwright/test';
+import { runCLI } from '@wp-playground/cli';
+import { createHash } from 'node:crypto';
+import fs from 'node:fs';
+import net from 'node:net';
+import path from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
+import { fileURLToPath } from 'node:url';
+import { useSavedNetwork } from './network';
+
+/**
+ * The golden site: a WordPress site that is built once, saved on disk, and
+ * copied for every spec file.
+ *
+ * Seeding the tutorial content and building its figures takes minutes;
+ * starting a server on a copy takes seconds. There are two golden sites:
+ *   - tutorial: the tutorial content, with every figure built, and a user of
+ *               each role
+ *   - empty:    the plugin and theme, but no Graphic Data content
+ *
+ * Playground runs WordPress from a folder of ours (mount-before-install), so
+ * a site is its folder: files, database (SQLite) and uploads. The plugin and
+ * theme are not part of it. They are mounted from the working tree each time,
+ * so changes to them always take effect.
+ */
+
+const E2E_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+/** The repository is laid out as a wp-content folder. */
+const REPO_ROOT = path.resolve(E2E_ROOT, '..', '..');
+const PLUGIN = path.join(REPO_ROOT, 'plugins', 'graphic_data_plugin');
+const THEME = path.join(REPO_ROOT, 'themes', 'graphic_data_theme');
+const CACHE = path.join(E2E_ROOT, '.cache');
+
+/** Versions to test with; CI sets these for each job. */
+export const PHP_VERSION = process.env.GD_PHP ?? '8.3';
+export const WP_VERSION = process.env.GD_WP ?? '6.8';
+
+/** File in wp-content that the test mu-plugin logs PHP errors to. */
+const PHP_ERROR_LOG = 'gd-e2e-php-errors.log';
+
+export type SiteKind = 'tutorial' | 'empty';
+
+export type PlaygroundSite = {
+    serverUrl: string;
+    /** Playground's PHP API, for running PHP against the site (`run({ code })`). */
+    playground: any;
+    /** PHP errors from the plugin or theme, and all fatal errors, since the last call. */
+    takePhpErrors: () => string[];
+    close: () => Promise<void>;
+};
+
+/** Sites that are running in this worker. */
+export const openSites = new Set<PlaygroundSite>();
+
+/** Raise this when a change to this file affects what is saved. */
+const BUILD = 1;
+
+/**
+ * What the saved content depends on. The rest of the plugin and theme is left
+ * out, so that most changes don't mean building the golden site again; use
+ * GD_FRESH=1 when one of them does affect the tutorial content. CI always
+ * starts without a golden site.
+ */
+const GOLDEN_SOURCES = [
+    path.join(PLUGIN, 'example_files'),
+    path.join(PLUGIN, 'includes', 'admin-tutorial-content.php'),
+    path.join(PLUGIN, 'includes', 'figures'),
+    path.join(PLUGIN, 'admin', 'class-figure-html-rebuild.php'),
+    path.join(PLUGIN, 'admin', 'js', 'figure-html.js'),
+    path.join(PLUGIN, 'admin', 'js', 'figure-html-build.js'),
+    path.join(PLUGIN, 'admin', 'js', 'tutorial-figures.js'),
+    path.join(E2E_ROOT, 'blueprints'),
+    path.join(E2E_ROOT, 'node_modules', '@wp-playground', 'cli', 'package.json'),
+];
+
+function goldenRoot(): string {
+    const hash = createHash('sha256').update([BUILD, PHP_VERSION, WP_VERSION].join('|'));
+    const add = (file: string) => {
+        if (path.basename(file) === '.DS_Store') return;
+        if (fs.statSync(file).isDirectory()) {
+            for (const name of fs.readdirSync(file).sort()) add(path.join(file, name));
+        } else {
+            hash.update(path.relative(REPO_ROOT, file)).update(fs.readFileSync(file));
+        }
+    };
+    GOLDEN_SOURCES.forEach(add);
+    return path.join(CACHE, 'golden', `php${PHP_VERSION}-wp${WP_VERSION}-${hash.digest('hex').slice(0, 16)}`);
+}
+
+/** Build whichever golden sites are missing. Called once, by global setup. */
+export async function buildGoldenSites(): Promise<void> {
+    for (const dir of [PLUGIN, THEME]) {
+        if (!fs.existsSync(dir)) throw new Error(`Not found: ${dir}`);
+    }
+    const root = goldenRoot();
+    if (process.env.GD_FRESH) fs.rmSync(root, { recursive: true, force: true });
+    // Golden sites for earlier versions of the sources, and copies left by an interrupted run.
+    const golden = path.dirname(root);
+    const versions = path.basename(root).slice(0, -16);
+    for (const name of fs.existsSync(golden) ? fs.readdirSync(golden) : []) {
+        if (name.startsWith(versions) && name !== path.basename(root)) fs.rmSync(path.join(golden, name), { recursive: true, force: true });
+    }
+    const sites = path.join(CACHE, 'sites');
+    for (const name of fs.existsSync(sites) ? fs.readdirSync(sites) : []) {
+        if (!isRunning(Number(name.split('-')[0]))) fs.rmSync(path.join(sites, name), { recursive: true, force: true });
+    }
+
+    // One at a time: the first downloads WordPress if this computer doesn't have
+    // it yet, and Playground crashes when two sites download it at once.
+    for (const kind of ['empty', 'tutorial'] satisfies SiteKind[]) {
+        if (fs.existsSync(path.join(root, kind, 'site.json'))) continue;
+        const started = Date.now();
+        console.log(`Building the ${kind} test site${kind === 'tutorial' ? ' (a few minutes; it is kept for the next run)' : ''}...`);
+        await buildGoldenSite(kind, path.join(root, kind));
+        console.log(`Built the ${kind} test site in ${Math.round((Date.now() - started) / 1000)} s.`);
+    }
+}
+
+async function buildGoldenSite(kind: SiteKind, dir: string): Promise<void> {
+    fs.rmSync(dir, { recursive: true, force: true });
+    const wordpress = path.join(dir, 'wordpress');
+    fs.mkdirSync(wordpress, { recursive: true });
+
+    const blueprint = JSON.parse(fs.readFileSync(path.join(E2E_ROOT, 'blueprints', 'blueprint.test.json'), 'utf8'));
+    if (kind === 'empty') {
+        blueprint.steps = blueprint.steps.filter(
+            (step: any) =>
+                !(step.step === 'runPHP' && step.code.includes('create_playground_tutorial_content')) &&
+                !(step.step === 'setSiteOptions' && step.options?.graphic_data_settings),
+        );
+        blueprint.steps.push({ step: 'setSiteOptions', options: { blueprint_setup_notice: 'success' } });
+    }
+
+    const port = await getFreePort();
+    const site = await serve(wordpress, port, { wp: WP_VERSION, blueprint });
+    try {
+        const response = await fetch(`${site.serverUrl}/?graphic_data_test_status=1`, { redirect: 'manual' });
+        const status = response.status === 200 ? await response.json() : { setup: `HTTP ${response.status}` };
+        if (status.setup !== 'success') {
+            throw new Error(`The blueprint did not complete: ${JSON.stringify(status)}`);
+        }
+        if (kind === 'tutorial') await buildTutorialFigures(site.serverUrl);
+        const errors = site.takePhpErrors();
+        if (errors.length) throw new Error(`PHP errors while building the ${kind} test site:\n${errors.join('\n')}`);
+    } finally {
+        await site.close();
+    }
+
+    // Playground may have put its own, older copy of these here. They are always mounted.
+    for (const mount of ['plugins/graphic_data_plugin', 'themes/graphic_data_theme']) {
+        const target = path.join(wordpress, 'wp-content', mount);
+        fs.rmSync(target, { recursive: true, force: true });
+        fs.mkdirSync(target, { recursive: true });
+    }
+    // Written last: a folder without it is an unfinished build.
+    fs.writeFileSync(path.join(dir, 'site.json'), JSON.stringify({ host: `127.0.0.1:${port}` }));
+}
+
+/**
+ * Finish the tutorial figures as an administrator does, by opening the
+ * Settings page and waiting for its notice.
+ */
+async function buildTutorialFigures(serverUrl: string): Promise<void> {
+    const browser = await chromium.launch();
+    try {
+        const context = await browser.newContext({ baseURL: serverUrl });
+        await useSavedNetwork(context);
+        await context.request.get('/wp-login.php');
+        await context.request.post('/wp-login.php', {
+            form: { log: 'admin', pwd: 'password', 'wp-submit': 'Log In', testcookie: '1' },
+        });
+        const page = await context.newPage();
+        page.on('dialog', (dialog) => dialog.accept());
+        await page.goto('/wp-admin/admin.php?page=graphic-data-settings', { timeout: 90_000 });
+        const notice = page.locator('#graphic-data-tutorial-figures');
+        // The notice counts the figures as they are built.
+        let progress = '';
+        let changed = Date.now();
+        while (!(await notice.evaluate((el) => el.matches('.notice-success, .notice-error')))) {
+            const now = await notice.innerText();
+            if (now !== progress) [progress, changed] = [now, Date.now()];
+            if (Date.now() - changed > 120_000) throw new Error(`Building the tutorial figures stopped at: ${now}`);
+            await page.waitForTimeout(500);
+        }
+        const text = (await notice.innerText()).trim();
+        if (!text.includes('are ready')) throw new Error(`The tutorial figures were not built: ${text}`);
+    } finally {
+        await browser.close();
+    }
+}
+
+/**
+ * Start a server on a fresh copy of a golden site.
+ *
+ * Saved content holds the site's address, which has a different port in each
+ * copy, so the address is replaced throughout. Ports are kept to five digits:
+ * the text keeps its length, which serialized PHP values need.
+ */
+export async function startSite(kind: SiteKind): Promise<PlaygroundSite> {
+    const golden = path.join(goldenRoot(), kind);
+    if (!fs.existsSync(path.join(golden, 'site.json'))) {
+        throw new Error('The test site has not been built, or its sources changed during the run. Run the tests again.');
+    }
+    const { host } = JSON.parse(fs.readFileSync(path.join(golden, 'site.json'), 'utf8'));
+    const port = await getFreePort();
+    const dir = path.join(CACHE, 'sites', `${process.pid}-${port}`);
+    await fs.promises.cp(path.join(golden, 'wordpress'), dir, {
+        recursive: true,
+        // Copy-on-write where the disk supports it.
+        mode: fs.constants.COPYFILE_FICLONE,
+    });
+    replaceHost(dir, host, `127.0.0.1:${port}`);
+    const site = await serve(dir, port, { wordpressInstallMode: 'do-not-attempt-installing' });
+    const { close } = site;
+    site.close = async () => {
+        openSites.delete(site);
+        await close();
+        fs.rmSync(dir, { recursive: true, force: true });
+    };
+    openSites.add(site);
+    return site;
+}
+
+function replaceHost(dir: string, from: string, to: string): void {
+    if (from.length !== to.length) throw new Error(`Cannot replace ${from} with ${to}: the lengths differ.`);
+    const pairs = [
+        [from, to],
+        [encodeURIComponent(from), encodeURIComponent(to)],
+    ];
+
+    const database = path.join(dir, 'wp-content', 'database');
+    const file = fs
+        .readdirSync(database, { recursive: true, encoding: 'utf8' })
+        .find((name) => path.basename(name) === '.ht.sqlite');
+    if (!file) throw new Error(`No database in ${database}`);
+    const db = new DatabaseSync(path.join(database, file));
+    db.exec('BEGIN');
+    for (const { name } of db.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name LIKE 'wp\\_%' ESCAPE '\\'").all()) {
+        for (const column of db.prepare(`PRAGMA table_info("${name}")`).all()) {
+            if (!/TEXT|CHAR/i.test(String(column.type))) continue;
+            for (const [a, b] of pairs) {
+                db.prepare(`UPDATE "${name}" SET "${column.name}" = replace("${column.name}", ?, ?) WHERE instr("${column.name}", ?)`).run(a, b, a);
+            }
+        }
+    }
+    db.exec('COMMIT');
+    db.close();
+
+    const data = path.join(dir, 'wp-content', 'data');
+    for (const name of fs.existsSync(data) ? fs.readdirSync(data, { recursive: true, encoding: 'utf8' }) : []) {
+        if (!/\.(html|json|geojson)$/.test(name)) continue;
+        const text = fs.readFileSync(path.join(data, name), 'utf8');
+        const replaced = pairs.reduce((value, [a, b]) => value.replaceAll(a, b), text);
+        if (replaced !== text) fs.writeFileSync(path.join(data, name), replaced);
+    }
+}
+
+/**
+ * Run a Playground server on a folder.
+ *
+ * `blueprint` is a parsed object, not a path, and Playground ignores its
+ * preferredVersions: `php` and `wp` have to be passed.
+ */
+async function serve(dir: string, port: number, options: Record<string, unknown>): Promise<PlaygroundSite> {
+    const cli: any = await runCLI({
+        command: 'server',
+        php: PHP_VERSION as any,
+        port,
+        verbosity: 'quiet',
+        'mount-before-install': [{ hostPath: dir, vfsPath: '/wordpress' }],
+        mount: [
+            { hostPath: PLUGIN, vfsPath: '/wordpress/wp-content/plugins/graphic_data_plugin' },
+            { hostPath: THEME, vfsPath: '/wordpress/wp-content/themes/graphic_data_theme' },
+        ],
+        ...options,
+    });
+    const log = path.join(dir, 'wp-content', PHP_ERROR_LOG);
+    let read = 0;
+    return {
+        serverUrl: cli.serverUrl,
+        playground: cli.playground,
+        takePhpErrors: () => {
+            const lines = fs.existsSync(log) ? fs.readFileSync(log, 'utf8').split('\n').filter(Boolean) : [];
+            const added = lines.slice(read);
+            read = lines.length;
+            return [...new Set(added)];
+        },
+        close: () => cli[Symbol.asyncDispose](),
+    };
+}
+
+function isRunning(pid: number): boolean {
+    try {
+        process.kill(pid, 0);
+        return true;
+    } catch {
+        return false;
+    }
+}
+
+/** A five-digit port nothing is listening on. */
+export async function getFreePort(): Promise<number> {
+    for (;;) {
+        const port = await new Promise<number>((resolve, reject) => {
+            const server = net.createServer();
+            server.unref();
+            server.on('error', reject);
+            server.listen(0, '127.0.0.1', () => {
+                const { port: free } = server.address() as net.AddressInfo;
+                server.close(() => resolve(free));
+            });
+        });
+        if (port >= 10_000) return port;
+    }
+}

@@ -3,24 +3,20 @@ import { defineConfig, devices } from '@playwright/test';
 /**
  * Playwright config for the Graphic Data plugin/theme.
  *
- * Notes on the tuning choices:
- *  - Timeouts are generous. WordPress Playground boots PHP in a WASM VM and
- *    executes the blueprint (which installs svg-support, mounts our plugin,
- *    activates the theme, and runs create_playground_tutorial_content) on
- *    every `beforeAll`. On a cold run this can take 30-60s.
- *  - Workers are capped at 1 by default because specs spin up their own
- *    Playground instance in beforeAll. Running them in parallel is possible
- *    (Playground picks random ports) but multiplies CPU/memory cost.
- *    Override locally with PW_WORKERS=2 for speed.
- *  - `trace: 'on-first-retry'` rather than 'retain-on-failure' so CI
- *    artifacts stay small on green runs.
+ *  - Global setup builds the test site if there is none yet, which takes a few
+ *    minutes (fixtures/golden-site.ts). Each spec file then gets its own copy.
+ *  - Spec files run in parallel. Each worker runs a WordPress server and a
+ *    browser, so more workers than this slow each other down.
+ *  - Nothing is retried: a test that only passes the second time is a problem
+ *    to fix.
  */
 export default defineConfig({
   testDir: './specs',
+  globalSetup: './fixtures/global-setup.ts',
   fullyParallel: false,
   forbidOnly: !!process.env.CI,
-  retries: process.env.CI ? 2 : 0,
-  workers: process.env.PW_WORKERS ? Number(process.env.PW_WORKERS) : 1,
+  retries: 0,
+  workers: process.env.PW_WORKERS ? Number(process.env.PW_WORKERS) : process.env.CI ? 2 : 3,
   reporter: process.env.CI
     ? [['github'], ['html', { open: 'never' }]]
     : [['list'], ['html', { open: 'never' }]],
@@ -34,20 +30,28 @@ export default defineConfig({
   use: {
     actionTimeout: 15_000,
     navigationTimeout: 45_000,
-    trace: 'on-first-retry',
+    trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
     video: 'retain-on-failure',
-    // baseURL is set per-project via the Playground fixture — each spec file
-    // boots its own Playground and receives a unique serverUrl.
   },
 
+  // A scene's layout depends on touch and the user agent, not on the width of
+  // the window (TEST-PLAN.md, section 3), so phones and tablets are emulated.
   projects: [
     {
-      name: 'chromium',
-      use: { ...devices['Desktop Chrome'] },
+      name: 'desktop',
+      use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } },
     },
-    // Uncomment to add cross-browser coverage. Playground works on all three.
-    // { name: 'firefox',  use: { ...devices['Desktop Firefox']  } },
-    // { name: 'webkit',   use: { ...devices['Desktop Safari']   } },
+    {
+      name: 'phone',
+      testDir: './specs/frontend',
+      use: { ...devices['Pixel 7'] },
+    },
+    {
+      name: 'tablet',
+      testDir: './specs/frontend',
+      // iPads use WebKit; only their screen, touch and user agent are emulated here.
+      use: { ...devices['iPad Mini'], defaultBrowserType: 'chromium' },
+    },
   ],
 });

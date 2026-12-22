@@ -1,6 +1,6 @@
 node_modules/
 playwright-report/
 test-results/
-blueprints/blueprint.matrix.json
+.cache/
 *.log
 .DS_Store
