@@ -356,6 +356,13 @@
 <dd>Register the custom figure shortlink query variable.</dd>
 
             <dt class="phpdocumentor-table-of-contents__entry -function -">
+    <a class="" href="namespaces/default.html#function_graphic_data_require_figure_shortlink_target">graphic_data_require_figure_shortlink_target()</a>
+    <span>
+                                &nbsp;: void    </span>
+</dt>
+<dd>Stop with an &quot;unavailable&quot; page when a shortlink leads to draft content.</dd>
+
+            <dt class="phpdocumentor-table-of-contents__entry -function -">
     <a class="" href="namespaces/default.html#function_graphic_data_redirect_figure_shortlink">graphic_data_redirect_figure_shortlink()</a>
     <span>
                                 &nbsp;: void    </span>
@@ -464,6 +471,47 @@
 
 </article>
                     <article class="phpdocumentor-element -function - ">
+    <h4 class="phpdocumentor-element__name" id="function_graphic_data_require_figure_shortlink_target">
+        graphic_data_require_figure_shortlink_target()
+        <a href="namespaces/default.html#function_graphic_data_require_figure_shortlink_target" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/includes/figure-shortlinks.php"><a href="files/plugins-graphic-data-plugin-includes-figure-shortlinks.html"><abbr title="plugins/graphic_data_plugin/includes/figure-shortlinks.php">figure-shortlinks.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">69</span>
+
+    </aside>
+
+        <p class="phpdocumentor-summary">Stop with an &quot;unavailable&quot; page when a shortlink leads to draft content.</p>
+
+    
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility"></span>
+                    <span class="phpdocumentor-signature__name">graphic_data_require_figure_shortlink_target</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">int&nbsp;</span><span class="phpdocumentor-signature__argument__name">$post_id</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">void</span></code>
+
+        <section class="phpdocumentor-description"><p>Without this, the redirect would show the title of a draft modal in the
+address and open nothing.</p>
+</section>
+
+        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
+    <dl class="phpdocumentor-argument-list">
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$post_id</span>
+                : <span class="phpdocumentor-argument-list__argument__type">int</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>The figure, or its modal or scene.</p>
+</section>
+
+            </dd>
+            </dl>
+
+    
+
+    
+</article>
+                    <article class="phpdocumentor-element -function - ">
     <h4 class="phpdocumentor-element__name" id="function_graphic_data_redirect_figure_shortlink">
         graphic_data_redirect_figure_shortlink()
         <a href="namespaces/default.html#function_graphic_data_redirect_figure_shortlink" class="headerlink"><i class="fas fa-link"></i></a>
@@ -472,7 +520,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/includes/figure-shortlinks.php"><a href="files/plugins-graphic-data-plugin-includes-figure-shortlinks.html"><abbr title="plugins/graphic_data_plugin/includes/figure-shortlinks.php">figure-shortlinks.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">65</span>
+    <span class="phpdocumentor-element-found-in__line">89</span>
 
     </aside>
 
@@ -514,6 +562,7 @@
                                                     <li class=""><a href="namespaces/default.html#function_graphic_data_add_figure_query_var">graphic_data_add_figure_query_var()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_graphic_data_add_figure_shortlink_rewrite">graphic_data_add_figure_shortlink_rewrite()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_graphic_data_redirect_figure_shortlink">graphic_data_redirect_figure_shortlink()</a></li>
+                                                    <li class=""><a href="namespaces/default.html#function_graphic_data_require_figure_shortlink_target">graphic_data_require_figure_shortlink_target()</a></li>
                                             </ul>
                 </li>
                     </ul>

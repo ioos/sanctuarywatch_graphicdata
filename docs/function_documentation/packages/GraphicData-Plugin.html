@@ -525,6 +525,13 @@ such copy yet), and its responsive candidates up to that size.</dd>
 <dd>Register the custom figure shortlink query variable.</dd>
 
             <dt class="phpdocumentor-table-of-contents__entry -function -">
+    <a class="" href="namespaces/default.html#function_graphic_data_require_figure_shortlink_target">graphic_data_require_figure_shortlink_target()</a>
+    <span>
+                                &nbsp;: void    </span>
+</dt>
+<dd>Stop with an &quot;unavailable&quot; page when a shortlink leads to draft content.</dd>
+
+            <dt class="phpdocumentor-table-of-contents__entry -function -">
     <a class="" href="namespaces/default.html#function_graphic_data_redirect_figure_shortlink">graphic_data_redirect_figure_shortlink()</a>
     <span>
                                 &nbsp;: void    </span>
@@ -558,6 +565,13 @@ such copy yet), and its responsive candidates up to that size.</dd>
                                 &nbsp;: void    </span>
 </dt>
 <dd>Support existing installations before their next rewrite-rule refresh.</dd>
+
+            <dt class="phpdocumentor-table-of-contents__entry -function -">
+    <a class="" href="namespaces/default.html#function_graphic_data_is_shortlink_target_available">graphic_data_is_shortlink_target_available()</a>
+    <span>
+                                &nbsp;: bool    </span>
+</dt>
+<dd>Whether a figure, modal or scene can be opened from a shortlink.</dd>
 
             <dt class="phpdocumentor-table-of-contents__entry -function -">
     <a class="" href="namespaces/default.html#function_graphic_data_get_modal_shortlink_destination">graphic_data_get_modal_shortlink_destination()</a>
@@ -1608,6 +1622,47 @@ or an error whose data holds the HTTP status.</p>
 
 </article>
                     <article class="phpdocumentor-element -function - ">
+    <h4 class="phpdocumentor-element__name" id="function_graphic_data_require_figure_shortlink_target">
+        graphic_data_require_figure_shortlink_target()
+        <a href="namespaces/default.html#function_graphic_data_require_figure_shortlink_target" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/includes/figure-shortlinks.php"><a href="files/plugins-graphic-data-plugin-includes-figure-shortlinks.html"><abbr title="plugins/graphic_data_plugin/includes/figure-shortlinks.php">figure-shortlinks.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">69</span>
+
+    </aside>
+
+        <p class="phpdocumentor-summary">Stop with an &quot;unavailable&quot; page when a shortlink leads to draft content.</p>
+
+    
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility"></span>
+                    <span class="phpdocumentor-signature__name">graphic_data_require_figure_shortlink_target</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">int&nbsp;</span><span class="phpdocumentor-signature__argument__name">$post_id</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">void</span></code>
+
+        <section class="phpdocumentor-description"><p>Without this, the redirect would show the title of a draft modal in the
+address and open nothing.</p>
+</section>
+
+        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
+    <dl class="phpdocumentor-argument-list">
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$post_id</span>
+                : <span class="phpdocumentor-argument-list__argument__type">int</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>The figure, or its modal or scene.</p>
+</section>
+
+            </dd>
+            </dl>
+
+    
+
+    
+</article>
+                    <article class="phpdocumentor-element -function - ">
     <h4 class="phpdocumentor-element__name" id="function_graphic_data_redirect_figure_shortlink">
         graphic_data_redirect_figure_shortlink()
         <a href="namespaces/default.html#function_graphic_data_redirect_figure_shortlink" class="headerlink"><i class="fas fa-link"></i></a>
@@ -1616,7 +1671,7 @@ or an error whose data holds the HTTP status.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/includes/figure-shortlinks.php"><a href="files/plugins-graphic-data-plugin-includes-figure-shortlinks.html"><abbr title="plugins/graphic_data_plugin/includes/figure-shortlinks.php">figure-shortlinks.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">65</span>
+    <span class="phpdocumentor-element-found-in__line">89</span>
 
     </aside>
 
@@ -1796,6 +1851,60 @@ or an error whose data holds the HTTP status.</p>
     
 </article>
                     <article class="phpdocumentor-element -function - ">
+    <h4 class="phpdocumentor-element__name" id="function_graphic_data_is_shortlink_target_available">
+        graphic_data_is_shortlink_target_available()
+        <a href="namespaces/default.html#function_graphic_data_is_shortlink_target_available" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/includes/modal-shortlinks.php"><a href="files/plugins-graphic-data-plugin-includes-modal-shortlinks.html"><abbr title="plugins/graphic_data_plugin/includes/modal-shortlinks.php">modal-shortlinks.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">61</span>
+
+    </aside>
+
+        <p class="phpdocumentor-summary">Whether a figure, modal or scene can be opened from a shortlink.</p>
+
+    
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility"></span>
+                    <span class="phpdocumentor-signature__name">graphic_data_is_shortlink_target_available</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type"><abbr title="\WP_Post">WP_Post</abbr>&nbsp;</span><span class="phpdocumentor-signature__argument__name">$post</span></span><span class="phpdocumentor-signature__argument"><span>[</span><span>, </span><span class="phpdocumentor-signature__argument__type">bool&nbsp;</span><span class="phpdocumentor-signature__argument__name">$allow_draft_scene</span><span> = </span><span class="phpdocumentor-signature__argument__default-value">false</span><span> ]</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">bool</span></code>
+
+        <section class="phpdocumentor-description"><p>Checks the Graphic Data status as well as the WordPress one: drafts are
+usually published as far as WordPress is concerned.</p>
+</section>
+
+        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
+    <dl class="phpdocumentor-argument-list">
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$post</span>
+                : <span class="phpdocumentor-argument-list__argument__type"><abbr title="\WP_Post">WP_Post</abbr></span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>The figure, modal or scene.</p>
+</section>
+
+            </dd>
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$allow_draft_scene</span>
+                : <span class="phpdocumentor-argument-list__argument__type">bool</span>
+                 = <span class="phpdocumentor-argument-list__argument__default-value">false</span>            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>Optional. Whether a draft scene counts as available. Default false.</p>
+</section>
+
+            </dd>
+            </dl>
+
+    
+
+            <section>
+        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
+        <span class="phpdocumentor-signature__response_type">bool</span>
+            </section>
+
+</article>
+                    <article class="phpdocumentor-element -function - ">
     <h4 class="phpdocumentor-element__name" id="function_graphic_data_get_modal_shortlink_destination">
         graphic_data_get_modal_shortlink_destination()
         <a href="namespaces/default.html#function_graphic_data_get_modal_shortlink_destination" class="headerlink"><i class="fas fa-link"></i></a>
@@ -1804,7 +1913,7 @@ or an error whose data holds the HTTP status.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/includes/modal-shortlinks.php"><a href="files/plugins-graphic-data-plugin-includes-modal-shortlinks.html"><abbr title="plugins/graphic_data_plugin/includes/modal-shortlinks.php">modal-shortlinks.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">57</span>
+    <span class="phpdocumentor-element-found-in__line">78</span>
 
     </aside>
 
@@ -1850,7 +1959,7 @@ or an error whose data holds the HTTP status.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/includes/modal-shortlinks.php"><a href="files/plugins-graphic-data-plugin-includes-modal-shortlinks.html"><abbr title="plugins/graphic_data_plugin/includes/modal-shortlinks.php">modal-shortlinks.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">94</span>
+    <span class="phpdocumentor-element-found-in__line">116</span>
 
     </aside>
 
@@ -1876,7 +1985,7 @@ or an error whose data holds the HTTP status.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/includes/modal-shortlinks.php"><a href="files/plugins-graphic-data-plugin-includes-modal-shortlinks.html"><abbr title="plugins/graphic_data_plugin/includes/modal-shortlinks.php">modal-shortlinks.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">122</span>
+    <span class="phpdocumentor-element-found-in__line">144</span>
 
     </aside>
 
@@ -2166,6 +2275,7 @@ or an error whose data holds the HTTP status.</p>
                                                     <li class=""><a href="namespaces/default.html#function_graphic_data_get_figure_block_meta">graphic_data_get_figure_block_meta()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_graphic_data_get_modal_shortlink_destination">graphic_data_get_modal_shortlink_destination()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_graphic_data_hide_list_archive_link">graphic_data_hide_list_archive_link()</a></li>
+                                                    <li class=""><a href="namespaces/default.html#function_graphic_data_is_shortlink_target_available">graphic_data_is_shortlink_target_available()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_graphic_data_modal_edit_link">graphic_data_modal_edit_link()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_graphic_data_page_title_declarations">graphic_data_page_title_declarations()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_graphic_data_parse_modal_shortlink">graphic_data_parse_modal_shortlink()</a></li>
@@ -2176,6 +2286,7 @@ or an error whose data holds the HTTP status.</p>
                                                     <li class=""><a href="namespaces/default.html#function_graphic_data_register_figure_block_meta">graphic_data_register_figure_block_meta()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_graphic_data_register_figure_block_routes">graphic_data_register_figure_block_routes()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_graphic_data_register_page_title_meta">graphic_data_register_page_title_meta()</a></li>
+                                                    <li class=""><a href="namespaces/default.html#function_graphic_data_require_figure_shortlink_target">graphic_data_require_figure_shortlink_target()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_graphic_data_rest_exclude_drafts">graphic_data_rest_exclude_drafts()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_graphic_data_rest_protect_draft">graphic_data_rest_protect_draft()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_graphic_data_sanitize_page_title_align">graphic_data_sanitize_page_title_align()</a></li>
