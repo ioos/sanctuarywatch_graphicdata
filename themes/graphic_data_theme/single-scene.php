@@ -190,47 +190,48 @@ foreach ( $graphic_data_results as $graphic_data_row ) {
 		// Not serialized, use the raw value.
 		$graphic_data_title_arr[ $graphic_data_row->meta_key ] = $graphic_data_row->meta_value;
 	}
-
-	// This ties to scripts.js for the function handleIconVisibility(svgElement, visible_modals)?
-	$graphic_data_related_modals_results = $wpdb->get_results(
-		$wpdb->prepare(
-			"
-			SELECT pm2.meta_value AS modal_icons,
-				pm3.meta_value AS modal_published
-			FROM {$wpdb->postmeta} AS pm1
-			INNER JOIN {$wpdb->postmeta} AS pm2
-				ON pm1.post_id = pm2.post_id
-			INNER JOIN {$wpdb->postmeta} AS pm3
-				ON pm1.post_id = pm3.post_id
-			INNER JOIN {$wpdb->posts} AS p
-				ON pm1.post_id = p.ID
-			WHERE pm1.meta_key = 'modal_scene'
-			AND pm1.meta_value = %d
-			AND pm2.meta_key = 'modal_icons'
-			AND pm3.meta_key = 'modal_published'
-			AND p.post_status != 'trash'
-			LIMIT 100
-			",
-			$graphic_data_post_id
-		)
-	);
-
-	// Only include modal_icons if the modal_published value is 'published'.
-	$graphic_data_visible_modals = array_values(
-		array_unique(
-			array_reduce(
-				$graphic_data_related_modals_results,
-				function ( $carry, $row ) {
-					if ( isset( $row->modal_published ) && 'published' === $row->modal_published ) {
-						$carry[] = $row->modal_icons ?? null;
-					}
-					return $carry;
-				},
-				[]
-			)
-		)
-	);
 }
+
+// This ties to scripts.js for the function handleIconVisibility(svgElement, visible_modals)?
+$graphic_data_related_modals_results = $wpdb->get_results(
+	$wpdb->prepare(
+		"
+		SELECT pm2.meta_value AS modal_icons,
+			pm3.meta_value AS modal_published
+		FROM {$wpdb->postmeta} AS pm1
+		INNER JOIN {$wpdb->postmeta} AS pm2
+			ON pm1.post_id = pm2.post_id
+		INNER JOIN {$wpdb->postmeta} AS pm3
+			ON pm1.post_id = pm3.post_id
+		INNER JOIN {$wpdb->posts} AS p
+			ON pm1.post_id = p.ID
+		WHERE pm1.meta_key = 'modal_scene'
+		AND pm1.meta_value = %d
+		AND pm2.meta_key = 'modal_icons'
+		AND pm3.meta_key = 'modal_published'
+		AND p.post_status != 'trash'
+		LIMIT 100
+		",
+		$graphic_data_post_id
+	)
+);
+
+// Only include modal_icons if the modal_published value is 'published'.
+$graphic_data_visible_modals = array_values(
+	array_unique(
+		array_reduce(
+			$graphic_data_related_modals_results,
+			function ( $carry, $row ) {
+				if ( isset( $row->modal_published ) && 'published' === $row->modal_published ) {
+					$carry[] = $row->modal_icons ?? null;
+				}
+				return $carry;
+			},
+			[]
+		)
+	)
+);
+
 // Only Scenes saved on the edit screen have post_title meta, so take the real title.
 $graphic_data_title_arr['post_title'] = get_the_title( $graphic_data_post_id );
 

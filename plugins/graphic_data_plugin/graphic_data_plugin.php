@@ -316,34 +316,43 @@ function graphic_data_rest_exclude_drafts( $args, $request ) {
 		return $args;
 	}
 
-	$meta_query = array( 'relation' => 'AND' );
-	if ( ! empty( $args['meta_query'] ) ) {
-		$meta_query[] = $args['meta_query'];
-	}
-
-	foreach ( $post_types as $post_type ) {
-		$key = $post_type . '_published';
-		$meta_query[] = array(
-			'relation' => 'OR',
-			array(
-				'key'     => $key,
-				'compare' => 'NOT EXISTS',
-			),
-			array(
-				'key'     => $key,
-				'value'   => 'draft',
-				'compare' => '!=',
-			),
-		);
-	}
-
-	$args['meta_query'] = $meta_query;
+	$args['graphic_data_exclude_drafts'] = array_values( $post_types );
 	return $args;
 }
 foreach ( array( 'about', 'scene', 'modal', 'figure', 'post_search' ) as $graphic_data_rest_type ) {
 	add_filter( "rest_{$graphic_data_rest_type}_query", 'graphic_data_rest_exclude_drafts', 20, 2 );
 }
 unset( $graphic_data_rest_type );
+
+/**
+ * Leave drafts out of queries marked by graphic_data_rest_exclude_drafts().
+ *
+ * This is a subquery rather than a meta_query. A meta_query needs two joins to
+ * the post meta table for each post type, and the second matches every meta row
+ * of a post, so REST search multiplied them into a query that took minutes.
+ *
+ * @param string   $where WHERE clause of the query.
+ * @param WP_Query $query The query.
+ * @return string Filtered WHERE clause.
+ */
+function graphic_data_exclude_drafts_where( $where, $query ) {
+	global $wpdb;
+
+	$post_types = $query->get( 'graphic_data_exclude_drafts' );
+	if ( ! is_array( $post_types ) || ! $post_types ) {
+		return $where;
+	}
+
+	foreach ( $post_types as $post_type ) {
+		$where .= $wpdb->prepare(
+			" AND {$wpdb->posts}.ID NOT IN ( SELECT post_id FROM {$wpdb->postmeta} WHERE meta_key = %s AND meta_value = 'draft' )",
+			$post_type . '_published'
+		);
+	}
+
+	return $where;
+}
+add_filter( 'posts_where', 'graphic_data_exclude_drafts_where', 10, 2 );
 
 /**
  * Require permission to edit a draft before reading it through a post endpoint.

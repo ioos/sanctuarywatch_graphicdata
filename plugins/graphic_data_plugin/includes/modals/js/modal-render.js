@@ -6,6 +6,29 @@ import {  isMobile, modalTitleSlug, createAccordionItem, getSceneData, childObj 
 let unmountTopicPicker;
 
 /**
+ * Fetches every figure of a modal, for all of its tabs.
+ *
+ * The REST API filters figures by modal but not by tab, so this is requested
+ * once per modal and each tab picks out its own figures.
+ *
+ * @param {number|string} modal_id - ID of the modal.
+ * @return {Promise<Object[]>} The modal's figures, oldest first.
+ */
+async function fetchModalFigures(modal_id) {
+    const figures = [];
+    let pages = 1;
+    for (let page = 1; page <= pages; page++) {
+        const response = await fetch(`${window.location.origin}/wp-json/wp/v2/figure?per_page=100&order=asc&figure_modal=${modal_id}&page=${page}`);
+        if (!response.ok) {
+            throw new Error(`Unable to load the figures of modal ${modal_id}: HTTP ${response.status}`);
+        }
+        pages = Number(response.headers.get('X-WP-TotalPages')) || 1;
+        figures.push(...await response.json());
+    }
+    return figures;
+}
+
+/**
  * Renders a modal dialog for corresponding icon with data fetched from a WordPress REST API endpoint.
  * The modal displays a title, tagline, and two sections of content (more info and images)
  * using accordions, along with dynamic tab content based on the modal's data.
@@ -262,6 +285,8 @@ export function renderModal(key, obj, modal_obj){
         let num_tabs = Number(modal_data["modal_tab_number"]);
         let first_tab_with_figures_found = false;
         const tabOrder = getModalTabOrder(modal_data.modal_tab_order, num_tabs);
+        // Shared by all tabs, so that the figures are requested only once.
+        const modalFigures = tabOrder.length ? fetchModalFigures(modal_id) : Promise.resolve([]);
         for (const i of tabOrder) {
             let tab_key = `modal_tab_title${i}`;
             let tab_title = modal_data[tab_key];
@@ -273,15 +298,9 @@ export function renderModal(key, obj, modal_obj){
 
             if (!window.location.href.includes('post.php') && !window.location.href.includes("post-new.php")) {
 
-                //Before we create tabs we are going to see which ones have figures and only create those by querying the restAPI.
-                //This step gets repeated in fetch_tab_info but with more parameters 
-                const protocol = window.location.protocol;
-                const host = window.location.host;
-                const fetchURL  =  protocol + "//" + host  + "/wp-json/wp/v2/figure?&per_page=24&order=asc&figure_modal=" + modal_id + "&figure_tab=" + i;
-                
+                //Before we create tabs we are going to see which ones have figures and only create those.
                 try {
-                    const response = await fetch(fetchURL);
-                    const data = await response.json();
+                    const data = await modalFigures;
 
                     let all_figure_data =
                         data.filter(
@@ -351,7 +370,8 @@ export function renderModal(key, obj, modal_obj){
                         tab_title,
                         title,
                         modal_id,
-                        is_first_tab_with_figures
+                        is_first_tab_with_figures,
+                        modalFigures
                     );
 
                     if (i === tabOrder[tabOrder.length - 1]) {
@@ -384,7 +404,8 @@ export function renderModal(key, obj, modal_obj){
                     tab_title,
                     title,
                     modal_id,
-                    is_first_tab_with_figures
+                    is_first_tab_with_figures,
+                    modalFigures
                 );
 
                 if (i === tabOrder[tabOrder.length - 1]) {
@@ -597,9 +618,9 @@ function trapFocus(modalElement) {
  * @param {string}      tab_id              - The ID of the tab, used to filter the figure data from the fetched results. Is a number but type is string, type casted when used
  *
  *                                          Function Workflow:
- *                                          1. Constructs the API URL to fetch figure data using the current page's protocol and host.
- *                                          2. Makes a fetch request to the constructed URL to retrieve figure data in JSON format.
- *                                          3. Filters the retrieved data based on the provided `tab_id`, looking for figures that match this ID.
+ *                                          1. Waits for the modal's figures, which all of its tabs share.
+ *                                          2. Leaves that list unchanged, since the other tabs use it too.
+ *                                          3. Filters a copy of it based on the provided `tab_id`, looking for figures that match this ID.
  *                                          4. If no figures match the `tab_id`, the function exits early without rendering any content.
  *                                          5. If matching figures are found:
  *                                          a. Iterates through the filtered figure data.
@@ -613,15 +634,11 @@ function trapFocus(modalElement) {
  *                                          Called at the end of the create_tabs function
  * @param               modal_id
  * @param               buttonID
+ * @param {Promise<Object[]>} modalFigures - The modal's figures, from fetchModalFigures().
  */
- function fetch_tab_info(tabContentElement, tabContentContainer, tab_label, tab_id, modal_id, buttonID, copyTabLinkButtonID, tab_title){
+ function fetch_tab_info(tabContentElement, tabContentContainer, tab_label, tab_id, modal_id, buttonID, copyTabLinkButtonID, tab_title, modalFigures){
     
-    const protocol = window.location.protocol;
-    const host = window.location.host;
-    const fetchURL  =  protocol + "//" + host  + "/wp-json/wp/v2/figure?&per_page=24&order=asc&figure_modal=" + modal_id + "&figure_tab=" + tab_id;
-    
-    return fetch(fetchURL)
-        .then(response => response.json())
+    return modalFigures
         .then(async (data) => {
 
             let all_figure_data = data.filter(figure => Number(figure.figure_tab) === Number(tab_id));
@@ -776,8 +793,10 @@ function trapFocus(modalElement) {
  *                            Called within renderModal -- each modal has a certain amount of tabs, iterate through each tab and create/render tab info, fix tab permalink
  *
  * @param          modal_id
+ * @param          is_first_tab_with_figures
+ * @param {Promise<Object[]>} modalFigures - The modal's figures, from fetchModalFigures().
  */
-function create_tabs(iter, tab_id, tab_label, title = "", modal_id, is_first_tab_with_figures) {
+function create_tabs(iter, tab_id, tab_label, title = "", modal_id, is_first_tab_with_figures, modalFigures) {
 
     //tab_id = tab_label.replace(/\s+/g, '_').replace(/[^a-zA-Z0-9_]/g, '_'); //instead of tab id, it should just be the index (figure_data)
     //title = title.replace(/\s+/g, '_').replace(/[^a-zA-Z0-9_]/g, '_');
@@ -901,7 +920,7 @@ function create_tabs(iter, tab_id, tab_label, title = "", modal_id, is_first_tab
         //fetch_tab_info(tabContentElement, tabContentContainer, tab_label, tab_id, modal_id);
     try {
         (async () => {
-            await fetch_tab_info(tabContentElement, tabContentContainer, tab_label, tab_id, modal_id, button.id, linkbutton.id, title);
+            await fetch_tab_info(tabContentElement, tabContentContainer, tab_label, tab_id, modal_id, button.id, linkbutton.id, title, modalFigures);
         })();
     } catch (error) {
     }

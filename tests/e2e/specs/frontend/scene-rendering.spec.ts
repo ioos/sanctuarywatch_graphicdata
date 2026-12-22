@@ -40,5 +40,7 @@ for (const tutorialId of [7, 8, 10]) {
 		}
 		await expect(page.locator('#myModal')).toBeVisible();
 		await expect(page.locator('#modal-title')).toHaveText(image.title);
+		// Leaving while the modal's images are still loading logs an error for each.
+		await page.waitForLoadState('networkidle');
 	});
 }
