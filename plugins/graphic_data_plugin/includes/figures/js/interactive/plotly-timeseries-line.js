@@ -1,6 +1,7 @@
 import {
     CARTESIAN_PLOTLY_RIGHT_MARGIN,
-    fetchFigureUploadMetadata,
+    fetchFigureData,
+    liveDataUrlField,
     loadPlotlyScript,
     placePlotlyLegend,
     waitForElementById,
@@ -287,7 +288,6 @@ export async function producePlotlyLineFigure(targetFigureElement, interactive_a
 
         const rawField = interactive_arguments;
         const figureArguments = Object.fromEntries(JSON.parse(rawField));
-        const rootURL = window.location.origin;
 		let figureID = '';
 		
         //Rest call to get uploaded_path_json
@@ -304,18 +304,8 @@ export async function producePlotlyLineFigure(targetFigureElement, interactive_a
 
         // in fetch_tab_info in script.js, await render_tab_info & await new Promise were added to give each run of producePlotlyLineFigure a chance to finish running before the next one kicked off
         // producePlotlyLineFigure used to fail here because the script was running before the previous iteration finished. 
-        const data = await fetchFigureUploadMetadata(figureID);
-        const uploaded_path_json = data.uploaded_path_json;
-
-        const restOfURL = "/wp-content" + uploaded_path_json.split("wp-content")[1];
-        const finalURL = rootURL + restOfURL;
-        
-        const rawResponse = await fetch(finalURL);
-        if (!rawResponse.ok) {
-            throw new Error('Network response was not ok');
-        }
-        
-        const responseJson = await rawResponse.json();
+        // the live data URL when the figure has one, else the uploaded file (plotly-utility.js)
+        const responseJson = await fetchFigureData(figureArguments, figureID);
 		//console.log('[GD] responseJson keys:', Object.keys(responseJson), 'type:', Array.isArray(responseJson) ? 'array' : typeof responseJson);
 
         const dataToBePlotted = responseJson.data;
@@ -1325,6 +1315,8 @@ function plotlyLineParameterFields(jsonColumns, interactive_arguments){
   newDiv.append(newRow);
 
         
+
+  newDiv.append(liveDataUrlField());
 
   targetElement.appendChild(newDiv);
 

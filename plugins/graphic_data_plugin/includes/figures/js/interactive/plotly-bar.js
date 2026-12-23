@@ -1,6 +1,7 @@
 import {
     CARTESIAN_PLOTLY_RIGHT_MARGIN,
-    fetchFigureUploadMetadata,
+    fetchFigureData,
+    liveDataUrlField,
     loadPlotlyScript,
     waitForElementById,
     pinPlotlyModebar,
@@ -398,7 +399,6 @@ export async function producePlotlyBarFigure(targetFigureElement, interactive_ar
 
         const rawField = interactive_arguments;
         const figureArguments = Object.fromEntries(JSON.parse(rawField));
-        const rootURL = window.location.origin;
 		let figureID = '';
 
         //Rest call to get uploaded_path_json
@@ -415,18 +415,8 @@ export async function producePlotlyBarFigure(targetFigureElement, interactive_ar
 
         // in fetch_tab_info in script.js, await render_tab_info & await new Promise were added to give each run of producePlotlyBarFigure a chance to finish running before the next one kicked off
         // producePlotlyBarFigure used to fail here because the script was running before the previous iteration finished. 
-        const data = await fetchFigureUploadMetadata(figureID);
-        const uploaded_path_json = data.uploaded_path_json;
-
-        const restOfURL = "/wp-content" + uploaded_path_json.split("wp-content")[1];
-        const finalURL = rootURL + restOfURL;
-        
-        const rawResponse = await fetch(finalURL);
-        if (!rawResponse.ok) {
-            throw new Error('Network response was not ok');
-        }
-        
-        const responseJson = await rawResponse.json();
+        // the live data URL when the figure has one, else the uploaded file (plotly-utility.js)
+        const responseJson = await fetchFigureData(figureArguments, figureID);
         const dataToBePlotted = responseJson.data;
         if (['date', 'year'].includes(figureArguments.XAxisDataType) && Array.isArray(dataToBePlotted[figureArguments.XAxis])) {
             dataToBePlotted[figureArguments.XAxis] = dataToBePlotted[figureArguments.XAxis].map(normalizeBarDate);
@@ -1430,6 +1420,8 @@ function plotlyBarParameterFields(jsonColumns, interactive_arguments){
 //   let newHR = document.createElement("hr");
 //   newHR.style = "margin-top:15px";
 //   newDiv.append(newHR);        
+
+  newDiv.append(liveDataUrlField());
 
   targetElement.appendChild(newDiv);
 
