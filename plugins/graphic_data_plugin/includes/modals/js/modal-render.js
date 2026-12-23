@@ -1,5 +1,6 @@
 import { getModalTabOrder } from './tab-order.js';
 import { mountModalTopicPicker } from './modal-topic-picker.js';
+import { modalOpened, modalTabShown } from './modal-history.js';
 import { appendModalGoToTop, renderInteractivePlots, renderTabInfo } from '@graphic-data/figure-render';
 import {  isMobile, modalTitleSlug, createAccordionItem, getSceneData, childObj as sharedChildObj } from '@graphic-data/scene-shared';
 
@@ -77,6 +78,7 @@ export function renderModal(key, obj, modal_obj){
     // Use the passed-in obj for admin preview; fall back to the shared childObj on the front end.
     const resolvedChildObj = obj !== undefined ? obj : sharedChildObj;
     let id = resolvedChildObj[key]['modal_id'];
+    modalOpened('content', modalTitleSlug(resolvedChildObj[key]['title'] ?? ''));
     //console.log("MODAL ID", id);
 
     // Clear the previous modal's edit links immediately, including pending lookups.
@@ -380,7 +382,8 @@ export function renderModal(key, obj, modal_obj){
                                 "#myModal > div"
                             );
 
-                        trapFocus(mdialog);
+                        releaseFocus?.();
+                        releaseFocus = trapFocus(mdialog);
                     }
 
                 } catch (error) {
@@ -414,7 +417,8 @@ export function renderModal(key, obj, modal_obj){
                             "#myModal > div"
                         );
 
-                    trapFocus(mdialog);
+                    releaseFocus?.();
+                    releaseFocus = trapFocus(mdialog);
                 }
 
             }
@@ -540,6 +544,9 @@ export function initTabButtons() {
 }
 
 
+
+// Stops the previous focus trap: each modal that opens sets a new one.
+let releaseFocus;
 
 /**
  * Traps the focus within a specified modal element, ensuring that the user cannot tab out of it.
@@ -783,7 +790,7 @@ function trapFocus(modalElement) {
  *                            5. Creates a corresponding tab content pane and sets its attributes for proper display and accessibility.
  *                            6. Adds a "Copy Tab Link" button and link to the tab content that allows users to copy the tab's URL to the clipboard.
  *                            7. Sets event listeners for the tab button and link/button to handle copying the URL to the clipboard when clicked.
- *                            8. Updates the browser's hash in the URL to reflect the currently active tab when it is clicked based on what tab/figure is currently being displayed
+ *                            8. Updates the hash in the page's address (modal-history.js) to reflect the currently active tab when it is clicked based on what tab/figure is currently being displayed
  *                            9. Calls the `fetch_tab_info` function to fetch and display data relevant to the newly created tab.
  *
  *                            Error Handling:
@@ -888,7 +895,7 @@ function create_tabs(iter, tab_id, tab_label, title = "", modal_id, is_first_tab
     // }
 
     if (is_first_tab_with_figures) {
-        window.location.hash = `${title}/${tab_id}`; 
+        modalTabShown(`${title}/${tab_id}`);
     
         linkbutton.addEventListener("click", (e) => {
             e.preventDefault(); // Prevent the link from opening
@@ -897,7 +904,7 @@ function create_tabs(iter, tab_id, tab_label, title = "", modal_id, is_first_tab
     }
 
     button.addEventListener('click', function() {
-        window.location.hash = `${title}/${tab_id}`; 
+        modalTabShown(`${title}/${tab_id}`);
        
         linkbutton.addEventListener("click", (e) => {
             e.preventDefault(); // Prevent the link from opening

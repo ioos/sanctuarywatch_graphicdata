@@ -68,13 +68,110 @@ test('an address with a modal and tab opens them', async ({ scene, tutorial }) =
 	await expect(scene.pane.locator('.figureTitle')).toHaveText('Starship Perihelion Mission Telemetry');
 });
 
-test('Back closes a modal', async ({ scene, tutorial }) => {
-	test.fail(true, 'B14: Back changes the address, but the modal stays open until the visitor leaves the page.');
+test('Back closes a modal, Forward opens it again, and the next Back leaves the page', async ({ scene, tutorial }, testInfo) => {
+	const { page } = scene;
+	const { url } = await tutorial('scene', 7);
+	const icon = async () => scene.openModal('Table');
+	const listEntry = async () => {
+		await scene.listItem('Table').click();
+		await scene.expectModal('Table');
+	};
+	for (const open of testInfo.project.name === 'phone' ? [icon] : [icon, listEntry]) {
+		await page.goto('/about/');
+		await scene.open(url);
+		await open();
+		await scene.selectTab(3);
+		await scene.selectTab(2);
+		await expect(page).toHaveURL(/#table\/2$/);
+
+		await page.goBack();
+		await expect(scene.modal).toBeHidden();
+		await expect(page).not.toHaveURL(/#/);
+
+		await page.goForward();
+		await scene.expectModal('Table');
+		await expect(scene.modal.locator('#table-2-pane')).toBeVisible();
+		await expect(page).toHaveURL(/#table\/2$/);
+
+		await page.goBack();
+		await expect(scene.modal).toBeHidden();
+		await page.goBack();
+		await expect(page).toHaveURL(/\/about\/$/);
+	}
+});
+
+test('closing a modal leaves nothing to go back through', async ({ scene, tutorial }) => {
+	const { page } = scene;
+	await page.goto('/about/');
 	await scene.open((await tutorial('scene', 7)).url);
+	// One after the other, without a pause: the browser takes a moment to go back.
+	await scene.openModal('Table');
+	await scene.close();
 	await scene.openModal('Image');
-	await scene.page.goBack();
-	await expect(scene.page).not.toHaveURL(/#image/);
-	await expect(scene.modal).toBeHidden({ timeout: 2_000 });
+	await expect(page).toHaveURL(/#image\/1$/);
+	await scene.close();
+	await expect(page).not.toHaveURL(/#/);
+	await page.goBack();
+	await expect(page).toHaveURL(/\/about\/$/);
+});
+
+test('Back from a link to a modal returns to where it was; its X stays on the scene', async ({ scene, tutorial }) => {
+	const { page } = scene;
+	const { url } = await tutorial('scene', 10);
+	const follow = async () => {
+		await page.goto('/about/');
+		await page.evaluate((href) => { window.location.href = href; }, `${url}#table/3`);
+		await scene.expectModal('Table');
+		await expect(scene.modal.locator('#table-3-pane')).toBeVisible();
+		await expect(page).toHaveURL(/#table\/3$/);
+	};
+	await follow();
+	await page.goBack();
+	await expect(page).toHaveURL(/\/about\/$/);
+
+	await follow();
+	await scene.close();
+	await expect(page).toHaveURL(url);
+	await scene.openModal('Image');
+	await page.goBack();
+	await expect(scene.modal).toBeHidden();
+	await expect(page).toHaveURL(url);
+	await page.goBack();
+	await expect(page).toHaveURL(/\/about\/$/);
+});
+
+test('Back closes a modal after the page was loaded again', async ({ scene, tutorial }) => {
+	const { page } = scene;
+	await page.goto('/about/');
+	await scene.open((await tutorial('scene', 7)).url);
+	await scene.openModal('Table');
+	await scene.selectTab(2);
+	await page.reload();
+	await scene.expectModal('Table');
+	await expect(scene.modal.locator('#table-2-pane')).toBeVisible();
+	await page.goBack();
+	await expect(scene.modal).toBeHidden();
+	await expect(page).not.toHaveURL(/#/);
+	await page.goBack();
+	await expect(page).toHaveURL(/\/about\/$/);
+});
+
+test('Back closes the full scene on phones', async ({ scene, tutorial }, testInfo) => {
+	test.skip(testInfo.project.name !== 'phone', 'Only phones have this button.');
+	const { page } = scene;
+	await scene.open((await tutorial('scene', 7)).url);
+	const full = page.locator('#mobileModal');
+	await page.getByRole('button', { name: 'View Full Scene' }).tap();
+	await expect(full).toBeVisible();
+	await page.goBack();
+	await expect(full).toBeHidden();
+	await page.goForward();
+	await expect(full).toBeVisible();
+	await full.locator('#close1').tap();
+	await expect(full).toBeHidden();
+	await scene.openModal('Image');
+	await page.goBack();
+	await expect(scene.modal).toBeHidden();
 });
 
 test('on phones, a modal fills the window and its X is within reach', async ({ scene, tutorial }, testInfo) => {
@@ -158,16 +255,50 @@ test('a modal closes with its X, the Close button of a figure and a click beside
 
 test('Escape closes a modal', async ({ scene, tutorial }, testInfo) => {
 	test.skip(testInfo.project.name !== 'desktop', 'Needs a keyboard.');
-	test.fail(true, 'B13: Escape does nothing in a modal.');
 	await scene.open((await tutorial('scene', 7)).url);
 	await scene.openModal('Image');
 	await scene.page.keyboard.press('Escape');
 	await expect(scene.modal).toBeHidden({ timeout: 2_000 });
+	await expect(scene.page).not.toHaveURL(/#/);
+});
+
+test('Escape first closes what is open in a modal', async ({ scene, tutorial }, testInfo) => {
+	test.skip(testInfo.project.name !== 'desktop', 'Needs a keyboard.');
+	const { page } = scene;
+	await scene.open((await tutorial('scene', 7)).url);
+	await scene.openModal('Image');
+	await scene.pane.locator('.figure img').first().click();
+	const viewer = page.locator('dialog[open]');
+	await expect(viewer).toBeVisible();
+	await page.keyboard.press('Escape');
+	await expect(viewer).toHaveCount(0);
+	await expect(scene.modal).toBeVisible();
+	await scene.close();
+
+	// In a search field, Escape empties it.
+	await scene.openModal('Table');
+	await scene.selectTab(2);
+	const filter = scene.pane.locator('input[type="search"]').first();
+	await filter.fill('zzz');
+	await filter.press('Escape');
+	await expect(scene.modal).toBeVisible();
+	await expect(filter).toHaveValue('');
+	await filter.press('Escape');
+	await expect(scene.modal).toBeHidden();
+});
+
+test('Back returns the focus too', async ({ scene, tutorial }, testInfo) => {
+	test.skip(testInfo.project.name !== 'desktop', 'Needs a keyboard.');
+	await scene.open((await tutorial('scene', 7)).url);
+	await scene.listItem('Table').click();
+	await scene.expectModal('Table');
+	await scene.page.goBack();
+	await expect(scene.modal).toBeHidden();
+	await expect(scene.listItem('Table')).toBeFocused();
 });
 
 test('after closing a modal, the focus is back on what opened it', async ({ scene, tutorial }, testInfo) => {
 	test.skip(testInfo.project.name !== 'desktop', 'Needs a keyboard.');
-	test.fail(true, 'B13: the focus goes to the start of the page.');
 	await scene.open((await tutorial('scene', 7)).url);
 	await scene.listItem('Image').focus();
 	await scene.page.keyboard.press('Enter');

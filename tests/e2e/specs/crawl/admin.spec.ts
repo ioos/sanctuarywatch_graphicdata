@@ -13,7 +13,6 @@ import { settle } from '../../fixtures/scene-page';
 const TYPES = ['instance', 'scene', 'modal', 'figure', 'about'];
 
 test('every screen in the admin menu loads', async ({ adminPage: page, allowConsoleErrors }) => {
-    allowConsoleErrors([/404 .*\/assets\/css\/bootstrap\.css/]); // B11, see the next test.
     test.setTimeout(180_000);
     const links = await page.locator('#adminmenu a[href]').evaluateAll((all) => all.map((a) => a.getAttribute('href')!));
     const ours = [...new Set(links)].filter(
@@ -42,9 +41,7 @@ test('every screen in the admin menu loads', async ({ adminPage: page, allowCons
     }
 });
 
-test('the page editor loads the styles of the theme', async ({ adminPage: page, allowConsoleErrors }) => {
-    test.fail(true, "B11: the editor asks for the theme's bootstrap.css at a wrong address, so pages look different in it.");
-    allowConsoleErrors();
+test('the page editor loads the styles of the theme', async ({ adminPage: page }) => {
     const failed: string[] = [];
     page.on('response', (response) => {
         if (response.url().endsWith('/bootstrap.css') && !response.ok()) failed.push(response.url());
@@ -53,6 +50,14 @@ test('the page editor loads the styles of the theme', async ({ adminPage: page, 
     await expect(page.locator('.block-editor-page')).toBeVisible();
     await settle(page);
     expect(failed).toEqual([]);
+    // Bootstrap's own settings reach the page being edited, which may be in an iframe.
+    const bootstrap = () =>
+        page.evaluate(() => {
+            const canvas = document.querySelector<HTMLIFrameElement>('iframe[name="editor-canvas"]')?.contentDocument ?? document;
+            const content = canvas.querySelector('.editor-styles-wrapper');
+            return content ? getComputedStyle(content).getPropertyValue('--bs-primary').trim() : '';
+        });
+    await expect.poll(bootstrap).toMatch(/^#/);
 });
 
 test('every screen in the admin menu loads for an Editor and an Author', async ({ editorPage, authorPage }) => {

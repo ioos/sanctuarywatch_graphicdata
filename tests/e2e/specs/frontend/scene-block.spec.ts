@@ -1,0 +1,141 @@
+import type { Page } from '@playwright/test';
+import { pageWith } from '../../fixtures/page-with';
+import { test, expect } from '../../fixtures/playground';
+import { settle } from '../../fixtures/scene-page';
+
+/** Back, Forward and closing in pages with Insert Scene blocks. */
+
+const sceneBlock = (id: number) => `<!-- wp:create-block/graphic-data-insert-scene {"sceneId":${id}} /-->`;
+const dialog = (page: Page) => page.locator('dialog.graphic-data-scene-root-modal');
+const steps = (page: Page) => page.evaluate(() => window.history.length);
+
+/** Open a modal from a scene: from its list, or on phones its tiles. */
+async function openModal(page: Page, title: string, block = 0) {
+	const frame = page.frameLocator('.graphic-data-frontend-scene iframe').nth(block);
+	const phone = await frame.locator('body').evaluate(() => /Android|iPhone/.test(navigator.userAgent));
+	const opener = phone
+		? frame.locator('[id$="-container"]').getByText(title, { exact: true })
+		: frame.locator('#toc-container').getByRole('link', { name: title, exact: true });
+	await opener.first().click();
+	await expectModal(page, title);
+}
+
+async function expectModal(page: Page, title: string) {
+	await expect(dialog(page).locator('.modal-title')).toHaveText(title);
+	await expect(dialog(page).locator('.figure').first()).toBeVisible();
+	// Leaving while something loads logs an error.
+	await settle(page);
+}
+
+test('Back closes a modal, Forward opens it again, and the next Back leaves', async ({ visitorPage: page, php, tutorial }) => {
+	const url = await pageWith(php, sceneBlock((await tutorial('scene', 7)).id));
+	await page.goto('/about/');
+	await page.goto(url);
+	const before = await steps(page);
+	await openModal(page, 'Image');
+	expect(await steps(page)).toBe(before + 1);
+	// Narrow screens hide the tabs behind the topic picker.
+	await dialog(page).getByRole('tab', { includeHidden: true }).last().evaluate((tab: HTMLElement) => tab.click());
+	expect(await steps(page)).toBe(before + 1);
+	await page.goBack();
+	await expect(dialog(page)).toHaveCount(0);
+	await expect(page).toHaveURL(url);
+	await page.goForward();
+	await expectModal(page, 'Image');
+	await page.goBack();
+	await expect(dialog(page)).toHaveCount(0);
+	await page.goBack();
+	await expect(page).toHaveURL(/\/about\/$/);
+});
+
+test('closing a modal leaves no steps behind, however it is closed', async ({ visitorPage: page, php, tutorial }) => {
+	const url = await pageWith(php, sceneBlock((await tutorial('scene', 7)).id));
+	await page.goto('/about/');
+	await page.goto(url);
+	const ways: [string, () => Promise<unknown>][] = [
+		['Image', () => dialog(page).locator('.scene-modal-close').click()],
+		['Table', () => page.keyboard.press('Escape')],
+		['Image', () => dialog(page).locator('.scene-figure-close').first().click()],
+		['Table', () => dialog(page).evaluate((element) => element.dispatchEvent(new MouseEvent('click', { bubbles: true })))],
+	];
+	for (const [title, close] of ways) {
+		await openModal(page, title);
+		await close();
+		await expect(dialog(page)).toHaveCount(0);
+		await expect.poll(() => page.evaluate(() => window.history.state?.graphicDataModal ?? null)).toBeNull();
+	}
+	await expect(page).toHaveURL(url);
+	await page.goBack();
+	await expect(page).toHaveURL(/\/about\/$/);
+});
+
+test('a reloaded page shows its modal again, and Back closes it', async ({ visitorPage: page, php, tutorial }) => {
+	const url = await pageWith(php, sceneBlock((await tutorial('scene', 7)).id));
+	await page.goto('/about/');
+	await page.goto(url);
+	await openModal(page, 'Image');
+	await page.reload();
+	await expectModal(page, 'Image');
+	await page.goBack();
+	await expect(dialog(page)).toHaveCount(0);
+	await expect(page).toHaveURL(url);
+	await page.goBack();
+	await expect(page).toHaveURL(/\/about\/$/);
+});
+
+test('the address of a section of the page stays as it is', async ({ visitorPage: page, php, tutorial }) => {
+	const url = await pageWith(php, sceneBlock((await tutorial('scene', 7)).id));
+	await page.goto('/about/');
+	await page.goto(`${url}#section`);
+	await openModal(page, 'Image');
+	await expect(page).toHaveURL(`${url}#section`);
+	await page.goBack();
+	await expect(dialog(page)).toHaveCount(0);
+	await expect(page).toHaveURL(`${url}#section`);
+	await openModal(page, 'Image');
+	await dialog(page).locator('.scene-modal-close').click();
+	await expect(dialog(page)).toHaveCount(0);
+	await expect(page).toHaveURL(`${url}#section`);
+	await page.goBack();
+	await expect(page).toHaveURL(/\/about\/$/);
+});
+
+test('two scenes in a page share its history', async ({ visitorPage: page, php, tutorial }) => {
+	const block = sceneBlock((await tutorial('scene', 7)).id);
+	const url = await pageWith(php, block + block);
+	await page.goto('/about/');
+	await page.goto(url);
+	for (const [index, title] of ['Image', 'Table'].entries()) {
+		await openModal(page, title, index);
+		await page.goBack();
+		await expect(dialog(page)).toHaveCount(0);
+		await page.goForward();
+		await expectModal(page, title);
+		await page.goBack();
+		await expect(dialog(page)).toHaveCount(0);
+	}
+	await page.goBack();
+	await expect(page).toHaveURL(/\/about\/$/);
+});
+
+test('Back closes the full scene on phones', async ({ visitorPage: page, php, tutorial }, testInfo) => {
+	test.skip(testInfo.project.name !== 'phone', 'Only phones have this button.');
+	const url = await pageWith(php, sceneBlock((await tutorial('scene', 7)).id));
+	await page.goto('/about/');
+	await page.goto(url);
+	const frame = page.frameLocator('.graphic-data-frontend-scene iframe');
+	const full = frame.locator('#mobileModal');
+	await frame.getByRole('button', { name: 'View Full Scene' }).tap();
+	await expect(full).toBeVisible();
+	await page.goBack();
+	await expect(full).toBeHidden();
+	await page.goForward();
+	await expect(full).toBeVisible();
+	await full.locator('#close1').tap();
+	await expect(full).toBeHidden();
+	await openModal(page, 'Image');
+	await page.goBack();
+	await expect(dialog(page)).toHaveCount(0);
+	await page.goBack();
+	await expect(page).toHaveURL(/\/about\/$/);
+});

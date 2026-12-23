@@ -272,6 +272,14 @@ export function defaultLayerStyle(index) {
 /* Small helpers                                                             */
 /* ------------------------------------------------------------------------ */
 
+/**
+ * The site's address. Blocks draw figures in iframes that have no address of
+ * their own, but do have the page's base URL.
+ */
+function siteOrigin() {
+	return new URL(document.baseURI).origin;
+}
+
 function isEditorScreen() {
 	const href = window.location.href;
 	return href.includes('post.php') || href.includes('post-new.php');
@@ -1019,7 +1027,7 @@ function resolveDataUrl(spec, figureId) {
 }
 
 async function fetchGeoJson(dataUrl) {
-	const url = new URL(dataUrl, window.location.origin);
+	const url = new URL(dataUrl, siteOrigin());
 	// A replaced file keeps its URL when the new file has the same name, and many
 	// servers send no caching headers for .geojson. Always check with the server;
 	// an unchanged file costs only a "not modified" reply.
@@ -1395,7 +1403,7 @@ function getRestNonce() {
 export async function fetchFigureGeoJsonUrl(figureId) {
 	const nonce = getRestNonce();
 	const response = await fetch(
-		`${window.location.origin}/wp-json/wp/v2/figure/${figureId}?_fields=uploaded_path_json`,
+		`${siteOrigin()}/wp-json/wp/v2/figure/${figureId}?_fields=uploaded_path_json`,
 		{ headers: nonce ? { 'X-WP-Nonce': nonce } : {} }
 	);
 	const body = await response.json();

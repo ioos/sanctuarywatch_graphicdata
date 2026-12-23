@@ -867,7 +867,7 @@ export async function renderTabInfo(tabContentElement, tabContentContainer, info
                     pageUrl.hash =
                         `${encodeURIComponent(tab_title)}/` +
                         `${encodeURIComponent(tab_id)}?figure=${figureId}`;
-                    window.history.replaceState(null, "", pageUrl.href);
+                    window.history.replaceState(window.history.state, "", pageUrl.href);
                     clipboardUrl = new URL(`/f/${figureId}/`, pageUrl);
                 }
 

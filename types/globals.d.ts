@@ -44,6 +44,9 @@ interface Window {
 	wp: any;
 	dataLayer: any[];
 
+	// Set by the Insert Scene block in the iframe of its scene.
+	sceneBlockModalHistory?: any;
+
 	// WordPress admin.
 	ajaxurl: string;
 	typenow: string;

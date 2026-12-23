@@ -44,7 +44,7 @@ The four Node unit tests (`bar-order`, `carousel`, `comparison`, `line-order`) c
 
 ### 2.2 Plugin bugs found while preparing this strategy
 
-B1 to B9 are fixed. B9 to B14 were found in phase 1; B10 to B14 are **open**: their tests are marked as expected failures, so the suite passes now, and reports each one as soon as it is fixed.
+B1 to B15 are fixed. B9 to B14 were found in phase 1, and B15 while fixing B14. A bug that is found but not fixed yet gets a test marked as an expected failure, so the suite passes, and reports it as soon as it is fixed.
 
 | # | Bug | Evidence |
 |---|---|---|
@@ -57,11 +57,12 @@ B1 to B9 are fixed. B9 to B14 were found in phase 1; B10 to B14 are **open**: th
 | B7 | **Installing the tutorial causes a PHP warning,** once per example scene. *Fixed 21 Dec 2026.* It had no visible effect | `create_tutorial_modals()` lists 7 modals but had 6 taglines. Found by the new PHP error check (R8) |
 | B8 | **On PHP 7.4, an Instance's tile image can be an SVG,** which the form and Content Transfer should refuse. *Fixed 21 Dec 2026* | PHP 7.4 identifies some SVG files as `image/svg`; both checks looked only for `image/svg+xml`. Found by running the suite on PHP 7.4 (R4) |
 | B9 | **Authors could change content of Instances they aren't assigned to.** *Fixed.* The screens hid it, but the server didn't refuse saving the edit form, REST requests (deleting too), or uploading and deleting a Figure's files | The limit was only checked when an edit screen opened. `limit_authors_to_assigned_instances()` in `class-new-capabilities.php` now makes it part of WordPress's permission check (`map_meta_cap`), the form refuses an Instance, Scene or Icon that isn't theirs, and the upload, deletion and slug actions check permission. Tests: `specs/access/roles.spec.ts`, `specs/access/actions.spec.ts` |
-| B10 | **The `scene_preview` action crashes.** *Open.* Nothing in the plugin uses it, so it has no visible effect | `includes/admin.php` registers `scene_preview()` on the Scene class, which has no such method |
-| B11 | **The page editor doesn't load the theme's Bootstrap styles,** so a page can look different while editing. *Open* | `style.css` imports `assets/css/bootstrap.css` by a relative address. The editor puts the styles into its own page, where that address gives a 404 |
-| B12 | **The first click on Show Text does nothing** in a scene whose text starts hidden. *Open* | `toggle_text()` in `scene-render.js` hides the text with `display="None"`, but the click compares it with `none` |
-| B13 | **Escape doesn't close a modal, and closing one sends keyboard users back to the start of the page.** *Open* | No handler for Escape in `modal-render.js`; the focus isn't put back on the icon or list entry |
-| B14 | **The Back button doesn't close a modal.** *Open.* The address changes, but the modal stays; it can take three presses to leave the page | Opening a modal adds one or two entries to the browser's history, and nothing in `scene-render.js` or `modal-render.js` listens for going back |
+| B10 | **The `scene_preview` action crashed.** *Fixed.* Nothing in the plugin used it, so it had no visible effect | `includes/admin.php` registered `scene_preview()` on the Scene class, which has no such method. The registration is gone. Test: `specs/inventory` compares the plugin's actions with `fixtures/action-list.ts` |
+| B11 | **The page editor didn't load the theme's Bootstrap styles,** so a page could look different while editing. *Fixed* | `style.css` imported `assets/css/bootstrap.css` by a relative address, which gave a 404 in the editor. `functions.php` now loads it before `style.css`, on the site and in the editor. Test: `specs/crawl/admin.spec.ts` |
+| B12 | **The first click on Show Text did nothing** in a scene whose text starts hidden. *Fixed* | `toggle_text()` in `scene-render.js` hid the text with `display="None"`, but the click compared it with `none`. Test: `specs/frontend/scenes.spec.ts` |
+| B13 | **Escape didn't close a modal, and closing one sent keyboard users back to the start of the page.** *Fixed.* Escape first closes what is open in the modal, such as an enlarged image | There was no handler for Escape, the focus wasn't put back, and the modal's focus trap was never released. All three are handled in `scene-render.js` and `modal-render.js`. Test: `specs/frontend/modals.spec.ts` |
+| B14 | **The Back button didn't close a modal.** *Fixed.* The address changed, but the modal stayed; it could take three presses to leave the page | Opening, switching topics and closing each added steps to the browser's history, and nothing listened for going back. `modal-history.js` now gives an open modal exactly one step. In a page with Insert Scene blocks, `scene-history.js` in the block does the same for all scenes in the page. Tests: `specs/frontend/modals.spec.ts`, `specs/frontend/scene-block.spec.ts`, `specs/blocks/modal-blocks.spec.ts` |
+| B15 | **Tables and maps didn't appear in the Insert Modal block.** *Fixed* | The block shows its modal in an iframe without an address of its own, where `window.location.origin` is `null`. `tabulator-table.js` and `leaflet-map.js` now take the site's address from the page's base URL. Test: `specs/blocks/modal-blocks.spec.ts` |
 
 ### 2.3 Problems in the rig
 

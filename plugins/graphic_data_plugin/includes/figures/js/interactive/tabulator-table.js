@@ -76,6 +76,14 @@ export const TABLE_DEFAULTS = {
 /* Small helpers                                                             */
 /* ------------------------------------------------------------------------ */
 
+/**
+ * The site's address. Blocks draw figures in iframes that have no address of
+ * their own, but do have the page's base URL.
+ */
+function siteOrigin() {
+	return new URL(document.baseURI).origin;
+}
+
 function isEditorScreen() {
 	const href = window.location.href;
 	return href.includes('post.php') || href.includes('post-new.php');
@@ -229,7 +237,7 @@ export function dataFileToRows(fileContents) {
  * @param {*} dataUrl
  */
 async function fetchTableRows(dataUrl) {
-	const url = new URL(dataUrl, window.location.origin);
+	const url = new URL(dataUrl, siteOrigin());
 	const response = await fetch(url.toString());
 	if (!response.ok) {
 		throw new Error(
@@ -263,7 +271,7 @@ function getRestNonce() {
 export async function fetchFigureDataUrl(figureId) {
 	const nonce = getRestNonce();
 	const response = await fetch(
-		`${window.location.origin}/wp-json/wp/v2/figure/${figureId}?_fields=uploaded_path_json`,
+		`${siteOrigin()}/wp-json/wp/v2/figure/${figureId}?_fields=uploaded_path_json`,
 		{ headers: nonce ? { 'X-WP-Nonce': nonce } : {} }
 	);
 	const body = await response.json();
@@ -753,9 +761,7 @@ export async function buildTabulatorSpecForFigure(
 	interactiveArguments
 ) {
 	const dataUrl = await fetchFigureDataUrl(figureId);
-	const response = await fetch(
-		new URL(dataUrl, window.location.origin).toString()
-	);
+	const response = await fetch(new URL(dataUrl, siteOrigin()).toString());
 	if (!response.ok) {
 		throw new Error(`Unable to load table data (${response.status}).`);
 	}

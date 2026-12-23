@@ -110,7 +110,6 @@ test('the text button hides and shows the text', async ({ scene, tutorial }, tes
 
 test('the text button shows text that starts hidden', async ({ scene, tutorial }, testInfo) => {
 	test.skip(testInfo.project.name === 'phone', 'Phones have no such button.');
-	test.fail(true, 'B12: the first click on Show Text does nothing.');
 	await scene.open((await tutorial('scene', 9)).url);
 	const text = scene.page.locator('#svg1 g#text');
 	await expect(text).toHaveCSS('display', 'none');

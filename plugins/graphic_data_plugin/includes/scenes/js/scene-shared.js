@@ -1567,7 +1567,7 @@ export async function handleHashNavigation() {
 						`#${modalName}/${tabId}${figureSuffix}`;
 
 					window.history.replaceState(
-						null,
+						window.history.state,
 						'',
 						`${window.location.pathname}${window.location.search}${newHash}`
 					);

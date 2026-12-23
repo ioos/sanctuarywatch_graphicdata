@@ -437,7 +437,10 @@ function graphic_data_enqueue_font_awesome() {
 add_action( 'wp_enqueue_scripts', 'graphic_data_enqueue_font_awesome' );
 
 /**
- * Enqueues the theme's main stylesheet.
+ * Enqueues the theme's main stylesheet, after Bootstrap's, which it builds on.
+ *
+ * Bootstrap is not imported in style.css, because the page editor would look for
+ * it at an address relative to the editor instead of the theme.
  *
  * This function utilizes `wp_enqueue_style` to register the theme's main
  * stylesheet using the current theme's stylesheet URI. Used to ensure
@@ -447,7 +450,8 @@ add_action( 'wp_enqueue_scripts', 'graphic_data_enqueue_font_awesome' );
  */
 function graphic_data_enqueue_main_css() {
 	$modified = filemtime( get_stylesheet_directory() . '/style.css' );
-	wp_enqueue_style( 'style', get_stylesheet_uri(), array(), $modified ? (string) $modified : graphic_data_get_theme_asset_version() );
+	wp_enqueue_style( 'graphic-data-bootstrap', get_template_directory_uri() . '/assets/css/bootstrap.css', array(), graphic_data_get_theme_asset_version() );
+	wp_enqueue_style( 'style', get_stylesheet_uri(), array( 'graphic-data-bootstrap' ), $modified ? (string) $modified : graphic_data_get_theme_asset_version() );
 }
 add_action( 'wp_enqueue_scripts', 'graphic_data_enqueue_main_css' );
 
@@ -572,7 +576,7 @@ function graphic_data_theme_add_page_block_support() {
 	add_theme_support( 'align-wide' );
 	add_theme_support( 'responsive-embeds' );
 	add_theme_support( 'editor-styles' );
-	add_editor_style( 'style.css' );
+	add_editor_style( array( 'assets/css/bootstrap.css', 'style.css' ) );
 }
 add_action( 'after_setup_theme', 'graphic_data_theme_add_page_block_support' );
 

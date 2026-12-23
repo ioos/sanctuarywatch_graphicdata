@@ -54,14 +54,6 @@ export const ACTIONS: Action[] = [
         allowed: 'author',
         refused: ['subscriber'],
     },
-    {
-        name: 'scene_preview',
-        nonce: 'none',
-        nonceField: 'nonce',
-        allowed: 'admin',
-        refused: ['subscriber'],
-        knownBug: 'B10: the action is registered, but the function it calls does not exist, so it crashes.',
-    },
 
     // Site Checker.
     { name: 'graphic_data_gather_urls', ...checker },

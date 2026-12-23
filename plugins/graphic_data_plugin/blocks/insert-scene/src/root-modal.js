@@ -136,10 +136,12 @@ async function fetchFigures(modalId, signal) {
 
 /**
  * Frontend only: the modal and all its figures are in the root document.
- * @param {*} child
- * @param {*} config
+ * @param {*}        child
+ * @param {*}        config
+ * @param {Function} onClose Called when the modal closes, however that happens.
+ * @return {Function|undefined} Closes the modal. Undefined if there is none to open.
  */
-export function openSceneModal(child, config) {
+export function openSceneModal(child, config, onClose) {
 	if (!child?.modal || !Number(child.modal_id)) {
 		return;
 	}
@@ -195,6 +197,7 @@ export function openSceneModal(child, config) {
 		if (previousFocus?.isConnected) {
 			previousFocus.focus();
 		}
+		onClose();
 	};
 	closeActiveModal = close;
 	dialog.querySelector('.scene-modal-close').addEventListener('click', close);
@@ -442,4 +445,5 @@ export function openSceneModal(child, config) {
 				error.message || 'Unable to load this modal.';
 		}
 	});
+	return close;
 }

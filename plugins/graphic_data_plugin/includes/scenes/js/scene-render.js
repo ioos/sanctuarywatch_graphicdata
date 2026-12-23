@@ -6,9 +6,10 @@ import {
     sceneData, setSceneData,
     getSceneData, deviceDetector,
     isMobile, isTouchscreen, slugify, decodeHtmlEntities, modalTitleSlug, debounce, hexToRgba,
-    getMobileLayer, removeOuterDiv, createAccordionItem
+    getMobileLayer, removeOuterDiv, createAccordionItem, handleHashNavigation
 } from '@graphic-data/scene-shared';
 import { renderModal } from '@graphic-data/modal-render';
+import { modalClosed, modalOpened, watchModalHistory } from '../../modals/js/modal-history.js';
 
 let graphicDataSceneData = getSceneData();
 
@@ -1167,22 +1168,14 @@ export async function loadSVG(url, containerId) {
                 }
 
                 sceneButton.onclick = function() {
+                    modalOpener = sceneButton;
                     modal.style.display = "block";
+                    modalOpened('scene');
                   }
-                        
-                  // When the user clicks anywhere outside of the modal, close it
-                window.onclick = function(event) {
-                    if (event.target == modal) {
-                      modal.style.display = "none";
-                      history.pushState("", document.title, window.location.pathname + window.location.search);
-                    }
-                  }
-                // let closeButton = document.querySelector("#mobileModal > div > div > div.modal-footer > button");
-                let closeButton = document.querySelector("#close1");
-                closeButton.onclick = function() {
-                      modal.style.display = "none";
-                      history.pushState("", document.title, window.location.pathname + window.location.search);
-                  }
+                document.querySelector("#close1").onclick = function() {
+                    modal.style.display = "none"; // In previews, this is not the modal itself.
+                    closeOpenModal();
+                };
         
                 let mobileBool = true;
                 const iconsElement = svgElement.getElementById("icons");
@@ -1644,7 +1637,7 @@ function toggle_text() {
 	if (initialState) {
 		svgText.setAttribute('display', '');
 	} else {
-		svgText.setAttribute('display', 'None');
+		svgText.setAttribute('display', 'none');
 	}
 
 	const svg = document.querySelector('#svg1 svg');
@@ -1955,7 +1948,6 @@ function toc_sections() {
  *
  * Additional functionality includes:
  * - Mouse hover effects on associated SVG elements, highlighting sections.
- * - Event listeners for closing the modal window when clicking outside or on the close button.
  *
  * @return {void} - Modifies the DOM by generating TOC elements and attaching event listeners.
  *
@@ -1986,65 +1978,14 @@ function table_of_contents() {
 		link.setAttribute('id', title_formatted);
 		if (modal) {
 			link.setAttribute('href', `#`); //just added
+			link.addEventListener('click', stayOnPage);
 			link.classList.add('modal-link');
 			link.innerHTML = title;
 
 			item.appendChild(link);
 			item.addEventListener('click', function () {
-				const modal = document.getElementById('myModal');
-				modal.style.display = 'block';
-				renderModal(key, childObj);
+				openModal(key, link);
 			});
-
-			const closeButton = document.getElementById('close');
-			closeButton.addEventListener('click', function () {
-				const accordion_container = document.getElementById(
-					'accordion-container'
-				);
-				accordion_container.innerHTML = '';
-				if (!isMobile()) {
-					const tagline_container =
-						document.getElementById('tagline-container');
-					tagline_container.innerHTML = '';
-				}
-
-                document.body.style.overflow = '';
-
-                const activeModal =
-                    document.querySelector('.modal');
-
-                if (activeModal) {
-                    activeModal.style.overflowY = '';
-                    activeModal.style.overscrollBehavior = '';
-                    activeModal.style.touchAction = '';
-                }
-
-				document.getElementById('myTabContent').innerHTML = '';
-
-				history.pushState(
-					'',
-					document.title,
-					window.location.pathname + window.location.search
-				);
-			});
-			window.onclick = function (event) {
-				if (event.target === modal) {
-					// Check if the click is outside the modal content
-
-					document.getElementById('accordion-container').innerHTML =
-						'';
-					if (!isMobile()) {
-						document.getElementById('tagline-container').innerHTML =
-							'';
-					}
-					document.getElementById('myTabContent').innerHTML = '';
-					history.pushState(
-						'',
-						document.title,
-						window.location.pathname + window.location.search
-					);
-				}
-			};
 		} else {
 			link.href = childObj[key].external_url;
 			link.innerHTML = title;
@@ -2123,7 +2064,6 @@ function table_of_contents() {
  *
  * Additional functionality:
  * - Mouse hover effects highlight associated SVG elements, using section colors if `thisInstance.instance_colored_sections` is set to "yes".
- * - Modal close event handling, including clicking outside the modal window to close it.
  *
  * @return {void} - Modifies the DOM by generating TOC list items and attaching event listeners.
  *
@@ -2162,36 +2102,13 @@ function list_toc(){
     
         if (modal) {
             link.setAttribute("href", `#`); //just added
+            link.addEventListener("click", stayOnPage);
             link.setAttribute("id", modalTitleSlug(title));
 
             link.classList.add("modal-link");
             link.innerHTML = title;
             item.appendChild(link);
-            item.addEventListener('click', ((key) => {
-                return function() {
-                    modal = document.getElementById("myModal");
-                    modal.style.display = "block";
-				    renderModal(key, childObj);
-                };
-            })(key));
-            
-            //only allow the modal close button event listener if the user is on theme. 
-            if (!window.location.href.includes('post.php')) {
-                let closeButton = document.getElementById("close");
-                closeButton.addEventListener('click', function() {
-                    let modal = document.getElementById("myModal");
-
-                    modal.style.display = "none";
-                    history.pushState("", document.title, window.location.pathname + window.location.search);
-                });
-            }
-            window.onclick = function(event) {
-                if (event.target === modal) { 
-                    modal.style.display = "none";
-                    history.pushState("", document.title, window.location.pathname + window.location.search);
-
-                }
-            };
+            item.addEventListener('click', () => openModal(key, link));
         } else {
             link.href = obj['external_url'];
             link.innerHTML = title;
@@ -2228,6 +2145,110 @@ function list_toc(){
     toc_container.appendChild(toc_group);
 }
 
+/** The list's links open modals: following their "#" would scroll up and add a step to the history. */
+function stayOnPage(event) {
+    event.preventDefault();
+}
+
+// What had the focus when the modal opened, and gets it back.
+let modalOpener;
+
+/**
+ * Opens the modal of an icon.
+ *
+ * @param {string}  key    - The icon's name.
+ * @param {Element} opener - The link that was used, if it was one. (Not every browser focuses clicked links.)
+ * @return {void}
+ */
+function openModal(key, opener = document.activeElement) {
+    modalOpener = opener;
+    document.getElementById('myModal').style.display = 'block';
+    renderModal(key, childObj);
+}
+
+/** The modal the visitor sees, if there is one. */
+function visibleModal() {
+    return ['myModal', 'mobileModal']
+        .map((id) => document.getElementById(id))
+        .find((modal) => modal?.style.display === 'block');
+}
+
+/** Hides the open modal, or on phones the full scene, and empties the modal. */
+function hideOpenModal() {
+    for (const id of ['myModal', 'mobileModal']) {
+        const modal = document.getElementById(id);
+        if (modal) {
+            modal.style.display = 'none';
+            modal.style.overflowY = '';
+            modal.style.overscrollBehavior = '';
+            modal.style.touchAction = '';
+        }
+    }
+    document.body.style.overflow = '';
+    for (const id of ['accordion-container', 'tagline-container', 'myTab', 'myTabContent']) {
+        document.getElementById(id)?.replaceChildren();
+    }
+    if (modalOpener?.isConnected && modalOpener !== document.body) {
+        modalOpener.focus({ preventScroll: true });
+    }
+    modalOpener = undefined;
+}
+
+/** Closes the open modal for a visitor who asks for it on the page, rather than with Back. */
+function closeOpenModal() {
+    hideOpenModal();
+    modalClosed();
+}
+
+/** Closes the open modal with Escape, unless the key was meant for something in it. */
+function closeOnEscape(event) {
+    const clearsSearch = event.target.matches?.('input[type="search"]') && event.target.value !== '';
+    if (event.key === 'Escape' && !event.defaultPrevented && !clearsSearch && !document.fullscreenElement && visibleModal()) {
+        closeOpenModal();
+    }
+}
+
+/**
+ * Makes the modal close with its X, a click beside it, Escape and the browser's Back button.
+ *
+ * @return {void}
+ */
+function installModalClosing() {
+    // Assigned, not added: this runs again whenever a scene is drawn again.
+    const closeButton = document.getElementById('close');
+    if (closeButton) {
+        closeButton.onclick = closeOpenModal;
+    }
+    window.onclick = (event) => {
+        if (event.target.id === 'myModal' || event.target.id === 'mobileModal') {
+            closeOpenModal();
+        }
+    };
+    document.addEventListener('keydown', closeOnEscape);
+
+    // Edit screens show previews, in iframes for blocks. Blocks in a page do have a history.
+    if (isAdminEditor || (window.frameElement && !window.sceneBlockModalHistory)) {
+        return;
+    }
+    watchModalHistory({
+        hide: hideOpenModal,
+        show(kind) {
+            if (kind === 'scene') {
+                const fullScene = document.getElementById('mobileModal');
+                if (fullScene) {
+                    fullScene.style.display = 'block';
+                    modalOpened('scene');
+                }
+                return;
+            }
+            document.querySelectorAll('[data-shared-navigation-clicked]').forEach((opener) => {
+                opener.removeAttribute('data-shared-navigation-clicked');
+            });
+            void handleHashNavigation();
+        },
+    });
+}
+
 /**
  * Generates and handles modal windows or external URL redirects when SVG elements are clicked.
  *
@@ -2244,7 +2265,7 @@ function list_toc(){
  *
  * Modal close behavior:
  * - The modal is closed when the close button is clicked or when a click occurs outside the modal.
- * - Upon closing, various content containers are cleared, and the URL is changed back to the original scene URL
+ * - Upon closing, various content containers are cleared, and the URL is changed back to the original scene URL (modal-history.js).
  *
  * @return {void} - Directly manipulates the DOM by attaching event listeners for modal display or external URL redirection.
  *
@@ -2252,54 +2273,14 @@ function list_toc(){
  * Called in mobile helper, load_svg to actually add modal capabilities to scene element
  */
 function add_modal(){
+    installModalClosing();
     for (let key in childObj){
         let keySlugified = slugify(key);
         console.log('keySlugified', keySlugified);
         let elem = document.querySelector('g[id="' + key + '"]');
         if (childObj[key]['modal']){
-            let modal = document.getElementById("myModal");
-            let closeButton = document.getElementById("close");
-            
-            if (isMobile()){
-                let itemContainer = document.querySelector(`#${keySlugified}-container`);
-                itemContainer.addEventListener('click', function() {
-                    modal.style.display = "block";
-
-				renderModal(key, childObj);
-
-            });
-            } else {
-                elem.addEventListener('click', function(event) {
-
-                    modal.style.display = "block";
-				    renderModal(key, childObj);
-            });
-            }
-            
-            closeButton.addEventListener('click', function() {
-                    
-                    modal.style.display = "none";
-                    let accordion_container = document.getElementById('accordion-container');
-                    accordion_container.innerHTML = '';
-
-                    let myTab = document.getElementById('myTab');
-                    myTab.innerHTML = '';
-
-                    let tabContentContainer = document.getElementById("myTabContent");
-                    tabContentContainer.innerHTML = '';
-                    history.pushState("", document.title, window.location.pathname + window.location.search);
-            });
-            window.onclick = function(event) {
-                if (event.target === modal) { // Check if the click is outside the modal content
-                    modal.style.display = "none";
-                    document.getElementById('accordion-container').innerHTML = '';
-                    document.getElementById('tagline-container').innerHTML = '';
-                    document.getElementById('myTab').innerHTML = '';
-                    document.getElementById('myTabContent').innerHTML = '';
-                    history.pushState("", document.title, window.location.pathname + window.location.search);
-                }
-            };
-    
+            const opener = isMobile() ? document.querySelector(`#${keySlugified}-container`) : elem;
+            opener.addEventListener('click', () => openModal(key));
         } else {
             elem.addEventListener('click', function(event) {   
                 if (!window.location.href.includes('post.php')) { 

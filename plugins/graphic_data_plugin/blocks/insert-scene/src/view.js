@@ -1,6 +1,6 @@
 import { __ } from '@wordpress/i18n';
 import { mountInlineScene } from './inline-scene';
-import { openSceneModal } from './root-modal';
+import { addScene, watchSceneHistory } from './scene-history';
 
 /**
  * Render each saved scene with the same content and chart styling as edit.js.
@@ -26,6 +26,7 @@ function renderSceneBlock(block) {
 		return;
 	}
 	block.dataset.initialized = 'true';
+	const { openModal, modalHistory } = addScene(config);
 
 	const notice = document.createElement('p');
 	notice.className = 'graphic-data-scene-status';
@@ -42,8 +43,8 @@ function renderSceneBlock(block) {
 		let failed = false;
 		cleanup = mountInlineScene(target, config, {
 			height: Math.max(Number(block.dataset.sceneHeight) || 0, 0),
-			onOpenModal: (key, children) =>
-				openSceneModal(children[key], config),
+			onOpenModal: (key, children) => openModal(children[key]),
+			modalHistory,
 			onLoading(loading) {
 				block.setAttribute('aria-busy', String(loading));
 				if (!failed) {
@@ -78,6 +79,7 @@ function renderGraphicDataInsertScenes() {
 	document
 		.querySelectorAll('.graphic-data-frontend-scene[data-scene-id]')
 		.forEach(renderSceneBlock);
+	watchSceneHistory();
 }
 
 if (document.readyState === 'loading') {

@@ -6,8 +6,6 @@ Description: The Graphic Data Theme is an interactive theme used for the easy vi
 Version: 1.10.4
 */
 
-@import url('assets/css/bootstrap.css');
-
 #index-frontpage{
   max-width: none !important;
   width: 100% !important;

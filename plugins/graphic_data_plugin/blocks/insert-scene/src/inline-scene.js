@@ -110,6 +110,7 @@ function keepMobilePreviewPortrait(win) {
  * @param {*} signal
  * @param {*} reportError
  * @param {*} onOpenModal
+ * @param {*} modalHistory
  */
 async function renderScene(
 	frame,
@@ -117,7 +118,8 @@ async function renderScene(
 	mode,
 	signal,
 	reportError,
-	onOpenModal
+	onOpenModal,
+	modalHistory
 ) {
 	const win = frame.contentWindow;
 	const doc = frame.contentDocument;
@@ -249,6 +251,7 @@ async function renderScene(
 				onOpenModal(key, children);
 			}
 		};
+		win.sceneBlockModalHistory = modalHistory;
 	}
 	const modulePaths = {
 		'scene-render': 'includes/scenes/js/scene-render.js',
@@ -469,6 +472,7 @@ async function renderScene(
  * @param {*}      root0.height
  * @param {*}      root0.previewMode
  * @param {*}      root0.onOpenModal
+ * @param {*}      root0.modalHistory
  * @param {*}      root0.onLoading
  * @param {*}      root0.onError
  */
@@ -479,6 +483,7 @@ export function mountInlineScene(
 		height = 0,
 		previewMode = 'responsive',
 		onOpenModal,
+		modalHistory,
 		onLoading = () => {},
 		onError = () => {},
 	} = {}
@@ -536,7 +541,8 @@ export function mountInlineScene(
 				previewMode,
 				controller.signal,
 				fail,
-				onOpenModal
+				onOpenModal,
+				modalHistory
 			);
 			if (!controller.signal.aborted) {
 				onLoading(false);
