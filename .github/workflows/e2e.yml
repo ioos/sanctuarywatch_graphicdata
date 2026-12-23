@@ -114,7 +114,9 @@ jobs:
 
   e2e:
     name: Playwright (PHP ${{ matrix.php }}, WordPress ${{ matrix.wp }})
-    runs-on: ubuntu-latest
+    # Not ubuntu-latest: Playwright can't install its browsers on a new Ubuntu
+    # until a later version of Playwright supports it.
+    runs-on: ubuntu-24.04
     timeout-minutes: 45
 
     strategy:
