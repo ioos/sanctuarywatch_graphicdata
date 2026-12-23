@@ -190,6 +190,10 @@ class Graphic_Data_Scene {
 	public function scene_validate_slug_ajax() {
 		check_ajax_referer( 'scene_validate_slug_nonce', 'nonce' );
 
+		if ( ! current_user_can( 'edit_scenes' ) ) {
+			wp_send_json_error( array( 'message' => 'You do not have permission to edit Scenes.' ), 403 );
+		}
+
 		$slug    = isset( $_POST['slug'] ) ? sanitize_title( wp_unslash( $_POST['slug'] ) ) : '';
 		$post_id = isset( $_POST['post_id'] ) ? absint( $_POST['post_id'] ) : 0;
 

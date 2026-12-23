@@ -1045,6 +1045,10 @@ class Graphic_Data_Figure {
 		}
 		$post_id = intval( $_POST['post_id'] );
 
+		if ( 'figure' !== get_post_type( $post_id ) || ! current_user_can( 'edit_post', $post_id ) ) {
+			wp_send_json_error( [ 'message' => 'You do not have permission to edit this Figure.' ], 403 );
+		}
+
 		// From file, get the ['name'] and the ['tmp_name'].
 		if ( isset( $_FILES['uploaded_file'] ) ) {
 			// Sanitize and validate the uploaded file data.
@@ -1878,6 +1882,11 @@ class Graphic_Data_Figure {
 		}
 
 		$post_id  = intval( $_POST['post_id'] );
+
+		if ( 'figure' !== get_post_type( $post_id ) || ! current_user_can( 'edit_post', $post_id ) ) {
+			wp_send_json_error( [ 'message' => 'You do not have permission to edit this Figure.' ], 403 );
+		}
+
 		$file_name = basename( sanitize_text_field( wp_unslash( $_POST['file_name'] ) ) );
 
 		if ( empty( $file_name ) ) {

@@ -137,9 +137,12 @@ test('the tagline, links and media of a scene', async ({ scene, tutorial }, test
 	const { page } = scene;
 	const container = page.locator('#title-container');
 	if (testInfo.project.name === 'phone') {
-		await container.getByRole('button', { name: 'Tagline' }).tap();
+		await toggleAccordion(container.getByRole('button', { name: 'Tagline' }));
 	}
-	await expect(container.locator('p').first()).toBeVisible();
+	await expect(container.getByText('Here we are, Orbital Lieutenant')).toBeVisible();
+	if (testInfo.project.name === 'phone') {
+		await toggleAccordion(container.getByRole('button', { name: 'Tagline' }));
+	}
 	for (const button of ['More Info', 'Media']) {
 		await toggleAccordion(container.getByRole('button', { name: button }));
 		const links = container.locator('.accordion-collapse.show a').filter({ visible: true });

@@ -117,7 +117,8 @@ jobs:
     # Not ubuntu-latest: Playwright can't install its browsers on a new Ubuntu
     # until a later version of Playwright supports it.
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    # The slowest part takes about 30 minutes, and longer at night.
+    timeout-minutes: 75
 
     strategy:
       # Show the failures of every version, rather than stop at the first.
@@ -133,6 +134,8 @@ jobs:
     env:
       GD_PHP: ${{ matrix.version.php }}
       GD_WP: ${{ matrix.version.wp }}
+      # At night, the crawls open every Figure and edit screen of the tutorial.
+      GD_FULL: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && '1' || '' }}
 
     steps:
       - name: Checkout code

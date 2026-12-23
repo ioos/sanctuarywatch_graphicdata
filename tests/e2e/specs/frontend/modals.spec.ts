@@ -68,6 +68,40 @@ test('an address with a modal and tab opens them', async ({ scene, tutorial }) =
 	await expect(scene.pane.locator('.figureTitle')).toHaveText('Starship Perihelion Mission Telemetry');
 });
 
+test('Back closes a modal', async ({ scene, tutorial }) => {
+	test.fail(true, 'B14: Back changes the address, but the modal stays open until the visitor leaves the page.');
+	await scene.open((await tutorial('scene', 7)).url);
+	await scene.openModal('Image');
+	await scene.page.goBack();
+	await expect(scene.page).not.toHaveURL(/#image/);
+	await expect(scene.modal).toBeHidden({ timeout: 2_000 });
+});
+
+test('on phones, a modal fills the window and its X is within reach', async ({ scene, tutorial }, testInfo) => {
+	test.skip(testInfo.project.name !== 'phone', 'For phones.');
+	await scene.open((await tutorial('scene', 7)).url);
+	await scene.openModal('Image');
+	expect((await scene.modal.locator('.modal-content').boundingBox())!.width).toBeGreaterThan(scene.page.viewportSize()!.width * 0.9);
+	await expect(scene.modal.locator('#close')).toBeInViewport();
+	// Reading on down to the last figure, the X of the figure is.
+	await scene.pane.locator('.figure').last().scrollIntoViewIfNeeded();
+	await scene.pane.getByRole('button', { name: 'Close modal' }).last().tap();
+	await expect(scene.modal).toBeHidden();
+});
+
+test('a button leads to the figures where the window does not show them', async ({ scene, tutorial }, testInfo) => {
+	test.skip(testInfo.project.name !== 'desktop', 'Narrow screens have the topic picker instead.');
+	await scene.page.setViewportSize({ width: 1000, height: 420 });
+	await scene.open((await tutorial('scene', 7)).url);
+	await scene.openModal('Image');
+	const figure = scene.pane.locator('.figureTitle').first();
+	const jump = scene.modal.getByRole('button', { name: /^View \d+ figures?/ });
+	await expect(figure).not.toBeInViewport();
+	await jump.click();
+	await expect(figure).toBeInViewport();
+	await expect(jump).toBeHidden();
+});
+
 test('short links open the modal, and the tab with the figure', async ({ scene, tutorial }) => {
 	const { page } = scene;
 	const modal = await tutorial('modal', 212); // Table, in Space Base.

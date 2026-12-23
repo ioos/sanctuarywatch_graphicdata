@@ -6,12 +6,15 @@ Playwright end-to-end tests for the Graphic Data WordPress plugin and theme, run
 
 The JavaScript in `admin/js/` and the theme's `script.js` uses a lot of free-floating functions in the global scope. The refactor target is a class-based architecture per admin screen (`SceneAdmin`, `ModalAdmin`, etc.) plus a shared `GraphicDataUtils` module. That refactor is risky without tests — this harness is the safety net.
 
-There are four groups:
+There are six groups:
 
 1. **Smoke** (`specs/smoke/`): the plugin activates, admin screens load and the tutorial content is there.
 2. **Admin** (`specs/admin-js/`, `specs/blocks/`): the edit screens' JavaScript, revisions and the block editor's post picker. These pin down behavior that a refactor has to keep.
 3. **Frontend** (`specs/frontend/`): what a signed-out visitor sees. These run three times: on a computer, a phone and a tablet.
 4. **Content Transfer** (`specs/content-transfer/`): Instances move between two sites as packages and as spreadsheets, including updates, undo and validation. The schema upgrade steps have a separate test that needs no WordPress: `php tests/content-transfer/schema-upgrade.test.php` from the repo root.
+
+5. **Access** (`specs/access/`): drafts stay hidden, and every action of the plugin refuses people who may not use it.
+6. **Crawls and inventory** (`specs/crawl/`, `specs/frontend/crawl.spec.ts`, `specs/inventory/`): every public page, admin screen and standalone figure page opens without errors, and everything the plugin offers is listed with the test that covers it.
 
 Any test fails if a page it opened has a JavaScript error, or if any request it caused, AJAX and REST included, has a PHP error in the plugin or theme.
 
@@ -31,7 +34,7 @@ You need Node 22.13 or newer. Use `npm ci` rather than `npm install`, so that yo
 ## Running
 
 ```bash
-npm test                 # everything, about 10 minutes
+npm test                 # everything, about 20 minutes
 npm run test:smoke       # one group
 npm run test:admin-js
 npm run test:frontend
@@ -50,6 +53,7 @@ The first run also builds the test site, which takes about 5 minutes. It is kept
 |:--|:--|
 | `GD_FRESH=1` | Build the test site again. Use it if other plugin code you changed affects what the tutorial content saves |
 | `GD_PHP=7.4`, `GD_WP=latest` | Test with other versions (default PHP 8.3 and WordPress 6.8). The plugin can't work on WordPress before 6.7, and supports 6.8 or later. Each combination keeps its own test site |
+| `GD_FULL=1` | The crawls open all of the tutorial's Figures and edit screens, not one of each kind |
 | `PW_WORKERS=1` | Spec files to run at once (default 3) |
 | `GD_LIVE_NETWORK=1` | Load CDN files, map tiles and analytics from the internet |
 
@@ -63,7 +67,7 @@ The Node unit tests in `tests/` run from the repo root: `npm ci`, then `npm run 
 4. **Files from CDNs** (Plotly, Leaflet, Bootstrap and others) are downloaded once and then served from `.cache/cdn`. Map tiles are blank images (`fixtures/network.ts`).
 5. **PHP errors** are logged by a test-only mu-plugin in the blueprint. The fixtures in `fixtures/playground.ts` read the log after each test.
 
-On GitHub, `.github/workflows/e2e.yml` runs everything on pushes and pull requests to `main`, and every night with the oldest and newest PHP and WordPress too.
+On GitHub, `.github/workflows/e2e.yml` runs everything on pushes and pull requests to `main`, in three parts at once, and every night with the oldest and newest PHP and WordPress too.
 
 ## Differences from the production `blueprint.json`
 
@@ -79,6 +83,7 @@ Import `test` and `expect` from `fixtures/playground`, and use these fixtures:
 |:--|:--|
 | `visitorPage` | A page, signed out |
 | `adminPage`, `editorPage`, `authorPage` | A page, signed in as that role (the user name is the role, and the password is `password`) |
+| `scene` | `visitorPage` with a scene and its modal, on any device: `scene.open(url)`, `scene.openModal('Image')`, `scene.selectTab(2)` (`fixtures/scene-page.ts`) |
 | `tutorial(type, id)` | A piece of tutorial content by its `tutorial_id`: its `id`, `title`, `url` and `editUrl` |
 | `php(code)` | Runs PHP on the site and gives you what it `return`s, to check what was saved |
 | `allowConsoleErrors(patterns)`, `allowPhpErrors(patterns)` | Accepts errors the test causes on purpose |
@@ -97,6 +102,17 @@ test('the Bar Chart modal can be saved', async ({ adminPage, tutorial, php }) =>
 Look content up with `tutorial()`, not by its title: titles are edited, `tutorial_id`s aren't. They are set in `includes/admin-tutorial-content.php`.
 
 For tests that need more than one site, call `startPlayground()` once per extra site (pass `{ tutorialContent: false }` for one without content), and close it when done. See `specs/content-transfer/round-trip.spec.ts`.
+
+### New features
+
+`specs/inventory` fails when the plugin gains a form field, setting, action, REST route, block, figure type or admin page that isn't listed:
+
+- An AJAX or `admin_post` action goes in `fixtures/action-list.ts`, with who may use it. That also tests its access rules.
+- Anything else goes in `specs/inventory/coverage-map.json`, with the spec that tests it, or `None:` and the reason it has no test.
+
+### Known bugs
+
+A test for a bug that isn't fixed yet is written for the correct behavior and marked with `test.fail(true, 'B12: ...')`. The suite passes, and once the bug is fixed the test fails with "Expected to fail, but passed": then remove that line. The numbers are in [TEST-PLAN.md](TEST-PLAN.md), section 2.2.
 
 ### Selector strategy
 

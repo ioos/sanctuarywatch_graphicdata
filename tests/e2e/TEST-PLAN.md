@@ -1,6 +1,6 @@
 # Graphic Data end-to-end test strategy
 
-Status: revised draft for review · 2026-12-19 · replaces the 2026-12-13 draft
+Status: phases 0 and 1 built, 23 Dec 2026 · replaces the 2026-12-13 draft
 
 ## 1. What the suite must answer
 
@@ -44,7 +44,7 @@ The four Node unit tests (`bar-order`, `carousel`, `comparison`, `line-order`) c
 
 ### 2.2 Plugin bugs found while preparing this strategy
 
-All eight are fixed but not yet released. Each gets a regression test.
+B1 to B9 are fixed. B9 to B14 were found in phase 1; B10 to B14 are **open**: their tests are marked as expected failures, so the suite passes now, and reports each one as soon as it is fixed.
 
 | # | Bug | Evidence |
 |---|---|---|
@@ -56,6 +56,12 @@ All eight are fixed but not yet released. Each gets a regression test.
 | B6 | **One icon without a usable section breaks its whole scene.** *Fixed 19 Dec 2026.* The contents list and modals failed on desktop and tablet, and phones showed no icons. An empty first section broke desktop and tablet the same way | Reproduced by switching a list scene to sections in the scene form, which leaves its modals with a blank `icon_toc_section`. Such icons now go in a "No Section" group |
 | B7 | **Installing the tutorial causes a PHP warning,** once per example scene. *Fixed 21 Dec 2026.* It had no visible effect | `create_tutorial_modals()` lists 7 modals but had 6 taglines. Found by the new PHP error check (R8) |
 | B8 | **On PHP 7.4, an Instance's tile image can be an SVG,** which the form and Content Transfer should refuse. *Fixed 21 Dec 2026* | PHP 7.4 identifies some SVG files as `image/svg`; both checks looked only for `image/svg+xml`. Found by running the suite on PHP 7.4 (R4) |
+| B9 | **Authors could change content of Instances they aren't assigned to.** *Fixed.* The screens hid it, but the server didn't refuse saving the edit form, REST requests (deleting too), or uploading and deleting a Figure's files | The limit was only checked when an edit screen opened. `limit_authors_to_assigned_instances()` in `class-new-capabilities.php` now makes it part of WordPress's permission check (`map_meta_cap`), the form refuses an Instance, Scene or Icon that isn't theirs, and the upload, deletion and slug actions check permission. Tests: `specs/access/roles.spec.ts`, `specs/access/actions.spec.ts` |
+| B10 | **The `scene_preview` action crashes.** *Open.* Nothing in the plugin uses it, so it has no visible effect | `includes/admin.php` registers `scene_preview()` on the Scene class, which has no such method |
+| B11 | **The page editor doesn't load the theme's Bootstrap styles,** so a page can look different while editing. *Open* | `style.css` imports `assets/css/bootstrap.css` by a relative address. The editor puts the styles into its own page, where that address gives a 404 |
+| B12 | **The first click on Show Text does nothing** in a scene whose text starts hidden. *Open* | `toggle_text()` in `scene-render.js` hides the text with `display="None"`, but the click compares it with `none` |
+| B13 | **Escape doesn't close a modal, and closing one sends keyboard users back to the start of the page.** *Open* | No handler for Escape in `modal-render.js`; the focus isn't put back on the icon or list entry |
+| B14 | **The Back button doesn't close a modal.** *Open.* The address changes, but the modal stays; it can take three presses to leave the page | Opening a modal adds one or two entries to the browser's history, and nothing in `scene-render.js` or `modal-render.js` listens for going back |
 
 ### 2.3 Problems in the rig
 
@@ -69,11 +75,11 @@ All eight are fixed but not yet released. Each gets a regression test.
 | R4 | **The PHP and WordPress versions in CI have no effect.** | The fixture hard-codes PHP 8.3 and WordPress 6.8 | Read them from environment variables |
 | R5 | **Setup is slow.** | 97 s to boot and seed, plus 226 s to build the figures | Build once and reuse (§4.1) |
 | R6 | **Playground sometimes answers 503.** | Three page opens in a row failed this way in one run. Likely cause: WordPress auto-updating itself mid-run, since one failed page named its `.maintenance` file | Turn off auto-updates (`AUTOMATIC_UPDATER_DISABLED`) in the test blueprint. No 503 has been seen since. A retry will be added only if they come back |
-| R7 | **The URL-check bypass is broken.** | The test blueprint sets `gd_skip_url_accessibility_check`; the plugin now reads `graphic_data_skip_url_accessibility_check` | Renamed. *Still to do:* a check that both blueprints use hooks that exist (phase 1) |
+| R7 | **The URL-check bypass is broken.** | The test blueprint sets `gd_skip_url_accessibility_check`; the plugin now reads `graphic_data_skip_url_accessibility_check` | Renamed. `specs/inventory` checks that both blueprints use hooks, functions and methods that exist |
 | R8 | **PHP warnings are never caught.** | Nothing scans the HTML for them | Scan every page (§4.2) |
 | R9 | **Tests select content by title,** so renaming breaks them | Four of the eight failures | Select by `tutorial_id` (§4.2) |
 | R10 | **Tests need the live internet** | Plotly, Leaflet, Tabulator, Bootstrap, Font Awesome, Google Fonts and map tiles all load from CDNs | Serve them from a local cache (§4.4) |
-| R11 | **Only one desktop browser profile** | `playwright.config.ts` | `desktop`, `phone` and `tablet` added. *Still to do:* the other projects in §3 (phases 1 and 4) |
+| R11 | **Only one desktop browser profile** | `playwright.config.ts` | `desktop`, `phone` and `tablet` added. *Still to do:* the other projects in §3 (phase 4) |
 | R12 | **Block builds can go stale** | `blocks/*/build` is committed and bundles the rendering code | CI rebuilds them and fails if they differ |
 | R13 | **Two Content Transfer tests are out of date,** hidden until now because they come after a failure | "New data for a figure" expects `line_chart.csv`, but the figure it picks uses `line_lunar_oxygen.csv`. "The target exports the same package" compares a table's `dataUrl`, which holds the figure's own ID and so differs between sites | Use the figure's own file name, and don't read its HTML page after the undo if it has none. Ignore the ID in `dataUrl`. With these changes and R2 worked around, all 13 Content Transfer tests pass, with 20 reordered Modals in the site-to-site file |
 
@@ -98,7 +104,7 @@ CSS breakpoints (mainly 600, 768 and 992 px) and parts of the modal also depend 
 | `desktop` | Desktop Chrome, 1440×900 | All admin tests, main frontend run | PR |
 | `phone` | Pixel 7 | Phone layout, touch | PR |
 | `tablet` | iPad Mini | Tablet layout. Home of B1 | PR |
-| `narrow` | Desktop Chrome, 420 and 900 px wide | CSS breakpoints with desktop behaviour | PR (crawl), nightly (all) |
+| `narrow` | Desktop Chrome, 420 and 900 px wide | CSS breakpoints with desktop behaviour | *Still to do* (phase 4) |
 | `touch-laptop` | Desktop Chrome with touch | Tablet layout with a desktop user agent. Current iPads identify themselves this way too | Nightly |
 | `phone-landscape` | Pixel 7, landscape | Four-column grid, rotation | Nightly |
 | `iphone-webkit` | iPhone 14 on WebKit | Safari differences, full-screen code | Nightly |
@@ -122,14 +128,15 @@ CSS breakpoints (mainly 600, 768 and 992 px) and parts of the modal also depend 
 | Fixture | Purpose |
 |---|---|
 | `visitorPage` | Signed out. Fails if an admin bar appears |
-| `adminPage`, `editorPage`, `authorPage` | Signed in as each role. *Still to do:* assign the Author to Instance 2 only (phase 1, with the access rules) |
+| `adminPage`, `editorPage`, `authorPage` | Signed in as each role. The Author is assigned to Instance 2 only |
+| `scene` | A scene and its modal, used as a visitor does on the device of the test |
 | `tutorial` | Looks up content by `tutorial_id`: `tutorial('scene', 9)`, never by title |
 | `php(code)` | Runs PHP on the site, to check saved fields, files and options |
 | `allowConsoleErrors`, `allowPhpErrors` | Lists errors a test causes on purpose |
 
 A test fails on a JavaScript error in any page fixture, or a PHP warning, notice or fatal error in the plugin or theme. PHP errors come from a log, so ones in AJAX and REST requests count too. Exceptions must be listed by name.
 
-*Still to do, with the phase 1 crawls:* fail on a same-origin 4xx/5xx response and on sideways scrolling.
+A failed request of a page counts as a JavaScript error. The crawls also fail on sideways scrolling.
 
 ### 4.3 Helpers
 
@@ -145,6 +152,8 @@ Small page objects: `ExopiteForm` (fill, save, read notices), `ScenePage`, `Moda
 
 "Test everything" only stays true if the suite notices new features. One test lists every form field (from `create_*_fields()`), setting, AJAX action, REST route, block and figure type, and compares the list with a checked-in coverage map. Adding a feature without a test, or an explicit exemption, fails the build.
 
+*Built in phase 1:* `specs/inventory/coverage-map.json` names, for each item, the spec that tests it or the phase that will. Every AJAX and form action is in `fixtures/action-list.ts`, from which `specs/access/actions.spec.ts` makes a test for each.
+
 ### 4.6 CI
 
 | Job | Runs | Contents | Budget |
@@ -152,7 +161,7 @@ Small page objects: `ExopiteForm` (fill, save, read notices), `ScenePage`, `Moda
 | Pull request | Every PR | Crawls, forms, access rules, core frontend on desktop, phone and tablet; Node and PHP unit tests; block-build check | 15 min, sharded |
 | Nightly | Daily | Full matrix, Content Transfer, all 95 figures, WebKit, live network, oldest and newest supported PHP and WordPress (PHP 7.4 with WordPress 6.8, and PHP 8.4 with the latest) | 60 min |
 
-These are targets to design towards, not measurements. So far, the pull request job runs every existing test, Content Transfer included, and the nightly job repeats them on the oldest and newest PHP and WordPress. Traces, screenshots and the HTML report are kept for failures.
+These are targets to design towards, not measurements. So far, the pull request job runs every existing test, Content Transfer included, in three parts at once. The nightly job repeats them on the oldest and newest PHP and WordPress, and opens every Figure and edit screen (`GD_FULL`). Traces, screenshots and the HTML report are kept for failures.
 
 ---
 
@@ -359,10 +368,10 @@ Additional figure tests:
 |---|---|---|---|---|
 | ACC-01 | Draft scene, modal, figure and About as a visitor | Hidden from the page, navbar, search, REST lists, REST search, single REST requests (404) and the figure-block route | ✓ | D |
 | ACC-02 | Short links `/f/<id>/` and `/m/<id>/` to draft, deleted, unassigned or wrong-type content | Drafts return 404 and never show a title, for figure links too when their modal or scene is a draft (**regression for B5**). A signed-in author's `/m/` link into a draft scene still opens | ✓ | D |
-| ACC-03 | All 25 AJAX actions and every `admin_post` action | Refused when signed out, without a valid nonce, and for a role that lacks permission | | D |
+| ACC-03 | Every AJAX and `admin_post` action (29) | Refused when signed out, without a valid nonce, and for a role that lacks permission | | D |
 | ACC-04 | An Author calls the same actions on another Instance's content | Refused | | D |
-| ACC-05 | File uploads: wrong type, misleading extension, empty, broken CSV/JSON/GeoJSON, path tricks in the name | Rejected with a message; nothing written outside the figure's folder | ✓ | D |
-| ACC-06 | Script typed into titles, captions, taglines, link text and data files | Shown as text, never run, on the public page, in previews and in standalone HTML | ✓ | D |
+| ACC-05 | File uploads: wrong type, misleading extension, path tricks in the name. *Phase 3:* empty files and broken CSV/JSON/GeoJSON | Rejected with a message; nothing written outside the figure's folder | ✓ | D |
+| ACC-06 | *Phase 2, with the forms:* script typed into titles, captions, taglines, link text and data files | Shown as text, never run, on the public page, in previews and in standalone HTML | ✓ | D |
 
 ### L. Customizer
 
@@ -405,7 +414,7 @@ The tutorial scenes cover the scene variants:
 | FE-04 | Mobile navbar: hamburger opens and closes; dropdowns work by tap; menu closes on navigation | P, T |
 | FE-05 | Search dialog: open, cancel, backdrop click closes, submit → results include post-meta matches (`graphic_data_extend_search_to_postmeta`) | All |
 | FE-10 | Theme without the plugin, and plugin without the theme: front page still loads with no PHP errors, and admin shows the warning | D |
-| FE-06 | Breadcrumbs on scene, page and About | All |
+| FE-06 | *Dropped:* the theme no longer has breadcrumbs, only a link with the site's name | |
 | FE-07 | Footer: 3 instance footer columns on instance pages, plus the sitewide footer; columns stack on mobile | All |
 | FE-08 | About page: central box and 2 boxes | All |
 | FE-09 | Example Pages 1–3 render with their instance navbar and image | All |
@@ -438,7 +447,7 @@ The tutorial scenes cover the scene variants:
 | MD-03 | **Deep links:** opening a modal updates the URL to `#<modal-title>/<tab>`; loading that address directly opens that modal and tab (`handleHashNavigation`); browser Back closes or returns | All |
 | MD-04 | Shortlinks `/m/<id>` and `/f/<id>` redirect to the scene with the right hash and open the modal and tab | All |
 | MD-05 | Close by X, Escape and backdrop; focus returns to the trigger; page scroll is restored | D, N |
-| MD-09 | Phone modal: the topic picker replaces the tabs and switches topics; "View figures" jumps to the first figure | P |
+| MD-09 | Phone modal: the topic picker replaces the tabs and switches topics. On wider screens, "View figures" jumps to the first figure if it is out of view | P, D |
 | MD-10 | Share and copy-link buttons copy an address that reopens the same modal, tab or figure | All |
 | MD-06 | Mobile modal: full-screen layout; scroll within the modal; close button reachable | P |
 | MD-07 | Open and close 10 different modals in a row: no errors, no leftover Plotly divs, no growing listener count (a heap or `document.querySelectorAll` count check) | D |
@@ -487,8 +496,8 @@ Each phase is useful on its own and leaves the suite green.
 
 | Phase | Scope | Done when |
 |---|---|---|
-| **0. Trustworthy rig** | *Done 21 Dec 2026, but not yet run on GitHub.* R1–R13, golden site, fixtures, CI. Update the four out-of-date tests and repair the Node unit tests. | Every existing test runs on GitHub on every PR, signed-out tests really are signed out, and a deliberate PHP warning or JavaScript error fails the build |
-| **1. Broad safety net** | Crawls (M), scenes and modals on desktop, phone and tablet (N1–N3), access rules, inventory guard | Every public page, admin screen and AJAX action is touched by at least one test |
+| **0. Trustworthy rig** | *Done 21 Dec 2026.* R1–R13, golden site, fixtures, CI. Update the four out-of-date tests and repair the Node unit tests. | Every existing test runs on GitHub on every PR, signed-out tests really are signed out, and a deliberate PHP warning or JavaScript error fails the build |
+| **1. Broad safety net** | *Done 23 Dec 2026, except mobile tile colours (FE-02), narrow desktop windows (SC-11) and the listener count of MD-07, now in phase 4.* Crawls (M), scenes and modals on desktop, phone and tablet (N1–N3), access rules, inventory guard | Every public page, admin screen and AJAX action is touched by at least one test |
 | **2. Forms** | Shared form tests, then Instance, Scene, Modal, About, Page, Settings and Customizer | Every field round-trips and every validation message has a case |
 | **3. Figures** | Create, preview, publish and view each figure type; duplicate, replace and delete; all 95 tutorial figures; blocks | Every figure type is proven from upload to visitor and standalone page |
 | **4. Everything else** | Tools, roles, tutorial lifecycle, uninstall, accessibility, WebKit, live-network nightly | The coverage map has no unexplained gaps |

@@ -387,51 +387,162 @@ class Graphic_Data_Custom_Capabilities {
 			$current_post_type = '';
 		}
 
-		// Only apply restrictions to 'author' role.
 		$user = wp_get_current_user();
-		$user_role = $user->roles[0];
-
-		if ( 'author' != $user_role ) {
-			return;
-		}
 
 		// Only apply restrictions to scene, modal, and figure post types.
 		if ( 'scene' !== $current_post_type && 'modal' !== $current_post_type && 'figure' !== $current_post_type ) {
 			return;
 		}
 
-		// For new posts, don't need to check anything yet (they'll be restricted at save time if needed).
+		// For new posts, there is nothing to check yet: the instance chosen in the form is checked when it is saved.
 		if ( 'post-new.php' === $pagenow ) {
 			return;
 		}
 
-		// If editing an existing post.
-		if ( in_array( $pagenow, array( 'post.php', 'revision.php' ), true ) && $post_id > 0 ) {
-			$current_user = wp_get_current_user();
-			$user_instances = get_user_meta( $current_user->ID, 'assigned_instances', true );
-			$redirect_url = admin_url( 'edit.php?post_type=' . $current_post_type );
+		// If editing an existing post of an instance that is not theirs, back to the list.
+		if ( $post_id > 0 && ! self::user_can_access_post( $user->ID, $post_id ) ) {
+			wp_safe_redirect( admin_url( 'edit.php?post_type=' . $current_post_type ) );
+			exit;
+		}
+	}
 
-			// No instances assigned at all.
-			if ( empty( $user_instances ) || ! is_array( $user_instances ) ) {
-				wp_safe_redirect( $redirect_url );
-				exit;
+	/**
+	 * Refuses Authors the editing and deleting of content outside their assigned instances.
+	 *
+	 * Filter callback for `map_meta_cap`. Everything that changes a post asks for
+	 * one of these capabilities (the edit form, Quick Edit, bulk actions, REST,
+	 * the plugin's AJAX actions), so the limit holds whichever way a request arrives.
+	 *
+	 * @param string[] $caps    Primitive capabilities the user needs.
+	 * @param string   $cap     Capability being checked.
+	 * @param int      $user_id User ID.
+	 * @param mixed[]  $args    Further parameters, starting with the post ID.
+	 * @return string[]
+	 */
+	public function limit_authors_to_assigned_instances( $caps, $cap, $user_id, $args ) {
+		if ( ! in_array( $cap, array( 'edit_post', 'delete_post', 'edit_page', 'delete_page' ), true ) || empty( $args[0] ) ) {
+			return $caps;
+		}
+
+		$post = $args[0] instanceof WP_Post || is_numeric( $args[0] ) ? get_post( $args[0] instanceof WP_Post ? $args[0] : (int) $args[0] ) : null;
+		if ( $post && ! self::user_can_access_post( $user_id, $post ) ) {
+			$caps[] = 'do_not_allow';
+		}
+		return $caps;
+	}
+
+	/**
+	 * Whether a user is an Author, who may only change the content of assigned instances.
+	 *
+	 * @param int $user_id User ID.
+	 * @return bool
+	 */
+	public static function is_limited_to_instances( $user_id ) {
+		$user = get_userdata( $user_id );
+		return $user && in_array( 'author', $user->roles, true )
+			&& ! array_intersect( array( 'editor', 'administrator' ), $user->roles )
+			&& ! is_super_admin( $user_id );
+	}
+
+	/**
+	 * Whether a user's instance assignments let them change an instance's content.
+	 *
+	 * @param int   $user_id     User ID.
+	 * @param mixed $instance_id Instance ID.
+	 * @return bool True for everyone but Authors without that instance.
+	 */
+	public static function user_can_access_instance( $user_id, $instance_id ) {
+		if ( ! self::is_limited_to_instances( $user_id ) ) {
+			return true;
+		}
+		$assigned    = get_user_meta( $user_id, 'assigned_instances', true );
+		$instance_id = is_numeric( $instance_id ) ? absint( $instance_id ) : 0;
+		return $instance_id && is_array( $assigned ) && in_array( $instance_id, array_map( 'absint', $assigned ), true );
+	}
+
+	/**
+	 * Whether a user's instance assignments let them change a post.
+	 *
+	 * Only says no to Authors, for scenes, modals and figures (and their
+	 * revisions). A post that has no instance yet, such as one just created, is
+	 * open to the Author who created it.
+	 *
+	 * @param int         $user_id User ID.
+	 * @param int|WP_Post $post    Post or post ID.
+	 * @return bool
+	 */
+	public static function user_can_access_post( $user_id, $post ) {
+		$post = get_post( $post );
+		if ( $post && 'revision' === $post->post_type ) {
+			$post = get_post( $post->post_parent );
+		}
+		if ( ! $post || ! in_array( $post->post_type, array( 'scene', 'modal', 'figure' ), true ) || ! self::is_limited_to_instances( $user_id ) ) {
+			return true;
+		}
+
+		$instance_id = get_post_meta( $post->ID, 'figure' === $post->post_type ? 'location' : $post->post_type . '_location', true );
+		$instance_id = is_scalar( $instance_id ) ? trim( (string) $instance_id ) : '';
+		if ( '' === $instance_id ) {
+			return (int) $post->post_author === (int) $user_id;
+		}
+		return self::user_can_access_instance( $user_id, $instance_id );
+	}
+
+	/**
+	 * Fields that place a scene, modal or figure in an instance the user may not change.
+	 *
+	 * @param int     $user_id   User ID.
+	 * @param string  $post_type 'scene', 'modal' or 'figure'.
+	 * @param mixed[] $values    Field values. Empty ones are left to the form's validation.
+	 * @return string[] Names of the fields; always empty for everyone but Authors.
+	 */
+	public static function get_unassigned_fields( $user_id, $post_type, $values ) {
+		$fields = array(
+			'scene'  => array( 'scene_location' => 'instance' ),
+			'modal'  => array(
+				'modal_location' => 'instance',
+				'modal_scene'    => 'post',
+			),
+			'figure' => array(
+				'location'     => 'instance',
+				'figure_scene' => 'post',
+				'figure_modal' => 'post',
+			),
+		);
+
+		$unassigned = array();
+		foreach ( $fields[ $post_type ] ?? array() as $field => $refers_to ) {
+			$value = isset( $values[ $field ] ) && is_scalar( $values[ $field ] ) ? trim( (string) $values[ $field ] ) : '';
+			if ( '' === $value || '0' === $value ) {
+				continue;
 			}
-
-			if ( 'figure' === $current_post_type ) {
-				$target_field = 'location';
-			} else {
-				$target_field = $current_post_type . '_location'; // e.g., 'scene_location', 'modal_location'.
-			}
-
-			// Get the instance ID associated with this custom post type.
-			$target_instance = get_post_meta( $post_id, $target_field, true );
-
-			// Check if user can edit this specific scene's instance.
-			if ( ! in_array( $target_instance, $user_instances ) ) {
-				wp_safe_redirect( $redirect_url );
-				exit;
+			$allowed = 'instance' === $refers_to
+				? self::user_can_access_instance( $user_id, $value )
+				: self::user_can_access_post( $user_id, absint( $value ) );
+			if ( ! $allowed ) {
+				$unassigned[] = $field;
 			}
 		}
+		return $unassigned;
+	}
+
+	/**
+	 * Keeps Authors from moving content to an instance that is not theirs.
+	 *
+	 * Filter callback for `exopite_sof_save_meta_options`, which runs right before
+	 * a form's fields are saved. The form's validation reports such a choice; this
+	 * covers requests that get around it.
+	 *
+	 * @param mixed[] $values  Sanitized field values.
+	 * @param string  $unique  ID of the fields' meta box.
+	 * @param int     $post_id Post being saved.
+	 * @return mixed[]
+	 */
+	public function drop_unassigned_fields( $values, $unique, $post_id ) {
+		if ( ! is_array( $values ) ) {
+			return $values;
+		}
+		return array_diff_key( $values, array_flip( self::get_unassigned_fields( get_current_user_id(), (string) get_post_type( $post_id ), $values ) ) );
 	}
 
 	/**

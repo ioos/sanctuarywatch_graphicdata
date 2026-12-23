@@ -55,6 +55,33 @@ class Graphic_Data_Validation {
 	}
 
 	/**
+	 * Errors for an instance, scene or icon chosen in a form that the current
+	 * user, an Author, is not assigned to. The form's menus only offer their own.
+	 *
+	 * @param string $post_type 'scene', 'modal' or 'figure'.
+	 * @return string[]
+	 */
+	private function get_assignment_errors( $post_type ) {
+		$labels = array(
+			'scene_location' => 'Instance',
+			'modal_location' => 'Instance',
+			'location'       => 'Instance',
+			'modal_scene'    => 'Scene',
+			'figure_scene'   => 'Scene',
+			'figure_modal'   => 'Icon',
+		);
+		// Each validator checks its form's nonce before calling this.
+		$chosen = array_map( 'sanitize_text_field', array_filter( wp_unslash( array_intersect_key( $_POST, $labels ) ), 'is_string' ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+		$errors = array();
+		foreach ( Graphic_Data_Custom_Capabilities::get_unassigned_fields( get_current_user_id(), $post_type, $chosen ) as $field ) {
+			$errors[] = 'Instance' === $labels[ $field ]
+				? 'The Instance field must be an Instance that you are assigned to.'
+				: 'The ' . $labels[ $field ] . ' field must belong to an Instance that you are assigned to.';
+		}
+		return $errors;
+	}
+
+	/**
 	 * ID of the post whose form was submitted.
 	 *
 	 * @return int
@@ -369,6 +396,12 @@ class Graphic_Data_Validation {
 			$save_figure_fields = false;
 		}
 
+		$assignment_errors = $this->get_assignment_errors( 'figure' );
+		if ( $assignment_errors ) {
+			$figure_errors      = array_merge( $figure_errors, $assignment_errors );
+			$save_figure_fields = false;
+		}
+
 		if ( isset( $_POST['location'] ) && ' ' == $_POST['location'] ) {
 			array_push( $figure_errors, 'The Instance field cannot be left blank.' );
 			$save_figure_fields = false;
@@ -539,6 +572,12 @@ class Graphic_Data_Validation {
 		$string_length = strlen( $modal_title );
 		if ( $string_length > 70 ) {
 			array_push( $modal_warnings, "The title length is {$string_length} characters long, which exceeds the 70 character limit recommendation for proper layout." );
+		}
+
+		$assignment_errors = $this->get_assignment_errors( 'modal' );
+		if ( $assignment_errors ) {
+			$modal_errors      = array_merge( $modal_errors, $assignment_errors );
+			$save_modal_fields = false;
 		}
 
 		if ( ! isset( $_POST['modal_location'] ) || ' ' == $_POST['modal_location'] || '' == $_POST['modal_location'] ) {
@@ -809,6 +848,12 @@ class Graphic_Data_Validation {
 			: '';
 		if ( '' === $scene_title ) {
 			array_push( $scene_errors, 'There is no scene title.' );
+			$save_scene_fields = false;
+		}
+
+		$assignment_errors = $this->get_assignment_errors( 'scene' );
+		if ( $assignment_errors ) {
+			$scene_errors      = array_merge( $scene_errors, $assignment_errors );
 			$save_scene_fields = false;
 		}
 

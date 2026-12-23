@@ -225,6 +225,8 @@ class Graphic_Data_Plugin {
 		$this->loader->add_action( 'edit_user_profile_update', $plugin_custom_capabilities, 'save_instance_selections' ); // Save the selected instances when the user is updated.
 		$this->loader->add_action( 'pre_get_posts', $plugin_custom_capabilities, 'restrict_listing' ); // Filter admin list queries for custom content types.
 		$this->loader->add_action( 'current_screen', $plugin_custom_capabilities, 'restrict_editing' ); // For restrict editing access.
+		$this->loader->add_filter( 'map_meta_cap', $plugin_custom_capabilities, 'limit_authors_to_assigned_instances', 10, 4 ); // Refuse Authors' changes to other instances, however they are sent.
+		$this->loader->add_filter( 'exopite_sof_save_meta_options', $plugin_custom_capabilities, 'drop_unassigned_fields', 10, 3 ); // Refuse moving content to other instances.
 		$this->loader->add_filter( 'admin_bar_menu', $plugin_custom_capabilities, 'restrict_new_post_from_admin_bar', 999 );
 		$this->loader->add_filter( 'admin_menu', $plugin_custom_capabilities, 'restrict_author_admin_menu', 999 );
 

@@ -141,7 +141,17 @@ async function importFile(browser: Browser, path: string, review: (o: any) => Pr
     await review(output);
     await output.locator('button.button-primary').click();
     await output.locator('.notice-success').first().waitFor({ timeout: 300_000 });
-    await expect(output.getByText(/Standalone HTML built for \d+ Figures?\./)).toBeVisible({ timeout: 300_000 });
+    // Building many figures takes as long as the computer needs, so this gives
+    // up when it stops getting further rather than after a fixed time.
+    const built = output.getByText(/Standalone HTML built for \d+ Figures?\./);
+    const progress = () => page.locator('#graphic-data-transfer-import-progress').evaluate((bar: HTMLProgressElement) => `${bar.value} of ${bar.max}`);
+    let last = await progress();
+    for (let changed = Date.now(); !(await built.isVisible()); await page.waitForTimeout(500)) {
+        const now = await progress();
+        if (now !== last) changed = Date.now();
+        last = now;
+        if (Date.now() - changed > 120_000) throw new Error(`Building the standalone HTML stopped at ${now}.`);
+    }
     await expect(output.getByText(/could not be built/)).toHaveCount(0);
     const text = await output.innerText();
     expect(errors).toEqual([]);
@@ -159,7 +169,7 @@ async function undoLatest(browser: Browser) {
 }
 
 test('edited spreadsheets update what they were exported from, and undo restores it', async ({ browser }) => {
-    test.setTimeout(600_000);
+    test.setTimeout(1_200_000);
     const before = await php(HELPERS + `echo wp_json_encode(gd_state());`);
     // Change one caption and one Instance Type, and drop a column.
     const figure: number = await php(
@@ -195,7 +205,7 @@ test('edited spreadsheets update what they were exported from, and undo restores
 });
 
 test('new data for a figure redraws its chart and keeps the old file', async ({ browser }) => {
-    test.setTimeout(600_000);
+    test.setTimeout(1_200_000);
     const info = await php(
         HELPERS +
             `$fig = 0; foreach (get_posts(array('post_type' => 'figure', 'numberposts' => -1)) as $p) { if (false !== strpos((string) get_post_meta($p->ID, 'figure_interactive_arguments', true), 'Plotly line graph')) { $fig = $p->ID; break; } }

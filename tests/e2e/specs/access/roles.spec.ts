@@ -1,5 +1,7 @@
+import type { Page } from '@playwright/test';
 import { test, expect } from '../../fixtures/playground';
 import { isRefused, signIn } from '../../fixtures/actions';
+import { settle } from '../../fixtures/scene-page';
 
 /**
  * What each role can see and change (ROL-02 to ROL-05, ACC-04). The test site's Author
@@ -81,7 +83,6 @@ test.describe('an Author changing content of another instance', () => {
     });
 
     test('cannot replace the data file of a figure', async ({ site, php, tutorial }) => {
-        test.fail(true, 'B9: uploads check the nonce, but not whether the person may edit the Figure.');
         const figure = await tutorial('figure', 311);
         const before = await php(`return get_post_meta(${figure.id}, 'uploaded_path_csv', true);`);
         const author = await signIn(site, 'author');
@@ -99,7 +100,6 @@ test.describe('an Author changing content of another instance', () => {
     });
 
     test('cannot delete the standalone page of a figure', async ({ site, php, tutorial }) => {
-        test.fail(true, 'B9: deletions check the nonce, but not whether the person may edit the Figure.');
         const figure = await tutorial('figure', 311);
         const author = await signIn(site, 'author');
         const response = await author.request.post('/wp-admin/admin-ajax.php', {
@@ -111,22 +111,119 @@ test.describe('an Author changing content of another instance', () => {
     });
 
     for (const [type, id] of [['scene', 7], ['modal', 16], ['figure', 311]] as const) {
-        test(`cannot change a ${type}, by the form or by REST`, async ({ site, php, tutorial, allowPhpErrors }) => {
-            test.fail(true, 'B9: the limit is only applied when the edit screen opens, not when content is saved.');
+        test(`cannot change or delete a ${type}, whichever way they ask`, async ({ site, php, tutorial, allowPhpErrors }) => {
             // The form below leaves out most fields.
             allowPhpErrors([/Undefined array key/]);
             const post = await tutorial(type, id);
             const author = await signIn(site, 'author');
+            const state = () => php(`clean_post_cache(${post.id}); $p = get_post(${post.id}); return $p ? $p->post_status . ': ' . $p->post_title : 'gone';`);
+            const before = await state();
+            const headers = { 'X-WP-Nonce': await author.nonce('wp_rest') };
+            const address = `/wp-json/wp/v2/${type}/${post.id}`;
+
             await author.request.post('/wp-admin/post.php', {
                 form: { action: 'editpost', post_ID: String(post.id), post_type: type, post_title: 'Changed by the Author', _wpnonce: await author.nonce(`update-post_${post.id}`), [`${type}_nonce`]: await author.nonce(`save_${type}_fields`) },
                 maxRedirects: 0,
             });
-            const title = () => php(`clean_post_cache(${post.id}); return get_post(${post.id})->post_title;`);
-            const afterForm = await title();
-            await author.request.post(`/wp-json/wp/v2/${type}/${post.id}`, { headers: { 'X-WP-Nonce': await author.nonce('wp_rest') }, data: { title: 'Changed by REST' } });
-            const afterRest = await title();
+            expect(await state(), 'the edit form').toBe(before);
+
+            await author.request.post('/wp-admin/admin-ajax.php', {
+                form: { action: 'inline-save', post_ID: String(post.id), post_type: type, post_title: 'Changed by Quick Edit', _inline_edit: await author.nonce('inlineeditnonce'), _status: 'draft' },
+            });
+            expect(await state(), 'Quick Edit').toBe(before);
+
+            expect((await author.request.post(address, { headers, data: { title: 'Changed by REST' } })).status(), 'REST update').toBe(403);
+            expect((await author.request.delete(address, { headers })).status(), 'REST delete').toBe(403);
+            await author.request.get('/wp-admin/post.php', { params: { action: 'trash', post: String(post.id), _wpnonce: await author.nonce(`trash-post_${post.id}`) }, maxRedirects: 0 });
+            expect(await state(), 'REST and Trash').toBe(before);
+            // The refused form is kept for the Author's next edit screen, which would find most fields missing.
+            await php(`delete_transient('${type}_error_all_fields_user_' . get_user_by('login', 'author')->ID);`);
             await author.request.dispose();
-            expect([afterForm, afterRest]).toEqual([post.title, post.title]);
         });
     }
+
+    test('cannot move their own content there, even around the form', async ({ php, tutorial }) => {
+        const [theirs, mine] = [await tutorial('instance', 3), await tutorial('instance', 4)];
+        const [scene, modal] = [await tutorial('scene', 7), await tutorial('modal', 16)];
+        const kept = (who: string, type: string, values: object) =>
+            php(`
+                wp_set_current_user(get_user_by('login', '${who}')->ID);
+                $id = wp_insert_post(array('post_type' => '${type}', 'post_title' => 'Moving', 'post_status' => 'draft'));
+                $kept = apply_filters('exopite_sof_save_meta_options', json_decode('${JSON.stringify(values)}', true), 'test', $id);
+                wp_delete_post($id, true);
+                return array_keys($kept);`);
+        expect(await kept('author', 'scene', { scene_location: theirs.id, scene_tagline: 'x' })).toEqual(['scene_tagline']);
+        expect(await kept('author', 'modal', { modal_location: mine.id, modal_scene: scene.id })).toEqual(['modal_location']);
+        expect(await kept('author', 'figure', { location: mine.id, figure_scene: scene.id, figure_modal: modal.id })).toEqual(['location']);
+        expect(await kept('editor', 'figure', { location: theirs.id, figure_scene: scene.id, figure_modal: modal.id })).toHaveLength(3);
+    });
+});
+
+/** The limit must not get in the way of the work Authors are there for. */
+test.describe('an Author working in their own instance', () => {
+    /** Send the edit form and wait for the edit screen to come back. */
+    async function save(page: Page) {
+        await settle(page);
+        await page.locator('#publish').click();
+        await page.waitForURL(/post\.php\?post=\d+.*action=edit/, { timeout: 60_000 });
+    }
+
+    test('can change a scene, but not move it to another instance', async ({ authorPage: page, php, tutorial }) => {
+        const scene = await tutorial('scene', 10);
+        const [theirs, mine] = [await tutorial('instance', 3), await tutorial('instance', 4)];
+        const location = () => php(`wp_cache_flush(); return (int) get_post_meta(${scene.id}, 'scene_location', true);`);
+
+        await page.goto(scene.editUrl);
+        await page.locator('#title').fill('Renamed by the Author');
+        await save(page);
+        expect(await php(`clean_post_cache(${scene.id}); return get_post(${scene.id})->post_title;`)).toBe('Renamed by the Author');
+        expect(await location()).toBe(mine.id);
+
+        const select = page.locator('select[name="scene_location"]');
+        await expect(select.locator(`option[value="${theirs.id}"]`)).toHaveCount(0);
+        await select.evaluate((element: HTMLSelectElement, id) => element.add(new Option('Theirs', String(id), true, true)), theirs.id);
+        await save(page);
+        await expect(page.locator('body')).toContainText('must be an Instance that you are assigned to');
+        expect(await location()).toBe(mine.id);
+    });
+
+    test('can start a scene, correct it, and delete it', async ({ authorPage: page, php, tutorial }) => {
+        const mine = await tutorial('instance', 4);
+        const infographic: string = await php(`return get_post_meta(${(await tutorial('scene', 10)).id}, 'scene_infographic', true);`);
+        await page.goto('/wp-admin/post-new.php?post_type=scene');
+        await page.locator('#title').fill('Started by the Author');
+        // Without an infographic nothing but the title is saved, so the scene has no instance yet.
+        await page.locator('select[name="scene_location"]').selectOption(String(mine.id));
+        await save(page);
+        await expect(page.locator('body')).toContainText('The Infographic field cannot be left blank');
+        const id = Number(new URL(page.url()).searchParams.get('post'));
+        expect(await php(`return get_post_meta(${id}, 'scene_location', true);`)).toBe('');
+
+        await page.locator('select[name="scene_location"]').selectOption(String(mine.id));
+        await page.locator('input[name="scene_infographic"]').fill(infographic);
+        await save(page);
+        expect(await php(`wp_cache_flush(); return (int) get_post_meta(${id}, 'scene_location', true);`)).toBe(mine.id);
+
+        await page.goto('/wp-admin/edit.php?post_type=scene');
+        const row = page.locator(`#post-${id}`);
+        await row.hover();
+        await row.getByRole('link', { name: /Trash/ }).click();
+        await expect(row).toHaveCount(0);
+        expect(await php(`clean_post_cache(${id}); return get_post_status(${id});`)).toBe('trash');
+    });
+
+    test('can replace the data file of a figure', async ({ site, php }) => {
+        const id: number = await php(`
+            $id = wp_insert_post(array('post_type' => 'figure', 'post_title' => 'Of the Author', 'post_status' => 'publish'));
+            $mine = get_user_meta(get_user_by('login', 'author')->ID, 'assigned_instances', true);
+            update_post_meta($id, 'location', $mine[0]);
+            return $id;`);
+        const author = await signIn(site, 'author');
+        const response = await author.request.post('/wp-admin/admin-ajax.php', {
+            multipart: { action: 'custom_file_upload', figure_nonce: await author.nonce('save_figure_fields'), post_id: String(id), uploaded_file: { name: 'mine.csv', mimeType: 'text/csv', buffer: Buffer.from('x,y\n1,2\n') } },
+        });
+        expect(await isRefused(response)).toBe(false);
+        expect(await php(`wp_cache_flush(); return basename(get_post_meta(${id}, 'uploaded_path_csv', true));`)).toBe('mine.csv');
+        await author.request.dispose();
+    });
 });

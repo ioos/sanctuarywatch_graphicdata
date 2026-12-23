@@ -142,7 +142,17 @@ async function runImport(page: Page) {
     const output = page.locator('#graphic-data-transfer-import-output');
     await output.locator('button.button-primary').click();
     await output.locator('.notice-success').first().waitFor({ timeout: 300_000 });
-    await expect(output.getByText(/Standalone HTML built for \d+ Figures?\./)).toBeVisible({ timeout: 300_000 });
+    // Building many figures takes as long as the computer needs, so this gives
+    // up when it stops getting further rather than after a fixed time.
+    const built = output.getByText(/Standalone HTML built for \d+ Figures?\./);
+    const progress = () => page.locator('#graphic-data-transfer-import-progress').evaluate((bar: HTMLProgressElement) => `${bar.value} of ${bar.max}`);
+    let last = await progress();
+    for (let changed = Date.now(); !(await built.isVisible()); await page.waitForTimeout(500)) {
+        const now = await progress();
+        if (now !== last) changed = Date.now();
+        last = now;
+        if (Date.now() - changed > 120_000) throw new Error(`Building the standalone HTML stopped at ${now}.`);
+    }
     await expect(output.getByText(/could not be built/)).toHaveCount(0);
     return output;
 }
@@ -260,7 +270,7 @@ test('every edit-screen field is transferred or deliberately left out', async ()
 });
 
 test('whole Instances move from one site to another', async ({ browser }, testInfo) => {
-    test.setTimeout(600_000);
+    test.setTimeout(1_200_000);
     sourcePackage = testInfo.outputPath('source.zip');
     // The plugin's placeholder content is left out: each site has its own.
     const from = await openAdmin(browser, source);
@@ -568,7 +578,7 @@ function describeContent(suffix: string): string {
 }
 
 test('Instances exported as spreadsheets come back through a bulk import', async ({ browser }, testInfo) => {
-    test.setTimeout(600_000);
+    test.setTimeout(1_200_000);
     const file = testInfo.outputPath('spreadsheets.zip');
     const from = await openAdmin(browser, source);
     const page = from.page;

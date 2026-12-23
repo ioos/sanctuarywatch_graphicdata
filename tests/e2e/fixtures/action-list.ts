@@ -27,7 +27,6 @@ const file = (name: string, content: string) => ({ name, mimeType: 'application/
 const transfer = { nonce: 'graphic_data_content_transfer', allowed: 'admin', refused: ['subscriber', 'author'] } as const;
 const checker = { nonce: 'graphic_data_site_checker', nonceField: 'nonce', allowed: 'editor', refused: ['subscriber', 'author'] } as const;
 const analytics = { nonce: 'graphic-data-site-analytics', allowed: 'admin', refused: ['subscriber', 'author', 'editor'] } as const;
-const NO_PERMISSION_CHECK = 'B9: it checks the nonce, but not whether the person may edit the Figure.';
 
 export const ACTIONS: Action[] = [
     // The links to the edit screens in open modals.
@@ -44,10 +43,9 @@ export const ACTIONS: Action[] = [
         params: { post_id: '{figure}' },
         files: { uploaded_file: file('uploaded.csv', 'x,y\n1,2\n') },
         allowed: 'editor',
-        refused: ['subscriber'],
-        knownBug: NO_PERMISSION_CHECK,
+        refused: ['subscriber', 'author'],
     },
-    { name: 'custom_file_delete', nonce: 'save_figure_fields', nonceField: 'figure_nonce', params: { post_id: '{figure}', file_name: 'figure-{figure}.html' }, allowed: 'editor', refused: ['subscriber'], knownBug: NO_PERMISSION_CHECK },
+    { name: 'custom_file_delete', nonce: 'save_figure_fields', nonceField: 'figure_nonce', params: { post_id: '{figure}', file_name: 'figure-{figure}.html' }, allowed: 'editor', refused: ['subscriber', 'author'] },
     {
         name: 'scene_validate_slug',
         nonce: 'scene_validate_slug_nonce',
@@ -55,7 +53,6 @@ export const ACTIONS: Action[] = [
         params: { slug: 'overview', post_id: '0' },
         allowed: 'author',
         refused: ['subscriber'],
-        knownBug: 'B9: it checks the nonce, but not whether the person may edit Scenes.',
     },
     {
         name: 'scene_preview',

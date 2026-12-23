@@ -298,18 +298,19 @@ function isRunning(pid: number): boolean {
     }
 }
 
-/** A five-digit port nothing is listening on. */
+/**
+ * A free port with five digits, below the ones that systems hand out by
+ * themselves: those could be taken again before the server starts.
+ */
 export async function getFreePort(): Promise<number> {
     for (;;) {
-        const port = await new Promise<number>((resolve, reject) => {
+        const port = 10_000 + Math.floor(Math.random() * 20_000);
+        const free = await new Promise<boolean>((resolve) => {
             const server = net.createServer();
-            server.unref();
-            server.on('error', reject);
-            server.listen(0, '127.0.0.1', () => {
-                const { port: free } = server.address() as net.AddressInfo;
-                server.close(() => resolve(free));
-            });
+            server.on('error', () => resolve(false));
+            // On every address, as Playground does.
+            server.listen(port, () => server.close(() => resolve(true)));
         });
-        if (port >= 10_000) return port;
+        if (free) return port;
     }
 }

@@ -132,7 +132,7 @@ function graphic_data_figure_edit_link(): void {
 }
 
 /**
- * Return an edit URL only when both capabilities and instance access allow it.
+ * Return an edit URL only to people who may edit the post (Authors: only in their assigned instances).
  *
  * @param string $post_type The post type the requested post must have ('figure' or 'modal').
  * @return void
@@ -142,17 +142,6 @@ function graphic_data_send_post_edit_link( string $post_type ): void {
 	$post_id = isset( $_GET['post_id'] ) ? absint( $_GET['post_id'] ) : 0;
 	if ( get_post_type( $post_id ) !== $post_type || ! current_user_can( 'edit_post', $post_id ) ) {
 		wp_send_json_success( array( 'url' => '' ) );
-	}
-
-	$user = wp_get_current_user();
-	if ( in_array( 'author', $user->roles, true ) ) {
-		$instances    = get_user_meta( $user->ID, 'assigned_instances', true );
-		$location_key = 'modal' === $post_type ? 'modal_location' : 'location';
-		$location     = get_post_meta( $post_id, $location_key, true );
-		$instance     = is_numeric( $location ) ? absint( $location ) : 0;
-		if ( ! $instance || ! is_array( $instances ) || ! in_array( $instance, array_map( 'absint', $instances ), true ) ) {
-			wp_send_json_success( array( 'url' => '' ) );
-		}
 	}
 
 	$data = array( 'url' => get_edit_post_link( $post_id, 'raw' ) );
