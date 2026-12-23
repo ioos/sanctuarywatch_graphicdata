@@ -981,6 +981,36 @@ Search.appendIndex(
             "summary": "Restricts\u0020access\u0020to\u0020individual\u0020post\u0020edit\u0020screens\u0020for\u0020authors.",
             "url": "classes/Graphic-Data-Custom-Capabilities.html#method_restrict_editing"
         },                {
+            "fqsen": "\\Graphic_Data_Custom_Capabilities\u003A\u003Alimit_authors_to_assigned_instances\u0028\u0029",
+            "name": "limit_authors_to_assigned_instances",
+            "summary": "Refuses\u0020Authors\u0020the\u0020editing\u0020and\u0020deleting\u0020of\u0020content\u0020outside\u0020their\u0020assigned\u0020instances.",
+            "url": "classes/Graphic-Data-Custom-Capabilities.html#method_limit_authors_to_assigned_instances"
+        },                {
+            "fqsen": "\\Graphic_Data_Custom_Capabilities\u003A\u003Ais_limited_to_instances\u0028\u0029",
+            "name": "is_limited_to_instances",
+            "summary": "Whether\u0020a\u0020user\u0020is\u0020an\u0020Author,\u0020who\u0020may\u0020only\u0020change\u0020the\u0020content\u0020of\u0020assigned\u0020instances.",
+            "url": "classes/Graphic-Data-Custom-Capabilities.html#method_is_limited_to_instances"
+        },                {
+            "fqsen": "\\Graphic_Data_Custom_Capabilities\u003A\u003Auser_can_access_instance\u0028\u0029",
+            "name": "user_can_access_instance",
+            "summary": "Whether\u0020a\u0020user\u0027s\u0020instance\u0020assignments\u0020let\u0020them\u0020change\u0020an\u0020instance\u0027s\u0020content.",
+            "url": "classes/Graphic-Data-Custom-Capabilities.html#method_user_can_access_instance"
+        },                {
+            "fqsen": "\\Graphic_Data_Custom_Capabilities\u003A\u003Auser_can_access_post\u0028\u0029",
+            "name": "user_can_access_post",
+            "summary": "Whether\u0020a\u0020user\u0027s\u0020instance\u0020assignments\u0020let\u0020them\u0020change\u0020a\u0020post.",
+            "url": "classes/Graphic-Data-Custom-Capabilities.html#method_user_can_access_post"
+        },                {
+            "fqsen": "\\Graphic_Data_Custom_Capabilities\u003A\u003Aget_unassigned_fields\u0028\u0029",
+            "name": "get_unassigned_fields",
+            "summary": "Fields\u0020that\u0020place\u0020a\u0020scene,\u0020modal\u0020or\u0020figure\u0020in\u0020an\u0020instance\u0020the\u0020user\u0020may\u0020not\u0020change.",
+            "url": "classes/Graphic-Data-Custom-Capabilities.html#method_get_unassigned_fields"
+        },                {
+            "fqsen": "\\Graphic_Data_Custom_Capabilities\u003A\u003Adrop_unassigned_fields\u0028\u0029",
+            "name": "drop_unassigned_fields",
+            "summary": "Keeps\u0020Authors\u0020from\u0020moving\u0020content\u0020to\u0020an\u0020instance\u0020that\u0020is\u0020not\u0020theirs.",
+            "url": "classes/Graphic-Data-Custom-Capabilities.html#method_drop_unassigned_fields"
+        },                {
             "fqsen": "\\Graphic_Data_Custom_Capabilities\u003A\u003Aadd_admin_editor_custom_post_type_caps\u0028\u0029",
             "name": "add_admin_editor_custom_post_type_caps",
             "summary": "Grants\u0020administrator\u0020and\u0020editor\u0020roles\u0020full\u0020access\u0020to\u0020the\u0020scene,\u0020modal,\u0020and\u0020figure\u0020post\u0020types.",
@@ -3201,6 +3231,11 @@ Search.appendIndex(
             "summary": "Routes\u0020validation\u0020to\u0020the\u0020appropriate\u0020content\u0020type\u0020validator.",
             "url": "classes/Graphic-Data-Validation.html#method_master_validate"
         },                {
+            "fqsen": "\\Graphic_Data_Validation\u003A\u003Aget_assignment_errors\u0028\u0029",
+            "name": "get_assignment_errors",
+            "summary": "Errors\u0020for\u0020an\u0020instance,\u0020scene\u0020or\u0020icon\u0020chosen\u0020in\u0020a\u0020form\u0020that\u0020the\u0020current\nuser,\u0020an\u0020Author,\u0020is\u0020not\u0020assigned\u0020to.\u0020The\u0020form\u0027s\u0020menus\u0020only\u0020offer\u0020their\u0020own.",
+            "url": "classes/Graphic-Data-Validation.html#method_get_assignment_errors"
+        },                {
             "fqsen": "\\Graphic_Data_Validation\u003A\u003Aget_submitted_post_id\u0028\u0029",
             "name": "get_submitted_post_id",
             "summary": "ID\u0020of\u0020the\u0020post\u0020whose\u0020form\u0020was\u0020submitted.",
@@ -3533,7 +3568,7 @@ Search.appendIndex(
         },                {
             "fqsen": "\\graphic_data_send_post_edit_link\u0028\u0029",
             "name": "graphic_data_send_post_edit_link",
-            "summary": "Return\u0020an\u0020edit\u0020URL\u0020only\u0020when\u0020both\u0020capabilities\u0020and\u0020instance\u0020access\u0020allow\u0020it.",
+            "summary": "Return\u0020an\u0020edit\u0020URL\u0020only\u0020to\u0020people\u0020who\u0020may\u0020edit\u0020the\u0020post\u0020\u0028Authors\u003A\u0020only\u0020in\u0020their\u0020assigned\u0020instances\u0029.",
             "url": "namespaces/default.html#function_graphic_data_send_post_edit_link"
         },                {
             "fqsen": "\\Graphic_Data_Instance_Type",
