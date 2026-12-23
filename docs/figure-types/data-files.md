@@ -75,4 +75,26 @@ Uploads can be up to 300 MB, but keep files under 5 MB where you can. Large file
 
 ## Replacing data
 
-To update a figure with new data, upload the new file, check that the column choices still apply, then **preview and save** the figure. Charts are saved as they were drawn at the last save, so they don't change until you save again. Tables and maps read the file each time they're shown.
+To update a figure with new data, upload the new file, check that the column choices still apply, then **preview and save** the figure. Charts are saved as they were drawn at the last save, so they don't change until you save again, unless they have a live data URL (below). Tables and maps read the file each time they're shown.
+
+## Live data URL (line and bar charts)
+
+A line or bar chart can also read its data from a **live data URL**: a JSON file somewhere else on the web that is kept up to date by its producer. The chart then reads that file each time it is shown, in the figure preview and on the site, so new values appear without uploading the file again or saving the figure.
+
+1. Upload a copy of the file as usual. The editor needs it for the column choices, and it is shown whenever the live file can't be read.
+2. Choose the columns and settings as for any chart.
+3. Paste the file's address in **Live data URL (optional)**, below the chart settings, then **preview and save**.
+
+![The Live data URL field under a line chart's settings]({{ '/assets/images/figure-live-data-url.png' | relative_url }})
+
+The live file must:
+
+- be in the same JSON layout as above (a `data` object of columns) **with the same column names** as the uploaded file;
+- be served over `https://`;
+- allow other sites to read it (its server sends `Access-Control-Allow-Origin`; most data stores and GitHub Pages do).
+
+If the file can't be read, or has no `data` object, the chart shows the uploaded file and the browser console says why. Clear the field to go back to the uploaded file alone.
+
+For example, [Ocean Metrics](https://oceanmetrics.io/dashboards/) publishes one such file per sanctuary and indicator, updated daily, with a `settings.json` to paste in for the chart's settings: `https://storage.oceanmetrics.io/indicators/sanctuarywatch/ONMS_FKNMS/ONMS_FKNMS__erddap_dhw_5km_CRW_SST_mean/data.json` is sea surface temperature in the Florida Keys. The list of files is at `https://storage.oceanmetrics.io/indicators/sanctuarywatch/index.json`.
+
+A figure's [standalone pages]({{ '/sharing/' | relative_url }}) are still drawn from the data at the last save.

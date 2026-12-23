@@ -1,0 +1,85 @@
+{
+  "$schema": "https://playground.wordpress.net/blueprint-schema.json",
+  "landingPage": "/wp-admin/admin.php?page=graphic-data-settings&gd_playground_setup=1",
+  "preferredVersions": {
+    "php": "8.3",
+    "wp": "latest"
+  },
+  "steps": [
+    {
+      "step": "login",
+      "username": "admin"
+    },
+    {
+      "step": "setSiteOptions",
+      "options": {
+        "blogname": "Graphic Data demo (live data URL)"
+      }
+    },
+    {
+      "step": "installPlugin",
+      "pluginData": {
+        "resource": "wordpress.org/plugins",
+        "slug": "svg-support"
+      }
+    },
+    {
+      "step": "activatePlugin",
+      "pluginPath": "svg-support/svg-support.php"
+    },
+    {
+      "step": "installPlugin",
+      "pluginData": {
+        "resource": "url",
+        "url": "https://raw.githubusercontent.com/bbest/sanctuarywatch_graphicdata/refs/heads/live-data-url-playground/playground/graphic_data_plugin.zip"
+      }
+    },
+    {
+      "step": "activatePlugin",
+      "pluginPath": "graphic_data_plugin/graphic_data_plugin.php"
+    },
+    {
+      "step": "installTheme",
+      "themeData": {
+        "resource": "url",
+        "url": "https://raw.githubusercontent.com/bbest/sanctuarywatch_graphicdata/refs/heads/live-data-url-playground/playground/graphic_data_theme.zip"
+      }
+    },
+    {
+      "step": "activateTheme",
+      "themeFolderName": "graphic_data_theme"
+    },
+    {
+      "step": "writeFile",
+      "path": "/wordpress/wp-content/mu-plugins/gd-playground-overrides.php",
+      "data": "<?php\n/**\n * Playground-specific overrides for the Graphic Data plugin.\n *\n * This mu-plugin is written into Playground by blueprint.json and is NOT\n * shipped with the plugin. It disables behaviors that assume reliable\n * outbound HTTP, which Playground does not provide.\n *\n * The plugin's validators call check_url_is_accessible() via raw curl\n * during post save. In Playground, curl's output is routed through a\n * fetch-based network shim that strictly enforces HTTP semantics; the\n * shim throws on follow-redirect responses that real curl would happily\n * accept. The request then hangs and the browser falls back to its\n * generic \"this page might be temporarily down\" error.\n *\n * Until check_url_is_accessible() is converted to use wp_remote_head(),\n * we short-circuit it here so tutorial posts can be saved in Playground.\n */\nadd_filter('graphic_data_skip_url_accessibility_check', '__return_true');\n"
+    },
+    {
+      "step": "writeFile",
+      "path": "/wordpress/wp-content/mu-plugins/gd-playground-setup.php",
+      "data": "<?php\n/**\n * Playground-only: hides the Graphic Data settings page behind a loading screen\n * while the tutorial figures are built in the browser, then goes to the front page.\n *\n * Written into Playground by blueprint.json, whose landingPage is the settings page\n * with ?gd_playground_setup=1. The plugin's own tutorial-figures.js does the build and\n * reports it in the #graphic-data-tutorial-figures notice; this only watches that notice.\n */\nfunction gd_playground_setup_active() {\n\treturn is_admin()\n\t\t&& isset( $_GET['page'], $_GET['gd_playground_setup'] )\n\t\t&& 'graphic-data-settings' === $_GET['page'];\n}\n\nadd_action( 'admin_head', function () {\n\tif ( ! gd_playground_setup_active() ) {\n\t\treturn;\n\t}\n\t?>\n\t<style>\n\t\tbody { visibility: hidden; }\n\t\t#gd-setup-overlay { visibility: visible; position: fixed; inset: 0; z-index: 100000; background: #1b2735; color: #fff; display: flex; align-items: center; justify-content: center; font: 16px/1.5 -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif; text-align: center; }\n\t\t#gd-setup-overlay .gd-box { max-width: 32rem; padding: 2rem; }\n\t\t#gd-setup-overlay h1 { color: #fff; font-size: 1.6rem; font-weight: 400; margin: 0 0 1rem; }\n\t\t#gd-setup-overlay .gd-spinner { width: 40px; height: 40px; margin: 0 auto 1.5rem; border: 4px solid rgba(255,255,255,.25); border-top-color: #fff; border-radius: 50%; animation: gd-spin 1s linear infinite; }\n\t\t#gd-setup-overlay progress { width: 100%; height: 8px; margin: 1rem 0; }\n\t\t#gd-setup-overlay a { color: #ffb38a; }\n\t\t#gd-setup-overlay ul { text-align: left; font-size: .875rem; }\n\t\t@keyframes gd-spin { to { transform: rotate(360deg); } }\n\t</style>\n\t<?php\n} );\n\nadd_action( 'admin_footer', function () {\n\tif ( ! gd_playground_setup_active() ) {\n\t\treturn;\n\t}\n\t$home = esc_url( home_url( '/' ) );\n\t?>\n\t<div id=\"gd-setup-overlay\" role=\"status\" aria-live=\"polite\">\n\t\t<div class=\"gd-box\">\n\t\t\t<div class=\"gd-spinner\"></div>\n\t\t\t<h1>Setting up the Graphic Data demo</h1>\n\t\t\t<p class=\"gd-msg\">Building the example figures&hellip;</p>\n\t\t\t<progress value=\"0\" max=\"1\"></progress>\n\t\t</div>\n\t</div>\n\t<script>\n\t( function () {\n\t\tvar home = <?php echo wp_json_encode( $home ); ?>;\n\t\tvar overlay = document.getElementById( 'gd-setup-overlay' );\n\t\tvar msg = overlay.querySelector( '.gd-msg' );\n\t\tvar bar = overlay.querySelector( 'progress' );\n\t\tvar lastChange = Date.now();\n\t\tvar lastValue = -1;\n\n\t\tfunction stop( html ) {\n\t\t\toverlay.querySelector( '.gd-spinner' ).remove();\n\t\t\tbar.remove();\n\t\t\tmsg.innerHTML = html;\n\t\t}\n\n\t\tfunction check() {\n\t\t\tvar notice = document.getElementById( 'graphic-data-tutorial-figures' );\n\t\t\t// Nothing waiting to be built: the figures are already done.\n\t\t\tif ( ! notice || notice.classList.contains( 'notice-success' ) ) {\n\t\t\t\tmsg.textContent = 'Done. Opening the site…';\n\t\t\t\twindow.location.replace( home );\n\t\t\t\treturn;\n\t\t\t}\n\t\t\tif ( notice.classList.contains( 'notice-error' ) ) {\n\t\t\t\tvar list = notice.querySelector( 'ul' );\n\t\t\t\tstop( 'Some example figures could not be built and may not display.' +\n\t\t\t\t\t( list ? list.outerHTML : '' ) +\n\t\t\t\t\t'<p><a href=\"' + home + '\">Continue to the site</a></p>' );\n\t\t\t\treturn;\n\t\t\t}\n\t\t\tvar p = notice.querySelector( 'progress' );\n\t\t\tif ( p ) {\n\t\t\t\tif ( p.value !== lastValue ) {\n\t\t\t\t\tlastValue = p.value;\n\t\t\t\t\tlastChange = Date.now();\n\t\t\t\t}\n\t\t\t\tbar.max = p.max;\n\t\t\t\tbar.value = p.value;\n\t\t\t\tmsg.textContent = 'Building the example figures (' + p.value + ' of ' + p.max + ')…';\n\t\t\t}\n\t\t\t// Only offer a way out when the build has stopped moving for 90 s, and keep\n\t\t\t// watching: if it resumes and finishes, the site still opens on its own.\n\t\t\tvar stalled = overlay.querySelector( '.gd-stalled' );\n\t\t\tif ( Date.now() - lastChange > 90000 ) {\n\t\t\t\tif ( ! stalled ) {\n\t\t\t\t\tstalled = document.createElement( 'p' );\n\t\t\t\t\tstalled.className = 'gd-stalled';\n\t\t\t\t\tstalled.innerHTML = 'This is taking longer than expected. You can wait, or ' +\n\t\t\t\t\t\t'<a href=\"' + home + '\">continue to the site</a> (some figures may not display yet).';\n\t\t\t\t\toverlay.querySelector( '.gd-box' ).append( stalled );\n\t\t\t\t}\n\t\t\t} else if ( stalled ) {\n\t\t\t\tstalled.remove();\n\t\t\t}\n\t\t\tsetTimeout( check, 300 );\n\t\t}\n\t\tcheck();\n\t} )();\n\t</script>\n\t<?php\n} );\n"
+    },
+    {
+      "step": "setSiteOptions",
+      "options": {
+        "graphic_data_settings": {
+          "tutorial_content": true
+        },
+        "blogname": "Graphic Data demo (live data URL)"
+      }
+    },
+    {
+      "step": "runPHP",
+      "code": "<?php define('WP_USE_THEMES', false); require_once '/wordpress/wp-load.php'; do_action('plugins_loaded'); do_action('init'); try { if (!file_exists('/wordpress/wp-content/plugins/graphic_data_plugin/includes/admin-tutorial-content.php')) { update_option('blueprint_setup_notice', 'error: File admin-tutorial-content.php not found.'); } else { require_once '/wordpress/wp-content/plugins/graphic_data_plugin/includes/admin-tutorial-content.php'; if (class_exists('Graphic_Data_Tutorial_Content')) { $tutorial = new Graphic_Data_Tutorial_Content(); if (method_exists($tutorial, 'create_playground_tutorial_content')) { $tutorial->create_playground_tutorial_content(); update_option('blueprint_setup_notice', 'success'); } else { update_option('blueprint_setup_notice', 'error: Method create_playground_tutorial_content not found.'); } } else { update_option('blueprint_setup_notice', 'error: Class Graphic_Data_Tutorial_Content not found after require.'); } } } catch (Throwable $e) { update_option('blueprint_setup_notice', 'error: ' . $e->getMessage() . ' in ' . $e->getFile() . ' on line ' . $e->getLine()); } ?>"
+    },
+    {
+      "step": "runPHP",
+      "code": "<?php define('WP_USE_THEMES', false); require_once '/wordpress/wp-load.php'; $notice = get_option('blueprint_setup_notice', 'OPTION NOT SET'); file_put_contents('/wordpress/wp-content/blueprint-debug.txt', $notice); ?>"
+    },
+    {
+      "step": "writeFile",
+      "path": "/wordpress/wp-content/mu-plugins/blueprint-notice.php",
+      "data": "<?php add_action('wp_footer', function() { $notice = get_option('blueprint_setup_notice'); if (!$notice) return; $color = ($notice === 'success') ? '#00a32a' : '#d63638'; $message = ($notice === 'success') ? '<strong>Blueprint setup complete.</strong> Tutorial content created successfully.' : '<strong>Blueprint setup error:</strong> ' . esc_html(substr($notice, 7)); echo '<div style=\"position:fixed;bottom:0;left:0;right:0;background:' . $color . ';color:#fff;padding:12px 16px;font-family:sans-serif;font-size:14px;z-index:99999;\">' . $message . '</div>'; delete_option('blueprint_setup_notice'); });"
+    }
+  ]
+}

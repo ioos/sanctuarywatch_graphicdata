@@ -213,6 +213,107 @@ export async function fetchFigureUploadMetadata(figureID) {
 	return data;
 }
 
+/**
+ * The optional live data URL of a Plotly line or bar figure: the `DataURL`
+ * setting, when it is a full https URL. Empty otherwise.
+ *
+ * A figure with a live data URL reads its data from that URL each time it is
+ * shown, so a chart kept up to date elsewhere (for example a daily indicator
+ * file) stays current without uploading it again. The uploaded file is still
+ * required: it gives the editor the data columns, and it is the fallback when
+ * the URL cannot be read.
+ *
+ * @param {Object<string, string>} figureArguments The figure's settings as an object.
+ * @return {string} The URL, or an empty string.
+ */
+export function liveDataUrl(figureArguments) {
+	const value = String(figureArguments?.DataURL ?? '').trim();
+	if (!value) {
+		return '';
+	}
+	try {
+		const url = new URL(value);
+		return url.protocol === 'https:' ? url.href : '';
+	} catch {
+		return '';
+	}
+}
+
+/**
+ * Fetch the data of a Plotly line or bar figure: from its live data URL when it
+ * has one, else (or when that fails) from the file uploaded to this site.
+ *
+ * @param {Object<string, string>} figureArguments The figure's settings as an object.
+ * @param {number|string}          figureID        The figure's post ID.
+ * @return {Promise<{data: Object, metadata?: Object}>} The parsed data file.
+ */
+export async function fetchFigureData(figureArguments, figureID) {
+	const live = liveDataUrl(figureArguments);
+	if (live) {
+		try {
+			// The file can change at the same URL, so always check with its server.
+			const response = await fetch(live, { cache: 'no-cache' });
+			if (!response.ok) {
+				throw new Error(`${response.status} ${response.statusText}`);
+			}
+			const json = await response.json();
+			if (!json || typeof json.data !== 'object') {
+				throw new Error('the file has no "data" object');
+			}
+			return json;
+		} catch (error) {
+			console.warn(
+				`Live data URL could not be read (${live}): ${error.message}. Showing the uploaded file instead.`
+			);
+		}
+	}
+	const meta = await fetchFigureUploadMetadata(figureID);
+	const path = '/wp-content' + meta.uploaded_path_json.split('wp-content')[1];
+	const response = await fetch(window.location.origin + path);
+	if (!response.ok) {
+		throw new Error('Network response was not ok');
+	}
+	return response.json();
+}
+
+/**
+ * The "Live data URL" row of the line and bar settings form.
+ *
+ * @return {HTMLDivElement} The row, with its input named like the other settings.
+ */
+export function liveDataUrlField() {
+	const row = document.createElement('div');
+	row.classList.add('row', 'fieldPadding');
+	const column1 = document.createElement('div');
+	column1.classList.add('col-3');
+	const column2 = document.createElement('div');
+	column2.classList.add('col');
+
+	const label = document.createElement('label');
+	label.htmlFor = 'DataURL';
+	label.textContent = 'Live data URL (optional)';
+	const input = document.createElement('input');
+	input.type = 'url';
+	input.id = 'DataURL';
+	input.name = 'plotFields';
+	input.placeholder = 'https://…/data.json';
+	input.style.width = '100%';
+	input.value = fillFormFieldValues(input.id) ?? '';
+	input.addEventListener('change', function () {
+		input.value = input.value.trim();
+		logFormFieldValues();
+	});
+	const help = document.createElement('p');
+	help.classList.add('description');
+	help.textContent =
+		'A JSON file in the same layout as the uploaded file, with the same columns, read each time the figure is shown (https only; its server must allow other sites to read it). The uploaded file is shown if it cannot be read.';
+
+	column1.appendChild(label);
+	column2.append(input, help);
+	row.append(column1, column2);
+	return row;
+}
+
 // Needed to ensure Plotly is only loaded once
 export let plotlyScriptPromise = null;
 
