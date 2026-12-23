@@ -1,6 +1,7 @@
 import { test as base, expect, type Browser, type BrowserContextOptions, type Page } from '@playwright/test';
 import { openSites, startSite, type PlaygroundSite } from './golden-site';
 import { useSavedNetwork } from './network';
+import { ScenePage, type Layout } from './scene-page';
 
 export { expect };
 export type { PlaygroundSite };
@@ -27,6 +28,8 @@ type TestFixtures = {
     tutorial: (type: 'instance' | 'scene' | 'modal' | 'figure' | 'about', tutorialId: number) => Promise<TutorialPost>;
     /** Signed out, as a visitor sees the site. */
     visitorPage: Page;
+    /** Scenes and modals, on `visitorPage`. */
+    scene: ScenePage;
     adminPage: Page;
     editorPage: Page;
     authorPage: Page;
@@ -140,6 +143,10 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
             }
         });
     },
+    scene: async ({ visitorPage }, use, testInfo) => {
+        const layout = testInfo.project.name;
+        await use(new ScenePage(visitorPage, layout === 'phone' || layout === 'tablet' ? (layout satisfies Layout) : 'desktop'));
+    },
     adminPage: async ({ browser, serverUrl, allowed }, use) => {
         await withPage(browser, serverUrl, allowed.js, 'admin', use);
     },
@@ -160,20 +167,24 @@ async function withPage(
     use: (page: Page) => Promise<void>,
 ): Promise<void> {
     const context = await browser.newContext({ baseURL: serverUrl });
-    const page = await context.newPage();
+    // On the context, so that tabs the page opens count too. A failed request
+    // of the page is a console error as well.
     const errors: string[] = [];
-    page.on('console', (message) => {
+    context.on('console', (message) => {
         if (message.type() !== 'error') return;
         const { url } = message.location();
-        errors.push(`console.error: ${message.text()}${url ? ` (${url})` : ''}`);
+        errors.push(`console.error: ${message.text()}${url ? ` (${url})` : ''} on ${message.page()?.url()}`);
     });
-    page.on('pageerror', (error) => errors.push(`pageerror: ${error.message}`));
+    context.on('weberror', (error) => errors.push(`pageerror: ${error.error().message} on ${error.page()?.url()}`));
+    const page = await context.newPage();
 
     if (role) await login(page, serverUrl, role);
     await use(page);
 
+    // Closing cuts off whatever is still loading, which logs errors too.
+    const until = errors.length;
     await context.close();
-    const unexpected = errors.filter((error) => !allowed.some((pattern) => pattern.test(error)));
+    const unexpected = errors.slice(0, until).filter((error) => !allowed.some((pattern) => pattern.test(error)));
     if (unexpected.length) {
         throw new Error(`The page had ${unexpected.length} JavaScript error(s):\n${unexpected.join('\n')}`);
     }

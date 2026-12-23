@@ -9,13 +9,14 @@ import { fileURLToPath } from 'node:url';
  *
  * Pages load Plotly, Leaflet, Bootstrap and others from CDNs. The first
  * request for each file goes to the internet and is saved in .cache/cdn; from
- * then on it comes from there. Map tiles are replaced by a blank image and
- * analytics by an empty script. GD_LIVE_NETWORK=1 turns all of this off.
+ * then on it comes from there. Map tiles are replaced by a blank image,
+ * analytics by an empty script and embedded CodePens by an empty page. GD_LIVE_NETWORK=1 turns all of this off.
  */
 const CACHE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '.cache', 'cdn');
 
 const TILE = /\/tile\/\d+\/\d+\/\d+|\/\d+\/\d+\/\d+(@2x)?\.(png|jpe?g|webp)/;
 const ANALYTICS = /(^|\.)(googletagmanager|google-analytics)\.com$/;
+const EMBED = /(^|\.)codepen\.io$/;
 const BLANK_PNG = Buffer.from(
     'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
     'base64',
@@ -35,6 +36,10 @@ async function respond(route: Route): Promise<void> {
     if (ANALYTICS.test(url.hostname)) {
         return route.fulfill({ contentType: 'text/javascript', body: '' });
     }
+    // CodePen turns automated browsers away.
+    if (EMBED.test(url.hostname) && request.resourceType() === 'document') {
+        return route.fulfill({ contentType: 'text/html', body: '<!doctype html><title>CodePen</title>' });
+    }
     if (TILE.test(url.pathname)) {
         return route.fulfill({ contentType: 'image/png', headers: { 'access-control-allow-origin': '*' }, body: BLANK_PNG });
     }
@@ -46,7 +51,7 @@ async function respond(route: Route): Promise<void> {
         return route.fulfill({ headers, body: fs.readFileSync(file) });
     }
     try {
-        const response = await route.fetch({ timeout: 30_000 });
+        const response = await route.fetch({ timeout: 30_000, maxRetries: 2 });
         const body = await response.body();
         // The body is already decoded, so these no longer describe it.
         const { 'content-encoding': _encoding, 'content-length': _length, ...headers } = response.headers();

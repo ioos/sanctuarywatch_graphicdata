@@ -226,7 +226,9 @@ if ( ! class_exists( 'Exopite_Simple_Options_Framework_Sanitize' ) ) {
 					 * $value = esc_textarea( $value );
 					 * $value = wp_kses_post( $value );
 					 */
-					$value = stripslashes( $value );
+					// Saved exactly as written. Values reach the sanitizer unslashed (see
+					// Exopite_Simple_Options_Framework::save()), so stripslashes() here would
+					// remove backslashes the author typed, such as the one in "\n".
 					break;
 
 				case 'switcher':

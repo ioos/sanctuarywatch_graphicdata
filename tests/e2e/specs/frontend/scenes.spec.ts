@@ -1,0 +1,242 @@
+import { test, expect } from '../../fixtures/playground';
+import { MODAL_ICONS, toggleAccordion } from '../../fixtures/scene-page';
+
+/**
+ * The scene itself (TEST-PLAN.md, N2), for each of the tutorial's scenes, on
+ * a computer, a phone and a tablet.
+ */
+
+const SCENES = [
+	{ id: 6, name: 'Overview', toc: 'list', fullScreen: true, text: 'off' },
+	{ id: 7, name: 'Default', toc: 'list', fullScreen: false, text: 'none' },
+	{ id: 8, name: 'Table', toc: 'list', fullScreen: false, text: 'none' },
+	{ id: 9, name: 'Space', toc: 'list', fullScreen: true, text: 'off' },
+	{ id: 10, name: 'Space Base', toc: 'sectioned_list', fullScreen: true, text: 'on' },
+	{ id: 11, name: 'Space Dome', toc: 'accordion', fullScreen: true, text: 'on' },
+] as const;
+
+const TITLES = ['Bar Chart', 'Code Block', 'External Link', 'Image', 'Image Gallery', 'Line Chart', 'Map', 'Page', 'Slider', 'Table', 'Video'];
+const FIRST_SECTION = ['Bar Chart', 'Code Block', 'Image', 'Image Gallery', 'Map', 'Page'];
+const SECOND_SECTION = ['External Link', 'Line Chart', 'Slider', 'Table', 'Video'];
+const OVERVIEW = ['Example Scene 1 (Default)', 'Example Scene 2 (Table)', 'Example Scene 3 (Space)'];
+
+for (const { id, name, toc, fullScreen, text } of SCENES) {
+	test(`${name}: every icon is there and in the list`, async ({ scene, tutorial }, testInfo) => {
+		await scene.open((await tutorial('scene', id)).url);
+		const { page } = scene;
+		const titles: readonly string[] = id === 6 ? OVERVIEW : TITLES;
+
+		if (testInfo.project.name === 'phone') {
+			const tiles = page.locator('div.container-fluid [id$="-container"]:has(> svg)');
+			await expect(tiles).toHaveCount(titles.length);
+			const captions = await tiles.evaluateAll((all) => all.map((tile) => (tile.lastElementChild as HTMLElement).textContent!.trim()));
+			// In sections, the order is within each section.
+			expect([...captions].sort()).toEqual([...titles].sort());
+			const sections = page.locator('.accordion-header[data-target]');
+			await expect(sections).toHaveText(toc === 'list' ? [] : [/First Section/, /Second Section/]);
+			return;
+		}
+
+		const { toc: list } = scene;
+		if (toc === 'list') {
+			await expect(list.locator('li')).toHaveText([...titles]);
+		} else {
+			await expect(list.locator('ul[id="1"] li')).toHaveText(FIRST_SECTION);
+			await expect(list.locator('ul[id="2"] li')).toHaveText(SECOND_SECTION);
+			// The "No Section" group is only for icons without one.
+			await expect(list.locator('ul[id="None"] li')).toHaveCount(0);
+			await expect(list.getByText('No Section')).toHaveCount(0);
+		}
+		if (toc === 'accordion') {
+			const first = list.getByRole('button', { name: 'First Section' });
+			await expect(scene.listItem('Image')).toBeHidden();
+			await toggleAccordion(first);
+			await expect(scene.listItem('Image')).toBeVisible();
+			await toggleAccordion(first);
+			await expect(scene.listItem('Image')).toBeHidden();
+		}
+
+		await expect(page.locator('#svg1').getByText('Full Screen', { exact: true })).toHaveCount(fullScreen ? 1 : 0);
+		await expect(page.locator('#svg1').getByText(/^(Show|Hide) Text$/)).toHaveText(text === 'none' ? [] : [text === 'on' ? 'Hide Text' : 'Show Text']);
+	});
+
+	test(`${name}: the icon without content is dimmed and does nothing`, async ({ scene, tutorial }, testInfo) => {
+		test.skip(id === 6 || testInfo.project.name === 'phone', 'No such icon.');
+		await scene.open((await tutorial('scene', id)).url);
+		const icon = scene.icon('Nothing');
+		await expect(icon).toHaveCSS('opacity', '0.25');
+		await expect(scene.icon('Image')).toHaveCSS('opacity', '1');
+		const url = scene.page.url();
+		await icon.dispatchEvent('click');
+		await icon.dispatchEvent('mouseenter');
+		await expect(scene.page.getByText('Not currently available')).toBeVisible();
+		await expect(scene.modal).toBeHidden();
+		expect(scene.page.url()).toBe(url);
+	});
+}
+
+test('pointing at an icon or its list entry highlights the icon', async ({ scene, tutorial }, testInfo) => {
+	test.skip(testInfo.project.name !== 'desktop', 'Needs a mouse.');
+	const stroke = (name: string) => scene.icon(name).evaluate((icon) => (icon.querySelector('*') as SVGElement).style.stroke);
+
+	// One colour for the scene, and one for each section.
+	for (const [id, icon, title, color] of [[7, 'Image', 'Image', null], [10, 'Image', 'Image', 'rgb(255, 17, 0)'], [10, 'Table', 'Table', 'rgb(34, 0, 255)']] as const) {
+		await scene.open((await tutorial('scene', id)).url);
+		expect(await stroke(icon)).toBe('');
+		await scene.listItem(title).hover();
+		await expect.poll(() => stroke(icon)).not.toBe('');
+		if (color) expect(await stroke(icon)).toBe(color);
+		await scene.page.mouse.move(0, 0);
+		await expect.poll(() => stroke(icon)).toBe('');
+
+		await scene.icon(icon).dispatchEvent('mouseover');
+		await expect(scene.page.locator('#hoverKeyTooltip')).toHaveText(title);
+		expect(await stroke(icon)).not.toBe('');
+		await scene.icon(icon).dispatchEvent('mouseout');
+		await expect(scene.page.locator('#hoverKeyTooltip')).toHaveCount(0);
+	}
+});
+
+test('the text button hides and shows the text', async ({ scene, tutorial }, testInfo) => {
+	test.skip(testInfo.project.name === 'phone', 'Phones have no such button.');
+	await scene.open((await tutorial('scene', 10)).url);
+	const text = scene.page.locator('#svg1 g#text');
+	await expect(text).toHaveCSS('display', 'inline');
+	await scene.page.locator('#svg1').getByText('Hide Text').click();
+	await expect(text).toHaveCSS('display', 'none');
+	await scene.page.locator('#svg1').getByText('Show Text').click();
+	await expect(text).toHaveCSS('display', 'inline');
+});
+
+test('the text button shows text that starts hidden', async ({ scene, tutorial }, testInfo) => {
+	test.skip(testInfo.project.name === 'phone', 'Phones have no such button.');
+	test.fail(true, 'B12: the first click on Show Text does nothing.');
+	await scene.open((await tutorial('scene', 9)).url);
+	const text = scene.page.locator('#svg1 g#text');
+	await expect(text).toHaveCSS('display', 'none');
+	await scene.page.locator('#svg1').getByText('Show Text').click();
+	await expect(text).toHaveCSS('display', 'inline', { timeout: 2_000 });
+	await expect(scene.page.locator('#svg1').getByText('Hide Text')).toBeVisible();
+});
+
+test('full screen shows the scene, with its modals, and ends', async ({ scene, tutorial }, testInfo) => {
+	test.skip(testInfo.project.name === 'phone', 'Phones have no such button.');
+	await scene.open((await tutorial('scene', 9)).url);
+	const element = () => scene.page.evaluate(() => document.fullscreenElement?.id ?? null);
+	await scene.page.locator('#svg1').getByText('Full Screen').click();
+	await expect.poll(element).toBe('svg1');
+	await scene.openModal('Image');
+	await scene.close();
+	await scene.page.locator('#svg1').getByText('Exit', { exact: true }).click();
+	await expect.poll(element).toBeNull();
+	await expect(scene.page.locator('#svg1').getByText('Full Screen')).toBeVisible();
+});
+
+test('the tagline, links and media of a scene', async ({ scene, tutorial }, testInfo) => {
+	await scene.open((await tutorial('scene', 7)).url);
+	const { page } = scene;
+	const container = page.locator('#title-container');
+	if (testInfo.project.name === 'phone') {
+		await container.getByRole('button', { name: 'Tagline' }).tap();
+	}
+	await expect(container.locator('p').first()).toBeVisible();
+	for (const button of ['More Info', 'Media']) {
+		await toggleAccordion(container.getByRole('button', { name: button }));
+		const links = container.locator('.accordion-collapse.show a').filter({ visible: true });
+		await expect(links.first()).toBeVisible();
+		for (const link of await links.all()) {
+			expect(await link.getAttribute('href'), button).toMatch(/^https?:\/\/./);
+			expect((await link.textContent())?.trim(), button).not.toBe('');
+			// As the setting says, tested below.
+			expect(await link.getAttribute('target'), button).toBeNull();
+		}
+		await toggleAccordion(container.getByRole('button', { name: button }));
+		await expect(links).toHaveCount(0);
+	}
+});
+
+test('links open in a new tab if the setting says so', async ({ scene, tutorial, php }, testInfo) => {
+	test.skip(testInfo.project.name !== 'desktop', 'The same for every device.');
+	const set = (on: boolean) => php(`$options = (array) get_option('graphic_data_settings'); $options['links_new_tab_by_default'] = ${on}; update_option('graphic_data_settings', $options);`);
+	await set(true);
+	await scene.open((await tutorial('scene', 7)).url);
+	const container = scene.page.locator('#title-container');
+	for (const button of ['More Info', 'Media']) {
+		await toggleAccordion(container.getByRole('button', { name: button }));
+		const links = container.locator('.accordion-collapse.show a').filter({ visible: true });
+		for (const link of await links.all()) await expect(link).toHaveAttribute('target', '_blank');
+		await toggleAccordion(container.getByRole('button', { name: button }));
+	}
+	await set(false);
+});
+
+test('icons lead to a modal, a page, a scene or another site', async ({ scene, tutorial }) => {
+	const { page } = scene;
+	const { url } = await tutorial('scene', 7);
+	await page.route('https://ioos.github.io/**', (route) => route.fulfill({ contentType: 'text/html', body: '<h1>Another site</h1>' }));
+
+	await scene.open(url);
+	await scene.activate('Page');
+	await expect(page).toHaveURL(/\/example-instance-1\/example-page-1\/$/);
+
+	await scene.open(url);
+	await scene.activate('External-Link');
+	await expect(page).toHaveURL('https://ioos.github.io/sanctuarywatch_graphicdata/');
+
+	await scene.open((await tutorial('scene', 6)).url);
+	await scene.activate('Table');
+	await expect(page).toHaveURL((await tutorial('scene', 8)).url);
+	await scene.ready();
+});
+
+for (const { id, name } of SCENES.slice(1)) {
+	test(`${name}: every icon opens its modal`, async ({ scene, tutorial }) => {
+		test.slow();
+		await scene.open((await tutorial('scene', id)).url);
+		for (const icon of Object.keys(MODAL_ICONS) as (keyof typeof MODAL_ICONS)[]) {
+			await scene.openModal(icon);
+			await scene.close();
+		}
+	});
+}
+
+test('View Full Scene shows the whole picture on a phone', async ({ scene, tutorial }, testInfo) => {
+	test.skip(testInfo.project.name !== 'phone', 'Only phones have this button.');
+	for (const { id } of SCENES) {
+		await scene.open((await tutorial('scene', id)).url);
+		const dialog = scene.page.locator('#mobileModal');
+		await expect(dialog).toBeHidden();
+		await scene.page.getByRole('button', { name: 'View Full Scene' }).tap();
+		await expect(dialog.locator('svg').first()).toBeVisible();
+		expect((await dialog.locator('svg').first().boundingBox())!.height).toBeGreaterThan(100);
+		await dialog.locator('#close1').tap();
+		await expect(dialog).toBeHidden();
+	}
+});
+
+test('turning a phone keeps one tile for each icon', async ({ scene, tutorial }, testInfo) => {
+	test.skip(testInfo.project.name !== 'phone', 'Only phones have tiles.');
+	const { page } = scene;
+	const { width, height } = page.viewportSize()!;
+	const tiles = page.locator('div.container-fluid [id$="-container"]:has(> svg)');
+	for (const id of [7, 10]) {
+		await scene.open((await tutorial('scene', id)).url);
+		for (const size of [{ width: height, height: width }, { width, height }]) {
+			await page.setViewportSize(size);
+			await expect(tiles).toHaveCount(TITLES.length);
+		}
+		await scene.openModal('Image');
+	}
+});
+
+test('resizing the window keeps the scene in order', async ({ scene, tutorial }, testInfo) => {
+	test.skip(testInfo.project.name !== 'desktop', 'Only windows on a computer are resized.');
+	await scene.open((await tutorial('scene', 7)).url);
+	for (const width of [900, 500, 1440]) {
+		await scene.page.setViewportSize({ width, height: 900 });
+		await expect(scene.page.locator('#svg1 > svg')).toHaveCount(1);
+		await expect(scene.toc.locator('li')).toHaveText(TITLES);
+	}
+	await scene.openModal('Image');
+	await expect(scene.modal.locator('#myTab button[role="tab"]')).toHaveCount(2);
+});

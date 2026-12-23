@@ -1141,6 +1141,12 @@ if ( ! class_exists( 'Exopite_Simple_Options_Framework' ) ) :
 
 				if ( $posted_data === null ) return;
 
+				// $_POST is slashed by WordPress. Sanitizers such as wp_kses_post() must see the
+				// real value: on slashed HTML, kses reads href=\"https://...\" as an unquoted
+				// attribute with the protocol \"https, strips "https:" as disallowed and saves the
+				// quotes as &quot;. The values are slashed again just before update_post_meta().
+				$posted_data = wp_unslash( $posted_data );
+
 				// Stop WP from clearing custom fields on autosave
 				if ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) {
 					return null;
@@ -1232,15 +1238,17 @@ if ( ! class_exists( 'Exopite_Simple_Options_Framework' ) ) :
 					$valid = apply_filters( 'exopite_sof_save_meta_options', $section_fields_with_values, $this->unique, $post_id );
 					do_action( 'exopite_sof_do_save_meta_options', $section_fields_with_values, $this->unique, $post_id );
 
+					// update_post_meta() unslashes its value; slash it so backslashes in the
+					// sanitized values are kept.
 					if ( $this->is_options_simple() ) {
 
 						foreach ( $valid as $key => $value ) {
 
-							update_post_meta( $post_id, $key, $value );
+							update_post_meta( $post_id, $key, wp_slash( $value ) );
 
 						}
 					} else {
-						update_post_meta( $post_id, $this->unique, $valid );
+						update_post_meta( $post_id, $this->unique, wp_slash( $valid ) );
 					}
 
 				}

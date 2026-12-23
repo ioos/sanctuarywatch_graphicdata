@@ -113,7 +113,7 @@ jobs:
           exit $stale
 
   e2e:
-    name: Playwright (PHP ${{ matrix.php }}, WordPress ${{ matrix.wp }})
+    name: Playwright (PHP ${{ matrix.version.php }}, WordPress ${{ matrix.version.wp }}, part ${{ matrix.part }} of 3)
     # Not ubuntu-latest: Playwright can't install its browsers on a new Ubuntu
     # until a later version of Playwright supports it.
     runs-on: ubuntu-24.04
@@ -123,14 +123,16 @@ jobs:
       # Show the failures of every version, rather than stop at the first.
       fail-fast: false
       matrix:
-        include: ${{ fromJSON((github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && '[{"php":"8.3","wp":"6.8"},{"php":"7.4","wp":"6.8"},{"php":"8.4","wp":"latest"}]' || '[{"php":"8.3","wp":"6.8"}]') }}
+        version: ${{ fromJSON((github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && '[{"php":"8.3","wp":"6.8"},{"php":"7.4","wp":"6.8"},{"php":"8.4","wp":"latest"}]' || '[{"php":"8.3","wp":"6.8"}]') }}
+        # Each part runs a third of the spec files, on its own test site.
+        part: [1, 2, 3]
 
     defaults:
       run:
         working-directory: tests/e2e
     env:
-      GD_PHP: ${{ matrix.php }}
-      GD_WP: ${{ matrix.wp }}
+      GD_PHP: ${{ matrix.version.php }}
+      GD_WP: ${{ matrix.version.wp }}
 
     steps:
       - name: Checkout code
@@ -154,20 +156,28 @@ jobs:
 
       # Plotly, Leaflet and other files the pages load from CDNs. The test
       # site itself is always built anew.
-      - name: Cache CDN files
-        uses: actions/cache@v5
+      - name: Restore CDN files
+        uses: actions/cache/restore@v5
         with:
           path: tests/e2e/.cache/cdn
-          key: e2e-cdn-${{ github.run_id }}-${{ matrix.wp }}
+          key: e2e-cdn-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.version.wp }}-${{ matrix.part }}
           restore-keys: e2e-cdn-
 
       - name: Run the tests
-        run: npm test
+        run: npm test -- --shard=${{ matrix.part }}/3
+
+      # Also when tests failed, so that the next run has them.
+      - name: Save CDN files
+        if: ${{ !cancelled() }}
+        uses: actions/cache/save@v5
+        with:
+          path: tests/e2e/.cache/cdn
+          key: e2e-cdn-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.version.wp }}-${{ matrix.part }}
 
       - name: Upload the report
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v6
         with:
-          name: playwright-report-php${{ matrix.php }}-wp${{ matrix.wp }}
+          name: playwright-report-php${{ matrix.version.php }}-wp${{ matrix.version.wp }}-part${{ matrix.part }}
           path: tests/e2e/playwright-report/
           retention-days: 14

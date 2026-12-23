@@ -62,7 +62,7 @@
     },
     {
       "step": "runPHP",
-      "code": "<?php require_once '/wordpress/wp-load.php'; foreach (array('editor', 'author', 'subscriber') as $role) { wp_insert_user(array('user_login' => $role, 'user_pass' => 'password', 'user_email' => $role . '@example.test', 'role' => $role)); } ?>"
+      "code": "<?php require_once '/wordpress/wp-load.php'; foreach (array('editor', 'author', 'subscriber') as $role) { wp_insert_user(array('user_login' => $role, 'user_pass' => 'password', 'user_email' => $role . '@example.test', 'role' => $role)); } $instances = get_posts(array('post_type' => 'instance', 'numberposts' => 1, 'fields' => 'ids', 'meta_key' => 'tutorial_id', 'meta_value' => 4)); if ($instances) { update_user_meta(get_user_by('login', 'author')->ID, 'assigned_instances', $instances); } ?>"
     }
   ]
 }
