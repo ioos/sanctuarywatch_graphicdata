@@ -450,7 +450,7 @@ aiming to extend the functionality of WordPress themes without modifying core fi
     <span>
                                 &nbsp;: void    </span>
 </dt>
-<dd>Enqueues the theme&#039;s main stylesheet.</dd>
+<dd>Enqueues the theme&#039;s main stylesheet, after Bootstrap&#039;s, which it builds on.</dd>
 
             <dt class="phpdocumentor-table-of-contents__entry -function -">
     <a class="" href="namespaces/default.html#function_graphic_data_enqueue_bootstrap">graphic_data_enqueue_bootstrap()</a>
@@ -1373,18 +1373,20 @@ throughout the theme.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="themes/graphic_data_theme/functions.php"><a href="files/themes-graphic-data-theme-functions.html"><abbr title="themes/graphic_data_theme/functions.php">functions.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">448</span>
+    <span class="phpdocumentor-element-found-in__line">451</span>
 
     </aside>
 
-        <p class="phpdocumentor-summary">Enqueues the theme&#039;s main stylesheet.</p>
+        <p class="phpdocumentor-summary">Enqueues the theme&#039;s main stylesheet, after Bootstrap&#039;s, which it builds on.</p>
 
     
     <code class="phpdocumentor-code phpdocumentor-signature ">
     <span class="phpdocumentor-signature__visibility"></span>
                     <span class="phpdocumentor-signature__name">graphic_data_enqueue_main_css</span><span>(</span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">void</span></code>
 
-        <section class="phpdocumentor-description"><p>This function utilizes <code class="prettyprint">wp_enqueue_style</code> to register the theme's main
+        <section class="phpdocumentor-description"><p>Bootstrap is not imported in style.css, because the page editor would look for
+it at an address relative to the editor instead of the theme.</p>
+<p>This function utilizes <code class="prettyprint">wp_enqueue_style</code> to register the theme's main
 stylesheet using the current theme's stylesheet URI. Used to ensure
 that the main stylesheet is properly added to the HTML output of the WordPress theme.</p>
 </section>
@@ -1403,7 +1405,7 @@ that the main stylesheet is properly added to the HTML output of the WordPress t
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="themes/graphic_data_theme/functions.php"><a href="files/themes-graphic-data-theme-functions.html"><abbr title="themes/graphic_data_theme/functions.php">functions.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">461</span>
+    <span class="phpdocumentor-element-found-in__line">465</span>
 
     </aside>
 
@@ -1431,7 +1433,7 @@ that the main stylesheet is properly added to the HTML output of the WordPress t
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="themes/graphic_data_theme/functions.php"><a href="files/themes-graphic-data-theme-functions.html"><abbr title="themes/graphic_data_theme/functions.php">functions.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">483</span>
+    <span class="phpdocumentor-element-found-in__line">487</span>
 
     </aside>
 
@@ -1474,7 +1476,7 @@ for interacting with the WordPress REST API.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="themes/graphic_data_theme/functions.php"><a href="files/themes-graphic-data-theme-functions.html"><abbr title="themes/graphic_data_theme/functions.php">functions.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">504</span>
+    <span class="phpdocumentor-element-found-in__line">508</span>
 
     </aside>
 
@@ -1519,7 +1521,7 @@ set as the site icon.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="themes/graphic_data_theme/functions.php"><a href="files/themes-graphic-data-theme-functions.html"><abbr title="themes/graphic_data_theme/functions.php">functions.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">570</span>
+    <span class="phpdocumentor-element-found-in__line">574</span>
 
     </aside>
 
@@ -1548,7 +1550,7 @@ block support flags plus a page.php template that calls the_content().</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="themes/graphic_data_theme/functions.php"><a href="files/themes-graphic-data-theme-functions.html"><abbr title="themes/graphic_data_theme/functions.php">functions.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">589</span>
+    <span class="phpdocumentor-element-found-in__line">593</span>
 
     </aside>
 
@@ -1600,7 +1602,7 @@ block support flags plus a page.php template that calls the_content().</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="themes/graphic_data_theme/functions.php"><a href="files/themes-graphic-data-theme-functions.html"><abbr title="themes/graphic_data_theme/functions.php">functions.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">620</span>
+    <span class="phpdocumentor-element-found-in__line">624</span>
 
     </aside>
 
@@ -1673,7 +1675,7 @@ warning notice in the WordPress admin panel with a link to activate the plugin.<
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="themes/graphic_data_theme/functions.php"><a href="files/themes-graphic-data-theme-functions.html"><abbr title="themes/graphic_data_theme/functions.php">functions.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">657</span>
+    <span class="phpdocumentor-element-found-in__line">661</span>
 
     </aside>
 
@@ -1734,7 +1736,7 @@ from graphic_data_get_theme_asset_version() for cache busting.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="themes/graphic_data_theme/functions.php"><a href="files/themes-graphic-data-theme-functions.html"><abbr title="themes/graphic_data_theme/functions.php">functions.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">799</span>
+    <span class="phpdocumentor-element-found-in__line">803</span>
 
     </aside>
 

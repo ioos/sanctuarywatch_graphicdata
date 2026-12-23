@@ -4908,7 +4908,7 @@ Search.appendIndex(
         },                {
             "fqsen": "\\graphic_data_enqueue_main_css\u0028\u0029",
             "name": "graphic_data_enqueue_main_css",
-            "summary": "Enqueues\u0020the\u0020theme\u0027s\u0020main\u0020stylesheet.",
+            "summary": "Enqueues\u0020the\u0020theme\u0027s\u0020main\u0020stylesheet,\u0020after\u0020Bootstrap\u0027s,\u0020which\u0020it\u0020builds\u0020on.",
             "url": "namespaces/default.html#function_graphic_data_enqueue_main_css"
         },                {
             "fqsen": "\\graphic_data_enqueue_bootstrap\u0028\u0029",
