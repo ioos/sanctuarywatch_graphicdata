@@ -261,7 +261,14 @@ export async function mountImageCarousel(
 		}
 		return loads[i];
 	}
-	function update() {
+	let captionIndex = -1;
+	function showCaption() {
+		// Replacing a link while it is being pressed or has focus would lose the
+		// click or the focus, so the caption is only written for a new slide.
+		if (captionIndex === index) {
+			return;
+		}
+		captionIndex = index;
 		caption.style.padding = `${bounded(spec.slides[index].captionPadding, 0, 0, 100)}px`;
 		caption.dataset.format =
 			spec.slides[index].captionFormat === 'html' ? 'html' : 'text';
@@ -279,6 +286,9 @@ export async function mountImageCarousel(
 			/[\s\u00a0\u200b\ufeff]/g,
 			''
 		);
+	}
+	function update() {
+		showCaption();
 		caption.setAttribute('aria-live', playing ? 'off' : 'polite');
 		dots.forEach((dot, i) =>
 			dot.setAttribute('aria-current', String(i === index))

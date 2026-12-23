@@ -276,4 +276,27 @@ async function richCaptions() {
         console.log('PASS rich captions: safe formatting/links, blank markup, editor initialization/sync/cleanup, JSON round trip, rendered HTML and hidden empty slides');
     } finally {e.close()}
 }
-(async()=>{ await renderer(); await admin(); await exportAndValidation(); await playbackControls(); await richCaptions(); })().catch(error=>{console.error(error);process.exitCode=1});
+/** Pressing the mouse on a link focuses it first; a link replaced then never gets its click. */
+async function captionLinks() {
+    const e=await environment();
+    try {
+        const api=await e.load('image-carousel.js');
+        const link=name=>'<p>Photo: <a href="https://example.test/'+name+'">'+name+'</a></p>';
+        const spec=api.buildCarouselSpec({...fields(),CarouselImageCount:'2',CarouselImage1Caption:link('one'),CarouselImage1CaptionFormat:'html',CarouselImage2Caption:link('two'),CarouselImage2CaptionFormat:'html'});
+        e.w.document.body.innerHTML='<div id="target"></div>';
+        const handle=await api.mountImageCarousel(e.w.document.getElementById('target'),spec);
+        const current=()=>e.w.document.querySelector('.gd-caption a');
+        const first=current();
+        first.focus();
+        assert.equal(current(),first,'focusing a caption link must not replace it');
+        assert.equal(e.w.document.activeElement,first,'a caption link keeps keyboard focus');
+        await e.clock.tickAsync(10000);
+        assert.equal(current(),first,'focusing a caption link pauses playback');
+        e.w.document.querySelector('[aria-label="Next image"]').click();
+        await e.clock.tickAsync(1500);
+        assert.equal(current().getAttribute('href'),'https://example.test/two','the caption follows the slide');
+        handle.destroy();
+        console.log('PASS caption links: kept while focused, pause playback, follow the slide');
+    } finally {e.close();}
+}
+(async()=>{ await renderer(); await admin(); await exportAndValidation(); await playbackControls(); await richCaptions(); await captionLinks(); })().catch(error=>{console.error(error);process.exitCode=1});
