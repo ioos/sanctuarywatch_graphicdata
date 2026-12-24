@@ -1,3 +1,4 @@
+import { addMedia, svg } from '../../fixtures/files';
 import { test, expect } from '../../fixtures/playground';
 import { MODAL_ICONS, toggleAccordion } from '../../fixtures/scene-page';
 
@@ -116,6 +117,25 @@ test('the text button shows text that starts hidden', async ({ scene, tutorial }
 	await scene.page.locator('#svg1').getByText('Show Text').click();
 	await expect(text).toHaveCSS('display', 'inline', { timeout: 2_000 });
 	await expect(scene.page.locator('#svg1').getByText('Hide Text')).toBeVisible();
+});
+
+test('a picture without a text layer gives a scene without the text button', async ({ scene, tutorial, php }) => {
+	const { id, url } = await tutorial('scene', 7);
+	const picture = await addMedia(php, 'no-text.svg', svg(['Image', 'Table']));
+	const set = (image: string, toggle: string) =>
+		php(`$was = array(get_post_meta(${id}, 'scene_infographic', true), get_post_meta(${id}, 'scene_text_toggle', true)); update_post_meta(${id}, 'scene_infographic', '${image}'); update_post_meta(${id}, 'scene_text_toggle', '${toggle}'); return $was;`);
+	const was = await set(picture, 'toggle_on');
+	try {
+		for (const toggle of ['toggle_on', 'toggle_off']) {
+			await set(picture, toggle);
+			await scene.open(url);
+			await expect(scene.page.getByText(/^(Show|Hide) Text$/)).toHaveCount(0);
+			await scene.openModal('Image');
+			await scene.close();
+		}
+	} finally {
+		await set(was[0], was[1]);
+	}
 });
 
 test('full screen shows the scene, with its modals, and ends', async ({ scene, tutorial }, testInfo) => {

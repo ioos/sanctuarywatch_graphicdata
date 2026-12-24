@@ -18,23 +18,23 @@ The owner asked for a dramatic improvement of the Playwright and WordPress Playg
 | 0. Trustworthy rig | Done |
 | 1. Broad safety net | Done, except three rows that moved to phase 4 |
 | 2. Forms | Done, except two rows that moved to phase 3 |
-| **3. Figures** | **Not started. This is next** |
-| 4. Everything else | Not started |
+| 3. Figures | Done |
+| **4. Everything else** | **Not started. This is next** |
 | 5. Visual comparison | Optional; to be decided with the owner after phase 3 |
 
-Bugs B1 to B15 are fixed. **B16 to B34 were found in phase 2 and none is fixed.**
+Bugs B1 to B15 are fixed. B16 to B34 were found in phase 2 and B35 onwards in phase 3. **Of these, B16, B32, B35, B36, B42, B45 and B46 are fixed; the others are not.**
 
-Last full run, 23 December, with 3 workers: **417 passed, 46 skipped, 0 failed, 31 minutes.** The skipped tests don't apply to the device they were skipped on. "Passed" includes the tests of known bugs, which are expected to fail.
+Last full run, 23 December at 20:11, with 3 workers: **549 passed, 46 skipped, 0 failed, 50 minutes.** The skipped tests don't apply to the device they were skipped on. "Passed" includes the tests of known bugs, which are expected to fail; each was checked to fail for the bug it names. After that run, the owner had B42, B45 and B46 fixed; the fix of B42 also fixed B35. Then every test that uses the changed code was run (figures, blocks, Content Transfer, uploads): **153 passed, 0 failed, 25 minutes.** Then B16 was fixed, and B36 with it, and every form, figure, access and admin test was run: **277 passed, 0 failed, 31 minutes** (22:38). On 24 December B32 was fixed, and the public site (on all three devices), blocks and smoke tests were run: **281 passed, 46 skipped, 0 failed, 14 minutes.** GitHub runs everything after a push.
 
-After that run, two things changed: one test in `specs/forms/modal.spec.ts` (B25, run on its own afterwards), and `scripts/`, which no test uses.
+One thing to watch: in `specs/forms/figure.spec.ts`, the tests right after "a draft" sometimes logged that `move_uploaded_file()` finds no folder `data/figure_150`, for about 20 seconds. It happened in two long runs, in none of five repeats, and not in the last run, after B16 was fixed. Saving a draft deletes the figure's HTML files, and nothing in the plugin deletes the folder at that point, while PHP says in the same request that the folder is there. That points to the test server rather than the plugin, but it isn't proven. The test of double quotes is a normal test now, so if this comes back, it can fail that test.
 
 ## Before you start on the other computer
 
-1. Check that the work of phase 2 arrived. In the repo root (`wp-content`), `git pull`, then check that `tests/e2e/specs/forms/` has nine spec files and `tests/e2e/fixtures/form-suite.ts` exists. If not, it was never pushed from the first computer: stop and tell the owner. Don't write it again.
+1. Check that the work of phase 3 arrived. In the repo root (`wp-content`), `git pull`, then check that `tests/e2e/specs/figures/` has three spec files and `tests/e2e/fixtures/figure-form.ts` exists. If not, it was never pushed from the first computer: stop and tell the owner. Don't write it again.
 2. In `tests/e2e`: `npm ci`, then `npm run install:browsers`. Node 22.13 or newer.
 3. `npm run typecheck`, which should print no errors.
 4. `npm run test:smoke`. The first run builds the test site, about 5 minutes, and downloads the CDN files; both are kept in `.cache/`, which git ignores.
-5. Look at the last run of the **Tests** workflow on GitHub (`gh run list --workflow Tests`). The push with phase 2 is the first to run in five parts instead of three, so check that all five pass and that none comes near the limit of 75 minutes.
+5. Look at the last run of the **Tests** workflow on GitHub (`gh run list --workflow Tests`). The push with phase 2 passed in 32 minutes. The one with phase 3 has a third more tests, so check that all five parts pass and that none comes near the limit of 75 minutes.
 
 ## What phase 2 added
 
@@ -51,45 +51,48 @@ After that run, two things changed: one test in `specs/forms/modal.spec.ts` (B25
 | `.github/workflows/e2e.yml` | Five parts instead of three |
 | `specs/inventory/coverage-map.json` | Nothing says "Phase 2" any more; the figure fields say "Phase 3" |
 
-The four files in `plugins/graphic_data_plugin/blocks/insert-figure/build/` were rebuilt and belong in the same push. The only failure of the Tests workflow on 23 December was that these were out of date.
+The built files in `plugins/graphic_data_plugin/blocks/*/build/` belong in the same push as the scripts they are made from. **Changes to scripts of figures or scenes need `npm run build:insert-figure` and `npm run build:insert-scene`** in `plugins/graphic_data_plugin`: both blocks contain copies of them. The only failure of the Tests workflow on 23 December was that these were out of date.
 
 ## What remains
 
-### 1. The bugs, B16 to B34
+### 1. The remaining bugs, B17 to B47
 
-Described in TEST-PLAN.md, section 2.2, with the cause and the test of each. The owner decides whether bugs or phase 3 come first; ask once, at the start.
+Described in TEST-PLAN.md, section 2.2, with the cause and the test of each. The owner decides whether bugs or phase 4 come first; ask once, at the start.
 
-Suggested order: B16 (loses text, and is a security problem), B32 (a scene without contents list and modals), then B17, B18, B19, B24 and B26 together, since all are about how a refused save puts values back, then B25, B27, B34 and the rest.
+Suggested order: B17, B18, B19, B24 and B26 together, since all are about how a refused save puts values back, then B25, B27, B34 and the rest.
 
 For each bug:
 
 1. Describe it to the owner in plain language: what someone sees, when, and the suggested fix. Wait for "fix it", unless they have already asked for that fix. Don't change plugin or theme code unasked.
-2. Fix it, and remove its `test.fail(true, 'B..')` line or its `knownBug`. B16 has several: one in `form-suite.ts` that serves four forms, and one in `shared.spec.ts`. `form-suite.ts` and `customizer.spec.ts` also accept a PHP message because of B22 and B33; take those out with the fix.
+2. Fix it, and remove its `test.fail(true, 'B..')` line or its `knownBug`. `form-suite.ts` serves five forms, so its lines count for all of them. `form-suite.ts` and `customizer.spec.ts` also accept a PHP message because of B22 and B33; take those out with the fix.
 3. Run the specs that cover it, and those of anything else the changed code affects.
 4. Mark it *Fixed* in section 2.2, as B1 to B15 are.
 
 B34 (Analytics set up twice) is certain in the page's code. Whether visits are really counted twice can only be seen in Google Analytics, so don't claim that they are.
 
-### 2. Phase 3: Figures
+### 2. Phase 3: Figures (done)
 
-Done when every figure type is proven from upload to visitor and standalone page. Catalogue rows: FIG-01 to FIG-29 (section F), BLK-01 to BLK-06 (I), FF-01 to FF-09 (N4), and what other phases left for it: SET-09, FRM-05 (Duplicate, the same as FIG-28), and the phase 3 parts of ACC-05 and ACC-06.
+The files, all in `tests/e2e/`:
 
-Suggested order:
+| File | What it covers | State |
+|---|---|---|
+| `fixtures/figure-form.ts` | `FigureForm`: choose a graph, upload, settings, pictures, Preview; `standalonePages(id)` | |
+| `specs/forms/figure.spec.ts` | FIG-01 to FIG-03: every field and message | Done: 20 passed |
+| `specs/figures/restore.spec.ts` | FIG-04 to FIG-06: settings and Preview of all 14 kinds of interactive figure | Done; all 14 kinds pass |
+| `specs/figures/create.spec.ts` | FIG-10 to FIG-18, FIG-20: each kind from form to visitor and standalone pages | Done; every kind passes |
+| `specs/figures/life.spec.ts` | FIG-21 to FIG-29, FRM-05, SET-09, and the figure parts of ACC-05 and ACC-06 | Done |
+| `specs/frontend/figures.spec.ts` | FF-01 to FF-09, on desktop, phone and tablet | Passes on all three |
+| `specs/blocks/editor.spec.ts` | BLK-02 to BLK-05: previews and settings in the block editor | Done: 4 passed |
+| `specs/frontend/blocks.spec.ts` | BLK-02 to BLK-06, on desktop, phone and tablet | Passes, with B38 and B39 as known bugs |
 
-1. **The figure form.** Add `specs/forms/figure.spec.ts` with `formSuite` for the ordinary fields and the messages of `validate_figure()` in `class-validation.php`. `EditForm` already accepts `'figure'`, but has not been tried with it. This also covers FIG-01 to FIG-03.
-2. **Restoring and preview** (FIG-04 to FIG-06): for one tutorial figure of each kind, the settings come back and Preview gives the same chart as the saved one. Compare trace counts, data and layout keys, not the whole JSON.
-3. **Creating each kind from start to finish** (FIG-10 to FIG-18): one shared function for the six steps in section F2, and a short description of each kind. Source files are in `plugins/graphic_data_plugin/example_files/tutorial/`.
-4. **Life of a figure** (FIG-20 to FIG-29, except FIG-23, which doesn't exist): new post, source deleted, replace, draft, order, trash, duplicate, who may change code, list screen.
-5. **What visitors see** (FF-01 to FF-09) on desktop, phone and tablet, in `specs/frontend/`.
-6. **Blocks** (BLK-02 to BLK-06). `specs/frontend/scene-block.spec.ts` and `specs/blocks/modal-blocks.spec.ts` cover part of BLK-02 and BLK-03; read them first.
-7. FIG-19 (Plotly map) needs an example in the tutorial. That changes the plugin's content, so ask the owner.
+The older Plotly map is left out on purpose: the owner doesn't want it tested, nor added to the tutorial.
 
 What to know about figures:
 
 - Publish saves twice for a new figure: a first save to get an ID, a reload, then the HTML files. Wait for the second.
 - Visitors see the saved chart (`figure_interactive_args_rendered`), not one built from the data file. Tables and maps do read their file.
 - Files are written to `wp-content/data/figure_<id>/` on the test site. Check them with `php()`.
-- `EditForm.save()` waits for one save. Figures may need a variant.
+- `EditForm.save()` waits for both saves of a new figure. For other buttons that save, such as Upload, use `saving(...)`.
 
 ### 3. Phase 4: Everything else
 
@@ -107,9 +110,9 @@ The separate **Code Quality** workflow has failed on every push since at least 2
 
 - Import `test` and `expect` from `fixtures/playground`. Any JavaScript or PHP error fails a test, unless it is allowed by name.
 - Each spec file has its own copy of the site, shared by its tests. Restore what you change, or don't depend on it.
-- **After any failed test, an expected failure too, Playwright starts a new worker: the file continues on a new site, and variables of the module start again.** Don't let a test depend on one before it. `form-suite.ts` puts the known bugs last where that matters.
+- **After a failed test, Playwright starts a new worker: the file continues on a new site, and variables of the module start again. After an expected failure, that happens sometimes.** So don't let a test depend on one before it, nor on a fresh site: lists of posts, for example, remember their filters. `form-suite.ts` puts the known bugs last where that matters.
 - Find content with `tutorial(type, tutorial_id)`, never by title.
-- Write a test for the correct behaviour. If the plugin is wrong, mark it `test.fail(true, 'B35: ...')`, add it to section 2.2, and tell the owner. The next number is **B35**.
+- Write a test for the correct behaviour. If the plugin is wrong, mark it `test.fail(true, 'B35: ...')`, add it to section 2.2, and tell the owner. The next number is **B48**.
 - **Check why an expected failure fails.** One of 30 failed for a reason of its own and proved nothing until it was corrected. `scripts/known-bugs.py` shows the reasons.
 - No fixed waits and no retries.
 - A new field, setting, action, route or block has to be in `coverage-map.json` or `fixtures/action-list.ts`; `specs/inventory` checks.

@@ -62,8 +62,12 @@ async function newValue(form: EditForm, field: Field, index: number): Promise<st
             return richText(field.id);
         case 'color':
             return `#${(0x102030 + index * 0x010305).toString(16).padStart(6, '0')}`;
-        case 'number':
-            return current === '7' ? '6' : '7';
+        case 'number': {
+            const most = Number((await form.control(field.name).getAttribute('max')) ?? 7);
+            return current === String(most) ? String(most - 1) : String(most);
+        }
+        case 'checkbox':
+            return (await form.control(field.name).isChecked()) ? '' : 'yes';
         case 'range':
             return current === String(field.max) ? String(field.max! - 1) : String(field.max);
         case 'select':
@@ -83,7 +87,10 @@ export function formSuite(spec: FormSpec): void {
     test.describe(`${type} form`, () => {
         test.setTimeout(150_000);
         // Cases with an image that does not exist: B22, which has a test in specs/forms/effects.spec.ts.
-        test.beforeEach(({ allowPhpErrors }) => allowPhpErrors([/fields\/image\.php:84/]));
+        test.beforeEach(({ allowPhpErrors, allowConsoleErrors }) => {
+            allowPhpErrors([/fields\/image\.php:84/]);
+            allowConsoleErrors([/unreachable\.example\.com/]);
+        });
 
         const start = async (page: Page, php: Php, tutorial: any, name?: string) => {
             if (!prepared) {
@@ -134,12 +141,11 @@ export function formSuite(spec: FormSpec): void {
             expect(left).toEqual(Object.keys(spec.skipped ?? {}));
         });
 
-        // Playwright goes on in a new worker, with a new site, after a test that fails as expected.
+        // Playwright may go on in a new worker, with a new site, after a test that fails as expected.
         spec.states.filter((state) => state.knownBug).forEach(keeps);
 
         if (spec.textField) {
             test('double quotes and tags in a text field are kept, and stay text', async ({ adminPage: page, php, tutorial }) => {
-                test.fail(true, 'B16: text fields are printed without escaping, so a double quote ends them');
                 const { form } = await start(page, php, tutorial);
                 const text = `The "blue" one" autofocus onfocus="window.hacked=1`;
                 await form.set(spec.textField!, text);

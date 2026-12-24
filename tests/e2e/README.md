@@ -16,6 +16,7 @@ There are seven groups:
 5. **Access** (`specs/access/`): drafts stay hidden, and every action of the plugin refuses people who may not use it.
 6. **Crawls and inventory** (`specs/crawl/`, `specs/frontend/crawl.spec.ts`, `specs/inventory/`): every public page, admin screen and standalone figure page opens without errors, and everything the plugin offers is listed with the test that covers it.
 7. **Forms** (`specs/forms/`): every field of the edit screens, Settings and the Customizer keeps what is entered, every message appears when it should, and the public site shows the result.
+8. **Figures** (`specs/figures/`, `specs/frontend/figures.spec.ts`, `specs/frontend/blocks.spec.ts`): each kind of figure from its form to the visitor and its standalone pages; settings and Preview; replacing data, duplicating and deleting; the four blocks, whose editor side is in `specs/blocks/`.
 
 Any test fails if a page it opened has a JavaScript error, or if any request it caused, AJAX and REST included, has a PHP error in the plugin or theme.
 
@@ -112,9 +113,11 @@ await form.setAll({ modal_tab_number: '2', modal_tab_title2: 'Second' });
 expect(await form.save()).toEqual({ errors: [], warnings: [], saved: true });
 ```
 
+For figures, `FigureForm` (`fixtures/figure-form.ts`) adds `chooseGraph()`, `upload()`, `settings()`, `pickImage()` and `preview()`, and `standalonePages(id)` gives the addresses of a figure's own pages.
+
 `fixtures/form-suite.ts` makes the tests that all forms share. A new field is tested as soon as it shows in one of the form's `states`; if none shows it, a test says so. A new validation message needs a line in `cases`.
 
-A bug that isn't fixed yet has a test with `test.fail(true, 'B16: ...')`. When the bug is fixed, that test fails until the line is removed.
+A bug that isn't fixed yet has a test with `test.fail(true, 'B17: ...')`. When the bug is fixed, that test fails until the line is removed.
 
 For tests that need more than one site, call `startPlayground()` once per extra site (pass `{ tutorialContent: false }` for one without content), and close it when done. See `specs/content-transfer/round-trip.spec.ts`.
 

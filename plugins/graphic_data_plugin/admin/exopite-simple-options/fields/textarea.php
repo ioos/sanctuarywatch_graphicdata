@@ -17,7 +17,8 @@ if ( ! class_exists( 'Exopite_Simple_Options_Framework_Field_textarea' ) ) {
 		public function output() {
 
 			echo $this->element_before();
-			echo '<textarea name="' . $this->element_name() . '"' . $this->element_class() . $this->element_attributes() . '>' . $this->element_value() . '</textarea>';
+			// Cleaned as HTML when saved, so "<" is stored as "&lt;". esc_html() leaves such entities as they are.
+			echo '<textarea name="' . $this->element_name() . '"' . $this->element_class() . $this->element_attributes() . '>' . esc_html( $this->element_value() ) . '</textarea>';
 			echo $this->element_after();
 
 		}

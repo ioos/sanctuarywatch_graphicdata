@@ -142,7 +142,6 @@ test('the Media Library shows everything if no instance is chosen', async ({ adm
 });
 
 test('a quote in a text field cannot add a script to the edit screen', async ({ adminPage: page, php, tutorial }) => {
-    test.fail(true, 'B16: text boxes print what is stored as it is, so what one person types can run when another opens the form');
     const { id, editUrl } = await tutorial('scene', 8);
     // Just what the form stores for this text.
     await php(`update_post_meta(${id}, 'scene_info1', array('scene_info_text1' => sanitize_text_field('x" autofocus onfocus="window.hacked=1'), 'scene_info_url1' => 'https://example.com/')); update_post_meta(${id}, 'scene_info_entries', 1);`);

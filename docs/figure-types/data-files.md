@@ -37,9 +37,9 @@ Year,Tranquility_Base,Copernicus_City,Shackleton_Station
 
 - **The first complete row is the header.** Every column needs a name, and names should be unique.
 - **One column per variable** (a time or category column, then one column per series) and **one row per observation**.
-- **No commas inside values**, and **no quotation marks**. Graphic Data splits each line at every comma, so `"Smith, J."` would become two columns. Write `Smith J.` instead, or use a JSON file.
+- **Values with commas** go in double quotes: `"Smith, J."`. Spreadsheet programs add these quotes when they save a CSV file. To use a double quote inside such a value, write it twice: `"Ann ""Annie"" Smith"`.
 - **Missing values**: leave the cell blank or write `NA`. Time series can show a gap or connect across it.
-- **Numbers** must be plain numbers: `1250.5`, not `1,250.5` or `$1250`.
+- **Numbers** must be plain numbers: `1250.5`, not `1,250.5` or `$1250`. Scientific notation, such as `1e-05`, works too.
 - **Dates** use `YYYY`, `YYYY-MM` or `YYYY-MM-DD`.
 
 **Metadata lines.** Lines above the header with fewer than two values, or with empty cells, are treated as notes about the data rather than as data. Lines with a colon, such as `Dataset: Northeast US Fall survey`, become labeled notes. They're shown in the editor to remind you where the data came from, and aren't displayed to visitors.
@@ -63,7 +63,7 @@ A JSON file has a `data` object containing one list of values per column, and an
 }
 ```
 
-Every list should be the same length. Use JSON when values contain commas or quotation marks.
+Every list should be the same length.
 
 ## GeoJSON files
 

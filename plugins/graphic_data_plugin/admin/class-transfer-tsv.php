@@ -1699,7 +1699,7 @@ class Graphic_Data_Transfer_Tsv {
 			$json = self::csv_to_json( $contents );
 			$data = json_decode( $json, true );
 			if ( ! is_array( $data ) || ! isset( $data['data'] ) ) {
-				$this->error( sprintf( '%s: %s could not be converted to JSON. Check that it is a comma-separated file whose cells contain no double quotes or backslashes.', $where, $value ) );
+				$this->error( sprintf( '%s: %s could not be converted to JSON. Check that it is a comma-separated file that is not empty, and that every double quote around a cell is closed.', $where, $value ) );
 				return null;
 			}
 			// The edit screen names the JSON file after the CSV file in lower case.
@@ -1973,8 +1973,9 @@ class Graphic_Data_Transfer_Tsv {
 		$raw      = (string) ( $entry['meta']['figure_interactive_arguments'] ?? '' );
 		$settings = '' === $raw ? null : self::parse_settings( $raw );
 		$field    = array(
-			'id'   => 'figure_interactive_arguments',
-			'type' => 'textarea',
+			'id'       => 'figure_interactive_arguments',
+			'type'     => 'textarea',
+			'sanitize' => 'Graphic_Data_Figure::sanitize_json',
 		);
 		if ( null !== $settings ) {
 			$pairs = array();
@@ -2164,29 +2165,23 @@ class Graphic_Data_Transfer_Tsv {
 	 * admin/exopite-simple-options/fields/upload.php, giving the same text.
 	 *
 	 * Lines before the header row (the first line whose cells are all filled
-	 * in) become metadata. Values are split on commas without quoting; blank,
-	 * NA, NaN and "null" become "NA"; numbers become numbers.
+	 * in) become metadata. Cells in double quotes may hold commas, line breaks
+	 * and doubled double quotes. Blank, NA, NaN and "null" become "NA"; numbers
+	 * become numbers.
 	 *
 	 * @param string $csv CSV text.
-	 * @return string JSON text (not valid JSON if a value holds a double
-	 *                quote or backslash, as on the edit screen), or '' for
-	 *                an empty file, which the edit screen rejects.
+	 * @return string JSON text, or '' for an empty file or one with a double
+	 *                quote that is never closed, which the edit screen rejects.
 	 */
 	public static function csv_to_json( $csv ) {
-		$lines = array();
-		foreach ( explode( "\n", $csv ) as $line ) {
-			$line = self::js_trim( $line );
-			if ( '' !== $line ) {
-				$lines[] = $line;
-			}
-		}
-		if ( ! $lines ) {
+		$rows = self::read_csv_rows( $csv );
+		if ( ! $rows ) {
 			return '';
 		}
 
 		$header_index = 0;
-		foreach ( $lines as $index => $line ) {
-			$values = array_map( array( __CLASS__, 'js_trim' ), explode( ',', $line ) );
+		foreach ( $rows as $index => $row ) {
+			$values = array_map( array( __CLASS__, 'js_trim' ), $row );
 			if ( count( $values ) > 1 && ! in_array( '', $values, true ) ) {
 				$header_index = $index;
 				break;
@@ -2194,7 +2189,8 @@ class Graphic_Data_Transfer_Tsv {
 		}
 
 		$metadata = array();
-		foreach ( array_slice( $lines, 0, $header_index ) as $index => $line ) {
+		foreach ( array_slice( $rows, 0, $header_index ) as $index => $row ) {
+			$line = self::js_trim( implode( ',', $row ) );
 			if ( false !== strpos( $line, ':' ) ) {
 				$parts                                   = explode( ':', $line );
 				$metadata[ self::js_trim( $parts[0] ) ] = self::js_trim( $parts[1] );
@@ -2203,14 +2199,14 @@ class Graphic_Data_Transfer_Tsv {
 			}
 		}
 
-		$headers = array_map( array( __CLASS__, 'js_trim' ), explode( ',', $lines[ $header_index ] ) );
+		$headers = array_map( array( __CLASS__, 'js_trim' ), $rows[ $header_index ] );
 		$columns = array();
 		foreach ( $headers as $header ) {
 			$columns[ 'k' . $header ] = array();
 		}
-		$count = count( $lines );
+		$count = count( $rows );
 		for ( $i = $header_index + 1; $i < $count; $i++ ) {
-			$values = array_map( array( __CLASS__, 'js_trim' ), explode( ',', $lines[ $i ] ) );
+			$values = array_map( array( __CLASS__, 'js_trim' ), $rows[ $i ] );
 			foreach ( $headers as $index => $header ) {
 				$columns[ 'k' . $header ][] = self::parse_csv_value( $values[ $index ] ?? '' );
 			}
@@ -2248,7 +2244,7 @@ class Graphic_Data_Transfer_Tsv {
 		$json  = "{\n    \"metadata\": {\n";
 		$parts = array();
 		foreach ( $meta_order as $key ) {
-			$parts[] = '        "' . $key . '": "' . $metadata[ $key ] . '"';
+			$parts[] = '        ' . self::js_string( $key ) . ': ' . self::js_string( $metadata[ $key ] );
 		}
 		$json .= implode( ",\n", $parts );
 		$json .= "\n    },\n    \"data\": {\n";
@@ -2256,13 +2252,85 @@ class Graphic_Data_Transfer_Tsv {
 		foreach ( $ordered as $key ) {
 			$values = array();
 			foreach ( $columns[ 'k' . $key ] as $value ) {
-				$values[] = is_string( $value ) ? '"' . $value . '"' : self::js_number( $value );
+				$values[] = is_string( $value ) ? self::js_string( $value ) : self::js_number( $value );
 			}
-			$parts[] = '        "' . $key . '": [' . implode( ',', $values ) . ']';
+			$parts[] = '        ' . self::js_string( $key ) . ': [' . implode( ',', $values ) . ']';
 		}
 		$json .= implode( ",\n", $parts );
 		$json .= "\n    }\n}";
 		return $json;
+	}
+
+	/**
+	 * Split CSV text into rows of cells: a port of readCsvRows() in upload.php.
+	 *
+	 * @param string $csv CSV text.
+	 * @return array<int, string[]> The rows, with their cells untrimmed; none if a double
+	 *                 quote is never closed.
+	 */
+	private static function read_csv_rows( $csv ) {
+		$text       = str_replace( "\r\n", "\n", $csv );
+		$length     = strlen( $text );
+		$rows       = array();
+		$row        = array();
+		$cell       = '';
+		$in_quotes  = false;
+		$was_quoted = false;
+
+		for ( $i = 0; $i <= $length; $i++ ) {
+			if ( $in_quotes ) {
+				$run   = strcspn( $text, '"', $i );
+				$cell .= substr( $text, $i, $run );
+				$i    += $run;
+				if ( $i >= $length ) {
+					return array();
+				}
+				if ( '"' === ( $text[ $i + 1 ] ?? '' ) ) {
+					$cell .= '"';
+					++$i;
+				} else {
+					$in_quotes = false;
+				}
+				continue;
+			}
+
+			$run   = strcspn( $text, "\",\n", $i );
+			$cell .= substr( $text, $i, $run );
+			$i    += $run;
+			$char  = $text[ $i ] ?? "\n";
+			if ( '"' === $char ) {
+				// Only a quote at the start of a cell opens it; any other is part of the text.
+				if ( ! $was_quoted && '' === self::js_trim( $cell ) ) {
+					$cell       = '';
+					$in_quotes  = true;
+					$was_quoted = true;
+				} else {
+					$cell .= $char;
+				}
+				continue;
+			}
+
+			$row[]      = $cell;
+			$cell       = '';
+			$was_quoted = false;
+			if ( "\n" === $char ) {
+				if ( count( $row ) > 1 || '' !== self::js_trim( $row[0] ) ) {
+					$rows[] = $row;
+				}
+				$row = array();
+			}
+		}
+		return $rows;
+	}
+
+	/**
+	 * Text as JavaScript's JSON.stringify() writes it.
+	 *
+	 * @param string $text Text.
+	 * @return string
+	 */
+	private static function js_string( $text ) {
+		return (string) wp_json_encode( (string) $text, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_LINE_TERMINATORS );
 	}
 
 	/**
@@ -2287,28 +2355,10 @@ class Graphic_Data_Transfer_Tsv {
 		if ( '' === $value || 'NA' === $upper || 'NAN' === $upper || 'null' === $value ) {
 			return 'NA';
 		}
-		if ( ! self::is_js_number( $value ) ) {
-			return $value;
-		}
-		if ( false !== strpos( $value, '.' ) ) {
-			// parseFloat() of a numeric string is its value.
+		if ( preg_match( '/^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/iD', $value ) && is_finite( (float) $value ) ) {
 			return (float) $value;
 		}
-		// parseInt( value, 10 ): the leading decimal digits.
-		if ( preg_match( '/^[+-]?\d+/', $value, $match ) ) {
-			return (float) $match[0];
-		}
-		return NAN;
-	}
-
-	/**
-	 * Whether JavaScript's Number() reads text as a number (isNaN() is false).
-	 *
-	 * @param string $value Trimmed, non-empty text.
-	 * @return bool
-	 */
-	private static function is_js_number( $value ) {
-		return (bool) preg_match( '/^([+-]?((\d+\.?\d*|\.\d+)([eE][+-]?\d+)?|Infinity)|0[xX][0-9a-fA-F]+|0[bB][01]+|0[oO][0-7]+)$/', $value );
+		return $value;
 	}
 
 	/**

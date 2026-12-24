@@ -38,7 +38,8 @@ if ( ! class_exists( 'Exopite_Simple_Options_Framework_Field_ace_editor' ) ) {
 			echo '<div id="exopite-sof-ace-' . $editor_id . '" class="exopite-sof-ace-editor"' . $this->element_attributes() . '></div>';
 			echo '</div>';
 
-			echo '<textarea class="exopite-sof-ace-editor-textarea hidden" name="' . $this->element_name() . '">' . $this->element_value() . '</textarea>';
+			// Code is stored exactly as written, so its entities have to be escaped too.
+			echo '<textarea class="exopite-sof-ace-editor-textarea hidden" name="' . $this->element_name() . '">' . esc_textarea( (string) $this->element_value() ) . '</textarea>';
 			echo '<textarea class="exopite-sof-ace-editor-options hidden">' . $options . '</textarea>';
 
 			echo $this->element_after();

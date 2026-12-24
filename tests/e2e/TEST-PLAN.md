@@ -15,6 +15,7 @@ The tutorial content is the main fixture. It covers every table-of-contents styl
 
 ### Not covered
 
+- The older Plotly map (*Map (legacy Plotly)*). It is only offered for figures that already use it; new maps are Leaflet maps.
 - WordPress core and third-party libraries (Exopite, Plotly, Leaflet, Tabulator), except where our code uses them.
 - Real Google Analytics reports and real GitHub updates. These are tested against stubbed responses.
 - Pixel-perfect appearance. A small visual check is optional, in Phase 5.
@@ -44,7 +45,7 @@ The four Node unit tests (`bar-order`, `carousel`, `comparison`, `line-order`) c
 
 ### 2.2 Plugin bugs found while preparing this strategy
 
-B1 to B15 are fixed. B9 to B14 were found in phase 1, and B15 while fixing B14. **B16 to B34 were found in phase 2 and are not fixed yet.** A bug that is found but not fixed yet gets a test marked as an expected failure, so the suite passes, and reports it as soon as it is fixed.
+B1 to B15 are fixed. B9 to B14 were found in phase 1, and B15 while fixing B14. B16 to B34 were found in phase 2, and B35 onwards in phase 3. **Of these, B16, B32, B35, B36, B42, B45 and B46 are fixed; the others are not.** A bug that is found but not fixed yet gets a test marked as an expected failure, so the suite passes, and reports it as soon as it is fixed.
 
 | # | Bug | Evidence |
 |---|---|---|
@@ -63,7 +64,7 @@ B1 to B15 are fixed. B9 to B14 were found in phase 1, and B15 while fixing B14. 
 | B13 | **Escape didn't close a modal, and closing one sent keyboard users back to the start of the page.** *Fixed.* Escape first closes what is open in the modal, such as an enlarged image | There was no handler for Escape, the focus wasn't put back, and the modal's focus trap was never released. All three are handled in `scene-render.js` and `modal-render.js`. Test: `specs/frontend/modals.spec.ts` |
 | B14 | **The Back button didn't close a modal.** *Fixed.* The address changed, but the modal stayed; it could take three presses to leave the page | Opening, switching topics and closing each added steps to the browser's history, and nothing listened for going back. `modal-history.js` now gives an open modal exactly one step. In a page with Insert Scene blocks, `scene-history.js` in the block does the same for all scenes in the page. Tests: `specs/frontend/modals.spec.ts`, `specs/frontend/scene-block.spec.ts`, `specs/blocks/modal-blocks.spec.ts` |
 | B15 | **Tables and maps didn't appear in the Insert Modal block.** *Fixed* | The block shows its modal in an iframe without an address of its own, where `window.location.origin` is `null`. `tabulator-table.js` and `leaflet-map.js` now take the site's address from the page's base URL. Test: `specs/blocks/modal-blocks.spec.ts` |
-| B16 | **A double quote in a text field cuts off the rest of the text, and lets a script in.** The form shows the text up to the quote, and the next save loses the rest. Someone who can edit content can also store text that runs as a script when another person opens the form | `admin/exopite-simple-options/fields/text.php` and the image field print the stored value without `esc_attr()`. Tests: every spec in `specs/forms/` that uses `form-suite.ts`, and `specs/forms/shared.spec.ts` |
+| B16 | **A double quote in a text field cut off the rest of the text, and let a script in.** *Fixed 23 Dec 2026.* The form showed the text up to the quote, and the next save lost the rest. Someone who can edit content could also store text that ran as a script when another person opened the form. **A new figure lost the text the first time it was published,** since that saves twice. Text that was cut off before the fix has to be typed again | The fields in `admin/exopite-simple-options/fields/` printed the stored value as it was; now all of them escape it. Tests: every spec in `specs/forms/` that uses `form-suite.ts`, `specs/forms/shared.spec.ts` and `specs/figures/create.spec.ts` |
 | B17 | **After a refused save, a newly chosen image is gone** and the old one is back | Refused values are put back by `data-depend-id`, which for images is on the box around the field |
 | B18 | **After a refused save, formatted text loses its bold, links and paragraphs** | `extract_field_values()` runs `sanitize_text_field()` on every field |
 | B19 | **A refused save still changes the title** | WordPress saves the title itself; the validation only holds back the plugin's fields |
@@ -79,9 +80,22 @@ B1 to B15 are fixed. B9 to B14 were found in phase 1, and B15 while fixing B14. 
 | B29 | **Two Customizer settings do nothing:** the switch for the row with the site's logo and name, and Header Name Within Breadcrumb Row | Nothing reads `breadcrumb_row_enable` or `header_row_breadcrumb_name`. Test: `specs/forms/customizer.spec.ts` |
 | B30 | **Settings doesn't say that the changes are saved** | The page never calls `settings_errors()`. Test: `specs/forms/settings.spec.ts` |
 | B31 | **The Customizer doesn't check the header row while it is being turned on,** so it can go live without its image, text or link | The checks look at whether it was on before. Test: `specs/forms/customizer.spec.ts` |
-| B32 | **A scene whose picture has no `text` layer has no table of contents and no modals,** unless Text Toggle is No Toggle. A new scene starts with the toggle on | `toggle_text()` in `scene-render.js` stops at the missing layer. Test: `specs/forms/effects.spec.ts` |
+| B32 | **A scene whose picture has no `text` layer had no table of contents and no modals,** unless Text Toggle was No Toggle. *Fixed 24 Dec 2026.* A new scene starts with the toggle on. Phones were not affected. Such a scene now works, without the Show Text button | `toggle_text()` in `scene-render.js` stopped at the missing layer. The Insert Scene block already allowed for it. Test: `specs/frontend/scenes.spec.ts` |
 | B33 | **Opening the Customizer logs PHP notices.** No visible effect | `remove_panel( 'nav_menus' )`; WordPress asks for the `customize_loaded_components` filter. Test: `specs/forms/customizer.spec.ts` |
 | B34 | **The Google Analytics code is on each page twice.** Visits may be counted twice; that can only be seen in Analytics itself | Both `header.php` and `functions.php` of the theme print it. Test: `specs/forms/settings.spec.ts` |
+| B35 | **Visitors saw an extra box with the name of the series when they pointed at a chart.** *Fixed 23 Dec 2026,* with B42. The chart was right in Preview and on its standalone page. Charts saved before the fix need to be saved again | The saved chart was cleaned as if it were HTML, which took `<extra></extra>` out and turned `&` into `&amp;`. Test: `specs/figures/restore.spec.ts` |
+| B36 | **Code of a figure changed when the figure was saved again.** *Fixed 23 Dec 2026,* with B16. `&lt;b&gt;`, meant to be shown as `<b>`, became a real tag after the next save | The code was printed in its box without escaping. Test: `specs/forms/figure.spec.ts` |
+| B37 | **Preview of a Code figure without code stops with a JavaScript error** | `admin-preview-buttons.js` removes `code_display_window` without checking that it is there. Test: `specs/forms/figure.spec.ts` |
+| B38 | **"Embed Figure" doesn't work for a figure in the Insert Figure block.** Visitors are told that the code is unavailable | `blocks/insert-figure/src/view.js` passes `figure_iframe_code` on, but `figure-render.js` reads `iframeCode`. Test: `specs/frontend/blocks.spec.ts` |
+| B39 | **An image that links to a page isn't a link in the Insert Figure block** | `view.js` leaves out `figure_internal_url_checkbox` and `figure_internal_url`. Test: `specs/frontend/blocks.spec.ts` |
+| B40 | **A data file that the server refuses gets the message "Upload failed: error is not defined".** A file name that ends in capitals, such as `DATA.CSV`, is enough | `fields/upload.php` uses a variable that doesn't exist there, and `custom_file_upload_handler()` compares the ending without ignoring case. Test: `specs/figures/life.spec.ts` |
+| B41 | **A script in the code of a figure can't use the HTML that comes with it.** In a modal, it runs before that HTML is on the page, so a chart or widget that fills an element of its own stays empty | `renderTabInfo()` in `figure-render.js` adds the scripts to the head of the page first. Test: `specs/figures/create.spec.ts` |
+| B42 | **A chart, table or map with `<` in a title or name disappeared for visitors.** *Fixed 23 Dec 2026.* "Pups < 1 year old" as the title of an axis was enough. Figures saved before the fix need to be saved again | The same cleaning as B35 left data that couldn't be read. `Graphic_Data_Figure::sanitize_json()` now writes `<`, `>` and `&` as JSON escapes, so the settings and the saved figure keep their text and hold no HTML. Titles of table columns are cleaned in `tabulator-table.js`, since Tabulator prints them as HTML. Opening such a figure again also showed none of its settings, because the form took every backslash out of them; it now does that only for old figures whose settings can't be read otherwise. Test: `specs/figures/life.spec.ts` |
+| B43 | **A figure restored from the trash stays hidden from visitors, while its Status and the list of figures say Published** | WordPress restores posts as drafts, and the plugin doesn't put the status back. Probably the same for scenes, modals and instances. Test: `specs/figures/life.spec.ts` |
+| B44 | **After a data file is refused, the form shows it as the current file.** The file is gone, but there is no way to upload another until "Delete File" is clicked | `fields/upload.php` leaves the file field out of the save after an upload that worked, but not after a refused one, so its name is stored as `uploaded_file`. Test: `specs/figures/life.spec.ts` |
+| B45 | **A CSV file with a double quote in it couldn't be used, though the form said that the upload was successful.** *Fixed 23 Dec 2026,* in the form and in bulk import. A quote that is never closed is refused, with its line number | `csvToJson()` in `fields/upload.php` split lines at every comma, and `formatJsonCompact()` wrote JSON without escaping. `csv_to_json()` in `class-transfer-tsv.php` is the same in PHP; the test checks that both give the same file. Test: `specs/figures/life.spec.ts` |
+| B46 | **Numbers such as `1e-05` in a CSV file became `1`, without a warning.** *Fixed 23 Dec 2026,* in the form and in bulk import. Files with such numbers that were uploaded before the fix need to be uploaded again | Numbers without a decimal point were read with `parseInt()`, which stops at the `e`. Test: `specs/figures/life.spec.ts` |
+| B47 | **"Embed Figure" copies broken code if the figure's title has a double quote in it.** The title ends at the quote, and what follows becomes part of the code, on the site where it is pasted | `figure-render.js` puts the title in the code without escaping, in two places. The blocks have to be rebuilt after a fix. Test: `specs/frontend/figures.spec.ts` |
 
 ### 2.3 Problems in the rig
 
@@ -160,7 +174,7 @@ A failed request of a page counts as a JavaScript error. The crawls also fail on
 
 ### 4.3 Helpers
 
-Small page objects: `EditForm` (fill, save, read messages) and `ScenePage`, which includes the modal; `Figure` comes in phase 3. `form-suite.ts` makes the shared form tests from a description of a form. Add `data-testid` attributes only where no stable selector exists.
+Small page objects: `EditForm` (fill, save, read messages) and `ScenePage`, which includes the modal; `FigureForm` adds graphs, data files, settings and Preview. `form-suite.ts` makes the shared form tests from a description of a form. Add `data-testid` attributes only where no stable selector exists.
 
 ### 4.4 Network and reliability
 
@@ -201,7 +215,7 @@ Each row is one test or one parameterised family. **M** = changes content. **Dev
 | SET-06 | Every setting saves, reloads, and reaches the public site | Front page introduction, break text and code block; site-wide footer; link behaviour; figure backgrounds; condensed resource links | ✓ | D |
 | SET-07 | Modal tab styles: each layout, size, prompt and colour option | Applied in the open modal on desktop and phone. Switching to Classic and back keeps the other style settings | ✓ | D, P |
 | SET-08 | Google Analytics and Tag Manager IDs | Tags appear only when set; opening a scene, modal and figure sends the expected events (stubbed) | ✓ | D |
-| SET-09 | Line and bar chart defaults | Appear in a **new** figure's settings; existing figures are unchanged | ✓ | D |
+| SET-09 | Line and bar chart defaults | Go into a figure when "Click to Apply Styles" is clicked, and not before | ✓ | D |
 | SET-10 | Invalid input | Bad colours and bad JSON are rejected or fall back safely | ✓ | D |
 
 ### B. Instance Types (`admin.php?page=manage-instance-types`)
@@ -221,7 +235,7 @@ Run for Instance, Scene, Modal, Figure and About, driven by each form's own fiel
 | ID | Test | Key assertions | M | Dev |
 |---|---|---|---|---|
 | FRM-01 | **Round trip:** give every field a non-default value, save, reload | Every field returns the value entered, including quotes, accents, `&` and HTML in rich text | ✓ | D |
-| FRM-02 | **Validation:** one case for every message in `class-validation.php` (52 errors, plus warnings). A figure's messages come in phase 3. One can't be caused by a test: a server without `DOCUMENT_ROOT` | The right message shows, the stored fields are unchanged, and the editor's input is kept on screen | ✓ | D |
+| FRM-02 | **Validation:** one case for every message in `class-validation.php` (52 errors, plus warnings). A figure's messages are in `specs/forms/figure.spec.ts`. One can't be caused by a test: a server without `DOCUMENT_ROOT` | The right message shows, the stored fields are unchanged, and the editor's input is kept on screen | ✓ | D |
 | FRM-03 | Warnings save but still show | Long modal title, icon already claimed, unreachable link, missing tile | ✓ | D |
 | FRM-04 | Two posts open in two tabs, one invalid | Each tab shows its own messages and values | ✓ | D |
 | FRM-05 | Admin-bar buttons: Preview (Desktop), Preview (Mobile), View, Duplicate | Each opens the right result for the current, unsaved form values | | D |
@@ -306,7 +320,6 @@ The diagram in `CLAUDE.md` describes this flow. Each kind follows the same patte
 | FIG-16 | Leaflet map | `map_ufo_sightings.geojson` | Basemap select, layer style and colour, legend, hover tooltip, extent |
 | FIG-17 | Image comparison slider | two media images | Captions; initial handle position |
 | FIG-18 | Image carousel | N media images + caption editor | Order, captions, autoplay setting |
-| FIG-19 | Plotly map | *Not in the tutorial; needs a fixture* | See §6 |
 
 Additional figure tests:
 
@@ -390,8 +403,8 @@ Additional figure tests:
 | ACC-02 | Short links `/f/<id>/` and `/m/<id>/` to draft, deleted, unassigned or wrong-type content | Drafts return 404 and never show a title, for figure links too when their modal or scene is a draft (**regression for B5**). A signed-in author's `/m/` link into a draft scene still opens | ✓ | D |
 | ACC-03 | Every AJAX and `admin_post` action (29) | Refused when signed out, without a valid nonce, and for a role that lacks permission | | D |
 | ACC-04 | An Author calls the same actions on another Instance's content | Refused | | D |
-| ACC-05 | File uploads: wrong type, misleading extension, path tricks in the name. *Phase 3:* empty files and broken CSV/JSON/GeoJSON | Rejected with a message; nothing written outside the figure's folder | ✓ | D |
-| ACC-06 | Script typed into titles, taglines and link text. WordPress itself lets administrators and editors use HTML in titles, but not authors. *Phase 3:* captions and data files | Shown as text, never run, on the public page, in previews and in standalone HTML | ✓ | D |
+| ACC-05 | File uploads: wrong type, misleading extension, path tricks in the name. Empty files and broken CSV/JSON/GeoJSON | Rejected with a message; nothing written outside the figure's folder | ✓ | D |
+| ACC-06 | Script typed into titles, taglines and link text. WordPress itself lets administrators and editors use HTML in titles, but not authors. Also captions and data files | Shown as text, never run, on the public page, in previews and in standalone HTML | ✓ | D |
 
 ### L. Customizer
 
@@ -501,7 +514,6 @@ The tutorial scenes cover the scene variants:
 
 | Need | Where it comes from |
 |---|---|
-| Plotly map | Add an example to the tutorial, since users would benefit too |
 | Drafts, legacy-content Instance, other orphan-icon options, non-default figure titles | Created by the tests |
 | Editor, Author and Subscriber users | Created during global setup |
 | Broken files and hostile text (ACC-05, ACC-06) | Made by `fixtures/files.ts` and by the tests |
@@ -518,8 +530,8 @@ Each phase is useful on its own and leaves the suite green.
 |---|---|---|
 | **0. Trustworthy rig** | *Done 21 Dec 2026.* R1–R13, golden site, fixtures, CI. Update the four out-of-date tests and repair the Node unit tests. | Every existing test runs on GitHub on every PR, signed-out tests really are signed out, and a deliberate PHP warning or JavaScript error fails the build |
 | **1. Broad safety net** | *Done 23 Dec 2026, except mobile tile colours (FE-02), narrow desktop windows (SC-11) and the listener count of MD-07, now in phase 4.* Crawls (M), scenes and modals on desktop, phone and tablet (N1–N3), access rules, inventory guard | Every public page, admin screen and AJAX action is touched by at least one test |
-| **2. Forms** | *Done 23 Dec 2026, except defaults in a new figure (SET-09) and Duplicate (FRM-05), which are in phase 3 with the figure form.* Shared form tests, then Instance, Scene, Modal, About, Page, Settings and Customizer | Every field round-trips and every validation message has a case |
-| **3. Figures** | Create, preview, publish and view each figure type; duplicate, replace and delete; all 95 tutorial figures; blocks | Every figure type is proven from upload to visitor and standalone page |
+| **2. Forms** | *Done 23 Dec 2026, except defaults in a new figure (SET-09) and Duplicate (FRM-05), which came with phase 3.* Shared form tests, then Instance, Scene, Modal, About, Page, Settings and Customizer | Every field round-trips and every validation message has a case |
+| **3. Figures** | *Done 23 Dec 2026.* The older Plotly map is left out on purpose. Create, preview, publish and view each figure type; duplicate, replace and delete; all 95 tutorial figures; blocks | Every figure type is proven from upload to visitor and standalone page |
 | **4. Everything else** | Tools, roles, tutorial lifecycle, uninstall, accessibility, WebKit, live-network nightly | The coverage map has no unexplained gaps |
 | **5. Optional** | Visual comparison of about ten key screens | Decide after Phase 3 |
 

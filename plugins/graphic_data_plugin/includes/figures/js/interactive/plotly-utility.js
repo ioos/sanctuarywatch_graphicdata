@@ -526,21 +526,23 @@ export function logFormFieldValues() {
  * const xAxisTitle = fillFormFieldValues('xAxisTitle'); // xAxisTitle will be set to "Date"
  */
 export function fillFormFieldValues(elementID) {
-	let interactiveFields = document.getElementsByName(
+	const interactiveFields = document.getElementsByName(
 		'figure_interactive_arguments'
 	)[0].value;
-
-	// CHECK FOR "\" AND REMOVE IF EXISTS, This is to fix escaping issues for existing figures
-	if (interactiveFields.includes('\\')) {
-		interactiveFields = interactiveFields.replace(/\\/g, '');
-	}
 
 	if (
 		interactiveFields !== '' &&
 		interactiveFields !== null &&
 		interactiveFields !== undefined
 	) {
-		const resultJSON = Object.fromEntries(JSON.parse(interactiveFields));
+		let pairs;
+		try {
+			pairs = JSON.parse(interactiveFields);
+		} catch {
+			// Older figures were saved with escaped quotes.
+			pairs = JSON.parse(interactiveFields.replace(/\\/g, ''));
+		}
+		const resultJSON = Object.fromEntries(pairs);
 
 		if (
 			resultJSON[elementID] !== null &&

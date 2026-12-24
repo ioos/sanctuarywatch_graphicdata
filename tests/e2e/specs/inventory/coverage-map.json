@@ -2,13 +2,13 @@
   "rest routes": {
     "/graphic-data/v1/figure/(?P<id>\\d+)": "specs/access/drafts.spec.ts",
     "/graphic_data/v1/footer-settings": "Phase 4",
-    "/graphic_data/v1/media/alt-text-by-url": "Phase 4"
+    "/graphic_data/v1/media/alt-text-by-url": "specs/frontend/figures.spec.ts"
   },
   "blocks": {
-    "create-block/graphic-data-insert-figure": "specs/blocks/post-picker.spec.ts",
-    "create-block/graphic-data-insert-modal": "specs/blocks/post-picker.spec.ts",
-    "create-block/graphic-data-insert-scene": "specs/blocks/post-picker.spec.ts",
-    "create-block/graphic-data-insert-instance": "specs/blocks/post-picker.spec.ts"
+    "create-block/graphic-data-insert-figure": "specs/frontend/blocks.spec.ts",
+    "create-block/graphic-data-insert-modal": "specs/frontend/blocks.spec.ts",
+    "create-block/graphic-data-insert-scene": "specs/frontend/blocks.spec.ts",
+    "create-block/graphic-data-insert-instance": "specs/frontend/blocks.spec.ts"
   },
   "admin pages": {
     "manage-instance-types": "Phase 4",
@@ -51,10 +51,10 @@
     "front_page_code_block": "specs/forms/settings.spec.ts"
   },
   "figure types": {
-    "Internal": "Phase 3",
-    "External": "Phase 3",
-    "Interactive": "Phase 3",
-    "Code": "Phase 3"
+    "Internal": "specs/figures/create.spec.ts",
+    "External": "specs/figures/create.spec.ts",
+    "Interactive": "specs/figures/create.spec.ts",
+    "Code": "specs/figures/create.spec.ts"
   },
   "about fields": {
     "about_published": "specs/access/drafts.spec.ts",
@@ -248,34 +248,34 @@
   },
   "figure fields": {
     "figure_published": "specs/access/drafts.spec.ts",
-    "location": "Phase 3",
-    "figure_scene": "Phase 3",
-    "figure_modal": "Phase 3",
-    "figure_tab": "Phase 3",
+    "location": "specs/forms/figure.spec.ts",
+    "figure_scene": "specs/forms/figure.spec.ts",
+    "figure_modal": "specs/forms/figure.spec.ts",
+    "figure_tab": "specs/forms/figure.spec.ts",
     "figure_order": "specs/frontend/modal-figure-requests.spec.ts",
-    "figure_science_info.figure_science_link_text": "Phase 3",
-    "figure_science_info.figure_science_link_url": "Phase 3",
-    "figure_data_info.figure_data_link_text": "Phase 3",
-    "figure_data_info.figure_data_link_url": "Phase 3",
-    "figure_path": "Phase 3",
-    "figure_title": "Phase 3",
-    "figure_title_alignment": "Phase 3",
-    "figure_title_bold": "Phase 3",
-    "figure_title_large": "Phase 3",
-    "figure_internal_url_checkbox": "Phase 3",
-    "figure_internal_url": "Phase 3",
-    "figure_image": "Phase 3",
-    "figure_external_url": "Phase 3",
-    "figure_external_alt": "Phase 3",
-    "figure_code": "Phase 3",
+    "figure_science_info.figure_science_link_text": "specs/forms/figure.spec.ts",
+    "figure_science_info.figure_science_link_url": "specs/forms/figure.spec.ts",
+    "figure_data_info.figure_data_link_text": "specs/forms/figure.spec.ts",
+    "figure_data_info.figure_data_link_url": "specs/forms/figure.spec.ts",
+    "figure_path": "specs/forms/figure.spec.ts",
+    "figure_title": "specs/forms/figure.spec.ts",
+    "figure_title_alignment": "specs/forms/figure.spec.ts",
+    "figure_title_bold": "specs/forms/figure.spec.ts",
+    "figure_title_large": "specs/forms/figure.spec.ts",
+    "figure_internal_url_checkbox": "specs/forms/figure.spec.ts",
+    "figure_internal_url": "specs/forms/figure.spec.ts",
+    "figure_image": "specs/forms/figure.spec.ts",
+    "figure_external_url": "specs/forms/figure.spec.ts",
+    "figure_external_alt": "specs/forms/figure.spec.ts",
+    "figure_code": "specs/forms/figure.spec.ts",
     "figure_upload_file": "specs/admin-js/figure-data-revisions.spec.ts",
-    "figure_interactive_args_rendered": "Phase 3",
-    "figure_iframe_code": "Phase 3",
-    "figure_interactive_arguments": "Phase 3",
-    "figure_interactive_settings": "Phase 3",
-    "figure_caption_short": "Phase 3",
-    "figure_caption_long": "Phase 3",
-    "figure_preview": "Phase 3",
-    "figure_preview_mobile": "Phase 3"
+    "figure_interactive_args_rendered": "specs/figures/restore.spec.ts",
+    "figure_iframe_code": "specs/figures/create.spec.ts",
+    "figure_interactive_arguments": "specs/figures/restore.spec.ts",
+    "figure_interactive_settings": "specs/figures/restore.spec.ts",
+    "figure_caption_short": "specs/forms/figure.spec.ts",
+    "figure_caption_long": "specs/forms/figure.spec.ts",
+    "figure_preview": "specs/figures/restore.spec.ts",
+    "figure_preview_mobile": "specs/figures/restore.spec.ts"
   }
 }

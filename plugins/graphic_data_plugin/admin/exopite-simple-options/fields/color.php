@@ -43,7 +43,7 @@ if ( ! class_exists( 'Exopite_Simple_Options_Framework_Field_color' ) ) {
 			if ( in_array( $format, $formats ) ) {
 				echo 'data-format="' . $format . '" '; // hue, brightness, saturation, wheel
 			}
-			echo 'name="' . $this->element_name() . '" value="' . $this->element_value() . '"';
+			echo 'name="' . $this->element_name() . '" value="' . esc_attr( $this->element_value() ) . '"';
 			if ( isset( $this->field['picker'] ) && $this->field['picker'] == 'html5' ) {
 				echo $this->element_class();
 			}

@@ -31,9 +31,9 @@ if ( ! class_exists( 'Exopite_Simple_Options_Framework_Field_date' ) ) {
 			}
 			echo 'name="' . $this->element_name() . '" ';
 			if ( isset( $this->field['picker'] ) && $this->field['picker'] == 'html5' ) {
-				echo 'value="' . $this->element_value() . '"' . $this->element_class() . $this->element_attributes() . ' ';
+				echo 'value="' . esc_attr( $this->element_value() ) . '"' . $this->element_class() . $this->element_attributes() . ' ';
 			} else {
-				echo 'value="' . $this->element_value() . '"' . $this->element_attributes() . ' ';
+				echo 'value="' . esc_attr( $this->element_value() ) . '"' . $this->element_attributes() . ' ';
 				echo 'data-format="' . $date_format . '"';
 			}
 			echo '>';

@@ -1619,7 +1619,7 @@ function full_screen_button(svgId) {
  * Creates a toggle button that lets user toggle on/off the text within the scene.
  *
  * The function performs the following:
- * 1. Checks if the instance wants the toggle button or not (within WP)
+ * 1. Checks if the instance wants the toggle button or not (within WP), and if the scene's SVG has a `text` layer
  * 2. If supported, creates a button with appropriate attributes and prepends it to the container (`#toc-container`).
  * 3. Based on the user-defined initial state of the toggle (again in WP), either sets toggle to on or off.
  * 4. Adds a click event to the button that shows/hides text from element
@@ -1632,7 +1632,12 @@ function toggle_text() {
 	}
 
 	const initialState = graphicDataSceneData.sceneTextToggle === 'toggle_on'; //this should be done on the SCENE side of things
-	const svgText = document.querySelector('#text');
+	const svgText = document.querySelector('#svg1 svg [id="text"]');
+
+	// Without a text layer there is nothing to show or hide, so no button.
+	if (!svgText) {
+		return;
+	}
 
 	if (initialState) {
 		svgText.setAttribute('display', '');

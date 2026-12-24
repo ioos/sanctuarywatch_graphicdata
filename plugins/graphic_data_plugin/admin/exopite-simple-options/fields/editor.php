@@ -26,14 +26,14 @@ if ( ! class_exists( 'Exopite_Simple_Options_Framework_Field_editor' ) ) {
 				$classes[] = 'tinymce-js';
 				$classes   = implode( ' ', $classes );
 
-				echo '<textarea id="' . $this->field['id'] . '" name="' . $this->element_name() . '" class="' . $classes . '"' . $this->element_attributes() . '>' . $this->element_value() . '</textarea>';
+				echo '<textarea id="' . $this->field['id'] . '" name="' . $this->element_name() . '" class="' . $classes . '"' . $this->element_attributes() . '>' . esc_textarea( (string) $this->element_value() ) . '</textarea>';
 
 			} elseif ( $editor == 'trumbowyg' ) {
 
 				$classes[] = 'trumbowyg-js';
 				$classes   = implode( ' ', $classes );
 
-				echo '<textarea id="' . $this->field['id'] . '" name="' . $this->element_name() . '" data-icon-path="' . plugin_dir_url( __DIR__ ) . 'assets/editors/trumbowyg/icons.svg" class="' . $classes . '"' . $this->element_attributes() . '>' . $this->element_value() . '</textarea>';
+				echo '<textarea id="' . $this->field['id'] . '" name="' . $this->element_name() . '" data-icon-path="' . plugin_dir_url( __DIR__ ) . 'assets/editors/trumbowyg/icons.svg" class="' . $classes . '"' . $this->element_attributes() . '>' . esc_textarea( (string) $this->element_value() ) . '</textarea>';
 
 			} else {
 

@@ -25,7 +25,11 @@ export function fieldsOf(php: Php, type: FormType): Promise<Field[]> {
         foreach (get_declared_classes() as $class) {
             if (0 === strpos($class, 'Graphic_Data') && method_exists($class, 'create_${type}_fields')) break;
         }
-        $fields = (new ReflectionClass($class))->newInstanceWithoutConstructor()->{'create_${type}_fields'}(true);
+        $fields = array();
+        // A figure's are in sections.
+        foreach ((new ReflectionClass($class))->newInstanceWithoutConstructor()->{'create_${type}_fields'}(true) as $field) {
+            $fields = array_merge($fields, isset($field['type']) ? array($field) : $field['fields']);
+        }
         $list = array();
         $add = function ($field, $group) use (&$list) {
             if (in_array($field['type'], array('button', 'content', 'notice'), true)) return;
@@ -87,7 +91,7 @@ export class EditForm {
     }
 
     /** The form has everything it asked for. */
-    private async quiet(): Promise<void> {
+    protected async quiet(): Promise<void> {
         for (let still = 0; still < 3; still = this.pending.size ? 0 : still + 1) await this.page.waitForTimeout(100);
     }
 
@@ -109,6 +113,12 @@ export class EditForm {
             const { tinymce } = window as any;
             return document.readyState === 'complete' && areas.every((area) => tinymce?.get(area.id)?.initialized);
         });
+        if (this.type === 'figure') {
+            // The settings of an interactive figure are drawn after its data file is read.
+            await expect(this.page.locator('#graphType')).toBeAttached();
+            await this.quiet();
+            await this.page.locator('.gd-figure-title-formatting').evaluate((details) => ((details as HTMLDetailsElement).open = true));
+        }
         if (this.type === 'modal') {
             // Its lists and preview are fetched, and for a second it takes changes for its own (isPageLoad in admin-modal.js).
             await this.page.waitForTimeout(1_200);
@@ -117,7 +127,8 @@ export class EditForm {
     }
 
     control(name: string): Locator {
-        return this.page.locator(`form#post [name="${name}"]`);
+        // A checkbox follows a hidden field of the same name, for when it isn't checked.
+        return this.page.locator(`form#post [name="${name}"]:not([type="hidden"][value="no"])`);
     }
 
     /** The row of a field: its title, help and control. */
@@ -127,7 +138,7 @@ export class EditForm {
 
     async set(name: string, value: string): Promise<void> {
         const control = this.control(name);
-        const kind = await control.evaluate((el) => (el.classList.contains('wp-editor-area') ? 'editor' : (el as HTMLInputElement).type));
+        const kind = await control.evaluate((el) => (el.classList.contains('wp-editor-area') ? 'editor' : el.classList.contains('exopite-sof-ace-editor-textarea') ? 'code' : (el as HTMLInputElement).type));
         if (kind === 'editor') {
             await control.evaluate((el, html) => {
                 const editor = (window as any).tinymce.get(el.id);
@@ -135,10 +146,14 @@ export class EditForm {
                 editor.fire('change');
                 editor.save();
             }, value);
+        } else if (kind === 'code') {
+            await this.row(name).locator('.exopite-sof-ace-editor').evaluate((el, text) => (window as any).ace.edit(el).setValue(text, -1), value);
+        } else if (kind === 'checkbox') {
+            await control.setChecked(value === 'yes');
         } else if (kind === 'select-one') {
             await control.selectOption(value === '' ? await this.blankOption(name) : value);
             // These fetch the choices of other lists. An editor sees those change; so wait for them.
-            if (['modal_location', 'modal_scene', 'modal_icons'].includes(name)) await this.quiet();
+            if (['modal_location', 'modal_scene', 'modal_icons', 'location', 'figure_scene', 'figure_modal', 'figure_path'].includes(name)) await this.quiet();
         } else if (kind === 'range') {
             await control.fill(value);
         } else {
@@ -167,7 +182,7 @@ export class EditForm {
         for (const [name, value] of Object.entries(values)) await this.set(name, value);
     }
 
-    /** What the visible fields hold. */
+    /** What the visible fields hold. A checkbox holds 'yes' or ''. */
     async values(names?: string[]): Promise<Values> {
         return this.page.evaluate((only) => {
             (window as any).tinymce?.triggerSave();
@@ -175,7 +190,7 @@ export class EditForm {
             for (const el of document.querySelectorAll<HTMLInputElement>('form#post .exopite-sof-field [name], form#post [name="post_title"]')) {
                 const row = el.closest<HTMLElement>('.exopite-sof-field');
                 // A blank choice is '' in some lists, and a space in others.
-                if (only ? only.includes(el.name) : !row || row.offsetParent) found[el.name] = el.tagName === 'SELECT' ? el.value.trim() : el.value;
+                if (only ? only.includes(el.name) : !row || row.offsetParent) found[el.name] = el.tagName === 'SELECT' ? el.value.trim() : el.type === 'checkbox' && !el.checked ? '' : el.value;
             }
             return found;
         }, names ?? null);
@@ -185,13 +200,29 @@ export class EditForm {
     async save(): Promise<Messages> {
         // WordPress saves a draft of a new title, and takes no click until it has.
         await expect(this.page.locator('#publish')).not.toHaveClass(/disabled/);
-        await Promise.all([
-            this.page.waitForURL(/post\.php\?post=\d+&action=edit/, { waitUntil: 'commit' }),
-            this.page.waitForResponse((response) => response.request().method() === 'POST' && response.url().includes('/wp-admin/post.php')),
-            this.page.locator('#publish').click(),
-        ]);
-        await this.ready();
+        await this.saving(() => this.page.locator('#publish').click(), (await this.savesTwice()) ? 2 : 1);
         return this.messages();
+    }
+
+    /** Do something that saves the post, and wait for the edit screen that follows. */
+    async saving(act: () => Promise<unknown>, times = 1): Promise<void> {
+        const saved = (async () => {
+            for (let i = 0; i < times; i++) {
+                await this.page.waitForResponse((response) => response.request().method() === 'POST' && response.url().includes('/wp-admin/post.php'), { timeout: 60_000 });
+                await this.page.waitForEvent('load', { timeout: 60_000 });
+            }
+        })();
+        await Promise.all([saved, act()]);
+        await expect(this.page).toHaveURL(/post\.php\?post=\d+&action=edit/);
+        await this.ready();
+    }
+
+    /** A new, published figure is saved to get an ID, and again with its standalone pages (FIG-20). */
+    private async savesTwice(): Promise<boolean> {
+        if (this.type !== 'figure' || !this.page.url().includes('post-new.php')) return false;
+        const { figure_published, figure_path } = await this.values(['figure_published', 'figure_path']);
+        const graph = await this.page.locator('#graphType').inputValue();
+        return figure_published === 'published' && (figure_path !== 'Interactive' || ['Image Carousel', 'Image Comparison Slider'].includes(graph));
     }
 
     /** Send the form as Save does, without looking at the answer. */
@@ -220,8 +251,8 @@ export class EditForm {
     }
 }
 
-/** Text that a careless form would change. Double quotes have a test of their own (B16). */
-export const trickyText = (label: string) => `${label} 'single' & é ñ 日本 100% \\ < ok`;
+/** Text that a careless form would change. */
+export const trickyText = (label: string) => `${label} 'single' "double" & é ñ 日本 100% \\ < ok`;
 export const richText = (label: string) => `<p>${label} <strong>bold</strong> <em>é ñ 日本</em> "quoted" &amp; 100%</p>\n<p>Second <a href="https://example.com/a?b=1&amp;c=2">line</a></p>`;
 
 /** Links to unreachable.example.com fail the check that the forms make of a link. All others pass it, unasked. */

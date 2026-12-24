@@ -118,8 +118,8 @@ if ( ! class_exists( 'Exopite_Simple_Options_Framework_Field_upload' ) ) {
 
 				echo '<strong>Correct Formatting for .csv Files:</strong>';
 				echo '<br>';
-				echo ' - Be sure that every column header has a name and that none of your column header names, row data values, or metadata contain commas.<br>';
-				echo ' - No values or headers should be contained in quotes or double quote. (Correct: value, Incorrect: "value") .<br>';
+				echo ' - Be sure that every column header has a name.<br>';
+				echo ' - In a .csv file, a value or header that contains a comma must be in double quotes, as spreadsheet programs do. (Correct: "Smith, Ann", Incorrect: Smith, Ann)<br>';
 				echo ' - Please see the date examples in the example files for accepted date formats and no data handling. <br>';
 				echo ' - MS Excel may automatically hide or change date formats or quotes in data. Data is best viewed in Notepad or a similar text editor. <br>';
 				echo '<br>';
@@ -136,28 +136,96 @@ if ( ! class_exists( 'Exopite_Simple_Options_Framework_Field_upload' ) ) {
 
 			<script>
 			/**
+			 * Split CSV text into rows of cells. A cell in double quotes may hold commas,
+			 * line breaks and doubled double quotes (""). Blank lines are left out.
+			 *
+			 * Bulk import has the same code in PHP: see csv_to_json() in
+			 * admin/class-transfer-tsv.php. Change both together.
+			 *
+			 * @param {string} csvString - The CSV text.
+			 * @returns {string[][]} - The rows, with their cells untrimmed.
+			 * @throws {Error} - If a double quote is never closed.
+			 */
+			function readCsvRows(csvString) {
+				const text = csvString.replace(/^\uFEFF/, '').replace(/\r\n/g, '\n');
+				const rows = [];
+				let row = [];
+				let cell = '';
+				let line = 1;
+				let quotedSince = 0; // Line of the opening quote, while inside quotes.
+				let wasQuoted = false;
+
+				const endCell = () => {
+					row.push(cell);
+					cell = '';
+					wasQuoted = false;
+				};
+				const endRow = () => {
+					endCell();
+					if (row.length > 1 || row[0].trim() !== '') rows.push(row);
+					row = [];
+				};
+
+				for (let i = 0; i < text.length; i++) {
+					const char = text[i];
+					if (char === '\n') line++;
+
+					if (quotedSince) {
+						if (char !== '"') {
+							cell += char;
+						} else if (text[i + 1] === '"') {
+							cell += '"';
+							i++;
+						} else {
+							quotedSince = 0;
+						}
+					} else if (char === '"' && !wasQuoted && cell.trim() === '') {
+						// Only a quote at the start of a cell opens it; any other is part of the text.
+						cell = '';
+						quotedSince = line;
+						wasQuoted = true;
+					} else if (char === ',') {
+						endCell();
+					} else if (char === '\n') {
+						endRow();
+					} else {
+						cell += char;
+					}
+				}
+				if (quotedSince) {
+					throw new Error(`The double quote that opens a cell on line ${quotedSince} is never closed.`);
+				}
+				endRow();
+				return rows;
+			}
+
+			/**
 			 * CSVTOJSON CONVERTER - Converts a CSV string into a structured JSON object.
 			 * 
 			 * @param {string} csvString - The CSV input as a string.
 			 * @returns {Object} - The converted JSON object with metadata and data.
 			 */
 			function csvToJson(csvString) {
-				// Split the CSV string into an array of lines, trim whitespace, and remove empty lines
-				const lines = csvString.split('\n').map(line => line.trim()).filter(line => line.length > 0);
-				
+				const rows = readCsvRows(csvString);
+				if (!rows.length) {
+					throw new Error("The file is empty.");
+				}
+				const cellsOf = row => row.map(cell => cell.trim());
+
 				// Initialize an empty metadata object
 				const metadata_result = {};
 
 				// Determine the starting index of the header (first line with the same number of columns as the data rows)
-				let headerIndex = lines.findIndex((line, idx) => {
-					const values = line.split(',').map(value => value.trim());
+				let headerIndex = rows.findIndex(row => {
+					const values = cellsOf(row);
 					return values.length > 1 && values.every(value => value !== ""); // Ensure all columns are filled and more than one column exists
 				});
 
 				if (headerIndex === -1) headerIndex = 0; // Default to 0 if no valid header is found
 
 				// Extract metadata lines before the header row, assigning each to a unique key
-				lines.slice(0, headerIndex).forEach((line, index) => {
+				rows.slice(0, headerIndex).forEach((row, index) => {
+					const line = row.join(',').trim();
 					if (line.includes(':')) {
 						const [key, value] = line.split(':').map(part => part.trim());
 						metadata_result[key] = value;
@@ -166,7 +234,7 @@ if ( ! class_exists( 'Exopite_Simple_Options_Framework_Field_upload' ) ) {
 					}
 				});
 				// Extract headers from the determined starting index
-				const headers = lines[headerIndex].split(',').map(header => header.trim());
+				const headers = cellsOf(rows[headerIndex]);
 
 				// Initialize an empty object to store the result
 				const result = {};
@@ -177,16 +245,12 @@ if ( ! class_exists( 'Exopite_Simple_Options_Framework_Field_upload' ) ) {
 				});
 
 				// Iterate through the remaining lines (data rows)
-				for (let i = headerIndex + 1; i < lines.length; i++) {
-					// Split each line by commas and trim whitespace
-					const values = lines[i].split(',').map(value => value.trim());
+				for (let i = headerIndex + 1; i < rows.length; i++) {
+					const values = cellsOf(rows[i]);
 
 					// Assign values to corresponding headers
 					headers.forEach((header, index) => {
 						let parsedValue = values[index] !== undefined ? values[index] : "";
-
-						// Remove stray quotes
-						// if (parsedValue.includes('"')) parsedValue = parsedValue.replace(/"/g, '');
 
 						// Normalize missing / invalid values
 						if (
@@ -198,11 +262,12 @@ if ( ! class_exists( 'Exopite_Simple_Options_Framework_Field_upload' ) ) {
 							parsedValue === "null"
 						) {
 							parsedValue = "NA";
-						} else if (!isNaN(parsedValue)) {
-							// Convert numeric strings to numbers (keep others as-is)
-							parsedValue = parsedValue.includes(".")
-								? parseFloat(parsedValue)
-								: parseInt(parsedValue, 10);
+						} else if (
+							/^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(parsedValue) &&
+							Number.isFinite(Number(parsedValue))
+						) {
+							// Convert numeric strings, such as 5, 0.5 and 1e-05, to numbers (keep others as-is)
+							parsedValue = Number(parsedValue);
 						}
 
 						// Push the parsed value into the respective header array
@@ -233,7 +298,7 @@ if ( ! class_exists( 'Exopite_Simple_Options_Framework_Field_upload' ) ) {
 				// Append metadata dynamically
 				const metaKeys = Object.keys(obj.metadata);
 				metaKeys.forEach((key, index) => {
-					jsonStr += `        "${key}": "${obj.metadata[key]}"`;
+					jsonStr += `        ${JSON.stringify(key)}: ${JSON.stringify(obj.metadata[key])}`;
 					if (index < metaKeys.length - 1) {
 						jsonStr += ',\n';
 					}
@@ -247,12 +312,10 @@ if ( ! class_exists( 'Exopite_Simple_Options_Framework_Field_upload' ) ) {
 				// Iterate through each key (column name) in the data object
 				keys.forEach((key, index) => {
 					// Format each value in the array appropriately
-					const values = obj.data[key].map(value => 
-						value === "null" ? null : (typeof value === "string" ? `"${value}"` : value) // Remove quotes from "null", keep other strings quoted
-					);
+					const values = obj.data[key].map(value => JSON.stringify(value));
 					
 					// Append the formatted key-value pair to the JSON string
-					jsonStr += `        "${key}": [${values.join(',')}]`;
+					jsonStr += `        ${JSON.stringify(key)}: [${values.join(',')}]`;
 					
 					// Add a comma after each key-value pair except the last one
 					if (index < keys.length - 1) {

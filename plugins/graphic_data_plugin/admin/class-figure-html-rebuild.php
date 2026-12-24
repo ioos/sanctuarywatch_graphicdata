@@ -180,15 +180,10 @@ class Graphic_Data_Figure_Html_Rebuild {
 		if ( ! is_array( json_decode( $rendered, true ) ) ) {
 			return new WP_Error( 'graphic_data_figure_html', 'The interactive figure could not be built from its settings.' );
 		}
-		if ( ! class_exists( 'Exopite_Simple_Options_Framework_Sanitize' ) ) {
-			require_once plugin_dir_path( __DIR__ ) . 'admin/exopite-simple-options/sanitize-class.php';
+		if ( ! class_exists( 'Graphic_Data_Figure' ) ) {
+			require_once plugin_dir_path( __DIR__ ) . 'includes/admin-figure.php';
 		}
-		$sanitizer = new Exopite_Simple_Options_Framework_Sanitize( false, '', array(), array() );
-		$field     = array(
-			'id'   => 'figure_interactive_args_rendered',
-			'type' => 'textarea',
-		);
-		update_post_meta( $figure_id, 'figure_interactive_args_rendered', wp_slash( $sanitizer->sanitize( $field, $rendered ) ) );
+		update_post_meta( $figure_id, 'figure_interactive_args_rendered', wp_slash( Graphic_Data_Figure::sanitize_json( $rendered ) ) );
 		delete_post_meta( $figure_id, self::RENDER_META_KEY );
 		// The import's revision was saved before the chart was built.
 		wp_save_post_revision( $figure_id );

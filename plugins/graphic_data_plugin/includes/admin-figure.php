@@ -799,6 +799,7 @@ class Graphic_Data_Figure {
 					'id'          => 'figure_interactive_args_rendered',
 					'type'        => 'textarea',
 					'title'       => 'Figure: full render interactive arguments',
+					'sanitize'    => 'Graphic_Data_Figure::sanitize_json',
 				),
 				array(
 					'id'          => 'figure_iframe_code',
@@ -809,6 +810,7 @@ class Graphic_Data_Figure {
 					'id'          => 'figure_interactive_arguments',
 					'type'        => 'textarea',
 					'title'       => 'Figure: interactive arguments',
+					'sanitize'    => 'Graphic_Data_Figure::sanitize_json',
 				),
 				array(
 					'id'          => 'figure_interactive_settings',
@@ -938,6 +940,29 @@ class Graphic_Data_Figure {
 				)
 			);
 		}
+	}
+
+	/**
+	 * Clean a field that holds JSON: an interactive figure's settings or its
+	 * saved chart, table or map.
+	 *
+	 * Cleaning JSON as if it were HTML changes its text ("Pups < 1 year old")
+	 * and can leave it unreadable. Instead, the characters that HTML is made of
+	 * are written as JSON escapes. In valid JSON they only occur inside strings,
+	 * so it reads back as exactly the same data, without any HTML in what is
+	 * stored and printed. The scripts that draw the figure clean or escape its
+	 * text themselves.
+	 *
+	 * @param mixed $value Unslashed value.
+	 * @return string
+	 */
+	public static function sanitize_json( $value ) {
+		$value = is_string( $value ) ? $value : '';
+		json_decode( $value );
+		if ( JSON_ERROR_NONE !== json_last_error() ) {
+			return wp_kses_post( $value );
+		}
+		return str_replace( array( '<', '>', '&' ), array( '\\u003c', '\\u003e', '\\u0026' ), $value );
 	}
 
 	/**

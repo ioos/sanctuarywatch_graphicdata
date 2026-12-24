@@ -169,15 +169,6 @@ test('the form still opens without PHP warnings once its image is gone from the 
     await new EditForm(page, 'instance').open(editUrl);
 });
 
-test('a scene whose picture has no text layer still works with the button for that text', async ({ visitorPage, php, tutorial }) => {
-    test.fail(true, 'B32: the script stops at the missing layer, before the table of contents and the modals');
-    const { id, url } = await tutorial('scene', 7);
-    await php(`update_post_meta(${id}, 'scene_infographic', '${await addMedia(php, 'no-text.svg', svg(['Image', 'Table']))}'); update_post_meta(${id}, 'scene_text_toggle', 'toggle_on');`);
-    await visitorPage.goto(url);
-    await expect(visitorPage.locator('#svg1 svg')).toBeVisible();
-    await expect(visitorPage.locator('#toc-container li').first()).toBeAttached({ timeout: 5_000 });
-});
-
 test('there is one About page, and a new box shows on it', async ({ adminPage: page, visitorPage, php, tutorial }) => {
     const form = await new EditForm(page, 'about').open((await tutorial('about', 1000)).editUrl);
     await form.setAll({ numberAboutBoxes: '3', 'aboutBox3[aboutBoxTitle3]': 'A new box', 'aboutBox3[aboutBoxMain3]': '<p>With <strong>text</strong></p>', 'aboutBox3[aboutBoxDetail3]': '<p>And details</p>' });

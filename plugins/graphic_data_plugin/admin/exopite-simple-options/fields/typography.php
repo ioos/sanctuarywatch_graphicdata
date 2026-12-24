@@ -170,7 +170,7 @@ if ( ! class_exists( 'Exopite_Simple_Options_Framework_Field_typography' ) ) {
 					echo '<div class="exopite-sof-font-preview">'. $preview_text .'</div>';
 				}
 
-				echo '<input type="text" name="'. $this->element_name( '[font]' ) .'" class="exopite-sof-typo-font hidden" data-atts="font" value="'. $value['font'] .'" />';
+				echo '<input type="text" name="'. $this->element_name( '[font]' ) .'" class="exopite-sof-typo-font hidden" data-atts="font" value="'. esc_attr( $value['font'] ) .'" />';
 
 			} else {
 

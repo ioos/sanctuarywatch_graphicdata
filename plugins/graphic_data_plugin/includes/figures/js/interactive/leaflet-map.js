@@ -337,19 +337,19 @@ export function parseInteractiveArguments(interactiveArguments) {
 	if (typeof interactiveArguments === 'object') {
 		return { ...interactiveArguments };
 	}
-	let text = String(interactiveArguments);
+	const text = String(interactiveArguments);
 	// Older figures were saved with escaped quotes; see fillFormFieldValues().
-	if (text.includes('\\')) {
-		text = text.replace(/\\/g, '');
+	for (const json of [text, text.replace(/\\/g, '')]) {
+		try {
+			const parsed = JSON.parse(json);
+			return Array.isArray(parsed)
+				? Object.fromEntries(parsed)
+				: parsed || {};
+		} catch {
+			// Not valid JSON as it is.
+		}
 	}
-	try {
-		const parsed = JSON.parse(text);
-		return Array.isArray(parsed)
-			? Object.fromEntries(parsed)
-			: parsed || {};
-	} catch {
-		return {};
-	}
+	return {};
 }
 
 /**

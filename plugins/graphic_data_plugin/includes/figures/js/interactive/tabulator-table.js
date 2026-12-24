@@ -133,19 +133,19 @@ export function parseInteractiveArguments(interactiveArguments) {
 	if (typeof interactiveArguments === 'object') {
 		return { ...interactiveArguments };
 	}
-	let text = String(interactiveArguments);
+	const text = String(interactiveArguments);
 	// Older figures were saved with escaped quotes; see fillFormFieldValues().
-	if (text.includes('\\')) {
-		text = text.replace(/\\/g, '');
+	for (const json of [text, text.replace(/\\/g, '')]) {
+		try {
+			const parsed = JSON.parse(json);
+			return Array.isArray(parsed)
+				? Object.fromEntries(parsed)
+				: parsed || {};
+		} catch {
+			// Not valid JSON as it is.
+		}
 	}
-	try {
-		const parsed = JSON.parse(text);
-		return Array.isArray(parsed)
-			? Object.fromEntries(parsed)
-			: parsed || {};
-	} catch {
-		return {};
-	}
+	return {};
 }
 
 /**
@@ -536,13 +536,35 @@ function numberFormatter(decimals) {
 	};
 }
 
+/**
+ * Column titles are printed as HTML by Tabulator, in the header and in
+ * collapsed rows. Keep simple formatting, such as CO<sub>2</sub>, and show
+ * everything else as text. Tables saved before titles were stored as typed hold
+ * "&amp;" for "&", so entities are left as they are.
+ *
+ * @param {*} title Column title.
+ * @return {string} HTML.
+ */
+function columnTitleHtml(title) {
+	return String(title ?? '')
+		.replace(/&(?!(?:[a-z]+|#\d+|#x[\da-f]+);)/gi, '&amp;')
+		.replace(/</g, '&lt;')
+		.replace(/>/g, '&gt;')
+		.replace(
+			/&lt;(\/?(?:b|strong|i|em|u|s|sub|sup|br))\s*\/?&gt;/gi,
+			'<$1>'
+		);
+}
+
 function toTabulatorColumns(spec) {
 	const collapse = spec.table?.narrow === 'collapse';
 
 	return spec.columns.map((column, index) => {
+		const title = column.title || defaultColumnTitle(column.field);
 		const definition = {
 			field: column.field,
-			title: column.title || defaultColumnTitle(column.field),
+			title: columnTitleHtml(title),
+			titleDownload: title,
 			headerSort: true,
 			// All cells and headers are left justified, including numbers.
 			hozAlign: 'left',
