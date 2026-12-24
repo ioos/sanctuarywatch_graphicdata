@@ -2716,6 +2716,16 @@ Search.appendIndex(
             "summary": "Convert\u0020CSV\u0020to\u0020the\u0020JSON\u0020the\u0020Figure\u0020edit\u0020screen\u0020makes\u0020from\u0020an\u0020uploaded\nCSV\u0020file\u003A\u0020a\u0020port\u0020of\u0020csvToJson\u0028\u0029\u0020and\u0020formatJsonCompact\u0028\u0029\u0020in\nadmin\/exopite\u002Dsimple\u002Doptions\/fields\/upload.php,\u0020giving\u0020the\u0020same\u0020text.",
             "url": "classes/Graphic-Data-Transfer-Tsv.html#method_csv_to_json"
         },                {
+            "fqsen": "\\Graphic_Data_Transfer_Tsv\u003A\u003Aread_csv_rows\u0028\u0029",
+            "name": "read_csv_rows",
+            "summary": "Split\u0020CSV\u0020text\u0020into\u0020rows\u0020of\u0020cells\u003A\u0020a\u0020port\u0020of\u0020readCsvRows\u0028\u0029\u0020in\u0020upload.php.",
+            "url": "classes/Graphic-Data-Transfer-Tsv.html#method_read_csv_rows"
+        },                {
+            "fqsen": "\\Graphic_Data_Transfer_Tsv\u003A\u003Ajs_string\u0028\u0029",
+            "name": "js_string",
+            "summary": "Text\u0020as\u0020JavaScript\u0027s\u0020JSON.stringify\u0028\u0029\u0020writes\u0020it.",
+            "url": "classes/Graphic-Data-Transfer-Tsv.html#method_js_string"
+        },                {
             "fqsen": "\\Graphic_Data_Transfer_Tsv\u003A\u003Ajs_trim\u0028\u0029",
             "name": "js_trim",
             "summary": "Trim\u0020whitespace\u0020as\u0020JavaScript\u0027s\u0020String.prototype.trim\u0028\u0029\u0020does.",
@@ -2725,11 +2735,6 @@ Search.appendIndex(
             "name": "parse_csv_value",
             "summary": "One\u0020CSV\u0020value\u0020as\u0020csvToJson\u0028\u0029\u0020parses\u0020it\u003A\u0020\u0022NA\u0022\u0020for\u0020missing\u0020values,\u0020a\nnumber\u0020\u0028float\u0029\u0020for\u0020numeric\u0020text,\u0020otherwise\u0020the\u0020text.",
             "url": "classes/Graphic-Data-Transfer-Tsv.html#method_parse_csv_value"
-        },                {
-            "fqsen": "\\Graphic_Data_Transfer_Tsv\u003A\u003Ais_js_number\u0028\u0029",
-            "name": "is_js_number",
-            "summary": "Whether\u0020JavaScript\u0027s\u0020Number\u0028\u0029\u0020reads\u0020text\u0020as\u0020a\u0020number\u0020\u0028isNaN\u0028\u0029\u0020is\u0020false\u0029.",
-            "url": "classes/Graphic-Data-Transfer-Tsv.html#method_is_js_number"
         },                {
             "fqsen": "\\Graphic_Data_Transfer_Tsv\u003A\u003Ajs_number\u0028\u0029",
             "name": "js_number",
@@ -3465,6 +3470,11 @@ Search.appendIndex(
             "name": "create_figure_fields",
             "summary": "Create\u0020custom\u0020fields,\u0020using\u0020metaboxes,\u0020for\u0020Figure\u0020custom\u0020content\u0020type.",
             "url": "classes/Graphic-Data-Figure.html#method_create_figure_fields"
+        },                {
+            "fqsen": "\\Graphic_Data_Figure\u003A\u003Asanitize_json\u0028\u0029",
+            "name": "sanitize_json",
+            "summary": "Clean\u0020a\u0020field\u0020that\u0020holds\u0020JSON\u003A\u0020an\u0020interactive\u0020figure\u0027s\u0020settings\u0020or\u0020its\nsaved\u0020chart,\u0020table\u0020or\u0020map.",
+            "url": "classes/Graphic-Data-Figure.html#method_sanitize_json"
         },                {
             "fqsen": "\\Graphic_Data_Figure\u003A\u003Arestrict_figure_code_save\u0028\u0029",
             "name": "restrict_figure_code_save",

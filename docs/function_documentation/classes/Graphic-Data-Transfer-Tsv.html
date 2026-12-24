@@ -940,13 +940,6 @@ was drawn already, and its settings and data are the same.</dd>
 <dd>Whether an item of a type exists on this site.</dd>
 
             <dt class="phpdocumentor-table-of-contents__entry -method -private">
-    <a class="" href="classes/Graphic-Data-Transfer-Tsv.html#method_is_js_number">is_js_number()</a>
-    <span>
-                                &nbsp;: bool    </span>
-</dt>
-<dd>Whether JavaScript&#039;s Number() reads text as a number (isNaN() is false).</dd>
-
-            <dt class="phpdocumentor-table-of-contents__entry -method -private">
     <a class="" href="classes/Graphic-Data-Transfer-Tsv.html#method_is_media_extra_column">is_media_extra_column()</a>
     <span>
                                 &nbsp;: bool    </span>
@@ -980,6 +973,13 @@ rather than being cleaned, given its default or uploaded again.</dd>
 Figure edit screen&#039;s validateJson()).</dd>
 
             <dt class="phpdocumentor-table-of-contents__entry -method -private">
+    <a class="" href="classes/Graphic-Data-Transfer-Tsv.html#method_js_string">js_string()</a>
+    <span>
+                                &nbsp;: string    </span>
+</dt>
+<dd>Text as JavaScript&#039;s JSON.stringify() writes it.</dd>
+
+            <dt class="phpdocumentor-table-of-contents__entry -method -private">
     <a class="" href="classes/Graphic-Data-Transfer-Tsv.html#method_keeps">keeps()</a>
     <span>
                                 &nbsp;: bool    </span>
@@ -1001,6 +1001,13 @@ left out of the file.</dd>
 </dt>
 <dd>One CSV value as csvToJson() parses it: &quot;NA&quot; for missing values, a
 number (float) for numeric text, otherwise the text.</dd>
+
+            <dt class="phpdocumentor-table-of-contents__entry -method -private">
+    <a class="" href="classes/Graphic-Data-Transfer-Tsv.html#method_read_csv_rows">read_csv_rows()</a>
+    <span>
+                                &nbsp;: array&lt;int, array&lt;string|int, string&gt;&gt;    </span>
+</dt>
+<dd>Split CSV text into rows of cells: a port of readCsvRows() in upload.php.</dd>
 
             <dt class="phpdocumentor-table-of-contents__entry -method -private">
     <a class="" href="classes/Graphic-Data-Transfer-Tsv.html#method_read_header">read_header()</a>
@@ -2419,7 +2426,7 @@ and the item&#039;s ID.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-tsv.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-tsv.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-tsv.php">class-transfer-tsv.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">2175</span>
+    <span class="phpdocumentor-element-found-in__line">2176</span>
 
     </aside>
 
@@ -2435,8 +2442,9 @@ admin/exopite-simple-options/fields/upload.php, giving the same text.</p>
         </div>
     
         <section class="phpdocumentor-description"><p>Lines before the header row (the first line whose cells are all filled
-in) become metadata. Values are split on commas without quoting; blank,
-NA, NaN and &quot;null&quot; become &quot;NA&quot;; numbers become numbers.</p>
+in) become metadata. Cells in double quotes may hold commas, line breaks
+and doubled double quotes. Blank, NA, NaN and &quot;null&quot; become &quot;NA&quot;; numbers
+become numbers.</p>
 </section>
 
         <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
@@ -2460,9 +2468,8 @@ NA, NaN and &quot;null&quot; become &quot;NA&quot;; numbers become numbers.</p>
         <h5 class="phpdocumentor-return-value__heading">Return values</h5>
         <span class="phpdocumentor-signature__response_type">string</span>
                     &mdash;
-                <section class="phpdocumentor-description"><p>JSON text (not valid JSON if a value holds a double
-quote or backslash, as on the edit screen), or '' for
-an empty file, which the edit screen rejects.</p>
+                <section class="phpdocumentor-description"><p>JSON text, or '' for an empty file or one with a double
+quote that is never closed, which the edit screen rejects.</p>
 </section>
 
             </section>
@@ -2670,7 +2677,7 @@ least one of the TSV files.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-tsv.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-tsv.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-tsv.php">class-transfer-tsv.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">2320</span>
+    <span class="phpdocumentor-element-found-in__line">2370</span>
 
     </aside>
 
@@ -2721,7 +2728,7 @@ least one of the TSV files.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-tsv.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-tsv.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-tsv.php">class-transfer-tsv.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">2274</span>
+    <span class="phpdocumentor-element-found-in__line">2342</span>
 
     </aside>
 
@@ -2772,7 +2779,7 @@ least one of the TSV files.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-tsv.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-tsv.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-tsv.php">class-transfer-tsv.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">2043</span>
+    <span class="phpdocumentor-element-found-in__line">2044</span>
 
     </aside>
 
@@ -4336,7 +4343,7 @@ flattened.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-tsv.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-tsv.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-tsv.php">class-transfer-tsv.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">2069</span>
+    <span class="phpdocumentor-element-found-in__line">2070</span>
 
     </aside>
 
@@ -4689,57 +4696,6 @@ was drawn already, and its settings and data are the same.</p>
         class="phpdocumentor-element
             -method
             -private
-                                    -static                    "
->
-    <h4 class="phpdocumentor-element__name" id="method_is_js_number">
-        is_js_number()
-        <a href="classes/Graphic-Data-Transfer-Tsv.html#method_is_js_number" class="headerlink"><i class="fas fa-link"></i></a>
-
-    </h4>
-    <aside class="phpdocumentor-element-found-in">
-    <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-tsv.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-tsv.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-tsv.php">class-transfer-tsv.php</abbr></a></abbr>
-    :
-    <span class="phpdocumentor-element-found-in__line">2310</span>
-
-    </aside>
-
-        <p class="phpdocumentor-summary">Whether JavaScript&#039;s Number() reads text as a number (isNaN() is false).</p>
-
-    <code class="phpdocumentor-code phpdocumentor-signature ">
-    <span class="phpdocumentor-signature__visibility">private</span>
-            <span class="phpdocumentor-signature__static">static</span>        <span class="phpdocumentor-signature__name">is_js_number</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">string&nbsp;</span><span class="phpdocumentor-signature__argument__name">$value</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">bool</span></code>
-
-    <div class="phpdocumentor-label-line">
-        </div>
-    
-    
-        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
-    <dl class="phpdocumentor-argument-list">
-                    <dt class="phpdocumentor-argument-list__entry">
-                <span class="phpdocumentor-argument-list__argument__name">$value</span>
-                : <span class="phpdocumentor-argument-list__argument__type">string</span>
-                            </dt>
-            <dd class="phpdocumentor-argument-list__definition">
-                    <section class="phpdocumentor-description"><p>Trimmed, non-empty text.</p>
-</section>
-
-            </dd>
-            </dl>
-
-    
-
-        
-    
-            <section>
-        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
-        <span class="phpdocumentor-signature__response_type">bool</span>
-            </section>
-
-</article>
-                    <article
-        class="phpdocumentor-element
-            -method
-            -private
                                                         "
 >
     <h4 class="phpdocumentor-element__name" id="method_is_media_extra_column">
@@ -5012,6 +4968,57 @@ Figure edit screen&#039;s validateJson()).</p>
         class="phpdocumentor-element
             -method
             -private
+                                    -static                    "
+>
+    <h4 class="phpdocumentor-element__name" id="method_js_string">
+        js_string()
+        <a href="classes/Graphic-Data-Transfer-Tsv.html#method_js_string" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-tsv.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-tsv.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-tsv.php">class-transfer-tsv.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">2332</span>
+
+    </aside>
+
+        <p class="phpdocumentor-summary">Text as JavaScript&#039;s JSON.stringify() writes it.</p>
+
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility">private</span>
+            <span class="phpdocumentor-signature__static">static</span>        <span class="phpdocumentor-signature__name">js_string</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">string&nbsp;</span><span class="phpdocumentor-signature__argument__name">$text</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">string</span></code>
+
+    <div class="phpdocumentor-label-line">
+        </div>
+    
+    
+        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
+    <dl class="phpdocumentor-argument-list">
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$text</span>
+                : <span class="phpdocumentor-argument-list__argument__type">string</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>Text.</p>
+</section>
+
+            </dd>
+            </dl>
+
+    
+
+        
+    
+            <section>
+        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
+        <span class="phpdocumentor-signature__response_type">string</span>
+            </section>
+
+</article>
+                    <article
+        class="phpdocumentor-element
+            -method
+            -private
                                                         "
 >
     <h4 class="phpdocumentor-element__name" id="method_keeps">
@@ -5148,7 +5155,7 @@ left out of the file.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-tsv.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-tsv.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-tsv.php">class-transfer-tsv.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">2285</span>
+    <span class="phpdocumentor-element-found-in__line">2353</span>
 
     </aside>
 
@@ -5183,6 +5190,62 @@ number (float) for numeric text, otherwise the text.</p>
             <section>
         <h5 class="phpdocumentor-return-value__heading">Return values</h5>
         <span class="phpdocumentor-signature__response_type">string|float</span>
+            </section>
+
+</article>
+                    <article
+        class="phpdocumentor-element
+            -method
+            -private
+                                    -static                    "
+>
+    <h4 class="phpdocumentor-element__name" id="method_read_csv_rows">
+        read_csv_rows()
+        <a href="classes/Graphic-Data-Transfer-Tsv.html#method_read_csv_rows" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-tsv.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-tsv.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-tsv.php">class-transfer-tsv.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">2271</span>
+
+    </aside>
+
+        <p class="phpdocumentor-summary">Split CSV text into rows of cells: a port of readCsvRows() in upload.php.</p>
+
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility">private</span>
+            <span class="phpdocumentor-signature__static">static</span>        <span class="phpdocumentor-signature__name">read_csv_rows</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">string&nbsp;</span><span class="phpdocumentor-signature__argument__name">$csv</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">array&lt;int, array&lt;string|int, string&gt;&gt;</span></code>
+
+    <div class="phpdocumentor-label-line">
+        </div>
+    
+    
+        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
+    <dl class="phpdocumentor-argument-list">
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$csv</span>
+                : <span class="phpdocumentor-argument-list__argument__type">string</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>CSV text.</p>
+</section>
+
+            </dd>
+            </dl>
+
+    
+
+        
+    
+            <section>
+        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
+        <span class="phpdocumentor-signature__response_type">array&lt;int, array&lt;string|int, string&gt;&gt;</span>
+                    &mdash;
+                <section class="phpdocumentor-description"><p>The rows, with their cells untrimmed; none if a double
+quote is never closed.</p>
+</section>
+
             </section>
 
 </article>
@@ -5745,7 +5808,7 @@ UTF-8 or UTF-16 text.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-transfer-tsv.php"><a href="files/plugins-graphic-data-plugin-admin-class-transfer-tsv.html"><abbr title="plugins/graphic_data_plugin/admin/class-transfer-tsv.php">class-transfer-tsv.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">2104</span>
+    <span class="phpdocumentor-element-found-in__line">2105</span>
 
     </aside>
 
@@ -5899,14 +5962,15 @@ UTF-8 or UTF-16 text.</p>
                                             <li class=""><a href="classes/Graphic-Data-Transfer-Tsv.html#method_has_error">has_error()</a></li>
                                             <li class=""><a href="classes/Graphic-Data-Transfer-Tsv.html#method_is_chart_unchanged">is_chart_unchanged()</a></li>
                                             <li class=""><a href="classes/Graphic-Data-Transfer-Tsv.html#method_is_existing">is_existing()</a></li>
-                                            <li class=""><a href="classes/Graphic-Data-Transfer-Tsv.html#method_is_js_number">is_js_number()</a></li>
                                             <li class=""><a href="classes/Graphic-Data-Transfer-Tsv.html#method_is_media_extra_column">is_media_extra_column()</a></li>
                                             <li class=""><a href="classes/Graphic-Data-Transfer-Tsv.html#method_is_same_image">is_same_image()</a></li>
                                             <li class=""><a href="classes/Graphic-Data-Transfer-Tsv.html#method_is_unchanged">is_unchanged()</a></li>
                                             <li class=""><a href="classes/Graphic-Data-Transfer-Tsv.html#method_is_valid_data_json">is_valid_data_json()</a></li>
+                                            <li class=""><a href="classes/Graphic-Data-Transfer-Tsv.html#method_js_string">js_string()</a></li>
                                             <li class=""><a href="classes/Graphic-Data-Transfer-Tsv.html#method_keeps">keeps()</a></li>
                                             <li class=""><a href="classes/Graphic-Data-Transfer-Tsv.html#method_match_row">match_row()</a></li>
                                             <li class=""><a href="classes/Graphic-Data-Transfer-Tsv.html#method_parse_csv_value">parse_csv_value()</a></li>
+                                            <li class=""><a href="classes/Graphic-Data-Transfer-Tsv.html#method_read_csv_rows">read_csv_rows()</a></li>
                                             <li class=""><a href="classes/Graphic-Data-Transfer-Tsv.html#method_read_header">read_header()</a></li>
                                             <li class=""><a href="classes/Graphic-Data-Transfer-Tsv.html#method_read_table">read_table()</a></li>
                                             <li class=""><a href="classes/Graphic-Data-Transfer-Tsv.html#method_resolve_media_cell">resolve_media_cell()</a></li>
