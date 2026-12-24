@@ -4,6 +4,8 @@ name: Tests
 #   - unit:   Node and PHP tests that need no WordPress
 #   - blocks: the committed block builds match their source
 #   - e2e:    Playwright against WordPress Playground (tests/e2e/README.md)
+#   - nightly: at night only, the public pages in the engine of Safari and with a
+#             touchscreen, and figures and modals with the real internet
 #
 # Pushes and pull requests test one PHP and WordPress version. The nightly run
 # also tests the oldest ones that docs/getting-started/installation.md promises,
@@ -154,6 +156,14 @@ jobs:
       - name: Install the browser
         run: npx playwright install --with-deps chromium
 
+      # For the W3C's HTML validator (specs/quality/html.spec.ts). A fixed
+      # version, so that an update of the runner doesn't change it.
+      - name: Setup Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+
       - name: Check types
         run: npm run typecheck
 
@@ -199,6 +209,9 @@ jobs:
           # The public pages in the engine of Safari, which all iPhones and iPads use.
           - { name: 'Safari, part 1 of 2', id: webkit-1, browser: webkit, live: '', args: '--shard=1/2' }
           - { name: 'Safari, part 2 of 2', id: webkit-2, browser: webkit, live: '', args: '--shard=2/2' }
+          # A computer with a touchscreen, which is also what current iPads say they are.
+          - { name: touchscreen computer, id: touch, browser: '', live: '', touch: '1', args: '' }
+          - { name: current iPad, id: ipad, browser: webkit, live: '', touch: '1', args: '' }
           # Figures and modals with Plotly, Leaflet, map tiles and others from the
           # internet, not from saved copies: tells when one of those servers changes.
           - { name: real internet, id: internet, browser: '', live: '1', args: 'specs/frontend/modals.spec.ts specs/frontend/figures.spec.ts --project=desktop' }
@@ -209,6 +222,7 @@ jobs:
     env:
       GD_BROWSER: ${{ matrix.run.browser }}
       GD_LIVE_NETWORK: ${{ matrix.run.live }}
+      GD_TOUCH: ${{ matrix.run.touch }}
 
     steps:
       - name: Checkout code

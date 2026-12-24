@@ -1,6 +1,6 @@
 # Graphic Data end-to-end test strategy
 
-Status: phases 0 and 1 built, 23 Dec 2026 · replaces the 2026-12-13 draft
+Status: phases 0 to 4 built, 24 Dec 2026, with a check of HTML standards and a touchscreen device added since; phase 5 is optional · replaces the 2026-12-13 draft
 
 ## 1. What the suite must answer
 
@@ -45,7 +45,7 @@ The four Node unit tests (`bar-order`, `carousel`, `comparison`, `line-order`) c
 
 ### 2.2 Plugin bugs found while preparing this strategy
 
-B1 to B15 are fixed. B9 to B14 were found in phase 1, and B15 while fixing B14. B16 to B34 were found in phase 2, and B35 onwards in phase 3. **Of these, B16, B32, B35, B36, B42, B45 and B46 are fixed; the others are not.** A bug that is found but not fixed yet gets a test marked as an expected failure, so the suite passes, and reports it as soon as it is fixed.
+B1 to B15 are fixed. B9 to B14 were found in phase 1, and B15 while fixing B14. B16 to B34 were found in phase 2, B35 to B47 in phase 3, B48 to B59 in phase 4, B60 to B66 with the check of HTML standards, and B67 in the nightly run on PHP 7.4. **Of these, B16, B32, B35, B36, B42, B45 and B46 are fixed; the others are not.** A bug that is found but not fixed yet gets a test marked as an expected failure, so the suite passes, and reports it as soon as it is fixed.
 
 | # | Bug | Evidence |
 |---|---|---|
@@ -108,6 +108,14 @@ B1 to B15 are fixed. B9 to B14 were found in phase 1, and B15 while fixing B14. 
 | B57 | **The placeholder instance, scene and modal are in the site's sitemap,** so search engines list pages that visitors aren't meant to see | WordPress puts every public post type in `wp-sitemap.xml`, and nothing leaves these out. Test: `specs/lifecycle/placeholders.spec.ts` |
 | B58 | **The plugin hides every green message in the whole admin area.** "Settings saved.", "The tutorial content was installed.", "The tutorial figures are ready" and the success messages of WordPress and other plugins are never seen | `admin/css/admin.css` hides `.notice-success` everywhere, to get rid of one box on the edit screens. Content Transfer already works around it. Test: `specs/tools/screens.spec.ts` |
 | B59 | **Closed modals stay in memory, so a page grows heavier with every modal a visitor opens,** until it is loaded again. A modal with a table leaves about 500 event listeners each time, with maps 300, with a chart 200 and with a picture 35 | Four causes, seen in snapshots of the browser's memory. All figures: `figure-render.js` adds a click listener to the document for the Share menu and never removes it. Tables, maps and charts are also kept by Tabulator's list of tables, Leaflet's `resize` listener on the window, and listeners of Plotly: closing a modal removes their elements without `destroy()`, `remove()` or `Plotly.purge()`. Without the first cause, pictures and galleries pass. Test: `specs/frontend/modals.spec.ts` |
+| B60 | **HTML of every public page: a block in the site's name and logo is where only text may be,** and the character set comes too late in the page. Browsers cope with both | `header.php` puts `<div class="site-name-logo-header">` in a `<span>`, and `<meta charset>` after the scripts for Analytics; it has to be in the first 1024 bytes. The logo's `width="65px"` should be `65`, which the validator doesn't get to because of the `<div>`. Listed in `specs/quality/html.spec.ts` |
+| B61 | **HTML of the front page: the introduction's paragraphs are in a heading, the page is closed twice, and the space around the code block isn't set** as meant | `index.php`: `wpautop()` in an `<h4>`, `</body>` after `get_footer()`, and `margin 0` without a colon. Listed in `specs/quality/html.spec.ts` |
+| B62 | **Headings skip levels,** which makes a page harder to follow with a screen reader: titles in the footer are `<h6>` right after an `<h1>` or `<h2>`, the front page and the scene's full-screen window go from `<h2>` to `<h4>` | `footer.php`, `index.php` and `single-scene.php` choose headings by size. Listed in `specs/quality/html.spec.ts` |
+| B63 | **`<style>` blocks are in the middle of pages** instead of in the head: the front page, About, sliders and galleries, the Settings page and the upload field of a figure. Browsers accept it | `index.php`, `single-about.php`, `image-comparison.js`, `image-carousel.js`, `admin-settings-page.php` and `upload.php`. Listed in `specs/quality/html.spec.ts` |
+| B64 | **HTML of scenes and modals:** modals and accordions have a name for screen readers that doesn't count, because the element has no role; the scene's introduction is a paragraph in a paragraph; pictures of a gallery that aren't shown yet have no address | `aria-labelledby` on a plain `<div>` in `single-scene.php` and `scene-shared.js`; `scene-render.js`; `image-carousel.js`. Listed in `specs/quality/html.spec.ts` |
+| B65 | **HTML of the edit forms:** descriptions are paragraphs in headings; the upload field of a figure is a form in the form; preview pictures without an address; buttons written as `<a ... />`; no space before `/>`; a `<` that isn't escaped; the scene form's default text color `#000`, where a color field needs `#000000`; on pages, the box and the list for the instance have the same ID | Mostly the bundled Exopite library, which PHPCS skips; `upload.php`; `admin-scene.php`; `class-page-options.php`. Listed in `specs/quality/html.spec.ts`, and a test of its own for the form |
+| B66 | **HTML of lists and other admin screens:** pictures in the lists of instances and scenes have no text for screen readers; the filters above the lists have the same IDs as column headings; Instance Types and Settings use IDs twice; empty `action` and `target`; lists in paragraphs on Create SVG | `admin-instance.php`, `admin-scene.php`, `admin-modal.php`, `admin-figure.php`, `admin-instance-type.php`, `admin-settings-page.php`, `class-create-svg.php` and others. Listed in `specs/quality/html.spec.ts` |
+| B67 | **On PHP 7.4, the header image's alternative text and link in the Customizer are never saved,** nor is Header Name Within Breadcrumb Row. If the header row is turned on at the same time, there is no message, and visitors get "IOOS emblem link" and the link to ioos.us. By the code, if it was on already, the Customizer says that the field is required, though it is filled in. PHP 8 is not affected | `validate_required_when_header_enabled()` in the theme's `customizer.php` has `0 == $value`, and PHP 7 takes any text that isn't a number for 0. `empty( $value )` right before it is enough. Test: `specs/forms/customizer.spec.ts`, on PHP 7.4 only |
 
 ### 2.3 Problems in the rig
 
@@ -125,7 +133,7 @@ B1 to B15 are fixed. B9 to B14 were found in phase 1, and B15 while fixing B14. 
 | R8 | **PHP warnings are never caught.** | Nothing scans the HTML for them | Scan every page (§4.2) |
 | R9 | **Tests select content by title,** so renaming breaks them | Four of the eight failures | Select by `tutorial_id` (§4.2) |
 | R10 | **Tests need the live internet** | Plotly, Leaflet, Tabulator, Bootstrap, Font Awesome, Google Fonts and map tiles all load from CDNs | Serve them from a local cache (§4.4) |
-| R11 | **Only one desktop browser profile** | `playwright.config.ts` | `desktop`, `phone` and `tablet` added. *Still to do:* the other projects in §3 (phase 4) |
+| R11 | **Only one desktop browser profile** | `playwright.config.ts` | `desktop`, `phone` and `tablet` added. WebKit and `touch` came later; see §3 |
 | R12 | **Block builds can go stale** | `blocks/*/build` is committed and bundles the rendering code | CI rebuilds them and fails if they differ |
 | R13 | **Two Content Transfer tests are out of date,** hidden until now because they come after a failure | "New data for a figure" expects `line_chart.csv`, but the figure it picks uses `line_lunar_oxygen.csv`. "The target exports the same package" compares a table's `dataUrl`, which holds the figure's own ID and so differs between sites | Use the figure's own file name, and don't read its HTML page after the undo if it has none. Ignore the ID in `dataUrl`. With these changes and R2 worked around, all 13 Content Transfer tests pass, with 20 reordered Modals in the site-to-site file |
 
@@ -150,9 +158,9 @@ CSS breakpoints (mainly 600, 768 and 992 px) and parts of the modal also depend 
 | `desktop` | Desktop Chrome, 1440×900 | All admin tests, main frontend run | PR |
 | `phone` | Pixel 7 | Phone layout, touch | PR |
 | `tablet` | iPad Mini | Tablet layout. Home of B1 | PR |
-| `narrow` | Desktop Chrome, 420 and 900 px wide | CSS breakpoints with desktop behaviour | *Still to do* (phase 4) |
-| `touch-laptop` | Desktop Chrome with touch | Tablet layout with a desktop user agent. Current iPads identify themselves this way too | Nightly |
-| `phone-landscape` | Pixel 7, landscape | Four-column grid, rotation | Nightly |
+| `narrow` | Desktop Chrome, 480 to 1000 px wide | CSS breakpoints with desktop behaviour | *Not a project:* tests in `scenes`, `modals` and `blocks.spec.ts` make the window narrower |
+| `touch` (`GD_TOUCH=1`) | Desktop Chrome with touch, 1180×820; with `GD_BROWSER=webkit`, a current iPad | Tablet layout with a desktop user agent. Current iPads identify themselves this way too | Nightly |
+| `phone-landscape` | Pixel 7, landscape | Four-column grid, rotation | *Not a project:* a test in `scenes.spec.ts` turns the phone |
 | `GD_BROWSER=webkit` | The three devices on WebKit, as a Mac, iPhone 15 and iPad Mini | Differences in Safari | Nightly |
 
 ---
@@ -167,7 +175,7 @@ CSS breakpoints (mainly 600, 768 and 992 px) and parts of the modal also depend 
 2. **Each spec file** gets its own copy, which starts in about 2 seconds. Saved content contains the site's address, so the port in it is replaced in the copy.
 3. **Tests that change content** therefore can't affect another file. Tests within a file share a copy.
 
-*Still to do:* one nightly test that installs the tutorial the way users do, from **Settings → Tutorial**, and compares the result with the golden site.
+`specs/lifecycle/tutorial.spec.ts` installs the tutorial the way users do, from **Settings → Tutorial**, and compares the result with the golden site.
 
 ### 4.2 Fixtures
 
@@ -190,7 +198,7 @@ Small page objects: `EditForm` (fill, save, read messages) and `ScenePage`, whic
 
 ### 4.4 Network and reliability
 
-- CDN libraries come from a local cache; map tiles and analytics are stubbed. *Still to do:* a nightly job against the real internet (phase 4).
+- CDN libraries come from a local cache; map tiles and analytics are stubbed. A nightly job tests figures and modals against the real internet.
 - No fixed waits. Tests wait for a visible result.
 - No automatic retries.
 
@@ -198,14 +206,14 @@ Small page objects: `EditForm` (fill, save, read messages) and `ScenePage`, whic
 
 "Test everything" only stays true if the suite notices new features. One test lists every form field (from `create_*_fields()`), setting, AJAX action, REST route, block and figure type, and compares the list with a checked-in coverage map. Adding a feature without a test, or an explicit exemption, fails the build.
 
-*Built in phase 1:* `specs/inventory/coverage-map.json` names, for each item, the spec that tests it or the phase that will. Every AJAX and form action is in `fixtures/action-list.ts`, from which `specs/access/actions.spec.ts` makes a test for each.
+*Built in phase 1:* `specs/inventory/coverage-map.json` names, for each item, the spec that tests it, or the reason it has none. Every AJAX and form action is in `fixtures/action-list.ts`, from which `specs/access/actions.spec.ts` makes a test for each.
 
 ### 4.6 CI
 
 | Job | Runs | Contents | Budget |
 |---|---|---|---|
 | Pull request | Every PR | Crawls, forms, access rules, core frontend on desktop, phone and tablet; Node and PHP unit tests; block-build check | 15 min, sharded |
-| Nightly | Daily | Full matrix, Content Transfer, all 95 figures, WebKit, live network, oldest and newest supported PHP and WordPress (PHP 7.4 with WordPress 6.8, and PHP 8.4 with the latest) | 60 min |
+| Nightly | Daily | Full matrix, Content Transfer, all 95 figures, WebKit, a touchscreen computer and a current iPad, live network, oldest and newest supported PHP and WordPress (PHP 7.4 with WordPress 6.8, and PHP 8.4 with the latest) | 60 min |
 
 These are targets to design towards, not measurements. So far, the pull request job runs every existing test, Content Transfer included, in five parts at once. The nightly job repeats them on the oldest and newest PHP and WordPress, and opens every Figure and edit screen (`GD_FULL`). Traces, screenshots and the HTML report are kept for failures.
 
@@ -475,7 +483,7 @@ The tutorial scenes cover the scene variants:
 | SC-05 | Full-screen button present only when set; enter and exit work. The WebKit run does this as a Mac; its iPad has no full screen, and then there must be no button | D, T |
 | SC-06 | Scene info and photo accordions: links present; Internal photo opens a site image; External opens in a new tab | All |
 | SC-07 | Icon actions: **Modal** opens the modal; **External URL** opens a new tab with the right URL; **Page** navigates to the instance page; **Scene** (Overview) navigates to the target scene | All |
-| SC-12 | **Tablet layout:** full scene with pulsing icons; tapping an icon or list item opens the modal: all 6 scenes, no errors (**regression for B1**) | T |
+| SC-12 | **Tablet layout:** full scene; opening an icon or list item opens the modal: all 6 scenes, no errors (**regression for B1**). In two scenes, icons pulse in the colour of the scene or section, and a real tap on the screen opens the modal | T |
 | SC-08 | **Mobile layout:** the icon grid (`mobileHelper`) shows one tile per icon, grouped by section for sectioned and accordion scenes; tap opens the modal; nothing depends on hover | P |
 | SC-13 | "View Full Scene" on phones opens the scene image and closes again | P |
 | SC-09 | Orientation change: portrait → landscape → portrait re-lays out the grid with no errors and no duplicated tiles | L |
@@ -519,6 +527,8 @@ The tutorial scenes cover the scene variants:
 | QA-01 | Accessibility scan (`@axe-core/playwright`) on the front page, one scene per TOC style, an open modal per figure kind, and About. Report only at first, then fail on *serious* and *critical* (§8). *Fails on new ones; the known ones are listed in `specs/frontend/accessibility.spec.ts`* | D, P |
 | QA-02 | Keyboard only: Tab reaches the TOC items, Enter opens the modal, Tab moves within the modal, Escape closes and focus returns | D |
 | QA-03 | Performance budget (smoke level): the scene and front page stay under a number of requests and kilobytes, measured on 24 Dec 2026 plus about 30%, and a generous time limit; Plotly is not loaded until a Plotly figure is shown | D |
+| QA-04 | HTML against [WordPress's coding standards](https://developer.wordpress.org/coding-standards/wordpress-coding-standards/html/): valid according to the W3C's validator, lowercase, quotes, a space before `/>`. Public pages, blocks, standalone figures, a scene and its modals, edit forms, lists and other admin screens. *Fails on new problems; the known ones are listed in `specs/quality/html.spec.ts`.* Not checked: indentation, and what is inside a wrongly placed element | D |
+| QA-05 | *Phase 5, not built.* Pictures of about ten screens against approved ones, made on GitHub: colours, fonts and overlaps that no other test sees. See HANDOFF.md, section 4 | D, P |
 
 ---
 
@@ -544,8 +554,8 @@ Each phase is useful on its own and leaves the suite green.
 | **1. Broad safety net** | *Done 23 Dec 2026, except mobile tile colours (FE-02), narrow desktop windows (SC-11) and the listener count of MD-07, which came with phase 4.* Crawls (M), scenes and modals on desktop, phone and tablet (N1–N3), access rules, inventory guard | Every public page, admin screen and AJAX action is touched by at least one test |
 | **2. Forms** | *Done 23 Dec 2026, except defaults in a new figure (SET-09) and Duplicate (FRM-05), which came with phase 3.* Shared form tests, then Instance, Scene, Modal, About, Page, Settings and Customizer | Every field round-trips and every validation message has a case |
 | **3. Figures** | *Done 23 Dec 2026.* The older Plotly map is left out on purpose. Create, preview, publish and view each figure type; duplicate, replace and delete; all 95 tutorial figures; blocks | Every figure type is proven from upload to visitor and standalone page |
-| **4. Everything else** | *Done 24 Dec 2026.* Tools, roles, tutorial lifecycle, uninstall, accessibility, WebKit, live-network nightly | The coverage map has no unexplained gaps |
-| **5. Optional** | Visual comparison of about ten key screens | Decide after Phase 3 |
+| **4. Everything else** | *Done 24 Dec 2026.* Tools, roles, tutorial lifecycle, uninstall, accessibility, WebKit, live-network nightly. Added the same day: HTML standards (QA-04) and the `touch` device (§3) | The coverage map has no unexplained gaps |
+| **5. Optional** | *Not started.* Visual comparison of about ten key screens (QA-05). HANDOFF.md, section 4, has the plan | The pictures match three times in a row on GitHub, and a colour changed on purpose makes it fail. Best after the nightly run is green and the bugs that change these screens are fixed |
 
 Access rules and the crawls come early because they cover the most ground for the least work. Figures come after forms because they reuse the form helpers.
 

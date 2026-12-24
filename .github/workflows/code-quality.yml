@@ -2,10 +2,16 @@ name: Code Quality
 
 # Linters and static analysers for the plugin and theme, run as parallel jobs:
 #   - eslint:     ESLint on JavaScript and on JavaScript embedded in PHP
+#                 (with eslint-baseline.json)
 #   - typecheck:  TypeScript checkJs (tsconfig.checkjs.json). Errors already in
 #                 typecheck-js-baseline.json are allowed; new ones fail the job.
-#   - stylelint:  WordPress CSS Coding Standards (@wordpress/stylelint-config)
-#   - php:        PHPStan (with phpstan-baseline.neon) and PHPCS
+#   - stylelint:  WordPress CSS Coding Standards (@wordpress/stylelint-config,
+#                 with stylelint-baseline.json)
+#   - php:        PHPStan (with phpstan-baseline.neon) and PHPCS (with
+#                 phpcs-baseline.json)
+#
+# Every check fails the run on errors that aren't in its baseline, a list of
+# known errors. lint-baseline.js compares ESLint, Stylelint and PHPCS with theirs.
 #
 # Runs only when files in the Graphic Data plugin or theme change.
 on:
@@ -58,13 +64,12 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Run ESLint on JavaScript files
-        run: npm run lint:js
-        continue-on-error: true
+      - name: Check for new ESLint errors in JavaScript files
+        run: npm run lint:js:new
 
       - name: Run ESLint on PHP files (embedded JS)
+        if: always()
         run: npm run lint:php-js
-        continue-on-error: true
 
       - name: Generate ESLint JSON report
         if: always()
@@ -116,18 +121,14 @@ jobs:
           path: eslint-report.txt
           retention-days: 30
 
-      - name: Check ESLint results
+      - name: Count all ESLint results
         if: always()
         run: |
           # Count errors and warnings from JSON report
           if [ -f eslint-report.json ]; then
             ERROR_COUNT=$(jq '[.[] | .errorCount] | add // 0' eslint-report.json)
             WARNING_COUNT=$(jq '[.[] | .warningCount] | add // 0' eslint-report.json)
-            echo "ESLint found $ERROR_COUNT error(s) and $WARNING_COUNT warning(s)"
-
-            if [ "$ERROR_COUNT" -gt 0 ]; then
-              echo "::warning::ESLint found $ERROR_COUNT error(s). Please review the uploaded reports."
-            fi
+            echo "ESLint found $ERROR_COUNT error(s), known ones included, and $WARNING_COUNT warning(s)"
           fi
 
   typecheck:
@@ -215,15 +216,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      # The github formatter turns each problem into an inline annotation on
-      # the commit. Files listed in .stylelintignore are skipped.
-      - name: Run Stylelint on CSS files
-        run: |
-          npx stylelint \
-            "plugins/graphic_data_plugin/**/*.css" \
-            "themes/graphic_data_theme/**/*.css" \
-            --formatter github
-        continue-on-error: true
+      # Files listed in .stylelintignore are skipped.
+      - name: Check for new Stylelint errors in CSS files
+        run: npm run lint:css:new
 
       - name: Generate Stylelint JSON report
         if: always()
@@ -262,17 +257,13 @@ jobs:
           path: stylelint-report.txt
           retention-days: 30
 
-      - name: Check Stylelint results
+      - name: Count all Stylelint results
         if: always()
         run: |
           if [ -f stylelint-report.json ]; then
             ERROR_COUNT=$(jq '[.[].warnings[] | select(.severity == "error")] | length' stylelint-report.json)
             WARNING_COUNT=$(jq '[.[].warnings[] | select(.severity == "warning")] | length' stylelint-report.json)
-            echo "Stylelint found $ERROR_COUNT error(s) and $WARNING_COUNT warning(s)"
-
-            if [ "$ERROR_COUNT" -gt 0 ]; then
-              echo "::warning::Stylelint found $ERROR_COUNT error(s). Please review the uploaded reports."
-            fi
+            echo "Stylelint found $ERROR_COUNT error(s), known ones included, and $WARNING_COUNT warning(s)"
           fi
 
   php:
@@ -289,7 +280,7 @@ jobs:
         with:
           php-version: '8.2'
           coverage: none
-          tools: composer, cs2pr
+          tools: composer
 
       - name: Validate composer.json
         run: composer validate --no-check-lock
@@ -329,10 +320,16 @@ jobs:
           path: phpstan-report.txt
           retention-days: 30
 
-      - name: Run PHPCS
+      # lint-baseline.js needs Node.js, but no npm packages for PHPCS.
+      - name: Setup Node.js
         if: always()
-        run: vendor/bin/phpcs -q --report=checkstyle | cs2pr
-        continue-on-error: true
+        uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+
+      - name: Check for new PHPCS errors
+        if: always()
+        run: npm run lint:php:new
 
       - name: Generate PHPCS report
         if: always()

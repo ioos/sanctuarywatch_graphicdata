@@ -144,7 +144,8 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
         });
     },
     scene: async ({ visitorPage }, use, testInfo) => {
-        const layout = testInfo.project.name;
+        // With a touchscreen, a computer gets the scene of a tablet.
+        const layout = testInfo.project.name === 'touch' ? 'tablet' : testInfo.project.name;
         await use(new ScenePage(visitorPage, layout === 'phone' || layout === 'tablet' ? (layout satisfies Layout) : 'desktop'));
     },
     adminPage: async ({ browser, serverUrl, allowed }, use) => {
@@ -185,7 +186,6 @@ async function withPage(
     });
     context.on('weberror', (error) => errors.push(`pageerror: ${error.error().message} on ${error.page()?.url()}`));
     const page = await context.newPage();
-    const accepted = browser.browserType().name() === 'webkit' ? [...allowed, ...WEBKIT_NOISE] : allowed;
 
     if (role) await login(page, serverUrl, role);
     await use(page);
@@ -193,6 +193,8 @@ async function withPage(
     // Closing cuts off whatever is still loading, which logs errors too.
     const until = errors.length;
     await context.close();
+    // Only now: the test itself can have added to what is allowed.
+    const accepted = browser.browserType().name() === 'webkit' ? [...allowed, ...WEBKIT_NOISE] : allowed;
     const unexpected = errors.slice(0, until).filter((error) => !accepted.some((pattern) => pattern.test(error)));
     if (unexpected.length) {
         throw new Error(`The page had ${unexpected.length} JavaScript error(s):\n${unexpected.join('\n')}`);

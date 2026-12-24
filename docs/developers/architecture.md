@@ -433,7 +433,7 @@ When you add, rename or remove a field on any content type, add the meta key to 
 
 ## Checking your work
 
-- **Lint and type checks:** `npm run lint:all` from the repository root. The *Code Quality* GitHub Action runs the same checks (plus PHP CodeSniffer and PHPStan) on every pull request.
+- **Lint and type checks:** `npm run lint:all` from the repository root. The *Code Quality* GitHub Action runs the same checks (plus PHP CodeSniffer and PHPStan) on pull requests that change the plugin or theme. [GitHub Actions]({{ '/developers/github-actions/' | relative_url }}) describes everything that runs there.
 - **Unit tests:** the Node tests under `tests/` (for example `node tests/bar-order/bar-order.test.cjs`) and `php tests/content-transfer/schema-upgrade.test.php`.
 - **End-to-end tests:** `tests/e2e/` runs Playwright against WordPress Playground with the tutorial content. Any uncaught JavaScript error fails a test. See its `README.md` for setup.
 - **By hand:** the tutorial content covers every figure type. Create it from **Graphic Data → Settings → Tutorial**, or start a Playground with `blueprint.json`.

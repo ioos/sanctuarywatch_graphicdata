@@ -57,7 +57,7 @@ test('phones pick a topic from a list, other devices have tabs', async ({ scene,
 		await expect(picker).toBeHidden();
 		await expect(tabs).toHaveText(['Simple Table', 'Filter and Sort', 'Download Data']);
 	}
-	expect(testInfo.project.name === 'desktop').toBe(await tabs.count() > 0);
+	expect(!/phone|tablet/.test(testInfo.project.name)).toBe(await tabs.count() > 0);
 });
 
 test('an address with a modal and tab opens them', async ({ scene, tutorial }) => {
@@ -187,7 +187,7 @@ test('on phones, a modal fills the window and its X is within reach', async ({ s
 });
 
 test('a button leads to the figures where the window does not show them', async ({ scene, tutorial }, testInfo) => {
-	test.skip(testInfo.project.name !== 'desktop', 'Narrow screens have the topic picker instead.');
+	test.skip(/phone|tablet/.test(testInfo.project.name), 'Narrow screens have the topic picker instead.');
 	await scene.page.setViewportSize({ width: 1000, height: 420 });
 	await scene.open((await tutorial('scene', 7)).url);
 	await scene.openModal('Image');
@@ -254,7 +254,7 @@ test('a modal closes with its X, the Close button of a figure and a click beside
 });
 
 test('Escape closes a modal', async ({ scene, tutorial }, testInfo) => {
-	test.skip(testInfo.project.name !== 'desktop', 'Needs a keyboard.');
+	test.skip(/phone|tablet/.test(testInfo.project.name), 'Needs a keyboard.');
 	await scene.open((await tutorial('scene', 7)).url);
 	await scene.openModal('Image');
 	await scene.page.keyboard.press('Escape');
@@ -263,7 +263,7 @@ test('Escape closes a modal', async ({ scene, tutorial }, testInfo) => {
 });
 
 test('Escape first closes what is open in a modal', async ({ scene, tutorial, browserName }, testInfo) => {
-	test.skip(testInfo.project.name !== 'desktop', 'Needs a keyboard.');
+	test.skip(/phone|tablet/.test(testInfo.project.name), 'Needs a keyboard.');
 	const { page } = scene;
 	await scene.open((await tutorial('scene', 7)).url);
 	await scene.openModal('Image');
@@ -289,7 +289,7 @@ test('Escape first closes what is open in a modal', async ({ scene, tutorial, br
 });
 
 test('Back returns the focus too', async ({ scene, tutorial }, testInfo) => {
-	test.skip(testInfo.project.name !== 'desktop', 'Needs a keyboard.');
+	test.skip(/phone|tablet/.test(testInfo.project.name), 'Needs a keyboard.');
 	await scene.open((await tutorial('scene', 7)).url);
 	await scene.listItem('Table').click();
 	await scene.expectModal('Table');
@@ -299,7 +299,7 @@ test('Back returns the focus too', async ({ scene, tutorial }, testInfo) => {
 });
 
 test('after closing a modal, the focus is back on what opened it', async ({ scene, tutorial }, testInfo) => {
-	test.skip(testInfo.project.name !== 'desktop', 'Needs a keyboard.');
+	test.skip(/phone|tablet/.test(testInfo.project.name), 'Needs a keyboard.');
 	await scene.open((await tutorial('scene', 7)).url);
 	await scene.listItem('Image').focus();
 	await scene.page.keyboard.press('Enter');
@@ -311,7 +311,7 @@ test('after closing a modal, the focus is back on what opened it', async ({ scen
 });
 
 test('Tab stays inside an open modal', async ({ scene, tutorial }, testInfo) => {
-	test.skip(testInfo.project.name !== 'desktop', 'Needs a keyboard.');
+	test.skip(/phone|tablet/.test(testInfo.project.name), 'Needs a keyboard.');
 	await scene.open((await tutorial('scene', 7)).url);
 	await scene.openModal('Image');
 	await scene.modal.locator('#close').focus();

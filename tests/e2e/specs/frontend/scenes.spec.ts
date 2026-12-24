@@ -4,7 +4,7 @@ import { expectNoSidewaysScroll, MODAL_ICONS, toggleAccordion } from '../../fixt
 
 /**
  * The scene itself (TEST-PLAN.md, N2), for each of the tutorial's scenes, on
- * a computer, a phone and a tablet.
+ * a computer, a phone and a tablet, and at night on a computer with a touchscreen.
  */
 
 const SCENES = [
@@ -97,6 +97,33 @@ test('pointing at an icon or its list entry highlights the icon', async ({ scene
 		expect(await stroke(icon)).not.toBe('');
 		await scene.icon(icon).dispatchEvent('mouseout');
 		await expect(scene.page.locator('#hoverKeyTooltip')).toHaveCount(0);
+	}
+});
+
+test('on a touchscreen the icons pulse, and a tap on one opens its modal', async ({ scene, tutorial }, testInfo) => {
+	test.skip(testInfo.project.name === 'desktop' || testInfo.project.name === 'phone', 'Computers without a touchscreen highlight icons, phones have tiles.');
+	const { page } = scene;
+	const stroke = (name: string) => scene.icon(name).evaluate((icon: SVGElement) => icon.style.stroke);
+	for (const [id, icon, color] of [[7, 'Image', /^rgb/], [10, 'Image', 'rgb(255, 17, 0)'], [10, 'Table', 'rgb(34, 0, 255)']] as const) {
+		await scene.open((await tutorial('scene', id)).url);
+		// On and off again.
+		if (typeof color === 'string') await expect.poll(() => stroke(icon), { intervals: [200] }).toBe(color);
+		else await expect.poll(() => stroke(icon), { intervals: [200] }).toMatch(color);
+		await expect.poll(() => stroke(icon), { intervals: [200] }).toBe('');
+
+		// A finger touches a point of the screen. Drawings overlap, so take the point nearest to the middle where this icon is on top.
+		await scene.icon(icon).scrollIntoViewIfNeeded();
+		const point = await scene.icon(icon).evaluate((el) => {
+			const { left, top, width, height } = el.getBoundingClientRect();
+			const steps = [0.5, 0.4, 0.6, 0.3, 0.7, 0.2, 0.8];
+			const points = steps.flatMap((x) => steps.map((y) => ({ x: left + width * x, y: top + height * y, off: Math.hypot(x - 0.5, y - 0.5) })));
+			return points.sort((a, b) => a.off - b.off).find(({ x, y }) => el.contains(document.elementFromPoint(x, y))) ?? null;
+		});
+		expect(point, `${icon} can be touched`).not.toBeNull();
+		await page.touchscreen.tap(point!.x, point!.y);
+		await scene.expectModal(icon);
+		await expect(page.locator('#hoverKeyTooltip')).toHaveCount(0);
+		await scene.close();
 	}
 });
 
@@ -255,7 +282,7 @@ test('turning a phone keeps one tile for each icon', async ({ scene, tutorial },
 });
 
 test('resizing the window keeps the scene in order', async ({ scene, tutorial }, testInfo) => {
-	test.skip(testInfo.project.name !== 'desktop', 'Only windows on a computer are resized.');
+	test.skip(/phone|tablet/.test(testInfo.project.name), 'Only windows on a computer are resized.');
 	await scene.open((await tutorial('scene', 7)).url);
 	for (const width of [900, 500, 1440]) {
 		await scene.page.setViewportSize({ width, height: 900 });
@@ -279,7 +306,7 @@ test('tiles have the colors of their instance', async ({ scene, tutorial, php },
 });
 
 test('a very narrow window on a computer keeps the title and the scene in view', async ({ scene, tutorial }, testInfo) => {
-	test.skip(testInfo.project.name !== 'desktop', 'Phones and tablets have layouts of their own.');
+	test.skip(/phone|tablet/.test(testInfo.project.name), 'Phones and tablets have layouts of their own.');
 	const { page } = scene;
 	const post = await tutorial('scene', 7);
 	await page.setViewportSize({ width: 480, height: 900 });

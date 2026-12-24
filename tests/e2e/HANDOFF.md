@@ -1,44 +1,129 @@
 # Handoff: where the end-to-end test rig stands
 
-Written 24 December 2026 for a Claude session, perhaps on another computer, that has none of the earlier conversation. Read this, then [README.md](README.md) (how to run the tests, how the rig works) and [TEST-PLAN.md](TEST-PLAN.md) (section 2.2: bugs, section 5: the catalogue of tests, section 7: phases). For figures, also the diagram in `CLAUDE.md` in the repo root.
+Written 24 December 2026 for a Claude session, perhaps on another computer, that has none of the earlier conversation. Read this first, then:
+
+- [README.md](README.md): how to run the tests, and how the rig works
+- [TEST-PLAN.md](TEST-PLAN.md): section 2.2 bugs, section 5 the catalogue of tests, section 7 phases
+- [github-actions.md](../../docs/developers/github-actions.md): what GitHub runs, and when
+- for figures, the diagram in `CLAUDE.md` in the repo root
+
+**In short:** phases 0 to 4 are built and passed on GitHub. What remains is four kinds of work, each with a section below. Ask the owner which to start with; the order here is the suggested one.
+
+1. [Fixes the tests themselves need](#1-fixes-the-tests-need), for the nightly run on GitHub
+2. [Parts that have never run on GitHub](#2-not-yet-proven-on-github)
+3. [45 open bugs in the plugin and theme](#3-bugs-to-fix)
+4. [Phase 5](#4-phase-5-comparing-pictures), comparing pictures, and [smaller things](#5-other-work-if-the-owner-wants-it)
+
+## First, on another computer
+
+1. In the repo root (`wp-content`), `git pull`. Then check that these exist: `tests/e2e/specs/quality/html.spec.ts`, `tests/e2e/fixtures/html-checker.ts`, `lint-baseline.js`, `eslint-baseline.json`, `stylelint-baseline.json`, `phpcs-baseline.json` and `docs/developers/github-actions.md`. If one is missing, the work of 24 December was not pushed completely: stop and tell the owner. Don't write it again.
+2. In `tests/e2e`: `npm ci`, then `npm run install:browsers`. Node 22.13 or newer. The HTML test needs Java 11 or later, and downloads its own if there is none (that hasn't been tried).
+3. `npm run typecheck`, then `npm run test:smoke`. The first run builds the test site, about 5 minutes. Each other pair of PHP and WordPress versions builds its own, once.
+4. For the code checks, in the repo root: `npm ci` and `composer install`. For block builds: `npm ci` in `plugins/graphic_data_plugin`.
 
 ## State
 
-Phases 0 to 4 are done: everything the plugin and theme offer has a test, and nothing in `coverage-map.json` says "Phase" any more. Phase 5, comparing pictures of about ten screens, is optional and for the owner to decide.
-
-Last full run, 24 December at 04:52, with 3 workers: **649 passed, 60 skipped, 1 failed, 64 minutes.** The skipped tests don't apply to the device they were skipped on. "Passed" includes the tests of known bugs, which are expected to fail. The one failure was the test of double quotes in the figure form, caused by the test server (see "Rules of the rig"). That is worked around now: afterwards the figure form passed five times in a row, and the specs in `figures`, `access` (without drafts), `smoke/activation`, `inventory` and `tools/rebuild` passed too. The whole suite wasn't run again after that.
-
-| Run | Result |
+| What | Result on 24 December |
 |---|---|
-| Public pages in WebKit, the engine of Safari, on three devices | First run: 199 passed, 74 skipped, 54 failed, nearly all for things only WebKit logs. After adapting the tests, those were run again: 76 passed, 11 skipped, 0 failed. Not run in one go since |
-| Figures and modals with the real internet | 36 passed, 2 skipped, 0 failed |
+| Whole suite, one go (phase 4 code) | 649 passed, 60 skipped, 1 failed, 64 minutes with 3 workers. The failure was the test server's, and is worked around |
+| The push of phase 4 on GitHub (`1c452cb0`) | Passed, 49 minutes |
+| HTML standards (`specs/quality/html.spec.ts`) | 7 passed, on each of the three pairs of PHP and WordPress |
+| Touchscreen computer (`GD_TOUCH=1`) | 93 passed, 17 skipped |
+| Current iPad (`GD_TOUCH=1 GD_BROWSER=webkit`) | 88 passed, 20 skipped, 2 failed. The cause is corrected and those files passed; not repeated as a whole |
+| Safari's engine, three devices (`GD_BROWSER=webkit`) | Everything that failed in the first run passed after adapting the tests; not repeated as a whole |
+| Figures and modals with the real internet (`GD_LIVE_NETWORK=1`) | 36 passed, 2 skipped |
 
-**Not checked:** the nightly job in `.github/workflows/e2e.yml` (WebKit and real internet) is new and has never run on GitHub. Start it by hand after the push: Actions, Tests, Run workflow.
+"Passed" includes tests of known bugs, which are expected to fail. "Skipped" are tests that don't apply to that device. The whole suite wasn't run in one go after the HTML and touchscreen work; the files that changed were.
 
-## What remains
+## 1. Fixes the tests need
 
-1. **After the push,** see whether the five parts pass on GitHub, and none comes near the limit of 75 minutes: phase 4 added about a fifth more tests.
-2. **The bugs** that aren't marked *Fixed* in TEST-PLAN.md, section 2.2: B17 to B31, B33, B34, B37 to B41, B43, B44 and B47 to B59. The owner decides which, and in what order.
-3. Phase 5, if the owner wants it.
+The scheduled run on GitHub of 24 December failed in 6 of its 15 parts. It still had the code of phase 3. The failed tests were run again that evening with today's code and the same versions. The causes below are in the tests or the test server, not in the plugin or theme. They are known, but **nothing is corrected yet**. Until T1 to T4 are, expect the nightly run to be red; the run on a push is not affected.
+
+| | Test | When | Cause | Fix |
+|---|---|---|---|---|
+| **T1** | `access/roles.spec.ts`, "cannot change or delete a scene / modal / figure" | PHP 7.4, always | The test leaves out fields on purpose and allows "Undefined array key". PHP 7.4 says "Undefined index" | In line 116, allow `/Undefined (array key\|index)/` |
+| **T2** | `forms/scene.spec.ts`, all of it: "null function or function signature mismatch" | PHP 7.4, always | The test server's PHP 7.4 crashes on invalid XML, even in two lines of PHP without the plugin. The spec uploads two broken drawings for all of its tests | On PHP 7.4 (`PHP_VERSION` in `fixtures/golden-site.ts`), leave out `unclosed.svg` and `broken.svg`, in the setup and in the cases. The other tests then run. Look for the same in `access/uploads.spec.ts` and `tools/create-svg.spec.ts` if they fail |
+| **T3** | `forms/shared.spec.ts`, "View leads from the form to the public page": "Transition was skipped" | Newest WordPress, twice in two runs | The newest WordPress fades from one admin page to the next, and Chromium reports a fade that is cut short as an error | Allow that message, for every test: `withPage()` in `fixtures/playground.ts`, like `WEBKIT_NOISE` but in all browsers |
+| **T4** | `frontend/crawl.spec.ts`, "every short link leads to its scene, modal and tab" | Newest WordPress, on GitHub only | Too slow: 96 seconds on the Mac, and the limit is 120 | `test.slow()` |
+| **T5** | `figures/life.spec.ts`, "a figure in the trash keeps its files" | Once, on GitHub | Very likely the test server, which can miss that a file was deleted. `fixtures/forget-deleted-files.php` came after that run, and the test has passed since | Nothing, unless it fails again |
+
+The same run also failed in "double quotes and tags" of the figure form (worked around since) and in "the header row" of the Customizer, which turned out to be a bug in the theme: **B67**.
+
+To run one the way GitHub does: `GD_PHP=7.4 npx playwright test specs/forms/scene.spec.ts --project=desktop`, or `GD_PHP=8.4 GD_WP=latest ...`.
+
+## 2. Not yet proven on GitHub
+
+These work on the Mac they were made on, but have never run on GitHub. After the push, start them by hand (Actions, Tests, Run workflow), and see what fails:
+
+- the job `nightly` in `.github/workflows/e2e.yml`: Safari's engine in two parts, the touchscreen computer, the current iPad, and the real internet
+- Java for the HTML test, in the job `e2e`
+- `GD_FULL=1` in the test that installs the tutorial and waits for all 95 figures, after its last correction
+
+The changed **Code Quality** workflow hasn't run there either. ESLint, Stylelint and PHPCS now fail on errors that aren't in their baselines (`lint-baseline.js`). It doesn't start by itself unless the plugin or theme changes: Actions, Code Quality, Run workflow. Two of its jobs are red anyway, and were before: see section 5.
+
+## 3. Bugs to fix
+
+Open: **B17 to B31, B33, B34, B37 to B41, B43, B44 and B47 to B67.** TEST-PLAN.md, section 2.2, describes each, with its cause and its test. The owner decides which, and in what order. A suggested order:
+
+| Group | Bugs | Why |
+|---|---|---|
+| **Work that gets lost or changed when a save is refused** | B17, B18, B19, B24, B26 (also B25: a draft modal can't be saved again) | People lose what they entered. They share their cause, how refused values are kept, so look at them together |
+| **No message, or a wrong one** | B58 first, then B30, B48, B40 and B44, B21, B31, B67 (on PHP 7.4) | B58 hides every green message in the whole admin area. B30 can't be seen as fixed before it is. B67 is a few characters |
+| **What visitors notice** | B59 (pages get heavier with each modal), B38, B39, B47 (sharing and links of figures), B41, B43 | B38, B39 and B47 are small |
+| **Tracking and search engines** | B34, B27, B57 | All small |
+| **Accessibility** | B56, B62, B64, and the contrast listed in `KNOWN` in `specs/frontend/accessibility.spec.ts` | B56 is one line |
+| **Figure Reports** | B50, B51, B52, B53 | All in `admin-export-figures.js`: fix them together |
+| **Smaller admin things** | B20, B22, B23, B28, B29, B33, B37, B49, B54, B55 | Mostly small |
+| **HTML mistakes** | B60, B61, B63, B65, B66 | Browsers cope. Most of B65 is in the bundled Exopite framework |
 
 For each bug:
 
-1. Describe it to the owner in plain language: what someone sees, when, and the suggested fix. Wait for "fix it". Don't change plugin or theme code unasked.
-2. Fix it, and remove its `test.fail(true, 'B..')` line or its `knownBug`. `form-suite.ts` serves five forms, so its lines count for all of them. `form-suite.ts` and `customizer.spec.ts` also accept a PHP message because of B22 and B33; take those out with the fix. Accessibility problems are listed in `KNOWN` in `specs/frontend/accessibility.spec.ts`.
-3. Run the specs that cover it, and those of anything else the changed code affects.
-4. Mark it *Fixed* in section 2.2.
+1. Describe it to the owner in plain language: what someone sees, when, and the suggested fix. **Wait for "fix it".** Don't change plugin or theme code unasked.
+2. Fix it, and remove its `test.fail(true, 'B..')` line or its `knownBug`. `form-suite.ts` serves five forms, so its lines count for all of them. `form-suite.ts` and `customizer.spec.ts` also accept a PHP message because of B22 and B33; take those out with the fix. Accessibility problems are in `KNOWN` in `specs/frontend/accessibility.spec.ts`, and HTML problems at the top of `specs/quality/html.spec.ts`, which says when one is solved.
+3. **After a change to scripts of figures or scenes,** run `npm run build:insert-figure` and `npm run build:insert-scene` in `plugins/graphic_data_plugin`. Both blocks contain copies of them, and the built files belong in the same push.
+4. Run the specs that cover it, and those of anything else the changed code affects. Run `npm run lint:js:new`, `lint:css:new` or `lint:php:new` in the repo root.
+5. Mark it *Fixed* in section 2.2, and take it out of the lists in this file.
 
-**Changes to scripts of figures or scenes need `npm run build:insert-figure` and `npm run build:insert-scene`** in `plugins/graphic_data_plugin`: both blocks contain copies of them, and the built files belong in the same push.
+- **B34** (Analytics set up twice) is certain in the page's code. Whether visits are really counted twice can only be seen in Google Analytics, so don't claim that they are.
+- **B59:** check each kind of figure by itself. Each has a cause of its own.
+- **Content of the plugin's own types is never a WordPress draft.** Instances, scenes, modals, figures and About always have the post status `publish`; "draft" is the plugin's own Status field (`scene_published`, `modal_published`, `figure_published`, and `instance_status` with a capital: `Draft`). Never set another post status for them. This matters for B43.
 
-B34 (Analytics set up twice) is certain in the page's code. Whether visits are really counted twice can only be seen in Google Analytics, so don't claim that they are. For B59, check each kind of figure by itself: each has a cause of its own.
+## 4. Phase 5: comparing pictures
 
-The separate **Code Quality** workflow failed on every push up to 23 December, in PHPStan and in the TypeScript check of the plugin's own JavaScript. Nobody has looked into it. Mention it, but don't fix it unasked.
+**Not started, and optional.** The other tests check that things are there and work. They would still pass if a colour changed, a font was missing or two elements overlapped. Phase 5 compares pictures of about ten screens with approved ones.
 
-## On another computer
+**When:** the advice to the owner was to wait until the nightly run is green (sections 1 and 2) and until bugs that change these screens are fixed, or the pictures have to be made again: B58, B49, B56, B60, B61, B62, B65 and the contrast. Start when the owner says so. It is worth most if the theme's styling will change, or WordPress, Bootstrap or Plotly will be updated.
 
-1. In the repo root (`wp-content`), `git pull`, and check that `tests/e2e/specs/tools/` and `specs/lifecycle/` exist. If not, the work was never pushed: stop and tell the owner. Don't write it again.
-2. In `tests/e2e`: `npm ci`, then `npm run install:browsers`. Node 22.13 or newer.
-3. `npm run typecheck`, then `npm run test:smoke`. The first run builds the test site, about 5 minutes.
+**Proposed screens.** The owner hasn't chosen yet, so ask; the public ones alone are a good start.
+
+| Screen | Devices |
+|---|---|
+| Front page | desktop, phone |
+| A scene (tutorial scene 7) | desktop, phone |
+| A modal with a chart, open | desktop, phone |
+| A modal with a table, open | desktop, phone |
+| About page | desktop, phone |
+| Edit forms of a scene, a modal and a figure | desktop |
+| List of instances | desktop |
+| The theme's settings in the Customizer | desktop |
+
+**How to build it:**
+
+1. A new spec, `specs/visual/screens.spec.ts`, with Playwright's `toHaveScreenshot()`. Its row in the catalogue of TEST-PLAN.md is there already: QA-05.
+2. **Approved pictures come from GitHub, never from a Mac.** Macs and Linux draw text differently. Skip the spec unless `process.platform === 'linux'`, and keep only the Linux pictures in the repo.
+3. **Compare with one pair of versions only:** PHP 8.3 with WordPress 6.8, in Chromium. The admin area looks different in each WordPress version, so skip it in the other parts of the nightly run.
+4. Freeze or hide what moves or changes: `animations: 'disabled'`, wait for `document.fonts.ready` and for Plotly to finish, stop the pulsing icons, and mask dates, post IDs, addresses with the port of the test site, and videos. Map tiles are blank already, and fonts and libraries come from `.cache/cdn`.
+5. Begin with a small tolerance (`maxDiffPixelRatio` of about 0.01), and adjust it to what really varies.
+6. A way to approve new pictures: a choice in "Run workflow" that runs with `--update-snapshots` and offers the pictures as a download. The owner looks at them and commits them. Don't let the workflow commit.
+7. **Done when** the pictures match three times in a row on GitHub, a colour changed on purpose makes it fail with a clear picture of the difference, README.md says how to approve a new picture, and github-actions.md mentions it.
+
+## 5. Other work, if the owner wants it
+
+- **Code Quality is red** in two jobs, and was before the tests existed. TypeScript finds 38 errors that aren't in its baseline (most in `plotly-bar.js` and `plotly-timeseries-line.js`), PHPStan 33 (most in `admin-settings-page.php`, `admin-tutorial-content.php` and `graphic_data_plugin.php`). Nobody has looked into the causes. The owner was offered this twice and hasn't taken it up, so don't press it.
+- **Old code style errors:** 5,846 of ESLint, 511 of Stylelint and 37 of PHPCS are in the baselines. 4,637 of ESLint's are about layout, which `npm run lint:js:fix` can correct, but that touches nearly every script. Only in a change of its own, with the whole suite run after it.
+- **Browsers not tested:** Firefox, and the admin area in Safari's engine.
+- **[Pull request 571](https://github.com/ioos/sanctuarywatch_graphicdata/pull/571)** has security fixes for the workflows. It is from before they were rewritten, and changes files that don't exist any more. Its ideas may still be worth taking over; nobody has reviewed it.
+- **`main` isn't protected,** so a red run doesn't stop a merge. That is a setting on GitHub, for the owner.
 
 ## Rules of the rig
 
@@ -48,8 +133,9 @@ The separate **Code Quality** workflow failed on every push up to 23 December, i
 - **The plugin's folder is mounted from the working tree. Never delete or update the plugin in a test.**
 - PHP runs in several workers that don't always notice files another one deleted: see `fixtures/forget-deleted-files.php`. If PHP says "No such file or directory" for a file in a folder that is there, that is the test server, not the plugin.
 - Find content with `tutorial(type, tutorial_id)`, never by title.
-- Write a test for the correct behaviour. If the plugin is wrong, mark it `test.fail(true, 'B60: ...')`, add it to section 2.2, and tell the owner. The next number is **B60**.
-- **Check why an expected failure fails:** `python3 scripts/known-bugs.py <json report>`.
+- Write a test for the correct behaviour. If the plugin is wrong, mark it `test.fail(true, 'B68: ...')`, add it to section 2.2, and tell the owner. The next number is **B68**.
+- **Check why an expected failure fails:** `python3 scripts/known-bugs.py <json report>`. In the list reporter, `✘` also marks expected failures.
+- For what depends on the window or a keyboard, ask `/phone|tablet/.test(testInfo.project.name)`; for what needs a mouse, `project.name === 'desktop'`. The device `touch` gets the tablet's version of a scene in a wide window.
 - No fixed waits and no retries.
 - The older Plotly map is left out on purpose: the owner doesn't want it tested, nor added to the tutorial.
 
@@ -80,3 +166,4 @@ npm test -- --shard=1/5                                                      # o
 - Explain things in plain language, without code names where possible. They read the results, and decide per bug.
 - They commit and push themselves. Commit or push only if asked.
 - Answer questions about time from measured progress, not a guess.
+- Keep this file up to date: they switch between computers.

@@ -2,6 +2,8 @@ import { defineConfig, devices } from '@playwright/test';
 
 /** GD_BROWSER=webkit tests the public pages in the engine of Safari, which all iPhones and iPads use. */
 const webkit = process.env.GD_BROWSER === 'webkit';
+/** GD_TOUCH=1 tests the public pages on a computer with a touchscreen, which is also what current iPads say they are. */
+const touch = !!process.env.GD_TOUCH;
 
 /**
  * Playwright config for the Graphic Data plugin/theme.
@@ -40,7 +42,14 @@ export default defineConfig({
 
   // A scene's layout depends on touch and the user agent, not on the width of
   // the window (TEST-PLAN.md, section 3), so phones and tablets are emulated.
-  projects: [
+  projects: touch ? [
+    {
+      name: 'touch',
+      testDir: './specs/frontend',
+      // The window of an iPad Air on its side.
+      use: { ...devices[webkit ? 'Desktop Safari' : 'Desktop Chrome'], viewport: { width: 1180, height: 820 }, hasTouch: true },
+    },
+  ] : [
     {
       name: 'desktop',
       ...(webkit && { testDir: './specs/frontend' }),

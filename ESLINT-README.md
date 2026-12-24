@@ -47,6 +47,7 @@ The workflow automatically runs on every push to the `main` branch and:
 2. Extracts and lints JavaScript embedded in `.php` files
 3. Generates comprehensive reports in both JSON and text formats
 4. Uploads reports as artifacts (retained for 30 days)
+5. Fails on new errors: more of a rule in a file than `eslint-baseline.json` allows, or any error in JavaScript embedded in PHP. Check this locally with `npm run lint:js:new`; after correcting known errors, run `npm run lint:js:baseline` and commit the file
 
 ### Viewing Reports
 
@@ -70,6 +71,7 @@ The custom script `lint-php-js.js` extracts JavaScript from PHP files by:
 
 - **[package.json](package.json)** - Dependencies and scripts
 - **[.eslintrc.json](.eslintrc.json)** - ESLint rules and configuration
+- **[lint-baseline.js](lint-baseline.js)** - Compares the errors with `eslint-baseline.json`
 - **[lint-php-js.js](lint-php-js.js)** - Custom PHP JavaScript extractor
 - **[.github/workflows/code-quality.yml](.github/workflows/code-quality.yml)** - GitHub Actions "Code Quality" workflow (ESLint job)
 

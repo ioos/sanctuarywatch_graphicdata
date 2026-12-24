@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import { addMedia, png } from '../../fixtures/files';
+import { PHP_VERSION } from '../../fixtures/golden-site';
 import { test, expect } from '../../fixtures/playground';
 
 /** Appearance → Customize: the settings of the theme, and what visitors see of them (CUS-01 to CUS-05). */
@@ -31,6 +32,7 @@ test.describe('settings of the theme', () => {
     test.beforeEach(({ allowPhpErrors }) => allowPhpErrors([/WP_Customize_Manager::remove_panel/]));
 
     test('the header row', async ({ adminPage: page, visitorPage, php }) => {
+        test.fail(PHP_VERSION.startsWith('7'), 'B67: PHP 7 takes any text for 0, so the texts and the link are not saved');
         const image = await addMedia(php, 'header.png', png(433, 50));
         const id = await php(`return attachment_url_to_postid('${image}');`);
         await customize(page);

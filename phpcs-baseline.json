@@ -1,0 +1,12 @@
+{
+	"plugins/graphic_data_plugin/graphic_data_plugin.php | WordPress.WP.I18n.MissingArgDomain": 1,
+	"plugins/graphic_data_plugin/includes/admin-settings-page.php | PEAR.Functions.FunctionCallSignature.CloseBracketLine": 1,
+	"plugins/graphic_data_plugin/includes/admin-settings-page.php | PEAR.Functions.FunctionCallSignature.ContentAfterOpenBracket": 1,
+	"plugins/graphic_data_plugin/includes/admin-settings-page.php | PEAR.Functions.FunctionCallSignature.MultipleArguments": 1,
+	"plugins/graphic_data_plugin/includes/admin-settings-page.php | Squiz.Commenting.FunctionComment.Missing": 10,
+	"plugins/graphic_data_plugin/includes/admin-settings-page.php | Universal.Operators.DisallowShortTernary.Found": 3,
+	"plugins/graphic_data_plugin/includes/admin-settings-page.php | WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound": 4,
+	"plugins/graphic_data_plugin/includes/admin-settings-page.php | WordPress.Security.EscapeOutput.OutputNotEscaped": 1,
+	"plugins/graphic_data_plugin/includes/admin-tutorial-figure-preview.php | Squiz.Commenting.FunctionComment.SpacingAfterParamType": 3,
+	"plugins/graphic_data_plugin/includes/admin-tutorial-figure-preview.php | WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound": 12
+}

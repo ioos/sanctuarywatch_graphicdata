@@ -13,7 +13,9 @@
     "test:admin-js": "playwright test specs/admin-js",
     "test:frontend": "playwright test specs/frontend",
     "test:tools": "playwright test specs/tools specs/lifecycle",
+    "test:html": "playwright test specs/quality/html.spec.ts",
     "test:webkit": "GD_BROWSER=webkit playwright test",
+    "test:touch": "GD_TOUCH=1 playwright test",
     "test:transfer": "playwright test specs/content-transfer",
     "test:report": "playwright show-report",
     "typecheck": "tsc -p .",
@@ -27,6 +29,7 @@
     "@playwright/test": "^1.48.0",
     "@types/node": "^24.19.5",
     "@wp-playground/cli": "3.1.61",
-    "typescript": "^5.4.0"
+    "typescript": "^5.4.0",
+    "vnu-jar": "26.5.2"
   }
 }

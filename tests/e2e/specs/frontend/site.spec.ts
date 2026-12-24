@@ -69,7 +69,7 @@ test('the menu of an instance lists its scenes in order, then its pages', async 
 });
 
 test('the menu closes again', async ({ visitorPage: page }, testInfo) => {
-	test.skip(testInfo.project.name === 'desktop', 'The menu is always open there.');
+	test.skip(!/phone|tablet/.test(testInfo.project.name), 'The menu is always open there.');
 	await page.goto('/');
 	await openMenu(page);
 	await page.locator('.navbar-toggler').click();
