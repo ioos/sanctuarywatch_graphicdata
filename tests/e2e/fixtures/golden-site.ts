@@ -210,6 +210,7 @@ export async function startSite(kind: SiteKind): Promise<PlaygroundSite> {
         mode: fs.constants.COPYFILE_FICLONE,
     });
     replaceHost(dir, host, `127.0.0.1:${port}`);
+    fs.copyFileSync(path.join(import.meta.dirname, 'forget-deleted-files.php'), path.join(dir, 'wp-content/mu-plugins/forget-deleted-files.php'));
     const site = await serve(dir, port, { wordpressInstallMode: 'do-not-attempt-installing' });
     const { close } = site;
     site.close = async () => {

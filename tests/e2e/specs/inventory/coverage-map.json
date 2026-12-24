@@ -1,7 +1,7 @@
 {
   "rest routes": {
     "/graphic-data/v1/figure/(?P<id>\\d+)": "specs/access/drafts.spec.ts",
-    "/graphic_data/v1/footer-settings": "Phase 4",
+    "/graphic_data/v1/footer-settings": "specs/tools/screens.spec.ts",
     "/graphic_data/v1/media/alt-text-by-url": "specs/frontend/figures.spec.ts"
   },
   "blocks": {
@@ -11,15 +11,15 @@
     "create-block/graphic-data-insert-instance": "specs/frontend/blocks.spec.ts"
   },
   "admin pages": {
-    "manage-instance-types": "Phase 4",
-    "create-svg": "Phase 4",
-    "graphic-data-search": "specs/frontend/site.spec.ts",
-    "graphic-data-support": "Phase 4",
+    "manage-instance-types": "specs/tools/instance-types.spec.ts",
+    "create-svg": "specs/tools/create-svg.spec.ts",
+    "graphic-data-search": "specs/tools/search.spec.ts",
+    "graphic-data-support": "specs/tools/screens.spec.ts",
     "graphic-data-settings": "specs/forms/settings.spec.ts",
-    "graphic-data-export-figures": "Phase 4",
-    "graphic-data-site-checker": "Phase 4",
+    "graphic-data-export-figures": "specs/tools/figure-reports.spec.ts",
+    "graphic-data-site-checker": "specs/tools/site-checker.spec.ts",
     "graphic-data-content-transfer": "specs/content-transfer/round-trip.spec.ts",
-    "graphic-data-site-analytics": "Phase 4"
+    "graphic-data-site-analytics": "specs/tools/site-analytics.spec.ts"
   },
   "settings": {
     "intro_text": "specs/forms/settings.spec.ts",

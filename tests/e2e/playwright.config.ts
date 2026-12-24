@@ -1,5 +1,8 @@
 import { defineConfig, devices } from '@playwright/test';
 
+/** GD_BROWSER=webkit tests the public pages in the engine of Safari, which all iPhones and iPads use. */
+const webkit = process.env.GD_BROWSER === 'webkit';
+
 /**
  * Playwright config for the Graphic Data plugin/theme.
  *
@@ -40,18 +43,19 @@ export default defineConfig({
   projects: [
     {
       name: 'desktop',
-      use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } },
+      ...(webkit && { testDir: './specs/frontend' }),
+      use: { ...devices[webkit ? 'Desktop Safari' : 'Desktop Chrome'], viewport: { width: 1440, height: 900 } },
     },
     {
       name: 'phone',
       testDir: './specs/frontend',
-      use: { ...devices['Pixel 7'] },
+      use: { ...devices[webkit ? 'iPhone 15' : 'Pixel 7'] },
     },
     {
       name: 'tablet',
       testDir: './specs/frontend',
-      // iPads use WebKit; only their screen, touch and user agent are emulated here.
-      use: { ...devices['iPad Mini'], defaultBrowserType: 'chromium' },
+      // iPads use WebKit; without GD_BROWSER only their screen, touch and user agent are emulated.
+      use: { ...devices['iPad Mini'], defaultBrowserType: webkit ? 'webkit' : 'chromium' },
     },
   ],
 });

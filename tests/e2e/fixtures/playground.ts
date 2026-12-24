@@ -158,6 +158,14 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
     },
 });
 
+/**
+ * What only WebKit logs, and what is no error of the site: it doesn't fetch
+ * pages ahead without HTTPS, which the test site doesn't have, it logs requests
+ * that end because the visitor leaves the page, and it reports resizes that wait
+ * for the next frame. Chromium still finds requests that really fail.
+ */
+const WEBKIT_NOISE = [/Prefetch request denied: URL must be secure/, /TypeError: Load failed/, /ResizeObserver loop completed with undelivered notifications/];
+
 /** Open a page as a role, or signed out, and fail if it had JavaScript errors. */
 async function withPage(
     browser: Browser,
@@ -177,6 +185,7 @@ async function withPage(
     });
     context.on('weberror', (error) => errors.push(`pageerror: ${error.error().message} on ${error.page()?.url()}`));
     const page = await context.newPage();
+    const accepted = browser.browserType().name() === 'webkit' ? [...allowed, ...WEBKIT_NOISE] : allowed;
 
     if (role) await login(page, serverUrl, role);
     await use(page);
@@ -184,7 +193,7 @@ async function withPage(
     // Closing cuts off whatever is still loading, which logs errors too.
     const until = errors.length;
     await context.close();
-    const unexpected = errors.slice(0, until).filter((error) => !allowed.some((pattern) => pattern.test(error)));
+    const unexpected = errors.slice(0, until).filter((error) => !accepted.some((pattern) => pattern.test(error)));
     if (unexpected.length) {
         throw new Error(`The page had ${unexpected.length} JavaScript error(s):\n${unexpected.join('\n')}`);
     }

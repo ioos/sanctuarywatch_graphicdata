@@ -89,7 +89,7 @@ test('charts show all their series, at the right size, on every tab', async ({ s
     await expectNoSidewaysScroll(scene.page);
 });
 
-test('tables show all rows, sort, filter and download', async ({ scene, tutorial, php }) => {
+test('tables show all rows, sort, filter and download', async ({ scene, tutorial, php, browserName }) => {
     await scene.open((await tutorial('scene', 7)).url);
     await scene.openModal('Table');
     const rows = scene.pane.locator('.tabulator-row');
@@ -114,7 +114,9 @@ test('tables show all rows, sort, filter and download', async ({ scene, tutorial
     const filter = scene.pane.locator('.tabulator-header-filter input').first();
     await filter.pressSequentially('zzzz');
     await expect(rows).toHaveCount(0);
-    await filter.press('Escape');
+    // Playwright's WebKit doesn't empty a search field with Escape. Whether Safari does wasn't checked.
+    if (browserName === 'webkit') await filter.selectText();
+    await filter.press(browserName === 'webkit' ? 'Backspace' : 'Escape');
     await expect(rows.first()).toBeVisible();
 
     await scene.selectTab(3);

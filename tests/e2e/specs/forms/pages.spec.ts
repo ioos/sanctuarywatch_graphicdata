@@ -1,25 +1,7 @@
-import type { Page } from '@playwright/test';
+import { openEditor, saveInEditor as save } from '../../fixtures/page-with';
 import { test, expect } from '../../fixtures/playground';
 
 /** WordPress pages that belong to an instance (PAG-01 to PAG-04). */
-
-async function openEditor(page: Page, url: string): Promise<void> {
-    await page.goto(url);
-    await page.waitForFunction(() => (window as any).wp?.data?.select('core/editor')?.getCurrentPostId?.());
-    // Its welcome guide lies over everything.
-    await page.evaluate(() => (window as any).wp.data.dispatch('core/preferences').set('core/edit-post', 'welcomeGuide', false));
-    await expect(page.locator('select[name="graphic_data_page_instance"]')).toBeAttached();
-}
-
-/** Click Save, and wait until the box with the instance is saved too. */
-async function save(page: Page): Promise<void> {
-    // The editor saves if something of its own has changed too.
-    await page.evaluate(() => (window as any).wp.data.dispatch('core/editor').editPost({ excerpt: String(Math.random()) }));
-    const box = page.waitForResponse((response) => response.request().method() === 'POST' && response.url().includes('meta-box-loader'));
-    await page.getByRole('region', { name: 'Editor top bar' }).getByRole('button', { name: 'Save', exact: true }).click();
-    await box;
-    await page.waitForFunction(() => !(window as any).wp.data.select('core/edit-post').isSavingMetaBoxes());
-}
 
 test('a page can be put in an instance and its menu', async ({ adminPage: page, visitorPage, php, tutorial }) => {
     test.setTimeout(150_000);

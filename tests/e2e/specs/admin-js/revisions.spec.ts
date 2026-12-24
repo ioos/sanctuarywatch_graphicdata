@@ -1,5 +1,7 @@
 import type { Page } from '@playwright/test';
+import { EditForm } from '../../fixtures/edit-form';
 import { test, expect } from '../../fixtures/playground';
+import { settle } from '../../fixtures/scene-page';
 
 /**
  * Tier 2: WordPress revisions for the Graphic Data post types.
@@ -105,4 +107,32 @@ test.describe('Revisions: Graphic Data fields', () => {
         await expect(adminPage.locator('.misc-pub-revisions')).toContainText('Revisions: 3');
         await adminPage.waitForLoadState('networkidle');
     });
+
+    for (const [type, id, field, label] of [['scene', 8, 'scene_tagline', 'Tagline'], ['figure', 45, 'figure_caption_short', 'Short figure caption']] as const) {
+        test(`fields of a ${type} are in its revisions, and come back with them`, async ({ adminPage: page, php, tutorial }) => {
+            test.slow();
+            const post = await tutorial(type, id);
+            const stored = () => php(`wp_cache_flush(); return get_post_meta(${post.id}, '${field}', true);`);
+            const form = await new EditForm(page, type).open(post.editUrl);
+            const original = await stored();
+            await form.save();
+            await form.setAll({ [field]: '<p>Changed for its revision</p>' });
+            await form.save();
+            expect(await stored()).toContain('Changed for its revision');
+
+            await page.locator('.misc-pub-revisions a').click();
+            await page.waitForURL(/revision\.php/);
+            const diff = page.locator('.revisions-diff');
+            await expect(diff).toContainText('Changed for its revision');
+            await expect(diff.locator('h2, h3')).toHaveText(['Title', label]);
+            await page.locator('.revisions-previous .button').click();
+            const restore = page.locator('.restore-revision');
+            await expect(restore).toBeEnabled();
+            await restore.click();
+            await page.waitForURL(/post\.php\?post=\d+.*revision=\d+/);
+            await form.ready();
+            expect(await stored()).toBe(original);
+            await settle(page);
+        });
+    }
 });

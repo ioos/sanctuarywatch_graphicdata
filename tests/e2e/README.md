@@ -6,17 +6,18 @@ Playwright end-to-end tests for the Graphic Data WordPress plugin and theme, run
 
 The JavaScript in `admin/js/` and the theme's `script.js` uses a lot of free-floating functions in the global scope. The refactor target is a class-based architecture per admin screen (`SceneAdmin`, `ModalAdmin`, etc.) plus a shared `GraphicDataUtils` module. That refactor is risky without tests — this harness is the safety net.
 
-There are seven groups:
+There are ten groups:
 
 1. **Smoke** (`specs/smoke/`): the plugin activates, admin screens load and the tutorial content is there.
 2. **Admin** (`specs/admin-js/`, `specs/blocks/`): the edit screens' JavaScript, revisions and the block editor's post picker. These pin down behavior that a refactor has to keep.
 3. **Frontend** (`specs/frontend/`): what a signed-out visitor sees. These run three times: on a computer, a phone and a tablet.
 4. **Content Transfer** (`specs/content-transfer/`): Instances move between two sites as packages and as spreadsheets, including updates, undo and validation. The schema upgrade steps have a separate test that needs no WordPress: `php tests/content-transfer/schema-upgrade.test.php` from the repo root.
-
 5. **Access** (`specs/access/`): drafts stay hidden, and every action of the plugin refuses people who may not use it.
 6. **Crawls and inventory** (`specs/crawl/`, `specs/frontend/crawl.spec.ts`, `specs/inventory/`): every public page, admin screen and standalone figure page opens without errors, and everything the plugin offers is listed with the test that covers it.
 7. **Forms** (`specs/forms/`): every field of the edit screens, Settings and the Customizer keeps what is entered, every message appears when it should, and the public site shows the result.
 8. **Figures** (`specs/figures/`, `specs/frontend/figures.spec.ts`, `specs/frontend/blocks.spec.ts`): each kind of figure from its form to the visitor and its standalone pages; settings and Preview; replacing data, duplicating and deleting; the four blocks, whose editor side is in `specs/blocks/`.
+9. **Tools and lifecycle** (`specs/tools/`, `specs/lifecycle/`): Instance Types, Create SVG, Search, Figure Reports, Site Checker, Site Analytics, rebuilding standalone pages and the profile options; installing and removing the tutorial, updates from GitHub, deactivating and deleting the plugin.
+10. **Quality** (`specs/quality/`, `specs/frontend/accessibility.spec.ts`): use with the keyboard only, what a page costs to load, and problems for people who use a screen reader.
 
 Any test fails if a page it opened has a JavaScript error, or if any request it caused, AJAX and REST included, has a PHP error in the plugin or theme.
 
@@ -36,11 +37,13 @@ You need Node 22.13 or newer. Use `npm ci` rather than `npm install`, so that yo
 ## Running
 
 ```bash
-npm test                 # everything, about 30 minutes
+npm test                 # everything, a little over an hour
 npm run test:smoke       # one group
 npm run test:admin-js
 npm run test:frontend
 npm run test:transfer
+npm run test:tools
+npm run test:webkit      # the public pages in the engine of Safari
 npx playwright test specs/blocks
 npm run test:ui          # interactive UI mode, best for iterating
 npm run test:debug       # step through a test with the inspector
@@ -57,9 +60,10 @@ The first run also builds the test site, which takes about 5 minutes. It is kept
 |:--|:--|
 | `GD_FRESH=1` | Build the test site again. Use it if other plugin code you changed affects what the tutorial content saves |
 | `GD_PHP=7.4`, `GD_WP=latest` | Test with other versions (default PHP 8.3 and WordPress 6.8). The plugin can't work on WordPress before 6.7, and supports 6.8 or later. Each combination keeps its own test site |
-| `GD_FULL=1` | The crawls open all of the tutorial's Figures and edit screens, not one of each kind |
+| `GD_FULL=1` | The crawls open all of the tutorial's Figures and edit screens, not one of each kind, and the test of the Tutorial tab waits until all figures are built |
 | `PW_WORKERS=1` | Spec files to run at once (default 3) |
 | `GD_LIVE_NETWORK=1` | Load CDN files, map tiles and analytics from the internet |
+| `GD_BROWSER=webkit` | Test the public pages in WebKit, the engine of Safari and of all browsers on iPhones and iPads |
 
 The Node unit tests in `tests/` run from the repo root: `npm ci`, then `npm run test:unit`.
 
@@ -71,7 +75,7 @@ The Node unit tests in `tests/` run from the repo root: `npm ci`, then `npm run 
 4. **Files from CDNs** (Plotly, Leaflet, Bootstrap and others) are downloaded once and then served from `.cache/cdn`. Map tiles are blank images (`fixtures/network.ts`).
 5. **PHP errors** are logged by a test-only mu-plugin in the blueprint. The fixtures in `fixtures/playground.ts` read the log after each test.
 
-On GitHub, `.github/workflows/e2e.yml` runs everything on pushes and pull requests to `main`, in five parts at once, and every night with the oldest and newest PHP and WordPress too.
+On GitHub, `.github/workflows/e2e.yml` runs everything on pushes and pull requests to `main`, in five parts at once, and every night with the oldest and newest PHP and WordPress too. The nightly run also tests the public pages in WebKit, and figures and modals with the real internet instead of the saved copies.
 
 ## Differences from the production `blueprint.json`
 
@@ -118,6 +122,10 @@ For figures, `FigureForm` (`fixtures/figure-form.ts`) adds `chooseGraph()`, `upl
 `fixtures/form-suite.ts` makes the tests that all forms share. A new field is tested as soon as it shows in one of the form's `states`; if none shows it, a test says so. A new validation message needs a line in `cases`.
 
 A bug that isn't fixed yet has a test with `test.fail(true, 'B17: ...')`. When the bug is fixed, that test fails until the line is removed.
+
+When the site itself asks another server something, such as GitHub for updates or Google for reports, `answerRequests(php, [...])` (`fixtures/server-requests.ts`) gives the answers, and `takeRequests(php)` tells what was asked.
+
+The plugin's folder is mounted from your working tree, so **a test must never delete or update the plugin** through WordPress: that would change your files. `specs/lifecycle/` shows how to do without.
 
 For tests that need more than one site, call `startPlayground()` once per extra site (pass `{ tutorialContent: false }` for one without content), and close it when done. See `specs/content-transfer/round-trip.spec.ts`.
 
@@ -168,3 +176,5 @@ The intended use during your class-based refactor:
 **"The test site has not been built, or its sources changed during the run"**: you edited the tutorial content or figure code while the tests ran. Run them again.
 
 **Tests behave as if an old version of the tutorial content were there**: run once with `GD_FRESH=1`.
+
+**"No such file or directory" for a file in a folder that is there**: Playground runs PHP in several workers, and one can miss that another deleted a file. `fixtures/forget-deleted-files.php` works around it for uploads to a figure. It is a flaw of the test server, not of the plugin.

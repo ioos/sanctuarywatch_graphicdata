@@ -1,6 +1,6 @@
 import { addMedia, svg } from '../../fixtures/files';
 import { test, expect } from '../../fixtures/playground';
-import { MODAL_ICONS, toggleAccordion } from '../../fixtures/scene-page';
+import { expectNoSidewaysScroll, MODAL_ICONS, toggleAccordion } from '../../fixtures/scene-page';
 
 /**
  * The scene itself (TEST-PLAN.md, N2), for each of the tutorial's scenes, on
@@ -57,7 +57,9 @@ for (const { id, name, toc, fullScreen, text } of SCENES) {
 			await expect(scene.listItem('Image')).toBeHidden();
 		}
 
-		await expect(page.locator('#svg1').getByText('Full Screen', { exact: true })).toHaveCount(fullScreen ? 1 : 0);
+		// Browsers that can't show a full screen get no button.
+		const can = await page.evaluate(() => document.fullscreenEnabled);
+		await expect(page.locator('#svg1').getByText('Full Screen', { exact: true })).toHaveCount(fullScreen && can ? 1 : 0);
 		await expect(page.locator('#svg1').getByText(/^(Show|Hide) Text$/)).toHaveText(text === 'none' ? [] : [text === 'on' ? 'Hide Text' : 'Show Text']);
 	});
 
@@ -141,12 +143,13 @@ test('a picture without a text layer gives a scene without the text button', asy
 test('full screen shows the scene, with its modals, and ends', async ({ scene, tutorial }, testInfo) => {
 	test.skip(testInfo.project.name === 'phone', 'Phones have no such button.');
 	await scene.open((await tutorial('scene', 9)).url);
+	test.skip(!(await scene.page.evaluate(() => document.fullscreenEnabled)), 'This browser has no full screen.');
 	const element = () => scene.page.evaluate(() => document.fullscreenElement?.id ?? null);
 	await scene.page.locator('#svg1').getByText('Full Screen').click();
 	await expect.poll(element).toBe('svg1');
 	await scene.openModal('Image');
 	await scene.close();
-	await scene.page.locator('#svg1').getByText('Exit', { exact: true }).click();
+	await scene.page.locator('#svg1').getByText('Exit', { exact: true }).locator('..').click();
 	await expect.poll(element).toBeNull();
 	await expect(scene.page.locator('#svg1').getByText('Full Screen')).toBeVisible();
 });
@@ -261,4 +264,32 @@ test('resizing the window keeps the scene in order', async ({ scene, tutorial },
 	}
 	await scene.openModal('Image');
 	await expect(scene.modal.locator('#myTab button[role="tab"]')).toHaveCount(2);
+});
+
+test('tiles have the colors of their instance', async ({ scene, tutorial, php }, testInfo) => {
+	test.skip(testInfo.project.name !== 'phone', 'Only phones have tiles.');
+	const { id } = await tutorial('instance', 3);
+	const before = await php(`$old = array(get_post_meta(${id}, 'instance_mobile_tile_background_color', true), get_post_meta(${id}, 'instance_mobile_tile_text_color', true));
+		update_post_meta(${id}, 'instance_mobile_tile_background_color', '#123456'); update_post_meta(${id}, 'instance_mobile_tile_text_color', '#fedcba'); return $old;`);
+	await scene.open((await tutorial('scene', 7)).url);
+	const looks = await scene.page.locator('div.container-fluid [id$="-container"]:has(svg)').evaluateAll((tiles) => tiles.map((tile) => `${getComputedStyle(tile).backgroundColor} ${getComputedStyle(tile).color}`));
+	expect(looks.length).toBeGreaterThan(8);
+	expect([...new Set(looks)]).toEqual(['rgb(18, 52, 86) rgb(254, 220, 186)']);
+	await php(`update_post_meta(${id}, 'instance_mobile_tile_background_color', '${before[0]}'); update_post_meta(${id}, 'instance_mobile_tile_text_color', '${before[1]}'); return null;`);
+});
+
+test('a very narrow window on a computer keeps the title and the scene in view', async ({ scene, tutorial }, testInfo) => {
+	test.skip(testInfo.project.name !== 'desktop', 'Phones and tablets have layouts of their own.');
+	const { page } = scene;
+	const post = await tutorial('scene', 7);
+	await page.setViewportSize({ width: 480, height: 900 });
+	await scene.open(post.url);
+	const title = page.locator('#title-container');
+	await expect(title.getByRole('heading', { level: 1 })).toHaveText(post.title);
+	await expect(title).toHaveCSS('margin-left', '0px');
+	await expect(title).toBeInViewport();
+	await expect(page.locator('#svg1 > svg')).toBeVisible();
+	await expectNoSidewaysScroll(page);
+	await scene.openModal('Image');
+	await scene.close();
 });

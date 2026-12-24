@@ -151,7 +151,8 @@ export async function settle(page: Page): Promise<void> {
 export async function expectNoSidewaysScroll(page: Page): Promise<void> {
     const wide = await page.evaluate(() => {
         const width = document.documentElement.clientWidth;
-        if (document.documentElement.scrollWidth <= width) return null;
+        // One pixel can come from rounding.
+        if (document.documentElement.scrollWidth <= width + 1) return null;
         const outside = [...document.body.querySelectorAll('*')].filter((el) => el.getBoundingClientRect().right > width + 1);
         return `${document.documentElement.scrollWidth}px wide in a ${width}px window: ${outside
             .slice(0, 5)

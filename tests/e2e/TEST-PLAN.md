@@ -96,6 +96,18 @@ B1 to B15 are fixed. B9 to B14 were found in phase 1, and B15 while fixing B14. 
 | B45 | **A CSV file with a double quote in it couldn't be used, though the form said that the upload was successful.** *Fixed 23 Dec 2026,* in the form and in bulk import. A quote that is never closed is refused, with its line number | `csvToJson()` in `fields/upload.php` split lines at every comma, and `formatJsonCompact()` wrote JSON without escaping. `csv_to_json()` in `class-transfer-tsv.php` is the same in PHP; the test checks that both give the same file. Test: `specs/figures/life.spec.ts` |
 | B46 | **Numbers such as `1e-05` in a CSV file became `1`, without a warning.** *Fixed 23 Dec 2026,* in the form and in bulk import. Files with such numbers that were uploaded before the fix need to be uploaded again | Numbers without a decimal point were read with `parseInt()`, which stops at the `e`. Test: `specs/figures/life.spec.ts` |
 | B47 | **"Embed Figure" copies broken code if the figure's title has a double quote in it.** The title ends at the quote, and what follows becomes part of the code, on the site where it is pasted | `figure-render.js` puts the title in the code without escaping, in two places. The blocks have to be rebuilt after a fix. Test: `specs/frontend/figures.spec.ts` |
+| B48 | **Adding an Instance Type whose name is taken does nothing, without a word.** The page loads again as if it worked. Adding, changing and deleting never give a message at all | `admin-instance-type.php` doesn't look at the answer of `wp_insert_term()`. Test: `specs/tools/instance-types.spec.ts` |
+| B49 | **The Instance form and the list of instances show the slug of the Instance Type, not its name:** "Tutorial-instance-example-1" instead of "First Instance Type" | `admin-instance.php` uses `ucwords( $term->slug )` in both places. Test: `specs/tools/instance-types.spec.ts` |
+| B50 | **Figure Reports garble titles and captions.** A semicolon in a title cuts it and shifts the scene and modal; `&` shows as `&#038;`; slides show codes such as `<p>` and `<strong>` in captions; letters such as é come out wrong in the document | `admin-export-figures.js` joins the ID and titles with semicolons and splits them again, uses titles as HTML, removes only some tags, and writes the document as UTF-8 while it says it is Windows-1252. Tests: `specs/tools/figure-reports.spec.ts` |
+| B51 | **A document report says "undefined" where an image should be, if the image isn't a PNG or JPEG,** such as an SVG, WebP or GIF, or can't be loaded | `imageToRtf()` in `admin-export-figures.js` then returns nothing, which is added to the text. Test: `specs/tools/figure-reports.spec.ts` |
+| B52 | **Figure Reports leave out figures without saying so, if there are more than ten** scenes in the instance, modals in a scene, or figures in a modal | The three lists in `admin-export-figures.js` are asked for without `per_page`, and WordPress then sends ten. Test: `specs/tools/figure-reports.spec.ts` |
+| B53 | **Figure Reports: "Choose Instance" without a choice lists figures of the whole site** instead of asking for an instance | The blank choice has a space as its value, and the script checks for an empty one. Test: `specs/tools/figure-reports.spec.ts` |
+| B54 | **Deleting the plugin and its data leaves the Instance Types behind** | By then the plugin is off, so WordPress doesn't know the `instance_type` taxonomy, and `get_terms()` in `class-deactivation-cleanup.php` gives an error instead of the types. Test: `specs/lifecycle/deactivate-uninstall.spec.ts` |
+| B55 | **On the profile of an Author, the choice of instances stays when another role is chosen,** though it is meant to disappear | The script in `class-new-capabilities.php` expects the table right after its heading, but the hidden security fields are between them. Test: `specs/tools/screens.spec.ts` |
+| B56 | **The X that closes a modal has no name for screen readers,** which say only "button" | The button `#close` has just an image or sign, without `aria-label`. Test: `specs/frontend/accessibility.spec.ts` |
+| B57 | **The placeholder instance, scene and modal are in the site's sitemap,** so search engines list pages that visitors aren't meant to see | WordPress puts every public post type in `wp-sitemap.xml`, and nothing leaves these out. Test: `specs/lifecycle/placeholders.spec.ts` |
+| B58 | **The plugin hides every green message in the whole admin area.** "Settings saved.", "The tutorial content was installed.", "The tutorial figures are ready" and the success messages of WordPress and other plugins are never seen | `admin/css/admin.css` hides `.notice-success` everywhere, to get rid of one box on the edit screens. Content Transfer already works around it. Test: `specs/tools/screens.spec.ts` |
+| B59 | **Closed modals stay in memory, so a page grows heavier with every modal a visitor opens,** until it is loaded again. A modal with a table leaves about 500 event listeners each time, with maps 300, with a chart 200 and with a picture 35 | Four causes, seen in snapshots of the browser's memory. All figures: `figure-render.js` adds a click listener to the document for the Share menu and never removes it. Tables, maps and charts are also kept by Tabulator's list of tables, Leaflet's `resize` listener on the window, and listeners of Plotly: closing a modal removes their elements without `destroy()`, `remove()` or `Plotly.purge()`. Without the first cause, pictures and galleries pass. Test: `specs/frontend/modals.spec.ts` |
 
 ### 2.3 Problems in the rig
 
@@ -141,7 +153,7 @@ CSS breakpoints (mainly 600, 768 and 992 px) and parts of the modal also depend 
 | `narrow` | Desktop Chrome, 420 and 900 px wide | CSS breakpoints with desktop behaviour | *Still to do* (phase 4) |
 | `touch-laptop` | Desktop Chrome with touch | Tablet layout with a desktop user agent. Current iPads identify themselves this way too | Nightly |
 | `phone-landscape` | Pixel 7, landscape | Four-column grid, rotation | Nightly |
-| `iphone-webkit` | iPhone 14 on WebKit | Safari differences, full-screen code | Nightly |
+| `GD_BROWSER=webkit` | The three devices on WebKit, as a Mac, iPhone 15 and iPad Mini | Differences in Safari | Nightly |
 
 ---
 
@@ -368,7 +380,7 @@ Additional figure tests:
 | ID | Page | Test | M | Dev |
 |---|---|---|---|---|
 | TL-01 | Tools → **Create SVG** | Fill the form → SVG download. The SVG passes the scene validator and is used by SCN-09 | | D |
-| TL-02 | Graphic Data → **Search** | Finds scenes, modals and figures by title, field text and ID; columns sort; links open the edit screens; an Author sees only their Instances | | D |
+| TL-02 | Graphic Data → **Search** | Finds instances, scenes, modals and figures by title and field text (not by ID: the list screens do that); columns sort; links open the edit screens; an Author sees only their Instances | | D |
 | TL-03 | **Figure Reports** | Report lists the chosen figures; each export format downloads a file that opens and contains them | | D |
 | TL-04 | **Site Checker** | Gather URLs, check URLs in batches (external checks stubbed), alt-text check, structure check. Seed one known defect of each kind and assert it is reported | ✓ | D |
 | TL-05 | **Site Analytics** | With no credentials: a clear message. With stubbed Google responses: each report group shows the right rows. The saved credential is never sent to the browser | | D |
@@ -376,7 +388,7 @@ Additional figure tests:
 | TL-07 | **Content Transfer** | *Existing specs*, kept, moved to nightly. The field check stays on PRs (**regression for B4**). Give one Modal a custom tab order first, so the round trips also cover it as a new copy, an update and a spreadsheet row. Add the Rebuild screen | ✓ | D |
 | TL-08 | **Revisions** | *Existing.* Extend to scene and figure settings | ✓ | D |
 | TL-09 | **Media** | Instance field on attachments; instance filter on grid and list views | ✓ | D |
-| TL-10 | **Login** | Custom logo, logo URL, title | | D |
+| TL-10 | **Login** | Custom logo and logo URL. `custom_login_title()` exists but nothing uses it, so the title is WordPress's own | | D |
 | TL-11 | **Plugin deactivation** | Cleanup dialog: "keep data" keeps everything; "delete data" removes posts, terms, data folder and images | ✓ | D |
 | TL-14 | **Uninstall** | "Keep data" leaves everything except the analytics credential; "delete data" removes the plugin's content, files and images only | ✓ | D |
 | TL-15 | **Placeholder content** | Deleting a placeholder brings it back, linked correctly; placeholders never appear on the public site | ✓ | D |
@@ -460,7 +472,7 @@ The tutorial scenes cover the scene variants:
 | SC-02 | TOC matches the style: **list** (one item per icon), **sectioned_list** (2 headed groups), **accordion** (2 collapsible panels; expand and collapse) | D, N |
 | SC-03 | Hover on an icon or TOC item highlights the pair with the scene/section hover colour; tooltip follows the pointer | D, N |
 | SC-04 | Text toggle: `toggle_off` starts hidden, the button shows text; `toggle_on` starts shown; `none` has no button | D, N, T |
-| SC-05 | Full-screen button present only when set; enter and exit work (Safari path in the nightly WebKit run) | D, T |
+| SC-05 | Full-screen button present only when set; enter and exit work. The WebKit run does this as a Mac; its iPad has no full screen, and then there must be no button | D, T |
 | SC-06 | Scene info and photo accordions: links present; Internal photo opens a site image; External opens in a new tab | All |
 | SC-07 | Icon actions: **Modal** opens the modal; **External URL** opens a new tab with the right URL; **Page** navigates to the instance page; **Scene** (Overview) navigates to the target scene | All |
 | SC-12 | **Tablet layout:** full scene with pulsing icons; tapping an icon or list item opens the modal: all 6 scenes, no errors (**regression for B1**) | T |
@@ -483,7 +495,7 @@ The tutorial scenes cover the scene variants:
 | MD-09 | Phone modal: the topic picker replaces the tabs and switches topics. On wider screens, "View figures" jumps to the first figure if it is out of view | P, D |
 | MD-10 | Share and copy-link buttons copy an address that reopens the same modal, tab or figure | All |
 | MD-06 | Mobile modal: full-screen layout; scroll within the modal; close button reachable | P |
-| MD-07 | Open and close 10 different modals in a row: no errors, no leftover Plotly divs, no growing listener count (a heap or `document.querySelectorAll` count check) | D |
+| MD-07 | Open and close 10 different modals in a row: no errors, no leftover Plotly divs, no growing listener count (known to grow: B59) | D |
 | MD-08 | Logged-in admin sees "Edit Modal" in the modal; anonymous visitors do not (TL-12) | D |
 
 **N4. Figures inside modals (parameterised over the 19 tutorial figures in one scene; all 95 nightly)**
@@ -504,9 +516,9 @@ The tutorial scenes cover the scene variants:
 
 | ID | Test | Dev |
 |---|---|---|
-| QA-01 | Accessibility scan (`@axe-core/playwright`) on the front page, one scene per TOC style, an open modal per figure kind, and About. Report only at first, then fail on *serious* and *critical* (§8) | D, P |
+| QA-01 | Accessibility scan (`@axe-core/playwright`) on the front page, one scene per TOC style, an open modal per figure kind, and About. Report only at first, then fail on *serious* and *critical* (§8). *Fails on new ones; the known ones are listed in `specs/frontend/accessibility.spec.ts`* | D, P |
 | QA-02 | Keyboard only: Tab reaches the TOC items, Enter opens the modal, Tab moves within the modal, Escape closes and focus returns | D |
-| QA-03 | Performance budget (smoke level): scene page loads within a limit set from the first 20 nightly runs; Plotly is not loaded until a Plotly figure is shown | D |
+| QA-03 | Performance budget (smoke level): the scene and front page stay under a number of requests and kilobytes, measured on 24 Dec 2026 plus about 30%, and a generous time limit; Plotly is not loaded until a Plotly figure is shown | D |
 
 ---
 
@@ -529,10 +541,10 @@ Each phase is useful on its own and leaves the suite green.
 | Phase | Scope | Done when |
 |---|---|---|
 | **0. Trustworthy rig** | *Done 21 Dec 2026.* R1–R13, golden site, fixtures, CI. Update the four out-of-date tests and repair the Node unit tests. | Every existing test runs on GitHub on every PR, signed-out tests really are signed out, and a deliberate PHP warning or JavaScript error fails the build |
-| **1. Broad safety net** | *Done 23 Dec 2026, except mobile tile colours (FE-02), narrow desktop windows (SC-11) and the listener count of MD-07, now in phase 4.* Crawls (M), scenes and modals on desktop, phone and tablet (N1–N3), access rules, inventory guard | Every public page, admin screen and AJAX action is touched by at least one test |
+| **1. Broad safety net** | *Done 23 Dec 2026, except mobile tile colours (FE-02), narrow desktop windows (SC-11) and the listener count of MD-07, which came with phase 4.* Crawls (M), scenes and modals on desktop, phone and tablet (N1–N3), access rules, inventory guard | Every public page, admin screen and AJAX action is touched by at least one test |
 | **2. Forms** | *Done 23 Dec 2026, except defaults in a new figure (SET-09) and Duplicate (FRM-05), which came with phase 3.* Shared form tests, then Instance, Scene, Modal, About, Page, Settings and Customizer | Every field round-trips and every validation message has a case |
 | **3. Figures** | *Done 23 Dec 2026.* The older Plotly map is left out on purpose. Create, preview, publish and view each figure type; duplicate, replace and delete; all 95 tutorial figures; blocks | Every figure type is proven from upload to visitor and standalone page |
-| **4. Everything else** | Tools, roles, tutorial lifecycle, uninstall, accessibility, WebKit, live-network nightly | The coverage map has no unexplained gaps |
+| **4. Everything else** | *Done 24 Dec 2026.* Tools, roles, tutorial lifecycle, uninstall, accessibility, WebKit, live-network nightly | The coverage map has no unexplained gaps |
 | **5. Optional** | Visual comparison of about ten key screens | Decide after Phase 3 |
 
 Access rules and the crawls come early because they cover the most ground for the least work. Figures come after forms because they reuse the form helpers.
@@ -550,7 +562,7 @@ Access rules and the crawls come early because they cover the most ground for th
 | Topic | Choice |
 |---|---|
 | Tablets | Full scene, as the code intends. The tests will hold it to that |
-| Accessibility | Report only at first; block on serious findings once the existing ones are fixed |
-| WebKit | Nightly only |
+| Accessibility | New serious findings fail; the existing ones are listed in the test, to be taken out as they are fixed. The scan finds only part of all problems, so a clean one doesn't prove that a page is accessible |
+| WebKit | Nightly only. It is the engine of Safari, not Safari itself: what depends on macOS or iOS needs a look on a real device |
 | `data-testid` | Added only where no stable selector exists |
 | Known plugin bugs | Tests are written to the correct behaviour and marked as expected failures, so a fix shows up at once |

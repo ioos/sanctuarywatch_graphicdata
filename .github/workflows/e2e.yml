@@ -184,3 +184,64 @@ jobs:
           name: playwright-report-php${{ matrix.version.php }}-wp${{ matrix.version.wp }}-part${{ matrix.part }}
           path: tests/e2e/playwright-report/
           retention-days: 14
+
+  # At night only: what the runs above leave out to stay quick and reliable.
+  nightly:
+    name: Playwright, ${{ matrix.run.name }}
+    if: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+
+    strategy:
+      fail-fast: false
+      matrix:
+        run:
+          # The public pages in the engine of Safari, which all iPhones and iPads use.
+          - { name: 'Safari, part 1 of 2', id: webkit-1, browser: webkit, live: '', args: '--shard=1/2' }
+          - { name: 'Safari, part 2 of 2', id: webkit-2, browser: webkit, live: '', args: '--shard=2/2' }
+          # Figures and modals with Plotly, Leaflet, map tiles and others from the
+          # internet, not from saved copies: tells when one of those servers changes.
+          - { name: real internet, id: internet, browser: '', live: '1', args: 'specs/frontend/modals.spec.ts specs/frontend/figures.spec.ts --project=desktop' }
+
+    defaults:
+      run:
+        working-directory: tests/e2e
+    env:
+      GD_BROWSER: ${{ matrix.run.browser }}
+      GD_LIVE_NETWORK: ${{ matrix.run.live }}
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+          cache: 'npm'
+          cache-dependency-path: tests/e2e/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      # Chromium builds the test site for every run.
+      - name: Install the browsers
+        run: npx playwright install --with-deps chromium webkit
+
+      - name: Restore CDN files
+        uses: actions/cache/restore@v5
+        with:
+          path: tests/e2e/.cache/cdn
+          key: e2e-cdn-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.run.id }}
+          restore-keys: e2e-cdn-
+
+      - name: Run the tests
+        run: npm test -- ${{ matrix.run.args }}
+
+      - name: Upload the report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v6
+        with:
+          name: playwright-report-${{ matrix.run.id }}
+          path: tests/e2e/playwright-report/
+          retention-days: 14
