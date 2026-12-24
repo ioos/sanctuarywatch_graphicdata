@@ -44,7 +44,7 @@ The four Node unit tests (`bar-order`, `carousel`, `comparison`, `line-order`) c
 
 ### 2.2 Plugin bugs found while preparing this strategy
 
-B1 to B15 are fixed. B9 to B14 were found in phase 1, and B15 while fixing B14. A bug that is found but not fixed yet gets a test marked as an expected failure, so the suite passes, and reports it as soon as it is fixed.
+B1 to B15 are fixed. B9 to B14 were found in phase 1, and B15 while fixing B14. **B16 to B34 were found in phase 2 and are not fixed yet.** A bug that is found but not fixed yet gets a test marked as an expected failure, so the suite passes, and reports it as soon as it is fixed.
 
 | # | Bug | Evidence |
 |---|---|---|
@@ -63,6 +63,25 @@ B1 to B15 are fixed. B9 to B14 were found in phase 1, and B15 while fixing B14. 
 | B13 | **Escape didn't close a modal, and closing one sent keyboard users back to the start of the page.** *Fixed.* Escape first closes what is open in the modal, such as an enlarged image | There was no handler for Escape, the focus wasn't put back, and the modal's focus trap was never released. All three are handled in `scene-render.js` and `modal-render.js`. Test: `specs/frontend/modals.spec.ts` |
 | B14 | **The Back button didn't close a modal.** *Fixed.* The address changed, but the modal stayed; it could take three presses to leave the page | Opening, switching topics and closing each added steps to the browser's history, and nothing listened for going back. `modal-history.js` now gives an open modal exactly one step. In a page with Insert Scene blocks, `scene-history.js` in the block does the same for all scenes in the page. Tests: `specs/frontend/modals.spec.ts`, `specs/frontend/scene-block.spec.ts`, `specs/blocks/modal-blocks.spec.ts` |
 | B15 | **Tables and maps didn't appear in the Insert Modal block.** *Fixed* | The block shows its modal in an iframe without an address of its own, where `window.location.origin` is `null`. `tabulator-table.js` and `leaflet-map.js` now take the site's address from the page's base URL. Test: `specs/blocks/modal-blocks.spec.ts` |
+| B16 | **A double quote in a text field cuts off the rest of the text, and lets a script in.** The form shows the text up to the quote, and the next save loses the rest. Someone who can edit content can also store text that runs as a script when another person opens the form | `admin/exopite-simple-options/fields/text.php` and the image field print the stored value without `esc_attr()`. Tests: every spec in `specs/forms/` that uses `form-suite.ts`, and `specs/forms/shared.spec.ts` |
+| B17 | **After a refused save, a newly chosen image is gone** and the old one is back | Refused values are put back by `data-depend-id`, which for images is on the box around the field |
+| B18 | **After a refused save, formatted text loses its bold, links and paragraphs** | `extract_field_values()` runs `sanitize_text_field()` on every field |
+| B19 | **A refused save still changes the title** | WordPress saves the title itself; the validation only holds back the plugin's fields |
+| B20 | **The warning about long words in a modal title counts accented letters twice** | `strlen()` in `validate_modal()` counts bytes. Test: `specs/forms/modal.spec.ts` |
+| B21 | **The warning "No overview scene is set" is missing when the instance has no scenes yet,** which is when it is needed most | The field isn't sent if it has nothing to choose. Test: `specs/forms/instance.spec.ts` |
+| B22 | **A PHP warning, and no picture, if the form's image is not in the Media Library any more** | `fields/image.php:84` expects to find it. Test: `specs/forms/effects.spec.ts` |
+| B23 | **About page: typing the number of boxes doesn't show them.** Only the slider does. The save is then refused because of boxes that can't be seen | Test: `specs/forms/about.spec.ts` |
+| B24 | **With two posts of the same type open, a refused save in one tab can put its values in the other** | Refused values are kept for a person, not for a post; the messages are kept for a post. Test: `specs/forms/shared.spec.ts` |
+| B25 | **The Icon Section of a draft modal is shown as blank,** and the next save is refused | The form reads it with a REST request that isn't signed in. Test: `specs/forms/modal.spec.ts` |
+| B26 | **After a refused save, a modal's Icon Section is the stored one,** not the chosen one | Test: `specs/forms/modal.spec.ts` |
+| B27 | **Google Tag Manager is loaded on every page, even without an ID** | `header.php` of the theme prints its code without a condition. Test: `specs/forms/settings.spec.ts` |
+| B28 | **The Media Library's Filter button gives an empty list if no instance is chosen** | "Instances Not Selected" has the value -1, which is taken for post 1. Test: `specs/forms/shared.spec.ts` |
+| B29 | **Two Customizer settings do nothing:** the switch for the row with the site's logo and name, and Header Name Within Breadcrumb Row | Nothing reads `breadcrumb_row_enable` or `header_row_breadcrumb_name`. Test: `specs/forms/customizer.spec.ts` |
+| B30 | **Settings doesn't say that the changes are saved** | The page never calls `settings_errors()`. Test: `specs/forms/settings.spec.ts` |
+| B31 | **The Customizer doesn't check the header row while it is being turned on,** so it can go live without its image, text or link | The checks look at whether it was on before. Test: `specs/forms/customizer.spec.ts` |
+| B32 | **A scene whose picture has no `text` layer has no table of contents and no modals,** unless Text Toggle is No Toggle. A new scene starts with the toggle on | `toggle_text()` in `scene-render.js` stops at the missing layer. Test: `specs/forms/effects.spec.ts` |
+| B33 | **Opening the Customizer logs PHP notices.** No visible effect | `remove_panel( 'nav_menus' )`; WordPress asks for the `customize_loaded_components` filter. Test: `specs/forms/customizer.spec.ts` |
+| B34 | **The Google Analytics code is on each page twice.** Visits may be counted twice; that can only be seen in Analytics itself | Both `header.php` and `functions.php` of the theme print it. Test: `specs/forms/settings.spec.ts` |
 
 ### 2.3 Problems in the rig
 
@@ -141,7 +160,7 @@ A failed request of a page counts as a JavaScript error. The crawls also fail on
 
 ### 4.3 Helpers
 
-Small page objects: `ExopiteForm` (fill, save, read notices), `ScenePage`, `ModalDialog`, `Figure` and `BlockEditor`. Add `data-testid` attributes only where no stable selector exists.
+Small page objects: `EditForm` (fill, save, read messages) and `ScenePage`, which includes the modal; `Figure` comes in phase 3. `form-suite.ts` makes the shared form tests from a description of a form. Add `data-testid` attributes only where no stable selector exists.
 
 ### 4.4 Network and reliability
 
@@ -162,7 +181,7 @@ Small page objects: `ExopiteForm` (fill, save, read notices), `ScenePage`, `Moda
 | Pull request | Every PR | Crawls, forms, access rules, core frontend on desktop, phone and tablet; Node and PHP unit tests; block-build check | 15 min, sharded |
 | Nightly | Daily | Full matrix, Content Transfer, all 95 figures, WebKit, live network, oldest and newest supported PHP and WordPress (PHP 7.4 with WordPress 6.8, and PHP 8.4 with the latest) | 60 min |
 
-These are targets to design towards, not measurements. So far, the pull request job runs every existing test, Content Transfer included, in three parts at once. The nightly job repeats them on the oldest and newest PHP and WordPress, and opens every Figure and edit screen (`GD_FULL`). Traces, screenshots and the HTML report are kept for failures.
+These are targets to design towards, not measurements. So far, the pull request job runs every existing test, Content Transfer included, in five parts at once. The nightly job repeats them on the oldest and newest PHP and WordPress, and opens every Figure and edit screen (`GD_FULL`). Traces, screenshots and the HTML report are kept for failures.
 
 ---
 
@@ -202,7 +221,7 @@ Run for Instance, Scene, Modal, Figure and About, driven by each form's own fiel
 | ID | Test | Key assertions | M | Dev |
 |---|---|---|---|---|
 | FRM-01 | **Round trip:** give every field a non-default value, save, reload | Every field returns the value entered, including quotes, accents, `&` and HTML in rich text | ✓ | D |
-| FRM-02 | **Validation:** one case for every message in `class-validation.php` (52 errors, plus warnings) | The right message shows, the stored fields are unchanged, and the editor's input is kept on screen | ✓ | D |
+| FRM-02 | **Validation:** one case for every message in `class-validation.php` (52 errors, plus warnings). A figure's messages come in phase 3. One can't be caused by a test: a server without `DOCUMENT_ROOT` | The right message shows, the stored fields are unchanged, and the editor's input is kept on screen | ✓ | D |
 | FRM-03 | Warnings save but still show | Long modal title, icon already claimed, unreachable link, missing tile | ✓ | D |
 | FRM-04 | Two posts open in two tabs, one invalid | Each tab shows its own messages and values | ✓ | D |
 | FRM-05 | Admin-bar buttons: Preview (Desktop), Preview (Mobile), View, Duplicate | Each opens the right result for the current, unsaved form values | | D |
@@ -372,7 +391,7 @@ Additional figure tests:
 | ACC-03 | Every AJAX and `admin_post` action (29) | Refused when signed out, without a valid nonce, and for a role that lacks permission | | D |
 | ACC-04 | An Author calls the same actions on another Instance's content | Refused | | D |
 | ACC-05 | File uploads: wrong type, misleading extension, path tricks in the name. *Phase 3:* empty files and broken CSV/JSON/GeoJSON | Rejected with a message; nothing written outside the figure's folder | ✓ | D |
-| ACC-06 | *Phase 2, with the forms:* script typed into titles, captions, taglines, link text and data files | Shown as text, never run, on the public page, in previews and in standalone HTML | ✓ | D |
+| ACC-06 | Script typed into titles, taglines and link text. WordPress itself lets administrators and editors use HTML in titles, but not authors. *Phase 3:* captions and data files | Shown as text, never run, on the public page, in previews and in standalone HTML | ✓ | D |
 
 ### L. Customizer
 
@@ -485,7 +504,7 @@ The tutorial scenes cover the scene variants:
 | Plotly map | Add an example to the tutorial, since users would benefit too |
 | Drafts, legacy-content Instance, other orphan-icon options, non-default figure titles | Created by the tests |
 | Editor, Author and Subscriber users | Created during global setup |
-| Broken files and hostile text (ACC-05, ACC-06) | Fixture files in `tests/e2e/fixtures/files/` |
+| Broken files and hostile text (ACC-05, ACC-06) | Made by `fixtures/files.ts` and by the tests |
 
 **Rule:** put it in the tutorial if it helps users as an example. Otherwise the test creates it.
 
@@ -499,7 +518,7 @@ Each phase is useful on its own and leaves the suite green.
 |---|---|---|
 | **0. Trustworthy rig** | *Done 21 Dec 2026.* R1–R13, golden site, fixtures, CI. Update the four out-of-date tests and repair the Node unit tests. | Every existing test runs on GitHub on every PR, signed-out tests really are signed out, and a deliberate PHP warning or JavaScript error fails the build |
 | **1. Broad safety net** | *Done 23 Dec 2026, except mobile tile colours (FE-02), narrow desktop windows (SC-11) and the listener count of MD-07, now in phase 4.* Crawls (M), scenes and modals on desktop, phone and tablet (N1–N3), access rules, inventory guard | Every public page, admin screen and AJAX action is touched by at least one test |
-| **2. Forms** | Shared form tests, then Instance, Scene, Modal, About, Page, Settings and Customizer | Every field round-trips and every validation message has a case |
+| **2. Forms** | *Done 23 Dec 2026, except defaults in a new figure (SET-09) and Duplicate (FRM-05), which are in phase 3 with the figure form.* Shared form tests, then Instance, Scene, Modal, About, Page, Settings and Customizer | Every field round-trips and every validation message has a case |
 | **3. Figures** | Create, preview, publish and view each figure type; duplicate, replace and delete; all 95 tutorial figures; blocks | Every figure type is proven from upload to visitor and standalone page |
 | **4. Everything else** | Tools, roles, tutorial lifecycle, uninstall, accessibility, WebKit, live-network nightly | The coverage map has no unexplained gaps |
 | **5. Optional** | Visual comparison of about ten key screens | Decide after Phase 3 |

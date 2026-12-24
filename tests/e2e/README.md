@@ -6,7 +6,7 @@ Playwright end-to-end tests for the Graphic Data WordPress plugin and theme, run
 
 The JavaScript in `admin/js/` and the theme's `script.js` uses a lot of free-floating functions in the global scope. The refactor target is a class-based architecture per admin screen (`SceneAdmin`, `ModalAdmin`, etc.) plus a shared `GraphicDataUtils` module. That refactor is risky without tests — this harness is the safety net.
 
-There are six groups:
+There are seven groups:
 
 1. **Smoke** (`specs/smoke/`): the plugin activates, admin screens load and the tutorial content is there.
 2. **Admin** (`specs/admin-js/`, `specs/blocks/`): the edit screens' JavaScript, revisions and the block editor's post picker. These pin down behavior that a refactor has to keep.
@@ -15,6 +15,7 @@ There are six groups:
 
 5. **Access** (`specs/access/`): drafts stay hidden, and every action of the plugin refuses people who may not use it.
 6. **Crawls and inventory** (`specs/crawl/`, `specs/frontend/crawl.spec.ts`, `specs/inventory/`): every public page, admin screen and standalone figure page opens without errors, and everything the plugin offers is listed with the test that covers it.
+7. **Forms** (`specs/forms/`): every field of the edit screens, Settings and the Customizer keeps what is entered, every message appears when it should, and the public site shows the result.
 
 Any test fails if a page it opened has a JavaScript error, or if any request it caused, AJAX and REST included, has a PHP error in the plugin or theme.
 
@@ -34,7 +35,7 @@ You need Node 22.13 or newer. Use `npm ci` rather than `npm install`, so that yo
 ## Running
 
 ```bash
-npm test                 # everything, about 20 minutes
+npm test                 # everything, about 30 minutes
 npm run test:smoke       # one group
 npm run test:admin-js
 npm run test:frontend
@@ -46,6 +47,8 @@ npm run test:report      # open the HTML report from the last run
 npx playwright test --project=phone   # one device: desktop, phone or tablet
 npm run typecheck        # TypeScript errors in the tests
 ```
+
+`sh scripts/run-specs.sh <spec> <spec>` runs spec files side by side and shortens their failures. `scripts/known-bugs.py` shows why each test of a known bug fails.
 
 The first run also builds the test site, which takes about 5 minutes. It is kept in `.cache/` for the next runs, and built again when the tutorial content or the code that draws its figures changes.
 
@@ -67,7 +70,7 @@ The Node unit tests in `tests/` run from the repo root: `npm ci`, then `npm run 
 4. **Files from CDNs** (Plotly, Leaflet, Bootstrap and others) are downloaded once and then served from `.cache/cdn`. Map tiles are blank images (`fixtures/network.ts`).
 5. **PHP errors** are logged by a test-only mu-plugin in the blueprint. The fixtures in `fixtures/playground.ts` read the log after each test.
 
-On GitHub, `.github/workflows/e2e.yml` runs everything on pushes and pull requests to `main`, in three parts at once, and every night with the oldest and newest PHP and WordPress too.
+On GitHub, `.github/workflows/e2e.yml` runs everything on pushes and pull requests to `main`, in five parts at once, and every night with the oldest and newest PHP and WordPress too.
 
 ## Differences from the production `blueprint.json`
 
@@ -100,6 +103,18 @@ test('the Bar Chart modal can be saved', async ({ adminPage, tutorial, php }) =>
 ```
 
 Look content up with `tutorial()`, not by its title: titles are edited, `tutorial_id`s aren't. They are set in `includes/admin-tutorial-content.php`.
+
+To fill in an edit screen, use `EditForm` (`fixtures/edit-form.ts`):
+
+```ts
+const form = await new EditForm(adminPage, 'modal').open(modal.editUrl);
+await form.setAll({ modal_tab_number: '2', modal_tab_title2: 'Second' });
+expect(await form.save()).toEqual({ errors: [], warnings: [], saved: true });
+```
+
+`fixtures/form-suite.ts` makes the tests that all forms share. A new field is tested as soon as it shows in one of the form's `states`; if none shows it, a test says so. A new validation message needs a line in `cases`.
+
+A bug that isn't fixed yet has a test with `test.fail(true, 'B16: ...')`. When the bug is fixed, that test fails until the line is removed.
 
 For tests that need more than one site, call `startPlayground()` once per extra site (pass `{ tutorialContent: false }` for one without content), and close it when done. See `specs/content-transfer/round-trip.spec.ts`.
 

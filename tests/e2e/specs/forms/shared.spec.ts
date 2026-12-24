@@ -1,0 +1,201 @@
+import type { Page } from '@playwright/test';
+import { EditForm } from '../../fixtures/edit-form';
+import { addMedia, png } from '../../fixtures/files';
+import { test, expect } from '../../fixtures/playground';
+import { settle } from '../../fixtures/scene-page';
+
+/** What the forms and list screens have in common (FRM-04 to FRM-06). */
+
+test.describe('two posts in two tabs', () => {
+    test('each shows its own messages', async ({ adminPage: page, tutorial }) => {
+        const [first, second] = [await tutorial('scene', 10), await tutorial('scene', 11)];
+        const one = await new EditForm(page, 'scene').open(first.editUrl);
+        const two = await new EditForm(await page.context().newPage(), 'scene').open(second.editUrl);
+        await one.set('scene_infographic', '');
+        await one.set('scene_order', '9');
+        await one.sendOnly();
+        expect(await two.save()).toEqual({ errors: [], warnings: [], saved: true });
+        await one.open(first.editUrl);
+        expect(await one.messages()).toEqual({ errors: ['The Infographic field cannot be left blank.'], warnings: [], saved: false });
+    });
+
+    test('each shows its own values', async ({ adminPage: page, php, tutorial }) => {
+        test.fail(true, 'B24: refused values are kept for a person and not for a post, so another post of the same type gets them');
+        const [first, second] = [await tutorial('scene', 10), await tutorial('scene', 11)];
+        const one = await new EditForm(page, 'scene').open(first.editUrl);
+        await one.set('scene_infographic', '');
+        await one.set('scene_order', '9');
+        await one.sendOnly();
+        const two = await new EditForm(await page.context().newPage(), 'scene').open(second.editUrl);
+        expect(await two.control('scene_order').inputValue()).toBe(await php(`return get_post_meta(${second.id}, 'scene_order', true);`));
+    });
+});
+
+test.describe('list screens', () => {
+    const TYPES = {
+        instance: ['Title', 'Type', 'Tile', 'Overview', 'Status'],
+        scene: ['Title', 'Instance', 'Infographic', 'Tagline', 'Order', 'Overview', 'Published', 'Status'],
+        modal: ['Title', 'Instance', 'Scene', 'Icon'],
+        figure: ['Instance', 'Scene'],
+    } as const;
+    const rows = (page: Page) => page.locator('#the-list tr:not(.no-items)');
+    const ids = (page: Page) => rows(page).evaluateAll((all) => all.map((row) => Number(row.id.replace('post-', ''))));
+
+    for (const [type, columns] of Object.entries(TYPES)) {
+        test(`${type}s: columns, and search by title and number`, async ({ adminPage: page, php }) => {
+            await page.goto(`/wp-admin/edit.php?post_type=${type}`);
+            const heads = (await page.locator('.wp-list-table thead th').allInnerTexts()).map((text) => text.split('\n')[0].trim());
+            for (const column of columns) expect(heads.join('|')).toContain(column);
+
+            const [id, title] = await php(`$post = get_posts(array('post_type' => '${type}', 'numberposts' => 1, 'meta_key' => 'tutorial_id', 'orderby' => 'ID', 'order' => 'DESC'))[0]; return array($post->ID, $post->post_title);`);
+            await page.goto(`/wp-admin/edit.php?post_type=${type}&s=${id}`);
+            expect(await ids(page)).toContain(id);
+            await page.goto(`/wp-admin/edit.php?post_type=${type}&s=${encodeURIComponent(title)}`);
+            expect((await ids(page)).length).toBeGreaterThan(0);
+            for (const text of await page.locator('#the-list .row-title').allInnerTexts()) expect(text).toContain(title.split(' ')[0]);
+        });
+    }
+
+    test('scenes: the filter by instance is remembered, and Status sorts by date', async ({ adminPage: page, php, tutorial }) => {
+        const instance = await tutorial('instance', 3);
+        const mine = await php(`return get_posts(array('post_type' => 'scene', 'numberposts' => -1, 'fields' => 'ids', 'meta_key' => 'scene_location', 'meta_value' => ${instance.id}));`);
+        await page.goto('/wp-admin/edit.php?post_type=scene');
+        await page.locator('select[name="scene_instance"]').selectOption(String(instance.id));
+        await page.locator('select[name="field_length"]').selectOption('large');
+        await page.locator('#post-query-submit').click();
+        await page.waitForURL(/scene_instance=\d/);
+        expect((await ids(page)).sort()).toEqual(mine.sort());
+        await expect(page.locator('td.column-scene_tagline').filter({ hasText: /\w{3}/ }).first()).toBeVisible();
+
+        await page.goto('/wp-admin/edit.php?post_type=scene');
+        expect((await ids(page)).sort()).toEqual(mine.sort());
+        await expect(page.locator('select[name="scene_instance"]')).toHaveValue(String(instance.id));
+
+        await php(`global $wpdb; foreach (array(${mine.join(', ')}) as $i => $id) $wpdb->update($wpdb->posts, array('post_modified' => "2026-01-0" . ($i + 1) . ' 00:00:00', 'post_modified_gmt' => "2026-01-0" . ($i + 1) . ' 00:00:00'), array('ID' => $id)); wp_cache_flush();`);
+        for (const order of ['asc', 'desc']) {
+            await page.goto(`/wp-admin/edit.php?post_type=scene&orderby=modified&order=${order}`);
+            expect(await ids(page)).toEqual(order === 'asc' ? mine : [...mine].reverse());
+        }
+    });
+
+    test('modals: filters by instance and scene', async ({ adminPage: page, php, tutorial }) => {
+        const instance = await tutorial('instance', 4);
+        const scene = await tutorial('scene', 10);
+        const mine = await php(`return get_posts(array('post_type' => 'modal', 'numberposts' => -1, 'fields' => 'ids', 'meta_key' => 'modal_scene', 'meta_value' => ${scene.id}));`);
+        await page.goto('/wp-admin/edit.php?post_type=modal');
+        await page.locator('select[name="modal_instance"]').selectOption(String(instance.id));
+        const list = page.locator('select[name="modal_scene"]');
+        await expect.poll(() => list.locator('option').allInnerTexts()).toEqual(expect.arrayContaining(['Space Base']));
+        expect(await list.locator('option').allInnerTexts()).not.toContain('Space Dome');
+        await list.selectOption(String(scene.id));
+        await page.locator('#post-query-submit').click();
+        await page.waitForURL(/modal_scene=\d/);
+        await expect(page.locator('.displaying-num').first()).toContainText(String(mine.length));
+        for (const id of await ids(page)) expect(mine).toContain(id);
+    });
+
+    test('there is no way to change or delete content of several posts at once', async ({ adminPage: page }) => {
+        for (const type of Object.keys(TYPES)) {
+            await page.goto(`/wp-admin/edit.php?post_type=${type}`);
+            await expect(page.locator('#bulk-action-selector-top')).toHaveCount(0);
+        }
+    });
+});
+
+test('Quick Edit warns of an address that another scene has', async ({ adminPage: page, tutorial }) => {
+    const scene = await tutorial('scene', 7);
+    const other = await tutorial('scene', 8);
+    await page.goto('/wp-admin/edit.php?post_type=scene');
+    const row = page.locator(`#post-${scene.id}`);
+    await row.hover();
+    const quick = row.getByRole('button', { name: /Quick edit/ });
+    test.skip((await quick.count()) === 0, 'Scenes have no Quick Edit');
+    await quick.click();
+    const slug = page.locator(`#edit-${scene.id} input[name="post_name"]`);
+    await slug.fill(other.slug);
+    await slug.blur();
+    await expect(page.locator(`#edit-${scene.id}`)).toContainText(`A scene with slug "${other.slug}" already exists`);
+    await slug.fill('a-new-address');
+    await slug.blur();
+    await expect(page.locator(`#edit-${scene.id}`)).not.toContainText('already exists');
+});
+
+test('the Media Library can be filtered by instance', async ({ adminPage: page, php, tutorial }) => {
+    const { id, editUrl } = await tutorial('instance', 3);
+    const image = await addMedia(php, 'linked-tile.png', png(500, 400));
+    const form = await new EditForm(page, 'instance').open(editUrl);
+    await form.set('instance_tile', image);
+    expect((await form.save()).saved).toBe(true);
+    expect(await php(`return (int) get_post_meta(attachment_url_to_postid('${image}'), 'graphic_data_instance_id', true);`)).toBe(id);
+    await page.goto('/wp-admin/upload.php?mode=list');
+    await page.locator('select[name="graphic_data_instance_id"]').selectOption(String(id));
+    await page.locator('#post-query-submit').click();
+    await expect(page.locator('#the-list')).toContainText('linked-tile');
+});
+
+test('the Media Library shows everything if no instance is chosen', async ({ adminPage: page, php }) => {
+    test.fail(true, 'B28: "Instances Not Selected" (-1) is taken for the post with number 1, so the list is empty');
+    await addMedia(php, 'any.png', png(20, 20));
+    await page.goto('/wp-admin/upload.php?mode=list');
+    await page.locator('#post-query-submit').click();
+    await expect(page.locator('#the-list')).toContainText('any', { timeout: 5_000 });
+});
+
+test('a quote in a text field cannot add a script to the edit screen', async ({ adminPage: page, php, tutorial }) => {
+    test.fail(true, 'B16: text boxes print what is stored as it is, so what one person types can run when another opens the form');
+    const { id, editUrl } = await tutorial('scene', 8);
+    // Just what the form stores for this text.
+    await php(`update_post_meta(${id}, 'scene_info1', array('scene_info_text1' => sanitize_text_field('x" autofocus onfocus="window.hacked=1'), 'scene_info_url1' => 'https://example.com/')); update_post_meta(${id}, 'scene_info_entries', 1);`);
+    await new EditForm(page, 'scene').open(editUrl);
+    await page.locator('[name="scene_info1[scene_info_text1]"]').focus();
+    expect(await page.evaluate(() => (window as any).hacked)).toBeUndefined();
+});
+
+test('a modal is refused if its form was changed to leave out what it always has', async ({ adminPage: page, tutorial }) => {
+    const { editUrl } = await tutorial('modal', 16);
+    const cases: [string, (el: HTMLInputElement) => void, string][] = [
+        ['icon_function', (el) => (el.disabled = true), 'The Icon Function field can not be left blank.'],
+        ['modal_tab_number', (el) => (el.disabled = true), 'The Modal tab number field can not be left blank.'],
+        ['modal_tab_number', (el) => ((el.min = '0'), (el.value = '0')), 'There must be at least one modal tab if the Icon Action is set to Modal'],
+    ];
+    for (const [name, change, message] of cases) {
+        const form = await new EditForm(page, 'modal').open(editUrl);
+        await page.evaluate(`document.getElementsByName('${name}').forEach(${change.toString()})`);
+        expect((await form.save()).errors).toEqual([message]);
+    }
+});
+
+test('View leads from the form to the public page', async ({ adminPage: page, tutorial }) => {
+    for (const [type, number] of [['scene', 9], ['about', 1000]] as const) {
+        const { url, editUrl } = await tutorial(type, number);
+        await new EditForm(page, type).open(editUrl);
+        await page.locator('#wp-admin-bar-view a').click();
+        await expect(page).toHaveURL(new RegExp(`${url}$`));
+    }
+});
+
+test('scripts typed into the forms never run on the public site', async ({ adminPage: page, visitorPage, php, tutorial, allowConsoleErrors }) => {
+    // The harmless part of the image stays, and there is no picture "x".
+    allowConsoleErrors([/404 \(Not Found\).*\/x\)/]);
+    const attack = '<img src=x onerror="window.hacked=1"><script>window.hacked=1</script>Text';
+    const scene = await tutorial('scene', 7);
+    const modal = await tutorial('modal', 16);
+    const form = await new EditForm(page, 'scene').open(scene.editUrl);
+    await form.setAll({ scene_tagline: attack, 'scene_info1[scene_info_text1]': attack, 'scene_info1[scene_info_url1]': 'https://example.com/"onmouseover="window.hacked=1' });
+    expect((await form.save()).saved).toBe(true);
+    const second = await new EditForm(page, 'modal').open(modal.editUrl);
+    await second.setAll({ modal_tagline: attack, modal_tab_title1: attack, 'modal_info1[modal_info_text1]': attack });
+    expect((await second.save()).saved).toBe(true);
+    // WordPress lets administrators and editors use HTML in a title, but not authors.
+    const title = await php(`wp_set_current_user(get_user_by('login', 'author')->ID); kses_init(); return wp_unslash(sanitize_post_field('post_title', '${attack}', 0, 'db'));`);
+    expect(title).not.toMatch(/onerror|<script/);
+    for (const url of ['/', scene.url, `${scene.url}#image/1`]) {
+        // From an empty page, as the scene's own address differs only in its hash.
+        await visitorPage.goto('about:blank');
+        await visitorPage.goto(url);
+        await expect(visitorPage.locator('#navbar-inner')).toBeAttached();
+        await settle(visitorPage);
+        expect(await visitorPage.evaluate(() => (window as any).hacked), url).toBeUndefined();
+    }
+    await expect(visitorPage.locator('#myModal')).toBeVisible();
+});

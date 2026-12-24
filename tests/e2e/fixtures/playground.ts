@@ -25,7 +25,7 @@ type TestFixtures = {
     /** Run PHP on the site, with WordPress loaded as an administrator; returns what it `return`s. */
     php: (code: string) => Promise<any>;
     /** Look up tutorial content by its tutorial_id, which doesn't change when titles do. */
-    tutorial: (type: 'instance' | 'scene' | 'modal' | 'figure' | 'about', tutorialId: number) => Promise<TutorialPost>;
+    tutorial: (type: 'instance' | 'scene' | 'modal' | 'figure' | 'about' | 'page', tutorialId: number) => Promise<TutorialPost>;
     /** Signed out, as a visitor sees the site. */
     visitorPage: Page;
     /** Scenes and modals, on `visitorPage`. */

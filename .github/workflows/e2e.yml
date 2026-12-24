@@ -113,7 +113,7 @@ jobs:
           exit $stale
 
   e2e:
-    name: Playwright (PHP ${{ matrix.version.php }}, WordPress ${{ matrix.version.wp }}, part ${{ matrix.part }} of 3)
+    name: Playwright (PHP ${{ matrix.version.php }}, WordPress ${{ matrix.version.wp }}, part ${{ matrix.part }} of 5)
     # Not ubuntu-latest: Playwright can't install its browsers on a new Ubuntu
     # until a later version of Playwright supports it.
     runs-on: ubuntu-24.04
@@ -125,8 +125,8 @@ jobs:
       fail-fast: false
       matrix:
         version: ${{ fromJSON((github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && '[{"php":"8.3","wp":"6.8"},{"php":"7.4","wp":"6.8"},{"php":"8.4","wp":"latest"}]' || '[{"php":"8.3","wp":"6.8"}]') }}
-        # Each part runs a third of the spec files, on its own test site.
-        part: [1, 2, 3]
+        # Each part runs a fifth of the tests, in whole files, on its own test site.
+        part: [1, 2, 3, 4, 5]
 
     defaults:
       run:
@@ -167,7 +167,7 @@ jobs:
           restore-keys: e2e-cdn-
 
       - name: Run the tests
-        run: npm test -- --shard=${{ matrix.part }}/3
+        run: npm test -- --shard=${{ matrix.part }}/5
 
       # Also when tests failed, so that the next run has them.
       - name: Save CDN files
