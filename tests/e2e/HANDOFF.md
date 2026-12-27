@@ -7,7 +7,7 @@ Written 24 December 2026, sections 1 and 2 updated 27 December, for a Claude ses
 - [github-actions.md](../../docs/developers/github-actions.md): what GitHub runs, and when
 - for figures, the diagram in `CLAUDE.md` in the repo root
 
-**In short:** phases 0 to 4 are built. The runs on GitHub of 24 to 26 December (`dccb9952`) were red, for the causes in section 1. T1 to T6 are corrected since: check the runs after that. What remains is four kinds of work, each with a section below. Ask the owner which to start with; the order here is the suggested one.
+**In short:** phases 0 to 4 are built. The runs on GitHub of 24 to 26 December (`dccb9952`) were red, for the causes in section 1. All but T9, which hasn't come back, are corrected since; T6 to T8 are not proven there yet, so check the first nightly run after 27 December. What remains is four kinds of work, each with a section below. Ask the owner which to start with; the order here is the suggested one.
 
 1. [Fixes the tests themselves need](#1-fixes-the-tests-need), for the nightly run on GitHub
 2. [Parts that have never run on GitHub](#2-not-yet-proven-on-github)
@@ -37,19 +37,17 @@ Written 24 December 2026, sections 1 and 2 updated 27 December, for a Claude ses
 
 ## 1. Fixes the tests need
 
-**T1 to T4 are corrected** in the tests (27 December), and pass on the owner's Mac; not on GitHub yet. On PHP 7.4, `access/roles` and `forms/scene`: 32 passed. On PHP 8.4 with the newest WordPress, `forms/shared`, `figures/create` and `frontend/crawl`: 30 passed. They were: another wording of a PHP warning (T1), broken drawings that crash the test server's PHP 7.4 (T2, left out on that version only), "Transition was skipped" of the newest WordPress (T3, allowed in `withPage()`), and a time limit (T4).
+**T1 to T4 are corrected** in the tests (27 December), and pass on GitHub too: the push and the night of 27 December (`0617a3f8`). On PHP 7.4, `access/roles` and `forms/scene`: 32 passed. On PHP 8.4 with the newest WordPress, `forms/shared`, `figures/create` and `frontend/crawl`: 30 passed. They were: another wording of a PHP warning (T1), broken drawings that crash the test server's PHP 7.4 (T2, left out on that version only), "Transition was skipped" of the newest WordPress (T3, allowed in `withPage()`), and a time limit (T4).
 
-**T5 is corrected too** (27 December), and was the only failure of the push. The four corrected tests pass on Linux, with three PHP workers as on GitHub; the rest of `figures/life` hasn't been run since. "Deleting it for good takes them away" said that the folder of a deleted figure was still there. It wasn't: the plugin deletes it. Checked by deleting figures on a copy of the test site and looking at the disk: 0 of 8 folders were left, while `file_exists()` said that 8 of 8 were with three PHP workers, and 7 of 8 with six. One worker had seen the folder before another deleted it. With the plugin's deletion switched off, the folder's list showed all 8, so a test that uses the list still finds a real mistake. Such checks now use `isListed()` in `fixtures/files.ts`, also in `access/roles`, `access/uploads` (these two could have passed though the file was deleted) and `lifecycle/deactivate-uninstall`.
+**T5 is corrected too** (27 December), was the only failure of the push, and passes on GitHub since. The four corrected tests pass on Linux, with three PHP workers as on GitHub; the rest of `figures/life` hasn't been run since. "Deleting it for good takes them away" said that the folder of a deleted figure was still there. It wasn't: the plugin deletes it. Checked by deleting figures on a copy of the test site and looking at the disk: 0 of 8 folders were left, while `file_exists()` said that 8 of 8 were with three PHP workers, and 7 of 8 with six. One worker had seen the folder before another deleted it. With the plugin's deletion switched off, the folder's list showed all 8, so a test that uses the list still finds a real mistake. Such checks now use `isListed()` in `fixtures/files.ts`, also in `access/roles`, `access/uploads` (these two could have passed though the file was deleted) and `lifecycle/deactivate-uninstall`.
 
 **T6 is corrected too** (27 December), not proven on GitHub yet. It was `frontend/scene-block.spec.ts` on `phone`: the click on an icon timed out. Visitors don't have that problem. The theme scrolls smoothly, Playwright doesn't notice that the page around an iframe is still moving, and the test aimed at a small word in the drawing of a tile, so on a slow computer it missed again and again. With the processor slowed down six times (`Emulation.setCPUThrottlingRate`), 3 of 6 tests failed in Chromium; in Safari's engine it couldn't be repeated here. The tests now tap the whole tile, with smooth scrolling off (`reducedMotion`), also in `frontend/blocks.spec.ts`. **For a click in an iframe, do the same.** The search brought up a real bug, B68, which is fixed.
 
-**T7 to T9 are open.** They are from the last three runs on GitHub, all with `dccb9952`: the push of 24 December (run 14) and the nights of 25 and 26 December (15 and 16). Nobody has looked into the causes yet, so those below are guesses.
+**T7 is corrected too** (27 December), not proven on GitHub yet. It was `quality/html.spec.ts`, "edit screens", on the newest WordPress: a new HTML problem, "File Size: <= 5M". It was B65, which is known, but the B of "5MB" was missing. The validator reads a page in blocks and cuts its quote off where one ends: after 1024 characters, then every 2048. In two figures the text fell on such a place. `fixtures/html-checker.ts` now completes the quote from the page, and has a test of its own.
 
-| | Test | When | What it says | Where to start |
-|---|---|---|---|---|
-| **T7** | `quality/html.spec.ts`, "edit screens" | Both nights, newest WordPress | A new HTML problem: `<` that isn't escaped, in "File Size: <= 5M" | Probably B65, with other text around it than the list at the top of the spec expects |
-| **T8** | `frontend/figures.spec.ts`, "a video and a code block fit in their modal" | Both nights, real internet | codepen.io answers 403 | Probably refuses GitHub's computers. Not a fault of the plugin, if so |
-| **T9** | `frontend/crawl.spec.ts` on the touchscreen computer (browser crashed), `frontend/modals.spec.ts` on the current iPad ("Context is stopped") | Once each, 25 December | | Nothing, unless they fail again |
+**T8 is corrected too** (27 December), not proven on GitHub yet. It was `frontend/figures.spec.ts`, "a video and a code block fit in their modal", with the real internet: codepen.io answers 403 to GitHub's computers. Visitors aren't affected; on the owner's Mac the pen loads in Chromium and in Safari's engine. CodePen is now a blank page with `GD_LIVE_NETWORK=1` too, so no test notices if CodePen itself stops working.
+
+**T9 is open:** `frontend/crawl.spec.ts` on the touchscreen computer (browser crashed) and `frontend/modals.spec.ts` on the current iPad ("Context is stopped"), once each, on 25 December. They passed on 26 and 27 December. Do nothing unless they fail again.
 
 GitHub seems to list no more than ten failures of a job. The part with the scene form on PHP 7.4 had ten because of T2, so it may have had others.
 
@@ -57,7 +55,7 @@ To run one the way GitHub does: `GD_PHP=7.4 npx playwright test specs/forms/scen
 
 ## 2. Not yet proven on GitHub
 
-The job `nightly` has run twice, on 25 and 26 December. The current iPad and the touchscreen computer passed on the second night, and part 1 of Safari's engine on both. Part 2 and the real internet failed on both: T6, corrected since, and T8. The HTML test, with its Java, and the installation of the tutorial with `GD_FULL=1` ran too; of those, only T7 failed.
+The job `nightly` has run three times, on 25, 26 and 27 December. The current iPad and the touchscreen computer passed on the last two nights, and part 1 of Safari's engine on all. Part 2 and the real internet failed each night: T6 and T8, both corrected since. The HTML test, with its Java, and the installation of the tutorial with `GD_FULL=1` ran too; of those, only T7 failed, also corrected since.
 
 The changed **Code Quality** workflow hasn't run there yet. ESLint, Stylelint and PHPCS now fail on errors that aren't in their baselines (`lint-baseline.js`). It doesn't start by itself unless the plugin or theme changes: Actions, Code Quality, Run workflow. Two of its jobs are red anyway, and were before: see section 5.
 

@@ -210,3 +210,15 @@ test('the checker finds mistakes, and only those', async ({}, testInfo) => {
     const found = await checkHtml(Object.entries(cases).map(([name, [body]]) => ({ name, html: page(body), ...(name === 'not ours' && { only: { from: /<div class="ours"/, to: /<footer/ } }) })), testInfo);
     for (const [name, [, expected]] of Object.entries(cases)) expect.soft(found.get(name)!.map(({ rule, line }) => `${rule} ${line}`), name).toEqual(expected);
 });
+
+test('the checker quotes the HTML around a mistake in full, wherever it is in the page', async ({}, testInfo) => {
+    // The validator reads a page in blocks, and cuts its quote off where one ends: after 1024 characters, then every 2048.
+    const start = '<!doctype html>\n<html lang="en">\n<head><title>Test</title></head>\n<body>\n<h1>One</h1>\n<p>';
+    const text = 'Size: <= 5MB';
+    const documents = [1024, 1025, 1026, 1027, 3072, 3500].map((length) => ({
+        name: `up to character ${length}`,
+        html: `${start}${'x'.repeat(length - start.length - text.length + 1)}${text}</p>\n</body>\n</html>`,
+    }));
+    const found = await checkHtml(documents, testInfo);
+    for (const { name } of documents) expect.soft(found.get(name)!.map(({ extract }) => extract), name).toEqual([expect.stringMatching(/Size: <= 5MB<\/$/)]);
+});

@@ -10,7 +10,8 @@ import { fileURLToPath } from 'node:url';
  * Pages load Plotly, Leaflet, Bootstrap and others from CDNs. The first
  * request for each file goes to the internet and is saved in .cache/cdn; from
  * then on it comes from there. Map tiles are replaced by a blank image,
- * analytics by an empty script and embedded CodePens by an empty page. GD_LIVE_NETWORK=1 turns all of this off.
+ * analytics by an empty script and embedded CodePens by an empty page.
+ * GD_LIVE_NETWORK=1 turns all of this off, except for CodePen.
  */
 const CACHE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '.cache', 'cdn');
 
@@ -23,12 +24,19 @@ const BLANK_PNG = Buffer.from(
 );
 
 export async function useSavedNetwork(context: BrowserContext): Promise<void> {
-    if (process.env.GD_LIVE_NETWORK) return;
+    if (process.env.GD_LIVE_NETWORK) {
+        await context.route((url) => EMBED.test(url.hostname), (route) => (isEmbed(route) ? blankPage(route) : route.continue()));
+        return;
+    }
     await context.route(
         (url) => /^https?:$/.test(url.protocol) && url.hostname !== '127.0.0.1' && url.hostname !== 'localhost',
         respond,
     );
 }
+
+// CodePen turns automated browsers away, and GitHub's computers always.
+const isEmbed = (route: Route) => EMBED.test(new URL(route.request().url()).hostname) && route.request().resourceType() === 'document';
+const blankPage = (route: Route) => route.fulfill({ contentType: 'text/html', body: '<!doctype html><title>CodePen</title>' });
 
 async function respond(route: Route): Promise<void> {
     const request = route.request();
@@ -36,10 +44,7 @@ async function respond(route: Route): Promise<void> {
     if (ANALYTICS.test(url.hostname)) {
         return route.fulfill({ contentType: 'text/javascript', body: '' });
     }
-    // CodePen turns automated browsers away.
-    if (EMBED.test(url.hostname) && request.resourceType() === 'document') {
-        return route.fulfill({ contentType: 'text/html', body: '<!doctype html><title>CodePen</title>' });
-    }
+    if (isEmbed(route)) return blankPage(route);
     if (TILE.test(url.pathname)) {
         return route.fulfill({ contentType: 'image/png', headers: { 'access-control-allow-origin': '*' }, body: BLANK_PNG });
     }

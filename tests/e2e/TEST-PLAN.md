@@ -199,7 +199,7 @@ Small page objects: `EditForm` (fill, save, read messages) and `ScenePage`, whic
 
 ### 4.4 Network and reliability
 
-- CDN libraries come from a local cache; map tiles and analytics are stubbed. A nightly job tests figures and modals against the real internet.
+- CDN libraries come from a local cache; map tiles and analytics are stubbed. A nightly job tests figures and modals against the real internet, except for CodePen, which refuses GitHub's computers.
 - No fixed waits. Tests wait for a visible result.
 - No automatic retries.
 

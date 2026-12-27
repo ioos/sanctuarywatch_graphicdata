@@ -26,7 +26,7 @@ export type HtmlDocument = {
 };
 export type HtmlProblem = { rule: 'valid' | 'lowercase' | 'quotes' | 'slash'; message: string; line: number; extract: string };
 
-type Message = { type: string; subType?: string; url: string; message: string; lastLine?: number; lastColumn?: number; extract?: string };
+type Message = { type: string; subType?: string; url: string; message: string; lastLine?: number; lastColumn?: number; extract?: string; hiliteStart?: number; hiliteLength?: number };
 
 /** The validator uses the computer's Java 11 or later. Without one it downloads its own, once, into node_modules. */
 async function validate(files: string[]): Promise<Message[]> {
@@ -42,6 +42,19 @@ async function validate(files: string[]): Promise<Message[]> {
  * validator knows less CSS than browsers do: "doesn't exist" can be a new property.
  */
 const isNoMistake = ({ message, extract = '' }: Message) => message.startsWith('CSS:') && (!/\sstyle\s*=/.test(extract) || /doesn.t exist/.test(message));
+
+/** How much the validator quotes after a mistake. */
+const AFTER = 6;
+
+/**
+ * The validator's quote of a mistake and the HTML around it. It reads a page in blocks,
+ * and cuts the quote off where one ends; the rest is taken from the page. Otherwise a known
+ * mistake would look like a new one whenever a page grows to just the wrong length.
+ */
+function quote({ extract = '', hiliteStart = 0, hiliteLength = 0 }: Message, html: string, at: number): string {
+    const after = extract.length - hiliteStart - hiliteLength;
+    return extract && after < AFTER ? extract + html.slice(at + 1 + after, at + 1 + AFTER) : extract;
+}
 
 export async function checkHtml(documents: HtmlDocument[], testInfo: TestInfo): Promise<Map<string, HtmlProblem[]>> {
     const folder = testInfo.outputPath('html');
@@ -70,7 +83,8 @@ export async function checkHtml(documents: HtmlDocument[], testInfo: TestInfo): 
             .filter((message) => message.type === 'error' && message.url.endsWith(`/${path.basename(folder)}/${i}.html`) && !isNoMistake(message))
             .map((message) => {
                 const line = message.lastLine ?? 1;
-                return { rule: 'valid', message: message.message, line, extract: (message.extract ?? '').replace(/\s+/g, ' ').trim(), at: starts[line - 1] + (message.lastColumn ?? 1) - 1 };
+                const at = starts[line - 1] + (message.lastColumn ?? 1) - 1;
+                return { rule: 'valid', message: message.message, line, extract: quote(message, html, at).replace(/\s+/g, ' ').trim(), at };
             });
         problems.push(...writtenWrong(html).map(({ at, ...problem }) => ({ ...problem, at, line: html.slice(0, at).split('\n').length })));
         found.set(name, problems.filter(({ at }) => at >= from && at < to).sort((a, b) => a.at - b.at).map(({ at, ...problem }) => problem));
