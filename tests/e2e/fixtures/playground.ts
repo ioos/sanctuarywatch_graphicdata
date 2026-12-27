@@ -167,6 +167,12 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
  */
 const WEBKIT_NOISE = [/Prefetch request denied: URL must be secure/, /TypeError: Load failed/, /ResizeObserver loop completed with undelivered notifications/];
 
+/**
+ * No error of the site in any browser: the newest WordPress fades from one admin
+ * page to the next, and Chromium reports a fade that is cut short.
+ */
+const BROWSER_NOISE = [/^pageerror: Transition was skipped/];
+
 /** Open a page as a role, or signed out, and fail if it had JavaScript errors. */
 async function withPage(
     browser: Browser,
@@ -194,7 +200,7 @@ async function withPage(
     const until = errors.length;
     await context.close();
     // Only now: the test itself can have added to what is allowed.
-    const accepted = browser.browserType().name() === 'webkit' ? [...allowed, ...WEBKIT_NOISE] : allowed;
+    const accepted = [...allowed, ...BROWSER_NOISE, ...(browser.browserType().name() === 'webkit' ? WEBKIT_NOISE : [])];
     const unexpected = errors.slice(0, until).filter((error) => !accepted.some((pattern) => pattern.test(error)));
     if (unexpected.length) {
         throw new Error(`The page had ${unexpected.length} JavaScript error(s):\n${unexpected.join('\n')}`);

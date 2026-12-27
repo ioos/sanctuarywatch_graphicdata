@@ -112,8 +112,8 @@ test.describe('an Author changing content of another instance', () => {
 
     for (const [type, id] of [['scene', 7], ['modal', 16], ['figure', 311]] as const) {
         test(`cannot change or delete a ${type}, whichever way they ask`, async ({ site, php, tutorial, allowPhpErrors }) => {
-            // The form below leaves out most fields.
-            allowPhpErrors([/Undefined array key/]);
+            // The form below leaves out most fields. PHP 7.4 says "index".
+            allowPhpErrors([/Undefined (array key|index)/]);
             const post = await tutorial(type, id);
             const author = await signIn(site, 'author');
             const state = () => php(`clean_post_cache(${post.id}); $p = get_post(${post.id}); return $p ? $p->post_status . ': ' . $p->post_title : 'gone';`);

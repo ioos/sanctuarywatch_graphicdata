@@ -1,13 +1,13 @@
 # Handoff: where the end-to-end test rig stands
 
-Written 24 December 2026 for a Claude session, perhaps on another computer, that has none of the earlier conversation. Read this first, then:
+Written 24 December 2026, sections 1 and 2 updated 27 December, for a Claude session, perhaps on another computer, that has none of the earlier conversation. Read this first, then:
 
 - [README.md](README.md): how to run the tests, and how the rig works
 - [TEST-PLAN.md](TEST-PLAN.md): section 2.2 bugs, section 5 the catalogue of tests, section 7 phases
 - [github-actions.md](../../docs/developers/github-actions.md): what GitHub runs, and when
 - for figures, the diagram in `CLAUDE.md` in the repo root
 
-**In short:** phases 0 to 4 are built and passed on GitHub. What remains is four kinds of work, each with a section below. Ask the owner which to start with; the order here is the suggested one.
+**In short:** phases 0 to 4 are built. Every run on GitHub since the push of 24 December (`dccb9952`) is red, for the causes in section 1. What remains is four kinds of work, each with a section below. Ask the owner which to start with; the order here is the suggested one.
 
 1. [Fixes the tests themselves need](#1-fixes-the-tests-need), for the nightly run on GitHub
 2. [Parts that have never run on GitHub](#2-not-yet-proven-on-github)
@@ -17,7 +17,7 @@ Written 24 December 2026 for a Claude session, perhaps on another computer, that
 ## First, on another computer
 
 1. In the repo root (`wp-content`), `git pull`. Then check that these exist: `tests/e2e/specs/quality/html.spec.ts`, `tests/e2e/fixtures/html-checker.ts`, `lint-baseline.js`, `eslint-baseline.json`, `stylelint-baseline.json`, `phpcs-baseline.json` and `docs/developers/github-actions.md`. If one is missing, the work of 24 December was not pushed completely: stop and tell the owner. Don't write it again.
-2. In `tests/e2e`: `npm ci`, then `npm run install:browsers`. Node 22.13 or newer. The HTML test needs Java 11 or later, and downloads its own if there is none (that hasn't been tried).
+2. In `tests/e2e`: `npm ci`, then `npm run install:browsers`. Node 24.18 and npm 11.16, or newer. The HTML test needs Java 11 or later, and downloads its own if there is none (that hasn't been tried).
 3. `npm run typecheck`, then `npm run test:smoke`. The first run builds the test site, about 5 minutes. Each other pair of PHP and WordPress versions builds its own, once.
 4. For the code checks, in the repo root: `npm ci` and `composer install`. For block builds: `npm ci` in `plugins/graphic_data_plugin`.
 
@@ -37,29 +37,27 @@ Written 24 December 2026 for a Claude session, perhaps on another computer, that
 
 ## 1. Fixes the tests need
 
-The scheduled run on GitHub of 24 December failed in 6 of its 15 parts. It still had the code of phase 3. The failed tests were run again that evening with today's code and the same versions. The causes below are in the tests or the test server, not in the plugin or theme. They are known, but **nothing is corrected yet**. Until T1 to T4 are, expect the nightly run to be red; the run on a push is not affected.
+**T1 to T4 are corrected** in the tests (27 December), and pass on the owner's Mac; not on GitHub yet. On PHP 7.4, `access/roles` and `forms/scene`: 32 passed. On PHP 8.4 with the newest WordPress, `forms/shared`, `figures/create` and `frontend/crawl`: 30 passed. They were: another wording of a PHP warning (T1), broken drawings that crash the test server's PHP 7.4 (T2, left out on that version only), "Transition was skipped" of the newest WordPress (T3, allowed in `withPage()`), and a time limit (T4).
 
-| | Test | When | Cause | Fix |
+**T5 to T9 are open.** They are from the last three runs on GitHub, all with `dccb9952`: the push of 24 December (run 14) and the nights of 25 and 26 December (15 and 16). Nobody has looked into the causes yet, so those below are guesses.
+
+| | Test | When | What it says | Where to start |
 |---|---|---|---|---|
-| **T1** | `access/roles.spec.ts`, "cannot change or delete a scene / modal / figure" | PHP 7.4, always | The test leaves out fields on purpose and allows "Undefined array key". PHP 7.4 says "Undefined index" | In line 116, allow `/Undefined (array key\|index)/` |
-| **T2** | `forms/scene.spec.ts`, all of it: "null function or function signature mismatch" | PHP 7.4, always | The test server's PHP 7.4 crashes on invalid XML, even in two lines of PHP without the plugin. The spec uploads two broken drawings for all of its tests | On PHP 7.4 (`PHP_VERSION` in `fixtures/golden-site.ts`), leave out `unclosed.svg` and `broken.svg`, in the setup and in the cases. The other tests then run. Look for the same in `access/uploads.spec.ts` and `tools/create-svg.spec.ts` if they fail |
-| **T3** | `forms/shared.spec.ts`, "View leads from the form to the public page": "Transition was skipped" | Newest WordPress, twice in two runs | The newest WordPress fades from one admin page to the next, and Chromium reports a fade that is cut short as an error | Allow that message, for every test: `withPage()` in `fixtures/playground.ts`, like `WEBKIT_NOISE` but in all browsers |
-| **T4** | `frontend/crawl.spec.ts`, "every short link leads to its scene, modal and tab" | Newest WordPress, on GitHub only | Too slow: 96 seconds on the Mac, and the limit is 120 | `test.slow()` |
-| **T5** | `figures/life.spec.ts`, "a figure in the trash keeps its files" | Once, on GitHub | Very likely the test server, which can miss that a file was deleted. `fixtures/forget-deleted-files.php` came after that run, and the test has passed since | Nothing, unless it fails again |
+| **T5** | `figures/life.spec.ts`, "a figure in the trash keeps its files; deleting it for good takes them away" | **The push**, and both nights on PHP 8.3 and 8.4 | After "Delete Permanently", the folder `data/figure_<id>` is still there (line 134) | First of all, since it makes every push red. It was put down to the test server, but `fixtures/forget-deleted-files.php` was there already. Check that the plugin really deletes the folder |
+| **T6** | `frontend/scene-block.spec.ts`, on `phone`: mostly "two scenes in a page share its history", in Safari's engine three others too | Both nights: Safari part 2, PHP 7.4; PHP 8.4 on the 26th | The click on an icon times out: "element is outside of the viewport", or "was detached from the DOM" | Find out whether a visitor with a phone has the problem too, or only the test |
+| **T7** | `quality/html.spec.ts`, "edit screens" | Both nights, newest WordPress | A new HTML problem: `<` that isn't escaped, in "File Size: <= 5M" | Probably B65, with other text around it than the list at the top of the spec expects |
+| **T8** | `frontend/figures.spec.ts`, "a video and a code block fit in their modal" | Both nights, real internet | codepen.io answers 403 | Probably refuses GitHub's computers. Not a fault of the plugin, if so |
+| **T9** | `frontend/crawl.spec.ts` on the touchscreen computer (browser crashed), `frontend/modals.spec.ts` on the current iPad ("Context is stopped") | Once each, 25 December | | Nothing, unless they fail again |
 
-The same run also failed in "double quotes and tags" of the figure form (worked around since) and in "the header row" of the Customizer, which turned out to be a bug in the theme: **B67**.
+GitHub seems to list no more than ten failures of a job. The part with the scene form on PHP 7.4 had ten because of T2, so it may have had others.
 
 To run one the way GitHub does: `GD_PHP=7.4 npx playwright test specs/forms/scene.spec.ts --project=desktop`, or `GD_PHP=8.4 GD_WP=latest ...`.
 
 ## 2. Not yet proven on GitHub
 
-These work on the Mac they were made on, but have never run on GitHub. After the push, start them by hand (Actions, Tests, Run workflow), and see what fails:
+The job `nightly` has run twice, on 25 and 26 December. The current iPad and the touchscreen computer passed on the second night, and part 1 of Safari's engine on both. Part 2 and the real internet failed on both: T6 and T8. The HTML test, with its Java, and the installation of the tutorial with `GD_FULL=1` ran too; of those, only T7 failed.
 
-- the job `nightly` in `.github/workflows/e2e.yml`: Safari's engine in two parts, the touchscreen computer, the current iPad, and the real internet
-- Java for the HTML test, in the job `e2e`
-- `GD_FULL=1` in the test that installs the tutorial and waits for all 95 figures, after its last correction
-
-The changed **Code Quality** workflow hasn't run there either. ESLint, Stylelint and PHPCS now fail on errors that aren't in their baselines (`lint-baseline.js`). It doesn't start by itself unless the plugin or theme changes: Actions, Code Quality, Run workflow. Two of its jobs are red anyway, and were before: see section 5.
+The changed **Code Quality** workflow hasn't run there yet. ESLint, Stylelint and PHPCS now fail on errors that aren't in their baselines (`lint-baseline.js`). It doesn't start by itself unless the plugin or theme changes: Actions, Code Quality, Run workflow. Two of its jobs are red anyway, and were before: see section 5.
 
 ## 3. Bugs to fix
 

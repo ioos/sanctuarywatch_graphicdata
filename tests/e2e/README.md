@@ -32,7 +32,7 @@ npm ci
 npm run install:browsers
 ```
 
-You need Node 22.13 or newer. Use `npm ci` rather than `npm install`, so that you test with the same version of Playground as GitHub does.
+You need Node 24.18 or newer, with npm 11.16 or newer: WordPress Playground asks for them. With an older version, `npm ci` only warns ("Unsupported engine"), but the test server may not work as it should. Use `npm ci` rather than `npm install`, so that you test with the same version of Playground as GitHub does.
 
 ## Running
 

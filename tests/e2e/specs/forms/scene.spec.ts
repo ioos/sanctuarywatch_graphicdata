@@ -1,6 +1,7 @@
 import { UNREACHABLE, type Values } from '../../fixtures/edit-form';
 import { addMedia, png, svg } from '../../fixtures/files';
 import { formSuite, type Case } from '../../fixtures/form-suite';
+import { PHP_VERSION } from '../../fixtures/golden-site';
 
 /** The Scene form: every field, and every message (FRM-01 to FRM-03, SCN-08). */
 
@@ -15,6 +16,12 @@ const BAD_SVGS: Record<string, [content: string, error: string | RegExp]> = {
     'broken.svg': [svg(['one']).replace('</g></svg>', '</svg>').replace('</g>\n</svg>', '\n</svg>'), 'Invalid XML structure in the infographic SVG.: Opening and ending tag mismatch: g line 4 and svg'],
     'infographic.png': [png(500, 400).toString('latin1'), 'The infographic file extension must be .svg.'],
 };
+// Playground's PHP 7.4 crashes on XML that is not valid, even without the
+// plugin, and that stops every test in this file. Newer versions test these two.
+if (PHP_VERSION === '7.4') {
+    delete BAD_SVGS['unclosed.svg'];
+    delete BAD_SVGS['broken.svg'];
+}
 
 formSuite({
     type: 'scene',
