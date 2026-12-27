@@ -1,5 +1,6 @@
 import { test, expect } from '../../fixtures/playground';
 import { isRefused, signIn } from '../../fixtures/actions';
+import { isListed } from '../../fixtures/files';
 
 /** Figure data uploads only take data files, and stay in the figure's folder (ACC-05). */
 
@@ -45,6 +46,6 @@ test('deleting takes no path out of the folder', async ({ site, php, tutorial })
     for (const name of ['../keep.csv', '../../keep.html', '../../../wp-config.php', '..']) {
         await admin.request.post('/wp-admin/admin-ajax.php', { form: { action: 'custom_file_delete', figure_nonce: nonce, post_id: String(id), file_name: name } });
     }
-    expect(await php(`return array(file_exists(WP_CONTENT_DIR . '/data/keep.csv'), file_exists(WP_CONTENT_DIR . '/keep.html'), file_exists(ABSPATH . 'wp-config.php') || file_exists(dirname(ABSPATH) . '/wp-config.php'));`)).toEqual([true, true, true]);
+    expect(await php(`return array(${isListed("WP_CONTENT_DIR . '/data/keep.csv'")}, ${isListed("WP_CONTENT_DIR . '/keep.html'")}, ${isListed("ABSPATH . 'wp-config.php'")} || ${isListed("dirname(ABSPATH) . '/wp-config.php'")});`)).toEqual([true, true, true]);
     await admin.request.dispose();
 });

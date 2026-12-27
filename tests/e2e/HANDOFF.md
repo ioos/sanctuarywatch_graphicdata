@@ -7,7 +7,7 @@ Written 24 December 2026, sections 1 and 2 updated 27 December, for a Claude ses
 - [github-actions.md](../../docs/developers/github-actions.md): what GitHub runs, and when
 - for figures, the diagram in `CLAUDE.md` in the repo root
 
-**In short:** phases 0 to 4 are built. Every run on GitHub since the push of 24 December (`dccb9952`) is red, for the causes in section 1. What remains is four kinds of work, each with a section below. Ask the owner which to start with; the order here is the suggested one.
+**In short:** phases 0 to 4 are built. The runs on GitHub of 24 to 26 December (`dccb9952`) were red, for the causes in section 1. T1 to T5 are corrected since: check the runs after that. What remains is four kinds of work, each with a section below. Ask the owner which to start with; the order here is the suggested one.
 
 1. [Fixes the tests themselves need](#1-fixes-the-tests-need), for the nightly run on GitHub
 2. [Parts that have never run on GitHub](#2-not-yet-proven-on-github)
@@ -39,11 +39,12 @@ Written 24 December 2026, sections 1 and 2 updated 27 December, for a Claude ses
 
 **T1 to T4 are corrected** in the tests (27 December), and pass on the owner's Mac; not on GitHub yet. On PHP 7.4, `access/roles` and `forms/scene`: 32 passed. On PHP 8.4 with the newest WordPress, `forms/shared`, `figures/create` and `frontend/crawl`: 30 passed. They were: another wording of a PHP warning (T1), broken drawings that crash the test server's PHP 7.4 (T2, left out on that version only), "Transition was skipped" of the newest WordPress (T3, allowed in `withPage()`), and a time limit (T4).
 
-**T5 to T9 are open.** They are from the last three runs on GitHub, all with `dccb9952`: the push of 24 December (run 14) and the nights of 25 and 26 December (15 and 16). Nobody has looked into the causes yet, so those below are guesses.
+**T5 is corrected too** (27 December), and was the only failure of the push. The four corrected tests pass on Linux, with three PHP workers as on GitHub; the rest of `figures/life` hasn't been run since. "Deleting it for good takes them away" said that the folder of a deleted figure was still there. It wasn't: the plugin deletes it. Checked by deleting figures on a copy of the test site and looking at the disk: 0 of 8 folders were left, while `file_exists()` said that 8 of 8 were with three PHP workers, and 7 of 8 with six. One worker had seen the folder before another deleted it. With the plugin's deletion switched off, the folder's list showed all 8, so a test that uses the list still finds a real mistake. Such checks now use `isListed()` in `fixtures/files.ts`, also in `access/roles`, `access/uploads` (these two could have passed though the file was deleted) and `lifecycle/deactivate-uninstall`.
+
+**T6 to T9 are open.** T6 is the suggested next one, since it may affect visitors. They are from the last three runs on GitHub, all with `dccb9952`: the push of 24 December (run 14) and the nights of 25 and 26 December (15 and 16). Nobody has looked into the causes yet, so those below are guesses.
 
 | | Test | When | What it says | Where to start |
 |---|---|---|---|---|
-| **T5** | `figures/life.spec.ts`, "a figure in the trash keeps its files; deleting it for good takes them away" | **The push**, and both nights on PHP 8.3 and 8.4 | After "Delete Permanently", the folder `data/figure_<id>` is still there (line 134) | First of all, since it makes every push red. It was put down to the test server, but `fixtures/forget-deleted-files.php` was there already. Check that the plugin really deletes the folder |
 | **T6** | `frontend/scene-block.spec.ts`, on `phone`: mostly "two scenes in a page share its history", in Safari's engine three others too | Both nights: Safari part 2, PHP 7.4; PHP 8.4 on the 26th | The click on an icon times out: "element is outside of the viewport", or "was detached from the DOM" | Find out whether a visitor with a phone has the problem too, or only the test |
 | **T7** | `quality/html.spec.ts`, "edit screens" | Both nights, newest WordPress | A new HTML problem: `<` that isn't escaped, in "File Size: <= 5M" | Probably B65, with other text around it than the list at the top of the spec expects |
 | **T8** | `frontend/figures.spec.ts`, "a video and a code block fit in their modal" | Both nights, real internet | codepen.io answers 403 | Probably refuses GitHub's computers. Not a fault of the plugin, if so |
@@ -129,7 +130,7 @@ For each bug:
 - Each spec file has its own copy of the site, shared by its tests. Restore what you change.
 - **After a failed test, and sometimes after an expected failure, Playwright starts a new worker: the file continues on a new site, and variables of the module start again.** Don't let a test depend on one before it, nor on a fresh site.
 - **The plugin's folder is mounted from the working tree. Never delete or update the plugin in a test.**
-- PHP runs in several workers that don't always notice files another one deleted: see `fixtures/forget-deleted-files.php`. If PHP says "No such file or directory" for a file in a folder that is there, that is the test server, not the plugin.
+- PHP runs in several workers that don't always notice files another one deleted: see `fixtures/forget-deleted-files.php`. **To check whether something is deleted, or still there, use `isListed()` of `fixtures/files.ts`, not `file_exists()` or `is_dir()`.** If PHP says "No such file or directory" for a file in a folder that is there, that is the test server, not the plugin.
 - Find content with `tutorial(type, tutorial_id)`, never by title.
 - Write a test for the correct behaviour. If the plugin is wrong, mark it `test.fail(true, 'B68: ...')`, add it to section 2.2, and tell the owner. The next number is **B68**.
 - **Check why an expected failure fails:** `python3 scripts/known-bugs.py <json report>`. In the list reporter, `✘` also marks expected failures.

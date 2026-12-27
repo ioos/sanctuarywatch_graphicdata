@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test';
 import { test, expect } from '../../fixtures/playground';
 import { isRefused, signIn } from '../../fixtures/actions';
+import { isListed } from '../../fixtures/files';
 import { settle } from '../../fixtures/scene-page';
 
 /**
@@ -106,7 +107,7 @@ test.describe('an Author changing content of another instance', () => {
             form: { action: 'custom_file_delete', figure_nonce: await author.nonce('save_figure_fields'), post_id: String(figure.id), file_name: `figure-${figure.id}.html` },
         });
         expect(await isRefused(response)).toBe(true);
-        expect(await php(`return file_exists(WP_CONTENT_DIR . '/data/figure_${figure.id}/figure-${figure.id}.html');`)).toBe(true);
+        expect(await php(`return ${isListed(`WP_CONTENT_DIR . '/data/figure_${figure.id}/figure-${figure.id}.html'`)};`)).toBe(true);
         await author.request.dispose();
     });
 

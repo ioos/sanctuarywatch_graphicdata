@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import { startPlayground, runPhp, test, expect, type PlaygroundSite } from '../../fixtures/playground';
+import { isListed } from '../../fixtures/files';
 
 /**
  * Deactivating and deleting the plugin (TL-11, TL-14).
@@ -32,7 +33,7 @@ const state = (site: PlaygroundSite) =>
             'content' => $count("SELECT COUNT(*) FROM $wpdb->posts WHERE post_type IN ('about','instance','scene','modal','figure')"),
             'types' => $count("SELECT COUNT(*) FROM $wpdb->term_taxonomy WHERE taxonomy = 'instance_type'"),
             'images' => $count("SELECT COUNT(*) FROM $wpdb->postmeta m JOIN $wpdb->posts p ON p.ID = m.post_id WHERE p.post_type = 'attachment' AND m.meta_key = 'graphic_data_instance_id'"),
-            'folder' => is_dir(WP_CONTENT_DIR . '/data'),
+            'folder' => ${isListed("WP_CONTENT_DIR . '/data'")},
             'settings' => false !== get_option('graphic_data_settings'),
             'preference' => false !== get_option('${OPTION}'),
             'pages' => $count("SELECT COUNT(*) FROM $wpdb->posts WHERE post_type = 'page'"),

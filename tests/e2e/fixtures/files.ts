@@ -33,6 +33,16 @@ export const svg = (icons: string[], extra = '') => `<?xml version="1.0" encodin
 <g id="icons">${icons.map((name, i) => `<g id="${name}"><rect x="${20 + i * 60}" y="60" width="40" height="40" fill="#336699"/></g>`).join('')}</g>
 </svg>`;
 
+/**
+ * PHP that tells whether a file or folder is there, from the list of the folder
+ * it is in. Use this, not file_exists() or is_dir(), after something was or could
+ * have been deleted: Playground runs PHP in several workers, and one that saw the
+ * file before another deleted it goes on saying that it exists.
+ *
+ * @param path A PHP expression, such as `WP_CONTENT_DIR . '/data'`.
+ */
+export const isListed = (path: string) => `in_array(basename(${path}), (array) @scandir(dirname(${path})), true)`;
+
 /** Put a file in the Media Library's folder, and in the library. Returns its address. */
 export function addMedia(php: (code: string) => Promise<any>, name: string, content: Buffer | string): Promise<string> {
     return php(`

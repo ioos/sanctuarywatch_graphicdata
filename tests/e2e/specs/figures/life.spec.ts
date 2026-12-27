@@ -2,6 +2,7 @@ import type { Page } from '@playwright/test';
 import { test, expect } from '../../fixtures/playground';
 import { EditForm, type Values } from '../../fixtures/edit-form';
 import { FigureForm, standalonePages } from '../../fixtures/figure-form';
+import { isListed } from '../../fixtures/files';
 import type { ScenePage } from '../../fixtures/scene-page';
 
 /**
@@ -131,7 +132,7 @@ test('a figure in the trash keeps its files; deleting it for good takes them awa
     await page.goto(TRASH);
     await rowAction(page, id, 'Delete Permanently');
     await expect(page.locator('#message')).toContainText('permanently deleted');
-    expect(await php(`return file_exists(WP_CONTENT_DIR . '/data/figure_${id}');`)).toBe(false);
+    expect(await php(`return ${isListed(`WP_CONTENT_DIR . '/data/figure_${id}'`)};`)).toBe(false);
 });
 
 test('a duplicate is a draft with files of its own', async ({ adminPage: page, scene, tutorial, php }) => {
