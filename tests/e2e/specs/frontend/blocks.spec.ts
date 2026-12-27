@@ -86,9 +86,11 @@ test('the Insert Modal block shows the tabs and figures of a modal', async ({ vi
 });
 
 test('the Insert Scene block shows a scene whose icons open modals', async ({ visitorPage: page, php, tutorial }, testInfo) => {
+    // Playwright clicks beside its target while the page around an iframe still scrolls.
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto(await pageWith(php, block('scene', { sceneId: (await tutorial('scene', 7)).id })));
     const frame = page.frameLocator('.graphic-data-frontend-scene iframe').first();
-    const opener = testInfo.project.name === 'phone' ? frame.locator('[id$="-container"]').getByText('Bar Chart', { exact: true }) : frame.locator('#svg1 g#icons > g[id="Interactive-Bar-Chart"]');
+    const opener = testInfo.project.name === 'phone' ? frame.locator('#interactive-bar-chart-container') : frame.locator('#svg1 g#icons > g[id="Interactive-Bar-Chart"]');
     if (testInfo.project.name === 'phone') await opener.first().click();
     else await opener.dispatchEvent('click');
     const modal = page.locator('dialog.graphic-data-scene-root-modal');

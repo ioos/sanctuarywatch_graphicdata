@@ -45,7 +45,7 @@ The four Node unit tests (`bar-order`, `carousel`, `comparison`, `line-order`) c
 
 ### 2.2 Plugin bugs found while preparing this strategy
 
-B1 to B15 are fixed. B9 to B14 were found in phase 1, and B15 while fixing B14. B16 to B34 were found in phase 2, B35 to B47 in phase 3, B48 to B59 in phase 4, B60 to B66 with the check of HTML standards, and B67 in the nightly run on PHP 7.4. **Of these, B16, B32, B35, B36, B42, B45 and B46 are fixed; the others are not.** A bug that is found but not fixed yet gets a test marked as an expected failure, so the suite passes, and reports it as soon as it is fixed.
+B1 to B15 are fixed. B9 to B14 were found in phase 1, and B15 while fixing B14. B16 to B34 were found in phase 2, B35 to B47 in phase 3, B48 to B59 in phase 4, B60 to B66 with the check of HTML standards, B67 in the nightly run on PHP 7.4, and B68 while looking into a failure of that run. **Of these, B16, B32, B35, B36, B42, B45, B46 and B68 are fixed; the others are not.** A bug that is found but not fixed yet gets a test marked as an expected failure, so the suite passes, and reports it as soon as it is fixed.
 
 | # | Bug | Evidence |
 |---|---|---|
@@ -116,6 +116,7 @@ B1 to B15 are fixed. B9 to B14 were found in phase 1, and B15 while fixing B14. 
 | B65 | **HTML of the edit forms:** descriptions are paragraphs in headings; the upload field of a figure is a form in the form; preview pictures without an address; buttons written as `<a ... />`; no space before `/>`; a `<` that isn't escaped; the scene form's default text color `#000`, where a color field needs `#000000`; on pages, the box and the list for the instance have the same ID | Mostly the bundled Exopite library, which PHPCS skips; `upload.php`; `admin-scene.php`; `class-page-options.php`. Listed in `specs/quality/html.spec.ts`, and a test of its own for the form |
 | B66 | **HTML of lists and other admin screens:** pictures in the lists of instances and scenes have no text for screen readers; the filters above the lists have the same IDs as column headings; Instance Types and Settings use IDs twice; empty `action` and `target`; lists in paragraphs on Create SVG | `admin-instance.php`, `admin-scene.php`, `admin-modal.php`, `admin-figure.php`, `admin-instance-type.php`, `admin-settings-page.php`, `class-create-svg.php` and others. Listed in `specs/quality/html.spec.ts` |
 | B67 | **On PHP 7.4, the header image's alternative text and link in the Customizer are never saved,** nor is Header Name Within Breadcrumb Row. If the header row is turned on at the same time, there is no message, and visitors get "IOOS emblem link" and the link to ioos.us. By the code, if it was on already, the Customizer says that the field is required, though it is filled in. PHP 8 is not affected | `validate_required_when_header_enabled()` in the theme's `customizer.php` has `0 == $value`, and PHP 7 takes any text that isn't a number for 0. `empty( $value )` right before it is enough. Test: `specs/forms/customizer.spec.ts`, on PHP 7.4 only |
+| B68 | **In the Insert Scene block, a section of a scene closed by itself right after it was opened, on a phone held sideways,** so its icons couldn't be reached. On phones held upright, the tiles were drawn twice and jumped. *Fixed 27 Dec 2026.* A block now shows its tiles in rows of three however the phone is held. The scene's own page was not affected | The block shows its scene in an iframe as high as its content, and `scene-render.js` took the shape of that iframe for the way the phone is held. Opening a section made it taller than wide, so everything was drawn again. `inline-scene.js` now always tells it upright, as it did in the editor's phone preview. Test: `specs/frontend/scene-block.spec.ts` |
 
 ### 2.3 Problems in the rig
 
@@ -160,7 +161,7 @@ CSS breakpoints (mainly 600, 768 and 992 px) and parts of the modal also depend 
 | `tablet` | iPad Mini | Tablet layout. Home of B1 | PR |
 | `narrow` | Desktop Chrome, 480 to 1000 px wide | CSS breakpoints with desktop behaviour | *Not a project:* tests in `scenes`, `modals` and `blocks.spec.ts` make the window narrower |
 | `touch` (`GD_TOUCH=1`) | Desktop Chrome with touch, 1180×820; with `GD_BROWSER=webkit`, a current iPad | Tablet layout with a desktop user agent. Current iPads identify themselves this way too | Nightly |
-| `phone-landscape` | Pixel 7, landscape | Four-column grid, rotation | *Not a project:* a test in `scenes.spec.ts` turns the phone |
+| `phone-landscape` | Pixel 7, landscape | Four-column grid, rotation | *Not a project:* tests in `scenes.spec.ts` and `scene-block.spec.ts` turn the phone |
 | `GD_BROWSER=webkit` | The three devices on WebKit, as a Mac, iPhone 15 and iPad Mini | Differences in Safari | Nightly |
 
 ---

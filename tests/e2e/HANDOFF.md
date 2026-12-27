@@ -7,7 +7,7 @@ Written 24 December 2026, sections 1 and 2 updated 27 December, for a Claude ses
 - [github-actions.md](../../docs/developers/github-actions.md): what GitHub runs, and when
 - for figures, the diagram in `CLAUDE.md` in the repo root
 
-**In short:** phases 0 to 4 are built. The runs on GitHub of 24 to 26 December (`dccb9952`) were red, for the causes in section 1. T1 to T5 are corrected since: check the runs after that. What remains is four kinds of work, each with a section below. Ask the owner which to start with; the order here is the suggested one.
+**In short:** phases 0 to 4 are built. The runs on GitHub of 24 to 26 December (`dccb9952`) were red, for the causes in section 1. T1 to T6 are corrected since: check the runs after that. What remains is four kinds of work, each with a section below. Ask the owner which to start with; the order here is the suggested one.
 
 1. [Fixes the tests themselves need](#1-fixes-the-tests-need), for the nightly run on GitHub
 2. [Parts that have never run on GitHub](#2-not-yet-proven-on-github)
@@ -41,11 +41,12 @@ Written 24 December 2026, sections 1 and 2 updated 27 December, for a Claude ses
 
 **T5 is corrected too** (27 December), and was the only failure of the push. The four corrected tests pass on Linux, with three PHP workers as on GitHub; the rest of `figures/life` hasn't been run since. "Deleting it for good takes them away" said that the folder of a deleted figure was still there. It wasn't: the plugin deletes it. Checked by deleting figures on a copy of the test site and looking at the disk: 0 of 8 folders were left, while `file_exists()` said that 8 of 8 were with three PHP workers, and 7 of 8 with six. One worker had seen the folder before another deleted it. With the plugin's deletion switched off, the folder's list showed all 8, so a test that uses the list still finds a real mistake. Such checks now use `isListed()` in `fixtures/files.ts`, also in `access/roles`, `access/uploads` (these two could have passed though the file was deleted) and `lifecycle/deactivate-uninstall`.
 
-**T6 to T9 are open.** T6 is the suggested next one, since it may affect visitors. They are from the last three runs on GitHub, all with `dccb9952`: the push of 24 December (run 14) and the nights of 25 and 26 December (15 and 16). Nobody has looked into the causes yet, so those below are guesses.
+**T6 is corrected too** (27 December), not proven on GitHub yet. It was `frontend/scene-block.spec.ts` on `phone`: the click on an icon timed out. Visitors don't have that problem. The theme scrolls smoothly, Playwright doesn't notice that the page around an iframe is still moving, and the test aimed at a small word in the drawing of a tile, so on a slow computer it missed again and again. With the processor slowed down six times (`Emulation.setCPUThrottlingRate`), 3 of 6 tests failed in Chromium; in Safari's engine it couldn't be repeated here. The tests now tap the whole tile, with smooth scrolling off (`reducedMotion`), also in `frontend/blocks.spec.ts`. **For a click in an iframe, do the same.** The search brought up a real bug, B68, which is fixed.
+
+**T7 to T9 are open.** They are from the last three runs on GitHub, all with `dccb9952`: the push of 24 December (run 14) and the nights of 25 and 26 December (15 and 16). Nobody has looked into the causes yet, so those below are guesses.
 
 | | Test | When | What it says | Where to start |
 |---|---|---|---|---|
-| **T6** | `frontend/scene-block.spec.ts`, on `phone`: mostly "two scenes in a page share its history", in Safari's engine three others too | Both nights: Safari part 2, PHP 7.4; PHP 8.4 on the 26th | The click on an icon times out: "element is outside of the viewport", or "was detached from the DOM" | Find out whether a visitor with a phone has the problem too, or only the test |
 | **T7** | `quality/html.spec.ts`, "edit screens" | Both nights, newest WordPress | A new HTML problem: `<` that isn't escaped, in "File Size: <= 5M" | Probably B65, with other text around it than the list at the top of the spec expects |
 | **T8** | `frontend/figures.spec.ts`, "a video and a code block fit in their modal" | Both nights, real internet | codepen.io answers 403 | Probably refuses GitHub's computers. Not a fault of the plugin, if so |
 | **T9** | `frontend/crawl.spec.ts` on the touchscreen computer (browser crashed), `frontend/modals.spec.ts` on the current iPad ("Context is stopped") | Once each, 25 December | | Nothing, unless they fail again |
@@ -56,7 +57,7 @@ To run one the way GitHub does: `GD_PHP=7.4 npx playwright test specs/forms/scen
 
 ## 2. Not yet proven on GitHub
 
-The job `nightly` has run twice, on 25 and 26 December. The current iPad and the touchscreen computer passed on the second night, and part 1 of Safari's engine on both. Part 2 and the real internet failed on both: T6 and T8. The HTML test, with its Java, and the installation of the tutorial with `GD_FULL=1` ran too; of those, only T7 failed.
+The job `nightly` has run twice, on 25 and 26 December. The current iPad and the touchscreen computer passed on the second night, and part 1 of Safari's engine on both. Part 2 and the real internet failed on both: T6, corrected since, and T8. The HTML test, with its Java, and the installation of the tutorial with `GD_FULL=1` ran too; of those, only T7 failed.
 
 The changed **Code Quality** workflow hasn't run there yet. ESLint, Stylelint and PHPCS now fail on errors that aren't in their baselines (`lint-baseline.js`). It doesn't start by itself unless the plugin or theme changes: Actions, Code Quality, Run workflow. Two of its jobs are red anyway, and were before: see section 5.
 
@@ -118,6 +119,7 @@ For each bug:
 
 ## 5. Other work, if the owner wants it
 
+- **Update Playwright, once the nightly run is green** (sections 1 and 2), not before: otherwise nobody can tell whether a failure comes from the update. `package-lock.json` pins it to 1.59.1, with Chrome 147; 1.66.1 is out (27 December). In Chrome 159, admin pages with the text editor of WordPress 6.8 (TinyMCE) log "Permissions policy violation: unload is not allowed in this document", which fails tests. It is no error of the plugin: allow that message in `BROWSER_NOISE` in `fixtures/playground.ts`. Then run `npm run install:browsers` and the whole suite.
 - **Code Quality is red** in two jobs, and was before the tests existed. TypeScript finds 38 errors that aren't in its baseline (most in `plotly-bar.js` and `plotly-timeseries-line.js`), PHPStan 33 (most in `admin-settings-page.php`, `admin-tutorial-content.php` and `graphic_data_plugin.php`). Nobody has looked into the causes. The owner was offered this twice and hasn't taken it up, so don't press it.
 - **Old code style errors:** 5,846 of ESLint, 511 of Stylelint and 37 of PHPCS are in the baselines. 4,637 of ESLint's are about layout, which `npm run lint:js:fix` can correct, but that touches nearly every script. Only in a change of its own, with the whole suite run after it.
 - **Browsers not tested:** Firefox, and the admin area in Safari's engine.
@@ -132,7 +134,7 @@ For each bug:
 - **The plugin's folder is mounted from the working tree. Never delete or update the plugin in a test.**
 - PHP runs in several workers that don't always notice files another one deleted: see `fixtures/forget-deleted-files.php`. **To check whether something is deleted, or still there, use `isListed()` of `fixtures/files.ts`, not `file_exists()` or `is_dir()`.** If PHP says "No such file or directory" for a file in a folder that is there, that is the test server, not the plugin.
 - Find content with `tutorial(type, tutorial_id)`, never by title.
-- Write a test for the correct behaviour. If the plugin is wrong, mark it `test.fail(true, 'B68: ...')`, add it to section 2.2, and tell the owner. The next number is **B68**.
+- Write a test for the correct behaviour. If the plugin is wrong, mark it `test.fail(true, 'B69: ...')`, add it to section 2.2, and tell the owner. The next number is **B69**.
 - **Check why an expected failure fails:** `python3 scripts/known-bugs.py <json report>`. In the list reporter, `✘` also marks expected failures.
 - For what depends on the window or a keyboard, ask `/phone|tablet/.test(testInfo.project.name)`; for what needs a mouse, `project.name === 'desktop'`. The device `touch` gets the tablet's version of a scene in a wide window.
 - No fixed waits and no retries.

@@ -9,12 +9,17 @@ const sceneBlock = (id: number) => `<!-- wp:create-block/graphic-data-insert-sce
 const dialog = (page: Page) => page.locator('dialog.graphic-data-scene-root-modal');
 const steps = (page: Page) => page.evaluate(() => window.history.length);
 
+// The theme scrolls smoothly. Playwright doesn't notice that a page around an iframe is
+// still moving, and on a slow computer it then clicks beside its target, again and again.
+test.beforeEach(({ visitorPage }) => visitorPage.emulateMedia({ reducedMotion: 'reduce' }));
+
 /** Open a modal from a scene: from its list, or on phones its tiles. */
 async function openModal(page: Page, title: string, block = 0) {
 	const frame = page.frameLocator('.graphic-data-frontend-scene iframe').nth(block);
 	const phone = await frame.locator('body').evaluate(() => /Android|iPhone/.test(navigator.userAgent));
 	const opener = phone
-		? frame.locator('[id$="-container"]').getByText(title, { exact: true })
+		? // The whole tile: the drawing on it can have the title in it too, which is too small to hit.
+			frame.locator(`#${title.toLowerCase()}-container`)
 		: frame.locator('#toc-container').getByRole('link', { name: title, exact: true });
 	await opener.first().click();
 	await expectModal(page, title);
@@ -138,4 +143,40 @@ test('Back closes the full scene on phones', async ({ visitorPage: page, php, tu
 	await expect(dialog(page)).toHaveCount(0);
 	await page.goBack();
 	await expect(page).toHaveURL(/\/about\/$/);
+});
+
+test('sections of a scene stay open on a phone held sideways', async ({ visitorPage: page, php, tutorial }, testInfo) => {
+	test.skip(testInfo.project.name !== 'phone', 'Only phones have tiles.');
+	const { width, height } = page.viewportSize()!;
+	await page.setViewportSize({ width: height, height: width });
+	for (const id of [10, 11]) {
+		await page.goto(await pageWith(php, sceneBlock((await tutorial('scene', id)).id)));
+		const frame = page.frameLocator('.graphic-data-frontend-scene iframe');
+		// Opening a section makes the iframe taller than it is wide. The scene once
+		// took that for a turned phone, and drew its tiles again with all sections closed.
+		for (const [section, title] of [['First Section', 'Image'], ['Second Section', 'Slider']]) {
+			await frame.locator('.accordion-header[data-target]', { hasText: section }).tap();
+			await openModal(page, title);
+			await page.goBack();
+			await expect(dialog(page)).toHaveCount(0);
+			await expect(frame.locator(`#${title.toLowerCase()}-container`)).toBeVisible();
+		}
+	}
+});
+
+test('a section stays open when a phone is turned', async ({ visitorPage: page, php, tutorial }, testInfo) => {
+	test.skip(testInfo.project.name !== 'phone', 'Only phones have tiles.');
+	const { width, height } = page.viewportSize()!;
+	await page.goto(await pageWith(php, sceneBlock((await tutorial('scene', 10)).id)));
+	const frame = page.frameLocator('.graphic-data-frontend-scene iframe');
+	await frame.locator('.accordion-header[data-target]', { hasText: 'First Section' }).tap();
+	for (const size of [{ width: height, height: width }, { width, height }]) {
+		await page.setViewportSize(size);
+		await openModal(page, 'Image');
+		await page.goBack();
+		await expect(dialog(page)).toHaveCount(0);
+		await expect(frame.locator('#image-container')).toBeVisible();
+		// Three tiles fit beside each other. Rows of four would leave one alone on a line.
+		await expect(frame.locator('#accordion-body-0 #row-0 > [id$="-container"]')).toHaveCount(3);
+	}
 });

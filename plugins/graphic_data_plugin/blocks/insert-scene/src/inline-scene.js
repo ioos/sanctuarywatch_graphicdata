@@ -82,12 +82,20 @@ function installExternalSceneLinks(doc, children, slugify, openLink, signal) {
 
 /**
  * Content-driven iframe height must not become a simulated phone rotation.
+ * Opening a section made the iframe taller than wide, and the renderer then drew
+ * its tiles again with all sections closed. Only phones have a layout that
+ * depends on this.
  * @param {*} win
  */
-function keepMobilePreviewPortrait(win) {
+function keepPhoneLayoutPortrait(win) {
+	const doc = win.document;
 	Object.defineProperty(win, 'innerHeight', {
 		configurable: true,
-		get: () => Math.max(800, win.innerWidth + 1),
+		get: () =>
+			// Safari needs the real height for a scene in full screen.
+			doc.fullscreenElement || doc.webkitFullscreenElement
+				? doc.documentElement.clientHeight
+				: Math.max(800, win.innerWidth + 1),
 	});
 	const matchMedia = win.matchMedia.bind(win);
 	win.matchMedia = (query) => {
@@ -147,8 +155,8 @@ async function renderScene(
 		});
 	}
 
-	if (mode === 'mobile') {
-		keepMobilePreviewPortrait(win);
+	if (mode !== 'desktop') {
+		keepPhoneLayoutPortrait(win);
 	}
 
 	const nativeFetch = win.fetch.bind(win);
