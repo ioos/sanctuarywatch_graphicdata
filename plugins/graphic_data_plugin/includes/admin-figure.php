@@ -1799,7 +1799,8 @@ class Graphic_Data_Figure {
 	 * external image hosts (eg NASA's SDO) don't send - so the Export Figures
 	 * tool can't download External figures directly from the client. Server-side
 	 * HTTP requests aren't subject to that same-origin restriction, so this
-	 * proxies the request through WordPress instead.
+	 * proxies the request through WordPress instead. Only public addresses (and the
+	 * site's own) are fetched, as every Contributor can use this action.
 	 *
 	 * @return void Outputs a JSON response with the image's base64 data and MIME type.
 	 */
@@ -1829,7 +1830,8 @@ class Graphic_Data_Figure {
 			wp_send_json_error( [ 'message' => 'Invalid image URL.' ], 400 );
 		}
 
-		$response = wp_remote_get(
+		// The safe variant refuses addresses that only the server itself can reach, also after a redirect.
+		$response = wp_safe_remote_get(
 			$image_url,
 			[
 				'timeout' => 20,

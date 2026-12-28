@@ -978,6 +978,10 @@ class Graphic_Data_Validation {
 	 * if the server rejects HEAD (some hosts do). The URL should already be
 	 * validated for correct syntax before calling this method.
 	 *
+	 * Internal addresses, which only the server itself can reach, are not contacted
+	 * and count as a connection failure. Public addresses with a port that WordPress
+	 * doesn't contact count as accessible: nothing suggests that they are wrong.
+	 *
 	 * @since 1.0.0
 	 *
 	 * @param string $url_to_be_checked The URL to be checked for accessibility.
@@ -1000,22 +1004,48 @@ class Graphic_Data_Validation {
 			'sslverify'   => true,
 		);
 
-		$response = wp_remote_head( $url_to_be_checked, $args );
+		// The safe variants refuse internal addresses, also after a redirect.
+		$response = wp_safe_remote_head( $url_to_be_checked, $args );
 
 		// Some servers (and some WAFs) reject HEAD with 405 or 403.
 		// Retry as GET in that case.
 		if ( ! is_wp_error( $response ) ) {
 			$code = wp_remote_retrieve_response_code( $response );
 			if ( in_array( $code, array( 405, 403 ), true ) ) {
-				$response = wp_remote_get( $url_to_be_checked, $args );
+				$response = wp_safe_remote_get( $url_to_be_checked, $args );
 			}
 		}
 
 		if ( is_wp_error( $response ) ) {
-			return 0;
+			return 'port' === self::get_refusal_reason( $url_to_be_checked ) ? 200 : 0;
 		}
 
 		return (int) wp_remote_retrieve_response_code( $response );
+	}
+
+	/**
+	 * Why WordPress's safe requests refuse to contact a URL. They give the same
+	 * error for every reason.
+	 *
+	 * @param string $url The URL that could not be reached.
+	 * @return string 'port' for a public address with a port other than 80, 443 and 8080,
+	 *                'host' for a host that doesn't exist, 'address' for an internal or
+	 *                otherwise refused address, or '' if the URL isn't refused.
+	 */
+	public static function get_refusal_reason( $url ) {
+		if ( wp_http_validate_url( $url ) ) {
+			return '';
+		}
+
+		$host = trim( (string) wp_parse_url( $url, PHP_URL_HOST ), '[].' );
+		$port = wp_parse_url( $url, PHP_URL_PORT );
+		if ( $port && wp_http_validate_url( (string) preg_replace( '#^([a-z]+://[^/?\#]*):' . $port . '(?=[/?\#]|$)#i', '$1', $url ) ) ) {
+			return 'port';
+		}
+		if ( '' !== $host && ! filter_var( $host, FILTER_VALIDATE_IP ) && gethostbyname( $host ) === $host ) {
+			return 'host';
+		}
+		return 'address';
 	}
 
 	/**

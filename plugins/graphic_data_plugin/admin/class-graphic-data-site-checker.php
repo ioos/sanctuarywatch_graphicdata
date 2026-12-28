@@ -622,6 +622,7 @@ class Graphic_Data_Site_Checker {
 	 *
 	 * Tries HEAD first (cheap), falls back to GET when the server returns
 	 * a client/server error or a WP_Error, since many hosts block HEAD.
+	 * Internal addresses, which only the server itself can reach, are not contacted.
 	 *
 	 * @param string $url Absolute URL.
 	 * @return array<string,mixed>
@@ -638,7 +639,8 @@ class Graphic_Data_Site_Checker {
 			),
 		);
 
-		$head_response = wp_remote_head( $url, $args );
+		// The safe variants refuse internal addresses, also after a redirect.
+		$head_response = wp_safe_remote_head( $url, $args );
 		$status        = 0;
 		$final         = $head_response;
 
@@ -650,7 +652,7 @@ class Graphic_Data_Site_Checker {
 		if ( true === $should_fallback ) {
 			$get_args            = $args;
 			$get_args['timeout'] = 15;
-			$get_response        = wp_remote_get( $url, $get_args );
+			$get_response        = wp_safe_remote_get( $url, $get_args );
 
 			if ( ! is_wp_error( $get_response ) ) {
 				$status = (int) wp_remote_retrieve_response_code( $get_response );
@@ -661,10 +663,18 @@ class Graphic_Data_Site_Checker {
 		}
 
 		if ( is_wp_error( $final ) ) {
+			$reason = Graphic_Data_Validation::get_refusal_reason( $url );
+			$error  = $final->get_error_message();
+			if ( 'address' === $reason ) {
+				$error = __( 'Not checked: this is an internal address', 'graphic-data' );
+			} elseif ( 'host' === $reason ) {
+				$error = __( 'Could not resolve host', 'graphic-data' );
+			}
 			return array(
-				'ok'     => false,
+				// WordPress doesn't contact every port. Nothing suggests that such a link is broken.
+				'ok'     => 'port' === $reason,
 				'status' => 0,
-				'error'  => $final->get_error_message(),
+				'error'  => 'port' === $reason ? '' : $error,
 			);
 		}
 

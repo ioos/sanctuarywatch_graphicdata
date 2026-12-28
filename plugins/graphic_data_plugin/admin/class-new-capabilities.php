@@ -432,6 +432,37 @@ class Graphic_Data_Custom_Capabilities {
 	}
 
 	/**
+	 * Refuses everyone WordPress's custom fields on the plugin's content.
+	 *
+	 * Filter callback for `map_meta_cap`. The edit screens clean what is entered and
+	 * keep code for administrators; custom fields would go around both. The screens
+	 * themselves don't ask for these capabilities. Hidden fields, whose names start
+	 * with an underscore, are left to WordPress, which refuses them unless the plugin
+	 * they belong to allows it.
+	 *
+	 * @param string[] $caps    Primitive capabilities the user needs.
+	 * @param string   $cap     Capability being checked.
+	 * @param int      $user_id User ID.
+	 * @param mixed[]  $args    Further parameters: the post ID and the field's name.
+	 * @return string[]
+	 */
+	public function refuse_custom_fields( $caps, $cap, $user_id, $args ) {
+		if ( ! in_array( $cap, array( 'add_post_meta', 'edit_post_meta', 'delete_post_meta' ), true ) || ! isset( $args[0], $args[1] ) || ! is_scalar( $args[0] ) || ! is_scalar( $args[1] ) ) {
+			return $caps;
+		}
+
+		$post = get_post( (int) $args[0] );
+		// WordPress changes the fields of the post itself when asked to change a revision's.
+		if ( $post && 'revision' === $post->post_type ) {
+			$post = get_post( $post->post_parent );
+		}
+		if ( $post && in_array( $post->post_type, array( 'instance', 'scene', 'modal', 'figure', 'about' ), true ) && ! is_protected_meta( (string) $args[1], 'post' ) ) {
+			$caps[] = 'do_not_allow';
+		}
+		return $caps;
+	}
+
+	/**
 	 * Whether a user is an Author, who may only change the content of assigned instances.
 	 *
 	 * @param int $user_id User ID.
