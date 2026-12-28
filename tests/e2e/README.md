@@ -64,7 +64,7 @@ The first run also builds the test site, which takes about 5 minutes. It is kept
 | `GD_PHP=7.4`, `GD_WP=latest` | Test with other versions (default PHP 8.3 and WordPress 6.8). The plugin can't work on WordPress before 6.7, and supports 6.8 or later. Each combination keeps its own test site |
 | `GD_FULL=1` | The crawls and the HTML test open all of the tutorial's Figures and edit screens, not one of each kind, and the test of the Tutorial tab waits until all figures are built |
 | `PW_WORKERS=1` | Spec files to run at once (default 3) |
-| `GD_LIVE_NETWORK=1` | Load CDN files, map tiles and analytics from the internet. Embedded CodePens stay a blank page: CodePen refuses GitHub's computers |
+| `GD_LIVE_NETWORK=1` | Load CDN files, map tiles, analytics and embedded YouTube videos from the internet. Embedded CodePens stay a blank page: CodePen refuses GitHub's computers |
 | `GD_TOUCH=1` | Test the public pages only on a computer with a touchscreen. Current iPads say they are one too; with `GD_BROWSER=webkit` as well, that is what is imitated |
 | `GD_BROWSER=webkit` | Test the public pages in WebKit, the engine of Safari and of all browsers on iPhones and iPads |
 

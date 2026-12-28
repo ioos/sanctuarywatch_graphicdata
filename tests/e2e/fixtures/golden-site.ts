@@ -301,11 +301,13 @@ function isRunning(pid: number): boolean {
 
 /**
  * A free port with five digits, below the ones that systems hand out by
- * themselves: those could be taken again before the server starts.
+ * themselves: those could be taken again before the server starts. Not 10080,
+ * the only one of them that browsers refuse to open (ERR_UNSAFE_PORT).
  */
 export async function getFreePort(): Promise<number> {
     for (;;) {
         const port = 10_000 + Math.floor(Math.random() * 20_000);
+        if (port === 10_080) continue;
         const free = await new Promise<boolean>((resolve) => {
             const server = net.createServer();
             server.on('error', () => resolve(false));
