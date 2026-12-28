@@ -429,6 +429,13 @@
 <dd>Refuses Authors the editing and deleting of content outside their assigned instances.</dd>
 
             <dt class="phpdocumentor-table-of-contents__entry -method -public">
+    <a class="" href="classes/Graphic-Data-Custom-Capabilities.html#method_refuse_custom_fields">refuse_custom_fields()</a>
+    <span>
+                                &nbsp;: array&lt;string|int, string&gt;    </span>
+</dt>
+<dd>Refuses everyone WordPress&#039;s custom fields on the plugin&#039;s content.</dd>
+
+            <dt class="phpdocumentor-table-of-contents__entry -method -public">
     <a class="" href="classes/Graphic-Data-Custom-Capabilities.html#method_restrict_author_admin_menu">restrict_author_admin_menu()</a>
     <span>
                                 &nbsp;: void    </span>
@@ -505,7 +512,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-new-capabilities.php"><a href="files/plugins-graphic-data-plugin-admin-class-new-capabilities.html"><abbr title="plugins/graphic_data_plugin/admin/class-new-capabilities.php">class-new-capabilities.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">561</span>
+    <span class="phpdocumentor-element-found-in__line">592</span>
 
     </aside>
 
@@ -679,7 +686,7 @@ when the selected user role is 'author'.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-new-capabilities.php"><a href="files/plugins-graphic-data-plugin-admin-class-new-capabilities.html"><abbr title="plugins/graphic_data_plugin/admin/class-new-capabilities.php">class-new-capabilities.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">541</span>
+    <span class="phpdocumentor-element-found-in__line">572</span>
 
     </aside>
 
@@ -752,7 +759,7 @@ covers requests that get around it.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-new-capabilities.php"><a href="files/plugins-graphic-data-plugin-admin-class-new-capabilities.html"><abbr title="plugins/graphic_data_plugin/admin/class-new-capabilities.php">class-new-capabilities.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">499</span>
+    <span class="phpdocumentor-element-found-in__line">530</span>
 
     </aside>
 
@@ -825,7 +832,7 @@ covers requests that get around it.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-new-capabilities.php"><a href="files/plugins-graphic-data-plugin-admin-class-new-capabilities.html"><abbr title="plugins/graphic_data_plugin/admin/class-new-capabilities.php">class-new-capabilities.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">440</span>
+    <span class="phpdocumentor-element-found-in__line">471</span>
 
     </aside>
 
@@ -929,6 +936,90 @@ the plugin's AJAX actions), so the limit holds whichever way a request arrives.<
                             </dt>
             <dd class="phpdocumentor-argument-list__definition">
                     <section class="phpdocumentor-description"><p>Further parameters, starting with the post ID.</p>
+</section>
+
+            </dd>
+            </dl>
+
+    
+
+        
+    
+            <section>
+        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
+        <span class="phpdocumentor-signature__response_type">array&lt;string|int, string&gt;</span>
+            </section>
+
+</article>
+                    <article
+        class="phpdocumentor-element
+            -method
+            -public
+                                                        "
+>
+    <h4 class="phpdocumentor-element__name" id="method_refuse_custom_fields">
+        refuse_custom_fields()
+        <a href="classes/Graphic-Data-Custom-Capabilities.html#method_refuse_custom_fields" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-new-capabilities.php"><a href="files/plugins-graphic-data-plugin-admin-class-new-capabilities.html"><abbr title="plugins/graphic_data_plugin/admin/class-new-capabilities.php">class-new-capabilities.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">449</span>
+
+    </aside>
+
+        <p class="phpdocumentor-summary">Refuses everyone WordPress&#039;s custom fields on the plugin&#039;s content.</p>
+
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility">public</span>
+                    <span class="phpdocumentor-signature__name">refuse_custom_fields</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">array&lt;string|int, string&gt;&nbsp;</span><span class="phpdocumentor-signature__argument__name">$caps</span></span><span class="phpdocumentor-signature__argument"><span>, </span><span class="phpdocumentor-signature__argument__type">string&nbsp;</span><span class="phpdocumentor-signature__argument__name">$cap</span></span><span class="phpdocumentor-signature__argument"><span>, </span><span class="phpdocumentor-signature__argument__type">int&nbsp;</span><span class="phpdocumentor-signature__argument__name">$user_id</span></span><span class="phpdocumentor-signature__argument"><span>, </span><span class="phpdocumentor-signature__argument__type">array&lt;string|int, mixed&gt;&nbsp;</span><span class="phpdocumentor-signature__argument__name">$args</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">array&lt;string|int, string&gt;</span></code>
+
+    <div class="phpdocumentor-label-line">
+        </div>
+    
+        <section class="phpdocumentor-description"><p>Filter callback for <code class="prettyprint">map_meta_cap</code>. The edit screens clean what is entered and
+keep code for administrators; custom fields would go around both. The screens
+themselves don't ask for these capabilities. Hidden fields, whose names start
+with an underscore, are left to WordPress, which refuses them unless the plugin
+they belong to allows it.</p>
+</section>
+
+        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
+    <dl class="phpdocumentor-argument-list">
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$caps</span>
+                : <span class="phpdocumentor-argument-list__argument__type">array&lt;string|int, string&gt;</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>Primitive capabilities the user needs.</p>
+</section>
+
+            </dd>
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$cap</span>
+                : <span class="phpdocumentor-argument-list__argument__type">string</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>Capability being checked.</p>
+</section>
+
+            </dd>
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$user_id</span>
+                : <span class="phpdocumentor-argument-list__argument__type">int</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>User ID.</p>
+</section>
+
+            </dd>
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$args</span>
+                : <span class="phpdocumentor-argument-list__argument__type">array&lt;string|int, mixed&gt;</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>Further parameters: the post ID and the field's name.</p>
 </section>
 
             </dd>
@@ -1270,7 +1361,7 @@ has permission to edit the target user and the target user has the
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-new-capabilities.php"><a href="files/plugins-graphic-data-plugin-admin-class-new-capabilities.html"><abbr title="plugins/graphic_data_plugin/admin/class-new-capabilities.php">class-new-capabilities.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">454</span>
+    <span class="phpdocumentor-element-found-in__line">485</span>
 
     </aside>
 
@@ -1334,7 +1425,7 @@ has permission to edit the target user and the target user has the
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-new-capabilities.php"><a href="files/plugins-graphic-data-plugin-admin-class-new-capabilities.html"><abbr title="plugins/graphic_data_plugin/admin/class-new-capabilities.php">class-new-capabilities.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">474</span>
+    <span class="phpdocumentor-element-found-in__line">505</span>
 
     </aside>
 
@@ -1413,6 +1504,7 @@ open to the Author who created it.</p>
                                             <li class=""><a href="classes/Graphic-Data-Custom-Capabilities.html#method_get_unassigned_fields">get_unassigned_fields()</a></li>
                                             <li class=""><a href="classes/Graphic-Data-Custom-Capabilities.html#method_is_limited_to_instances">is_limited_to_instances()</a></li>
                                             <li class=""><a href="classes/Graphic-Data-Custom-Capabilities.html#method_limit_authors_to_assigned_instances">limit_authors_to_assigned_instances()</a></li>
+                                            <li class=""><a href="classes/Graphic-Data-Custom-Capabilities.html#method_refuse_custom_fields">refuse_custom_fields()</a></li>
                                             <li class=""><a href="classes/Graphic-Data-Custom-Capabilities.html#method_restrict_author_admin_menu">restrict_author_admin_menu()</a></li>
                                             <li class=""><a href="classes/Graphic-Data-Custom-Capabilities.html#method_restrict_editing">restrict_editing()</a></li>
                                             <li class=""><a href="classes/Graphic-Data-Custom-Capabilities.html#method_restrict_listing">restrict_listing()</a></li>

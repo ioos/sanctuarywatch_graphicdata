@@ -406,6 +406,14 @@ accessibility, and stores errors/warnings in transients for display after page r
 <dd>Get fields configuration from a content type&#039;s field creation method.</dd>
 
             <dt class="phpdocumentor-table-of-contents__entry -method -public">
+    <a class="" href="classes/Graphic-Data-Validation.html#method_get_refusal_reason">get_refusal_reason()</a>
+    <span>
+                                &nbsp;: string    </span>
+</dt>
+<dd>Why WordPress&#039;s safe requests refuse to contact a URL. They give the same
+error for every reason.</dd>
+
+            <dt class="phpdocumentor-table-of-contents__entry -method -public">
     <a class="" href="classes/Graphic-Data-Validation.html#method_master_validate">master_validate()</a>
     <span>
                                 &nbsp;: bool    </span>
@@ -559,7 +567,7 @@ as post meta. Existing associations are left unchanged.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-validation.php"><a href="files/plugins-graphic-data-plugin-admin-class-validation.html"><abbr title="plugins/graphic_data_plugin/admin/class-validation.php">class-validation.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">986</span>
+    <span class="phpdocumentor-element-found-in__line">990</span>
 
     </aside>
 
@@ -575,6 +583,9 @@ as post meta. Existing associations are left unchanged.</p>
         <section class="phpdocumentor-description"><p>Uses WordPress's HTTP API to perform a HEAD request. Falls back to GET
 if the server rejects HEAD (some hosts do). The URL should already be
 validated for correct syntax before calling this method.</p>
+<p>Internal addresses, which only the server itself can reach, are not contacted
+and count as a connection failure. Public addresses with a port that WordPress
+doesn't contact count as accessible: nothing suggests that they are wrong.</p>
 </section>
 
         <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
@@ -632,7 +643,7 @@ validated for correct syntax before calling this method.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-validation.php"><a href="files/plugins-graphic-data-plugin-admin-class-validation.html"><abbr title="plugins/graphic_data_plugin/admin/class-validation.php">class-validation.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">1058</span>
+    <span class="phpdocumentor-element-found-in__line">1088</span>
 
     </aside>
 
@@ -695,6 +706,64 @@ of creating the options panel.</p>
         <span class="phpdocumentor-signature__response_type">array&lt;string|int, mixed&gt;</span>
                     &mdash;
                 <section class="phpdocumentor-description"><p>The fields configuration array, or empty array if method doesn't exist.</p>
+</section>
+
+            </section>
+
+</article>
+                    <article
+        class="phpdocumentor-element
+            -method
+            -public
+                                    -static                    "
+>
+    <h4 class="phpdocumentor-element__name" id="method_get_refusal_reason">
+        get_refusal_reason()
+        <a href="classes/Graphic-Data-Validation.html#method_get_refusal_reason" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-validation.php"><a href="files/plugins-graphic-data-plugin-admin-class-validation.html"><abbr title="plugins/graphic_data_plugin/admin/class-validation.php">class-validation.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">1035</span>
+
+    </aside>
+
+        <p class="phpdocumentor-summary">Why WordPress&#039;s safe requests refuse to contact a URL. They give the same
+error for every reason.</p>
+
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility">public</span>
+            <span class="phpdocumentor-signature__static">static</span>        <span class="phpdocumentor-signature__name">get_refusal_reason</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">string&nbsp;</span><span class="phpdocumentor-signature__argument__name">$url</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">string</span></code>
+
+    <div class="phpdocumentor-label-line">
+        </div>
+    
+    
+        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
+    <dl class="phpdocumentor-argument-list">
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$url</span>
+                : <span class="phpdocumentor-argument-list__argument__type">string</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>The URL that could not be reached.</p>
+</section>
+
+            </dd>
+            </dl>
+
+    
+
+        
+    
+            <section>
+        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
+        <span class="phpdocumentor-signature__response_type">string</span>
+                    &mdash;
+                <section class="phpdocumentor-description"><p>'port' for a public address with a port other than 80, 443 and 8080,
+'host' for a host that doesn't exist, 'address' for an internal or
+otherwise refused address, or '' if the URL isn't refused.</p>
 </section>
 
             </section>
@@ -788,7 +857,7 @@ Accepts 'about', 'scene', 'modal', 'figure', or 'instance'.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-validation.php"><a href="files/plugins-graphic-data-plugin-admin-class-validation.html"><abbr title="plugins/graphic_data_plugin/admin/class-validation.php">class-validation.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">1037</span>
+    <span class="phpdocumentor-element-found-in__line">1067</span>
 
     </aside>
 
@@ -1389,6 +1458,7 @@ user, an Author, is not assigned to. The form&#039;s menus only offer their own.
                                             <li class=""><a href="classes/Graphic-Data-Validation.html#method_add_instance_id_to_media">add_instance_id_to_media()</a></li>
                                             <li class=""><a href="classes/Graphic-Data-Validation.html#method_check_url_is_accessible">check_url_is_accessible()</a></li>
                                             <li class=""><a href="classes/Graphic-Data-Validation.html#method_get_fields_config">get_fields_config()</a></li>
+                                            <li class=""><a href="classes/Graphic-Data-Validation.html#method_get_refusal_reason">get_refusal_reason()</a></li>
                                             <li class=""><a href="classes/Graphic-Data-Validation.html#method_master_validate">master_validate()</a></li>
                                             <li class=""><a href="classes/Graphic-Data-Validation.html#method_url_check">url_check()</a></li>
                                             <li class=""><a href="classes/Graphic-Data-Validation.html#method_validate_about">validate_about()</a></li>
