@@ -123,6 +123,11 @@
                             </a>
                         </li>
                                             <li>
+                            <a href="classes/Graphic-Data-Figure-Page.html" class="">
+                                <span class="gd-kind -class" aria-hidden="true">C</span><span>Graphic_<wbr>Data_<wbr>Figure_<wbr>Page</span>
+                            </a>
+                        </li>
+                                            <li>
                             <a href="classes/Graphic-Data-GitHub-Updater.html" class="">
                                 <span class="gd-kind -class" aria-hidden="true">C</span><span>Graphic_<wbr>Data_<wbr>GitHub_<wbr>Updater</span>
                             </a>
@@ -245,11 +250,6 @@
                                             <li>
                             <a href="classes/Graphic-Data-Tutorial-Content.html" class="">
                                 <span class="gd-kind -class" aria-hidden="true">C</span><span>Graphic_<wbr>Data_<wbr>Tutorial_<wbr>Content</span>
-                            </a>
-                        </li>
-                                            <li>
-                            <a href="classes/Graphic-Data-Tutorial-Figure-Preview.html" class="">
-                                <span class="gd-kind -class" aria-hidden="true">C</span><span>Graphic_<wbr>Data_<wbr>Tutorial_<wbr>Figure_<wbr>Preview</span>
                             </a>
                         </li>
                                             <li>
@@ -464,11 +464,14 @@
 <dd>Constructor.</dd>
 
             <dt class="phpdocumentor-table-of-contents__entry -method -public">
-    <a class="" href="classes/Graphic-Data-Content-Transfer.html#method_ajax_html_figure">ajax_html_figure()</a>
+    <a class="" href="classes/Graphic-Data-Content-Transfer.html#method_ajax_html_build">ajax_html_build()</a>
     <span>
-                                &nbsp;: mixed    </span>
+                                &nbsp;: void    </span>
 </dt>
-<dd>Handle AJAX: what the browser needs to build one Figure&#039;s HTML.</dd>
+<dd>Handle AJAX: write one Figure&#039;s two HTML files. For an Interactive figure
+whose saved figure is still to be built from its settings, answer with
+those settings instead: the browser builds it, saves it with
+ajax_render_save() and asks again.</dd>
 
             <dt class="phpdocumentor-table-of-contents__entry -method -public">
     <a class="" href="classes/Graphic-Data-Content-Transfer.html#method_ajax_html_list">ajax_html_list()</a>
@@ -478,13 +481,6 @@
 <dd>Handle AJAX: list the Figures whose standalone HTML should be built:
 the queue of imported Figures, or (administrators only) every Figure
 or those in one Instance.</dd>
-
-            <dt class="phpdocumentor-table-of-contents__entry -method -public">
-    <a class="" href="classes/Graphic-Data-Content-Transfer.html#method_ajax_html_save">ajax_html_save()</a>
-    <span>
-                                &nbsp;: mixed    </span>
-</dt>
-<dd>Handle AJAX: save one Figure&#039;s two HTML files.</dd>
 
             <dt class="phpdocumentor-table-of-contents__entry -method -public">
     <a class="" href="classes/Graphic-Data-Content-Transfer.html#method_ajax_import_cancel">ajax_import_cancel()</a>
@@ -1129,23 +1125,26 @@ see FULL_CAPABILITY.</p>
             -public
                                                         "
 >
-    <h4 class="phpdocumentor-element__name" id="method_ajax_html_figure">
-        ajax_html_figure()
-        <a href="classes/Graphic-Data-Content-Transfer.html#method_ajax_html_figure" class="headerlink"><i class="fas fa-link"></i></a>
+    <h4 class="phpdocumentor-element__name" id="method_ajax_html_build">
+        ajax_html_build()
+        <a href="classes/Graphic-Data-Content-Transfer.html#method_ajax_html_build" class="headerlink"><i class="fas fa-link"></i></a>
 
     </h4>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-content-transfer.php"><a href="files/plugins-graphic-data-plugin-admin-class-content-transfer.html"><abbr title="plugins/graphic_data_plugin/admin/class-content-transfer.php">class-content-transfer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">993</span>
+    <span class="phpdocumentor-element-found-in__line">1009</span>
 
     </aside>
 
-        <p class="phpdocumentor-summary">Handle AJAX: what the browser needs to build one Figure&#039;s HTML.</p>
+        <p class="phpdocumentor-summary">Handle AJAX: write one Figure&#039;s two HTML files. For an Interactive figure
+whose saved figure is still to be built from its settings, answer with
+those settings instead: the browser builds it, saves it with
+ajax_render_save() and asks again.</p>
 
     <code class="phpdocumentor-code phpdocumentor-signature ">
     <span class="phpdocumentor-signature__visibility">public</span>
-                    <span class="phpdocumentor-signature__name">ajax_html_figure</span><span>(</span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">mixed</span></code>
+                    <span class="phpdocumentor-signature__name">ajax_html_build</span><span>(</span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">void</span></code>
 
     <div class="phpdocumentor-label-line">
         </div>
@@ -1172,7 +1171,7 @@ see FULL_CAPABILITY.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-content-transfer.php"><a href="files/plugins-graphic-data-plugin-admin-class-content-transfer.html"><abbr title="plugins/graphic_data_plugin/admin/class-content-transfer.php">class-content-transfer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">966</span>
+    <span class="phpdocumentor-element-found-in__line">977</span>
 
     </aside>
 
@@ -1201,41 +1200,6 @@ or those in one Instance.</p>
             -public
                                                         "
 >
-    <h4 class="phpdocumentor-element__name" id="method_ajax_html_save">
-        ajax_html_save()
-        <a href="classes/Graphic-Data-Content-Transfer.html#method_ajax_html_save" class="headerlink"><i class="fas fa-link"></i></a>
-
-    </h4>
-    <aside class="phpdocumentor-element-found-in">
-    <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-content-transfer.php"><a href="files/plugins-graphic-data-plugin-admin-class-content-transfer.html"><abbr title="plugins/graphic_data_plugin/admin/class-content-transfer.php">class-content-transfer.php</abbr></a></abbr>
-    :
-    <span class="phpdocumentor-element-found-in__line">1002</span>
-
-    </aside>
-
-        <p class="phpdocumentor-summary">Handle AJAX: save one Figure&#039;s two HTML files.</p>
-
-    <code class="phpdocumentor-code phpdocumentor-signature ">
-    <span class="phpdocumentor-signature__visibility">public</span>
-                    <span class="phpdocumentor-signature__name">ajax_html_save</span><span>(</span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">mixed</span></code>
-
-    <div class="phpdocumentor-label-line">
-        </div>
-    
-    
-    
-    
-
-        
-    
-    
-</article>
-                    <article
-        class="phpdocumentor-element
-            -method
-            -public
-                                                        "
->
     <h4 class="phpdocumentor-element__name" id="method_ajax_import_cancel">
         ajax_import_cancel()
         <a href="classes/Graphic-Data-Content-Transfer.html#method_ajax_import_cancel" class="headerlink"><i class="fas fa-link"></i></a>
@@ -1244,7 +1208,7 @@ or those in one Instance.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-content-transfer.php"><a href="files/plugins-graphic-data-plugin-admin-class-content-transfer.html"><abbr title="plugins/graphic_data_plugin/admin/class-content-transfer.php">class-content-transfer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">934</span>
+    <span class="phpdocumentor-element-found-in__line">945</span>
 
     </aside>
 
@@ -1279,7 +1243,7 @@ or those in one Instance.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-content-transfer.php"><a href="files/plugins-graphic-data-plugin-admin-class-content-transfer.html"><abbr title="plugins/graphic_data_plugin/admin/class-content-transfer.php">class-content-transfer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">922</span>
+    <span class="phpdocumentor-element-found-in__line">933</span>
 
     </aside>
 
@@ -1315,7 +1279,7 @@ package can be reached.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-content-transfer.php"><a href="files/plugins-graphic-data-plugin-admin-class-content-transfer.html"><abbr title="plugins/graphic_data_plugin/admin/class-content-transfer.php">class-content-transfer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">899</span>
+    <span class="phpdocumentor-element-found-in__line">910</span>
 
     </aside>
 
@@ -1351,7 +1315,7 @@ carries the user&#039;s link and tab choices as JSON.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-content-transfer.php"><a href="files/plugins-graphic-data-plugin-admin-class-content-transfer.html"><abbr title="plugins/graphic_data_plugin/admin/class-content-transfer.php">class-content-transfer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">945</span>
+    <span class="phpdocumentor-element-found-in__line">956</span>
 
     </aside>
 
@@ -1386,7 +1350,7 @@ carries the user&#039;s link and tab choices as JSON.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-content-transfer.php"><a href="files/plugins-graphic-data-plugin-admin-class-content-transfer.html"><abbr title="plugins/graphic_data_plugin/admin/class-content-transfer.php">class-content-transfer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">843</span>
+    <span class="phpdocumentor-element-found-in__line">854</span>
 
     </aside>
 
@@ -1423,7 +1387,7 @@ dry-run report is returned.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-content-transfer.php"><a href="files/plugins-graphic-data-plugin-admin-class-content-transfer.html"><abbr title="plugins/graphic_data_plugin/admin/class-content-transfer.php">class-content-transfer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">787</span>
+    <span class="phpdocumentor-element-found-in__line">798</span>
 
     </aside>
 
@@ -1458,7 +1422,7 @@ dry-run report is returned.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-content-transfer.php"><a href="files/plugins-graphic-data-plugin-admin-class-content-transfer.html"><abbr title="plugins/graphic_data_plugin/admin/class-content-transfer.php">class-content-transfer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">1029</span>
+    <span class="phpdocumentor-element-found-in__line">1026</span>
 
     </aside>
 
@@ -1494,7 +1458,7 @@ built in the browser from its settings.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-content-transfer.php"><a href="files/plugins-graphic-data-plugin-admin-class-content-transfer.html"><abbr title="plugins/graphic_data_plugin/admin/class-content-transfer.php">class-content-transfer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">141</span>
+    <span class="phpdocumentor-element-found-in__line">140</span>
 
     </aside>
 
@@ -1541,7 +1505,7 @@ built in the browser from its settings.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-content-transfer.php"><a href="files/plugins-graphic-data-plugin-admin-class-content-transfer.html"><abbr title="plugins/graphic_data_plugin/admin/class-content-transfer.php">class-content-transfer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">807</span>
+    <span class="phpdocumentor-element-found-in__line">818</span>
 
     </aside>
 
@@ -1576,7 +1540,7 @@ built in the browser from its settings.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-content-transfer.php"><a href="files/plugins-graphic-data-plugin-admin-class-content-transfer.html"><abbr title="plugins/graphic_data_plugin/admin/class-content-transfer.php">class-content-transfer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">1049</span>
+    <span class="phpdocumentor-element-found-in__line">1046</span>
 
     </aside>
 
@@ -1611,7 +1575,7 @@ built in the browser from its settings.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-content-transfer.php"><a href="files/plugins-graphic-data-plugin-admin-class-content-transfer.html"><abbr title="plugins/graphic_data_plugin/admin/class-content-transfer.php">class-content-transfer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">124</span>
+    <span class="phpdocumentor-element-found-in__line">123</span>
 
     </aside>
 
@@ -1646,7 +1610,7 @@ built in the browser from its settings.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-content-transfer.php"><a href="files/plugins-graphic-data-plugin-admin-class-content-transfer.html"><abbr title="plugins/graphic_data_plugin/admin/class-content-transfer.php">class-content-transfer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">168</span>
+    <span class="phpdocumentor-element-found-in__line">167</span>
 
     </aside>
 
@@ -1681,7 +1645,7 @@ built in the browser from its settings.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-content-transfer.php"><a href="files/plugins-graphic-data-plugin-admin-class-content-transfer.html"><abbr title="plugins/graphic_data_plugin/admin/class-content-transfer.php">class-content-transfer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">1118</span>
+    <span class="phpdocumentor-element-found-in__line">1115</span>
 
     </aside>
 
@@ -1733,7 +1697,7 @@ any; Editors only their own single-Figure imports.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-content-transfer.php"><a href="files/plugins-graphic-data-plugin-admin-class-content-transfer.html"><abbr title="plugins/graphic_data_plugin/admin/class-content-transfer.php">class-content-transfer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">1101</span>
+    <span class="phpdocumentor-element-found-in__line">1098</span>
 
     </aside>
 
@@ -1772,7 +1736,7 @@ can only undo their own imports (see can_undo()).</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-content-transfer.php"><a href="files/plugins-graphic-data-plugin-admin-class-content-transfer.html"><abbr title="plugins/graphic_data_plugin/admin/class-content-transfer.php">class-content-transfer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">1232</span>
+    <span class="phpdocumentor-element-found-in__line">1229</span>
 
     </aside>
 
@@ -1837,7 +1801,7 @@ user may export.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-content-transfer.php"><a href="files/plugins-graphic-data-plugin-admin-class-content-transfer.html"><abbr title="plugins/graphic_data_plugin/admin/class-content-transfer.php">class-content-transfer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">724</span>
+    <span class="phpdocumentor-element-found-in__line">735</span>
 
     </aside>
 
@@ -1897,7 +1861,7 @@ user may export.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-content-transfer.php"><a href="files/plugins-graphic-data-plugin-admin-class-content-transfer.html"><abbr title="plugins/graphic_data_plugin/admin/class-content-transfer.php">class-content-transfer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">1248</span>
+    <span class="phpdocumentor-element-found-in__line">1245</span>
 
     </aside>
 
@@ -1944,7 +1908,7 @@ user may export.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-content-transfer.php"><a href="files/plugins-graphic-data-plugin-admin-class-content-transfer.html"><abbr title="plugins/graphic_data_plugin/admin/class-content-transfer.php">class-content-transfer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">776</span>
+    <span class="phpdocumentor-element-found-in__line">787</span>
 
     </aside>
 
@@ -1995,7 +1959,7 @@ user may export.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-content-transfer.php"><a href="files/plugins-graphic-data-plugin-admin-class-content-transfer.html"><abbr title="plugins/graphic_data_plugin/admin/class-content-transfer.php">class-content-transfer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">742</span>
+    <span class="phpdocumentor-element-found-in__line">753</span>
 
     </aside>
 
@@ -2047,7 +2011,7 @@ because the page lists Instances more than once.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-content-transfer.php"><a href="files/plugins-graphic-data-plugin-admin-class-content-transfer.html"><abbr title="plugins/graphic_data_plugin/admin/class-content-transfer.php">class-content-transfer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">1146</span>
+    <span class="phpdocumentor-element-found-in__line">1143</span>
 
     </aside>
 
@@ -2099,7 +2063,7 @@ because the page lists Instances more than once.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-content-transfer.php"><a href="files/plugins-graphic-data-plugin-admin-class-content-transfer.html"><abbr title="plugins/graphic_data_plugin/admin/class-content-transfer.php">class-content-transfer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">765</span>
+    <span class="phpdocumentor-element-found-in__line">776</span>
 
     </aside>
 
@@ -2159,7 +2123,7 @@ because the page lists Instances more than once.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-content-transfer.php"><a href="files/plugins-graphic-data-plugin-admin-class-content-transfer.html"><abbr title="plugins/graphic_data_plugin/admin/class-content-transfer.php">class-content-transfer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">1080</span>
+    <span class="phpdocumentor-element-found-in__line">1077</span>
 
     </aside>
 
@@ -2203,7 +2167,7 @@ administrators any Figure they can edit, Editors only queued Figures.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-content-transfer.php"><a href="files/plugins-graphic-data-plugin-admin-class-content-transfer.html"><abbr title="plugins/graphic_data_plugin/admin/class-content-transfer.php">class-content-transfer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">1162</span>
+    <span class="phpdocumentor-element-found-in__line">1159</span>
 
     </aside>
 
@@ -2247,7 +2211,7 @@ enforcing what the current user is allowed to export.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-content-transfer.php"><a href="files/plugins-graphic-data-plugin-admin-class-content-transfer.html"><abbr title="plugins/graphic_data_plugin/admin/class-content-transfer.php">class-content-transfer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">1131</span>
+    <span class="phpdocumentor-element-found-in__line">1128</span>
 
     </aside>
 
@@ -2298,7 +2262,7 @@ enforcing what the current user is allowed to export.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-content-transfer.php"><a href="files/plugins-graphic-data-plugin-admin-class-content-transfer.html"><abbr title="plugins/graphic_data_plugin/admin/class-content-transfer.php">class-content-transfer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">610</span>
+    <span class="phpdocumentor-element-found-in__line">621</span>
 
     </aside>
 
@@ -2336,7 +2300,7 @@ Scene was deleted) are listed in a final group.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-content-transfer.php"><a href="files/plugins-graphic-data-plugin-admin-class-content-transfer.html"><abbr title="plugins/graphic_data_plugin/admin/class-content-transfer.php">class-content-transfer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">553</span>
+    <span class="phpdocumentor-element-found-in__line">564</span>
 
     </aside>
 
@@ -2373,7 +2337,7 @@ content-transfer.js filters the options with their data attributes.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-content-transfer.php"><a href="files/plugins-graphic-data-plugin-admin-class-content-transfer.html"><abbr title="plugins/graphic_data_plugin/admin/class-content-transfer.php">class-content-transfer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">516</span>
+    <span class="phpdocumentor-element-found-in__line">527</span>
 
     </aside>
 
@@ -2409,7 +2373,7 @@ Editor&#039;s single-figure export).</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-content-transfer.php"><a href="files/plugins-graphic-data-plugin-admin-class-content-transfer.html"><abbr title="plugins/graphic_data_plugin/admin/class-content-transfer.php">class-content-transfer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">409</span>
+    <span class="phpdocumentor-element-found-in__line">420</span>
 
     </aside>
 
@@ -2458,7 +2422,7 @@ Editor&#039;s single-figure export).</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-content-transfer.php"><a href="files/plugins-graphic-data-plugin-admin-class-content-transfer.html"><abbr title="plugins/graphic_data_plugin/admin/class-content-transfer.php">class-content-transfer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">293</span>
+    <span class="phpdocumentor-element-found-in__line">292</span>
 
     </aside>
 
@@ -2506,7 +2470,7 @@ a single Figure only.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-content-transfer.php"><a href="files/plugins-graphic-data-plugin-admin-class-content-transfer.html"><abbr title="plugins/graphic_data_plugin/admin/class-content-transfer.php">class-content-transfer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">490</span>
+    <span class="phpdocumentor-element-found-in__line">501</span>
 
     </aside>
 
@@ -2541,7 +2505,7 @@ a single Figure only.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-content-transfer.php"><a href="files/plugins-graphic-data-plugin-admin-class-content-transfer.html"><abbr title="plugins/graphic_data_plugin/admin/class-content-transfer.php">class-content-transfer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">361</span>
+    <span class="phpdocumentor-element-found-in__line">360</span>
 
     </aside>
 
@@ -2589,7 +2553,7 @@ a single Figure only.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-content-transfer.php"><a href="files/plugins-graphic-data-plugin-admin-class-content-transfer.html"><abbr title="plugins/graphic_data_plugin/admin/class-content-transfer.php">class-content-transfer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">692</span>
+    <span class="phpdocumentor-element-found-in__line">703</span>
 
     </aside>
 
@@ -2645,7 +2609,7 @@ a single Figure only.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-content-transfer.php"><a href="files/plugins-graphic-data-plugin-admin-class-content-transfer.html"><abbr title="plugins/graphic_data_plugin/admin/class-content-transfer.php">class-content-transfer.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">666</span>
+    <span class="phpdocumentor-element-found-in__line">677</span>
 
     </aside>
 
@@ -2740,9 +2704,8 @@ a single Figure only.</p>
             <li>
                 <ul class="phpdocumentor-list -clean">
                                             <li class=""><a href="classes/Graphic-Data-Content-Transfer.html#method___construct">__construct()</a></li>
-                                            <li class=""><a href="classes/Graphic-Data-Content-Transfer.html#method_ajax_html_figure">ajax_html_figure()</a></li>
+                                            <li class=""><a href="classes/Graphic-Data-Content-Transfer.html#method_ajax_html_build">ajax_html_build()</a></li>
                                             <li class=""><a href="classes/Graphic-Data-Content-Transfer.html#method_ajax_html_list">ajax_html_list()</a></li>
-                                            <li class=""><a href="classes/Graphic-Data-Content-Transfer.html#method_ajax_html_save">ajax_html_save()</a></li>
                                             <li class=""><a href="classes/Graphic-Data-Content-Transfer.html#method_ajax_import_cancel">ajax_import_cancel()</a></li>
                                             <li class=""><a href="classes/Graphic-Data-Content-Transfer.html#method_ajax_import_links">ajax_import_links()</a></li>
                                             <li class=""><a href="classes/Graphic-Data-Content-Transfer.html#method_ajax_import_run">ajax_import_run()</a></li>

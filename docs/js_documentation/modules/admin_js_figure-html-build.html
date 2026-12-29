@@ -11,16 +11,14 @@
 <li><a href="" aria-current="page">admin/js/figure-html-build</a></li></ul>
 <h1>Module admin/js/figure-html-build</h1></div>
 <section class="tsd-panel tsd-comment">
-<div class="tsd-comment tsd-typography"><p>Building Figures in the browser with the Figure edit screen's own code.</p>
-<p>Figures that were not made on the Figure edit screen (imported ones, and the
-tutorial's) get their saved interactive figure and their standalone HTML
-here, with the same code the edit screen runs when a Figure is saved:</p>
+<div class="tsd-comment tsd-typography"><p>Finishing Figures that were not made on the Figure edit screen (imported ones,
+and the tutorial's) in the browser:</p>
 <ul>
 <li>renderSavedFigure() builds an Interactive figure's saved figure
 (figure_interactive_args_rendered) from its settings with the edit
 screen's chart, table, map, slider and gallery builders.</li>
-<li>buildFigureHtml() builds each Figure's two standalone HTML files with
-createFigureHtml() and saves them.</li>
+<li>buildFigureHtml() has the server write each Figure's two standalone HTML
+files, after building its saved figure if it has none yet.</li>
 </ul>
 <p>Used by the Content Transfer page (content-transfer.js) and by the
 Graphic Data Settings page after it creates the tutorial content

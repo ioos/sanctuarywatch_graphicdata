@@ -276,15 +276,10 @@ Search.appendIndex(
             "summary": "Handle\u0020AJAX\u003A\u0020list\u0020the\u0020Figures\u0020whose\u0020standalone\u0020HTML\u0020should\u0020be\u0020built\u003A\nthe\u0020queue\u0020of\u0020imported\u0020Figures,\u0020or\u0020\u0028administrators\u0020only\u0029\u0020every\u0020Figure\nor\u0020those\u0020in\u0020one\u0020Instance.",
             "url": "classes/Graphic-Data-Content-Transfer.html#method_ajax_html_list"
         },                {
-            "fqsen": "\\Graphic_Data_Content_Transfer\u003A\u003Aajax_html_figure\u0028\u0029",
-            "name": "ajax_html_figure",
-            "summary": "Handle\u0020AJAX\u003A\u0020what\u0020the\u0020browser\u0020needs\u0020to\u0020build\u0020one\u0020Figure\u0027s\u0020HTML.",
-            "url": "classes/Graphic-Data-Content-Transfer.html#method_ajax_html_figure"
-        },                {
-            "fqsen": "\\Graphic_Data_Content_Transfer\u003A\u003Aajax_html_save\u0028\u0029",
-            "name": "ajax_html_save",
-            "summary": "Handle\u0020AJAX\u003A\u0020save\u0020one\u0020Figure\u0027s\u0020two\u0020HTML\u0020files.",
-            "url": "classes/Graphic-Data-Content-Transfer.html#method_ajax_html_save"
+            "fqsen": "\\Graphic_Data_Content_Transfer\u003A\u003Aajax_html_build\u0028\u0029",
+            "name": "ajax_html_build",
+            "summary": "Handle\u0020AJAX\u003A\u0020write\u0020one\u0020Figure\u0027s\u0020two\u0020HTML\u0020files.\u0020For\u0020an\u0020Interactive\u0020figure\nwhose\u0020saved\u0020figure\u0020is\u0020still\u0020to\u0020be\u0020built\u0020from\u0020its\u0020settings,\u0020answer\u0020with\nthose\u0020settings\u0020instead\u003A\u0020the\u0020browser\u0020builds\u0020it,\u0020saves\u0020it\u0020with\najax_render_save\u0028\u0029\u0020and\u0020asks\u0020again.",
+            "url": "classes/Graphic-Data-Content-Transfer.html#method_ajax_html_build"
         },                {
             "fqsen": "\\Graphic_Data_Content_Transfer\u003A\u003Aajax_render_save\u0028\u0029",
             "name": "ajax_render_save",
@@ -468,7 +463,7 @@ Search.appendIndex(
         },                {
             "fqsen": "\\Graphic_Data_Figure_Html_Rebuild\u003A\u003Aregister_build_modules\u0028\u0029",
             "name": "register_build_modules",
-            "summary": "Register\u0020the\u0020browser\u0020modules\u0020that\u0020build\u0020Figures\u0020with\u0020the\u0020Figure\u0020edit\nscreen\u0027s\u0020own\u0020code\u0020\u0028admin\/js\/figure\u002Dhtml\u002Dbuild.js\u0029\u003A\u0020the\u0020standalone\u0020figure\nHTML\u0020generator,\u0020and\u0020the\u0020chart\u0020builders\u0020that\u0020build\u0020bulk\u002Dimported\u0020and\ntutorial\u0020Interactive\u0020figures\u0027\u0020saved\u0020figures\u0020from\u0020their\u0020settings.",
+            "summary": "Register\u0020the\u0020browser\u0020modules\u0020that\u0020build\u0020Figures\u0020with\u0020the\u0020Figure\u0020edit\nscreen\u0027s\u0020own\u0020code\u0020\u0028admin\/js\/figure\u002Dhtml\u002Dbuild.js\u0029\u003A\u0020the\u0020chart\u0020builders\u0020that\nbuild\u0020bulk\u002Dimported\u0020and\u0020tutorial\u0020Interactive\u0020figures\u0027\u0020saved\u0020figures\u0020from\ntheir\u0020settings.",
             "url": "classes/Graphic-Data-Figure-Html-Rebuild.html#method_register_build_modules"
         },                {
             "fqsen": "\\Graphic_Data_Figure_Html_Rebuild\u003A\u003Aenqueue\u0028\u0029",
@@ -488,7 +483,7 @@ Search.appendIndex(
         },                {
             "fqsen": "\\Graphic_Data_Figure_Html_Rebuild\u003A\u003Ais_buildable\u0028\u0029",
             "name": "is_buildable",
-            "summary": "Whether\u0020a\u0020Figure\u0020gets\u0020standalone\u0020HTML,\u0020by\u0020the\u0020edit\u0020screen\u0027s\u0020rules.",
+            "summary": "Whether\u0020a\u0020Figure\u0020gets\u0020standalone\u0020HTML\u003A\u0020visitors\u0020can\u0020see\u0020it,\u0020and\u0020what\u0020it\nis\u0020made\u0020from\u0020is\u0020there.",
             "url": "classes/Graphic-Data-Figure-Html-Rebuild.html#method_is_buildable"
         },                {
             "fqsen": "\\Graphic_Data_Figure_Html_Rebuild\u003A\u003Aneeds_render\u0028\u0029",
@@ -503,23 +498,33 @@ Search.appendIndex(
         },                {
             "fqsen": "\\Graphic_Data_Figure_Html_Rebuild\u003A\u003Aremove_html\u0028\u0029",
             "name": "remove_html",
-            "summary": "Remove\u0020the\u0020HTML\u0020of\u0020a\u0020Figure\u0020that\u0020no\u0020longer\u0020has\u0020it,\u0020for\u0020example\u0020because\nan\u0020import\u0020set\u0020its\u0020Status\u0020to\u0020Draft,\u0020as\u0020the\u0020edit\u0020screen\u0020does.",
+            "summary": "Remove\u0020the\u0020HTML\u0020of\u0020a\u0020Figure\u0020that\u0020no\u0020longer\u0020has\u0020it,\u0020for\u0020example\u0020because\nits\u0020Status\u0020was\u0020set\u0020to\u0020Draft.",
             "url": "classes/Graphic-Data-Figure-Html-Rebuild.html#method_remove_html"
+        },                {
+            "fqsen": "\\Graphic_Data_Figure_Html_Rebuild\u003A\u003Aget_other_pages\u0028\u0029",
+            "name": "get_other_pages",
+            "summary": "Web\u0020pages\u0020in\u0020the\u0020Figures\u0027\u0020folders\u0020that\u0020rebuilding\u0020every\u0020Figure\u0020doesn\u0027t\nwrite\u0020again\u003A\u0020those\u0020of\u0020Figures\u0020that\u0020are\u0020gone,\u0020in\u0020the\u0020Trash\u0020or\u0020not\npublished,\u0020and\u0020those\u0020with\u0020another\u0020name.\u0020Someone\u0020may\u0020have\u0020put\u0020them\u0020there\non\u0020purpose,\u0020so\u0020they\u0020are\u0020shown\u0020rather\u0020than\u0020deleted.",
+            "url": "classes/Graphic-Data-Figure-Html-Rebuild.html#method_get_other_pages"
         },                {
             "fqsen": "\\Graphic_Data_Figure_Html_Rebuild\u003A\u003Aget_buildable_figures\u0028\u0029",
             "name": "get_buildable_figures",
             "summary": "Every\u0020Figure\u0020that\u0020gets\u0020HTML,\u0020optionally\u0020only\u0020those\u0020in\u0020one\u0020Instance.",
             "url": "classes/Graphic-Data-Figure-Html-Rebuild.html#method_get_buildable_figures"
         },                {
-            "fqsen": "\\Graphic_Data_Figure_Html_Rebuild\u003A\u003Aget_build_data\u0028\u0029",
-            "name": "get_build_data",
-            "summary": "What\u0020createFigureHtml\u0028\u0029\u0020needs\u0020to\u0020build\u0020a\u0020Figure\u0027s\u0020two\u0020files\u003A\u0020the\u0020info\nobjects\u0020that\u0020the\u0020edit\u0020screen\u0020collects\u0020from\u0020its\u0020form,\u0020and\u0020the\u0020saved\nfigure\u0020for\u0020Interactive\u0020figures.",
-            "url": "classes/Graphic-Data-Figure-Html-Rebuild.html#method_get_build_data"
+            "fqsen": "\\Graphic_Data_Figure_Html_Rebuild\u003A\u003Async\u0028\u0029",
+            "name": "sync",
+            "summary": "Write\u0020or\u0020remove\u0020a\u0020Figure\u0027s\u0020two\u0020HTML\u0020files\u0020after\u0020it\u0020was\u0020saved.\u0020Action\ncallback\u0020for\u0020\u0060wp_after_insert_post\u0060,\u0020which\u0020runs\u0020once\u0020its\u0020fields\u0020are\u0020saved.",
+            "url": "classes/Graphic-Data-Figure-Html-Rebuild.html#method_sync"
         },                {
-            "fqsen": "\\Graphic_Data_Figure_Html_Rebuild\u003A\u003Asave\u0028\u0029",
-            "name": "save",
-            "summary": "Write\u0020a\u0020Figure\u0027s\u0020two\u0020HTML\u0020files\u0020and\u0020point\u0020its\u0020meta\u0020at\u0020them,\u0020as\u0020the\nedit\u0020screen\u0027s\u0020save\u0020does,\u0020then\u0020remove\u0020it\u0020from\u0020the\u0020queue.",
-            "url": "classes/Graphic-Data-Figure-Html-Rebuild.html#method_save"
+            "fqsen": "\\Graphic_Data_Figure_Html_Rebuild\u003A\u003Aget_paths\u0028\u0029",
+            "name": "get_paths",
+            "summary": "Paths\u0020of\u0020a\u0020Figure\u0027s\u0020two\u0020HTML\u0020files.",
+            "url": "classes/Graphic-Data-Figure-Html-Rebuild.html#method_get_paths"
+        },                {
+            "fqsen": "\\Graphic_Data_Figure_Html_Rebuild\u003A\u003Abuild\u0028\u0029",
+            "name": "build",
+            "summary": "Write\u0020a\u0020Figure\u0027s\u0020two\u0020HTML\u0020files\u0020from\u0020its\u0020saved\u0020fields\u0020and\u0020point\u0020its\u0020meta\nat\u0020them.\u0020It\u0020stays\u0020in\u0020the\u0020queue\u0020if\u0020its\u0020saved\u0020figure\u0020is\u0020still\u0020to\u0020be\u0020built.",
+            "url": "classes/Graphic-Data-Figure-Html-Rebuild.html#method_build"
         },                {
             "fqsen": "\\Graphic_Data_Figure_Html_Rebuild\u003A\u003AQUEUE_OPTION",
             "name": "QUEUE_OPTION",
@@ -535,6 +540,71 @@ Search.appendIndex(
             "name": "RENDER_META_KEY",
             "summary": "Hidden\u0020meta\u0020key\u0020marking\u0020an\u0020Interactive\u0020figure\u0020whose\u0020saved\u0020JSON\n\u0028figure_interactive_args_rendered\u0029\u0020is\u0020still\u0020to\u0020be\u0020built\u0020from\u0020its\nsettings.",
             "url": "classes/Graphic-Data-Figure-Html-Rebuild.html#constant_RENDER_META_KEY"
+        },                {
+            "fqsen": "\\Graphic_Data_Figure_Page",
+            "name": "Graphic_Data_Figure_Page",
+            "summary": "Class\u0020Graphic_Data_Figure_Page.",
+            "url": "classes/Graphic-Data-Figure-Page.html"
+        },                {
+            "fqsen": "\\Graphic_Data_Figure_Page\u003A\u003Aget_html\u0028\u0029",
+            "name": "get_html",
+            "summary": "The\u0020HTML\u0020of\u0020a\u0020Figure\u0027s\u0020page.",
+            "url": "classes/Graphic-Data-Figure-Page.html#method_get_html"
+        },                {
+            "fqsen": "\\Graphic_Data_Figure_Page\u003A\u003Aget_page_data\u0028\u0029",
+            "name": "get_page_data",
+            "summary": "What\u0020the\u0020page\u0027s\u0020script\u0020needs\u0020besides\u0020the\u0020saved\u0020figure.",
+            "url": "classes/Graphic-Data-Figure-Page.html#method_get_page_data"
+        },                {
+            "fqsen": "\\Graphic_Data_Figure_Page\u003A\u003Aget_image_html\u0028\u0029",
+            "name": "get_image_html",
+            "summary": "The\u0020image\u0020of\u0020an\u0020Internal\u0020or\u0020External\u0020figure.",
+            "url": "classes/Graphic-Data-Figure-Page.html#method_get_image_html"
+        },                {
+            "fqsen": "\\Graphic_Data_Figure_Page\u003A\u003Ais_image_link\u0028\u0029",
+            "name": "is_image_link",
+            "summary": "Whether\u0020an\u0020Internal\u0020figure\u0027s\u0020image\u0020is\u0020a\u0020link.",
+            "url": "classes/Graphic-Data-Figure-Page.html#method_is_image_link"
+        },                {
+            "fqsen": "\\Graphic_Data_Figure_Page\u003A\u003Aget_module_urls\u0028\u0029",
+            "name": "get_module_urls",
+            "summary": "The\u0020addresses,\u0020within\u0020the\u0020site,\u0020of\u0020the\u0020modules\u0020that\u0020draw\u0020some\u0020figures.",
+            "url": "classes/Graphic-Data-Figure-Page.html#method_get_module_urls"
+        },                {
+            "fqsen": "\\Graphic_Data_Figure_Page\u003A\u003Aget_saved_figure\u0028\u0029",
+            "name": "get_saved_figure",
+            "summary": "An\u0020Interactive\u0020figure\u0027s\u0020saved\u0020figure,\u0020exactly\u0020as\u0020it\u0020was\u0020saved\u003A\u0020decoding\u0020it\nin\u0020PHP\u0020would\u0020turn\u0020its\u0020empty\u0020objects\u0020into\u0020lists.",
+            "url": "classes/Graphic-Data-Figure-Page.html#method_get_saved_figure"
+        },                {
+            "fqsen": "\\Graphic_Data_Figure_Page\u003A\u003Aget_caption\u0028\u0029",
+            "name": "get_caption",
+            "summary": "A\u0020caption,\u0020with\u0020the\u0020paragraphs\u0020that\u0020the\u0020visual\u0020editor\u0020shows.\u0020It\u0020was\u0020cleaned\nwhen\u0020it\u0020was\u0020saved\u003B\u0020cleaning\u0020it\u0020again\u0020also\u0020covers\u0020fields\u0020stored\u0020in\u0020other\u0020ways.",
+            "url": "classes/Graphic-Data-Figure-Page.html#method_get_caption"
+        },                {
+            "fqsen": "\\Graphic_Data_Figure_Page\u003A\u003Aget_text\u0028\u0029",
+            "name": "get_text",
+            "summary": "A\u0020field\u0020that\u0020holds\u0020text.",
+            "url": "classes/Graphic-Data-Figure-Page.html#method_get_text"
+        },                {
+            "fqsen": "\\Graphic_Data_Figure_Page\u003A\u003Aescape\u0028\u0029",
+            "name": "escape",
+            "summary": "Escape\u0020text\u0020for\u0020HTML.\u0020Unlike\u0020esc_html\u0028\u0029,\u0020it\u0020also\u0020escapes\u0020what\u0020looks\u0020like\u0020an\nentity,\u0020so\u0020that\u0020visitors\u0020see\u0020the\u0020text\u0020as\u0020it\u0020was\u0020entered.",
+            "url": "classes/Graphic-Data-Figure-Page.html#method_escape"
+        },                {
+            "fqsen": "\\Graphic_Data_Figure_Page\u003A\u003Aget_json\u0028\u0029",
+            "name": "get_json",
+            "summary": "JSON\u0020for\u0020a\u0020script\u0020element.",
+            "url": "classes/Graphic-Data-Figure-Page.html#method_get_json"
+        },                {
+            "fqsen": "\\Graphic_Data_Figure_Page\u003A\u003AJSON_FLAGS",
+            "name": "JSON_FLAGS",
+            "summary": "How\u0020values\u0020are\u0020written\u0020as\u0020JSON\u0020in\u0020a\u0020page\u003A\u0020without\u0020characters\u0020that\u0020HTML\u0020is\u0020made\u0020of.",
+            "url": "classes/Graphic-Data-Figure-Page.html#constant_JSON_FLAGS"
+        },                {
+            "fqsen": "\\Graphic_Data_Figure_Page\u003A\u003AMODULES",
+            "name": "MODULES",
+            "summary": "The\u0020modules\u0020that\u0020draw\u0020some\u0020kinds\u0020of\u0020Interactive\u0020figures,\u0020by\u0020the\u0020type\u0020in\ntheir\u0020saved\u0020figure.\u0020The\u0020page\u0020loads\u0020them\u0020from\u0020the\u0020plugin.",
+            "url": "classes/Graphic-Data-Figure-Page.html#constant_MODULES"
         },                {
             "fqsen": "\\Graphic_Data_GitHub_Updater",
             "name": "Graphic_Data_GitHub_Updater",
@@ -4400,136 +4470,6 @@ Search.appendIndex(
             "name": "tutorial_page_image_id",
             "summary": "Attachment\u0020ID\u0020of\u0020the\u0020image\u0020at\u0020the\u0020top\u0020of\u0020the\u0020tutorial\u0020pages.",
             "url": "classes/Graphic-Data-Tutorial-Content.html#property_tutorial_page_image_id"
-        },                {
-            "fqsen": "\\Graphic_Data_Tutorial_Figure_Preview",
-            "name": "Graphic_Data_Tutorial_Figure_Preview",
-            "summary": "Class\u0020Graphic_Data_Tutorial_Figure_Preview",
-            "url": "classes/Graphic-Data-Tutorial-Figure-Preview.html"
-        },                {
-            "fqsen": "\\Graphic_Data_Tutorial_Figure_Preview\u003A\u003Agenerate_and_save_figure_previews\u0028\u0029",
-            "name": "generate_and_save_figure_previews",
-            "summary": "Generates\u0020and\u0020saves\u0020the\u0020\u0022full_figure\u0022\u0020and\u0020\u0022figure_only\u0022\u0020standalone\u0020HTML\u0020files\nfor\u0020a\u0020figure\u0020post,\u0020and\u0020updates\u0020the\u0020associated\u0020post\u0020meta.",
-            "url": "classes/Graphic-Data-Tutorial-Figure-Preview.html#method_generate_and_save_figure_previews"
-        },                {
-            "fqsen": "\\Graphic_Data_Tutorial_Figure_Preview\u003A\u003Abuild_interactive_figure_data\u0028\u0029",
-            "name": "build_interactive_figure_data",
-            "summary": "PHP\u0020port\u0020of\u0020producePlotlyLineFigure\u0028\u0029\u0020\/\u0020producePlotlyBarFigure\u0028\u0029\u0020\u002B\u0020injectOverlays\u0028\u0029.",
-            "url": "classes/Graphic-Data-Tutorial-Figure-Preview.html#method_build_interactive_figure_data"
-        },                {
-            "fqsen": "\\Graphic_Data_Tutorial_Figure_Preview\u003A\u003Agenerate_figure_html\u0028\u0029",
-            "name": "generate_figure_html",
-            "summary": "PHP\u0020port\u0020of\u0020createFigureHtml\u0028\u0029\u0020\u0028admin\/js\/figure\u002Dhtml.js\u0029.",
-            "url": "classes/Graphic-Data-Tutorial-Figure-Preview.html#method_generate_figure_html"
-        },                {
-            "fqsen": "\\Graphic_Data_Tutorial_Figure_Preview\u003A\u003Abuild_image_figure_html\u0028\u0029",
-            "name": "build_image_figure_html",
-            "summary": "PHP\u0020port\u0020of\u0020buildImageFigureHTML\u0028\u0029\u0020\u0028Internal\/External\u0020figure\u0020types\u0029.",
-            "url": "classes/Graphic-Data-Tutorial-Figure-Preview.html#method_build_image_figure_html"
-        },                {
-            "fqsen": "\\Graphic_Data_Tutorial_Figure_Preview\u003A\u003Abuild_interactive_figure_html\u0028\u0029",
-            "name": "build_interactive_figure_html",
-            "summary": "PHP\u0020port\u0020of\u0020buildInteractiveFigureHTML\u0028\u0029.",
-            "url": "classes/Graphic-Data-Tutorial-Figure-Preview.html#method_build_interactive_figure_html"
-        },                {
-            "fqsen": "\\Graphic_Data_Tutorial_Figure_Preview\u003A\u003Abuild_code_figure_html\u0028\u0029",
-            "name": "build_code_figure_html",
-            "summary": "PHP\u0020port\u0020of\u0020buildCodeFigureHTML\u0028\u0029.",
-            "url": "classes/Graphic-Data-Tutorial-Figure-Preview.html#method_build_code_figure_html"
-        },                {
-            "fqsen": "\\Graphic_Data_Tutorial_Figure_Preview\u003A\u003Asave_figure_html_file\u0028\u0029",
-            "name": "save_figure_html_file",
-            "summary": "Writes\u0020a\u0020generated\u0020figure\u0020HTML\u0020string\u0020to\u0020disk\u0020and\u0020updates\u0020upload\u002Drelated\u0020post\u0020meta.",
-            "url": "classes/Graphic-Data-Tutorial-Figure-Preview.html#method_save_figure_html_file"
-        },                {
-            "fqsen": "\\Graphic_Data_Tutorial_Figure_Preview\u003A\u003Aescape_html\u0028\u0029",
-            "name": "escape_html",
-            "summary": "PHP\u0020port\u0020of\u0020escapeHtml\u0028\u0029.",
-            "url": "classes/Graphic-Data-Tutorial-Figure-Preview.html#method_escape_html"
-        },                {
-            "fqsen": "\\Graphic_Data_Tutorial_Figure_Preview\u003A\u003Asafe_url\u0028\u0029",
-            "name": "safe_url",
-            "summary": "PHP\u0020port\u0020of\u0020safeUrl\u0028\u0029.",
-            "url": "classes/Graphic-Data-Tutorial-Figure-Preview.html#method_safe_url"
-        },                {
-            "fqsen": "\\Graphic_Data_Tutorial_Figure_Preview\u003A\u003Asafe_image_url\u0028\u0029",
-            "name": "safe_image_url",
-            "summary": "PHP\u0020port\u0020of\u0020safeImageUrl\u0028\u0029.",
-            "url": "classes/Graphic-Data-Tutorial-Figure-Preview.html#method_safe_image_url"
-        },                {
-            "fqsen": "\\Graphic_Data_Tutorial_Figure_Preview\u003A\u003Aserialize_for_script\u0028\u0029",
-            "name": "serialize_for_script",
-            "summary": "PHP\u0020port\u0020of\u0020serializeForScript\u0028\u0029.",
-            "url": "classes/Graphic-Data-Tutorial-Figure-Preview.html#method_serialize_for_script"
-        },                {
-            "fqsen": "\\Graphic_Data_Tutorial_Figure_Preview\u003A\u003Abuild_information_link\u0028\u0029",
-            "name": "build_information_link",
-            "summary": "PHP\u0020port\u0020of\u0020buildInformationLink\u0028\u0029.",
-            "url": "classes/Graphic-Data-Tutorial-Figure-Preview.html#method_build_information_link"
-        },                {
-            "fqsen": "\\Graphic_Data_Tutorial_Figure_Preview\u003A\u003Aget_info_value\u0028\u0029",
-            "name": "get_info_value",
-            "summary": "PHP\u0020port\u0020of\u0020getInfoValue\u0028\u0029.\u0020Returns\u0020the\u0020first\u0020populated\u0020property\u0020found\u0020in\u0020\u0024info_obj.",
-            "url": "classes/Graphic-Data-Tutorial-Figure-Preview.html#method_get_info_value"
-        },                {
-            "fqsen": "\\Graphic_Data_Tutorial_Figure_Preview\u003A\u003Aflatten_interactive_arguments\u0028\u0029",
-            "name": "flatten_interactive_arguments",
-            "summary": "Flattens\u0020figure_interactive_arguments\u0027\u0020\u005B\u005Bkey,\u0020value\u005D,\u0020...\u005D\u0020pairs\u0020into\u0020an\u0020assoc\u0020array,\nmatching\u0020JS\u0027s\u0020Object.fromEntries\u0028JSON.parse\u0028interactive_arguments\u0029\u0029.",
-            "url": "classes/Graphic-Data-Tutorial-Figure-Preview.html#method_flatten_interactive_arguments"
-        },                {
-            "fqsen": "\\Graphic_Data_Tutorial_Figure_Preview\u003A\u003Adefault_plotly_config\u0028\u0029",
-            "name": "default_plotly_config",
-            "summary": "Default\u0020Plotly\u0020config\u0020object,\u0020identical\u0020for\u0020line\u0020and\u0020bar\u0020charts.",
-            "url": "classes/Graphic-Data-Tutorial-Figure-Preview.html#method_default_plotly_config"
-        },                {
-            "fqsen": "\\Graphic_Data_Tutorial_Figure_Preview\u003A\u003Abuild_line_chart_traces_and_layout\u0028\u0029",
-            "name": "build_line_chart_traces_and_layout",
-            "summary": "PHP\u0020port\u0020of\u0020producePlotlyLineFigure\u0028\u0029\u0027s\u0020trace\/layout\u0020construction.",
-            "url": "classes/Graphic-Data-Tutorial-Figure-Preview.html#method_build_line_chart_traces_and_layout"
-        },                {
-            "fqsen": "\\Graphic_Data_Tutorial_Figure_Preview\u003A\u003Abuild_bar_chart_traces_and_layout\u0028\u0029",
-            "name": "build_bar_chart_traces_and_layout",
-            "summary": "PHP\u0020port\u0020of\u0020producePlotlyBarFigure\u0028\u0029\u0027s\u0020trace\/layout\u0020construction.",
-            "url": "classes/Graphic-Data-Tutorial-Figure-Preview.html#method_build_bar_chart_traces_and_layout"
-        },                {
-            "fqsen": "\\Graphic_Data_Tutorial_Figure_Preview\u003A\u003Ainject_overlays\u0028\u0029",
-            "name": "inject_overlays",
-            "summary": "PHP\u0020port\u0020of\u0020injectOverlays\u0028\u0029.\u0020Mutates\u0020\u0024layout\u0020by\u0020reference\u0020\u0028axis\u0020types,\u0020shapes\u0029\u0020and\nreturns\u0020the\u0020overlay\u0020traces\u0020array\u0020\u0028evaluation\u002Dperiod\u0020shading,\u0020event\u002Dmarker\u0020lines\u0029.",
-            "url": "classes/Graphic-Data-Tutorial-Figure-Preview.html#method_inject_overlays"
-        },                {
-            "fqsen": "\\Graphic_Data_Tutorial_Figure_Preview\u003A\u003Acompute_standard_deviation\u0028\u0029",
-            "name": "compute_standard_deviation",
-            "summary": "PHP\u0020port\u0020of\u0020computeStandardDeviation\u0028\u0029.",
-            "url": "classes/Graphic-Data-Tutorial-Figure-Preview.html#method_compute_standard_deviation"
-        },                {
-            "fqsen": "\\Graphic_Data_Tutorial_Figure_Preview\u003A\u003Acompute_percentile\u0028\u0029",
-            "name": "compute_percentile",
-            "summary": "PHP\u0020port\u0020of\u0020computePercentile\u0028\u0029.",
-            "url": "classes/Graphic-Data-Tutorial-Figure-Preview.html#method_compute_percentile"
-        },                {
-            "fqsen": "\\Graphic_Data_Tutorial_Figure_Preview\u003A\u003Amean_treating_na_as_zero\u0028\u0029",
-            "name": "mean_treating_na_as_zero",
-            "summary": "Mean\u0020of\u0020\u0024values,\u0020treating\u0020null\/\u0027\u0027\/case\u002Dinsensitive\u002D\u0022NA\u0022\/non\u002Dnumeric\u0020entries\u0020as\u00200\u0020in\u0020the\nnumerator\u0020while\u0020excluding\u0020only\u0020null\u0020and\u0020the\u0020exact\u0020literal\u0020\u0022NA\u0022\u0020from\u0020the\u0020denominator.",
-            "url": "classes/Graphic-Data-Tutorial-Figure-Preview.html#method_mean_treating_na_as_zero"
-        },                {
-            "fqsen": "\\Graphic_Data_Tutorial_Figure_Preview\u003A\u003Afilter_out_empty_string\u0028\u0029",
-            "name": "filter_out_empty_string",
-            "summary": "PHP\u0020port\u0020of\u0020the\u0020repeated\u0020\u0060.filter\u0028item\u0020\u003D\u003E\u0020item\u0020\u0021\u003D\u003D\u0020\u0022\u0022\u0029\u0060\u0020pattern.",
-            "url": "classes/Graphic-Data-Tutorial-Figure-Preview.html#method_filter_out_empty_string"
-        },                {
-            "fqsen": "\\Graphic_Data_Tutorial_Figure_Preview\u003A\u003Alighten_color\u0028\u0029",
-            "name": "lighten_color",
-            "summary": "PHP\u0020port\u0020of\u0020the\u0020\u0060lightenColor\u0028\u0029\u0060\u0020helper\u0020in\u0020plotly\u002Dbar.js.",
-            "url": "classes/Graphic-Data-Tutorial-Figure-Preview.html#method_lighten_color"
-        },                {
-            "fqsen": "\\Graphic_Data_Tutorial_Figure_Preview\u003A\u003Ajs_parse_float\u0028\u0029",
-            "name": "js_parse_float",
-            "summary": "Approximates\u0020JS\u0027s\u0020parseFloat\u0028\u0029\u003A\u0020parses\u0020a\u0020leading\u0020numeric\u0020portion\u0020of\u0020a\u0020string,\u0020or\u0020returns\nnull\u0020\u0028JSON.stringify\u0028NaN\u0029\u0020serializes\u0020to\u0020null\u0020in\u0020JS,\u0020so\u0020null\u0020is\u0020the\u0020faithful\u0020equivalent\u0029.",
-            "url": "classes/Graphic-Data-Tutorial-Figure-Preview.html#method_js_parse_float"
-        },                {
-            "fqsen": "\\Graphic_Data_Tutorial_Figure_Preview\u003A\u003Ajs_parse_int\u0028\u0029",
-            "name": "js_parse_int",
-            "summary": "Approximates\u0020JS\u0027s\u0020parseInt\u0028value,\u002010\u0029.\u0020Returns\u0020null\u0020\u0028JSON\u002Dequivalent\u0020of\u0020NaN\u0029\u0020when\u0020the\nvalue\u0020has\u0020no\u0020leading\u0020integer\u0020portion.",
-            "url": "classes/Graphic-Data-Tutorial-Figure-Preview.html#method_js_parse_int"
         },                {
             "fqsen": "\\Graphic_Data_Plugin",
             "name": "Graphic_Data_Plugin",

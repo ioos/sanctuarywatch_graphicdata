@@ -123,6 +123,11 @@
                             </a>
                         </li>
                                             <li>
+                            <a href="classes/Graphic-Data-Figure-Page.html" class="">
+                                <span class="gd-kind -class" aria-hidden="true">C</span><span>Graphic_<wbr>Data_<wbr>Figure_<wbr>Page</span>
+                            </a>
+                        </li>
+                                            <li>
                             <a href="classes/Graphic-Data-GitHub-Updater.html" class="">
                                 <span class="gd-kind -class" aria-hidden="true">C</span><span>Graphic_<wbr>Data_<wbr>GitHub_<wbr>Updater</span>
                             </a>
@@ -248,11 +253,6 @@
                             </a>
                         </li>
                                             <li>
-                            <a href="classes/Graphic-Data-Tutorial-Figure-Preview.html" class="">
-                                <span class="gd-kind -class" aria-hidden="true">C</span><span>Graphic_<wbr>Data_<wbr>Tutorial_<wbr>Figure_<wbr>Preview</span>
-                            </a>
-                        </li>
-                                            <li>
                             <a href="classes/Graphic-Data-Utility.html" class="">
                                 <span class="gd-kind -class" aria-hidden="true">C</span><span>Graphic_<wbr>Data_<wbr>Utility</span>
                             </a>
@@ -309,16 +309,21 @@
     </ul>
 
     <article class="phpdocumentor-element -file">
-        <h2 class="phpdocumentor-content__title">admin-tutorial-figure-preview.php</h2>
+        <h2 class="phpdocumentor-content__title">class-figure-page.php</h2>
 
-            <p class="phpdocumentor-summary">Generates standalone figure preview HTML files for programmatically-created figures.</p>
+            <p class="phpdocumentor-summary">A figure&#039;s own page.</p>
 
         
-            <section class="phpdocumentor-description"><p>This is a PHP port of the client-side generator (createFigureHtml in
-admin/js/figure-html.js, saveHtmlToServer in admin/js/admin-preview-buttons.js) and the Plotly trace builders in
-includes/figures/js/interactive/plotly-timeseries-line.js and plotly-bar.js. It exists
-because create_tutorial_figures() creates &quot;figure&quot; posts with pure server-side PHP (no
-browser present), so the normal browser-driven HTML-generation flow never runs for them.</p>
+            <section class="phpdocumentor-description"><p>Every published Figure has two pages in wp-content/data/figure_&lt;ID&gt;/, which are
+opened directly or shown in an iframe on other sites: figure-&lt;ID&gt;.html, with its
+title, links and captions, and figure-&lt;ID&gt;_figure_only.html. The server writes
+them from the Figure's saved, cleaned fields (see Graphic_Data_Figure_Html_Rebuild
+for when). Browsers never send a page: whoever could upload one could put any
+script on the site's own address.</p>
+<p>What people enter goes into the page as escaped text, as captions cleaned with
+wp_kses_post(), or as JSON that includes/figures/page/src/index.js draws the
+figure from. The code of a Code figure is part of that JSON; only administrators
+can enter it.</p>
 </section>
 
         
@@ -327,7 +332,7 @@ browser present), so the normal browser-driven HTML-generation flow never runs f
         
 <h3 id="toc">
     Table of Contents
-    <a href="files/plugins-graphic-data-plugin-includes-admin-tutorial-figure-preview.html#toc" class="headerlink"><i class="fas fa-link"></i></a>
+    <a href="files/plugins-graphic-data-plugin-admin-class-figure-page.html#toc" class="headerlink"><i class="fas fa-link"></i></a>
 
 </h3>
 
@@ -336,11 +341,11 @@ browser present), so the normal browser-driven HTML-generation flow never runs f
 
     <h4 id="toc-classes">
         Classes
-        <a href="files/plugins-graphic-data-plugin-includes-admin-tutorial-figure-preview.html#toc-classes" class="headerlink"><i class="fas fa-link"></i></a>
+        <a href="files/plugins-graphic-data-plugin-admin-class-figure-page.html#toc-classes" class="headerlink"><i class="fas fa-link"></i></a>
 
     </h4>
     <dl class="phpdocumentor-table-of-contents">
-                    <dt class="phpdocumentor-table-of-contents__entry -class"><a href="classes/Graphic-Data-Tutorial-Figure-Preview.html"><abbr title="\Graphic_Data_Tutorial_Figure_Preview">Graphic_Data_Tutorial_Figure_Preview</abbr></a></dt><dd>Class Graphic_Data_Tutorial_Figure_Preview</dd>    </dl>
+                    <dt class="phpdocumentor-table-of-contents__entry -class"><a href="classes/Graphic-Data-Figure-Page.html"><abbr title="\Graphic_Data_Figure_Page">Graphic_Data_Figure_Page</abbr></a></dt><dd>Class Graphic_Data_Figure_Page.</dd>    </dl>
 
 
 
@@ -365,7 +370,7 @@ browser present), so the normal browser-driven HTML-generation flow never runs f
             <li class="phpdocumentor-on-this-page-section__title">Table Of Contents</li>
             <li>
                 <ul class="phpdocumentor-list -clean">
-                                                                                                        <li><a href="files/plugins-graphic-data-plugin-includes-admin-tutorial-figure-preview.html#toc-classes">Classes</a></li>
+                                                                                                        <li><a href="files/plugins-graphic-data-plugin-admin-class-figure-page.html#toc-classes">Classes</a></li>
                                                                                                                     </ul>
             </li>
 
@@ -387,7 +392,7 @@ browser present), so the normal browser-driven HTML-generation flow never runs f
     </section>
 </section>
         </div>
-        <a href="files/plugins-graphic-data-plugin-includes-admin-tutorial-figure-preview.html#top" class="phpdocumentor-back-to-top"><i class="fas fa-chevron-circle-up"></i></a>
+        <a href="files/plugins-graphic-data-plugin-admin-class-figure-page.html#top" class="phpdocumentor-back-to-top"><i class="fas fa-chevron-circle-up"></i></a>
 
     </main>
 
