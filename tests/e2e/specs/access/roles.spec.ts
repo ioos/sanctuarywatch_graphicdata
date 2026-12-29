@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test';
+import { clickSave } from '../../fixtures/edit-form';
 import { test, expect } from '../../fixtures/playground';
 import { isRefused, signIn } from '../../fixtures/actions';
 import { isListed } from '../../fixtures/files';
@@ -165,7 +166,7 @@ test.describe('an Author working in their own instance', () => {
     /** Send the edit form and wait for the edit screen to come back. */
     async function save(page: Page) {
         await settle(page);
-        await page.locator('#publish').click();
+        await clickSave(page);
         await page.waitForURL(/post\.php\?post=\d+.*action=edit/, { timeout: 60_000 });
     }
 

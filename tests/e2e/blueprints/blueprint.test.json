@@ -46,7 +46,7 @@
     {
       "step": "writeFile",
       "path": "/wordpress/wp-content/mu-plugins/gd-playground-overrides.php",
-      "data": "<?php\nadd_filter('graphic_data_skip_url_accessibility_check', '__return_true');\n"
+      "data": "<?php\nadd_filter('graphic_data_skip_url_accessibility_check', '__return_true');\n// GitHub refuses addresses that ask too often, and its own test computers share theirs. A test that needs\n// another answer gives it with answerRequests().\nadd_filter('pre_http_request', function ($answered, $args, $url) {\n    if ('api.github.com' !== wp_parse_url($url, PHP_URL_HOST)) return $answered;\n    $release = array('tag_name' => 'v0.0.1', 'published_at' => '2026-01-01T00:00:00Z', 'body' => '', 'html_url' => 'https://github.com/', 'zipball_url' => '', 'assets' => array());\n    return array('headers' => array(), 'body' => wp_json_encode(array($release)), 'response' => array('code' => 200, 'message' => ''), 'cookies' => array(), 'filename' => null);\n}, 5, 3);\n"
     },
     {
       "step": "setSiteOptions",

@@ -17,7 +17,7 @@ const METADATA: Answer = { url: '#/properties/123456/metadata$#', body: { dimens
 const REPORT = '#/properties/123456:runReport$#';
 
 const open = (page: Page) => page.goto('/wp-admin/admin.php?page=graphic-data-site-analytics');
-const notice = (page: Page) => page.locator('.gd-analytics > .notice');
+const notice = (page: Page) => page.locator('.gd-analytics').locator('> .notice-success, > .notice-error');
 
 test('without a connection, it explains the setup and shows no reports', async ({ adminPage: page }) => {
     await open(page);

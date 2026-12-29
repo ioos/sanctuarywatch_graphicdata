@@ -1,3 +1,4 @@
+import { clickSave } from '../../fixtures/edit-form';
 import { test, expect } from '../../fixtures/playground';
 
 /**
@@ -171,7 +172,7 @@ test.describe('Modal admin: edit form full flow', () => {
         expect(taglineContent).toBe('Ipsum lorem');
 
         // Step 9: save the post.
-        await adminPage.locator('#publish').click();
+        await clickSave(adminPage);
 
         await adminPage.waitForURL(/post\.php\?post=\d+.*action=edit/, { timeout: 30_000 });
 

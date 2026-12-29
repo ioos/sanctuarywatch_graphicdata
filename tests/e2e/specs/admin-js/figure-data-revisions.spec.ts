@@ -1,3 +1,4 @@
+import { clickSave } from '../../fixtures/edit-form';
 import { test, expect } from '../../fixtures/playground';
 
 /**
@@ -42,7 +43,7 @@ test.describe('Revisions: Figure data files', () => {
         const saveWith = async (selector: string) => {
             await adminPage.waitForLoadState('networkidle');
             const loaded = adminPage.waitForEvent('load', { timeout: 90_000 });
-            await adminPage.locator(selector).click();
+            await (selector === '#publish' ? clickSave(adminPage) : adminPage.locator(selector).click());
             await loaded;
             await adminPage.waitForLoadState('networkidle');
             await expect(adminPage.locator('body')).not.toContainText('Fatal error');

@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { EditForm } from '../../fixtures/edit-form';
+import { clickSave, EditForm } from '../../fixtures/edit-form';
 import { test, expect } from '../../fixtures/playground';
 import { settle } from '../../fixtures/scene-page';
 
@@ -50,7 +50,7 @@ async function readTagline(page: Page): Promise<string> {
  */
 async function update(page: Page) {
     await page.waitForLoadState('networkidle');
-    await page.locator('#publish').click();
+    await clickSave(page);
     await page.waitForURL(/post\.php\?post=\d+.*action=edit/, { timeout: 30_000 });
     await expect(page.locator('body')).not.toContainText('Fatal error');
     await expect(page.locator('body')).toContainText('updated');

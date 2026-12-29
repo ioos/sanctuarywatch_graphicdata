@@ -76,6 +76,27 @@ export const restorePost = (php: Php, id: number): Promise<unknown> =>
         $wpdb->query("DELETE FROM $wpdb->options WHERE option_name LIKE '%transient%user%'");
         wp_cache_flush();`);
 
+/**
+ * Click Save, and wait until the page that follows starts to load. WordPress
+ * ignores the click while it saves a draft by itself, as it does soon after a
+ * new title. That can start at any moment, so the button is looked at and
+ * clicked in one go.
+ */
+export async function clickSave(page: Page): Promise<void> {
+    const button = page.locator('#publish');
+    await button.click({ trial: true });
+    const click = (el: HTMLElement) => {
+        if (el.classList.contains('disabled')) return false;
+        el.click();
+        return true;
+    };
+    await Promise.all([
+        // The address can stay the same, so waiting for that isn't enough.
+        page.waitForEvent('framenavigated', { predicate: (frame) => frame === page.mainFrame(), timeout: 60_000 }),
+        expect.poll(() => button.evaluate(click), 'Save can be clicked').toBe(true),
+    ]);
+}
+
 /** The edit screen of an Instance, Scene, Modal, Figure or About page, used as an editor does. */
 export class EditForm {
     private readonly pending = new Set<Request>();
@@ -198,9 +219,7 @@ export class EditForm {
 
     /** Click Save, and read what the edit screen says afterwards. */
     async save(): Promise<Messages> {
-        // WordPress saves a draft of a new title, and takes no click until it has.
-        await expect(this.page.locator('#publish')).not.toHaveClass(/disabled/);
-        await this.saving(() => this.page.locator('#publish').click());
+        await this.saving(() => clickSave(this.page));
         return this.messages();
     }
 

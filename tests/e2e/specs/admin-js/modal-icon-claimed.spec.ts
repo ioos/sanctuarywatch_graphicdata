@@ -1,3 +1,4 @@
+import { clickSave } from '../../fixtures/edit-form';
 import { test, expect } from '../../fixtures/playground';
 
 /**
@@ -30,7 +31,7 @@ test.describe('Modal: icon already claimed', () => {
             await icons.selectOption(icon);
             await adminPage.waitForLoadState('networkidle');
             const loaded = adminPage.waitForEvent('load', { timeout: 60_000 });
-            await adminPage.locator('#publish').click();
+            await clickSave(adminPage);
             await loaded;
             await adminPage.waitForLoadState('networkidle');
             await expect(adminPage.locator('body')).toContainText(/Modal created or updated/i);

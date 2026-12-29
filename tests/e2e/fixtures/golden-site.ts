@@ -276,6 +276,8 @@ async function serve(dir: string, port: number, options: Record<string, unknown>
         ],
         ...options,
     });
+    // By default, connections close after a few unused seconds. A test that uses one just then fails with ECONNRESET.
+    cli.server.keepAliveTimeout = 3_600_000;
     const log = path.join(dir, 'wp-content', PHP_ERROR_LOG);
     let read = 0;
     return {
