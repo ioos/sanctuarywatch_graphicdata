@@ -11,7 +11,7 @@ Written 24 December 2026, sections 1 and 2 updated 27 December, for a Claude ses
 
 1. [Fixes the tests themselves need](#1-fixes-the-tests-need), for the nightly run on GitHub
 2. [Parts that have never run on GitHub](#2-not-yet-proven-on-github)
-3. [45 open bugs in the plugin and theme](#3-bugs-to-fix)
+3. [44 open bugs in the plugin and theme](#3-bugs-to-fix)
 4. [Phase 5](#4-phase-5-comparing-pictures), comparing pictures, and [smaller things](#5-other-work-if-the-owner-wants-it)
 
 ## First, on another computer
@@ -52,6 +52,8 @@ Written 24 December 2026, sections 1 and 2 updated 27 December, for a Claude ses
 **T10 is corrected** (27 December), not proven on GitHub, as it was chance: a test site got port 10080, which browsers refuse to open (`ERR_UNSAFE_PORT`). `getFreePort()` now skips it. It is the only such port in its range.
 
 **T11 is corrected** (29 December), not proven on GitHub yet. In the night of 28 December one job (PHP 8.3, part 3) stopped with "fetch failed" before its first test: a download for the test site failed. Such downloads are now tried again (`fixtures/downloads.ts`), and GitHub keeps WordPress for a week. That has to be done to `fetch` itself: Playground remembers failed requests, so building the site again doesn't help.
+
+**T12 is corrected** (29 December), not proven on GitHub yet. `forms/effects.spec.ts` left a figure's edit screen while its preview was loading: "Failed to fetch". `settle()` used Playwright's `networkidle`, which comes only once per opened page, so after that it didn't wait at all. It now counts the requests of each page itself (`fixtures/loading.ts`). **To wait for what a click loads, use `settle()`, not `waitForLoadState('networkidle')`.** Some specs in `admin-js`, `access` and `frontend` still call that directly; look there first if one fails by chance.
 
 **Part 1 is split in two** (29 December). It took 70 of the 75 minutes allowed, that same night, on the newest WordPress. Content Transfer and the crawls are now part 1, and the rest is shared by parts 2 to 6. If a part comes near the limit again, look at the "Slow Test" warnings of the run, which list no more than five files per job.
 

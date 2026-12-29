@@ -3,5 +3,5 @@
 		'wp-api-fetch',
 		'wp-i18n'
 	),
-	'version' => 'a3d55ea41dab3e751131'
+	'version' => '598702824ec5ab4191a9'
 );

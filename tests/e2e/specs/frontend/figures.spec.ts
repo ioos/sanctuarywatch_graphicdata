@@ -252,7 +252,7 @@ test('the bar above a figure and its captions', async ({ scene, tutorial }) => {
         await expect(link).toHaveText(/\w/);
     }
     await expect(first.locator('.figure-info-data')).toHaveCount(1);
-    await expect(first.locator('p.caption')).toContainText('Within Graphic Data, Modals contain Figures');
+    await expect(first.locator('.caption')).toContainText('Within Graphic Data, Modals contain Figures');
     const more = first.locator('details', { hasText: 'More Details' });
     const long = more.getByText('In addition to a shorter caption');
     await expect(long).toBeHidden();

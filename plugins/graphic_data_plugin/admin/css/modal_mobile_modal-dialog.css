@@ -244,12 +244,12 @@ summary {
   margin-bottom: 4%;
 }
 
-details > p {
+.figure-caption-long {
 	padding-left: 4%;
 
 }
 
-details > p > p {
+.figure-caption-long > p {
   font-size: 1.1rem !important;
 }
 
@@ -299,7 +299,7 @@ iframe{
   margin-bottom: 4%;
 }
 
-.graphic-data-figure-display details > p {
+.graphic-data-figure-display .figure-caption-long {
   padding-left: 4%;
 }
 

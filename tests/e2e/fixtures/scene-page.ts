@@ -1,4 +1,5 @@
 import { expect, type Locator, type Page } from '@playwright/test';
+import { finishedLoading } from './loading';
 
 /** Layouts of a scene, which depend on touch and the user agent (TEST-PLAN.md, section 3). */
 export type Layout = 'desktop' | 'phone' | 'tablet';
@@ -144,7 +145,7 @@ export async function toggleAccordion(button: Locator): Promise<void> {
  * Some screens never quite stop: those get a few seconds.
  */
 export async function settle(page: Page): Promise<void> {
-    await page.waitForLoadState('networkidle', { timeout: 8_000 }).catch(() => {});
+    await finishedLoading(page, 8_000);
 }
 
 /** A page must fit the window: visitors should never have to scroll sideways. */

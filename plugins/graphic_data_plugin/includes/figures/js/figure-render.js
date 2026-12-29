@@ -1318,8 +1318,8 @@ export async function renderTabInfo(tabContentElement, tabContentContainer, info
         }
     }
   
-    //CREATE PARAGRAPH ELEMENT UNDER "myTabContent" > div class="figure"
-    const caption = document.createElement('p');
+    // The captions hold paragraphs, so their boxes can't be paragraphs too.
+    const caption = document.createElement('div');
     caption.classList.add('caption');
     caption.innerHTML = editorTextToHtml(info_obj['shortCaption']);
 
@@ -1347,7 +1347,8 @@ export async function renderTabInfo(tabContentElement, tabContentContainer, info
     }
     summary.textContent = 'More Details...';
 
-    let longCaption = document.createElement("p");
+    let longCaption = document.createElement("div");
+    longCaption.classList.add('figure-caption-long');
     longCaption.innerHTML = editorTextToHtml(info_obj['longCaption']);
     if (info_obj['longCaption'] != ''){
         details.appendChild(summary);

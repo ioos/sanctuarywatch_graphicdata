@@ -151,7 +151,8 @@ export async function makeTitle() {
 			);
 		}
 
-		const titleTagline = document.createElement('p');
+		const titleTagline = document.createElement('div');
+		titleTagline.classList.add('scene-tagline');
 		titleTagline.innerHTML = tagline;
 		if (isMobile()) {
 			const item = createAccordionItem(

@@ -71,7 +71,7 @@
   min-width: 0 !important; /* critical: prevents pushing/right drift */
 }
 
-#entire_thing #title-container .row > .col-md-10 > p{
+#entire_thing #title-container .row > .col-md-10 > .scene-tagline{
   font-size: 15px !important;
   line-height: 1.5;
   font-weight: 400;

@@ -394,7 +394,7 @@
 	font-size: 1.1rem !important;
 }
 
-:where(.modal-content) details > p > p {
+:where(.modal-content) .figure-caption-long > p {
   font-size: 1.1rem !important;
 }
 
@@ -536,7 +536,7 @@ dialog.graphic-data-scene-root-modal .graphic-data-modal-accordion {
 }
 
 .graphic-data-figure-display .caption > p,
-.graphic-data-figure-display details > p > p {
+.graphic-data-figure-display .figure-caption-long > p {
   font-size: 1.1rem !important;
 }
 

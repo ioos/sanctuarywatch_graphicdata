@@ -1,5 +1,6 @@
 import { test as base, expect, type Browser, type BrowserContextOptions, type Page } from '@playwright/test';
 import { openSites, startSite, type PlaygroundSite } from './golden-site';
+import { trackLoading } from './loading';
 import { useSavedNetwork } from './network';
 import { ScenePage, type Layout } from './scene-page';
 
@@ -58,6 +59,7 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
             const newContext = browser.newContext.bind(browser);
             browser.newContext = async (options?: BrowserContextOptions) => {
                 const context = await newContext(options);
+                trackLoading(context);
                 await useSavedNetwork(context);
                 return context;
             };
