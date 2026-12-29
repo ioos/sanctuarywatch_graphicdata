@@ -1,117 +1,140 @@
-=== Plugin Name ===
-Contributors:
-    Lead Developer - Jai Ranganathan - https://github.com/superjai
-    Developer - Robert (Robbie) Carroll - https://github.com/robbiecarroll or robbiecarroll.com
-    Developer - Skanda Vasishta - https://github.com/skanda-vasishta
-Donate link: https://www.noaa.gov
-Tags: comments, spam
-Requires at least: 3.0.1
-Tested up to: 3.4
-Stable tag: 4.3
-License: GPLv2 or later
-License URI: http://www.gnu.org/licenses/gpl-2.0.html
+=== Graphic Data Plugin ===
+Contributors: superjai, robbiecarroll, skanda-vasishta
+Tags: data visualization, charts, maps, infographic, svg
+Requires at least: 6.8
+Tested up to: 7.2
+Requires PHP: 7.4
+Stable tag: 1.11.0
+License: MIT
+License URI: https://opensource.org/license/mit
 
-Here is a short description of the plugin.  This should be no more than 150 characters.  No markup here.
+Combine artwork with data: clickable illustrations that open windows of interactive charts, maps, tables and images. No coding needed.
 
 == Description ==
 
-This is the long description.  No limit, and you can use Markdown (as well as in the following sections).
+Graphic Data turns a WordPress site into a place to explore data. Visitors click through illustrated scenes, open windows of charts, maps and tables, and share or embed what they find. Editors build all of it from forms in the WordPress dashboard, without writing code.
 
-For backwards compatibility, if this section is missing, the full length of the short description will be used, and
-Markdown parsed.
+It is open source, and made for small-yet-mighty organizations that have big website ambitions but not necessarily big website capacity. It powers [Sanctuary Watch](https://sanctuarywatch.ioos.us/), which reports conditions for the National Marine Sanctuary System.
 
-A few notes about the sections above:
+[Try the demo](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/ioos/sanctuarywatch_graphicdata/refs/heads/main/blueprint.json) in your browser, with nothing to install, or [read the documentation](https://ioos.github.io/sanctuarywatch_graphicdata/).
 
-*   "Contributors" is a comma separated list of wp.org/wp-plugins.org usernames
-*   "Tags" is a comma separated list of tags that apply to the plugin
-*   "Requires at least" is the lowest version that the plugin will work on
-*   "Tested up to" is the highest version that you've *successfully used to test the plugin*. Note that it might work on
-higher versions... this is just the highest one you've verified.
-*   Stable tag should indicate the Subversion "tag" of the latest stable version, or "trunk," if you use `/trunk/` for
-stable.
+= What you can build =
 
-    Note that the `readme.txt` of the stable tag is the one that is considered the defining one for the plugin, so
-if the `/trunk/readme.txt` file says that the stable tag is `4.3`, then it is `/tags/4.3/readme.txt` that'll be used
-for displaying information about the plugin.  In this situation, the only thing considered from the trunk `readme.txt`
-is the stable tag pointer.  Thus, if you develop in trunk, you can update the trunk `readme.txt` to reflect changes in
-your in-development version, without having that information incorrectly disclosed about the current stable version
-that lacks those changes -- as long as the trunk's `readme.txt` points to the correct stable tag.
+* **Scenes:** pages built around an SVG illustration. Each labeled icon in it opens a window of figures, another scene, a page or another website.
+* **Modal windows:** an introduction, lists of links and up to six topic tabs of figures.
+* **Bar charts, time series, line charts and scatter plots,** made from your data files.
+* **Tables** that visitors can sort, filter and download.
+* **Maps** with layers that visitors can turn on and off.
+* **Image carousels and image comparison sliders.**
+* **Images** from the Media Library or another website.
+* **Code figures** for anything else, such as a video. Only administrators can write their code.
 
-    If no stable tag is provided, it is assumed that trunk is stable, but you should specify "trunk" if that's where
-you put the stable version, in order to eliminate any doubt.
+Charts and tables are made from CSV or JSON files, and maps from GeoJSON files.
+
+= Sharing =
+
+* Every published figure has a short link and two embed codes, for use on other websites.
+* Four blocks place a figure, modal, scene or instance in any WordPress page or post.
+* Figure Reports collect figures and their captions in a Word-compatible document or a PowerPoint file.
+
+= Tools =
+
+* **Content Transfer** moves content between sites, and creates or updates many items from spreadsheets. An import can be undone.
+* **Revisions** compare and restore earlier versions, including the data file that a figure used.
+* **Site Checker** finds broken links, images without alternative text and missing content.
+* **Site Analytics** shows which scenes, modals and figures visitors use, from your Google Analytics data.
+* **Search** looks through the text of all scenes, modals and figures.
+* **Permissions** use the standard WordPress roles. Authors only work on the instances assigned to them.
+
+= How content is organized =
+
+Instance Type > Instance > Scene > Modal > Figure. An instance is a self-contained section of the site, such as one sanctuary or one project. See [How Graphic Data is organized](https://ioos.github.io/sanctuarywatch_graphicdata/concepts/).
 
 == Installation ==
 
-This section describes how to install the plugin and get it working.
+You need WordPress 6.8 or later, PHP 7.4 or later (8.2 or later is recommended), and the free [SVG Support](https://wordpress.org/plugins/svg-support/) plugin. Graphic Data isn't in the WordPress.org plugin directory; it is distributed from GitHub.
 
-e.g.
+1. Download `graphic_data_plugin.zip` and `graphic_data_theme.zip` from the [latest release](https://github.com/ioos/sanctuarywatch_graphicdata/releases/latest).
+2. In WordPress, go to **Plugins > Add Plugin > Upload Plugin**, choose `graphic_data_plugin.zip` and select **Install Now**.
+3. Install and activate SVG Support when WordPress asks for it, then activate **Graphic Data Plugin**.
+4. Go to **Appearance > Themes > Add Theme > Upload Theme**, choose `graphic_data_theme.zip`, install it and activate it.
+5. Go to **Graphic Data > Settings** to set up the front page and footer.
 
-1. Upload `graphic_data_plugin.php` to the `/wp-content/plugins/` directory
-1. Activate the plugin through the 'Plugins' menu in WordPress
-1. Place `<?php do_action('plugin_name_hook'); ?>` in your templates
+To see an example of everything, install the tutorial content from **Graphic Data > Settings > Tutorial**. It can be removed from the same place.
+
+The [installation guide](https://ioos.github.io/sanctuarywatch_graphicdata/installation/) has more detail.
 
 == Frequently Asked Questions ==
 
-= A question that someone might have =
+= Do I need the Graphic Data theme? =
 
-An answer to that question.
+It is recommended. The plugin also works with other themes, where you can place figures, modals and scenes in pages with its blocks. Without the Graphic Data theme there are no scene pages and no tiles on the front page.
 
-= What about foo bar? =
+= How do I get updates? =
 
-Answer to foo bar dilemma.
+The plugin checks GitHub for new releases. Updates to the plugin and theme then appear under **Dashboard > Updates**, like any other.
 
-== Screenshots ==
+= How do I make the illustration for a scene? =
 
-1. This screen shot description corresponds to screenshot-1.(png|jpg|jpeg|gif). Note that the screenshot is taken from
-the /assets directory or the directory that contains the stable readme.txt (tags or trunk). Screenshots in the /assets
-directory take precedence. For example, `/assets/screenshot-1.png` would win over `/tags/4.3/screenshot-1.png`
-(or jpg, jpeg, gif).
-2. This is the second screen shot
+Draw it in Adobe Illustrator or Inkscape, and name the parts that visitors can click. See [Creating SVG illustrations](https://ioos.github.io/sanctuarywatch_graphicdata/creating_svg_files/).
+
+= Do embedded figures update when I change them? =
+
+Yes. Saving a figure also updates it on the websites that embed it.
+
+= What happens to my content if I remove the plugin? =
+
+When you deactivate the plugin, it asks whether to permanently delete its data and images if the plugin is later deleted. Deactivating alone deletes nothing. To keep a copy, export your content with Content Transfer first.
+
+= Where can I ask a question or report a problem? =
+
+Open an issue on [GitHub](https://github.com/ioos/sanctuarywatch_graphicdata/issues).
+
+== External services ==
+
+The plugin uses these services. When a browser loads a file from one of them, that service receives the visitor's IP address and browser details, as with any website.
+
+* **Plotly** (cdn.plot.ly): the library that draws charts, loaded on pages with a chart.
+* **jsDelivr** (cdn.jsdelivr.net): the libraries for tables (Tabulator), maps (Leaflet), scenes and modals placed with blocks (Bootstrap), and tools in the admin area.
+* **Esri** (server.arcgisonline.com) and **USGS** (basemap.nationalmap.gov): the background of maps, depending on the base map chosen.
+* **cdnjs** (cdnjs.cloudflare.com): icons in the admin area.
+* **GitHub** (api.github.com): asked by your server whether there is a new release.
+* **Google Analytics Data API** (googleapis.com): asked by your server for the figures in Site Analytics, only if an administrator connects it.
+
+Figures can load more from other websites, such as external images and whatever a Code figure contains. The tutorial content includes code that loads a font from Google Fonts.
 
 == Changelog ==
 
-= 1.0 =
-* A change since the previous version.
-* Another change.
+These are the latest releases. All [release notes](https://github.com/ioos/sanctuarywatch_graphicdata/releases) are on GitHub.
 
-= 0.5 =
-* List versions from most recent at top to oldest at bottom.
+= 1.11.0 =
+* Security: permission is now checked when a figure's files are uploaded or deleted, and custom fields can no longer go around the checks of the edit screens.
+* Security: fetching external images and checking links no longer reach internal addresses.
+* The Back button and Escape close a modal.
+* Double quotes, the character < and altered code no longer damage titles, text and figures.
+* Double quotes and small numbers in CSV files are read correctly.
+* Sections of a scene in the Insert Scene block stay open on a phone held sideways.
+
+= 1.10.0 =
+* New: Content Transfer, to export, import and undo.
+* New: revisions, and a panel for the status and trends of an evaluation period.
+* New look for figures and modals, on computers and phones.
 
 == Upgrade Notice ==
 
-= 1.0 =
-Upgrade notices describe the reason a user should upgrade.  No more than 300 characters.
+= 1.11.0 =
+Fixes several security problems. Update as soon as you can.
 
-= 0.5 =
-This version fixes a security related bug.  Upgrade immediately.
+== License ==
 
-== Arbitrary section ==
+Graphic Data is available under the [MIT license](https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/LICENSE).
 
-You may provide arbitrary sections, in the same format as the ones above.  This may be of use for extremely complicated
-plugins where more information needs to be conveyed that doesn't fit into the categories of "description" or
-"installation."  Arbitrary sections will be shown below the built-in sections outlined above.
+The plugin includes software by others, which keeps its own license. The [Exopite Simple Options Framework](https://github.com/JoeSz/Exopite-Simple-Options-Framework), which draws the edit forms, is under the GNU General Public License, version 3 or later. It comes with a color picker under version 2 of that license. Both license texts are in `admin/exopite-simple-options`.
 
-== A brief Markdown Example ==
+== Credits ==
 
-Ordered list:
+* Jai Ranganathan, lead developer: [superjai](https://github.com/superjai)
+* Robert (Robbie) Carroll, developer: [robbiecarroll](https://github.com/robbiecarroll)
+* Skanda Vasishta, developer: [skanda-vasishta](https://github.com/skanda-vasishta)
 
-1. Some feature
-1. Another feature
-1. Something else about the plugin
-
-Unordered list:
-
-* something
-* something else
-* third thing
-
-Here's a link to [WordPress](http://wordpress.org/ "Your favorite software") and one to [Markdown's Syntax Documentation][markdown syntax].
-Titles are optional, naturally.
-
-[markdown syntax]: http://daringfireball.net/projects/markdown/syntax
-            "Markdown is what the parser uses to process much of the readme file"
-
-Markdown uses email style notation for blockquotes and I've been told:
-> Asterisks for *emphasis*. Double it up  for **strong**.
-
-`<?php code(); // goes in backticks ?>`
+Graphic Data is based on [Infographiq](https://github.com/marinebon/infographiq) by Ben Best. The plugin's structure comes from the [WordPress Plugin Boilerplate Tutorial](https://github.com/JoeSz/WordPress-Plugin-Boilerplate-Tutorial) by Joe Sz, which builds on the [WordPress Plugin Boilerplate](https://github.com/DevinVinson/WordPress-Plugin-Boilerplate) by Devin Vinson.

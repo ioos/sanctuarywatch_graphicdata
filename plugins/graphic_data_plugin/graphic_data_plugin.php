@@ -17,8 +17,8 @@
  * Version:           1.11.0
  * Author:            Graphic Data Team
  * Author URI:        https://www.noaa.gov
- * License:           GPL-2.0+
- * License URI:       http://www.gnu.org/licenses/gpl-2.0.txt
+ * License:           MIT
+ * License URI:       https://opensource.org/license/mit
  * Text Domain:       graphic-data
  * Requires Plugins:  svg-support
  * Domain Path:       /languages

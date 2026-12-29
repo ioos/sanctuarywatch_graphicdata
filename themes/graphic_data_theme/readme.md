@@ -1,5 +1,3 @@
-Here’s a theme-side rewrite:
-
 # Graphic Data Theme <img align="right" width="150" alt="Graphic Data logo" height="150" src="https://github.com/user-attachments/assets/c999e108-7d2c-40f8-90a5-574c0e1446cc">
 
 This part of the repository contains the WordPress theme used to present the Graphic Data experience on the front end of a WordPress site. While the plugin provides the core content structures, admin tools, and data-handling functionality, the theme controls how that content is displayed to visitors and how the overall experience looks and feels within the site.
@@ -38,7 +36,7 @@ Please contact Jai Ranganathan at jai.ranganathan@noaa.gov with any questions.
 
 ## License
 
-We use the [MIT license](LICENSE.md).
+We use the [MIT license](../../LICENSE).
 
 
 ## Credits

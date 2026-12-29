@@ -23,7 +23,7 @@ Want to start fiddling around with the Graphic Data code? Not so fast! You'll ne
 Please contact Jai Ranganathan at jai.ranganathan@noaa.gov with any questions you may have.
 
 ## License
-We use the [MIT license](LICENSE.md).
+We use the [MIT license](LICENSE).
 
 
 ## Credits
