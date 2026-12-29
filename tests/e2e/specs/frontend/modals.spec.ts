@@ -253,6 +253,64 @@ test('a modal closes with its X, the Close button of a figure and a click beside
 	await closed();
 });
 
+test('after closing a modal, the page is where it was', async ({ scene, tutorial }, testInfo) => {
+	const { page } = scene;
+	await scene.open((await tutorial('scene', 7)).url);
+	const position = () => page.evaluate(() => Math.round(window.scrollY));
+	for (const close of [() => scene.close(), () => page.goBack()]) {
+		if (testInfo.project.name === 'phone') await scene.showTile('Table');
+		// With the icon near the middle of the window, and room to move up and down.
+		await scene.icon('Table').evaluate((icon) => {
+			const end = document.documentElement.scrollHeight - window.innerHeight;
+			const middle = window.scrollY + icon.getBoundingClientRect().top - window.innerHeight / 2;
+			window.scrollTo({ top: Math.min(middle, end - 100), behavior: 'instant' });
+		});
+		const before = await position();
+		expect(before).toBeGreaterThan(50);
+		await scene.openModal('Table');
+		await scene.pane.locator('.figure').last().scrollIntoViewIfNeeded();
+		await close();
+		await expect(scene.modal).toBeHidden();
+		await settle(page);
+		expect(await position()).toBe(before);
+	}
+});
+
+for (const [length, height] of [['long', 700], ['short', 1_600]] as const) {
+	test(`the page behind a ${length} modal stays where it is`, async ({ scene, tutorial }, testInfo) => {
+		test.skip(/phone|tablet/.test(testInfo.project.name), 'Needs a mouse wheel.');
+		const { page } = scene;
+		await page.setViewportSize({ width: 1440, height });
+		await scene.open((await tutorial('scene', 7)).url);
+		await page.addStyleTag({ content: 'body { min-height: 4000px; }' }); // Room to move, also in a high window.
+		await page.evaluate(() => window.scrollTo({ top: 300, behavior: 'instant' }));
+		const position = () => page.evaluate(() => Math.round(window.scrollY));
+		const wheel = async (down: number) => {
+			for (let i = 0; i < 5; i++) {
+				await page.mouse.wheel(0, down);
+				await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+			}
+			await settle(page);
+		};
+		await scene.openModal('Table');
+		const rest = () => scene.modal.evaluate((el) => Math.round(el.scrollHeight - el.clientHeight - el.scrollTop));
+		// Safari treats modals that can't scroll differently.
+		if (length === 'long') expect(await rest()).toBeGreaterThan(50);
+		else expect(await rest()).toBe(0);
+		await scene.modal.hover({ position: { x: 720, y: 400 } });
+		await page.mouse.wheel(0, 5_000);
+		await expect.poll(rest, 'the modal is at its end').toBeLessThan(2);
+		await wheel(200);
+		expect(await position()).toBe(300);
+
+		await scene.close();
+		await settle(page);
+		expect(await position()).toBe(300);
+		await wheel(100);
+		await expect.poll(position, 'the page can move again').toBeGreaterThan(400);
+	});
+}
+
 test('Escape closes a modal', async ({ scene, tutorial }, testInfo) => {
 	test.skip(/phone|tablet/.test(testInfo.project.name), 'Needs a keyboard.');
 	await scene.open((await tutorial('scene', 7)).url);

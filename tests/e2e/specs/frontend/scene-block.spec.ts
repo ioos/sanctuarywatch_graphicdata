@@ -32,6 +32,29 @@ async function expectModal(page: Page, title: string) {
 	await settle(page);
 }
 
+test('the page behind a short modal stays where it is', async ({ visitorPage: page, php, tutorial }, testInfo) => {
+	test.skip(/phone|tablet/.test(testInfo.project.name), 'Needs a mouse wheel.');
+	await page.setViewportSize({ width: 1440, height: 1_600 });
+	await page.goto(await pageWith(php, sceneBlock((await tutorial('scene', 7)).id)));
+	await page.addStyleTag({ content: 'body { min-height: 4000px; }' });
+	await openModal(page, 'Table');
+	expect(await dialog(page).evaluate((el) => el.scrollHeight - el.clientHeight)).toBe(0);
+	const position = () => page.evaluate(() => Math.round(window.scrollY));
+	const before = await position();
+	await dialog(page).hover({ position: { x: 720, y: 400 } });
+	for (let i = 0; i < 5; i++) {
+		await page.mouse.wheel(0, 200);
+		await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+	}
+	await settle(page);
+	expect(await position()).toBe(before);
+	await dialog(page).locator('.scene-modal-close').click();
+	await expect(dialog(page)).toHaveCount(0);
+	await settle(page);
+	await page.mouse.wheel(0, 300);
+	await expect.poll(position, 'the page can move again').toBeGreaterThan(before + 50);
+});
+
 test('Back closes a modal, Forward opens it again, and the next Back leaves', async ({ visitorPage: page, php, tutorial }) => {
 	const url = await pageWith(php, sceneBlock((await tutorial('scene', 7)).id));
 	await page.goto('/about/');

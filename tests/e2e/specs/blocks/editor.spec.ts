@@ -65,3 +65,27 @@ for (const { type, id, from, preview, kept } of BLOCKS) {
         await settle(page);
     });
 }
+
+test('the modal block can preview a phone, without changing the page', async ({ adminPage: page, php, tutorial, allowConsoleErrors }) => {
+    allowConsoleErrors([/wp-json\/wp\/v2\/(templates|global-styles)/]);
+    await pageWith(php, `<!-- wp:create-block/graphic-data-insert-modal {"modalId":${(await tutorial('modal', 18)).id}} /-->`);
+    const pageId: string = await php(`return (string) get_posts(array('post_type' => 'page', 'name' => 'example-page-1'))[0]->ID;`);
+    const guide = page.getByRole('dialog', { name: 'Welcome to the editor' });
+    await page.addLocatorHandler(guide, () => guide.getByRole('button', { name: 'Close' }).click());
+    const canvas = await edit(page, pageId);
+    const preview = canvas.frameLocator('.graphic-data-modal-preview iframe');
+    const tabs = preview.locator('#myTab button[role="tab"]').first();
+    const picker = preview.locator('.gd-modal-topic-picker select');
+    const mobile = page.getByRole('region', { name: 'Editor settings' }).getByRole('checkbox', { name: 'Mobile preview' });
+
+    const { attributes } = await block(page);
+    for (const on of [false, true, false]) {
+        await mobile.setChecked(on);
+        // Phones pick a topic from a list, other devices have tabs.
+        await expect(on ? picker : tabs).toBeVisible({ timeout: 40_000 });
+        await expect(on ? tabs : picker).toBeHidden();
+        await expect(preview.locator('.figure .main-svg').first()).toBeVisible();
+        await settle(page);
+    }
+    expect((await block(page)).attributes).toEqual(attributes);
+});

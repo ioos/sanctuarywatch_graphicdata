@@ -62,7 +62,7 @@ The first run also builds the test site, which takes about 5 minutes. It is kept
 |:--|:--|
 | `GD_FRESH=1` | Build the test site again. Use it if other plugin code you changed affects what the tutorial content saves |
 | `GD_PHP=7.4`, `GD_WP=latest` | Test with other versions (default PHP 8.3 and WordPress 6.8). The plugin can't work on WordPress before 6.7, and supports 6.8 or later. Each combination keeps its own test site |
-| `GD_FULL=1` | The crawls and the HTML test open all of the tutorial's Figures and edit screens, not one of each kind, and the test of the Tutorial tab waits until all figures are built |
+| `GD_FULL=1` | The crawls, the HTML test and `figures/modals` open all of the tutorial's Figures and edit screens, not one of each kind, and the test of the Tutorial tab waits until all figures are built |
 | `PW_WORKERS=1` | Spec files to run at once (default 3) |
 | `GD_LIVE_NETWORK=1` | Load CDN files, map tiles, analytics and embedded YouTube videos from the internet. Embedded CodePens stay a blank page: CodePen refuses GitHub's computers |
 | `GD_TOUCH=1` | Test the public pages only on a computer with a touchscreen. Current iPads say they are one too; with `GD_BROWSER=webkit` as well, that is what is imitated |
@@ -149,6 +149,7 @@ A test for a bug that isn't fixed yet is written for the correct behavior and ma
 `specs/quality/html.spec.ts` checks the HTML of public pages, standalone figures, modals and admin screens with the W3C's validator, and for lowercase, quotes and the space before `/>`, which WordPress asks for too. The validator (`vnu-jar`) runs on your computer. It needs Java 11 or later, and downloads its own into `node_modules` if there is none.
 
 - **"new HTML problems"**: the message gives the mistake, the HTML around it, and the pages and lines. Correct the plugin or theme.
+- **A name such as `modal-render.js:179 in <div>, text 3`** is HTML that a script writes with `innerHTML` and the like: the file and line that wrote it, and the element it was written to. Browsers repair such text at once, so `fixtures/written-html.ts` records it on its way. Only code that runs during the test is seen, and not what Leaflet or Tabulator write for us, such as the text of a map's popups. In a block, the line is that of its built file.
 - **"known HTML problems that are solved"**: you corrected one of the known mistakes. Take it out of the list at the top of the spec.
 - `html-problems.json`, attached to each test in the report, has everything that was found, known or not.
 - After a wrongly placed element, the validator says nothing about what is inside it ("Suppressing further errors from this subtree"). Correcting one mistake can therefore bring up others.

@@ -1,9 +1,10 @@
-import type { Page, TestInfo } from '@playwright/test';
+import { devices, type Page, type TestInfo } from '@playwright/test';
 import { checkHtml, type HtmlDocument, type HtmlProblem } from '../../fixtures/html-checker';
 import { standalonePages } from '../../fixtures/figure-form';
 import { pageWith } from '../../fixtures/page-with';
-import { MODAL_ICONS, settle, type ModalIcon } from '../../fixtures/scene-page';
+import { MODAL_ICONS, ScenePage, settle, type Layout, type ModalIcon } from '../../fixtures/scene-page';
 import { test, expect } from '../../fixtures/playground';
+import { recordWrittenHtml } from '../../fixtures/written-html';
 
 /**
  * WordPress's coding standards for HTML (QA-04), for all HTML the plugin and
@@ -42,6 +43,8 @@ const SCENE: Known[] = [
     { bug: 'B64', message: /^The “aria-labelledby” attribute must not be specified on any “div”/, at: /class="modal-content"|accordion-collapse/ },
     { bug: 'B64', message: /^Element “img” is missing one or more of the following attributes: “src”/, at: /<img alt=/ }, // Pictures of a gallery that aren't shown yet.
 ];
+/** What scripts write, before the browser repairs it. */
+const WRITTEN: Known[] = [];
 const FORMS: Known[] = [
     { bug: 'B63', message: /^Element “style” not allowed as child of element “div”/, at: /<style>/ }, // The upload field.
     { bug: 'B65', message: /^Element “p” not allowed as child of element “h4”/, at: /exopite-sof-description/ },
@@ -126,7 +129,7 @@ test('standalone pages of figures', async ({ visitorPage: page, php }, testInfo)
 
 /**
  * Scripts make the scene, its modals and their figures, so this is what the browser made of it:
- * wrong nesting and attributes and double IDs show, unclosed tags don't.
+ * wrong nesting and attributes and double IDs show. Unclosed tags don't: see "what scripts write".
  */
 test('a scene and its open modals', async ({ scene, tutorial }, testInfo) => {
     test.slow();
@@ -145,6 +148,60 @@ test('a scene and its open modals', async ({ scene, tutorial }, testInfo) => {
         await scene.close();
     }
     await check(documents, SCENE, testInfo);
+});
+
+/**
+ * What scripts write as text, before the browser repairs it: here, tags that aren't closed do show.
+ * Phones get another scene, and other parts of a modal.
+ */
+const { defaultBrowserType: _, ...phone } = devices['Pixel 7'];
+for (const layout of ['desktop', 'phone'] satisfies Layout[]) {
+    test.describe(`what scripts write, on a ${layout}`, () => {
+        if (layout === 'phone') test.use(phone);
+
+        test('scenes, modals and figures', async ({ visitorPage: page, tutorial }, testInfo) => {
+            test.slow();
+            const written = await recordWrittenHtml(page);
+            const scene = new ScenePage(page, layout);
+            await scene.open((await tutorial('scene', 7)).url);
+            for (const icon of Object.keys(MODAL_ICONS) as ModalIcon[]) {
+                await scene.openModal(icon);
+                await settle(page);
+                await scene.close();
+            }
+            // Scenes with sections.
+            for (const id of [10, 11]) {
+                await page.goto((await tutorial('scene', id)).url);
+                await settle(page);
+            }
+            const documents = written();
+            for (const script of ['scene-render', 'scene-shared', 'modal-render', 'figure-render']) expect(documents.map(({ name }) => name).join('\n')).toContain(`/${script}.js:`);
+            await check(documents, WRITTEN, testInfo);
+        });
+    });
+}
+
+test('what scripts write in blocks and on the pages of figures', async ({ visitorPage: page, php, tutorial }, testInfo) => {
+    test.slow();
+    const written = await recordWrittenHtml(page);
+    const figure = await tutorial('figure', 65);
+    const scene = await tutorial('scene', 7);
+    const modal = await tutorial('modal', 16);
+    for (const url of Object.values(standalonePages(figure.id))) {
+        await page.goto(url);
+        await settle(page);
+    }
+    for (const [name, attributes] of Object.entries({ figure: { figureId: figure.id }, modal: { modalId: modal.id }, scene: { sceneId: scene.id } })) {
+        await page.goto(await pageWith(php, `<!-- wp:create-block/graphic-data-insert-${name} ${JSON.stringify({ ...attributes, instanceId: name })} /-->`));
+        await settle(page);
+    }
+    // The scene's block has modals of its own.
+    await page.frameLocator('.graphic-data-frontend-scene iframe').locator('#toc-container').getByRole('link', { name: 'Image', exact: true }).click();
+    await expect(page.locator('dialog.graphic-data-scene-root-modal .figure').first()).toBeVisible();
+    await settle(page);
+    const documents = written();
+    for (const block of ['figure', 'modal', 'scene']) expect(documents.map(({ name }) => name).join('\n')).toContain(`/insert-${block}/build/`);
+    await check(documents, WRITTEN, testInfo);
 });
 
 const UPLOAD_FORM = /<form (id="custom-file-upload"[^>]*)>([\s\S]*?)<\/form>/;
@@ -220,4 +277,39 @@ test('the checker quotes the HTML around a mistake in full, wherever it is in th
     }));
     const found = await checkHtml(documents, testInfo);
     for (const { name } of documents) expect.soft(found.get(name)!.map(({ extract }) => extract), name).toEqual([expect.stringMatching(/Size: <= 5MB<\/$/)]);
+});
+
+test('the checker sees what scripts write, before the browser repairs it', async ({ visitorPage: page }, testInfo) => {
+    const cases: Record<string, [parent: string, html: string, expected: RegExp | null]> = {
+        right: ['div', '<p>One<br />Two</p>', null],
+        'right in a list': ['ul', '<li>One</li>', null],
+        'right in a table': ['tr', '<td>One</td>', null],
+        unclosed: ['div', '<div>One', /^Unclosed element “div”/],
+        'closed too early': ['div', '<p><b>One</p>', /there were open elements|Unclosed element “b”|violates nesting rules/],
+        'closed twice': ['div', '<b>One</b></div>', /^Stray end tag “div”/],
+        'a paragraph in a paragraph': ['p', '<p>One</p>', /^No “p” element in scope/],
+        'no quotes': ['div', '<p class=a>One</p>', /is not in quotes/],
+        capitals: ['div', '<P>One</P>', /is not in lowercase/],
+        'attribute twice': ['div', '<p id="a" id="b">One</p>', /^Duplicate attribute “id”/],
+    };
+    const script = (name: string, body: string) => page.route(`**${name}`, (route) => route.fulfill({ contentType: 'text/javascript', body }));
+    const ours = '/wp-content/plugins/graphic_data_plugin/planted.js';
+    await script(ours, `const cases = ${JSON.stringify(cases)}; for (const name in cases) document.createElement(cases[name][0]).innerHTML = cases[name][1];
+        document.body.insertAdjacentHTML('beforeend', '<i>added');
+        document.body.appendChild(document.createElement('p')).outerHTML = '<i>replaced';
+        document.createRange().createContextualFragment('<i>fragment');`);
+    await script('/library.js', `document.createElement('div').innerHTML = '<i>library';`);
+
+    const written = await recordWrittenHtml(page);
+    await page.goto('/');
+    for (const url of ['/library.js', ours]) await page.addScriptTag({ url });
+    const documents = written().filter(({ name }) => name.includes('planted') || /library/.test(name));
+    expect(documents).toHaveLength(Object.keys(cases).length + 3);
+    const found = await checkHtml(documents, testInfo);
+    const messages = (html: string) => found.get(documents.find((document) => document.html.includes(`<!--text-->${html}<`))!.name)!.map(({ message }) => message);
+    for (const [name, [, html, expected]] of Object.entries(cases)) {
+        if (expected) expect.soft(messages(html), name).toContainEqual(expect.stringMatching(expected));
+        else expect.soft(messages(html), name).toEqual([]);
+    }
+    for (const way of ['added', 'replaced', 'fragment']) expect.soft(messages(`<i>${way}`), way).toContainEqual(expect.stringMatching(/Unclosed element “i”/));
 });

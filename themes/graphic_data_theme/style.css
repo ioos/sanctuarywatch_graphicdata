@@ -666,7 +666,13 @@ body > h1{
 
 .modal {
   z-index: 100001 ;
+  overscroll-behavior: contain; /* The page behind stays where it is. */
+}
 
+/* Nor does it move behind a modal that is too short to scroll, where Safari ignores the line above. */
+html:has(.modal[style*="display: block"], .graphic-data-scene-root-modal[open]) {
+  overflow: hidden;
+  scrollbar-gutter: stable; /* No shift to the side where scrollbars take up room. */
 }
 
 /* Toggle Switch CSS */

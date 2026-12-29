@@ -133,6 +133,30 @@ test('the Media Library can be filtered by instance', async ({ adminPage: page, 
     await expect(page.locator('#the-list')).toContainText('linked-tile');
 });
 
+test('the pictures of the Media Library, too, can be filtered by instance', async ({ adminPage: page, php, tutorial }) => {
+    const { id } = await tutorial('instance', 3);
+    const other = (await tutorial('instance', 4)).id;
+    for (const [name, instance] of [['grid-first.png', id], ['grid-second.png', other], ['grid-without.png', 0]] as const) {
+        const url = await addMedia(php, name, png(30, 30));
+        if (instance) await php(`update_post_meta(attachment_url_to_postid('${url}'), 'graphic_data_instance_id', ${instance}); return null;`);
+    }
+    await page.goto('/wp-admin/upload.php?mode=grid');
+    const filter = page.locator('#graphic-data-instance-filter');
+    const shown = () => page.locator('.attachments .attachment[aria-label^="grid-"]').evaluateAll((all) => all.map((el) => el.getAttribute('aria-label')!.replace('.png', '')).sort());
+    for (const [choice, expected] of [
+        [`instance_${id}`, ['grid-first']],
+        [`instance_${other}`, ['grid-second']],
+        ['noInstance', ['grid-without']],
+        ['available', ['grid-first', 'grid-second']],
+        ['all', ['grid-first', 'grid-second', 'grid-without']],
+    ] as const) {
+        await filter.selectOption(choice);
+        // Not before the new results are there: until then, what shouldn't be shown may be missing by chance.
+        await settle(page);
+        await expect.poll(shown, choice).toEqual(expected);
+    }
+});
+
 test('the Media Library shows everything if no instance is chosen', async ({ adminPage: page, php }) => {
     test.fail(true, 'B28: "Instances Not Selected" (-1) is taken for the post with number 1, so the list is empty');
     await addMedia(php, 'any.png', png(20, 20));
