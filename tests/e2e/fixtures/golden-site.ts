@@ -1,3 +1,4 @@
+import './downloads'; // First: it has to be there before Playground.
 import { chromium } from '@playwright/test';
 import { runCLI } from '@wp-playground/cli';
 import { createHash } from 'node:crypto';

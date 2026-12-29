@@ -75,10 +75,11 @@ The Node unit tests in `tests/` run from the repo root: `npm ci`, then `npm run 
 1. **Global setup** (`fixtures/golden-site.ts`) runs WordPress in Playground, applies `blueprints/blueprint.test.json`, and opens the Settings page as an administrator so that the tutorial's figures are built. It saves the result, the **golden site**, in `.cache/`. A second one has no Graphic Data content.
 2. **Each spec file gets its own copy** on its own port, which takes about 2 seconds. Tests in a file share the copy; nothing they change reaches another file.
 3. **The plugin and theme come from your working tree.** They are mounted, not copied, so edits take effect on the next run.
-4. **Files from CDNs** (Plotly, Leaflet, Bootstrap and others) are downloaded once and then served from `.cache/cdn`. Map tiles are blank images (`fixtures/network.ts`).
-5. **PHP errors** are logged by a test-only mu-plugin in the blueprint. The fixtures in `fixtures/playground.ts` read the log after each test.
+4. **WordPress and SVG Support** are downloaded for the first build. If a download fails, it is tried again three times (`fixtures/downloads.ts`).
+5. **Files from CDNs** (Plotly, Leaflet, Bootstrap and others) are downloaded once and then served from `.cache/cdn`. Map tiles are blank images (`fixtures/network.ts`).
+6. **PHP errors** are logged by a test-only mu-plugin in the blueprint. The fixtures in `fixtures/playground.ts` read the log after each test.
 
-On GitHub, `.github/workflows/e2e.yml` runs everything on pushes and pull requests to `main`, in five parts at once, and every night with the oldest and newest PHP and WordPress too. The nightly run also tests the public pages in WebKit and on a computer with a touchscreen, and figures and modals with the real internet instead of the saved copies.
+On GitHub, `.github/workflows/e2e.yml` runs everything on pushes and pull requests to `main`, in six parts at once, and every night with the oldest and newest PHP and WordPress too. The nightly run also tests the public pages in WebKit and on a computer with a touchscreen, and figures and modals with the real internet instead of the saved copies.
 
 ## Differences from the production `blueprint.json`
 

@@ -43,7 +43,7 @@ File: `e2e.yml`. This is the workflow that tells you whether something is broken
 |:--|:--|:--|
 | **Unit tests** | Small parts of the code on their own: how charts, carousels and sliders order and draw their data, and upgrades of Content Transfer files | Always |
 | **Block builds are up to date** | Builds the four editor blocks again and compares them with the built files in the repository. They have to be the same | Always |
-| **Playwright (PHP …, WordPress …, part … of 5)** | The end-to-end tests: a browser uses a WordPress site that has the tutorial content. They cover the public pages, edit forms, figures, admin tools, permissions, accessibility and HTML standards. The tests are split into five parts that run at once | Always |
+| **Playwright (PHP …, WordPress …, part … of 6)** | The end-to-end tests: a browser uses a WordPress site that has the tutorial content. They cover the public pages, edit forms, figures, admin tools, permissions, accessibility and HTML standards. The tests are split into six parts that run at once | Always |
 | **Playwright, …** | The public pages on more kinds of devices, and figures and modals with the real internet | At night |
 
 ### By day and by night

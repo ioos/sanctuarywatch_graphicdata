@@ -36,9 +36,9 @@ const PUBLIC: Known[] = [
     { bug: 'B63', message: /^Element “style” not allowed as child of element “body”/, at: /<style>/ }, // About.
     { bug: 'B64', message: /^The “aria-labelledby” attribute must not be specified on any “div”/, at: /class="modal-content"/ },
 ];
-const STANDALONE: Known[] = [{ bug: 'B63', message: /^Element “style” not allowed as child of element “section”/, at: /<style>/ }]; // Sliders and galleries.
+const STANDALONE: Known[] = [];
 const SCENE: Known[] = [
-    ...STANDALONE,
+    { bug: 'B63', message: /^Element “style” not allowed as child of element “section”/, at: /<style>/ }, // Sliders and galleries.
     { bug: 'B64', message: /^The “aria-labelledby” attribute must not be specified on any “div”/, at: /class="modal-content"|accordion-collapse/ },
     { bug: 'B64', message: /^No “p” element in scope but a “p” end tag seen/, at: /<\/p><\/p><\/div>/ }, // The scene's introduction, a paragraph within a paragraph.
     { bug: 'B64', message: /^Element “img” is missing one or more of the following attributes: “src”/, at: /<img alt=/ }, // Pictures of a gallery that aren't shown yet.

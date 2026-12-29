@@ -116,11 +116,11 @@ jobs:
           exit $stale
 
   e2e:
-    name: Playwright (PHP ${{ matrix.version.php }}, WordPress ${{ matrix.version.wp }}, part ${{ matrix.part }} of 5)
+    name: Playwright (PHP ${{ matrix.version.php }}, WordPress ${{ matrix.version.wp }}, part ${{ matrix.part.number }} of 6)
     # Not ubuntu-latest: Playwright can't install its browsers on a new Ubuntu
     # until a later version of Playwright supports it.
     runs-on: ubuntu-24.04
-    # The slowest part takes about 30 minutes, and longer at night.
+    # The slowest parts should take 25 to 30 minutes, and up to 45 at night.
     timeout-minutes: 75
 
     strategy:
@@ -128,8 +128,16 @@ jobs:
       fail-fast: false
       matrix:
         version: ${{ fromJSON((github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && '[{"php":"8.3","wp":"6.8"},{"php":"7.4","wp":"6.8"},{"php":"8.4","wp":"latest"}]' || '[{"php":"8.3","wp":"6.8"}]') }}
-        # Each part runs a fifth of the tests, in whole files, on its own test site.
-        part: [1, 2, 3, 4, 5]
+        # Each part runs on its own test site. The first has the slowest files:
+        # Content Transfer, and the crawls of every screen. The others share the
+        # rest by number, in whole files. A new folder in specs/ joins the rest.
+        part:
+          - { number: 1, args: 'specs/content-transfer/ specs/crawl/' }
+          - { number: 2, args: '"specs/(?!content-transfer/|crawl/)" --shard=1/5' }
+          - { number: 3, args: '"specs/(?!content-transfer/|crawl/)" --shard=2/5' }
+          - { number: 4, args: '"specs/(?!content-transfer/|crawl/)" --shard=3/5' }
+          - { number: 5, args: '"specs/(?!content-transfer/|crawl/)" --shard=4/5' }
+          - { number: 6, args: '"specs/(?!content-transfer/|crawl/)" --shard=5/5' }
 
     defaults:
       run:
@@ -168,17 +176,30 @@ jobs:
       - name: Check types
         run: npm run typecheck
 
+      # WordPress itself, which Playground keeps here. The key changes every week,
+      # so that old versions don't pile up; within a week, a new version of
+      # WordPress is still found and downloaded.
+      - name: Find the week
+        id: week
+        run: echo "week=$(date +%G-%V)" >> "$GITHUB_OUTPUT"
+
+      - name: Restore or save WordPress
+        uses: actions/cache@v5
+        with:
+          path: ~/.wordpress-playground/*.zip
+          key: e2e-wordpress-${{ matrix.version.wp }}-${{ steps.week.outputs.week }}
+
       # Plotly, Leaflet and other files the pages load from CDNs. The test
       # site itself is always built anew.
       - name: Restore CDN files
         uses: actions/cache/restore@v5
         with:
           path: tests/e2e/.cache/cdn
-          key: e2e-cdn-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.version.wp }}-${{ matrix.part }}
+          key: e2e-cdn-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.version.wp }}-${{ matrix.part.number }}
           restore-keys: e2e-cdn-
 
       - name: Run the tests
-        run: npm test -- --shard=${{ matrix.part }}/5
+        run: npm test -- ${{ matrix.part.args }}
 
       # Also when tests failed, so that the next run has them.
       - name: Save CDN files
@@ -186,13 +207,13 @@ jobs:
         uses: actions/cache/save@v5
         with:
           path: tests/e2e/.cache/cdn
-          key: e2e-cdn-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.version.wp }}-${{ matrix.part }}
+          key: e2e-cdn-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.version.wp }}-${{ matrix.part.number }}
 
       - name: Upload the report
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v6
         with:
-          name: playwright-report-php${{ matrix.version.php }}-wp${{ matrix.version.wp }}-part${{ matrix.part }}
+          name: playwright-report-php${{ matrix.version.php }}-wp${{ matrix.version.wp }}-part${{ matrix.part.number }}
           path: tests/e2e/playwright-report/
           retention-days: 14
 
@@ -242,6 +263,17 @@ jobs:
       # Chromium builds the test site for every run.
       - name: Install the browsers
         run: npx playwright install --with-deps chromium webkit
+
+      # As in the job above.
+      - name: Find the week
+        id: week
+        run: echo "week=$(date +%G-%V)" >> "$GITHUB_OUTPUT"
+
+      - name: Restore or save WordPress
+        uses: actions/cache@v5
+        with:
+          path: ~/.wordpress-playground/*.zip
+          key: e2e-wordpress-6.8-${{ steps.week.outputs.week }}
 
       - name: Restore CDN files
         uses: actions/cache/restore@v5

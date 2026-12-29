@@ -51,6 +51,10 @@ Written 24 December 2026, sections 1 and 2 updated 27 December, for a Claude ses
 
 **T10 is corrected** (27 December), not proven on GitHub, as it was chance: a test site got port 10080, which browsers refuse to open (`ERR_UNSAFE_PORT`). `getFreePort()` now skips it. It is the only such port in its range.
 
+**T11 is corrected** (29 December), not proven on GitHub yet. In the night of 28 December one job (PHP 8.3, part 3) stopped with "fetch failed" before its first test: a download for the test site failed. Such downloads are now tried again (`fixtures/downloads.ts`), and GitHub keeps WordPress for a week. That has to be done to `fetch` itself: Playground remembers failed requests, so building the site again doesn't help.
+
+**Part 1 is split in two** (29 December). It took 70 of the 75 minutes allowed, that same night, on the newest WordPress. Content Transfer and the crawls are now part 1, and the rest is shared by parts 2 to 6. If a part comes near the limit again, look at the "Slow Test" warnings of the run, which list no more than five files per job.
+
 GitHub seems to list no more than ten failures of a job. The part with the scene form on PHP 7.4 had ten because of T2, so it may have had others.
 
 To run one the way GitHub does: `GD_PHP=7.4 npx playwright test specs/forms/scene.spec.ts --project=desktop`, or `GD_PHP=8.4 GD_WP=latest ...`.
@@ -154,7 +158,7 @@ Tutorial content, by `tutorial_id`:
 ```bash
 sh scripts/run-specs.sh specs/forms/modal.spec.ts specs/forms/scene.spec.ts   # at once, each with its own log, then the failures in short
 npx playwright test specs/forms/modal.spec.ts -g "no icon" --project=desktop  # one test
-npm test -- --shard=1/5                                                      # one of the parts GitHub runs
+npm test -- specs/content-transfer/ specs/crawl/                              # one of the parts GitHub runs; the others are in e2e.yml
 ```
 
 - Three or four spec files at once is what a laptop can take. More makes tests time out.
