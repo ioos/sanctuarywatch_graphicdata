@@ -123,6 +123,11 @@
                             </a>
                         </li>
                                             <li>
+                            <a href="classes/Graphic-Data-Figure-Page.html" class="">
+                                <span class="gd-kind -class" aria-hidden="true">C</span><span>Graphic_<wbr>Data_<wbr>Figure_<wbr>Page</span>
+                            </a>
+                        </li>
+                                            <li>
                             <a href="classes/Graphic-Data-GitHub-Updater.html" class="">
                                 <span class="gd-kind -class" aria-hidden="true">C</span><span>Graphic_<wbr>Data_<wbr>GitHub_<wbr>Updater</span>
                             </a>
@@ -248,11 +253,6 @@
                             </a>
                         </li>
                                             <li>
-                            <a href="classes/Graphic-Data-Tutorial-Figure-Preview.html" class="">
-                                <span class="gd-kind -class" aria-hidden="true">C</span><span>Graphic_<wbr>Data_<wbr>Tutorial_<wbr>Figure_<wbr>Preview</span>
-                            </a>
-                        </li>
-                                            <li>
                             <a href="classes/Graphic-Data-Utility.html" class="">
                                 <span class="gd-kind -class" aria-hidden="true">C</span><span>Graphic_<wbr>Data_<wbr>Utility</span>
                             </a>
@@ -311,31 +311,31 @@
     <article class="phpdocumentor-element -file">
         <h2 class="phpdocumentor-content__title">class-figure-html-rebuild.php</h2>
 
-            <p class="phpdocumentor-summary">Rebuild of standalone figure HTML.</p>
+            <p class="phpdocumentor-summary">When figures&#039; own pages are written.</p>
 
         
             <section class="phpdocumentor-description"><p>Each published Figure has two standalone HTML files in
 wp-content/data/figure_&lt;ID&gt;/: figure-&lt;ID&gt;.html (with title, links and
 captions; its URL is stored in figure_iframe_code) and
-figure-&lt;ID&gt;_figure_only.html. The Figure edit screen writes them in the
-browser when a Figure is saved (createFigureHtml() in
-admin/js/figure-html.js).</p>
-<p>Figures created by the Content Transfer importer, and the tutorial's
-Figures, never pass through the edit screen, so they are queued here and
-the Content Transfer page (or, for the tutorial, the Graphic Data Settings
-page) builds their HTML in the browser with the same createFigureHtml(), from each
-Figure's saved content (for Interactive figures, the saved Plotly JSON in
-figure_interactive_args_rendered, as on the frontend). Administrators can
-also rebuild every Figure, or every Figure in an Instance, for example
-after the site moves to a new domain.</p>
-<p>Which Figures get HTML follows the edit screen: only Figures whose Status
-is Published, and Interactive figures only once they have saved JSON.</p>
+figure-&lt;ID&gt;_figure_only.html. Graphic_Data_Figure_Page makes their HTML from
+the Figure's saved fields; this class writes the files:</p>
+<ul>
+<li>whenever a Figure is saved, restored from a revision or put back by undoing
+an import (sync()), which also removes them if it is no longer published;</li>
+<li>for imported Figures and the tutorial's, which are queued here, when the
+Content Transfer page (or, for the tutorial, the Graphic Data Settings
+page) works through the queue;</li>
+<li>when an administrator rebuilds every Figure, or every Figure in an
+Instance, for example after the site moves to a new domain.</li>
+</ul>
+<p>Only Figures that visitors can see get pages, and Interactive figures only
+once they have saved JSON.</p>
 <p>Interactive figures from a bulk import (Graphic_Data_Transfer_Tsv), and the
 tutorial's Interactive figures, have
 settings and data but no saved JSON yet. They are marked with
 RENDER_META_KEY, and the browser first builds their saved JSON from the
 settings with the edit screen's chart, table and map code (see
-save_render()), then their HTML.</p>
+save_render()). That is why the queue is worked through in the browser.</p>
 </section>
 
         

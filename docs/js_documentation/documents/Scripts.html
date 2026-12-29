@@ -23,7 +23,7 @@
 <p>Lets an admin pick an Instance, browse its Scenes &gt; Modals &gt; Figures as a
 checkbox tree, and export the selected figures (title, captions and image)
 as either an RTF document or a PPTX slide deck, generated client-side.</p>
-<p><strong>Loaded by:</strong> <a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/admin/class-admin.php#L476"><code>admin/class-admin.php:476</code></a></p>
+<p><strong>Loaded by:</strong> <a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/admin/class-admin.php#L467"><code>admin/class-admin.php:467</code></a></p>
 <p><strong>Functions:</strong></p>
 <ul>
 <li><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/admin/js/admin-export-figures.js#L39"><code>getInteractiveFigureImageURL()</code></a>: Renders a figure's standalone &quot;figure only&quot; HTML page in a hidden iframe, waits for its Plotly chart to finish rendering, and snapshots it as a PNG saved to the figure's data folder on the server.</li>
@@ -47,7 +47,7 @@ as either an RTF document or a PPTX slide deck, generated client-side.</p>
 <p><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/admin/js/admin-figure-columns.js"><code>plugins/graphic_data_plugin/admin/js/admin-figure-columns.js</code></a></p>
 <p>These functions only fire on the Figure admin columns screen</p>
 <p>change contents of Scenes dropdown filter based on instance</p>
-<p><strong>Loaded by:</strong> <a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/admin/class-admin.php#L463"><code>admin/class-admin.php:463</code></a></p>
+<p><strong>Loaded by:</strong> <a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/admin/class-admin.php#L454"><code>admin/class-admin.php:454</code></a></p>
 <p><strong>Functions:</strong></p>
 <ul>
 <li><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/admin/js/admin-figure-columns.js#L4"><code>figureInstanceChange()</code></a></li>
@@ -57,10 +57,25 @@ as either an RTF document or a PPTX slide deck, generated client-side.</p>
 <p><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/admin/js/admin-modal-columns.js"><code>plugins/graphic_data_plugin/admin/js/admin-modal-columns.js</code></a></p>
 <p>These functions only fire on the Modal admin columns screen</p>
 <p>change contents of Scenes dropdown filter based on instance</p>
-<p><strong>Loaded by:</strong> <a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/admin/class-admin.php#L452"><code>admin/class-admin.php:452</code></a></p>
+<p><strong>Loaded by:</strong> <a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/admin/class-admin.php#L443"><code>admin/class-admin.php:443</code></a></p>
 <p><strong>Functions:</strong></p>
 <ul>
 <li><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/admin/js/admin-modal-columns.js#L4"><code>modalInstanceChange()</code></a></li>
+</ul>
+<h3 id="admin-preview-buttonsjs" class="tsd-anchor-link">admin-preview-buttons.js<a href="#admin-preview-buttonsjs" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<p><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/admin/js/admin-preview-buttons.js"><code>plugins/graphic_data_plugin/admin/js/admin-preview-buttons.js</code></a></p>
+<p>graphicDataSceneData is used by the preview handlers to pass form data to
+make_title() / scene-render.js. Keep on window so scene-render can read it.</p>
+<p><strong>Loaded by:</strong> <a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/admin/class-admin.php#L294"><code>admin/class-admin.php:294</code></a></p>
+<p><strong>Functions:</strong></p>
+<ul>
+<li><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/admin/js/admin-preview-buttons.js#L120"><code>waitForPlotlyToFinish()</code></a>: Waits for a Plotly graph to finish rendering in the WordPress admin.</li>
+<li><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/admin/js/admin-preview-buttons.js#L289"><code>removeExistingPreviews()</code></a></li>
+<li><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/admin/js/admin-preview-buttons.js#L941"><code>buildScenePayloadFromForm()</code></a></li>
+<li><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/admin/js/admin-preview-buttons.js#L1012"><code>openSceneInModal()</code></a></li>
+<li><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/admin/js/admin-preview-buttons.js#L1221"><code>removePreviewStyles()</code></a></li>
+<li><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/admin/js/admin-preview-buttons.js#L1270"><code>getWordPressEditorContent()</code></a>: Gets the current content from a WordPress TinyMCE editor.</li>
+<li><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/admin/js/admin-preview-buttons.js#L1293"><code>saveFigureFromPreview()</code></a>: Saves a figure once its preview is drawn. An interactive figure's drawing is saved with it, so this waits for that first. The server makes the figure's own pages from the saved fields (admin/class-figure-page.php).</li>
 </ul>
 <h3 id="admin-tinymce-new-tabjs" class="tsd-anchor-link">admin-tinymce-new-tab.js<a href="#admin-tinymce-new-tabjs" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <p><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/admin/js/admin-tinymce-new-tab.js"><code>plugins/graphic_data_plugin/admin/js/admin-tinymce-new-tab.js</code></a></p>
@@ -102,7 +117,7 @@ explicit choice.</p>
 <p>Targeted fields are supplied by PHP via the <code>script_module_data_*</code> filter
 as a JSON data island; <code>config.targetFields</code> is an array of TinyMCE editor
 textarea IDs.</p>
-<p><strong>Loaded by:</strong> <a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/admin/class-admin.php#L690"><code>admin/class-admin.php:690</code></a></p>
+<p><strong>Loaded by:</strong> <a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/admin/class-admin.php#L681"><code>admin/class-admin.php:681</code></a></p>
 <p><strong>Functions:</strong></p>
 <ul>
 <li><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/admin/js/admin-tinymce-new-tab.js#L93"><code>isTargetField()</code></a>: Determines whether a given TinyMCE editor ID is in the list of fields that should default new links to opening in a new tab.</li>
@@ -283,6 +298,35 @@ on <code>window.graphicDataSiteChecker</code>.</p>
 <li><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/includes/figures/js/interactive/settings-plotly-timeseries-line.js#L296"><code>displayLineFields()</code></a></li>
 <li><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/includes/figures/js/interactive/settings-plotly-timeseries-line.js#L687"><code>startLoadJson()</code></a></li>
 </ul>
+<h2 id="includesfigurespagesrc" class="tsd-anchor-link">includes/figures/page/src<a href="#includesfigurespagesrc" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<h3 id="indexjs-4" class="tsd-anchor-link">index.js<a href="#indexjs-4" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<p><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/includes/figures/page/src/index.js"><code>plugins/graphic_data_plugin/includes/figures/page/src/index.js</code></a></p>
+<p>The script of a figure's own page (figure-&lt;ID&gt;.html and
+figure-&lt;ID&gt;_figure_only.html), which is opened directly or shown in an iframe
+on other sites.</p>
+<p>The server writes the page (admin/class-figure-page.php) with the title and
+captions as HTML, and everything the figure is drawn from as JSON, never as
+code. This script draws the figure and the links from that JSON. The server
+copies its build into each page, so that a page keeps working on its own, also
+in an iframe that its site has sandboxed. After changing this file or a module
+it imports, run <code>npm run build:figure-page</code>; existing pages get the change when
+they are written again.</p>
+<p><strong>Loaded by:</strong> nothing found. No PHP file or block.json in the plugin or theme loads this file, so it may be unused.</p>
+<p><strong>Functions:</strong></p>
+<ul>
+<li><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/includes/figures/page/src/index.js#L53"><code>readJson()</code></a></li>
+<li><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/includes/figures/page/src/index.js#L60"><code>sendHeight()</code></a>: Tell the page that shows this one in an iframe how high it is.</li>
+<li><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/includes/figures/page/src/index.js#L78"><code>sendHeightTwice()</code></a></li>
+<li><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/includes/figures/page/src/index.js#L83"><code>addStyles()</code></a></li>
+<li><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/includes/figures/page/src/index.js#L89"><code>showError()</code></a></li>
+<li><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/includes/figures/page/src/index.js#L98"><code>addLinks()</code></a>: The links to the source and the data, in a bar above the figure or as icons in the top row.</li>
+<li><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/includes/figures/page/src/index.js#L173"><code>showImage()</code></a>: An image from the Media Library or another site.</li>
+<li><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/includes/figures/page/src/index.js#L220"><code>drawChart()</code></a>: A bar or line chart.</li>
+<li><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/includes/figures/page/src/index.js#L293"><code>mountModule()</code></a>: A table, map, slider or gallery, drawn by the module that also draws it on the site.</li>
+<li><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/includes/figures/page/src/index.js#L316"><code>appendCode()</code></a>: Append a node of a figure's code. Scripts are made anew, because those from innerHTML don't run, and one with an address is waited for, to keep their order.</li>
+<li><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/includes/figures/page/src/index.js#L365"><code>runCode()</code></a>: Code, which only administrators can enter.</li>
+<li><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/includes/figures/page/src/index.js#L383"><code>start()</code></a></li>
+</ul>
 <h2 id="includesutilitiesjs" class="tsd-anchor-link">includes/utilities/js<a href="#includesutilitiesjs" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2>
 <h3 id="utilityjs" class="tsd-anchor-link">utility.js<a href="#utilityjs" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <p><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/includes/utilities/js/utility.js"><code>plugins/graphic_data_plugin/includes/utilities/js/utility.js</code></a></p>
@@ -308,7 +352,7 @@ on <code>window.graphicDataSiteChecker</code>.</p>
 <li><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/themes/graphic_data_theme/assets/js/googletags.js#L319"><code>sceneMoreInfoLinkClicked()</code></a>: Tracks the &quot;More Info&quot; click event for a scene and pushes the event data to the dataLayer.</li>
 <li><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/themes/graphic_data_theme/assets/js/googletags.js#L353"><code>sceneImagesLinkClicked()</code></a>: Tracks when a scene image is clicked and pushes the event data to the dataLayer.</li>
 </ul>
-<h3 id="indexjs-4" class="tsd-anchor-link">index.js<a href="#indexjs-4" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<h3 id="indexjs-5" class="tsd-anchor-link">index.js<a href="#indexjs-5" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <p><a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/themes/graphic_data_theme/assets/js/index.js"><code>themes/graphic_data_theme/assets/js/index.js</code></a></p>
 <p><strong>Loaded by:</strong> nothing found. No PHP file or block.json in the plugin or theme loads this file, so it may be unused.</p>
 <p><strong>Functions:</strong></p>
@@ -342,6 +386,7 @@ on <code>window.graphicDataSiteChecker</code>.</p>
 <li><a href="#admin-export-figuresjs"><span>admin-<wbr/>export-<wbr/>figures.js</span></a></li>
 <li><a href="#admin-figure-columnsjs"><span>admin-<wbr/>figure-<wbr/>columns.js</span></a></li>
 <li><a href="#admin-modal-columnsjs"><span>admin-<wbr/>modal-<wbr/>columns.js</span></a></li>
+<li><a href="#admin-preview-buttonsjs"><span>admin-<wbr/>preview-<wbr/>buttons.js</span></a></li>
 <li><a href="#admin-tinymce-new-tabjs"><span>admin-<wbr/>tinymce-<wbr/>new-<wbr/>tab.js</span></a></li>
 <li><a href="#deactivation-cleanupjs"><span>deactivation-<wbr/>cleanup.js</span></a></li>
 <li><a href="#exopite-meta-box-scriptjs"><span>exopite-<wbr/>meta-<wbr/>box-<wbr/>script.js</span></a></li>
@@ -373,6 +418,10 @@ on <code>window.graphicDataSiteChecker</code>.</p>
 <ul>
 <li><a href="#settings-plotly-barjs"><span>settings-<wbr/>plotly-<wbr/>bar.js</span></a></li>
 <li><a href="#settings-plotly-timeseries-linejs"><span>settings-<wbr/>plotly-<wbr/>timeseries-<wbr/>line.js</span></a></li></ul></li>
+<li><a href="#includesfigurespagesrc"><span>includes/figures/page/src</span></a></li>
+<li>
+<ul>
+<li><a href="#indexjs-4"><span>index.js</span></a></li></ul></li>
 <li><a href="#includesutilitiesjs"><span>includes/utilities/js</span></a></li>
 <li>
 <ul>
@@ -381,7 +430,7 @@ on <code>window.graphicDataSiteChecker</code>.</p>
 <li>
 <ul>
 <li><a href="#googletagsjs"><span>googletags.js</span></a></li>
-<li><a href="#indexjs-4"><span>index.js</span></a></li>
+<li><a href="#indexjs-5"><span>index.js</span></a></li>
 <li><a href="#search-dialogjs"><span>search-<wbr/>dialog.js</span></a></li></ul></li></ul></div></details></div>
 <div class="site-menu">
 <nav id="tsd-sidebar-links" class="tsd-navigation"><a href="https://ioos.github.io/sanctuarywatch_graphicdata/" class="tsd-nav-link">Documentation home</a><a href="https://ioos.github.io/sanctuarywatch_graphicdata/developers/architecture/" class="tsd-nav-link">How the code works</a><a href="https://ioos.github.io/sanctuarywatch_graphicdata/function_documentation/index.html" class="tsd-nav-link">PHP reference</a><a href="https://github.com/ioos/sanctuarywatch_graphicdata" class="tsd-nav-link">GitHub</a></nav>
