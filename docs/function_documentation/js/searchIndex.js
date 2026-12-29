@@ -4891,6 +4891,11 @@ Search.appendIndex(
             "summary": "Add\u0020block\u002Deditor\u0020support\u0020for\u0020normal\u0020WordPress\u0020Pages.",
             "url": "namespaces/default.html#function_graphic_data_theme_add_page_block_support"
         },                {
+            "fqsen": "\\graphic_data_theme_text_editor_style\u0028\u0029",
+            "name": "graphic_data_theme_text_editor_style",
+            "summary": "Keep\u0020the\u0020text\u0020editors\u0020\u0028TinyMCE\u0029\u0020of\u0020the\u0020edit\u0020forms\u0020white,\u0020with\u0020a\u0020margin.",
+            "url": "namespaces/default.html#function_graphic_data_theme_text_editor_style"
+        },                {
             "fqsen": "\\graphic_data_document_title_parts\u0028\u0029",
             "name": "graphic_data_document_title_parts",
             "summary": "Create\u0020document\u0020title.",
