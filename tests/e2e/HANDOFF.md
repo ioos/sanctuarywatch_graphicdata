@@ -67,7 +67,7 @@ The changed **Code Quality** workflow ran there on 27 December (`79cb0a9a`): ESL
 
 ## 3. Bugs to fix
 
-Open: **B17 to B31, B33, B34, B37 to B41, B43, B44 and B47 to B67.** TEST-PLAN.md, section 2.2, describes each, with its cause and its test. The owner decides which, and in what order. A suggested order:
+Open: **B17 to B31, B33, B34, B37 to B41, B43, B44 and B47 to B49 and B51 to B67.** TEST-PLAN.md, section 2.2, describes each, with its cause and its test. The owner decides which, and in what order. A suggested order:
 
 | Group | Bugs | Why |
 |---|---|---|
@@ -76,7 +76,7 @@ Open: **B17 to B31, B33, B34, B37 to B41, B43, B44 and B47 to B67.** TEST-PLAN.m
 | **What visitors notice** | B59 (pages get heavier with each modal), B38, B39, B47 (sharing and links of figures), B41, B43 | B38, B39 and B47 are small |
 | **Tracking and search engines** | B34, B27, B57 | All small |
 | **Accessibility** | B56, B62, B64, and the contrast listed in `KNOWN` in `specs/frontend/accessibility.spec.ts` | B56 is one line |
-| **Figure Reports** | B50, B51, B52, B53 | All in `admin-export-figures.js`: fix them together |
+| **Figure Reports** | B51, B52, B53 | All in `admin-export-figures.js`: fix them together |
 | **Smaller admin things** | B20, B22, B23, B28, B29, B33, B37, B49, B54, B55 | Mostly small |
 | **HTML mistakes** | B60, B61, B63, B65, B66 | Browsers cope. Most of B65 is in the bundled Exopite framework |
 

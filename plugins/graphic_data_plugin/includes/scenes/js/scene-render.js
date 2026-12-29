@@ -10,6 +10,7 @@ import {
 } from '@graphic-data/scene-shared';
 import { renderModal } from '@graphic-data/modal-render';
 import { modalClosed, modalOpened, watchModalHistory } from '../../modals/js/modal-history.js';
+import { editorTextToHtml } from '../../figures/js/editor-text.js';
 
 let graphicDataSceneData = getSceneData();
 
@@ -68,8 +69,7 @@ export async function makeTitle() {
 	const host = window.location.host;
 	try {
 		setSceneData(graphicDataSceneData.titleArr);
-        console.log('scene_data.scene_tagline', sceneData.scene_tagline );
-        sceneData.scene_tagline = sceneData.scene_tagline.replace(/\r\n\r\n/g, '<p style="margin-top: 15px;">');
+		const tagline = editorTextToHtml(sceneData.scene_tagline);
 		const scene_location = sceneData.scene_location;
 		const title = sceneData.post_title;
 
@@ -152,14 +152,14 @@ export async function makeTitle() {
 		}
 
 		const titleTagline = document.createElement('p');
-		titleTagline.innerHTML = sceneData.scene_tagline;
+		titleTagline.innerHTML = tagline;
 		if (isMobile()) {
 			const item = createAccordionItem(
 				'taglineAccId',
 				'taglineHeaderId',
 				'taglineCollapseId',
 				'Tagline',
-				sceneData.scene_tagline
+				tagline
 			);
 			accgroup.prepend(item);
 		} else {

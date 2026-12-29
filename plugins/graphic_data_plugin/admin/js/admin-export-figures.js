@@ -8,6 +8,8 @@
  * @file
  */
 
+import { editorTextToHtml } from '../../includes/figures/js/editor-text.js';
+
 const instanceButton = document.getElementById('chooseInstance');
 instanceButton.addEventListener('click', generateFigureOptions);
 
@@ -312,25 +314,150 @@ async function downloadFile() {
 }
 
 /**
- * Strips the HTML tags that commonly appear in figure captions (<span>, <em>
- * and <a>) so the caption can be placed as plain text on a PPTX slide. Link
- * text is kept; the href is dropped.
+ * The text of a title as the REST API gives it, where some letters are HTML
+ * codes, such as "&#038;" for "&".
  *
- * @param {string|null} transformText The caption HTML.
- * @return {string} The plain-text caption, or 'None' if the input was empty or null.
+ * @param {string} html The title.
+ * @return {string} Plain text.
  */
-function removeHtmlTagsForPPTX(transformText) {
-	if (transformText === '' || transformText === null) {
-		transformText = 'None';
-	}
-	// remove <span> tags
-	transformText = transformText.replace(/<\/?span[^>]*>/g, '');
-	// Remove <em> and </em> tags
-	transformText = transformText.replace(/<\/?em>/g, '');
-	// Remove <a> tags and all attributes, keeping only the inner text
-	transformText = transformText.replace(/<a\b[^>]*>(.*?)<\/a>/gi, '$1');
+function titleToText(html) {
+	return new DOMParser().parseFromString(html, 'text/html').body.textContent;
+}
 
-	return transformText;
+const CAPTION_BLOCK =
+	/^(P|DIV|UL|OL|LI|H[1-6]|BLOCKQUOTE|PRE|TABLE|TR|TD|TH|DL|DT|DD|FIGURE|FIGCAPTION|HR)$/;
+const CAPTION_FORMATS = {
+	STRONG: 'bold',
+	B: 'bold',
+	EM: 'italic',
+	I: 'italic',
+	U: 'underline',
+	SUB: 'subscript',
+	SUP: 'superscript',
+};
+
+/**
+ * Reads a caption, for writing it in a kind of file that isn't HTML.
+ *
+ * @param {string|null|undefined} caption The caption, as the text editor stores it.
+ * @return {{item: boolean, lines: Object[][]}[]} Its paragraphs. Each has lines, which are lists
+ *                                                of pieces of text that look the same: { text,
+ *                                                bold, italic, underline, subscript, superscript,
+ *                                                href }. An item is a paragraph of a list.
+ */
+function readCaption(caption) {
+	const paragraphs = [];
+	let current = null;
+
+	const add = (text, format) => {
+		if (!current) {
+			current = { item: false, lines: [[]] };
+			paragraphs.push(current);
+		}
+		current.lines[current.lines.length - 1].push({ ...format, text });
+	};
+
+	const read = (parent, format) => {
+		for (const node of parent.childNodes) {
+			if (node.nodeType === Node.TEXT_NODE) {
+				let text = node.textContent.replace(/[ \t\r\n]+/g, ' ');
+				if (!current?.lines[current.lines.length - 1].length) {
+					text = text.replace(/^ /, '');
+				}
+				if (text) {
+					add(text, format);
+				}
+			}
+			if (
+				node.nodeType !== Node.ELEMENT_NODE ||
+				['SCRIPT', 'STYLE'].includes(node.nodeName)
+			) {
+				continue;
+			}
+			if (node.nodeName === 'BR') {
+				current?.lines.push([]);
+				continue;
+			}
+			const isBlock = CAPTION_BLOCK.test(node.nodeName);
+			if (isBlock) {
+				current = null;
+			}
+			if (node.nodeName === 'LI') {
+				const number = [...parent.children].indexOf(node) + 1;
+				add(
+					parent.nodeName === 'OL' ? `${number}. ` : '\u2022 ',
+					format
+				);
+				current.item = true;
+			}
+			const own = { ...format };
+			if (CAPTION_FORMATS[node.nodeName]) {
+				own[CAPTION_FORMATS[node.nodeName]] = true;
+			}
+			// The editor's underline button makes a <span>.
+			if (node.style?.textDecoration.includes('underline')) {
+				own.underline = true;
+			}
+			if (
+				node.nodeName === 'A' &&
+				/^(https?|mailto):/.test(node.href) &&
+				!node.getAttribute('href').startsWith('#')
+			) {
+				own.href = node.href;
+			}
+			read(node, own);
+			if (isBlock) {
+				current = null;
+			}
+		}
+	};
+
+	read(
+		new DOMParser().parseFromString(editorTextToHtml(caption), 'text/html')
+			.body,
+		{}
+	);
+	const found = paragraphs.filter(({ lines }) =>
+		lines.some((line) => line.some(({ text }) => text.trim()))
+	);
+	return found.length
+		? found
+		: [{ item: false, lines: [[{ text: 'None' }]] }];
+}
+
+/**
+ * A caption as pieces of text for a PPTX slide. The text of links is kept, but
+ * not their address.
+ *
+ * @param {string|null|undefined} caption The caption, as the text editor stores it.
+ * @return {Object[]} Text for PptxGenJS's addText().
+ */
+function captionToPptx(caption) {
+	const lines = [];
+	readCaption(caption).forEach((paragraph, index, all) => {
+		// An empty line between paragraphs, but not within a list.
+		if (index && !(paragraph.item && all[index - 1].item)) {
+			lines.push([]);
+		}
+		lines.push(...paragraph.lines);
+	});
+	return lines.flatMap((line, index) => {
+		const pieces = (line.length ? line : [{ text: '' }]).map((piece) => ({
+			text: piece.text,
+			options: {
+				color: EXPORT_COLOR_BODY,
+				...(piece.bold && { bold: true }),
+				...(piece.italic && { italic: true }),
+				...(piece.underline && { underline: { style: 'sng' } }),
+				...(piece.subscript && { subscript: true }),
+				...(piece.superscript && { superscript: true }),
+			},
+		}));
+		if (index < lines.length - 1) {
+			pieces[pieces.length - 1].options.breakLine = true;
+		}
+		return pieces;
+	});
 }
 
 /**
@@ -362,7 +489,7 @@ function addDividerLine(slide, y) {
  *
  * @param {string}   introText          The title text for the first slide.
  * @param {string[]} selectedCheckBoxes Values of the checked figure checkboxes, each
- *                                      formatted "figureID;figureTitle;sceneTitle;modalTitle".
+ *                                      a JSON list: [ figureID, figureTitle, sceneTitle, modalTitle ].
  * @return {Promise<void>}
  */
 async function downloadPPTX(introText, selectedCheckBoxes) {
@@ -395,7 +522,7 @@ async function downloadPPTX(introText, selectedCheckBoxes) {
 	for (const targetCheckbox of selectedCheckBoxes) {
 		slideNumber++;
 		const newSlide = pptx.addSlide();
-		const targetFields = targetCheckbox.split(';');
+		const targetFields = JSON.parse(targetCheckbox);
 
 		const protocol = window.location.protocol;
 		const host = window.location.host;
@@ -410,13 +537,6 @@ async function downloadPPTX(introText, selectedCheckBoxes) {
 			', Modal: ' +
 			targetFields[3] +
 			')';
-		const figureCaptionShort = removeHtmlTagsForPPTX(
-			figureData[0].figure_caption_short
-		);
-		const figureCaptionLong = removeHtmlTagsForPPTX(
-			figureData[0].figure_caption_long
-		);
-
 		newSlide.addText(titleRow, {
 			x: 0.5,
 			y: 0.15,
@@ -433,10 +553,7 @@ async function downloadPPTX(introText, selectedCheckBoxes) {
 					text: 'Short Caption: ',
 					options: { bold: true, color: EXPORT_COLOR_LABEL },
 				},
-				{
-					text: figureCaptionShort,
-					options: { color: EXPORT_COLOR_BODY },
-				},
+				...captionToPptx(figureData[0].figure_caption_short),
 			],
 			{ x: 0.5, y: 0.8, w: 9, h: 0.6, fontSize: 11, valign: 'top' }
 		);
@@ -446,10 +563,7 @@ async function downloadPPTX(introText, selectedCheckBoxes) {
 					text: 'Long Caption: ',
 					options: { bold: true, color: EXPORT_COLOR_LABEL },
 				},
-				{
-					text: figureCaptionLong,
-					options: { color: EXPORT_COLOR_BODY },
-				},
+				...captionToPptx(figureData[0].figure_caption_long),
 			],
 			{ x: 0.5, y: 1.5, w: 9, h: 0.7, fontSize: 11, valign: 'top' }
 		);
@@ -706,7 +820,7 @@ const RTF_DIVIDER = '{\\pard\\brdrb\\brdrs\\brdrw10\\brsp60\\par}';
  *
  * @param {string}   introText          The heading text for the top of the document.
  * @param {string[]} selectedCheckBoxes Values of the checked figure checkboxes, each
- *                                      formatted "figureID;figureTitle;sceneTitle;modalTitle".
+ *                                      a JSON list: [ figureID, figureTitle, sceneTitle, modalTitle ].
  * @return {Promise<void>}
  */
 async function downloadRTF(introText, selectedCheckBoxes) {
@@ -717,7 +831,7 @@ async function downloadRTF(introText, selectedCheckBoxes) {
 		RTF_COLOR_TABLE +
 		'\\f0' +
 		'\\qc\\b\\fs36\\cf1 ' +
-		introText +
+		textToRtf(introText) +
 		'\\b0\\cf0\\ql\\par' +
 		RTF_DIVIDER +
 		'\\par';
@@ -732,8 +846,8 @@ async function downloadRTF(introText, selectedCheckBoxes) {
 	let figureImageURL;
 
 	for (const targetCheckbox of selectedCheckBoxes) {
-		targetFields = targetCheckbox.split(';');
-		titleRow = escapeRtfSpecialChars(
+		targetFields = JSON.parse(targetCheckbox);
+		titleRow = textToRtf(
 			targetFields[1] +
 				' (Scene: ' +
 				targetFields[2] +
@@ -750,8 +864,8 @@ async function downloadRTF(introText, selectedCheckBoxes) {
 		const restFigureURL = `${protocol}//${host}/wp-json/wp/v2/figure?_fields=id,title,figure_path,figure_image,figure_external_url,figure_iframe_code,figure_caption_short,figure_caption_long&include=${targetFields[0]}`;
 		const figureResponse = await fetch(restFigureURL);
 		const figureData = await figureResponse.json();
-		figureCaptionShort = htmlToRtfText(figureData[0].figure_caption_short);
-		figureCaptionLong = htmlToRtfText(figureData[0].figure_caption_long);
+		figureCaptionShort = captionToRtf(figureData[0].figure_caption_short);
+		figureCaptionLong = captionToRtf(figureData[0].figure_caption_long);
 		figureLocation = figureData[0].figure_path;
 
 		switch (figureLocation) {
@@ -811,50 +925,54 @@ async function downloadRTF(introText, selectedCheckBoxes) {
  * unbalanced groups cause RTF readers to silently drop everything rendered
  * after the mismatch, which looks like only the first figure exported.
  *
+ * Letters other than those of English become codes (as signed 16-bit numbers),
+ * because an RTF file can't hold them.
+ *
  * @param {string} text The raw text.
- * @return {string} The text with \, { and } backslash-escaped.
+ * @return {string} The text for an RTF file.
  */
-function escapeRtfSpecialChars(text) {
-	return text.replace(/[\\{}]/g, '\\$&');
+function textToRtf(text) {
+	return text
+		.replace(/[\\{}]/g, '\\$&')
+		.replace(/[^\x00-\x7f]/g, (letter) => {
+			const code = letter.charCodeAt(0);
+			return `\\u${code > 32767 ? code - 65536 : code}?`;
+		});
 }
 
+// How RTF turns a kind of formatting on and off.
+const RTF_FORMATS = {
+	bold: ['\\b', '\\b0'],
+	italic: ['\\i', '\\i0'],
+	underline: ['\\ul', '\\ulnone'],
+	subscript: ['\\sub', '\\nosupersub'],
+	superscript: ['\\super', '\\nosupersub'],
+};
+
 /**
- * Converts caption HTML to RTF text: escapes RTF special characters, strips
- * <span> tags, turns <em> into RTF italics and <a href> into RTF HYPERLINK
- * fields.
+ * A caption as RTF text, with its formatting, lines, paragraphs and links.
  *
- * @param {string|null} transformText The caption HTML.
- * @return {string} The RTF-formatted caption, or 'None' if the input was empty or null.
+ * @param {string|null|undefined} caption The caption, as the text editor stores it.
+ * @return {string} The RTF-formatted caption, or 'None' if the caption is empty.
  */
-function htmlToRtfText(transformText) {
-	if (transformText === '' || transformText === null) {
-		transformText = 'None';
-	}
-	transformText = escapeRtfSpecialChars(transformText);
-	// remove <span> tags
-	transformText = transformText.replace(/<\/?span[^>]*>/g, '');
-
-	// Replace opening <em> tag with RTF italic start tag \i
-	transformText = transformText.replace(/<em>/g, '\\i ');
-
-	// Replace closing </em> tag with RTF italic end tag \i0
-	transformText = transformText.replace(/<\/em>/g, '\\i0 ');
-
-	// Replace the opening <a href="URL"> tag with RTF hyperlink start format.
-	// Matches single- or double-quoted href values and tolerates other
-	// attributes (eg target="_blank") - WordPress content commonly uses
-	// single quotes, and requiring double quotes here left the matching
-	// </a> below (which always converts) injecting unbalanced closing
-	// braces into the RTF stream, corrupting everything after it.
-	transformText = transformText.replace(
-		/<a\s+href=["'](.*?)["'][^>]*>/g,
-		'{\\field{\\*\\fldinst HYPERLINK "$1"}{\\fldrslt '
-	);
-
-	// Replace the closing </a> tag with RTF hyperlink end format
-	transformText = transformText.replace(/<\/a>/g, '}}');
-
-	return transformText;
+function captionToRtf(caption) {
+	const pieceToRtf = ({ text, href, ...piece }) => {
+		const formats = Object.keys(RTF_FORMATS).filter((name) => piece[name]);
+		const on = formats.map((name) => RTF_FORMATS[name][0]).join('');
+		const off = formats
+			.reverse()
+			.map((name) => RTF_FORMATS[name][1])
+			.join('');
+		const rtf = on ? `${on} ${textToRtf(text)}${off} ` : textToRtf(text);
+		return href
+			? `{\\field{\\*\\fldinst HYPERLINK "${textToRtf(href)}"}{\\fldrslt ${rtf}}}`
+			: rtf;
+	};
+	return readCaption(caption)
+		.map(({ lines }) =>
+			lines.map((line) => line.map(pieceToRtf).join('')).join('\\line ')
+		)
+		.join('\\par ');
 }
 
 /**
@@ -907,9 +1025,9 @@ async function generateFigureOptions() {
 			// Loop through every row of jsonData
 			for (const element of jsonData) {
 				const sceneID = element.id;
-				const sceneTitle = element.title.rendered;
+				const sceneTitle = titleToText(element.title.rendered);
 				const sceneHeader = document.createElement('div');
-				sceneHeader.innerHTML = `Scene: ${sceneTitle}`;
+				sceneHeader.textContent = `Scene: ${sceneTitle}`;
 				sceneHeader.classList.add('sceneHeader');
 
 				// Create the modal API call
@@ -921,10 +1039,10 @@ async function generateFigureOptions() {
 
 				// Loop through every row of jsonModalData
 				for (const modalElement of jsonModalData) {
-					const modalTitle = modalElement.title.rendered;
+					const modalTitle = titleToText(modalElement.title.rendered);
 					const modalID = modalElement.id;
 					const modalHeader = document.createElement('div');
-					modalHeader.innerHTML = `Modal: ${modalTitle}`;
+					modalHeader.textContent = `Modal: ${modalTitle}`;
 					modalHeader.classList.add('modalHeader');
 					// Create the modal API call
 					const restFigureURL = `${protocol}//${host}/wp-json/wp/v2/figure?_fields=id,title,figure_modal&orderby=title&order=asc&figure_modal=${modalID}`;
@@ -935,24 +1053,23 @@ async function generateFigureOptions() {
 
 					// Loop through every row of jsonModalData
 					for (const figureElement of jsonFigureData) {
-						const figureTitle = figureElement.title.rendered;
-						// console.log(figureTitle);
+						const figureTitle = titleToText(
+							figureElement.title.rendered
+						);
 						const figureID = figureElement.id;
 						const figureCheckBox = document.createElement('input');
 						figureCheckBox.type = 'checkbox';
 						figureCheckBox.id = figureID;
 						figureCheckBox.name = 'figure' + figureID;
-						figureCheckBox.value =
-							figureID +
-							';' +
-							figureTitle +
-							';' +
-							sceneTitle +
-							';' +
-							modalTitle;
+						figureCheckBox.value = JSON.stringify([
+							figureID,
+							figureTitle,
+							sceneTitle,
+							modalTitle,
+						]);
 						const checkBoxLabel = document.createElement('label');
 						checkBoxLabel.setAttribute('for', figureID.toString());
-						checkBoxLabel.innerHTML = `${figureTitle}`;
+						checkBoxLabel.textContent = figureTitle;
 						checkBoxLabel.classList.add('checkBoxLabel');
 
 						const figureCheckBoxContainer =

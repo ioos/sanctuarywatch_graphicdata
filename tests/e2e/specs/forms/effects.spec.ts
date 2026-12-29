@@ -1,7 +1,8 @@
+import type { Page } from '@playwright/test';
 import { EditForm, type Values } from '../../fixtures/edit-form';
 import { addMedia, png, svg } from '../../fixtures/files';
 import { test, expect } from '../../fixtures/playground';
-import { ScenePage } from '../../fixtures/scene-page';
+import { ScenePage, settle } from '../../fixtures/scene-page';
 
 /** From the form to the public site, and back (INS-02 to INS-07, SCN-05 to SCN-12, MOD-04 to MOD-10, ABT-01 to ABT-04). */
 
@@ -184,3 +185,37 @@ test('there is one About page, and a new box shows on it', async ({ adminPage: p
     await expect(page.locator('.notice').filter({ hasText: /About/ })).toBeVisible();
     expect(await php(`return count(get_posts(array('post_type' => 'about', 'post_status' => 'any', 'numberposts' => -1)));`)).toBe(1);
 });
+
+/** Two lines and a new paragraph, typed as an editor does. */
+async function typeLines(page: Page, field: string): Promise<void> {
+    const editor = page.locator(`#wp-${field}-wrap`).frameLocator('iframe').locator('body');
+    await editor.click();
+    await page.keyboard.press('ControlOrMeta+a');
+    for (const [text, key] of [['Alpha', 'Shift+Enter'], ['Beta', 'Enter'], ['Gamma', '']]) {
+        await page.keyboard.type(text);
+        if (key) await page.keyboard.press(key);
+    }
+    await expect(editor).toHaveText('AlphaBetaGamma');
+}
+
+for (const [type, id, field, box, place] of [
+    ['scene', 7, 'scene_tagline', '#sceneModal', '#title-container'],
+    ['modal', 16, 'modal_tagline', '#myModal', '#tagline-container'],
+    ['figure', 65, 'figure_caption_short', '#myModal', '.caption'],
+] as const) {
+    test(`the preview of a ${type} shows lines typed in its editor, saved or not`, async ({ adminPage: page, tutorial }) => {
+        const form = new EditForm(page, type);
+        const { editUrl } = await tutorial(type, id);
+        for (const when of ['not saved', 'saved']) {
+            await form.open(editUrl);
+            await typeLines(page, field);
+            if (when === 'saved') await form.save();
+            await page.locator(`[data-depend-id="${type}_preview"]`).click();
+            const text = page.locator(box).locator(place).first();
+            await expect(text.getByText('Gamma'), when).toBeVisible();
+            // Lines of text, as they are on the screen.
+            expect(await text.innerText(), when).toMatch(/Alpha\nBeta\n+Gamma/);
+            await settle(page);
+        }
+    });
+}

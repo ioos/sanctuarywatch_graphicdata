@@ -87,6 +87,13 @@
      display: none;
  }
 
+/* The help text of a field floats to the left of it, and WordPress's text editor
+   clears floats below its buttons. This keeps that within the editor, so that a
+   long help text doesn't push the text box away from the buttons. */
+.exopite-sof-field-editor > .exopite-sof-fieldset {
+  display: flow-root;
+}
+
   /* Formatting for modal preview */
 
 .modal_preview {
@@ -378,10 +385,3 @@
     margin-top: 0;
     color: #23282d;
 }
-
- /* Fix layout problem with TinyMCE editors in edit post pages 
-.exopite-sof-field-editor .exopite-sof-title p.exopite-sof-description {
-    display: block;
-    margin: 0;
-    padding: 0;
-} */

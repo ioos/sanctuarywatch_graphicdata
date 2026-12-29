@@ -4,6 +4,7 @@ import {
 } from './interactive/evaluation-period-trends.js';
 import { createFigureResourceLinks, figureResourcesAreCondensed, ensureFigureInfoBarStyles, FIGURE_INFO_COLOR } from './figure-info-bar.js';
 import { enableFigureImageViewer } from './image-viewer.js';
+import { editorTextToHtml } from './editor-text.js';
 import { renderComparisonFigure } from './interactive/image-comparison.js';
 import { renderCarouselFigure } from './interactive/image-carousel.js';
 import { producePlotlyLineFigure } from '@graphic-data/plotly-timeseries-line';
@@ -1320,9 +1321,7 @@ export async function renderTabInfo(tabContentElement, tabContentContainer, info
     //CREATE PARAGRAPH ELEMENT UNDER "myTabContent" > div class="figure"
     const caption = document.createElement('p');
     caption.classList.add('caption');
-    let tempShortCaption = info_obj['shortCaption'];
-    tempShortCaption = tempShortCaption.replace(/\r\n\r\n/g, '<p style="margin-top: 15px;">');
-    caption.innerHTML = tempShortCaption;
+    caption.innerHTML = editorTextToHtml(info_obj['shortCaption']);
 
     if (FigureTitleInfo === '' && embedCode === '') {
         caption.style.marginLeft = '2%';
@@ -1349,9 +1348,7 @@ export async function renderTabInfo(tabContentElement, tabContentContainer, info
     summary.textContent = 'More Details...';
 
     let longCaption = document.createElement("p");
-    let tempLongCaption = info_obj['longCaption'];
-    tempLongCaption = tempLongCaption.replace(/\r\n\r\n/g, '<p style="margin-top: 15px;">');
-    longCaption.innerHTML = tempLongCaption;
+    longCaption.innerHTML = editorTextToHtml(info_obj['longCaption']);
     if (info_obj['longCaption'] != ''){
         details.appendChild(summary);
         details.appendChild(longCaption);

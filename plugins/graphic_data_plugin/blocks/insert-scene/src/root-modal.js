@@ -1,5 +1,6 @@
 import { getModalTabOrder } from '../../../includes/modals/js/tab-order.js';
 import { mountModalTopicPicker } from '../../../includes/modals/js/modal-topic-picker.js';
+import { editorTextToHtml } from '../../../includes/figures/js/editor-text.js';
 import { configureSceneFigureControls } from './figure-controls';
 import apiFetch from '@wordpress/api-fetch';
 import {
@@ -234,7 +235,7 @@ export function openSceneModal(child, config, onClose) {
 		const links = dialog.querySelector('.graphic-data-modal-accordion');
 		if (modal.modal_tagline) {
 			const content = doc.createElement('div');
-			content.innerHTML = modal.modal_tagline;
+			content.innerHTML = editorTextToHtml(modal.modal_tagline);
 			const mobileTagline = appendAccordion(
 				doc,
 				links,

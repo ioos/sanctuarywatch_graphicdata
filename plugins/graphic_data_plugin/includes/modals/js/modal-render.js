@@ -1,6 +1,7 @@
 import { getModalTabOrder } from './tab-order.js';
 import { mountModalTopicPicker } from './modal-topic-picker.js';
 import { modalOpened, modalTabShown } from './modal-history.js';
+import { editorTextToHtml } from '../../figures/js/editor-text.js';
 import { appendModalGoToTop, renderInteractivePlots, renderTabInfo } from '@graphic-data/figure-render';
 import {  isMobile, modalTitleSlug, createAccordionItem, getSceneData, childObj as sharedChildObj } from '@graphic-data/scene-shared';
 
@@ -170,10 +171,9 @@ export function renderModal(key, obj, modal_obj){
 
         // --- Tagline container ---
         const tagline_container = document.getElementById('tagline-container');
-        const rawTagline = String(modal_data["modal_tagline"] ?? '').trim();
+        const taglineHtml = editorTextToHtml(modal_data["modal_tagline"]);
         const mobileModal = isMobile();
-        const showTagline = !mobileModal && rawTagline !== '';
-        const taglineHtml = rawTagline ? '<p>' + rawTagline.replace(/(\r\n|\n){2}/g, '</p><p>') + '</p>' : '';
+        const showTagline = !mobileModal && taglineHtml !== '';
 
         tagline_container.hidden = !showTagline;
         tagline_container.innerHTML = showTagline ? taglineHtml : '';

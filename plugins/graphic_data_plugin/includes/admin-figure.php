@@ -837,7 +837,7 @@ class Graphic_Data_Figure {
 					'type'   => 'editor',
 					'editor' => 'tinymce',
 					'title'  => 'Extended caption',
-					'description' => 'This caption appears in the "Click for Details" section under the short caption. If nothing is provided in this field, then the "Click for Details" section will be be blank for this figure.',
+					'description' => 'This caption appears in the "Click for Details" section under the short caption. If nothing is provided in this field, then the "Click for Details" section will be blank for this figure.',
 					'sanitize'      => 'wp_kses_post',
 				),
 				// Preview button for displaying the internal or external images at the bottom of form.

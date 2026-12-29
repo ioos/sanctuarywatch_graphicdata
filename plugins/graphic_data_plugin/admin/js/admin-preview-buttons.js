@@ -422,8 +422,7 @@ if (previewFigureOrModalElements.length > 0) {
 					document.getElementsByName('modal_icons')[0]?.value ||
 					'no_icon_selected';
 				const modalTitle = document.getElementById('title').value || '';
-				const modalTagline =
-					document.getElementsByName('modal_tagline')[0]?.value || '';
+				const modalTagline = getWordPressEditorContent('modal_tagline');
 				const modalTabNumber = Number(
 					document.getElementsByName('modal_tab_number')[0]?.value ||
 						0
@@ -948,7 +947,7 @@ function buildScenePayloadFromForm() {
 
 	// --- Top-level scene fields from your snippet ---
 	payload.post_title = byIdVal('title'); // your h1 uses #title
-	payload.scene_tagline = byNameVal('scene_tagline');
+	payload.scene_tagline = getWordPressEditorContent('scene_tagline');
 	payload.scene_location = byNameVal('scene_location');
 	payload.scene_infographic = byNameVal('scene_infographic');
 	payload.scene_hover_color = byNameVal('scene_hover_color');

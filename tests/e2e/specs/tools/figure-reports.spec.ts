@@ -26,8 +26,9 @@ async function slides(site: PlaygroundSite, content: Buffer): Promise<{ text: st
     return runPhp(site, `
         $zip = new ZipArchive(); $zip->open('/tmp/report.pptx'); $slides = array();
         for ($i = 1; false !== ($xml = $zip->getFromName("ppt/slides/slide$i.xml")); $i++) {
-            preg_match_all('#<a:t>(.*?)</a:t>#s', $xml, $text);
-            $slides[] = array('text' => html_entity_decode(implode(' ', $text[1]), ENT_QUOTES | ENT_XML1), 'pictures' => substr_count($xml, '<p:pic>'));
+            preg_match_all('#<a:p>.*?</a:p>#s', $xml, $paragraphs);
+            $text = preg_replace('#<[^>]+>#', '', $paragraphs[0]);
+            $slides[] = array('text' => html_entity_decode(implode(' ', $text), ENT_QUOTES | ENT_XML1), 'pictures' => substr_count($xml, '<p:pic>'));
         }
         return $slides;`);
 }
@@ -114,6 +115,10 @@ const addFigure = (title: string, caption: string, image: string, modal: number)
     foreach (array('figure_published' => 'published', 'location' => get_post_meta($modal, 'modal_location', true), 'figure_scene' => get_post_meta($modal, 'modal_scene', true), 'figure_modal' => $modal, 'figure_tab' => 1, 'figure_order' => 9, 'figure_path' => 'Internal', 'figure_image' => '${image}', 'figure_caption_short' => base64_decode('${Buffer.from(caption).toString('base64')}'), 'figure_caption_long' => '') as $key => $value) update_post_meta($id, $key, wp_slash($value));
     return $id;`;
 
+/** Letters that a document holds as codes. Codes above 32767 are written as negative numbers. */
+const decode = (rtf: string) =>
+    rtf.replace(/\\u(-?\d+)\??/g, (_, code) => String.fromCharCode((Number(code) + 65536) % 65536)).replace(/\\'([0-9a-f]{2})/g, (_, code) => String.fromCharCode(parseInt(code, 16)));
+
 test.describe('titles and captions with special characters', () => {
     const title = 'Kelp; Caf\u00e9 & Pier {1}';
     const caption = /Warmer by 2\s\u00b0C \u2013 much warmer & wetter/;
@@ -129,21 +134,65 @@ test.describe('titles and captions with special characters', () => {
     };
 
     test('are readable in slides', async ({ adminPage: page, php, site, tutorial }) => {
-        test.fail(true, 'B50: a semicolon cuts the title, and codes such as "&#038;" and "<p>" show');
         const [, { text }] = await slides(site, await report(page, php, (await tutorial('modal', 16)).id, 'slide'));
         expect.soft(text).toContain(`${title} (Scene: `);
         expect.soft(text).toMatch(caption);
     });
 
     test('are readable in a document', async ({ adminPage: page, php, tutorial }) => {
-        test.fail(true, 'B50: as in slides, and letters such as \u00e9 come out as two others');
         const rtf = (await report(page, php, (await tutorial('modal', 16)).id, 'document')).toString('utf8');
         // Other letters than those of English are written as codes in this kind of file.
         expect.soft([...rtf].every((letter) => letter.charCodeAt(0) < 128)).toBe(true);
-        const text = rtf.replace(/\\u(\d+)\??/g, (_, code) => String.fromCharCode(Number(code))).replace(/\\'([0-9a-f]{2})/g, (_, code) => String.fromCharCode(parseInt(code, 16))).replace(/\\b0? ?/g, '');
+        const text = decode(rtf).replace(/\\b0? ?/g, '');
         expect.soft(text).toContain('Kelp; Caf\u00e9 & Pier \\{1\\} (Scene: ');
         expect.soft(text).toMatch(caption);
     });
+});
+
+test('captions keep their formatting, lists and links', async ({ adminPage: page, php, site, tutorial }) => {
+    const modal = await tutorial('modal', 16);
+    // Text as the editor of the form makes it.
+    const caption = 'CO<sub>2</sub> is <strong>up <em>a lot</em></strong> \u{1F30A}\r\n<ul>\r\n \t<li>Kelp &lt; 5 m</li>\r\n \t<li><span style="text-decoration: underline;">Fish</span></li>\r\n</ul>\r\n<a href="https://example.org/a?b=1&amp;c=2" target="_blank">Source</a>';
+    const id = await php(addFigure('Formatting', caption, await addMedia(php, 'formatting.png', png(60, 40)), modal.id));
+    await choose(page, Number(await php(`return get_post_meta(${modal.id}, 'modal_location', true);`)));
+    await box(page, id).check();
+    const document = decode((await download(page, 'document')).content.toString('latin1'));
+    await site.playground.writeFile('/tmp/formatting.pptx', new Uint8Array((await download(page, 'slide')).content));
+    const xml: string = await php(`$zip = new ZipArchive(); $zip->open('/tmp/formatting.pptx'); return $zip->getFromName('ppt/slides/slide2.xml');`);
+    await php(`wp_delete_post(${id}, true); return null;`);
+
+    expect.soft(document).toContain('CO\\sub 2\\nosupersub  is \\b up \\b0 \\b\\i a lot\\i0\\b0  \u{1F30A}\\par \u2022 Kelp < 5 m\\par \u2022 \\ul Fish\\ulnone \\par ');
+    expect.soft(document).toContain('{\\field{\\*\\fldinst HYPERLINK "https://example.org/a?b=1&c=2"}{\\fldrslt Source}}');
+
+    const paragraphs = [...xml.matchAll(/<a:p>.*?<\/a:p>/gs)].map(([paragraph]) => paragraph.replace(/<[^>]+>/g, ''));
+    expect.soft(paragraphs.join('\n')).toMatch(/CO2 is up a lot \u{1F30A}\n\n\u2022 Kelp &lt; 5 m\n\u2022 Fish\n\nSource/u);
+    const run = (text: string) => xml.match(new RegExp(`<a:rPr([^>]*)>(?:(?!<a:rPr).)*?<a:t>${text}</a:t>`))?.[1];
+    expect.soft(run('a lot')).toMatch(/b="1".*i="1"/);
+    expect.soft(run('Fish')).toContain('u="sng"');
+    expect.soft(run('2')).toContain('baseline="-');
+});
+
+test('captions keep their lines and paragraphs', async ({ adminPage: page, php, site, tutorial }) => {
+    const modal = await tutorial('modal', 16);
+    const image = await addMedia(php, 'lines.png', png(60, 40));
+    // As an edit form stores them, and as Content Transfer does.
+    const captions = ['Alpha\r\nBeta\r\n\r\nGamma', 'Alpha\nBeta\n\nGamma'];
+    const ids: number[] = [];
+    for (const caption of captions) ids.push(await php(addFigure('Lines', caption, image, modal.id)));
+    await choose(page, Number(await php(`return get_post_meta(${modal.id}, 'modal_location', true);`)));
+    for (const id of ids) await box(page, id).check();
+    const document = (await download(page, 'document')).content.toString('latin1');
+    await site.playground.writeFile('/tmp/lines.pptx', new Uint8Array((await download(page, 'slide')).content));
+    const lines: string[][] = await php(`
+        $zip = new ZipArchive(); $zip->open('/tmp/lines.pptx'); $slides = array();
+        foreach (array(2, 3) as $i) {
+            preg_match_all('#<a:p>.*?</a:p>#s', $zip->getFromName("ppt/slides/slide$i.xml"), $paragraphs);
+            $slides[] = array_map('wp_strip_all_tags', $paragraphs[0]);
+        }
+        return $slides;`);
+    await php(`foreach (json_decode('${JSON.stringify(ids)}') as $id) wp_delete_post($id, true); return null;`);
+    expect.soft(document.match(/Alpha\\line Beta\\par Gamma/g) ?? [], 'document').toHaveLength(2);
+    for (const slide of lines) expect.soft(slide.join('\n'), 'slide').toMatch(/Alpha\nBeta\n\nGamma/);
 });
 
 test('an image that a document can\'t hold is left out', async ({ adminPage: page, php, tutorial }) => {

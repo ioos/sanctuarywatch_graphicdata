@@ -581,6 +581,23 @@ function graphic_data_theme_add_page_block_support() {
 add_action( 'after_setup_theme', 'graphic_data_theme_add_page_block_support' );
 
 /**
+ * Keep the text editors (TinyMCE) of the edit forms white, with a margin.
+ *
+ * WordPress loads the editor styles above, which are for the block editor, into
+ * these editors too. Without this they get the gray background of the site, and
+ * the text touches the edge.
+ *
+ * @param array $settings Settings of TinyMCE.
+ * @return array Settings with a white background and a margin for the text.
+ */
+function graphic_data_theme_text_editor_style( $settings ) {
+	$content_style             = isset( $settings['content_style'] ) ? $settings['content_style'] . ' ' : '';
+	$settings['content_style'] = $content_style . 'body.mce-content-body { background-color: #fff; margin: 10px; }';
+	return $settings;
+}
+add_filter( 'tiny_mce_before_init', 'graphic_data_theme_text_editor_style' );
+
+/**
  * Create document title.
  *
  * Modifies the title display based on the page type:
