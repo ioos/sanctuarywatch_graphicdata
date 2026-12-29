@@ -19,9 +19,10 @@ All paths are under `plugins/graphic_data_plugin/`.
 | `admin/class-transfer-tsv.php` | `Graphic_Data_Transfer_Tsv`. Reads a bulk-import zip and converts it to a package. Also builds the template and README, plus `csv_to_json()`, `to_tsv()` and `parse_settings()`. |
 | `admin/class-transfer-importer.php` | `Graphic_Data_Transfer_Importer`. Runs an import as a job across several requests: chunked upload, dry run, link choices, steps, undo and history. |
 | `admin/class-transfer-validator.php` | `Graphic_Data_Transfer_Validator`. The edit screens' checks (`class-validation.php`), made on package posts. Keep the two in step. |
-| `admin/class-figure-html-rebuild.php` | `Graphic_Data_Figure_Html_Rebuild`. The queue of imported Figures that need standalone HTML, or saved Plotly JSON for bulk imports. |
+| `admin/class-figure-html-rebuild.php` | `Graphic_Data_Figure_Html_Rebuild`. Writes and removes Figures' standalone HTML, and keeps the queue of imported Figures that need it, or saved Plotly JSON for bulk imports. |
+| `admin/class-figure-page.php` | `Graphic_Data_Figure_Page`. Makes the HTML of a Figure's standalone pages from its saved fields. |
 | `admin/js/content-transfer.js` | Page JS: export form, preview, chunked upload, link choices, import steps, HTML and render rebuild. |
-| `admin/js/figure-html.js` | `createFigureHtml()`, shared by the Figure edit screen and the transfer page. |
+| `admin/js/figure-html-build.js` | `renderSavedFigure()`, which builds the saved JSON of bulk-imported Figures, and `buildFigureHtml()`, which works through the queue. |
 | `admin/css/content-transfer.css` | Page styles. |
 
 Tests:
@@ -33,7 +34,7 @@ Tests:
 - `export` (admin-post): downloads the zip.
 - `tsv_template` (admin-post): downloads the blank bulk-import template.
 - `import_upload`, `import_run`, `import_cancel`, `import_undo`: the import job.
-- `html_list`, `html_figure`, `html_save`, `render_save`: rebuilding Figure HTML and saved JSON in the browser.
+- `html_list`, `html_build`: which Figures to rebuild, and writing one Figure's HTML. `render_save`: saving the JSON that the browser built for a bulk-imported Figure.
 
 One nonce action covers every request: `graphic_data_content_transfer`.
 
@@ -139,7 +140,7 @@ The importer accepts **both** formats:
    3. a post of the same type with the same slug.
 3. The user picks a target for each link, and a Modal tab for each Figure. Choices are narrowed to the chosen Instance and Scene.
 4. `run_step()`. The first step receives the choices. Media is imported a few files at a time (a 10-second budget per request). Then terms, posts, data files and references are written in one step.
-5. Imported published Figures are queued in `Graphic_Data_Figure_Html_Rebuild`. The page's JS builds their HTML with `createFigureHtml()`. For bulk-import Interactive figures, it first builds the saved Plotly JSON from the settings (`RENDER_META_KEY` → `render_save`).
+5. Imported published Figures are queued in `Graphic_Data_Figure_Html_Rebuild`. The page's JS asks the server to write their HTML, one Figure at a time (`html_build`). For bulk-import Interactive figures, it first builds the saved Plotly JSON from the settings (`RENDER_META_KEY` → `render_save`).
 
 ### Rules
 

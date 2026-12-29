@@ -12,7 +12,6 @@
 			"@graphic-data/admin-figure_columns": ["./admin/js/admin-figure-columns.js"],
 			"@graphic-data/admin-export-figures": ["./admin/js/admin-export-figures.js"],
 			"@graphic-data/admin-tinymce-new-tab":["./admin/js/admin-tinymce-new-tab.js"],
-			"@graphic-data/figure-html":          ["./admin/js/figure-html.js"],
 			"@graphic-data/content-transfer":     ["./admin/js/content-transfer.js"],
 			"@graphic-data/site-checker":         ["./admin/js/site-checker.js"],
 			"@graphic-data/scene-shared":         ["./includes/scenes/js/scene-shared.js"],

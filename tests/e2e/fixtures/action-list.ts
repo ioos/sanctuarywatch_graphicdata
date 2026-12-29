@@ -70,8 +70,7 @@ export const ACTIONS: Action[] = [
     { name: 'graphic_data_transfer_import_undo', ...transfer, nonceField: '_ajax_nonce', params: { token: 'none' } },
     { name: 'graphic_data_transfer_html_list', ...transfer, nonceField: '_ajax_nonce' },
     // Editors may only rebuild the HTML of Figures they just imported.
-    { name: 'graphic_data_transfer_html_figure', ...transfer, nonceField: '_ajax_nonce', params: { figure: '{figure}' }, refused: ['subscriber', 'author', 'editor'] },
-    { name: 'graphic_data_transfer_html_save', ...transfer, nonceField: '_ajax_nonce', params: { figure: '{figure}' }, refused: ['subscriber', 'author', 'editor'] },
+    { name: 'graphic_data_transfer_html_build', ...transfer, nonceField: '_ajax_nonce', params: { figure: '{figure}' }, refused: ['subscriber', 'author', 'editor'] },
     { name: 'graphic_data_transfer_render_save', ...transfer, nonceField: '_ajax_nonce', params: { figure: '{figure}' }, refused: ['subscriber', 'author', 'editor'] },
     { name: 'graphic_data_transfer_export', ...transfer, form: true, nonceField: '_wpnonce', params: { scope: 'single', item_id_figure: '{figure}' }, allowed: 'editor' },
     { name: 'graphic_data_transfer_tsv_template', ...transfer, form: true, nonceField: '_wpnonce', refused: ['subscriber', 'author', 'editor'] },

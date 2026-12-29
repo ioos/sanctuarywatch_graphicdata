@@ -200,29 +200,19 @@ export class EditForm {
     async save(): Promise<Messages> {
         // WordPress saves a draft of a new title, and takes no click until it has.
         await expect(this.page.locator('#publish')).not.toHaveClass(/disabled/);
-        await this.saving(() => this.page.locator('#publish').click(), (await this.savesTwice()) ? 2 : 1);
+        await this.saving(() => this.page.locator('#publish').click());
         return this.messages();
     }
 
     /** Do something that saves the post, and wait for the edit screen that follows. */
-    async saving(act: () => Promise<unknown>, times = 1): Promise<void> {
+    async saving(act: () => Promise<unknown>): Promise<void> {
         const saved = (async () => {
-            for (let i = 0; i < times; i++) {
-                await this.page.waitForResponse((response) => response.request().method() === 'POST' && response.url().includes('/wp-admin/post.php'), { timeout: 60_000 });
-                await this.page.waitForEvent('load', { timeout: 60_000 });
-            }
+            await this.page.waitForResponse((response) => response.request().method() === 'POST' && response.url().includes('/wp-admin/post.php'), { timeout: 60_000 });
+            await this.page.waitForEvent('load', { timeout: 60_000 });
         })();
         await Promise.all([saved, act()]);
         await expect(this.page).toHaveURL(/post\.php\?post=\d+&action=edit/);
         await this.ready();
-    }
-
-    /** A new, published figure is saved to get an ID, and again with its standalone pages (FIG-20). */
-    private async savesTwice(): Promise<boolean> {
-        if (this.type !== 'figure' || !this.page.url().includes('post-new.php')) return false;
-        const { figure_published, figure_path } = await this.values(['figure_published', 'figure_path']);
-        const graph = await this.page.locator('#graphType').inputValue();
-        return figure_published === 'published' && (figure_path !== 'Interactive' || ['Image Carousel', 'Image Comparison Slider'].includes(graph));
     }
 
     /** Send the form as Save does, without looking at the answer. */

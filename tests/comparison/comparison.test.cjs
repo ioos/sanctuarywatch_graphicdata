@@ -107,11 +107,7 @@ async function adminAndExport() {
         assert.equal(JSON.parse(e.w.document.getElementsByName('figure_interactive_args_rendered')[0].value).comparisons.length,3);
         await assert.rejects(api.renderComparisonFigure({targetId:'target',interactiveArguments:{...fields(),Comparison1RightUrl:''}}),/right image/);
         assert.equal(e.w.document.getElementsByName('figure_interactive_args_rendered')[0].value,'');
-        const {createFigureHtml}=await e.load('../../../../admin/js/figure-html.js');
-        const spec=api.buildComparisonSpec(fields());spec.comparisons[0].left.text='</script><script>alert(1)</script>';
-        const result=await createFigureHtml(spec,42,'https://example.test',{figureTitle:'Comparison'},'Interactive');
-        assert.ok(result.figIframeHtml.includes('mountImageComparison'));assert.ok(!result.figIframeHtml.includes('Plotly.newPlot'));assert.ok(!result.figIframeHtml.includes('</script><script>alert(1)</script>'));
-        console.log('PASS comparison admin/export: data-free setup, no playback controls, guidance, hidden-pair persistence/reload/type switching, active spec, validation and standalone export');
+        console.log('PASS comparison admin/export: data-free setup, no playback controls, guidance, hidden-pair persistence/reload/type switching, active spec and validation');
     } finally {e.close()}
 }
 (async()=>{await comparison();await adminAndExport()})().catch(error=>{console.error(error);process.exitCode=1});

@@ -7,7 +7,7 @@ permalink: /js_reference.html
 
 # JavaScript reference
 
-Technical reference for the plugin's JavaScript modules: Scene, Modal and Figure rendering, the interactive figure types and their settings, the standalone figure HTML generator, and the editor blocks. It is generated from the JSDoc comments in the code with [TypeDoc](https://typedoc.org/).
+Technical reference for the plugin's JavaScript modules: Scene, Modal and Figure rendering, the interactive figure types and their settings, and the editor blocks. It is generated from the JSDoc comments in the code with [TypeDoc](https://typedoc.org/).
 
 **[Open the JavaScript reference]({{ site.baseurl }}/js_documentation/index.html)**
 

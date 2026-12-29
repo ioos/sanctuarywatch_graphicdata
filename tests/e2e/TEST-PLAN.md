@@ -45,7 +45,7 @@ The four Node unit tests (`bar-order`, `carousel`, `comparison`, `line-order`) c
 
 ### 2.2 Plugin bugs found while preparing this strategy
 
-B1 to B15 are fixed. B9 to B14 were found in phase 1, and B15 while fixing B14. B16 to B34 were found in phase 2, B35 to B47 in phase 3, B48 to B59 in phase 4, B60 to B66 with the check of HTML standards, B67 in the nightly run on PHP 7.4, B68 while looking into a failure of that run, B69 through a security report, and B70 and B71 while checking that report. **Of these, B16, B32, B35, B36, B42, B45, B46 and B68 to B71 are fixed; the others are not.** A bug that is found but not fixed yet gets a test marked as an expected failure, so the suite passes, and reports it as soon as it is fixed.
+B1 to B15 are fixed. B9 to B14 were found in phase 1, and B15 while fixing B14. B16 to B34 were found in phase 2, B35 to B47 in phase 3, B48 to B59 in phase 4, B60 to B66 with the check of HTML standards, B67 in the nightly run on PHP 7.4, B68 while looking into a failure of that run, B69 through a security report, B70 and B71 while checking that report, and B72 and B73 while planning the figure's own page. **Of these, B16, B32, B35, B36, B42, B45, B46 and B68 to B73 are fixed; the others are not.** A bug that is found but not fixed yet gets a test marked as an expected failure, so the suite passes, and reports it as soon as it is fixed.
 
 | # | Bug | Evidence |
 |---|---|---|
@@ -120,6 +120,8 @@ B1 to B15 are fixed. B9 to B14 were found in phase 1, and B15 while fixing B14. 
 | B69 | **Anyone who may write content, from Contributor up, could have the site fetch pictures from addresses that only the server can reach,** also through a redirect. *Fixed 28 Dec 2026,* after a report from outside | `proxy_external_image_handler()` in `admin-figure.php`, which Figure Reports uses for external images, fetched any address. It now uses `wp_safe_remote_get()`, which refuses internal ones. Test: `specs/access/image-proxy.spec.ts` |
 | B70 | **Authors could set any field of their own figures, scenes and modals through WordPress's custom fields,** and Editors those of Instances and About. That went around the cleaning of text, and around the rule that only administrators enter code. *Fixed 28 Dec 2026* | The fields were only protected on admin screens (`register_meta()` on `admin_menu`), not in background requests. `refuse_custom_fields()` in `class-new-capabilities.php` now makes it part of WordPress's permission check. Test: `specs/access/custom-fields.spec.ts` |
 | B71 | **The checks of links also visited addresses that only the server can reach,** on saving (Authors and up) and in the Site Checker (Editors and up), and showed whether they answered. *Fixed 28 Dec 2026* | `check_url_is_accessible()` in `class-validation.php` and `check_url()` in `class-graphic-data-site-checker.php` now use WordPress's safe requests. Those also refuse ports other than 80, 443 and 8080; public links with such a port aren't visited, and aren't called broken. Test: `specs/access/link-checks.spec.ts` |
+| B72 | **A change to a figure that was refused was still on its own pages,** the ones that other sites embed, though not on the site itself. *Fixed 28 Dec 2026* | The browser made the pages and sent them before it sent the form, so before the server checked it. The server now writes them after saving, from the saved fields (`sync()` in `class-figure-html-rebuild.php`). Test: `specs/access/figure-pages.spec.ts` |
+| B73 | **The server stored a figure's own pages as the browser sent them,** from Authors (their figures) and Editors, without checking what was in them. *Fixed 28 Dec 2026* | `custom_file_upload_handler()` in `admin-figure.php` and Content Transfer's `ajax_html_save()` took HTML files. Neither does now: `class-figure-page.php` makes the pages. Pages from before are only replaced when they are written again: Rebuild in Content Transfer. Test: `specs/access/figure-pages.spec.ts` |
 
 ### 2.3 Problems in the rig
 
@@ -319,7 +321,7 @@ Run for Instance, Scene, Modal, Figure and About, driven by each form's own fiel
 | FIG-02 | `figure_path` shows exactly the right fields: Internal image, External image, Code, Interactive | | D |
 | FIG-03 | Title alignment, bold, large; internal URL checkbox shows the URL field; science/data link fieldsets | | D |
 | FIG-04 | **Each tutorial figure kind** (one per kind, from one scene) loads and restores its interactive settings with `fillFormFieldValues()`. The settings controls appear for the graph type | Bar, line, table, map, slider, carousel all restore with no errors | D |
-| FIG-05 | **Preview parity:** for each interactive tutorial figure, click Preview and compare the rendered JSON with the saved `figure_interactive_args_rendered` | Same trace count and data arrays, same layout keys. This is a strong regression test for the Plotly, Tabulator and Leaflet builders and for the PHP builder in `admin-tutorial-figure-preview.php` | D |
+| FIG-05 | **Preview parity:** for each interactive tutorial figure, click Preview and compare the rendered JSON with the saved `figure_interactive_args_rendered` | Same trace count and data arrays, same layout keys. This is a strong regression test for the Plotly, Tabulator and Leaflet builders | D |
 | FIG-06 | Desktop and mobile Preview for each figure kind | | D |
 
 **F2. Create each figure kind end to end** (each test creates its own figure on a tutorial modal tab ✓)
@@ -349,7 +351,7 @@ Additional figure tests:
 
 | ID | Test | Key assertions | M | Dev |
 |---|---|---|---|---|
-| FIG-20 | **New-post flow:** Publish on a post that has no ID yet does the first save, reloads, then finishes HTML generation (step C3 in the `CLAUDE.md` diagram) | HTML files exist after the single Publish click; no orphaned draft | ✓ | D |
+| FIG-20 | **New-post flow:** Publish on a post that has no ID yet saves it once, and the server writes its pages | HTML files exist after the single Publish click; no orphaned draft | ✓ | D |
 | FIG-21 | **Bar and line charts use only the saved chart:** delete the source file with `php()` after publishing | The modal and the standalone page still draw them. Tables and maps read their file when displayed, so they should show a clear message instead | ✓ | D |
 | FIG-22 | Replace the data file (re-upload) and delete it (`custom_file_delete`) | Settings controls rebuild; old file kept for revisions (existing revision test extended) | ✓ | D |
 | FIG-24 | `figure_published` draft is skipped on the frontend (publication gate, step D5 in the diagram) | Tab shows the remaining figures; no errors | ✓ | D |
@@ -432,6 +434,7 @@ Additional figure tests:
 | ACC-07 | Pictures of external figures, which the site fetches for Figure Reports (`proxy_external_image`) | Internal addresses are refused, also after a redirect; public ones still work (**regression for B69**) | | D |
 | ACC-08 | WordPress's custom fields on Instances, scenes, modals, figures and About | Adding, changing and deleting are refused, also through a revision (**regression for B70**); those of posts still work | | D |
 | ACC-09 | The checks of links, on saving and in the Site Checker | Internal addresses are not visited, also after a redirect (**regression for B71**); public ones still are; a public one with an unusual port is not called broken | | D |
+| ACC-10 | A figure's own pages (`figure-<ID>.html`) | Nobody can send, replace or delete one; a script in any field isn't run there; a refused change isn't shown there; only a figure that visitors can see has them (**regression for B72 and B73**) | | D |
 
 ### L. Customizer
 

@@ -7,7 +7,8 @@
 		"start:insert-scene": "wp-scripts start --source-path=blocks/insert-scene/src --output-path=blocks/insert-scene/build --webpack-copy-php",
 		"build:insert-scene": "wp-scripts build --source-path=blocks/insert-scene/src --output-path=blocks/insert-scene/build --webpack-copy-php",
 		"start:insert-instance": "wp-scripts start --source-path=blocks/insert-instance/src --output-path=blocks/insert-instance/build --webpack-copy-php",
-		"build:insert-instance": "wp-scripts build --source-path=blocks/insert-instance/src --output-path=blocks/insert-instance/build --webpack-copy-php"
+		"build:insert-instance": "wp-scripts build --source-path=blocks/insert-instance/src --output-path=blocks/insert-instance/build --webpack-copy-php",
+		"build:figure-page": "wp-scripts build --source-path=includes/figures/page/src --output-path=includes/figures/page/build"
 	},
 	"devDependencies": {
 		"@wordpress/scripts": "^35.0.0"

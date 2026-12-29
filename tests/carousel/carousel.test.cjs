@@ -141,14 +141,7 @@ async function exportAndValidation() {
         await assert.rejects(api.renderCarouselFigure({targetId:'target',interactiveArguments:JSON.stringify({...config,CarouselImage1Url:''})}), /slide 1/);
         assert.equal(rendered.value,'', 'invalid selections clear the old rendered spec');
         e.w.document.querySelector('.gd-carousel').graphicDataCarousel.destroy();
-        const { createFigureHtml } = await e.load('../../../../admin/js/figure-html.js');
-        const spec = api.buildCarouselSpec(config);
-        spec.slides[0].text='</script><script>alert(1)</script>';
-        const output = await createFigureHtml(spec,42,'https://example.test',{figureTitle:'Carousel'},'Interactive');
-        assert.ok(output.figIframeHtml.includes('mountImageCarousel'));
-        assert.ok(!output.figIframeHtml.includes('</script><script>alert(1)</script>'));
-        assert.ok(!output.figIframeHtml.includes('Plotly.newPlot'));
-        console.log('PASS preview/export: active-only spec, invalid-selection clearing, standalone carousel dispatch, script-safe overlay serialization');
+        console.log('PASS preview/export: active-only spec, invalid-selection clearing');
     } finally { e.close(); }
 }
 async function playbackControls() {

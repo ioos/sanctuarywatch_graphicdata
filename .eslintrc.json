@@ -43,6 +43,7 @@
       "files": [
         "plugins/graphic_data_plugin/blocks/**/*.js",
         "plugins/graphic_data_plugin/includes/figures/js/**/*.js",
+        "plugins/graphic_data_plugin/includes/figures/page/src/**/*.js",
         "plugins/graphic_data_plugin/includes/modals/js/**/*.js",
         "plugins/graphic_data_plugin/includes/scenes/js/**/*.js",
         "themes/graphic_data_theme/assets/js/script.js",

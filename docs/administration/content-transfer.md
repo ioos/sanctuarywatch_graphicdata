@@ -107,9 +107,12 @@ Right after the import, the page builds the imported figures' charts and standal
 
 - after the site moves to a new address;
 - after changing the **Figure resource links** setting;
-- if an import's build was interrupted.
+- if an import's build was interrupted;
+- after a plugin update whose release notes ask for it.
 
 Choose **every Figure** or one Instance's figures, then select **Rebuild**. Only figures whose Status is **Published** have standalone pages.
+
+If the figures' folders hold web pages that **Rebuild** leaves as they are, the panel lists them: pages of figures that are deleted, in the Trash or not published, and files with another name. They are never deleted for you. If you don't recognize one, look at what it holds, and delete it from the server if nobody needs it.
 
 ## Editors
 

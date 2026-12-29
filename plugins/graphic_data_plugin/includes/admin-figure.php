@@ -1089,9 +1089,10 @@ class Graphic_Data_Figure {
 			wp_send_json_error( array( 'message' => 'No file uploaded.' ), 400 );
 		}
 
-		// Get the file extension and check it to make sure it is of the type that are allowed.
+		// Get the file extension and check it to make sure it is of the type that are allowed. Never HTML: visitors
+		// open files in this folder on the site's own address, and the server makes the Figure's pages itself.
 		$file_ext = pathinfo( $file_name, PATHINFO_EXTENSION );
-		$allowed_types = [ 'json', 'csv', 'geojson', 'html', 'png' ];
+		$allowed_types = [ 'json', 'csv', 'geojson', 'png' ];
 		if ( ! in_array( $file_ext, $allowed_types ) ) {
 			wp_send_json_error( [ 'message' => 'Invalid file type.' ], 400 );
 		}
@@ -1112,7 +1113,7 @@ class Graphic_Data_Figure {
 		// Data files never replace an existing file, which an earlier revision of the Figure may still use.
 		if ( 'json' === $file_ext && '' != $csv_path ) {
 			// The JSON made from the Figure's CSV in the browser goes next to that CSV, under the same name.
-			$file_name = preg_replace( '/\.csv$/', '.json', basename( $csv_path ) );
+			$file_name = pathinfo( basename( $csv_path ), PATHINFO_FILENAME ) . '.json';
 		} elseif ( in_array( $file_ext, [ 'csv', 'json', 'geojson' ], true ) ) {
 			$file_name = self::get_unique_data_file_name( $upload_dir, $file_name );
 		}
@@ -1141,31 +1142,6 @@ class Graphic_Data_Figure {
 				update_post_meta( $post_id, 'uploaded_path_geojson', $destination );
 				update_post_meta( $post_id, 'uploaded_path_json', $destination );
 				update_post_meta( $post_id, 'uploaded_file', $file_name );
-			}
-			if ( pathinfo( $file_name, PATHINFO_EXTENSION ) === 'html' ) {
-
-				$updated_file_name = $file_name;
-
-				if ( strpos( $file_name, '_figure_only.html' ) !== false ) {
-					$updated_file_name = str_replace(
-						'_figure_only.html',
-						'.html',
-						$file_name
-					);
-				}
-
-				$updated_destination = $destination;
-
-				if ( strpos( $destination, '_figure_only.html' ) !== false ) {
-					$updated_destination = str_replace(
-						'_figure_only.html',
-						'.html',
-						$destination
-					);
-				}
-
-				update_post_meta( $post_id, 'uploaded_path_html', $updated_destination );
-				update_post_meta( $post_id, 'uploaded_html_file', $updated_file_name );
 			}
 			// Send a success response with the file path.
 			wp_send_json_success(
@@ -1925,107 +1901,15 @@ class Graphic_Data_Figure {
 			);
 		}
 
-		$file_extension = strtolower(
-			pathinfo( $file_name, PATHINFO_EXTENSION )
-		);
-
-		// Directory containing this Figure's generated/uploaded files.
-		$delete_dir = ABSPATH . 'wp-content/data/figure_' . $post_id . '/';
-		$file_path  = $delete_dir . $file_name;
-
-		/*
-		* ---------------------------------------------------------
-		* HTML FILES
-		* ---------------------------------------------------------
-		*
-		* Generated Figure HTML files include:
-		*
-		* figure-{POSTID}.html
-		* figure-{POSTID}_figure_only.html
-		*
-		* These files are generated output files and should NOT
-		* clear CSV, JSON, GeoJSON, uploaded-file, or Plotly metadata.
-		* ---------------------------------------------------------
-		*/
-		if ( 'html' === $file_extension ) {
-
-			$allowed_html_files = [
-				'figure-' . $post_id . '.html',
-				'figure-' . $post_id . '_figure_only.html',
-			];
-
-			// Only allow deletion of the expected generated HTML files.
-			if ( ! in_array( $file_name, $allowed_html_files, true ) ) {
-				wp_send_json_error(
-					[
-						'message' => 'This HTML file is not an allowed generated Figure file.',
-					],
-					400
-				);
-			}
-
-			// Check whether the requested HTML file exists.
-			if ( ! file_exists( $file_path ) ) {
-				wp_send_json_error(
-					[
-						'message' => 'HTML file does not exist.',
-						'file'    => $file_name,
-					],
-					404
-				);
-			}
-
-			// Delete only the requested generated HTML file.
-			if ( unlink( $file_path ) ) {
-				/*
-				* Clear only HTML-specific metadata when appropriate.
-				*
-				* Do not touch:
-				* uploaded_path_csv
-				* uploaded_path_json
-				* uploaded_path_geojson
-				* uploaded_file
-				* plotFields
-				*/
-
-				if ( 'figure-' . $post_id . '.html' === $file_name ) {
-					update_post_meta(
-						$post_id,
-						'uploaded_path_html',
-						''
-					);
-
-					update_post_meta(
-						$post_id,
-						'uploaded_html_file',
-						''
-					);
-
-				}
-
-				wp_send_json_success(
-					[
-						'message' => 'HTML file deleted successfully.',
-						'file'    => $file_name,
-						'path'    => $file_path,
-					]
-				);
-			}
-
-			wp_send_json_error(
-				[
-					'message' => 'Failed to delete the HTML file.',
-					'file'    => $file_name,
-				],
-				500
-			);
+		// Only data files: the server writes and removes the Figure's pages itself.
+		if ( ! in_array( strtolower( pathinfo( $file_name, PATHINFO_EXTENSION ) ), [ 'csv', 'json', 'geojson' ], true ) ) {
+			wp_send_json_error( [ 'message' => 'This is not a data file of the Figure.' ], 400 );
 		}
 
+		// Directory containing this Figure's uploaded files.
+		$file_path = ABSPATH . 'wp-content/data/figure_' . $post_id . '/' . $file_name;
+
 		/*
-		* ---------------------------------------------------------
-		* NON-HTML UPLOADED DATA FILES
-		* ---------------------------------------------------------
-		*
 		* The data file (and, for a CSV, the JSON made from it) is taken
 		* off the Figure. It stays on the server while a revision of the
 		* Figure uses it, so restoring that revision brings the data back

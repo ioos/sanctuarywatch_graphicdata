@@ -2821,9 +2821,7 @@ class Graphic_Data_Transfer_Importer {
 		wp_update_post( wp_slash( $backup['post'] ) );
 		if ( 'figure' === $post->post_type ) {
 			Graphic_Data_Figure::remove_unused_data_files( $post_id, $imported_files );
-			if ( ! Graphic_Data_Figure_Html_Rebuild::enqueue( array( $post_id ) ) ) {
-				Graphic_Data_Figure_Html_Rebuild::remove_html( $post_id );
-			}
+			Graphic_Data_Figure_Html_Rebuild::sync( $post_id );
 		}
 		return true;
 	}

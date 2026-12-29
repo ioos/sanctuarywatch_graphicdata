@@ -1,32 +1,30 @@
 <?php
 /**
- * Rebuild of standalone figure HTML.
+ * When figures' own pages are written.
  *
  * Each published Figure has two standalone HTML files in
  * wp-content/data/figure_<ID>/: figure-<ID>.html (with title, links and
  * captions; its URL is stored in figure_iframe_code) and
- * figure-<ID>_figure_only.html. The Figure edit screen writes them in the
- * browser when a Figure is saved (createFigureHtml() in
- * admin/js/figure-html.js).
+ * figure-<ID>_figure_only.html. Graphic_Data_Figure_Page makes their HTML from
+ * the Figure's saved fields; this class writes the files:
  *
- * Figures created by the Content Transfer importer, and the tutorial's
- * Figures, never pass through the edit screen, so they are queued here and
- * the Content Transfer page (or, for the tutorial, the Graphic Data Settings
- * page) builds their HTML in the browser with the same createFigureHtml(), from each
- * Figure's saved content (for Interactive figures, the saved Plotly JSON in
- * figure_interactive_args_rendered, as on the frontend). Administrators can
- * also rebuild every Figure, or every Figure in an Instance, for example
- * after the site moves to a new domain.
+ * - whenever a Figure is saved, restored from a revision or put back by undoing
+ *   an import (sync()), which also removes them if it is no longer published;
+ * - for imported Figures and the tutorial's, which are queued here, when the
+ *   Content Transfer page (or, for the tutorial, the Graphic Data Settings
+ *   page) works through the queue;
+ * - when an administrator rebuilds every Figure, or every Figure in an
+ *   Instance, for example after the site moves to a new domain.
  *
- * Which Figures get HTML follows the edit screen: only Figures whose Status
- * is Published, and Interactive figures only once they have saved JSON.
+ * Only Figures that visitors can see get pages, and Interactive figures only
+ * once they have saved JSON.
  *
  * Interactive figures from a bulk import (Graphic_Data_Transfer_Tsv), and the
  * tutorial's Interactive figures, have
  * settings and data but no saved JSON yet. They are marked with
  * RENDER_META_KEY, and the browser first builds their saved JSON from the
  * settings with the edit screen's chart, table and map code (see
- * save_render()), then their HTML.
+ * save_render()). That is why the queue is worked through in the browser.
  *
  * @package GraphicData_Plugin
  */
@@ -35,6 +33,8 @@
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
+
+require_once plugin_dir_path( __DIR__ ) . 'admin/class-figure-page.php';
 
 /**
  * Class Graphic_Data_Figure_Html_Rebuild.
@@ -62,9 +62,9 @@ class Graphic_Data_Figure_Html_Rebuild {
 
 	/**
 	 * Register the browser modules that build Figures with the Figure edit
-	 * screen's own code (admin/js/figure-html-build.js): the standalone figure
-	 * HTML generator, and the chart builders that build bulk-imported and
-	 * tutorial Interactive figures' saved figures from their settings.
+	 * screen's own code (admin/js/figure-html-build.js): the chart builders that
+	 * build bulk-imported and tutorial Interactive figures' saved figures from
+	 * their settings.
 	 * class-admin.php registers some of the same modules on post edit screens
 	 * only.
 	 *
@@ -75,11 +75,10 @@ class Graphic_Data_Figure_Html_Rebuild {
 	public static function register_build_modules( $plugin_url, $version ) {
 		$modules = array(
 			'@graphic-data/tabulator-table'         => array( 'includes/figures/js/interactive/tabulator-table.js', array() ),
-			'@graphic-data/figure-html'             => array( 'admin/js/figure-html.js', array( '@graphic-data/tabulator-table' ) ),
 			'@graphic-data/plotly-utility'          => array( 'includes/figures/js/interactive/plotly-utility.js', array() ),
 			'@graphic-data/plotly-bar'              => array( 'includes/figures/js/interactive/plotly-bar.js', array( '@graphic-data/plotly-utility' ) ),
 			'@graphic-data/plotly-timeseries-line'  => array( 'includes/figures/js/interactive/plotly-timeseries-line.js', array( '@graphic-data/plotly-utility' ) ),
-			'@graphic-data/figure-html-build'       => array( 'admin/js/figure-html-build.js', array( '@graphic-data/figure-html', '@graphic-data/plotly-bar', '@graphic-data/plotly-timeseries-line', '@graphic-data/tabulator-table' ) ),
+			'@graphic-data/figure-html-build'       => array( 'admin/js/figure-html-build.js', array( '@graphic-data/plotly-bar', '@graphic-data/plotly-timeseries-line', '@graphic-data/tabulator-table' ) ),
 		);
 		foreach ( $modules as $id => $module ) {
 			wp_register_script_module( $id, $plugin_url . $module[0], $module[1], $version );
@@ -132,13 +131,14 @@ class Graphic_Data_Figure_Html_Rebuild {
 	}
 
 	/**
-	 * Whether a Figure gets standalone HTML, by the edit screen's rules.
+	 * Whether a Figure gets standalone HTML: visitors can see it, and what it
+	 * is made from is there.
 	 *
 	 * @param int $figure_id Figure ID.
 	 * @return bool
 	 */
 	public static function is_buildable( $figure_id ) {
-		if ( 'figure' !== get_post_type( $figure_id ) || 'trash' === get_post_status( $figure_id ) ) {
+		if ( 'figure' !== get_post_type( $figure_id ) || 'publish' !== get_post_status( $figure_id ) ) {
 			return false;
 		}
 		if ( 'published' !== get_post_meta( $figure_id, 'figure_published', true ) ) {
@@ -192,21 +192,45 @@ class Graphic_Data_Figure_Html_Rebuild {
 
 	/**
 	 * Remove the HTML of a Figure that no longer has it, for example because
-	 * an import set its Status to Draft, as the edit screen does.
+	 * its Status was set to Draft.
 	 *
 	 * @param int $figure_id Figure ID.
 	 * @return void
 	 */
 	public static function remove_html( $figure_id ) {
 		self::dequeue( $figure_id );
-		$name = WP_CONTENT_DIR . '/data/figure_' . (int) $figure_id . '/figure-' . (int) $figure_id;
-		foreach ( array( $name . '.html', $name . '_figure_only.html' ) as $path ) {
+		foreach ( self::get_paths( $figure_id ) as $path ) {
 			if ( is_file( $path ) ) {
 				wp_delete_file( $path );
 			}
 		}
 		update_post_meta( $figure_id, 'uploaded_path_html', '' );
 		update_post_meta( $figure_id, 'uploaded_html_file', '' );
+	}
+
+	/**
+	 * Web pages in the Figures' folders that rebuilding every Figure doesn't
+	 * write again: those of Figures that are gone, in the Trash or not
+	 * published, and those with another name. Someone may have put them there
+	 * on purpose, so they are shown rather than deleted.
+	 *
+	 * @return string[] Paths below wp-content.
+	 */
+	public static function get_other_pages() {
+		$written = array();
+		foreach ( self::get_buildable_figures() as $figure_id ) {
+			foreach ( self::get_paths( $figure_id ) as $path ) {
+				$written[ $path ] = true;
+			}
+		}
+		$others = array();
+		$files  = glob( WP_CONTENT_DIR . '/data/figure_*/*' );
+		foreach ( $files ? $files : array() as $path ) {
+			if ( preg_match( '/\.(x?html?|shtml|svg)$/i', $path ) && ! isset( $written[ $path ] ) ) {
+				$others[] = substr( $path, strlen( WP_CONTENT_DIR ) + 1 );
+			}
+		}
+		return $others;
 	}
 
 	/**
@@ -233,135 +257,84 @@ class Graphic_Data_Figure_Html_Rebuild {
 	}
 
 	/**
-	 * What createFigureHtml() needs to build a Figure's two files: the info
-	 * objects that the edit screen collects from its form, and the saved
-	 * figure for Interactive figures.
+	 * Write or remove a Figure's two HTML files after it was saved. Action
+	 * callback for `wp_after_insert_post`, which runs once its fields are saved.
 	 *
-	 * When the figure's saved JSON is still to be built, `render` holds its
-	 * settings and `saved_figure` is null.
+	 * A Figure in the Trash keeps its files, for when it is taken out again. If
+	 * the edit screen refused to save the fields, the files are made from the
+	 * fields that are still stored, so visitors never see refused changes.
 	 *
 	 * @param int $figure_id Figure ID.
-	 * @return array{figure_type: string, saved_figure: mixed, render: array|null, info_full: array, info_figure_only: array}
+	 * @return void
 	 */
-	public static function get_build_data( $figure_id ) {
-		$meta = function ( $key ) use ( $figure_id ) {
-			return get_post_meta( $figure_id, $key, true );
-		};
-		$type    = (string) $meta( 'figure_path' );
-		$science = is_array( $meta( 'figure_science_info' ) ) ? $meta( 'figure_science_info' ) : array();
-		$data    = is_array( $meta( 'figure_data_info' ) ) ? $meta( 'figure_data_info' ) : array();
-		$image   = '';
-		if ( 'Internal' === $type ) {
-			$image = (string) $meta( 'figure_image' );
-		} elseif ( 'External' === $type ) {
-			$image = (string) $meta( 'figure_external_url' );
+	public static function sync( $figure_id ) {
+		if ( 'figure' !== get_post_type( $figure_id ) || 'trash' === get_post_status( $figure_id ) ) {
+			return;
 		}
-		$checkbox = (string) $meta( 'figure_internal_url_checkbox' );
-
-		// The edit screen reads captions from the visual editor, which adds
-		// paragraphs the way wpautop() does.
-		$text    = function ( string $key ) use ( $meta ): string {
-			$value = $meta( $key );
-			return is_scalar( $value ) ? (string) $value : '';
-		};
-		$caption = function ( $key ) use ( $meta ) {
-			$value = (string) $meta( $key );
-			return '' === trim( $value ) ? '' : trim( wpautop( $value ) );
-		};
-
-		$info = array(
-			'figure_published'                 => (string) $meta( 'figure_published' ),
-			'postID'                           => (string) $figure_id,
-			'status'                           => 'full_figure',
-			'scienceLink'                      => (string) ( $science['figure_science_link_url'] ?? '' ),
-			'scienceText'                      => (string) ( $science['figure_science_link_text'] ?? '' ),
-			'dataLink'                         => (string) ( $data['figure_data_link_url'] ?? '' ),
-			'dataText'                         => (string) ( $data['figure_data_link_text'] ?? '' ),
-			'figureInternalUrlCheckbox'        => '' !== $checkbox && 'no' !== $checkbox ? 'yes' : '',
-			'figureInternalUrl'                => (string) $meta( 'figure_internal_url' ),
-			'imageLink'                        => $image,
-			'code'                             => (string) $meta( 'figure_code' ),
-			'externalAlt'                      => (string) $meta( 'figure_external_alt' ),
-			'shortCaption'                     => $caption( 'figure_caption_short' ),
-			'longCaption'                      => $caption( 'figure_caption_long' ),
-			'figureType'                       => $type,
-			'figureTitle'                      => (string) $meta( 'figure_title' ),
-			'figure_title_alignment'           => $text( 'figure_title_alignment' ),
-			'figure_title_bold'                => $text( 'figure_title_bold' ),
-			'figure_title_large'               => $text( 'figure_title_large' ),
-			'figure_interactive_arguments'     => (string) $meta( 'figure_interactive_arguments' ),
-			'figure_interactive_args_rendered' => (string) $meta( 'figure_interactive_args_rendered' ),
-		);
-
-		// The figure-only file leaves out the links and captions.
-		$figure_only = array_merge(
-			$info,
-			array(
-				'status'       => 'figure_only',
-				'scienceLink'  => '',
-				'scienceText'  => '',
-				'dataLink'     => '',
-				'dataText'     => '',
-				'shortCaption' => '',
-				'longCaption'  => '',
-			)
-		);
-
-		$saved_figure = null;
-		if ( 'Interactive' === $type ) {
-			$saved_figure = json_decode( $info['figure_interactive_args_rendered'], true );
+		if ( self::is_buildable( $figure_id ) ) {
+			self::build( $figure_id );
+		} elseif ( array_filter( self::get_paths( $figure_id ), 'is_file' ) || '' !== (string) get_post_meta( $figure_id, 'uploaded_path_html', true ) ) {
+			self::remove_html( $figure_id );
 		}
+	}
 
+	/**
+	 * Paths of a Figure's two HTML files.
+	 *
+	 * @param int $figure_id Figure ID.
+	 * @return array{full: string, figure_only: string}
+	 */
+	private static function get_paths( $figure_id ) {
+		$name = WP_CONTENT_DIR . '/data/figure_' . (int) $figure_id . '/figure-' . (int) $figure_id;
 		return array(
-			'title'            => get_the_title( $figure_id ),
-			'figure_type'      => $type,
-			'saved_figure'     => $saved_figure,
-			'render'           => self::needs_render( $figure_id ) ? array( 'arguments' => $info['figure_interactive_arguments'] ) : null,
-			'info_full'        => $info,
-			'info_figure_only' => $figure_only,
+			'full'        => $name . '.html',
+			'figure_only' => $name . '_figure_only.html',
 		);
 	}
 
 	/**
-	 * Write a Figure's two HTML files and point its meta at them, as the
-	 * edit screen's save does, then remove it from the queue.
+	 * Write a Figure's two HTML files from its saved fields and point its meta
+	 * at them. It stays in the queue if its saved figure is still to be built.
 	 *
-	 * @param int    $figure_id        Figure ID.
-	 * @param string $full_html        figure-<ID>.html content.
-	 * @param string $figure_only_html figure-<ID>_figure_only.html content.
+	 * @param int $figure_id Figure ID.
 	 * @return true|WP_Error
 	 */
-	public static function save( $figure_id, $full_html, $figure_only_html ) {
+	public static function build( $figure_id ) {
 		if ( ! self::is_buildable( $figure_id ) ) {
 			return new WP_Error( 'graphic_data_figure_html', 'This Figure cannot have standalone HTML.' );
 		}
-		if ( '' === trim( $full_html ) || '' === trim( $figure_only_html ) ) {
-			return new WP_Error( 'graphic_data_figure_html', 'The generated HTML was empty.' );
+		if ( self::needs_render( $figure_id ) && '' === trim( (string) get_post_meta( $figure_id, 'figure_interactive_args_rendered', true ) ) ) {
+			return new WP_Error( 'graphic_data_figure_html', 'The interactive figure is still to be built from its settings.' );
 		}
 
-		$dir = WP_CONTENT_DIR . '/data/figure_' . (int) $figure_id;
-		if ( ! wp_mkdir_p( $dir ) ) {
+		$paths = self::get_paths( $figure_id );
+		$pages = array(
+			$paths['full']        => Graphic_Data_Figure_Page::get_html( $figure_id, false ),
+			$paths['figure_only'] => Graphic_Data_Figure_Page::get_html( $figure_id, true ),
+		);
+		foreach ( $pages as $html ) {
+			if ( is_wp_error( $html ) ) {
+				return $html;
+			}
+		}
+		if ( ! wp_mkdir_p( dirname( $paths['full'] ) ) ) {
 			return new WP_Error( 'graphic_data_figure_html', 'Could not create the figure data folder.' );
 		}
-		$name  = 'figure-' . (int) $figure_id;
-		$files = array(
-			$dir . '/' . $name . '.html'             => $full_html,
-			$dir . '/' . $name . '_figure_only.html' => $figure_only_html,
-		);
-		foreach ( $files as $path => $html ) {
+		foreach ( $pages as $path => $html ) {
 			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
-			if ( false === file_put_contents( $path, $html ) ) {
+			if ( false === file_put_contents( $path, $html, LOCK_EX ) ) {
 				return new WP_Error( 'graphic_data_figure_html', sprintf( 'Could not write %s.', wp_basename( $path ) ) );
 			}
 		}
 
-		// The edit screen records the full file under both keys (see
-		// custom_file_upload_handler()), and its URL as the iframe code.
-		update_post_meta( $figure_id, 'uploaded_path_html', $dir . '/' . $name . '.html' );
-		update_post_meta( $figure_id, 'uploaded_html_file', $name . '.html' );
-		update_post_meta( $figure_id, 'figure_iframe_code', content_url( 'data/figure_' . (int) $figure_id . '/' . $name . '.html' ) );
+		$name = wp_basename( $paths['full'] );
+		update_post_meta( $figure_id, 'uploaded_path_html', $paths['full'] );
+		update_post_meta( $figure_id, 'uploaded_html_file', $name );
+		update_post_meta( $figure_id, 'figure_iframe_code', content_url( 'data/figure_' . (int) $figure_id . '/' . $name ) );
 
-		self::dequeue( $figure_id );
+		if ( ! self::needs_render( $figure_id ) ) {
+			self::dequeue( $figure_id );
+		}
 		return true;
 	}
 }

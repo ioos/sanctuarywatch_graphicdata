@@ -281,7 +281,7 @@ class Graphic_Data_Revisions {
 		}
 
 		if ( 'figure' === $post_type ) {
-			Graphic_Data_Figure_Html_Rebuild::enqueue( array( $post_id ) );
+			Graphic_Data_Figure_Html_Rebuild::sync( $post_id );
 		}
 	}
 

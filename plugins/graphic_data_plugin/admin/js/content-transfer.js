@@ -40,10 +40,8 @@
  *   7. Builds the standalone HTML files of imported Figures straight after
  *      an import, and from the "Standalone figure HTML" panel (which
  *      administrators can also use to rebuild every Figure, or an
- *      Instance's). Each Figure's saved content is fetched
- *      (`graphic_data_transfer_html_figure`), turned into HTML in the browser
- *      by createFigureHtml(), exactly as the Figure edit screen does, and
- *      saved (`graphic_data_transfer_html_save`).
+ *      Instance's). The server writes them, one Figure per request
+ *      (`graphic_data_transfer_html_build`).
  *
  *   8. Interactive figures from a bulk import (a zip of TSV spreadsheets,
  *      uploaded like a package) arrive with settings but no saved figure.

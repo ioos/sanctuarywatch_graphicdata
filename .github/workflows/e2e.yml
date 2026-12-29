@@ -92,11 +92,12 @@ jobs:
       - name: Install dependencies
         run: npm ci --ignore-scripts
 
-      - name: Build the blocks
+      - name: Build the blocks and the script of figure pages
         run: |
           for block in figure modal scene instance; do
             npm run "build:insert-$block"
           done
+          npm run build:figure-page
 
       # The .asset.php files are laid out differently from one version of
       # wp-scripts to the next, so their spacing is ignored.
@@ -109,9 +110,9 @@ jobs:
               <(tr -d '[:space:]' < "$file"); then
               continue
             fi
-            echo "::error file=plugins/graphic_data_plugin/$file::Out of date. Run the build:insert-* scripts in plugins/graphic_data_plugin and commit the result."
+            echo "::error file=plugins/graphic_data_plugin/$file::Out of date. Run the build:insert-* and build:figure-page scripts in plugins/graphic_data_plugin and commit the result."
             stale=1
-          done < <(git diff --name-only --relative -- blocks; git ls-files --others --exclude-standard -- blocks)
+          done < <(git diff --name-only --relative -- blocks includes/figures/page; git ls-files --others --exclude-standard -- blocks includes/figures/page)
           exit $stale
 
   e2e:

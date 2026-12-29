@@ -1,8 +1,4 @@
 {
-	"plugins/graphic_data_plugin/admin/js/figure-html.js | camelcase": 11,
-	"plugins/graphic_data_plugin/admin/js/figure-html.js | dot-notation": 2,
-	"plugins/graphic_data_plugin/admin/js/figure-html.js | jsdoc/check-line-alignment": 5,
-	"plugins/graphic_data_plugin/admin/js/figure-html.js | prettier/prettier": 113,
 	"plugins/graphic_data_plugin/blocks/insert-figure/src/edit.js | @wordpress/i18n-ellipsis": 1,
 	"plugins/graphic_data_plugin/blocks/insert-figure/src/edit.js | camelcase": 2,
 	"plugins/graphic_data_plugin/blocks/insert-figure/src/edit.js | curly": 12,

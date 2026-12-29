@@ -121,7 +121,7 @@ parameters:
 			path: plugins/graphic_data_plugin/admin/class-admin.php
 
 		-
-			message: "#^Parameter \\#3 \\$deps of function wp_register_script_module expects array\\<int\\|string, array\\{id\\: string, import\\?\\: string\\}\\>, array\\{'@graphic\\-data/admin…', '@graphic\\-data/modal…', '@graphic\\-data…', '@graphic\\-data/scene…', '@graphic\\-data…', '@graphic\\-data…'\\} given\\.$#"
+			message: "#^Parameter \\#3 \\$deps of function wp_register_script_module expects array\\<int\\|string, array\\{id\\: string, import\\?\\: string\\}\\>, array\\{'@graphic\\-data/admin…', '@graphic\\-data/modal…', '@graphic\\-data…', '@graphic\\-data/scene…', '@graphic\\-data…'\\} given\\.$#"
 			count: 1
 			path: plugins/graphic_data_plugin/admin/class-admin.php
 
@@ -152,7 +152,7 @@ parameters:
 
 		-
 			message: "#^Parameter \\#3 \\$deps of function wp_register_script_module expects array\\<int\\|string, array\\{id\\: string, import\\?\\: string\\}\\>, array\\{'@graphic\\-data…'\\} given\\.$#"
-			count: 5
+			count: 4
 			path: plugins/graphic_data_plugin/admin/class-admin.php
 
 		-
@@ -161,17 +161,7 @@ parameters:
 			path: plugins/graphic_data_plugin/admin/class-content-transfer.php
 
 		-
-			message: "#^Method Graphic_Data_Content_Transfer\\:\\:ajax_html_figure\\(\\) has no return type specified\\.$#"
-			count: 1
-			path: plugins/graphic_data_plugin/admin/class-content-transfer.php
-
-		-
 			message: "#^Method Graphic_Data_Content_Transfer\\:\\:ajax_html_list\\(\\) has no return type specified\\.$#"
-			count: 1
-			path: plugins/graphic_data_plugin/admin/class-content-transfer.php
-
-		-
-			message: "#^Method Graphic_Data_Content_Transfer\\:\\:ajax_html_save\\(\\) has no return type specified\\.$#"
 			count: 1
 			path: plugins/graphic_data_plugin/admin/class-content-transfer.php
 
@@ -3434,211 +3424,6 @@ parameters:
 			message: "#^Parameter \\#3 \\$bits of function wp_upload_bits expects string, string\\|false given\\.$#"
 			count: 1
 			path: plugins/graphic_data_plugin/includes/admin-tutorial-content.php
-
-		-
-			message: "#^Cannot cast mixed to string\\.$#"
-			count: 7
-			path: plugins/graphic_data_plugin/includes/admin-tutorial-figure-preview.php
-
-		-
-			message: "#^Method Graphic_Data_Tutorial_Figure_Preview\\:\\:build_bar_chart_traces_and_layout\\(\\) has parameter \\$args with no value type specified in iterable type array\\.$#"
-			count: 1
-			path: plugins/graphic_data_plugin/includes/admin-tutorial-figure-preview.php
-
-		-
-			message: "#^Method Graphic_Data_Tutorial_Figure_Preview\\:\\:build_bar_chart_traces_and_layout\\(\\) has parameter \\$data_to_be_plotted with no value type specified in iterable type array\\.$#"
-			count: 1
-			path: plugins/graphic_data_plugin/includes/admin-tutorial-figure-preview.php
-
-		-
-			message: "#^Method Graphic_Data_Tutorial_Figure_Preview\\:\\:build_bar_chart_traces_and_layout\\(\\) return type has no value type specified in iterable type array\\.$#"
-			count: 3
-			path: plugins/graphic_data_plugin/includes/admin-tutorial-figure-preview.php
-
-		-
-			message: "#^Method Graphic_Data_Tutorial_Figure_Preview\\:\\:build_interactive_figure_data\\(\\) has parameter \\$interactive_arguments_pairs with no value type specified in iterable type array\\.$#"
-			count: 1
-			path: plugins/graphic_data_plugin/includes/admin-tutorial-figure-preview.php
-
-		-
-			message: "#^Method Graphic_Data_Tutorial_Figure_Preview\\:\\:build_interactive_figure_data\\(\\) return type has no value type specified in iterable type array\\.$#"
-			count: 3
-			path: plugins/graphic_data_plugin/includes/admin-tutorial-figure-preview.php
-
-		-
-			message: "#^Method Graphic_Data_Tutorial_Figure_Preview\\:\\:build_interactive_figure_html\\(\\) has parameter \\$saved_figure with no value type specified in iterable type array\\.$#"
-			count: 1
-			path: plugins/graphic_data_plugin/includes/admin-tutorial-figure-preview.php
-
-		-
-			message: "#^Method Graphic_Data_Tutorial_Figure_Preview\\:\\:build_line_chart_traces_and_layout\\(\\) has parameter \\$args with no value type specified in iterable type array\\.$#"
-			count: 1
-			path: plugins/graphic_data_plugin/includes/admin-tutorial-figure-preview.php
-
-		-
-			message: "#^Method Graphic_Data_Tutorial_Figure_Preview\\:\\:build_line_chart_traces_and_layout\\(\\) has parameter \\$data_to_be_plotted with no value type specified in iterable type array\\.$#"
-			count: 1
-			path: plugins/graphic_data_plugin/includes/admin-tutorial-figure-preview.php
-
-		-
-			message: "#^Method Graphic_Data_Tutorial_Figure_Preview\\:\\:build_line_chart_traces_and_layout\\(\\) return type has no value type specified in iterable type array\\.$#"
-			count: 3
-			path: plugins/graphic_data_plugin/includes/admin-tutorial-figure-preview.php
-
-		-
-			message: "#^Method Graphic_Data_Tutorial_Figure_Preview\\:\\:compute_percentile\\(\\) has parameter \\$values with no value type specified in iterable type array\\.$#"
-			count: 1
-			path: plugins/graphic_data_plugin/includes/admin-tutorial-figure-preview.php
-
-		-
-			message: "#^Method Graphic_Data_Tutorial_Figure_Preview\\:\\:compute_standard_deviation\\(\\) has parameter \\$values with no value type specified in iterable type array\\.$#"
-			count: 1
-			path: plugins/graphic_data_plugin/includes/admin-tutorial-figure-preview.php
-
-		-
-			message: "#^Method Graphic_Data_Tutorial_Figure_Preview\\:\\:default_plotly_config\\(\\) return type has no value type specified in iterable type array\\.$#"
-			count: 1
-			path: plugins/graphic_data_plugin/includes/admin-tutorial-figure-preview.php
-
-		-
-			message: "#^Method Graphic_Data_Tutorial_Figure_Preview\\:\\:filter_out_empty_string\\(\\) has parameter \\$values with no value type specified in iterable type array\\.$#"
-			count: 1
-			path: plugins/graphic_data_plugin/includes/admin-tutorial-figure-preview.php
-
-		-
-			message: "#^Method Graphic_Data_Tutorial_Figure_Preview\\:\\:filter_out_empty_string\\(\\) return type has no value type specified in iterable type array\\.$#"
-			count: 1
-			path: plugins/graphic_data_plugin/includes/admin-tutorial-figure-preview.php
-
-		-
-			message: "#^Method Graphic_Data_Tutorial_Figure_Preview\\:\\:flatten_interactive_arguments\\(\\) has parameter \\$pairs with no value type specified in iterable type array\\.$#"
-			count: 1
-			path: plugins/graphic_data_plugin/includes/admin-tutorial-figure-preview.php
-
-		-
-			message: "#^Method Graphic_Data_Tutorial_Figure_Preview\\:\\:flatten_interactive_arguments\\(\\) return type has no value type specified in iterable type array\\.$#"
-			count: 1
-			path: plugins/graphic_data_plugin/includes/admin-tutorial-figure-preview.php
-
-		-
-			message: "#^Method Graphic_Data_Tutorial_Figure_Preview\\:\\:generate_and_save_figure_previews\\(\\) has parameter \\$info_obj_figure_only with no value type specified in iterable type array\\.$#"
-			count: 1
-			path: plugins/graphic_data_plugin/includes/admin-tutorial-figure-preview.php
-
-		-
-			message: "#^Method Graphic_Data_Tutorial_Figure_Preview\\:\\:generate_and_save_figure_previews\\(\\) has parameter \\$info_obj_full with no value type specified in iterable type array\\.$#"
-			count: 1
-			path: plugins/graphic_data_plugin/includes/admin-tutorial-figure-preview.php
-
-		-
-			message: "#^Method Graphic_Data_Tutorial_Figure_Preview\\:\\:generate_and_save_figure_previews\\(\\) has parameter \\$saved_figure with no value type specified in iterable type array\\.$#"
-			count: 1
-			path: plugins/graphic_data_plugin/includes/admin-tutorial-figure-preview.php
-
-		-
-			message: "#^Method Graphic_Data_Tutorial_Figure_Preview\\:\\:generate_figure_html\\(\\) has parameter \\$info_obj with no value type specified in iterable type array\\.$#"
-			count: 1
-			path: plugins/graphic_data_plugin/includes/admin-tutorial-figure-preview.php
-
-		-
-			message: "#^Method Graphic_Data_Tutorial_Figure_Preview\\:\\:generate_figure_html\\(\\) has parameter \\$saved_figure with no value type specified in iterable type array\\.$#"
-			count: 1
-			path: plugins/graphic_data_plugin/includes/admin-tutorial-figure-preview.php
-
-		-
-			message: "#^Method Graphic_Data_Tutorial_Figure_Preview\\:\\:get_info_value\\(\\) has parameter \\$info_obj with no value type specified in iterable type array\\.$#"
-			count: 1
-			path: plugins/graphic_data_plugin/includes/admin-tutorial-figure-preview.php
-
-		-
-			message: "#^Method Graphic_Data_Tutorial_Figure_Preview\\:\\:get_info_value\\(\\) has parameter \\$keys with no value type specified in iterable type array\\.$#"
-			count: 1
-			path: plugins/graphic_data_plugin/includes/admin-tutorial-figure-preview.php
-
-		-
-			message: "#^Method Graphic_Data_Tutorial_Figure_Preview\\:\\:inject_overlays\\(\\) has parameter \\$args with no value type specified in iterable type array\\.$#"
-			count: 1
-			path: plugins/graphic_data_plugin/includes/admin-tutorial-figure-preview.php
-
-		-
-			message: "#^Method Graphic_Data_Tutorial_Figure_Preview\\:\\:inject_overlays\\(\\) has parameter \\$data_to_be_plotted with no value type specified in iterable type array\\.$#"
-			count: 1
-			path: plugins/graphic_data_plugin/includes/admin-tutorial-figure-preview.php
-
-		-
-			message: "#^Method Graphic_Data_Tutorial_Figure_Preview\\:\\:inject_overlays\\(\\) has parameter \\$layout with no value type specified in iterable type array\\.$#"
-			count: 1
-			path: plugins/graphic_data_plugin/includes/admin-tutorial-figure-preview.php
-
-		-
-			message: "#^Method Graphic_Data_Tutorial_Figure_Preview\\:\\:inject_overlays\\(\\) has parameter \\$main_traces with no value type specified in iterable type array\\.$#"
-			count: 1
-			path: plugins/graphic_data_plugin/includes/admin-tutorial-figure-preview.php
-
-		-
-			message: "#^Method Graphic_Data_Tutorial_Figure_Preview\\:\\:inject_overlays\\(\\) return type has no value type specified in iterable type array\\.$#"
-			count: 1
-			path: plugins/graphic_data_plugin/includes/admin-tutorial-figure-preview.php
-
-		-
-			message: "#^Method Graphic_Data_Tutorial_Figure_Preview\\:\\:mean_treating_na_as_zero\\(\\) has parameter \\$values with no value type specified in iterable type array\\.$#"
-			count: 1
-			path: plugins/graphic_data_plugin/includes/admin-tutorial-figure-preview.php
-
-		-
-			message: "#^Method Graphic_Data_Tutorial_Figure_Preview\\:\\:serialize_for_script\\(\\) should return string but returns string\\|null\\.$#"
-			count: 1
-			path: plugins/graphic_data_plugin/includes/admin-tutorial-figure-preview.php
-
-		-
-			message: "#^Parameter \\#1 \\$json of function json_decode expects string, string\\|false given\\.$#"
-			count: 1
-			path: plugins/graphic_data_plugin/includes/admin-tutorial-figure-preview.php
-
-		-
-			message: "#^Parameter \\#1 \\$url of static method Graphic_Data_Tutorial_Figure_Preview\\:\\:build_information_link\\(\\) expects string, mixed given\\.$#"
-			count: 2
-			path: plugins/graphic_data_plugin/includes/admin-tutorial-figure-preview.php
-
-		-
-			message: "#^Parameter \\#2 \\$embed_code of static method Graphic_Data_Tutorial_Figure_Preview\\:\\:build_code_figure_html\\(\\) expects string, mixed given\\.$#"
-			count: 1
-			path: plugins/graphic_data_plugin/includes/admin-tutorial-figure-preview.php
-
-		-
-			message: "#^Parameter \\#2 \\$figure_title of static method Graphic_Data_Tutorial_Figure_Preview\\:\\:build_interactive_figure_html\\(\\) expects string, mixed given\\.$#"
-			count: 1
-			path: plugins/graphic_data_plugin/includes/admin-tutorial-figure-preview.php
-
-		-
-			message: "#^Parameter \\#2 \\$text of static method Graphic_Data_Tutorial_Figure_Preview\\:\\:build_information_link\\(\\) expects string, mixed given\\.$#"
-			count: 2
-			path: plugins/graphic_data_plugin/includes/admin-tutorial-figure-preview.php
-
-		-
-			message: "#^Parameter \\#3 \\$image_url of static method Graphic_Data_Tutorial_Figure_Preview\\:\\:build_image_figure_html\\(\\) expects string, mixed given\\.$#"
-			count: 2
-			path: plugins/graphic_data_plugin/includes/admin-tutorial-figure-preview.php
-
-		-
-			message: "#^Parameter \\#3 \\$subject of function preg_replace expects array\\|string, string\\|false given\\.$#"
-			count: 1
-			path: plugins/graphic_data_plugin/includes/admin-tutorial-figure-preview.php
-
-		-
-			message: "#^Parameter \\#4 \\$image_alt of static method Graphic_Data_Tutorial_Figure_Preview\\:\\:build_image_figure_html\\(\\) expects string, mixed given\\.$#"
-			count: 2
-			path: plugins/graphic_data_plugin/includes/admin-tutorial-figure-preview.php
-
-		-
-			message: "#^Part \\$long_caption \\(mixed\\) of encapsed string cannot be cast to string\\.$#"
-			count: 1
-			path: plugins/graphic_data_plugin/includes/admin-tutorial-figure-preview.php
-
-		-
-			message: "#^Part \\$short_caption \\(mixed\\) of encapsed string cannot be cast to string\\.$#"
-			count: 1
-			path: plugins/graphic_data_plugin/includes/admin-tutorial-figure-preview.php
 
 		-
 			message: "#^Method Graphic_Data_Plugin\\:\\:define_admin_hooks\\(\\) has no return type specified\\.$#"

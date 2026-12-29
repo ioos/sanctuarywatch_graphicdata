@@ -77,7 +77,7 @@ Every save of an Instance, Scene, Modal, Figure or the About page is kept as a r
 2. Select a revision to open the **Revisions** screen, which compares two versions field by field.
 3. Use the slider to step through versions, and **Restore This Revision** to go back.
 
-Restoring a Figure also restores the data file it used then: uploading a new file never overwrites an old one while a revision still uses it. Its standalone HTML is queued to be rebuilt.
+Restoring a Figure also restores the data file it used then: uploading a new file never overwrites an old one while a revision still uses it. Its standalone HTML is written again.
 
 The **Post Revisions** section appears once there's at least one earlier version.
 

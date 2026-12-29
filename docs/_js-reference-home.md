@@ -12,7 +12,7 @@ Each page is one ES module, named by its path in `plugins/graphic_data_plugin/` 
 | `includes/modals/js/` | Drawing a Modal and its tabs (`modal-render`). |
 | `includes/figures/js/` | Drawing Figures (`figure-render`), the info bar under each Figure and the image viewer. |
 | `includes/figures/js/interactive/` | One module per interactive figure type (Plotly bar and line charts, Tabulator tables, Leaflet maps, image carousels and comparison sliders), each with a `*-settings` module for its edit-screen controls, plus the shared Plotly helpers and the Evaluation Period panel. |
-| `admin/js/` | The edit-screen scripts for each content type (`admin-scene`, `admin-modal`, `admin-figure` and so on) and their helpers (`utility`), the Preview and Publish buttons, the Content Transfer page, and the standalone figure HTML generator (`figure-html`, `figure-html-build`). |
+| `admin/js/` | The edit-screen scripts for each content type (`admin-scene`, `admin-modal`, `admin-figure` and so on) and their helpers (`utility`), the Preview and Publish buttons, the Content Transfer page, and what finishes imported figures (`figure-html-build`). |
 | `blocks/` | The editor blocks' React components and front-end helpers. |
 | `theme/` | The theme's Scene page script (`theme/assets/js/script`). |
 

@@ -66,7 +66,7 @@ const GOLDEN_SOURCES = [
     path.join(PLUGIN, 'includes', 'admin-tutorial-content.php'),
     path.join(PLUGIN, 'includes', 'figures'),
     path.join(PLUGIN, 'admin', 'class-figure-html-rebuild.php'),
-    path.join(PLUGIN, 'admin', 'js', 'figure-html.js'),
+    path.join(PLUGIN, 'admin', 'class-figure-page.php'),
     path.join(PLUGIN, 'admin', 'js', 'figure-html-build.js'),
     path.join(PLUGIN, 'admin', 'js', 'tutorial-figures.js'),
     path.join(E2E_ROOT, 'blueprints'),

@@ -46,3 +46,24 @@ test('an Editor can only build what they imported', async ({ editorPage: page })
     await expect(section(page)).toBeVisible();
     await expect(page.locator('#graphic-data-transfer-rebuild-scope')).toHaveCount(0);
 });
+
+test('lists the web pages that are not made again, for administrators', async ({ adminPage, editorPage, php, tutorial }) => {
+    const { id } = await tutorial('figure', 312);
+    const list = (page: Page) => page.locator('#graphic-data-transfer-other-pages');
+    await open(adminPage);
+    await expect(section(adminPage)).toBeVisible();
+    await expect(list(adminPage)).toHaveCount(0);
+
+    await php(`
+        foreach (array('figure_${id}/other.html', 'figure_${id}/notes.HTM', 'figure_999999/figure-999999.html') as $file) {
+            wp_mkdir_p(dirname(WP_CONTENT_DIR . "/data/$file"));
+            file_put_contents(WP_CONTENT_DIR . "/data/$file", 'x');
+        }
+        return null;`);
+    await open(adminPage);
+    await list(adminPage).locator('summary').click();
+    expect((await list(adminPage).locator('li').allInnerTexts()).sort()).toEqual([`wp-content/data/figure_${id}/notes.HTM`, `wp-content/data/figure_${id}/other.html`, 'wp-content/data/figure_999999/figure-999999.html'].sort());
+    await open(editorPage);
+    await expect(section(editorPage)).toBeVisible();
+    await expect(list(editorPage)).toHaveCount(0);
+});

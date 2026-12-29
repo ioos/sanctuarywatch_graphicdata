@@ -8,8 +8,6 @@ import {
 import { makeTitle, loadSVG } from '@graphic-data/scene-render';
 import { TABULATOR_GRAPH_TYPE } from '@graphic-data/tabulator-table';
 import { LEAFLET_MAP_GRAPH_TYPE } from '../../includes/figures/js/interactive/leaflet-map.js';
-import { createFigureHtml } from '@graphic-data/figure-html';
-import { clickUpdateButton } from '@graphic-data/admin-utility';
 
 // graphicDataSceneData is used by the preview handlers to pass form data to
 // make_title() / scene-render.js. Keep on window so scene-render can read it.
@@ -596,12 +594,6 @@ if (previewFigureOrModalElements.length > 0) {
 						existingFileName === '' &&
 						!isImageFigure
 					) {
-						if (status === 'draft') {
-							event.preventDefault();
-							try {
-								await deleteFigureHtmlFiles();
-							} catch {}
-						}
 						return;
 					}
 
@@ -631,45 +623,11 @@ if (previewFigureOrModalElements.length > 0) {
 						}
 					}
 
-					if (
-						status === 'draft' &&
-						!window.location.href.includes('post-new.php')
-					) {
-						event.preventDefault();
-
-						const protocol = window.location.protocol;
-						const host = window.location.host;
-						const figureFetchURL =
-							protocol +
-							'//' +
-							host +
-							'/wp-json/wp/v2/figure/' +
-							postID +
-							'?_fields=uploaded_html_file';
-						const figureResponse = await fetch(figureFetchURL);
-						const figureData = await figureResponse.json();
-						const uploadedHtmlFile = figureData.uploaded_html_file;
-						// console.log('uploaded_html_file', uploaded_html_file);
-						if (
-							typeof uploadedHtmlFile === 'string' &&
-							uploadedHtmlFile.trim() !== ''
-						) {
-							await deleteFigureHtmlFiles();
-							return;
-						}
-						// No file to delete, so proceed with the normal save.
-						saveWithoutFigureChecks();
+					// The server removes the pages of a Draft when it is saved.
+					if (status === 'draft') {
 						return;
 					}
 
-					if (
-						status === 'draft' &&
-						window.location.href.includes('post-new.php')
-					) {
-						return;
-					}
-
-					console.log('event.preventDefault() triggered');
 					event.preventDefault();
 				}
 
@@ -842,91 +800,6 @@ if (previewFigureOrModalElements.length > 0) {
 					'figure_caption_long'
 				);
 
-				const infoObjFigureOnly = {
-					figure_published:
-						document.getElementsByName('figure_published')[0]
-							?.value ?? '',
-
-					postID:
-						document.getElementsByName('post_ID')[0]?.value ?? '',
-
-					status: 'figure_only',
-
-					scienceLink: '',
-					scienceText: '',
-					dataLink: '',
-					dataText: '',
-
-					figureInternalUrlCheckbox: document.querySelector(
-						'[name="figure_internal_url_checkbox"]'
-					)?.checked
-						? 'yes'
-						: '',
-					figureInternalUrl:
-						document.querySelector('[name="figure_internal_url"]')
-							?.value || '',
-					imageLink: (function () {
-						const type =
-							document.getElementsByName('figure_path')[0]
-								?.value ?? '';
-
-						if (type === 'Internal') {
-							return (
-								document.getElementsByName('figure_image')[0]
-									?.value ?? ''
-							);
-						}
-
-						if (type === 'External') {
-							return (
-								document.getElementsByName(
-									'figure_external_url'
-								)[0]?.value ?? ''
-							);
-						}
-
-						return ''; // No image for Interactive or Code
-					})(),
-
-					code:
-						document.getElementsByName('figure_code')[0]?.value ??
-						'',
-
-					externalAlt:
-						document.getElementsByName('figure_external_alt')[0]
-							?.value ?? '',
-
-					shortCaption: '',
-					longCaption: '',
-
-					figureType:
-						document.getElementsByName('figure_path')[0]?.value ??
-						'',
-
-					figureTitle:
-						document.getElementsByName('figure_title')[0]?.value ??
-						'',
-					figure_title_alignment: document.querySelector(
-						'[name="figure_title_alignment"]'
-					)?.value,
-					figure_title_bold: document.querySelector(
-						'[name="figure_title_bold"]:checked'
-					)?.value,
-					figure_title_large: document.querySelector(
-						'[name="figure_title_large"]:checked'
-					)?.value,
-
-					figure_interactive_arguments:
-						document.getElementsByName(
-							'figure_interactive_arguments'
-						)[0]?.value ?? '',
-
-					figure_interactive_args_rendered:
-						document.getElementsByName(
-							'figure_interactive_args_rendered'
-						)[0]?.value ?? '',
-				};
-
 				const tabContentContainer =
 					document.getElementById('myTabContent');
 				const tabContentElement = document.getElementById(
@@ -997,12 +870,7 @@ if (previewFigureOrModalElements.length > 0) {
 							return;
 						}
 
-						//console.log('generateAndSaveFigureFromPreview triggered');
-						generateAndSaveFigureFromPreview(
-							el,
-							infoObj,
-							infoObjFigureOnly
-						);
+						saveFigureFromPreview(el, figureType);
 					}
 				})().catch((error) => {
 					console.error('Figure preview failed:', error);
@@ -1413,109 +1281,17 @@ function getWordPressEditorContent(editorID) {
 
 //________________________________________________________________________________________
 
-const pendingFigureHtmlSaveKey = 'graphic-data-pending-figure-html-save';
-
 /**
- * Checks whether the current page is the new Figure screen.
+ * Saves a figure once its preview is drawn. An interactive figure's drawing is
+ * saved with it, so this waits for that first. The server makes the figure's own
+ * pages from the saved fields (admin/class-figure-page.php).
  *
- * @return {boolean} True on the new Figure screen.
- */
-function isNewFigurePostPage() {
-	const url = new URL(window.location.href);
-
-	return (
-		url.pathname.endsWith('/post-new.php') &&
-		url.searchParams.get('post_type') === 'figure'
-	);
-}
-
-/**
- * Gets the figure post ID from an existing-post URL.
- *
- * Expected URL:
- * post.php?post=379&action=edit
- *
- * @return {number|null} The post ID, or null when the URL has none.
- */
-function getFigurePostIDFromURL() {
-	const url = new URL(window.location.href);
-
-	if (!url.pathname.endsWith('/post.php')) {
-		return null;
-	}
-
-	const figurePostID = Number.parseInt(url.searchParams.get('post'), 10);
-
-	if (!Number.isInteger(figurePostID) || figurePostID <= 0) {
-		return null;
-	}
-
-	return figurePostID;
-}
-
-/**
- * Prepares a figure and saves its standalone HTML file.
- *
- * New figures use a two-stage save:
- *
- * 1. Render and save the WordPress post so an ID is assigned.
- * 2. After WordPress reloads to post.php?post=NUMBER, generate the
- *    standalone HTML file and submit the post a second time.
- *
- * Existing figures generate the HTML immediately before saving.
- *
- * @param {HTMLElement} el       WordPress publish/update button.
- * @param {Object}      infoObj  Figure information.
- *
- * @param {*}           infoObj2
+ * @param {HTMLElement} publishButton WordPress publish/update button.
+ * @param {string}      figureType    Figure type.
  * @return {Promise<void>}
  */
-async function generateAndSaveFigureFromPreview(el, infoObj, infoObj2) {
-	const publishButton = el;
-	const figureType = infoObj.figureType;
+async function saveFigureFromPreview(publishButton, figureType) {
 	const postForm = document.getElementById('post');
-
-	// const newPostPage = isNewFigurePostPage();
-	// const postID = getFigurePostIDFromURL();
-
-	// const isFinishingInitialSave =
-	// 	Boolean(
-	// 		sessionStorage.getItem(
-	// 			pendingFigureHtmlSaveKey
-	// 		)
-	// 	) &&
-	// 	Boolean(postID);
-
-	const newPostPage = isNewFigurePostPage();
-	const figurePostID = getFigurePostIDFromURL();
-
-	const pendingFigureHtmlSave = sessionStorage.getItem(
-		pendingFigureHtmlSaveKey
-	);
-
-	const isFinishingInitialSave =
-		Boolean(pendingFigureHtmlSave) && Boolean(figurePostID);
-
-	/*
-	 * Restore the objects saved before WordPress redirected from
-	 * post-new.php to post.php.
-	 */
-	if (isFinishingInitialSave) {
-		try {
-			const pendingData = JSON.parse(pendingFigureHtmlSave);
-
-			infoObj = pendingData.info_obj ?? infoObj;
-
-			infoObj2 = pendingData.info_obj2 ?? infoObj2;
-		} catch (error) {
-			throw new Error(
-				'The pending figure information could not be restored.',
-				{
-					cause: error,
-				}
-			);
-		}
-	}
 
 	function setButtonText(button, text) {
 		if (button.tagName === 'INPUT') {
@@ -1561,18 +1337,11 @@ async function generateAndSaveFigureFromPreview(el, infoObj, infoObj2) {
 
 	publishButton.disabled = true;
 
-	setButtonText(
-		publishButton,
-		isFinishingInitialSave ? 'Generating figure HTML…' : 'Preparing figure…'
-	);
+	setButtonText(publishButton, 'Preparing figure…');
 
 	spinner.classList.add('is-active');
 
-	//console.log('generateAndSaveFigureFromPreview not completed 0');
-
 	try {
-		let renderedValueJSON = null;
-
 		/*
 		 * Interactive figures need the Plotly JSON.
 		 */
@@ -1589,14 +1358,7 @@ async function generateAndSaveFigureFromPreview(el, infoObj, infoObj2) {
 			}
 
 			/*
-			 * During the initial click, wait for the preview listener
-			 * to finish rendering Plotly.
-			 *
-			 * After the first WordPress save and reload, the rendered
-			 * JSON should already be stored in the textarea, so there
-			 * is no need to render Plotly again.
-			 */
-			/*
+			 * Wait for the preview listener to finish rendering Plotly.
 			 * Tabulator tables write their spec before
 			 * render_interactive_plots() resolves, so there is nothing
 			 * to wait for.
@@ -1610,7 +1372,6 @@ async function generateAndSaveFigureFromPreview(el, infoObj, infoObj2) {
 				LEAFLET_MAP_GRAPH_TYPE;
 
 			if (
-				!isFinishingInitialSave &&
 				!isTabulatorTable &&
 				!isLeafletMap &&
 				![CAROUSEL_TYPE, COMPARISON_TYPE].includes(
@@ -1627,7 +1388,7 @@ async function generateAndSaveFigureFromPreview(el, infoObj, infoObj2) {
 			}
 
 			try {
-				renderedValueJSON = JSON.parse(renderedValue);
+				JSON.parse(renderedValue);
 			} catch (error) {
 				throw new Error(
 					'The rendered interactive figure could not ' + 'be parsed.',
@@ -1637,172 +1398,14 @@ async function generateAndSaveFigureFromPreview(el, infoObj, infoObj2) {
 				);
 			}
 		}
-		// console.log('generateAndSaveFigureFromPreview not completed 1');
-
-		/*
-		 * FIRST SAVE
-		 *
-		 * The new-post URL has no post ID. Save the info object and
-		 * submit WordPress normally. WordPress will reload the browser
-		 * at post.php?post=NUMBER&action=edit.
-		 */
-		if (newPostPage && !figurePostID) {
-			sessionStorage.setItem(
-				pendingFigureHtmlSaveKey,
-				JSON.stringify({
-					info_obj: infoObj,
-					info_obj2: infoObj2,
-				})
-			);
-
-			restorePublishButton(publishButton, originalButtonText, spinner);
-
-			/*
-			 * requestSubmit() submits the form without generating
-			 * another click event.
-			 */
-
-			// postForm.requestSubmit(
-			// 	publishButton
-			// );
-
-			if (postForm.reportValidity()) {
-				window.jQuery(window).off('beforeunload.edit-post');
-				postForm.requestSubmit(publishButton);
-			}
-
-			return;
-		}
-		// console.log('generateAndSaveFigureFromPreview not completed 2');
-
-		/*
-		 * The HTML file must never be created without a valid post ID.
-		 */
-		if (!figurePostID) {
-			throw new Error('The figure post ID could not be determined.');
-		}
-
-		/*
-		 * SECOND SAVE OR NORMAL EXISTING-POST SAVE
-		 *
-		 * The post ID now exists, so generate and save the standalone
-		 * figure HTML.
-		 */
-		const rootURL = window.location.origin;
-
-		//First object file with full figure context
-
-		const figureIframeGenerator = await createFigureHtml(
-			renderedValueJSON,
-			figurePostID,
-			rootURL,
-			infoObj,
-			figureType
-		);
-
-		const iframeCodeBox = document.querySelector(
-			'textarea[data-depend-id="' + 'figure_iframe_code"]'
-		);
-
-		if (!iframeCodeBox) {
-			throw new Error('figure_iframe_code was not found.');
-		}
-
-		iframeCodeBox.value = figureIframeGenerator.figIframeHtmlPath;
-
-		/*
-		 * Notify any input/change listeners that the field changed.
-		 */
-		iframeCodeBox.dispatchEvent(
-			new Event('input', {
-				bubbles: true,
-			})
-		);
-
-		iframeCodeBox.dispatchEvent(
-			new Event('change', {
-				bubbles: true,
-			})
-		);
-
-		// console.log('generateAndSaveFigureFromPreview not completed 3');
-
-		await saveHtmlToServer(
-			figureIframeGenerator.figIframeHtml,
-			`${figureIframeGenerator.figIframeHtmlFileName}.html`,
-			figureIframeGenerator.figIframeHtmlPath,
-			figurePostID
-		);
-
-		// console.log('generateAndSaveFigureFromPreview not completed 4');
-
-		//Second object with figure and title only
-
-		const figureIframeGenerator2 = await createFigureHtml(
-			renderedValueJSON,
-			figurePostID,
-			rootURL,
-			infoObj2,
-			figureType
-		);
-
-		const iframeCodeBox2 = document.querySelector(
-			'textarea[data-depend-id="' + 'figure_iframe_code"]'
-		);
-
-		if (!iframeCodeBox2) {
-			throw new Error('figure_iframe_code was not found.');
-		}
-
-		// iframeCodeBox2.value =
-		// 	figureIframeGenerator2.figIframeHtmlPath;
-
-		/*
-		 * Notify any input/change listeners that the field changed.
-		 */
-		// iframeCodeBox2.dispatchEvent(
-		// 	new Event('input', {
-		// 		bubbles: true
-		// 	})
-		// );
-
-		// iframeCodeBox2.dispatchEvent(
-		// 	new Event('change', {
-		// 		bubbles: true
-		// 	})
-		// );
-
-		await saveHtmlToServer(
-			figureIframeGenerator2.figIframeHtml,
-			`${figureIframeGenerator2.figIframeHtmlFileName}.html`,
-			figureIframeGenerator2.figIframeHtmlPath,
-			figurePostID
-		);
-
-		/*
-		 * Remove the flag before the second submission. Otherwise,
-		 * the next reload would trigger another save.
-		 */
-		// console.log('generateAndSaveFigureFromPreview not completed 5');
-		sessionStorage.removeItem(pendingFigureHtmlSaveKey);
-
-		/*
-		 * Allow input/change handlers to finish.
-		 */
-		await new Promise((resolve) => {
-			setTimeout(resolve, 0);
-		});
-
-		// console.log('generateAndSaveFigureFromPreview not completed 6');
 
 		restorePublishButton(publishButton, originalButtonText, spinner);
 
-		/*
-		 * Submit without creating another click event.
-		 */
-		//console.log('generateAndSaveFigureFromPreview not completed 7');
-		postForm.requestSubmit(publishButton);
-		//console.log('generateAndSaveFigureFromPreview completed');
+		// requestSubmit() submits the form without another click event.
+		if (postForm.reportValidity()) {
+			window.jQuery(window).off('beforeunload.edit-post');
+			postForm.requestSubmit(publishButton);
+		}
 	} catch (error) {
 		console.error('Figure preparation failed:', error);
 
@@ -1828,251 +1431,4 @@ async function generateAndSaveFigureFromPreview(el, infoObj, infoObj2) {
 			postForm.requestSubmit(publishButton);
 		}
 	}
-}
-
-/**
- * Finishes the second stage of a new Figure save.
- *
- * WordPress has now redirected from:
- *
- * post-new.php?post_type=figure
- *
- * to:
- *
- * post.php?post=NUMBER&action=edit
- */
-window.addEventListener('load', async function () {
-	const pendingSaveJSON = sessionStorage.getItem(pendingFigureHtmlSaveKey);
-
-	if (!pendingSaveJSON) {
-		return;
-	}
-
-	const figurePostID = getFigurePostIDFromURL();
-
-	if (!figurePostID) {
-		return;
-	}
-
-	let pendingSave;
-
-	try {
-		pendingSave = JSON.parse(pendingSaveJSON);
-	} catch (error) {
-		console.error(
-			'The pending figure-save information ' + 'could not be parsed:',
-			error
-		);
-
-		sessionStorage.removeItem(pendingFigureHtmlSaveKey);
-
-		return;
-	}
-
-	const publishButton = document.getElementById('publish');
-
-	if (!publishButton || !pendingSave.info_obj) {
-		return;
-	}
-
-	await generateAndSaveFigureFromPreview(publishButton, pendingSave.info_obj);
-});
-
-export { createFigureHtml } from '@graphic-data/figure-html';
-
-/**
- * Clicks Update and lets the normal WordPress save run, skipping the figure
- * checks in the Update click listener. The listener reads
- * fileDeleteSaveInProgress before its first await, so the flag is only needed
- * while the click is dispatched. Clearing it afterwards keeps a save that the
- * browser blocks (for example a required field) from skipping the checks on
- * the next Update.
- *
- * @return {void}
- */
-function saveWithoutFigureChecks() {
-	window.fileDeleteSaveInProgress = true;
-	try {
-		clickUpdateButton();
-	} finally {
-		window.fileDeleteSaveInProgress = false;
-	}
-}
-
-/**
- * Deletes both generated HTML files associated with a Figure post:
- *
- * figure-{POSTID}_figure_only.html
- * figure-{POSTID}.html
- *
- * Uses the existing WordPress AJAX action:
- * custom_file_delete
- */
-export async function deleteFigureHtmlFiles() {
-	const postIdInput = document.querySelector(
-		'[name="post_id"], [name="post_ID"]'
-	);
-
-	if (!postIdInput || !postIdInput.value) {
-		alert('Error: Post ID is missing in the form!');
-		return;
-	}
-
-	const figureNonceInput = document.querySelector('[name="figure_nonce"]');
-
-	if (!figureNonceInput || !figureNonceInput.value) {
-		alert('Error: figure_nonce is missing in the form!');
-		return;
-	}
-
-	const postId = postIdInput.value;
-
-	const fileNames = [
-		`figure-${postId}_figure_only.html`,
-		`figure-${postId}.html`,
-	];
-
-	const ajaxUrl = window.location.origin + '/wp-admin/admin-ajax.php';
-
-	try {
-		const results = await Promise.all(
-			fileNames.map(async (fileName) => {
-				const formData = new FormData();
-
-				formData.append('action', 'custom_file_delete');
-				formData.append('post_id', postId);
-				formData.append('file_name', fileName);
-				formData.append('figure_nonce', figureNonceInput.value);
-
-				//console.log(`Deleting: ${fileName}`);
-
-				const response = await fetch(ajaxUrl, {
-					method: 'POST',
-					body: formData,
-					credentials: 'same-origin',
-				});
-
-				const text = await response.text();
-
-				let data;
-
-				try {
-					data = JSON.parse(text);
-				} catch (error) {
-					throw new Error(
-						`Server did not return valid JSON while deleting ${fileName}. ` +
-							`Raw response: ${text}`
-					);
-				}
-
-				if (!response.ok) {
-					throw new Error(
-						data?.data?.message ||
-							data?.message ||
-							`Delete request failed for ${fileName}.`
-					);
-				}
-
-				if (!data.success) {
-					throw new Error(
-						data?.data?.message || `Could not delete ${fileName}.`
-					);
-				}
-
-				// console.log(
-				// 	`Successfully deleted: ${fileName}`,
-				// 	data.data
-				// );
-
-				return {
-					fileName,
-					data,
-				};
-			})
-		);
-
-		//console.log("Both HTML files deleted:", results);
-
-		// alert("Figure HTML files deleted successfully.");
-
-		saveWithoutFigureChecks();
-
-		return results;
-	} catch (error) {
-		console.error('Error deleting figure HTML files:', error);
-
-		alert('Delete failed. ' + error.message);
-
-		throw error;
-	}
-}
-
-/**
- * Uploads an HTML string to the server as a file via the WordPress AJAX API.
- *
- * Wraps `htmlContent` in a `File` object and POSTs it to `wp-admin/admin-ajax.php` using
- * the `custom_file_upload` action. Requires a `[name="figure_nonce"]` input to be present
- * in the DOM; alerts and returns early if it is missing.
- *
- * @param {string}        htmlContent - The raw HTML string to save.
- * @param {string}        fileName    - The filename (including extension) to use when creating the uploaded file.
- * @param {*}             filePath
- * @param {string|number} postId      - The WordPress post ID to associate the uploaded file with.
- * @return {Promise<Object>|undefined} Resolves with the parsed JSON response from the server on
- *   success or failure (`result.success` indicates outcome), or `undefined` if the nonce is missing.
- * @throws {Error} Rejects if the `fetch` call itself fails (network error, etc.).
- */
-export async function saveHtmlToServer(
-	htmlContent,
-	fileName,
-	filePath,
-	postId
-) {
-	// Send the HTML content and filename to the server via AJAX
-
-	const htmlBlob = new Blob([htmlContent], {
-		type: 'text/html',
-	});
-
-	const htmlFile = new File([htmlBlob], fileName, {
-		type: 'text/html',
-	});
-
-	const figureNonceInput = document.querySelector('[name="figure_nonce"]');
-	if (!figureNonceInput || !figureNonceInput.value) {
-		alert('Error: figure_nonce is missing in the form!');
-		return;
-	}
-
-	const formData = new FormData();
-
-	// Must match your WP AJAX action hook
-	formData.append('action', 'custom_file_upload');
-
-	// Must match your PHP expected fields
-	formData.append('post_id', postId);
-	formData.append('figure_nonce', figureNonceInput.value);
-	formData.append('uploaded_file', htmlFile);
-
-	const ajaxUrl = window.location.origin + '/wp-admin/admin-ajax.php';
-
-	return fetch(ajaxUrl, {
-		method: 'POST',
-		body: formData,
-		credentials: 'same-origin',
-	})
-		.then((response) => response.json())
-		.then((result) => {
-			if (!result.success) {
-				console.error('HTML upload failed:', result.data);
-				return result;
-			}
-
-			console.log('HTML uploaded successfully:', result.data);
-			return result;
-		})
-		.catch((error) => {
-			console.error('AJAX error uploading HTML:', error);
-			throw error;
-		});
 }

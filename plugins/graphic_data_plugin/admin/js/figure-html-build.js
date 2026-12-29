@@ -1,15 +1,12 @@
 /**
- * Building Figures in the browser with the Figure edit screen's own code.
- *
- * Figures that were not made on the Figure edit screen (imported ones, and the
- * tutorial's) get their saved interactive figure and their standalone HTML
- * here, with the same code the edit screen runs when a Figure is saved:
+ * Finishing Figures that were not made on the Figure edit screen (imported ones,
+ * and the tutorial's) in the browser:
  *
  * - renderSavedFigure() builds an Interactive figure's saved figure
  *   (figure_interactive_args_rendered) from its settings with the edit
  *   screen's chart, table, map, slider and gallery builders.
- * - buildFigureHtml() builds each Figure's two standalone HTML files with
- *   createFigureHtml() and saves them.
+ * - buildFigureHtml() has the server write each Figure's two standalone HTML
+ *   files, after building its saved figure if it has none yet.
  *
  * Used by the Content Transfer page (content-transfer.js) and by the
  * Graphic Data Settings page after it creates the tutorial content
@@ -20,7 +17,6 @@
  * @package
  */
 
-import { createFigureHtml } from '@graphic-data/figure-html';
 import { producePlotlyBarFigure } from '@graphic-data/plotly-bar';
 import { producePlotlyLineFigure } from '@graphic-data/plotly-timeseries-line';
 import {
@@ -172,9 +168,8 @@ export async function renderSavedFigure(figureId, settings) {
 }
 
 /**
- * Build and save the standalone HTML of Figures, one at a time, with the
- * same generator as the Figure edit screen. A Figure that fails is
- * reported and the rest carry on.
+ * Have the standalone HTML of Figures written, one at a time. A Figure that
+ * fails is reported and the rest carry on.
  *
  * @param {string}                             nonce      Content Transfer nonce.
  * @param {Array<{id: number, title: string}>} figures    Figures to build.
@@ -183,22 +178,20 @@ export async function renderSavedFigure(figureId, settings) {
  */
 export async function buildFigureHtml(nonce, figures, onProgress) {
 	const result = { built: 0, failed: [] };
-	const rootURL = window.location.origin;
 	for (let i = 0; i < figures.length; i++) {
 		const figure = figures[i];
+		const build = () =>
+			ajaxRequest(nonce, 'graphic_data_transfer_html_build', {
+				figure: figure.id,
+			});
 		onProgress(i, figures.length);
 		try {
-			let data = await ajaxRequest(
-				nonce,
-				'graphic_data_transfer_html_figure',
-				{ figure: figure.id }
-			);
-			if (data.render) {
-				// A bulk-imported Interactive figure: build and save its saved
-				// figure first, then build the HTML from what was saved.
+			const data = await build();
+			if (data?.settings) {
+				// It has no saved figure yet: build that from its settings first.
 				const rendered = await renderSavedFigure(
 					figure.id,
-					data.render.arguments
+					data.settings
 				);
 				await ajaxRequest(nonce, 'graphic_data_transfer_render_save', {
 					figure: figure.id,
@@ -206,36 +199,8 @@ export async function buildFigureHtml(nonce, figures, onProgress) {
 						type: 'application/json',
 					}),
 				});
-				data = await ajaxRequest(
-					nonce,
-					'graphic_data_transfer_html_figure',
-					{ figure: figure.id }
-				);
+				await build();
 			}
-			const full = await createFigureHtml(
-				data.saved_figure,
-				figure.id,
-				rootURL,
-				data.info_full,
-				data.figure_type
-			);
-			const figureOnly = await createFigureHtml(
-				data.saved_figure,
-				figure.id,
-				rootURL,
-				data.info_figure_only,
-				data.figure_type
-			);
-			// Sent as files, so the browser keeps the line breaks as they are.
-			await ajaxRequest(nonce, 'graphic_data_transfer_html_save', {
-				figure: figure.id,
-				full_html: new Blob([full.figIframeHtml], {
-					type: 'text/html',
-				}),
-				figure_only_html: new Blob([figureOnly.figIframeHtml], {
-					type: 'text/html',
-				}),
-			});
 			result.built++;
 		} catch (error) {
 			result.failed.push({

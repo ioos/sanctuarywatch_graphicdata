@@ -197,7 +197,9 @@ sequenceDiagram
 
 Content Transfer reuses the same rules on imported posts through `Graphic_Data_Transfer_Validator`, which wraps `Graphic_Data_Validation`. If you change a validation rule, check both.
 
-**Interactive figures** add a step in the browser. When an editor publishes one, the edit screen first generates the chart (Plotly JSON, or a small spec for tables and maps) and two standalone HTML files, uploads the HTML to `wp-content/data/figure_<ID>/` by AJAX, and only then submits the form. The details are in [the interactive figure flow](#interactive-figures-end-to-end) below.
+**Interactive figures** add a step in the browser. When an editor publishes one, the edit screen first generates the chart (Plotly JSON, or a small spec for tables and maps), and only then submits the form with it.
+
+**Every published figure** has two standalone HTML files in `wp-content/data/figure_<ID>/`. Once a figure is saved, the server writes them from its saved fields, or removes them if the figure isn't published any more (`Graphic_Data_Figure_Html_Rebuild::sync()`, on `wp_after_insert_post`). The details are in [the interactive figure flow](#interactive-figures-end-to-end) below.
 
 ## The public site
 
@@ -297,9 +299,9 @@ flowchart TD
         ARGS --> PROD
         D --> PROD
         PROD --> REND["figure_interactive_args_rendered<br/>(Plotly JSON or spec)"]
-        REND --> HTML["figure-html.js<br/>createFigureHtml()"]
-        HTML -- "AJAX" --> HF[("figure-ID.html<br/>figure-ID_figure_only.html")]
     end
+    REND -- "saved with the figure" --> HTML["Graphic_Data_Figure_Page (server)"]
+    HTML --> HF[("figure-ID.html<br/>figure-ID_figure_only.html")]
     subgraph Show["Display"]
         FR["figure-render.js<br/>renderInteractivePlots()"]
         IFR["Standalone page / iframe embed"]
@@ -311,12 +313,12 @@ flowchart TD
 
 - **Settings** (`figure_interactive_arguments`) are the editor's choices: graph type, columns, colours, axes, Evaluation Period and so on.
 - **Rendered output** (`figure_interactive_args_rendered`) is the Plotly `{ data, layout, config }` object, or for tables and maps a small spec. Tables and maps read their rows and features from the data file when they are displayed.
-- **Standalone HTML** is generated at the same time for share links and iframe embeds. It has no WordPress dependency, so changing how figures look means the HTML has to be regenerated (re-publish, or use **Rebuild** on the Content Transfer page).
+- **Standalone HTML** is written by the server after each save, for share links and iframe embeds (`admin/class-figure-page.php`). It has no WordPress dependency: its styles (`includes/figures/page/page.css`) and script (`includes/figures/page/src/index.js`) are copied into each page. Changing how figures look means running `npm run build:figure-page` and then writing the pages again (re-publish, or use **Rebuild** on the Content Transfer page).
 
-For the step-by-step version with function names, start from `run_admin_figures()` in `admin/js/admin-figure.js` and `generateAndSaveFigureFromPreview()` in `admin/js/admin-preview-buttons.js`.
+For the step-by-step version with function names, start from `run_admin_figures()` in `admin/js/admin-figure.js` and `saveFigureFromPreview()` in `admin/js/admin-preview-buttons.js`.
 
 {: .warning }
-`includes/admin-tutorial-figure-preview.php` is a PHP port of the chart builders, used to create the tutorial figures on the server without a browser. If you change how bar or line charts are built in JavaScript, check whether it needs the same change.
+Standalone pages are on the site's own address, so a script in one could do whatever the person viewing it may do. Never let a browser send one. What people enter goes into the page as escaped text, as captions cleaned with `wp_kses_post()`, or as JSON that the page's script reads. Only a Code figure runs code, which only administrators can enter.
 
 ## Editor blocks
 
@@ -348,7 +350,7 @@ Each tool is a self-contained class with its own admin page, AJAX handlers and J
 | Tool | Class | JavaScript |
 |:--|:--|:--|
 | Settings | `Graphic_Data_Settings_Page` (option `graphic_data_settings`) | `tutorial-figures.js` |
-| Content Transfer | `Graphic_Data_Content_Transfer` and the `Graphic_Data_Transfer_*` classes | `content-transfer.js`, `figure-html.js` |
+| Content Transfer | `Graphic_Data_Content_Transfer` and the `Graphic_Data_Transfer_*` classes | `content-transfer.js`, `figure-html-build.js` |
 | Figure Reports | `Graphic_Data_Export_Figures` | `admin-export-figures.js` |
 | Site Checker | `Graphic_Data_Site_Checker` | `site-checker.js` |
 | Site Analytics | `Graphic_Data_Site_Analytics`, `Graphic_Data_Analytics_Client` | `site-analytics.js` |
@@ -413,7 +415,7 @@ classDiagram
     Graphic_Data_Transfer_Tsv ..> Graphic_Data_Transfer_Schema
 ```
 
-After an import, the Content Transfer page does in the browser what the Figure edit screen would have done: it renders bulk-imported interactive figures from their settings and generates their standalone HTML. The spreadsheet format is described in the `README.tsv` that comes with every spreadsheet export and template.
+After an import, the Content Transfer page does in the browser what the Figure edit screen would have done: it renders bulk-imported interactive figures from their settings. It then asks the server to write each figure's standalone HTML. The spreadsheet format is described in the `README.tsv` that comes with every spreadsheet export and template.
 
 {: .important }
 When you add, rename or remove a field on any content type, add the meta key to `Graphic_Data_Transfer_Schema::get_meta_keys()`. Fields that aren't listed there are silently left out of exports.
@@ -426,7 +428,7 @@ When you add, rename or remove a field on any content type, add the meta key to 
 | Change how a Scene behaves | `includes/scenes/js/scene-render.js` and `scene-shared.js`; the data it starts from is built in `themes/graphic_data_theme/single-scene.php`. |
 | Change how Modals look or load | `includes/modals/js/modal-render.js`. |
 | Change a chart type | The producer in `includes/figures/js/interactive/` and its `settings-*.js`; then rebuild the `insert-figure` and `insert-scene` blocks, and re-save or rebuild existing figures. |
-| Add a figure type | `figure-render.js` dispatch, the producer and settings modules, `figure-html.js`, and for bulk import `Graphic_Data_Transfer_Tsv::GRAPH_TYPES` and `content-transfer.js`. |
+| Add a figure type | `figure-render.js` dispatch, the producer and settings modules, the figure's own page (`class-figure-page.php` and `includes/figures/page/src/index.js`), and for bulk import `Graphic_Data_Transfer_Tsv::GRAPH_TYPES` and `content-transfer.js`. |
 | Change the header, footer or colours | `themes/graphic_data_theme/customizer.php`, `header.php`, `footer.php`. |
 | Add a site-wide setting | `includes/admin-settings-page.php`. |
 | Change who can do what | `admin/class-new-capabilities.php`. |

@@ -422,6 +422,10 @@ class Graphic_Data_Plugin {
 		$this->loader->add_action( 'add_meta_boxes', $plugin_revisions, 'wrap_revisions_meta_box', 20 );
 		$this->loader->add_filter( 'hidden_meta_boxes', $plugin_revisions, 'show_revisions_meta_box', 10, 2 );
 
+		// Write a figure's own pages from its saved fields whenever it is saved.
+		$plugin_figure_pages = new Graphic_Data_Figure_Html_Rebuild();
+		$this->loader->add_action( 'wp_after_insert_post', $plugin_figure_pages, 'sync', 20 );
+
 		// Load class and functions associated with the optional data wipe on uninstall.
 		$plugin_deactivation_cleanup = new Graphic_Data_Deactivation_Cleanup();
 		$this->loader->add_action( 'admin_enqueue_scripts', $plugin_deactivation_cleanup, 'enqueue_deactivation_script' );

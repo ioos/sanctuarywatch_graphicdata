@@ -112,8 +112,7 @@ class Graphic_Data_Content_Transfer {
 		add_action( 'wp_ajax_graphic_data_transfer_import_cancel', array( $this, 'ajax_import_cancel' ) );
 		add_action( 'wp_ajax_graphic_data_transfer_import_undo', array( $this, 'ajax_import_undo' ) );
 		add_action( 'wp_ajax_graphic_data_transfer_html_list', array( $this, 'ajax_html_list' ) );
-		add_action( 'wp_ajax_graphic_data_transfer_html_figure', array( $this, 'ajax_html_figure' ) );
-		add_action( 'wp_ajax_graphic_data_transfer_html_save', array( $this, 'ajax_html_save' ) );
+		add_action( 'wp_ajax_graphic_data_transfer_html_build', array( $this, 'ajax_html_build' ) );
 		add_action( 'wp_ajax_graphic_data_transfer_render_save', array( $this, 'ajax_render_save' ) );
 		add_action( 'admin_post_graphic_data_transfer_tsv_template', array( $this, 'handle_tsv_template' ) );
 	}
@@ -387,7 +386,19 @@ class Graphic_Data_Content_Transfer {
 					</select>
 					<button type="button" class="button" data-rebuild="scope">Rebuild</button>
 				</p>
-				<p class="description">Useful after the site has moved to a new address. Only Figures whose Status is Published have standalone HTML.</p>
+				<p class="description">Useful after the site has moved to a new address, or after an update that changes these files. Only Figures whose Status is Published have standalone HTML.</p>
+				<?php $other_pages = Graphic_Data_Figure_Html_Rebuild::get_other_pages(); ?>
+				<?php if ( $other_pages ) : ?>
+					<details id="graphic-data-transfer-other-pages">
+						<summary><?php echo esc_html( sprintf( 1 === count( $other_pages ) ? '%d web page is not rebuilt' : '%d web pages are not rebuilt', count( $other_pages ) ) ); ?></summary>
+						<p>These files in the Figures' folders can be opened by anyone, but Rebuild leaves them as they are: their Figure is deleted, in the Trash or not published, or they have another name. If you don't recognize one, look at what it holds, and delete it from the server if nobody needs it.</p>
+						<ul>
+							<?php foreach ( $other_pages as $other_page ) : ?>
+								<li><code><?php echo esc_html( 'wp-content/' . $other_page ); ?></code></li>
+							<?php endforeach; ?>
+						</ul>
+					</details>
+				<?php endif; ?>
 			<?php endif; ?>
 			<div class="graphic-data-content-transfer__status" id="graphic-data-transfer-rebuild-status" hidden>
 				<span class="spinner is-active" aria-hidden="true"></span>
@@ -988,34 +999,20 @@ class Graphic_Data_Content_Transfer {
 	}
 
 	/**
-	 * Handle AJAX: what the browser needs to build one Figure's HTML.
+	 * Handle AJAX: write one Figure's two HTML files. For an Interactive figure
+	 * whose saved figure is still to be built from its settings, answer with
+	 * those settings instead: the browser builds it, saves it with
+	 * ajax_render_save() and asks again.
+	 *
+	 * @return void
 	 */
-	public function ajax_html_figure() {
+	public function ajax_html_build() {
 		$this->check_import_request();
 		$figure_id = $this->get_rebuild_figure();
-		wp_send_json_success( Graphic_Data_Figure_Html_Rebuild::get_build_data( $figure_id ) );
-	}
-
-	/**
-	 * Handle AJAX: save one Figure's two HTML files.
-	 */
-	public function ajax_html_save() {
-		$this->check_import_request();
-		$figure_id = $this->get_rebuild_figure();
-
-		// The HTML arrives as files: browsers turn line breaks in ordinary
-		// form fields into CRLF, which the edit screen's files do not have.
-		$html = array();
-		foreach ( array( 'full_html', 'figure_only_html' ) as $field ) {
-			// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Verified by check_import_request(); tmp_name is checked with is_uploaded_file().
-			$tmp = isset( $_FILES[ $field ]['tmp_name'] ) ? $_FILES[ $field ]['tmp_name'] : '';
-			// Standalone figure HTML is a full document with scripts, as written by the Figure edit screen.
-			$html[ $field ] = $tmp && is_uploaded_file( $tmp ) ? (string) file_get_contents( $tmp ) : ''; // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
+		if ( Graphic_Data_Figure_Html_Rebuild::needs_render( $figure_id ) ) {
+			wp_send_json_success( array( 'settings' => get_post_meta( $figure_id, 'figure_interactive_arguments', true ) ) );
 		}
-		$full_html        = $html['full_html'];
-		$figure_only_html = $html['figure_only_html'];
-
-		$result = Graphic_Data_Figure_Html_Rebuild::save( $figure_id, $full_html, $figure_only_html );
+		$result = Graphic_Data_Figure_Html_Rebuild::build( $figure_id );
 		if ( is_wp_error( $result ) ) {
 			wp_send_json_error( array( 'message' => $result->get_error_message() ) );
 		}
@@ -1030,7 +1027,7 @@ class Graphic_Data_Content_Transfer {
 		$this->check_import_request();
 		$figure_id = $this->get_rebuild_figure();
 
-		// Sent as a file, like the HTML, so the browser keeps it as it is.
+		// Sent as a file, so the browser keeps the line breaks as they are.
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Verified by check_import_request(); tmp_name is checked with is_uploaded_file().
 		$tmp = isset( $_FILES['rendered']['tmp_name'] ) ? $_FILES['rendered']['tmp_name'] : '';
 		// Cleaned by save_render() as the edit screen cleans the field.
