@@ -986,6 +986,11 @@ Search.appendIndex(
             "summary": "Refuses\u0020Authors\u0020the\u0020editing\u0020and\u0020deleting\u0020of\u0020content\u0020outside\u0020their\u0020assigned\u0020instances.",
             "url": "classes/Graphic-Data-Custom-Capabilities.html#method_limit_authors_to_assigned_instances"
         },                {
+            "fqsen": "\\Graphic_Data_Custom_Capabilities\u003A\u003Arefuse_custom_fields\u0028\u0029",
+            "name": "refuse_custom_fields",
+            "summary": "Refuses\u0020everyone\u0020WordPress\u0027s\u0020custom\u0020fields\u0020on\u0020the\u0020plugin\u0027s\u0020content.",
+            "url": "classes/Graphic-Data-Custom-Capabilities.html#method_refuse_custom_fields"
+        },                {
             "fqsen": "\\Graphic_Data_Custom_Capabilities\u003A\u003Ais_limited_to_instances\u0028\u0029",
             "name": "is_limited_to_instances",
             "summary": "Whether\u0020a\u0020user\u0020is\u0020an\u0020Author,\u0020who\u0020may\u0020only\u0020change\u0020the\u0020content\u0020of\u0020assigned\u0020instances.",
@@ -3280,6 +3285,11 @@ Search.appendIndex(
             "name": "check_url_is_accessible",
             "summary": "Return\u0020HTTP\u0020status\u0020code\u0020for\u0020a\u0020given\u0020URL\u0020to\u0020check\u0020if\u0020it\u0027s\u0020accessible.",
             "url": "classes/Graphic-Data-Validation.html#method_check_url_is_accessible"
+        },                {
+            "fqsen": "\\Graphic_Data_Validation\u003A\u003Aget_refusal_reason\u0028\u0029",
+            "name": "get_refusal_reason",
+            "summary": "Why\u0020WordPress\u0027s\u0020safe\u0020requests\u0020refuse\u0020to\u0020contact\u0020a\u0020URL.\u0020They\u0020give\u0020the\u0020same\nerror\u0020for\u0020every\u0020reason.",
+            "url": "classes/Graphic-Data-Validation.html#method_get_refusal_reason"
         },                {
             "fqsen": "\\Graphic_Data_Validation\u003A\u003Aurl_check\u0028\u0029",
             "name": "url_check",
