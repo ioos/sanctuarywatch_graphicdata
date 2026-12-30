@@ -79,7 +79,8 @@ if ( ! class_exists( 'Exopite_Simple_Options_Framework_Field_upload' ) ) {
 				</label>
 
 				<?php if (!$existing_file): ?>
-					<input type="file" name="uploaded_file" id="uploaded-file" accept=".json, .csv, .geojson" <?php echo ( $this->field['options']['attach'] ) ? 'multiple' : ''; ?> />
+					<?php // No name, or saving the figure would store the name of a file that was only chosen, or refused. ?>
+					<input type="file" id="uploaded-file" accept=".json, .csv, .geojson" <?php echo ( $this->field['options']['attach'] ) ? 'multiple' : ''; ?> />
 					<button type="button" id="upload-btn">Upload</button>
 				<?php endif; ?>
 				<?php if ($existing_file): ?>
@@ -541,6 +542,27 @@ if ( ! class_exists( 'Exopite_Simple_Options_Framework_Field_upload' ) ) {
 				return Object.keys(node).some(function (key) { return containsGeoJsonFeatures(node[key], depth + 1); });
 			}
 
+			/**
+			 * Send a data file to the server.
+			 *
+			 * @param {FormData} formData - The file, with the figure's ID and nonce.
+			 * @returns {Promise<Object>} - The server's answer.
+			 * @throws {Error} - With the reason, if the server refuses the file.
+			 */
+			async function sendDataFile(formData) {
+				const response = await fetch('<?php echo admin_url('admin-ajax.php'); ?>', {
+					method: 'POST',
+					body: formData,
+					credentials: 'same-origin'
+				});
+				// A file above the server's limit gets an answer that isn't from the plugin.
+				const answer = await response.json().catch(() => null);
+				if (!answer?.success) {
+					throw new Error(answer?.data?.message || 'The server did not accept the file. It may be too big for this server.');
+				}
+				return answer;
+			}
+
 			if (document.getElementById('upload-btn')) {
 				document.getElementById('upload-btn').addEventListener('click', function() {
 				
@@ -595,165 +617,134 @@ if ( ! class_exists( 'Exopite_Simple_Options_Framework_Field_upload' ) ) {
 
 				// AJAX processing request
 				//console.log("Sending post_id:", postId);
-				fetch('<?php echo admin_url('admin-ajax.php'); ?>', {
-					method: 'POST',
-					body: formData,
-					credentials: 'same-origin'
-				})
-				.then(response => response.json())
+				sendDataFile(formData)
 				.then(data => {
 					//console.log("Server response:", data);
-					// If the Ajax Request was successful
-					if (data.success) {
-						// If the file is a .csv file, trigger CSV-to-JSON conversion
-						if (fileName.endsWith(".csv")) {
-							var reader = new FileReader();
-							reader.onload = function(event) {
-								var csvData = event.target.result;
-								var jsonData;
+					// If the file is a .csv file, trigger CSV-to-JSON conversion
+					if (fileName.endsWith(".csv")) {
+						var reader = new FileReader();
+						reader.onload = function(event) {
+							var csvData = event.target.result;
+							var jsonData;
 
-								try {
-									jsonData = csvToJson(csvData); // Convert CSV to JSON
-								} catch (error) {
-									deleteUploadedFile();
-									alert("CSV Conversion Failed: " + error.message);
-									console.error("CSV Conversion Error:", error);
-									return; // Stop execution if CSV is invalid
-								}
+							try {
+								jsonData = csvToJson(csvData); // Convert CSV to JSON
+							} catch (error) {
+								deleteUploadedFile();
+								alert("CSV Conversion Failed: " + error.message);
+								console.error("CSV Conversion Error:", error);
+								return; // Stop execution if CSV is invalid
+							}
 
-								// Convert JSON object to a Blob
-								//var jsonBlob = new Blob([JSON.stringify(jsonData, null, 0)], { type: "application/json" }); //standard JS way of precessing that doesn't give what Jai wants.
-								var jsonBlob = new Blob([formatJsonCompact(jsonData)], { type: "application/json" });
-								var json_fileName = fileName.replace('.csv', '.json');
+							// Convert JSON object to a Blob
+							//var jsonBlob = new Blob([JSON.stringify(jsonData, null, 0)], { type: "application/json" }); //standard JS way of precessing that doesn't give what Jai wants.
+							var jsonBlob = new Blob([formatJsonCompact(jsonData)], { type: "application/json" });
+							var json_fileName = fileName.replace('.csv', '.json');
 
-								// Convert Blob to a File
-								var jsonFile = new File([jsonBlob], json_fileName, { type: "application/json" });
-								var jsonFile_metadata = jsonFile.metadata
-								//console.log(jsonFile_metadata)
+							// Convert Blob to a File
+							var jsonFile = new File([jsonBlob], json_fileName, { type: "application/json" });
+							var jsonFile_metadata = jsonFile.metadata
+							//console.log(jsonFile_metadata)
 
-								// Prepare FormData for AJAX request
-								var formData_csvtojson = new FormData();
-								formData_csvtojson.append('uploaded_file', jsonFile);
-								formData_csvtojson.append('post_id', postId);
-								formData_csvtojson.append('action', 'custom_file_upload');
-								formData_csvtojson.append('figure_nonce', figureNonceInput.value);
+							// Prepare FormData for AJAX request
+							var formData_csvtojson = new FormData();
+							formData_csvtojson.append('uploaded_file', jsonFile);
+							formData_csvtojson.append('post_id', postId);
+							formData_csvtojson.append('action', 'custom_file_upload');
+							formData_csvtojson.append('figure_nonce', figureNonceInput.value);
 
-								//console.log("Sending JSON file to server:", json_fileName);
+							//console.log("Sending JSON file to server:", json_fileName);
 
-								fetch('<?php echo admin_url('admin-ajax.php'); ?>', {
-									method: 'POST',
-									body: formData_csvtojson,
-									credentials: 'same-origin'
-								})
-								.then(response => response.json())
-								.then(data => {
-									//console.log("Server response:", data);
-									if (data.success) {
-										//alert("Success: " + (data.message || "File Upload Successful.") +  "\n" +	"\nClick 'Update' button in the top-right to save your changes, access the delete button, and the Interactive Figure Settings.");
-										alert("Success: " + (data.message || "File Upload Successful" + '\n\n' + 'Click "OK" to save your changes.'));
-										// Hide the upload button and the file input
-										uploadBtn.style.display = "none";
-										fileInput.style.display = "none";
-										// Leave the file input out of the save: the server may have renamed the
-										// file, and the save would store the chosen name as uploaded_file.
-										fileInput.disabled = true;
-										clickUpdateButton();
+							sendDataFile(formData_csvtojson)
+							.then(data => {
+								//console.log("Server response:", data);
+								//alert("Success: " + (data.message || "File Upload Successful.") +  "\n" +	"\nClick 'Update' button in the top-right to save your changes, access the delete button, and the Interactive Figure Settings.");
+								alert("Success: " + (data.message || "File Upload Successful" + '\n\n' + 'Click "OK" to save your changes.'));
+								// Hide the upload button and the file input
+								uploadBtn.style.display = "none";
+								fileInput.style.display = "none";
+								clickUpdateButton();
 
-										// Display message after hiding the buttons
-										//uploadMessage.textContent = `Current File: ${fileName}`;
-										//uploadMessage2.textContent = 'Click "Update" button in the top-right to save your changes, access the delete button, and the Interactive Figure Settings.'
-										//uploadBtn.parentNode.insertBefore(uploadMessage2, uploadBtn.nextSibling);
-										//uploadBtn.parentNode.insertBefore(uploadMessage, uploadBtn.nextSibling);
-									} else {
-										alert("Error: " + (data.message || "Something went wrong."));
-									}
-								})
-								.catch(error => {
-									console.error("Upload error:", error);
-									alert("Upload failed: " + error.message);
-								});
-							};
-							reader.readAsText(file);
+								// Display message after hiding the buttons
+								//uploadMessage.textContent = `Current File: ${fileName}`;
+								//uploadMessage2.textContent = 'Click "Update" button in the top-right to save your changes, access the delete button, and the Interactive Figure Settings.'
+								//uploadBtn.parentNode.insertBefore(uploadMessage2, uploadBtn.nextSibling);
+								//uploadBtn.parentNode.insertBefore(uploadMessage, uploadBtn.nextSibling);
+							})
+							.catch(error => {
+								console.error("Upload error:", error);
+								alert("Upload failed: " + error.message);
+							});
+						};
+						reader.readAsText(file);
 
 
-						}
-						// If the file is a .json file, trigger json validation script
-						if (fileName.endsWith(".json")) {
-							var reader = new FileReader();
-
-							reader.onload = function(event) {
-								try {
-									var jsonData = JSON.parse(event.target.result); // Parse the file content into JSON
-									var isValid = validateJson(jsonData); // Validate the JSON
-
-									if (!isValid) {
-										throw new Error("JSON validation failed.");
-									}
-
-									//alert("Success: " + (data.message || "File Upload Successful.") + "\n\n" + "Click 'Update' button in the top-right to save your changes, access the delete button, and the Interactive Figure Settings.");
-									alert("Success: " + (data.message || "File Upload Successful." + '\n\n' + 'Click "OK" to save your changes.'));
-
-									// Hide the upload button and the file input
-									uploadBtn.style.display = "none";
-									fileInput.style.display = "none";
-									// Leave the file input out of the save: the server may have renamed the
-									// file, and the save would store the chosen name as uploaded_file.
-									fileInput.disabled = true;
-									clickUpdateButton();
-
-									// Display message after hiding the buttons
-									//uploadMessage.textContent = `Current File: ${fileName}`;
-									//uploadMessage2.textContent = 'Click "Update" button in the top-right to save your changes, access the delete button, and the Interactive Figure Settings.'
-									//uploadBtn.parentNode.insertBefore(uploadMessage2, uploadBtn.nextSibling);
-									//uploadBtn.parentNode.insertBefore(uploadMessage, uploadBtn.nextSibling);
-								} catch (error) {
-									deleteUploadedFile();
-									alert("JSON Validation Failed: " + error.message);
-									console.error("JSON Validation Error:", error);
-								}
-							};
-							reader.readAsText(file); // Read file content as text
-											
-						} 
-						// If the file is a .json file, trigger json validation script
-						if (fileName.endsWith(".geojson")) {
-							var reader = new FileReader();
-							reader.onload = function(event) {
-								try {
-									var geojsonData = JSON.parse(event.target.result);
-									if (!containsGeoJsonFeatures(geojsonData)) {
-										throw new Error("The file does not contain any GeoJSON features.");
-									}
-
-									//alert("Success: " + (data.message || "File Upload Successful.") + "\n\n" + "Click 'Update' button in the top-right to save your changes, access the delete button, and the Interactive Figure Settings.");
-									alert("Success: " + (data.message || "File Upload Successful." + '\n\n' + 'Click "OK" to save your changes.'));
-
-									// Hide the upload button and the file input
-									uploadBtn.style.display = "none";
-									fileInput.style.display = "none";
-									// Leave the file input out of the save: the server may have renamed the
-									// file, and the save would store the chosen name as uploaded_file.
-									fileInput.disabled = true;
-									clickUpdateButton();
-
-								} catch (error) {
-									deleteUploadedFile();
-									alert("GEOJSON Upload Failed: " + error.message);
-									console.error("GEOJSONJSON Upload Error:", error);
-								}
-							};
-							reader.readAsText(file); // Read file content as text
-											
-						} 
-						else {
-							// If the file is NOT a CSV or a Json....
-						} 
 					}
-					// If the Ajax Request was not successful			
-					if (!data.success) {
-						console.error("Upload error:", error);
-						alert("Upload failed: Data was not successfully Sent: " + error.message)
-					}
+					// If the file is a .json file, trigger json validation script
+					if (fileName.endsWith(".json")) {
+						var reader = new FileReader();
+
+						reader.onload = function(event) {
+							try {
+								var jsonData = JSON.parse(event.target.result); // Parse the file content into JSON
+								var isValid = validateJson(jsonData); // Validate the JSON
+
+								if (!isValid) {
+									throw new Error("JSON validation failed.");
+								}
+
+								//alert("Success: " + (data.message || "File Upload Successful.") + "\n\n" + "Click 'Update' button in the top-right to save your changes, access the delete button, and the Interactive Figure Settings.");
+								alert("Success: " + (data.message || "File Upload Successful." + '\n\n' + 'Click "OK" to save your changes.'));
+
+								// Hide the upload button and the file input
+								uploadBtn.style.display = "none";
+								fileInput.style.display = "none";
+								clickUpdateButton();
+
+								// Display message after hiding the buttons
+								//uploadMessage.textContent = `Current File: ${fileName}`;
+								//uploadMessage2.textContent = 'Click "Update" button in the top-right to save your changes, access the delete button, and the Interactive Figure Settings.'
+								//uploadBtn.parentNode.insertBefore(uploadMessage2, uploadBtn.nextSibling);
+								//uploadBtn.parentNode.insertBefore(uploadMessage, uploadBtn.nextSibling);
+							} catch (error) {
+								deleteUploadedFile();
+								alert("JSON Validation Failed: " + error.message);
+								console.error("JSON Validation Error:", error);
+							}
+						};
+						reader.readAsText(file); // Read file content as text
+										
+					} 
+					// If the file is a .json file, trigger json validation script
+					if (fileName.endsWith(".geojson")) {
+						var reader = new FileReader();
+						reader.onload = function(event) {
+							try {
+								var geojsonData = JSON.parse(event.target.result);
+								if (!containsGeoJsonFeatures(geojsonData)) {
+									throw new Error("The file does not contain any GeoJSON features.");
+								}
+
+								//alert("Success: " + (data.message || "File Upload Successful.") + "\n\n" + "Click 'Update' button in the top-right to save your changes, access the delete button, and the Interactive Figure Settings.");
+								alert("Success: " + (data.message || "File Upload Successful." + '\n\n' + 'Click "OK" to save your changes.'));
+
+								// Hide the upload button and the file input
+								uploadBtn.style.display = "none";
+								fileInput.style.display = "none";
+								clickUpdateButton();
+
+							} catch (error) {
+								deleteUploadedFile();
+								alert("GEOJSON Upload Failed: " + error.message);
+								console.error("GEOJSONJSON Upload Error:", error);
+							}
+						};
+						reader.readAsText(file); // Read file content as text
+										
+					} 
+					else {
+						// If the file is NOT a CSV or a Json....
+					} 
 				})
 				.catch(error => {
 					console.error("Upload error:", error);

@@ -1586,6 +1586,7 @@ class Graphic_Data_Settings_Page {
 		?>
 		<div class="wrap gd-settings">
 			<h1><?php echo esc_html( get_admin_page_title() ); ?></h1>
+			<?php settings_errors(); ?>
 			<?php $this->render_tutorial_result_notice(); ?>
 			<nav class="nav-tab-wrapper gd-settings-tabs" aria-label="Settings sections">
 				<?php foreach ( self::TABS as $tab => $label ) : ?>

@@ -1,6 +1,5 @@
 import type { Page } from '@playwright/test';
 import { addMedia, png } from '../../fixtures/files';
-import { PHP_VERSION } from '../../fixtures/golden-site';
 import { test, expect } from '../../fixtures/playground';
 
 /** Appearance → Customize: the settings of the theme, and what visitors see of them (CUS-01 to CUS-05). */
@@ -32,7 +31,6 @@ test.describe('settings of the theme', () => {
     test.beforeEach(({ allowPhpErrors }) => allowPhpErrors([/WP_Customize_Manager::remove_panel/]));
 
     test('the header row', async ({ adminPage: page, visitorPage, php }) => {
-        test.fail(PHP_VERSION.startsWith('7'), 'B67: PHP 7 takes any text for 0, so the texts and the link are not saved');
         const image = await addMedia(php, 'header.png', png(433, 50));
         const id = await php(`return attachment_url_to_postid('${image}');`);
         await customize(page);
@@ -57,7 +55,6 @@ test.describe('settings of the theme', () => {
     test('an enabled header row needs an image of the right size, and its texts', async ({ adminPage: page, php }) => {
         const big = await addMedia(php, 'big-header.png', png(600, 100));
         const id = await php(`return attachment_url_to_postid('${big}');`);
-        // First an empty row, since the texts are only looked at once it is on (B31).
         await php(`set_theme_mod('header_row_enable', '1');`);
         await customize(page);
         await set(page, { header_row_image: id, header_row_image_alt: '', header_row_image_link: '', header_row_breadcrumb_name: '' });
@@ -72,11 +69,30 @@ test.describe('settings of the theme', () => {
         await php(`remove_theme_mod('header_row_enable');`);
     });
 
-    test('the header row is also checked while it is being turned on', async ({ adminPage: page }) => {
-        test.fail(true, 'B31: the checks look at whether the row was on before');
+    test('the header row is also checked while it is being turned on', async ({ adminPage: page, visitorPage, php }) => {
+        const image = await addMedia(php, 'header-on.png', png(433, 50));
+        const id = await php(`return attachment_url_to_postid('${image}');`);
+        const forget = `foreach (array('enable', 'image', 'image_alt', 'image_link', 'breadcrumb_name') as $key) remove_theme_mod("header_row_$key"); return null;`;
+        await php(forget);
+        // With the logo and the texts of the theme it can be turned on right away.
+        await customize(page);
+        await set(page, { header_row_enable: true });
+        expect(await publish(page)).toEqual([]);
+        // The image was removed while the row was off. It isn't changed now, so WordPress itself doesn't check it.
+        await php(`${forget.replace(' return null;', '')} set_theme_mod('header_row_image', 0); return null;`);
         await customize(page);
         await set(page, { header_row_enable: true, header_row_image_alt: '' });
-        expect(await publish(page)).toEqual(['Header Image Alt Text is required when header row is enabled.']);
+        expect((await publish(page)).sort()).toEqual(['Header Image Alt Text is required when header row is enabled.', 'Header image is required when header row is enabled.']);
+        expect(await php(`return get_theme_mod('header_row_enable');`)).toBeFalsy();
+        // The fields to fill in stay, and then it can be published.
+        await page.evaluate(() => (window as any).wp.customize.section('header_row_section').expand());
+        await expect(page.locator('#customize-control-header_row_image')).toBeVisible();
+        await expect(page.locator('#customize-control-header_row_enable')).toContainText('Header image is required when header row is enabled.');
+        await set(page, { header_row_image: id, header_row_image_alt: 'Our sea' });
+        expect(await publish(page)).toEqual([]);
+        await visitorPage.goto('/');
+        await expect(visitorPage.locator('#top-bar img')).toHaveAttribute('alt', 'Our sea');
+        await php(forget);
     });
 
     test('a header image of the wrong size, set another way, gives a warning', async ({ adminPage: page, php }) => {

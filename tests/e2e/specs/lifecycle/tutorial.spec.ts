@@ -66,8 +66,7 @@ test('installs everything, also when the page is left while figures are built', 
     await page.goto('/wp-admin/admin.php?page=graphic-data-settings&tab=tutorial');
     await expect(page.locator('#wpbody-content')).toContainText('The tutorial content is not installed.');
     await page.getByRole('button', { name: 'Install Tutorial Content' }).click({ noWaitAfter: true });
-    // B58 hides the message; specs/tools/screens.spec.ts is about that.
-    await expect(page.getByText('The tutorial content was installed.')).toBeAttached({ timeout: 180_000 });
+    await expect(page.getByText('The tutorial content was installed.')).toBeVisible({ timeout: 180_000 });
 
     const notice = page.locator('#graphic-data-tutorial-figures');
     const built = async () => Number((await notice.innerText()).match(/\((\d+) of \d+\)/)?.[1] ?? 0);

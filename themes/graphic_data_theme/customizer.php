@@ -27,6 +27,7 @@ class Graphic_Data_Customizer_Settings {
 			array(
 				'default'           => '',
 				'sanitize_callback' => 'sanitize_text_field',
+				'validate_callback' => [ $this, 'validate_header_row_enable' ],
 				'transport'         => 'refresh',
 			)
 		);
@@ -427,6 +428,52 @@ class Graphic_Data_Customizer_Settings {
 	}
 
 	/**
+	 * Whether the header row is on, or is being turned on by the changes that are
+	 * being checked.
+	 *
+	 * The posted value is read as it is: value() and post_value() would leave it out
+	 * while something in the row is missing.
+	 *
+	 * @param WP_Customize_Manager $manager The Customizer.
+	 * @return bool
+	 */
+	private function is_header_row_on( $manager ) {
+		$changes = $manager->unsanitized_post_values();
+		return ! empty( $changes['header_row_enable'] ?? $manager->get_setting( 'header_row_enable' )->value() );
+	}
+
+	/**
+	 * Check the whole header row when it is turned on.
+	 *
+	 * WordPress only checks settings that were changed, so an image that was removed
+	 * while the row was off would go unnoticed.
+	 *
+	 * @param WP_Error             $validity The validity object to add errors to.
+	 * @param mixed                $value    Whether the header row is turned on.
+	 * @param WP_Customize_Setting $setting  The setting instance.
+	 * @return WP_Error The validity object, potentially with added errors.
+	 */
+	public function validate_header_row_enable( $validity, $value, $setting ) {
+		if ( empty( $value ) ) {
+			return $validity;
+		}
+		$manager = $setting->manager;
+		$checked = $manager->unsanitized_post_values( array( 'exclude_changeset' => true ) );
+		$changes = $manager->unsanitized_post_values();
+		foreach ( array( 'header_row_image', 'header_row_image_alt', 'header_row_image_link', 'header_row_breadcrumb_name' ) as $id ) {
+			$other = $manager->get_setting( $id );
+			if ( ! $other || isset( $checked[ $id ] ) ) {
+				continue; // WordPress checks this one itself, with a message of its own.
+			}
+			$result = $other->validate( $changes[ $id ] ?? $other->value() );
+			if ( is_wp_error( $result ) ) {
+				$validity->add( $id, $result->get_error_message() );
+			}
+		}
+		return $validity;
+	}
+
+	/**
 	 * Validates header image dimensions and requirement.
 	 *
 	 * When the header row is enabled, ensures an image is selected and validates
@@ -438,12 +485,9 @@ class Graphic_Data_Customizer_Settings {
 	 * @return WP_Error The validity object, potentially with added errors.
 	 */
 	public function header_row_validate_image( $validity, $value, $setting ) {
-		// Check if header row is enabled.
-		$header_row_enabled = $setting->manager->get_setting( 'header_row_enable' )->value();
-
-		if ( $header_row_enabled ) {
+		if ( $this->is_header_row_on( $setting->manager ) ) {
 			// If header row is enabled, image is required.
-			if ( empty( $value ) || 0 == $value ) {
+			if ( empty( $value ) ) {
 				$validity->add( 'required_field', 'Header image is required when header row is enabled.' );
 				return $validity;
 			}
@@ -485,12 +529,9 @@ class Graphic_Data_Customizer_Settings {
 	 * @return WP_Error The validity object, potentially with added errors.
 	 */
 	public function validate_required_when_header_enabled( $validity, $value, $setting ) {
-		// Check if header row is enabled.
-		$header_row_enabled = $setting->manager->get_setting( 'header_row_enable' )->value();
-
-		if ( $header_row_enabled ) {
+		if ( $this->is_header_row_on( $setting->manager ) ) {
 			// If header row is enabled, this field is required.
-			if ( empty( $value ) || 0 == $value ) {
+			if ( empty( $value ) ) {
 				// Create dynamic error message based on setting ID.
 				$field_names = [
 					'header_row_image_alt'  => 'Header Image Alt Text',
@@ -745,18 +786,14 @@ class Graphic_Data_Customizer_Settings {
 	 * Determines whether header row controls should be visible.
 	 *
 	 * Active callback for conditionally showing header row controls
-	 * based on the header_row_enable setting.
+	 * based on the header_row_enable setting. They are also there while the row can't
+	 * be turned on yet, since they are what must be filled in.
 	 *
 	 * @param WP_Customize_Control $control The control instance.
 	 * @return bool True if header row is enabled, false otherwise.
 	 */
 	public function is_header_row_enabled( $control ) {
-		$value = $control->manager->get_setting( 'header_row_enable' )->value();
-		if ( 1 == $value ) {
-			return true;
-		} else {
-			return false;
-		}
+		return $this->is_header_row_on( $control->manager );
 	}
 
 	/**

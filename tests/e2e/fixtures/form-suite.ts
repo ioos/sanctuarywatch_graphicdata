@@ -220,6 +220,8 @@ export function formSuite(spec: FormSpec): void {
                 await form.setAll(change(setup));
                 const entered = { ...(await form.values()), ...afterwards };
                 expect(await form.save()).toEqual({ errors, warnings, saved: !errors.length });
+                // WordPress's "Post updated." would also be there after a refused save.
+                await expect(page.locator('#message')).toHaveCount(0);
                 await expect.poll(() => form.values()).toEqual(entered);
                 if (errors.length) {
                     expect([await storedFields(php, id), await storedTitle(php, id)]).toEqual(stored);

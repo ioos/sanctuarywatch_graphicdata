@@ -242,7 +242,8 @@ class Graphic_Data_Validation {
 			$save_instance_fields = false;
 		}
 
-		if ( isset( $_POST['instance_overview_scene'] ) && '' == $_POST['instance_overview_scene'] ) {
+		// An instance without scenes has nothing to choose, and then the field isn't sent at all.
+		if ( empty( $_POST['instance_overview_scene'] ) ) {
 			array_push( $instance_warnings, 'No overview scene is set. This will cause several issues with the display of the instance until it is corrected.' );
 		}
 

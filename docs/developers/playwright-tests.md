@@ -20,7 +20,7 @@ Every end-to-end test of the plugin and theme, by subject, and when each one run
 
 [Playwright](https://playwright.dev/) is a tool that uses a browser the way a person does: it opens pages, clicks, types and looks at the result. Here it does that on a real WordPress site with the plugin, the theme and the tutorial content. In every test, a JavaScript error, a failed request or a PHP error on a page counts as a failure too.
 
-At the end of December 2026 there are 559 tests in 70 files, in [`tests/e2e/specs/`](https://github.com/ioos/sanctuarywatch_graphicdata/tree/main/tests/e2e/specs).
+At the end of December 2026 there are 562 tests in 70 files, in [`tests/e2e/specs/`](https://github.com/ioos/sanctuarywatch_graphicdata/tree/main/tests/e2e/specs).
 
 ## When they run
 
@@ -33,7 +33,7 @@ At the end of December 2026 there are 559 tests in 70 files, in [`tests/e2e/spec
 | **[Modals](#modals) and [figures](#figures-as-visitors-use-them) of the public site** | With saved copies of Plotly, map tiles and other outside files | Also with the real ones from the internet, as a computer |
 | **Tests marked "At night"** | One piece of tutorial content of each kind | All of it: every figure, modal and edit screen |
 
-By day that makes 797 tests, as the 119 of the public site run three times. At night it is about 3,100.
+By day that makes 800 tests, as the 119 of the public site run three times. At night it is about 3,100.
 
 Starting the workflow by hand runs the nightly version.
 
@@ -585,6 +585,8 @@ Interactive figures, images and code in the admin area, and what visitors then s
 - script in a title of a table is never run
 - script in a title of a map is never run
 - a file that the server refuses is refused with the reason
+- a data file with an ending in capitals works
+- a file that was only chosen, not uploaded, is not taken for the current file
 - script in captions and data files is shown as text or left out, never run
 - a figure restored from the trash is back for visitors
 
@@ -789,6 +791,7 @@ The other screens of the Graphic Data menu. **Always**, as a computer. **At nigh
 - a new type needs a name, order and menu name, and can then be chosen for an instance
 - the form of an instance lists the types by name
 - a type with a name that is taken says so
+- a change to a slug that is taken is refused as a whole, and what was entered stays
 - editing changes the menu and the front page
 - the order decides the order on the front page and in the menu
 - deleting a type asks first; its instances stay, but are no longer listed

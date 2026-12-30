@@ -120,7 +120,6 @@ test('every setting keeps what is entered, whichever tab it is saved from', asyn
 });
 
 test('Settings says that the changes are saved', async ({ adminPage: page }) => {
-    test.fail(true, 'B30: the page loads again without a message');
     await open(page, 'site');
     await save(page);
     await expect(page.locator('.notice, .updated').filter({ hasText: /saved/i })).toBeVisible({ timeout: 5_000 });

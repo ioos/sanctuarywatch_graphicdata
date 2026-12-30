@@ -98,7 +98,8 @@ test.describe('Revisions: Graphic Data fields', () => {
         await expect(restore).toBeEnabled();
         await restore.click();
         await adminPage.waitForURL(/post\.php\?post=\d+.*revision=\d+/, { timeout: 30_000 });
-        await expect(adminPage.locator('body')).toContainText('restored');
+        await expect(adminPage.locator('#message')).toBeVisible();
+        await expect(adminPage.locator('#message')).toContainText('Post restored to revision from');
         expect(await readTagline(adminPage)).toBe(original);
 
         // The latest revision now matches the restored Modal.

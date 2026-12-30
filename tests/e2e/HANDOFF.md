@@ -81,11 +81,10 @@ The changed **Code Quality** workflow ran there on 27 December (`79cb0a9a`): ESL
 
 ## 3. Bugs to fix
 
-Open: **B20 to B23, B27 to B31, B33, B34, B37 to B41, B43, B44, B47 to B49, and B51 to B67.** TEST-PLAN.md, section 2.2, describes each, with its cause and its test. The owner decides which, and in what order. A suggested order:
+Open: **B20, B22, B23, B27 to B29, B33, B34, B37 to B39, B41, B43, B47, B49, B51 to B57, and B59 to B66.** TEST-PLAN.md, section 2.2, describes each, with its cause and its test. The owner decides which, and in what order. A suggested order:
 
 | Group | Bugs | Why |
 |---|---|---|
-| **No message, or a wrong one** | B58 first, then B30, B48, B40 and B44, B21, B31, B67 (on PHP 7.4) | B58 hides every green message in the whole admin area. B30 can't be seen as fixed before it is. B67 is a few characters |
 | **What visitors notice** | B59 (pages get heavier with each modal), B38, B39, B47 (sharing and links of figures), B41, B43 | B38, B39 and B47 are small |
 | **Tracking and search engines** | B34, B27, B57 | All small |
 | **Accessibility** | B56, B62, B64, and the contrast listed in `KNOWN` in `specs/frontend/accessibility.spec.ts` | B56 is one line |
@@ -109,7 +108,7 @@ For each bug:
 
 **Not started, and optional.** The other tests check that things are there and work. They would still pass if a colour changed, a font was missing or two elements overlapped. Phase 5 compares pictures of about ten screens with approved ones.
 
-**When:** the advice to the owner was to wait until the nightly run is green (sections 1 and 2) and until bugs that change these screens are fixed, or the pictures have to be made again: B58, B49, B56, B60, B61, B62, B65 and the contrast. Start when the owner says so. It is worth most if the theme's styling will change, or WordPress, Bootstrap or Plotly will be updated.
+**When:** the advice to the owner was to wait until the nightly run is green (sections 1 and 2) and until bugs that change these screens are fixed, or the pictures have to be made again: B49, B56, B60, B61, B62, B65 and the contrast. Start when the owner says so. It is worth most if the theme's styling will change, or WordPress, Bootstrap or Plotly will be updated.
 
 **Proposed screens.** The owner hasn't chosen yet, so ask; the public ones alone are a good start.
 

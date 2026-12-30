@@ -3,11 +3,6 @@
  * included in this file.
  */
 
- /* get rid of "content updated box" */
- .notice-success {
-    display: none;
- }
-
   /* increase font size for error box - MAYBE TO BE DELETED?*/
   .error > p {
     font-size:20px;

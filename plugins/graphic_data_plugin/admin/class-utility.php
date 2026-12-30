@@ -257,6 +257,22 @@ class Graphic_Data_Utility {
 	}
 
 	/**
+	 * Leave out WordPress's own messages after a save, such as "Post updated.", on the
+	 * edit screens of the plugin. They are also there when the save was refused, and
+	 * post_admin_notice() says what really happened. The message that an earlier
+	 * revision was restored stays.
+	 *
+	 * @param array<string, array<int, string|false>> $messages Messages by post type and number.
+	 * @return array<string, array<int, string|false>>
+	 */
+	public function remove_post_updated_messages( $messages ) {
+		foreach ( array( 'about', 'instance', 'scene', 'modal', 'figure' ) as $post_type ) {
+			$messages[ $post_type ] = array( 5 => $messages['post'][5] );
+		}
+		return $messages;
+	}
+
+	/**
 	 * Displays admin notices for the following kind of custom content posts: about, instance, scene, modal, and figure.
 	 *
 	 * Shows informational, error, or warning messages based on the status of the post.

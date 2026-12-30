@@ -54,7 +54,7 @@ formSuite({
         { what: 'a small tile', change: (setup) => ({ instance_tile: setup['small.png'] }), errors: [`${TILE} is too small. The image must be, at the minimum, 250 pixels wide by 200 pixels tall.`] },
         { what: 'a big tile', change: (setup) => ({ instance_tile: setup['big.png'] }), errors: [`${TILE} is too big. The image must be, at the maximum, 1000 pixels wide by 800 pixels tall.`] },
         { what: 'a warning with an error', change: () => ({ post_title: '', instance_tile: '' }), errors: ['There is no instance title.'], warnings: [NO_TILE] },
-        { what: 'no scene to choose', open: 'empty', change: (setup) => ({ instance_tile: setup['good.png'] }), warnings: [NO_SCENE], knownBug: 'B21: without scenes, the form sends no overview scene, and that is not noticed' },
+        { what: 'no scene to choose', open: 'empty', change: (setup) => ({ instance_tile: setup['good.png'] }), warnings: [NO_SCENE] },
         {
             what: 'no tile and an unreachable address',
             change: () => ({ instance_tile: '', instance_legacy_content: 'yes', instance_legacy_content_url: UNREACHABLE }),

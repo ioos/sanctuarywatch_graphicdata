@@ -16,7 +16,6 @@ test('Support loads for administrators, with its picture and links', async ({ ad
 });
 
 test('messages of success can be seen', async ({ adminPage: page }) => {
-    test.fail(true, 'B58: the plugin hides all green messages, its own and those of WordPress and other plugins');
     await page.goto('/wp-admin/options-general.php');
     await page.locator('#submit').click();
     await expect(page.locator('.notice-success')).toBeVisible({ timeout: 5_000 });

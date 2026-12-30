@@ -5,6 +5,7 @@ import { test, expect } from '../../fixtures/playground';
 
 const row = (page: Page, name: string) => page.locator('table.wp-list-table tbody tr').filter({ has: page.locator('td:first-child', { hasText: new RegExp(`^${name}$`) }) });
 const open = (page: Page) => page.goto('/wp-admin/admin.php?page=manage-instance-types');
+const notice = (page: Page) => page.locator('.wrap > .notice');
 const typeId = (name: string) => `$t = get_term_by('name', '${name}', 'instance_type'); return $t ? $t->term_id : 0;`;
 
 test('the list shows each type with its order and menu name', async ({ adminPage: page }) => {
@@ -26,6 +27,11 @@ test('a new type needs a name, order and menu name, and can then be chosen for a
     await page.getByRole('button', { name: 'Add New Instance Type' }).click();
     const added = page.locator('table.wp-list-table tbody tr', { hasText: 'research-sites' });
     await expect(added.locator('td')).toContainText([values.term_name, 'research-sites', 'Where we work', '7', values.instance_navbar_name]);
+    await expect(notice(page)).toHaveText(new RegExp(`The Instance Type "${values.term_name}" was added\\.`));
+    // Loading the page again doesn't add it once more.
+    await page.reload();
+    await expect(added).toHaveCount(1);
+    await expect(notice(page)).toHaveCount(0);
 
     const id = await php(`return get_term_by('slug', 'research-sites', 'instance_type')->term_id;`);
     await page.goto((await tutorial('instance', 3)).editUrl);
@@ -44,15 +50,39 @@ test('the form of an instance lists the types by name', async ({ adminPage: page
 });
 
 test('a type with a name that is taken says so', async ({ adminPage: page, php }) => {
-    test.fail(true, 'B48: the page loads again without a message, and nothing is added');
     await open(page);
     await page.locator('#term_name').fill('First Instance Type');
     await page.locator('#instance_order').fill('9');
-    await page.locator('#instance_navbar_name').fill('Again');
+    await page.locator('#instance_navbar_name').fill('Again & "again"');
+    await page.locator('#term_description').fill('Kept');
     await page.getByRole('button', { name: 'Add New Instance Type' }).click();
     await expect(row(page, 'First Instance Type')).toHaveCount(1);
     expect(await php(`return count(get_terms(array('taxonomy' => 'instance_type', 'name' => 'First Instance Type', 'hide_empty' => false)));`)).toBe(1);
-    await expect(page.locator('.notice, .error').filter({ hasText: /exists|already/i })).toBeVisible({ timeout: 5_000 });
+    await expect(notice(page)).toBeVisible();
+    await expect(notice(page)).toContainText('The Instance Type was not added. An Instance Type named "First Instance Type" already exists.');
+    // What was entered is still there.
+    for (const [field, value] of Object.entries({ term_name: 'First Instance Type', instance_order: '9', instance_navbar_name: 'Again & "again"', term_description: 'Kept' })) await expect(page.locator(`#${field}`)).toHaveValue(value);
+});
+
+test('a change to a slug that is taken is refused as a whole, and what was entered stays', async ({ adminPage: page }) => {
+    await open(page);
+    const before = await row(page, 'First Instance Type').innerText();
+    await row(page, 'First Instance Type').getByRole('button', { name: 'Edit' }).click();
+    const values = { term_name: 'A </script> & "new" name', term_slug: 'tutorial-instance-example-2', instance_order: '77', instance_navbar_name: 'New' };
+    for (const [field, value] of Object.entries(values)) await page.locator(`#edit_${field}`).fill(value);
+    await page.getByRole('button', { name: 'Update Instance Type' }).click();
+    await expect(notice(page)).toContainText('The Instance Type was not changed. The slug “tutorial-instance-example-2” is already in use by another term.');
+    expect(await row(page, 'First Instance Type').innerText()).toBe(before);
+    await expect(page.locator('#edit-form')).toBeVisible();
+    for (const [field, value] of Object.entries({ ...values, term_name: 'A & "new" name' })) await expect(page.locator(`#edit_${field}`)).toHaveValue(value);
+    // With another slug it is saved.
+    await page.locator('#edit_term_name').fill('First Instance Type');
+    await page.locator('#edit_term_slug').fill('tutorial-instance-example-1');
+    await page.locator('#edit_instance_order').fill('2');
+    await page.locator('#edit_instance_navbar_name').fill('Example 1');
+    await page.getByRole('button', { name: 'Update Instance Type' }).click();
+    await expect(notice(page)).toContainText('The Instance Type "First Instance Type" was updated.');
+    expect(await row(page, 'First Instance Type').innerText()).toBe(before);
 });
 
 test('editing changes the menu and the front page', async ({ adminPage: page, visitorPage }) => {
@@ -66,6 +96,7 @@ test('editing changes the menu and the front page', async ({ adminPage: page, vi
     await page.locator('#edit_instance_navbar_name').fill('Renamed');
     await page.getByRole('button', { name: 'Update Instance Type' }).click();
     await expect(row(page, 'Renamed Type')).toContainText('Renamed');
+    await expect(notice(page)).toContainText('The Instance Type "Renamed Type" was updated.');
 
     await visitorPage.goto('/');
     await expect(visitorPage.locator('#navbarColor01 .dropdown-toggle').first()).toHaveText(/^\s*Renamed\s*$/);
@@ -98,6 +129,7 @@ test('deleting a type asks first; its instances stay, but are no longer listed',
     page.once('dialog', (dialog) => dialog.accept());
     await row(page, name).getByRole('button', { name: 'Delete' }).click();
     await expect(row(page, name)).toHaveCount(0);
+    await expect(notice(page)).toContainText(`The Instance Type "${name}" was deleted.`);
     expect(await php(typeId(name))).toBe(0);
 
     expect(await php(`return get_post_status(${instance.id});`)).toBe('publish');

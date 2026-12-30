@@ -265,7 +265,6 @@ for (const { what, graph, name, content, alert } of BROKEN) {
 }
 
 test('after a refused data file, another can be uploaded', async ({ adminPage: page, tutorial, php, allowConsoleErrors }) => {
-    test.fail(true, 'B44: the form keeps the name of the refused file, and shows it as the current file without a way to upload another');
     allowConsoleErrors([/JSON Validation Error/, /has no uploaded JSON file path/]);
     const { id, editUrl } = await tutorial('figure', 301);
     await php(`foreach (array('uploaded_path_csv', 'uploaded_path_json', 'uploaded_file') as $key) update_post_meta(${id}, $key, ''); return null;`);
@@ -360,16 +359,47 @@ for (const [kind, number, setting, modal, tab, drawn] of [
     });
 }
 
+const NO_FILE = (id: number) => `foreach (array('uploaded_path_csv', 'uploaded_path_json', 'uploaded_file') as $key) update_post_meta(${id}, $key, ''); return null;`;
+
 test('a file that the server refuses is refused with the reason', async ({ adminPage: page, tutorial, php, allowConsoleErrors }) => {
-    test.fail(true, 'B40: the message is "Upload failed: error is not defined". An ending in capitals is enough to be refused');
     allowConsoleErrors([/Upload error/, /400/, /has no uploaded JSON file path/]);
     const { id, editUrl } = await tutorial('figure', 302);
-    await php(`foreach (array('uploaded_path_csv', 'uploaded_path_json', 'uploaded_file') as $key) update_post_meta(${id}, $key, ''); return null;`);
+    await php(NO_FILE(id));
     const form = await new FigureForm(page).open(editUrl);
-    await page.locator('#uploaded-file').setInputFiles({ name: 'DATA.CSV', mimeType: 'text/csv', buffer: Buffer.from('A,B\n1,2\n') });
+    await page.locator('#uploaded-file').setInputFiles({ name: 'data.txt', mimeType: 'text/plain', buffer: Buffer.from('A,B\n1,2\n') });
     await page.locator('#upload-btn').click();
-    await expect.poll(() => form.alerts.length).toBeGreaterThan(0);
-    expect(form.alerts[0]).toMatch(/Invalid file type|Success/);
+    await expect.poll(() => form.alerts).toEqual(['Upload failed: Invalid file type. Use a .csv, .json or .geojson file.']);
+    // What the server says itself, for example about a file above its limit, is not from the plugin.
+    await page.route(/admin-ajax\.php/, (route) => (route.request().postData()?.includes('custom_file_upload') ? route.fulfill({ status: 400, body: '0' }) : route.fallback()));
+    await page.locator('#upload-btn').click();
+    await expect.poll(() => form.alerts.slice(1)).toEqual(['Upload failed: The server did not accept the file. It may be too big for this server.']);
+    // The refused file is not stored with the figure either.
+    expect((await form.save()).saved).toBe(true);
+    expect(await meta(php, id, 'uploaded_file')).toBe('');
+    await expect(page.locator('#uploaded-file')).toBeEnabled();
+});
+
+test('a data file with an ending in capitals works', async ({ adminPage: page, tutorial, php, allowConsoleErrors }) => {
+    allowConsoleErrors([/has no uploaded JSON file path/]);
+    const { id, editUrl } = await tutorial('figure', 302);
+    await php(NO_FILE(id));
+    const form = await new FigureForm(page).open(editUrl);
+    await form.upload({ name: 'DATA.CSV', content: 'A,B\n1,2\n' });
+    expect(form.alerts[0]).toContain('Success');
+    await expect(page.locator('#existing-file-name')).toHaveValue('DATA.csv');
+    expect(await files(php, id)).toEqual(expect.arrayContaining(['DATA.csv', 'DATA.json']));
+});
+
+test('a file that was only chosen, not uploaded, is not taken for the current file', async ({ adminPage: page, tutorial, php, allowConsoleErrors }) => {
+    allowConsoleErrors([/has no uploaded JSON file path/]);
+    const { id, editUrl } = await tutorial('figure', 301);
+    await php(NO_FILE(id));
+    const form = await new FigureForm(page).open(editUrl);
+    await page.locator('#uploaded-file').setInputFiles({ name: 'chosen.csv', mimeType: 'text/csv', buffer: Buffer.from('A,B\n1,2\n') });
+    expect((await form.save()).saved).toBe(true);
+    await expect(page.locator('#uploaded-file')).toBeEnabled();
+    await expect(page.locator('#file-label')).toHaveText(/^\s*$/);
+    expect(await meta(php, id, 'uploaded_file')).toBe('');
 });
 
 test('script in captions and data files is shown as text or left out, never run', async ({ adminPage, scene, tutorial }) => {

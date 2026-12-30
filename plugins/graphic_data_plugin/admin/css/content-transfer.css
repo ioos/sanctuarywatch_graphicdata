@@ -215,14 +215,6 @@
 	min-width: 14em;
 }
 
-/*
- * admin.css hides every .notice-success to remove WordPress's "Post updated"
- * box; this page's own success messages must still show.
- */
-.graphic-data-content-transfer .notice-success {
-	display: block;
-}
-
 /* Off-screen area where bulk-imported charts are drawn to build their saved figure. */
 .graphic-data-content-transfer__render {
 	position: absolute;

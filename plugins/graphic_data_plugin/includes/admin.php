@@ -208,6 +208,7 @@ class Graphic_Data_Plugin {
 		// Load class and functions of utility functions.
 		$plugin_utility = new Graphic_Data_Utility();
 		$this->loader->add_action( 'admin_notices', $plugin_utility, 'post_admin_notice' );
+		$this->loader->add_filter( 'post_updated_messages', $plugin_utility, 'remove_post_updated_messages' );
 		$this->loader->add_action( 'admin_notices', $plugin_utility, 'display_warning_message_if_new_post_impossible', 10 );
 		$this->loader->add_action( 'admin_notices', $plugin_utility, 'check_draft_overview_scene', 40 );
 		$this->loader->add_action( 'edit_form_after_title', $plugin_utility, 'render_nonce_field' );
