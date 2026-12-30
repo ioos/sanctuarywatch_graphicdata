@@ -3226,6 +3226,11 @@ Search.appendIndex(
             "summary": "Checks\u0020if\u0020a\u0020scene\u0020is\u0020the\u0020overview\u0020scene\u0020for\u0020an\u0020instance\u0020and\u0020\u002D\u0020if\u0020so\u0020\u002D\u0020if\u0020the\u0020scene\u0020has\u0020been\u0020set\u0020to\u0020draft\u0020\u0028hint\u003A\u0020it\u0020shouldn\u0027t\u0020be\u0029",
             "url": "classes/Graphic-Data-Utility.html#method_check_draft_overview_scene"
         },                {
+            "fqsen": "\\Graphic_Data_Utility\u003A\u003Aremove_post_updated_messages\u0028\u0029",
+            "name": "remove_post_updated_messages",
+            "summary": "Leave\u0020out\u0020WordPress\u0027s\u0020own\u0020messages\u0020after\u0020a\u0020save,\u0020such\u0020as\u0020\u0022Post\u0020updated.\u0022,\u0020on\u0020the\nedit\u0020screens\u0020of\u0020the\u0020plugin.\u0020They\u0020are\u0020also\u0020there\u0020when\u0020the\u0020save\u0020was\u0020refused,\u0020and\npost_admin_notice\u0028\u0029\u0020says\u0020what\u0020really\u0020happened.\u0020The\u0020message\u0020that\u0020an\u0020earlier\nrevision\u0020was\u0020restored\u0020stays.",
+            "url": "classes/Graphic-Data-Utility.html#method_remove_post_updated_messages"
+        },                {
             "fqsen": "\\Graphic_Data_Utility\u003A\u003Apost_admin_notice\u0028\u0029",
             "name": "post_admin_notice",
             "summary": "Displays\u0020admin\u0020notices\u0020for\u0020the\u0020following\u0020kind\u0020of\u0020custom\u0020content\u0020posts\u003A\u0020about,\u0020instance,\u0020scene,\u0020modal,\u0020and\u0020figure.",
@@ -3735,6 +3740,11 @@ Search.appendIndex(
             "name": "add_instance_type_admin_menu",
             "summary": "Add\u0020the\u0020Instance\u0020Types\u0020admin\u0020menu\u0020item.",
             "url": "classes/Graphic-Data-Instance-Type.html#method_add_instance_type_admin_menu"
+        },                {
+            "fqsen": "\\Graphic_Data_Instance_Type\u003A\u003Aget_refusal_reason\u0028\u0029",
+            "name": "get_refusal_reason",
+            "summary": "Why\u0020WordPress\u0020refused\u0020an\u0020Instance\u0020Type,\u0020in\u0020words\u0020that\u0020fit\u0020this\u0020page.",
+            "url": "classes/Graphic-Data-Instance-Type.html#method_get_refusal_reason"
         },                {
             "fqsen": "\\Graphic_Data_Instance_Type\u003A\u003Arender_instance_type_admin_page\u0028\u0029",
             "name": "render_instance_type_admin_page",
@@ -4745,6 +4755,16 @@ Search.appendIndex(
             "name": "sanctuary_watch_customize_register",
             "summary": "Adds\u0020theme\u0020customizer\u0020options\u0020for\u0020the\u0020site.",
             "url": "classes/Graphic-Data-Customizer-Settings.html#method_sanctuary_watch_customize_register"
+        },                {
+            "fqsen": "\\Graphic_Data_Customizer_Settings\u003A\u003Ais_header_row_on\u0028\u0029",
+            "name": "is_header_row_on",
+            "summary": "Whether\u0020the\u0020header\u0020row\u0020is\u0020on,\u0020or\u0020is\u0020being\u0020turned\u0020on\u0020by\u0020the\u0020changes\u0020that\u0020are\nbeing\u0020checked.",
+            "url": "classes/Graphic-Data-Customizer-Settings.html#method_is_header_row_on"
+        },                {
+            "fqsen": "\\Graphic_Data_Customizer_Settings\u003A\u003Avalidate_header_row_enable\u0028\u0029",
+            "name": "validate_header_row_enable",
+            "summary": "Check\u0020the\u0020whole\u0020header\u0020row\u0020when\u0020it\u0020is\u0020turned\u0020on.",
+            "url": "classes/Graphic-Data-Customizer-Settings.html#method_validate_header_row_enable"
         },                {
             "fqsen": "\\Graphic_Data_Customizer_Settings\u003A\u003Aheader_row_validate_image\u0028\u0029",
             "name": "header_row_validate_image",
