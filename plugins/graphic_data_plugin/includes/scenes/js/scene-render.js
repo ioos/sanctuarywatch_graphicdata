@@ -1375,7 +1375,7 @@ function highlight_icons() {
 			// Create and show the tooltip box
 			const tooltip = document.createElement('div');
 			tooltip.className = 'hover-key-box';
-			tooltip.textContent = childObj[key].title;
+			tooltip.textContent = decodeHtmlEntities(childObj[key].title);
 			tooltip.style.position = 'absolute';
 			tooltip.style.padding = '5px 10px';
 			tooltip.style.backgroundColor = hoverColor;

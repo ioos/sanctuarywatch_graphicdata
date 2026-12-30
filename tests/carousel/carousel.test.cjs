@@ -59,7 +59,7 @@ async function renderer() {
         assert.equal(a.querySelector('.gd-stage').nextElementSibling.className, 'gd-caption');
         assert.equal(a.querySelector('.gd-caption').textContent, 'First image context');
         assert.equal(a.querySelector('.gd-caption').hidden, false);
-        assert.equal(a.querySelectorAll('img')[2].hasAttribute('src'), false, 'third image must stay deferred');
+        assert.equal(a.querySelectorAll('.gd-slide')[2].querySelector('img'), null, 'third image must stay deferred');
         const current = node => node.querySelector('[aria-current="true"]').textContent;
         await e.clock.tickAsync(3999); assert.equal(current(a), '1');
         await e.clock.tickAsync(1); assert.equal(current(a), '2'); assert.equal(current(b), '1');

@@ -440,18 +440,23 @@ for (const icon of ['Image', 'Interactive-Bar-Chart', 'Interactive-Line-Chart', 
 		test.skip(testInfo.project.name !== 'desktop' || testInfo.project.use.defaultBrowserType !== 'chromium', 'Only Chromium tells.');
 		await scene.open((await tutorial('scene', 7)).url);
 		const browser = await scene.page.context().newCDPSession(scene.page);
-		/** Event listeners that are still in use, after the modal was opened and closed. */
+		/** Event listeners that are still in use. */
 		const listeners = async () => {
-			await scene.openModal(icon);
-			await expect(scene.modal.locator('.figure').first()).toBeVisible();
-			await scene.close();
 			await browser.send('HeapProfiler.collectGarbage');
 			return (await browser.send('Memory.getDOMCounters')).jsEventListeners;
 		};
-		await listeners(); // Loads what the figures share.
+		const openAndClose = async () => {
+			await scene.openModal(icon);
+			await expect(scene.modal.locator('.figure').first()).toBeVisible();
+			await scene.close();
+		};
+		await openAndClose(); // Loads what the figures share.
+		await openAndClose();
 		const second = await listeners();
-		await listeners();
-		expect((await listeners()) - second).toBeLessThan(25);
+		await openAndClose();
+		await openAndClose();
+		// The browser lets go of the last modal a moment after it closes.
+		await expect.poll(async () => (await listeners()) - second).toBeLessThan(25);
 	});
 }
 

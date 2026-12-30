@@ -20,7 +20,7 @@ Every end-to-end test of the plugin and theme, by subject, and when each one run
 
 [Playwright](https://playwright.dev/) is a tool that uses a browser the way a person does: it opens pages, clicks, types and looks at the result. Here it does that on a real WordPress site with the plugin, the theme and the tutorial content. In every test, a JavaScript error, a failed request or a PHP error on a page counts as a failure too.
 
-At the end of December 2026 there are 585 tests in 70 files, in [`tests/e2e/specs/`](https://github.com/ioos/sanctuarywatch_graphicdata/tree/main/tests/e2e/specs).
+At the end of December 2026 there are 587 tests in 70 files, in [`tests/e2e/specs/`](https://github.com/ioos/sanctuarywatch_graphicdata/tree/main/tests/e2e/specs).
 
 ## When they run
 
@@ -33,7 +33,7 @@ At the end of December 2026 there are 585 tests in 70 files, in [`tests/e2e/spec
 | **[Modals](#modals) and [figures](#figures-as-visitors-use-them) of the public site** | With saved copies of Plotly, map tiles and other outside files | Also with the real ones from the internet, as a computer |
 | **Tests marked "At night"** | One piece of tutorial content of each kind | All of it: every figure, modal and edit screen |
 
-By day that makes 859 tests, as the 137 of the public site run three times. At night it is about 3,100.
+By day that makes 865 tests, as the 139 of the public site run three times. At night it is about 3,100.
 
 Starting the workflow by hand runs the nightly version.
 
@@ -41,7 +41,7 @@ Starting the workflow by hand runs the nightly version.
 
 | Subject | Tests, December 2026 | What the night adds |
 |:--|--:|:--|
-| [The public site](#public) | 137 | With more versions of PHP and WordPress; in Safari's engine and Firefox, on a touchscreen computer and as a current iPad; figures and modals with the real internet too |
+| [The public site](#public) | 139 | With more versions of PHP and WordPress; in Safari's engine and Firefox, on a touchscreen computer and as a current iPad; figures and modals with the real internet too |
 | [Edit forms and settings](#forms) | 179 | With more versions of PHP and WordPress |
 | [Making and changing figures](#figures) | 56 | With more versions of PHP and WordPress; every modal and figure |
 | [Blocks in the editor](#blocks) | 16 | With more versions of PHP and WordPress |
@@ -98,6 +98,7 @@ What a visitor who isn't signed in sees and does, on each kind of device. Folder
 - every icon is there and in the list, for each of these: Overview; Default; Table; Space; Space Base; Space Dome
 - the icon without content is dimmed and does nothing, for each of these *(not on phones)*: Overview; Default; Table; Space; Space Base; Space Dome
 - pointing at an icon or its list entry highlights the icon *(computers without a touchscreen only)*
+- a title with reserved characters is shown as it was entered (B81)
 - on a touchscreen the icons pulse, and a tap on one opens its modal *(touchscreens only: tablets, and at night also the touchscreen computer and the iPad)*
 - the text button hides and shows the text *(not on phones)*
 - the text button shows text that starts hidden *(not on phones)*
@@ -217,6 +218,7 @@ What a visitor who isn't signed in sees and does, on each kind of device. Folder
 `frontend/scene-block.spec.ts`
 
 - the page behind a short modal stays where it is *(computers only)*
+- a title with reserved characters is shown as it was entered (B81)
 - a closed modal of a block is not kept in memory *(computer with Chrome only)*: Image; Bar Chart; Table; Map
 - Back closes a modal, Forward opens it again, and the next Back leaves
 - closing a modal leaves no steps behind, however it is closed

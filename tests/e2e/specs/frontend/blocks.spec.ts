@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import { pageWith } from '../../fixtures/page-with';
+import { keepPost, restorePost } from '../../fixtures/edit-form';
 import { standalonePages } from '../../fixtures/figure-form';
 import { expectNoSidewaysScroll, settle } from '../../fixtures/scene-page';
 import { test, expect } from '../../fixtures/playground';
@@ -159,11 +160,16 @@ test('code in a block runs in the order it was written in', async ({ visitorPage
         <script nomodule src="/for-old-browsers.js"></script><script type="application/json" id="data">{"text":"Drawn"}</script>
         <script>document.getElementById("mine").textContent = window.widget(JSON.parse(document.getElementById("data").textContent).text) + " with " + document.querySelectorAll("#after").length;</script>
         <p id="after">After</p>`;
-    await php(`update_post_meta(${id}, 'figure_code', wp_slash(${JSON.stringify(code).replace(/\$/g, '\\$')})); return null;`);
-    await page.route('**/widget-library.js', (route) => route.fulfill({ contentType: 'text/javascript', body: 'window.widget = (text) => text + "!";' }));
-    await page.goto(await pageWith(php, block('figure', { figureId: id, instanceId: 'code' })));
-    await expect(figureBlock(page).locator('#mine')).toHaveText('Drawn! with 0');
-    await expect(figureBlock(page).locator('#after')).toHaveText('After');
+    await keepPost(php, id);
+    try {
+        await php(`update_post_meta(${id}, 'figure_code', wp_slash(${JSON.stringify(code).replace(/\$/g, '\\$')})); return null;`);
+        await page.route('**/widget-library.js', (route) => route.fulfill({ contentType: 'text/javascript', body: 'window.widget = (text) => text + "!";' }));
+        await page.goto(await pageWith(php, block('figure', { figureId: id, instanceId: 'code' })));
+        await expect(figureBlock(page).locator('#mine')).toHaveText('Drawn! with 0');
+        await expect(figureBlock(page).locator('#after')).toHaveText('After');
+    } finally {
+        await restorePost(php, id);
+    }
 });
 
 test('a Share menu closes with a click elsewhere, or when another opens', async ({ visitorPage: page, php, tutorial }) => {

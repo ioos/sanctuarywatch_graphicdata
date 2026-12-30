@@ -1,4 +1,5 @@
 import { addMedia, svg } from '../../fixtures/files';
+import { keepPost, restorePost } from '../../fixtures/edit-form';
 import { test, expect } from '../../fixtures/playground';
 import { expectNoSidewaysScroll, MODAL_ICONS, settle, toggleAccordion } from '../../fixtures/scene-page';
 
@@ -97,6 +98,32 @@ test('pointing at an icon or its list entry highlights the icon', async ({ scene
 		expect(await stroke(icon)).not.toBe('');
 		await scene.icon(icon).dispatchEvent('mouseout');
 		await expect(scene.page.locator('#hoverKeyTooltip')).toHaveCount(0);
+	}
+});
+
+test('a title with reserved characters is shown as it was entered (B81)', async ({ scene, tutorial, php }, testInfo) => {
+	const { id } = await tutorial('modal', 16);
+	// WordPress gives "&" as "&#038;" and "'" as "&#8217;", a curly one.
+	await keepPost(php, id);
+	try {
+		await php(`wp_update_post(array('ID' => ${id}, 'post_title' => "It's kelp & crabs")); return null;`);
+		const title = 'It\u2019s kelp & crabs';
+		await scene.open((await tutorial('scene', 7)).url);
+		if (testInfo.project.name === 'phone') {
+			await scene.showTile('Image');
+			await expect(scene.icon('Image')).toContainText(title);
+		} else {
+			await expect(scene.listItem(title)).toBeVisible();
+		}
+		if (testInfo.project.name === 'desktop') {
+			await scene.icon('Image').dispatchEvent('mouseover');
+			await expect(scene.page.locator('#hoverKeyTooltip')).toHaveText(title);
+			await scene.icon('Image').dispatchEvent('mouseout');
+		}
+		await scene.activate('Image');
+		await scene.expectModal(title);
+	} finally {
+		await restorePost(php, id);
 	}
 });
 

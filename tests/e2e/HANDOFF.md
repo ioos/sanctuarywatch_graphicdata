@@ -95,7 +95,7 @@ For each bug:
 1. Describe it to the owner in plain language: what someone sees, when, and the suggested fix. **Wait for "fix it".** Don't change plugin or theme code unasked.
 2. Fix it, and remove its `test.fail(true, 'B..')` line or its `knownBug`. `form-suite.ts` serves five forms, so its lines count for all of them. `form-suite.ts` and `customizer.spec.ts` also accept a PHP message because of B22 and B33; take those out with the fix. Accessibility problems would be in `KNOWN` in `specs/frontend/accessibility.spec.ts`, which is empty, and HTML problems at the top of `specs/quality/html.spec.ts`, which says when one is solved.
 3. **After a change to scripts of figures or scenes,** run `npm run build:insert-figure` and `npm run build:insert-scene` in `plugins/graphic_data_plugin`. Both blocks contain copies of them, and the built files belong in the same push.
-4. Run the specs that cover it, and those of anything else the changed code affects. Run `npm run lint:js:new`, `lint:css:new` or `lint:php:new` in the repo root.
+4. Run the specs that cover it, and those of anything else the changed code affects. Run `npm run test:unit` (it takes seconds), and `npm run lint:js:new`, `lint:css:new` or `lint:php:new` in the repo root.
 5. Mark it *Fixed* in section 2.2, and take it out of the lists in this file.
 
 - **B34** (Analytics set up twice) is certain in the page's code. Whether visits are really counted twice can only be seen in Google Analytics, so don't claim that they are.

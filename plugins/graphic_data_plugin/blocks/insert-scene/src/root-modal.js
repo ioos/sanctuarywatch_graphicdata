@@ -9,6 +9,7 @@ import {
 	renderTabInfo,
 	renderInteractivePlots,
 } from '@graphic-data/figure-render';
+import { decodeHtmlEntities } from '@graphic-data/scene-shared';
 
 let closeActiveModal;
 let nextInstance = 0;
@@ -167,7 +168,8 @@ export function openSceneModal(child, config, onClose) {
 		<ul class="graphic-data-modal-tabs nav nav-tabs" role="tablist" aria-label="Modal tabs"></ul>
 		<div class="graphic-data-modal-panes tab-content"></div></div></div></div>`;
 
-	dialog.querySelector('h2').textContent = child.title || 'Scene details';
+	dialog.querySelector('h2').textContent =
+		decodeHtmlEntities(child.title || '') || 'Scene details';
 	doc.body.appendChild(dialog);
 	let closed = false;
 	const resizeVisiblePlots = () =>

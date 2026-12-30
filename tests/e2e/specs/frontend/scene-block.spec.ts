@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import { pageWith } from '../../fixtures/page-with';
+import { keepPost, restorePost } from '../../fixtures/edit-form';
 import { test, expect } from '../../fixtures/playground';
 import { settle } from '../../fixtures/scene-page';
 
@@ -60,20 +61,50 @@ for (const title of ['Image', 'Bar Chart', 'Table', 'Map']) {
 		test.skip(testInfo.project.name !== 'desktop' || testInfo.project.use.defaultBrowserType !== 'chromium', 'Only Chromium tells.');
 		await page.goto(await pageWith(php, sceneBlock((await tutorial('scene', 7)).id)));
 		const browser = await page.context().newCDPSession(page);
-		/** Event listeners that are still in use, after the modal was opened and closed. */
+		/** Event listeners that are still in use. */
 		const listeners = async () => {
-			await openModal(page, title);
-			await dialog(page).locator('.scene-modal-close').click();
-			await expect(dialog(page)).toHaveCount(0);
 			await browser.send('HeapProfiler.collectGarbage');
 			return (await browser.send('Memory.getDOMCounters')).jsEventListeners;
 		};
-		await listeners(); // Loads what the figures share.
+		const openAndClose = async () => {
+			await openModal(page, title);
+			await dialog(page).locator('.scene-modal-close').click();
+			await expect(dialog(page)).toHaveCount(0);
+		};
+		await openAndClose(); // Loads what the figures share.
+		await openAndClose();
 		const second = await listeners();
-		await listeners();
-		expect((await listeners()) - second).toBeLessThan(25);
+		await openAndClose();
+		await openAndClose();
+		// The browser lets go of the last modal a moment after it closes.
+		await expect.poll(async () => (await listeners()) - second).toBeLessThan(25);
 	});
 }
+
+test('a title with reserved characters is shown as it was entered (B81)', async ({ visitorPage: page, php, tutorial }, testInfo) => {
+	const { id } = await tutorial('modal', 16);
+	await keepPost(php, id);
+	try {
+		await php(`wp_update_post(array('ID' => ${id}, 'post_title' => "It's kelp & crabs")); return null;`);
+		const title = 'It\u2019s kelp & crabs';
+		await page.goto(await pageWith(php, sceneBlock((await tutorial('scene', 7)).id)));
+		const frame = page.frameLocator('.graphic-data-frontend-scene iframe');
+		if (testInfo.project.name === 'phone') {
+			await frame.locator('#image-container').click();
+		} else {
+			await expect(frame.locator('#toc-container').getByRole('link', { name: title, exact: true })).toBeVisible();
+			if (testInfo.project.name === 'desktop') {
+				await frame.locator('#svg1 g#icons > g[id="Image"]').dispatchEvent('mouseover');
+				await expect(frame.locator('#hoverKeyTooltip')).toHaveText(title);
+				await frame.locator('#svg1 g#icons > g[id="Image"]').dispatchEvent('mouseout');
+			}
+			await frame.locator('#toc-container').getByRole('link', { name: title, exact: true }).click();
+		}
+		await expectModal(page, title);
+	} finally {
+		await restorePost(php, id);
+	}
+});
 
 test('Back closes a modal, Forward opens it again, and the next Back leaves', async ({ visitorPage: page, php, tutorial }) => {
 	const url = await pageWith(php, sceneBlock((await tutorial('scene', 7)).id));
