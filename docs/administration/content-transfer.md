@@ -16,6 +16,10 @@ permalink: /content-transfer/
 
 ---
 
+## Editors
+
+Editors can export and import **one Figure at a time**. They narrow the Figures by Instance, Scene and Modal and choose the figure to export. When importing, they choose its Instance, Scene, Modal and tab before anything changes. Editors can undo their own figure imports. Everything else on this page needs an administrator.
+
 ## Two formats
 
 | | Package | Spreadsheets (TSV) |
@@ -113,7 +117,3 @@ Right after the import, the page builds the imported figures' charts and standal
 Choose **every Figure** or one Instance's figures, then select **Rebuild**. Only figures whose Status is **Published** have standalone pages.
 
 If the figures' folders hold web pages that **Rebuild** leaves as they are, the panel lists them: pages of figures that are deleted, in the Trash or not published, and files with another name. They are never deleted for you. If you don't recognize one, look at what it holds, and delete it from the server if nobody needs it.
-
-## Editors
-
-Editors can export and import **one Figure at a time**. They narrow the Figures by Instance, Scene and Modal and choose the figure to export. When importing, they choose its Instance, Scene, Modal and tab before anything changes. Editors can undo their own figure imports. Everything else on this page needs an administrator.
