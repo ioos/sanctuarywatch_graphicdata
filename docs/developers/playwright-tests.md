@@ -1,0 +1,1038 @@
+---
+title: Playwright tests
+parent: Developers
+nav_order: 6
+permalink: /developers/playwright-tests/
+---
+
+# Playwright tests
+{: .no_toc }
+
+Every end-to-end test of the plugin and theme, by subject, and when each one runs. For the workflow that runs them, and what to do when one fails, see [GitHub Actions]({{ '/developers/github-actions/' | relative_url }}#tests).
+{: .fs-5 .fw-300 }
+
+<details open markdown="block">
+  <summary>On this page</summary>
+  {: .text-delta }
+1. TOC
+{:toc}
+</details>
+
+[Playwright](https://playwright.dev/) is a tool that uses a browser the way a person does: it opens pages, clicks, types and looks at the result. Here it does that on a real WordPress site with the plugin, the theme and the tutorial content. In every test, a JavaScript error, a failed request or a PHP error on a page counts as a failure too.
+
+At the end of December 2026 there are 553 tests in 70 files, in [`tests/e2e/specs/`](https://github.com/ioos/sanctuarywatch_graphicdata/tree/main/tests/e2e/specs).
+
+## When they run
+
+**Every test on this page runs all the time:** on each pull request and push to `main` that changes the plugin, the theme or the tests. No test runs only at night. The nightly run repeats them in more situations, and some of them then look at more content.
+
+| | Every pull request and push | Added at night |
+|:--|:--|:--|
+| **All tests** | PHP 8.3 with WordPress 6.8, in Chrome | PHP 7.4 with WordPress 6.8; PHP 8.4 with the newest WordPress |
+| **[The public site](#public)** | As a computer, a phone and a tablet, in Chrome | Safari's engine, as a Mac, an iPhone and an iPad; Firefox, as a computer; a touchscreen computer; a current iPad |
+| **[Modals](#modals) and [figures](#figures-as-visitors-use-them) of the public site** | With saved copies of Plotly, map tiles and other outside files | Also with the real ones from the internet, as a computer |
+| **Tests marked "At night"** | One piece of tutorial content of each kind | All of it: every figure, modal and edit screen |
+
+By day that makes 791 tests, as the 119 of the public site run three times. At night it is about 3,100.
+
+Starting the workflow by hand runs the nightly version.
+
+## The tests at a glance
+
+| Subject | Tests, December 2026 | What the night adds |
+|:--|--:|:--|
+| [The public site](#public) | 119 | With more versions of PHP and WordPress; in Safari's engine and Firefox, on a touchscreen computer and as a current iPad; figures and modals with the real internet too |
+| [Edit forms and settings](#forms) | 175 | With more versions of PHP and WordPress |
+| [Making and changing figures](#figures) | 56 | With more versions of PHP and WordPress; every modal and figure |
+| [Blocks in the editor](#blocks) | 15 | With more versions of PHP and WordPress |
+| [Permissions and safety](#access) | 70 | With more versions of PHP and WordPress |
+| [Content Transfer](#transfer) | 16 | With more versions of PHP and WordPress |
+| [Admin tools](#tools) | 45 | With more versions of PHP and WordPress |
+| [Every screen opens](#screens) | 9 | With more versions of PHP and WordPress; every edit screen and standalone page |
+| [HTML, keyboard and speed](#standards) | 19 | With more versions of PHP and WordPress; every standalone page and edit screen |
+| [Installing, updating and removing](#lifecycle) | 20 | With more versions of PHP and WordPress; the tutorial is installed to the last figure |
+| [The tests themselves](#inventory) | 9 | With more versions of PHP and WordPress |
+
+The names below are those in the code, so you can search this page for a test that failed. Tests that only differ in one detail share a line. A note such as *(phones only)* means that the test is skipped on other devices, because it is about something they don't have. A run's page lists [all skipped tests]({{ '/developers/github-actions/' | relative_url }}#slow-and-skipped-tests) with the reason.
+
+{: .note }
+Some tests are for bugs that are known, but not fixed yet. They describe how it should work, and are *expected* to fail. In the code they have a line `test.fail(true, 'B12: …')`, and the numbers are explained in the [test plan](https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/tests/e2e/TEST-PLAN.md), section 2.2. So a test on this page doesn't prove that something works today.
+
+## The public site
+{: #public }
+
+What a visitor who isn't signed in sees and does, on each kind of device. Folder: `frontend/`. **Always:** as a computer, a phone and a tablet. **At night:** also in Safari's engine, in Firefox, on a touchscreen computer and as a current iPad, and with the oldest and newest PHP and WordPress.
+
+### Front page, menus, search and footer
+{: .no_toc }
+
+`frontend/site.spec.ts`
+
+- the front page shows the introduction, code block and a tile for each instance
+- a tile opens the overview scene
+- the menu of the site lists instances by type
+- the menu of an instance lists its scenes in order, then its pages
+- the menu closes again *(phones and tablets only)*
+- a long name of the site leaves room for the menu button (B75)
+- search finds text in captions, and can be limited to an instance
+- the footer has the columns of the instance and of the site
+- the About page shows its boxes
+- WordPress pages belong to their instance
+- an address that does not exist gives a 404
+
+### Front page and scenes in short
+{: .no_toc }
+
+`frontend/scene-rendering.spec.ts`. A first look at the front page and three scenes, by their tutorial number.
+
+- home page loads without errors
+- scene 7 shows its icons and opens a modal
+- scene 8 shows its icons and opens a modal
+- scene 10 shows its icons and opens a modal
+
+### Scenes
+{: .no_toc }
+
+`frontend/scenes.spec.ts`. The picture with its icons, the list beside it, the buttons and the layout, for each scene of the tutorial. The scene "Overview" has no icon without content, so that test is always skipped for it.
+
+- every icon is there and in the list, for each of these: Overview; Default; Table; Space; Space Base; Space Dome
+- the icon without content is dimmed and does nothing, for each of these *(not on phones)*: Overview; Default; Table; Space; Space Base; Space Dome
+- pointing at an icon or its list entry highlights the icon *(computers without a touchscreen only)*
+- on a touchscreen the icons pulse, and a tap on one opens its modal *(touchscreens only: tablets, and at night also the touchscreen computer and the iPad)*
+- the text button hides and shows the text *(not on phones)*
+- the text button shows text that starts hidden *(not on phones)*
+- a picture without a text layer gives a scene without the text button
+- full screen shows the scene, with its modals, and ends *(not on phones, nor on an iPad in Safari's engine)*
+- the tagline, links and media of a scene
+- links open in a new tab if the setting says so *(computers without a touchscreen only)*
+- icons lead to a modal, a page, a scene or another site
+- every icon opens its modal, for each of these: Default; Table; Space; Space Base; Space Dome
+- View Full Scene shows the whole picture on a phone *(phones only)*
+- turning a phone keeps one tile for each icon *(phones only)*
+- resizing the window keeps the scene in order *(computers only)*
+- tiles have the colors of their instance *(phones only)*
+- a very narrow window on a computer keeps the title and the scene in view *(computers only)*
+
+### Lists with sections
+{: .no_toc }
+
+`frontend/sections.spec.ts`. The two kinds of list with sections, with icons that belong to none.
+
+- icons without a section are under "No Section", and all work, for each of these: sectioned_list; accordion
+- a scene switched from a list to sections still works
+
+### From an icon to its modal
+{: .no_toc }
+
+`frontend/scene-hotspot-modal.spec.ts`. The most important path of the site.
+
+- clicking the bar chart icon opens the Bar Chart modal *(not on phones)*
+
+### Modals
+{: .no_toc }
+
+`frontend/modals.spec.ts`. **At night:** also with Plotly, map tiles and other files from the real internet.
+
+- a modal opens from the list as from its icon, with everything in it
+- tabs switch between figures, and the address follows
+- phones pick a topic from a list, other devices have tabs
+- an address with a modal and tab opens them
+- Back closes a modal, Forward opens it again, and the next Back leaves the page
+- closing a modal leaves nothing to go back through
+- Back from a link to a modal returns to where it was; its X stays on the scene
+- Back closes a modal after the page was loaded again
+- Back closes the full scene on phones *(phones only)*
+- on phones, a modal fills the window and its X is within reach *(phones only)*
+- a button leads to the figures where the window does not show them *(computers only)*
+- short links open the modal, and the tab with the figure
+- a copied figure link opens the same figure *(only in Chrome)*
+- a modal closes with its X, the Close button of a figure and a click beside it
+- after closing a modal, the page is where it was
+- the page behind a long modal stays where it is *(computers only)*
+- the page behind a short modal stays where it is *(computers only)*
+- Escape closes a modal *(computers only)*
+- Escape first closes what is open in a modal *(computers only)*
+- Back returns the focus too *(computers only)*
+- after closing a modal, the focus is back on what opened it *(computers only)*
+- Tab stays inside an open modal *(computers only)*
+- opening many modals in a row leaves nothing behind
+- a closed modal is not kept in memory *(computer with Chrome only)*: Image; Interactive-Bar-Chart; Table; Map; Gallery
+- people who may edit a modal get links to it *(computers without a touchscreen only)*
+
+### How a modal asks for its figures
+{: .no_toc }
+
+`frontend/modal-figure-requests.spec.ts`
+
+- a modal requests its figures once and shows those past the 24th *(not on phones)*
+
+### Figures, as visitors use them
+{: .no_toc }
+
+`frontend/figures.spec.ts`. **At night:** also with Plotly, map tiles and other files from the real internet.
+
+- images load, with their alt text, and open full screen
+- a video and a code block fit in their modal
+- charts show all their series, at the right size, on every tab
+- tables show all rows, sort, filter and download
+- maps show their features, legend and base map, and say what a feature is
+- a comparison slider moves by dragging, tapping and with the keyboard
+- a carousel goes forward, back and to any image, and stops playing when used
+- the bar above a figure and its captions
+- resource links can be small buttons that explain themselves
+- the code to embed a figure leads to its standalone page *(only in Chrome)*
+- the code to embed a figure keeps a title with double quotes whole *(only in Chrome)*
+- the title of a figure is as large, bold and aligned as chosen
+
+### Line breaks in texts
+{: .no_toc }
+
+`frontend/line-breaks.spec.ts`
+
+- line breaks and paragraphs from an edit form are shown
+- line breaks and paragraphs from Content Transfer are shown
+
+### Blocks in a page
+{: .no_toc }
+
+`frontend/blocks.spec.ts`. The four blocks, Insert Figure, Insert Modal, Insert Scene and Insert Instance, as visitors see them.
+
+- the Insert Figure block draws every type of figure
+- the Insert Figure block has the size and looks chosen for it
+- the Insert Modal block shows the tabs and figures of a modal
+- the Insert Scene block shows a scene whose icons open modals
+- the Insert Instance block is a tile that leads to the instance
+- a figure that is a draft, or gone, leaves the rest of the page as it is
+- the code to embed a figure works from a block too *(only in Chrome)*
+- an image that links to a page does so in a block too
+
+### Back, Forward and closing in the Insert Scene block
+{: .no_toc }
+
+`frontend/scene-block.spec.ts`
+
+- the page behind a short modal stays where it is *(computers only)*
+- Back closes a modal, Forward opens it again, and the next Back leaves
+- closing a modal leaves no steps behind, however it is closed
+- a reloaded page shows its modal again, and Back closes it
+- the address of a section of the page stays as it is
+- two scenes in a page share its history
+- Back closes the full scene on phones *(phones only)*
+- sections of a scene stay open on a phone held sideways *(phones only)*
+- a section stays open when a phone is turned *(phones only)*
+
+### Accessibility
+{: .no_toc }
+
+`frontend/accessibility.spec.ts`. The tool [axe](https://github.com/dequelabs/axe-core) looks for problems for people who use a screen reader or a keyboard, or have poor eyesight. New serious problems fail the test; known ones are on a list in it.
+
+- front page, About and a page
+- a scene with a list
+- a scene with a sectioned list
+- a scene with an accordion
+- an open modal with each kind of figure
+- the button that closes a modal has a name
+
+### Every public page and link
+{: .no_toc }
+
+`frontend/crawl.spec.ts`. Finds the pages by itself, so new tutorial content is included.
+
+- every public page loads and fits the window
+- every short link leads to its scene, modal and tab *(computer with Chrome only)*
+
+## Edit forms and settings
+{: #forms }
+
+The screens where editors fill in instances, scenes, modals, figures and the About page, and the settings. **Always**, as a computer. **At night:** also with the oldest and newest PHP and WordPress. Folders: `forms/` and `admin-js/`.
+
+The five forms have the same tests. "Refused" means that the form isn't saved and says why; "saved with a warning" that it is saved and says what may be wrong.
+
+### Instance form
+{: .no_toc }
+
+`forms/instance.spec.ts`
+
+- every field keeps what is entered: three footer columns and older content; one footer column
+- the tests above fill in every field
+- double quotes and tags in a text field are kept, and stay text
+- instance_footer_columns shows as many as are chosen, with the slider or by typing
+- a refused save leaves the title alone
+- a chosen image is still there after a refused save
+- formatted text is still formatted after a refused save
+- refused:
+  - everything that is required left blank
+  - an address that is not one
+  - a tile that is gone
+  - an SVG tile
+  - a square tile
+  - a small tile
+  - a big tile
+  - a warning with an error
+- saved with a warning: no scene to choose; no tile and an unreachable address
+
+### Scene form
+{: .no_toc }
+
+`forms/scene.spec.ts`
+
+- every field keeps what is entered: links to other sites, and a colour for each section; images of the site, and one colour for all sections; a plain list
+- the tests above fill in every field
+- double quotes and tags in a text field are kept, and stay text
+- scene_info_entries shows as many as are chosen, with the slider or by typing
+- scene_photo_entries shows as many as are chosen, with the slider or by typing
+- a refused save leaves the title alone
+- a chosen image is still there after a refused save
+- formatted text is still formatted after a refused save
+- refused:
+  - everything that is required left blank
+  - a table of contents without sections
+  - addresses that are not one
+  - an infographic on another site
+  - the infographic no-icons.svg
+  - the infographic unclosed.svg
+  - the infographic broken.svg
+  - the infographic infographic.png
+- saved with a warning: unreachable addresses
+
+### Modal form
+{: .no_toc }
+
+`forms/modal.spec.ts`
+
+- every field keeps what is entered:
+  - another scene, with links to other sites and six tabs
+  - images of the site
+  - an icon that opens an address
+  - an icon that opens a page
+  - an icon that opens a scene
+  - a draft
+- the tests above fill in every field
+- double quotes and tags in a text field are kept, and stay text
+- modal_info_entries shows as many as are chosen, with the slider or by typing
+- modal_photo_entries shows as many as are chosen, with the slider or by typing
+- modal_tab_number shows as many as are chosen, with the slider or by typing
+- a refused save leaves the title alone
+- a chosen image is still there after a refused save
+- formatted text is still formatted after a refused save
+- refused:
+  - everything that is required left blank
+  - no section
+  - no instance and scene
+  - no icon
+  - no address to open
+  - an address that is not one
+  - no scene to open
+  - no page to open
+  - links that are not an address
+- saved with a warning: unreachable links; an unreachable address to open; a long title, with a long word; an icon that another modal has
+- saved: a word of 14 letters, with accents
+
+### Figure form
+{: .no_toc }
+
+`forms/figure.spec.ts`. For interactive figures, see [Making and changing figures](#figures).
+
+- code keeps its HTML entities when the form is saved again
+- a figure without code can be previewed: it asks for the code
+- every field keeps what is entered: an image of the site that links to a page; an image of another site; code; a draft
+- the tests above fill in every field
+- double quotes and tags in a text field are kept, and stay text
+- a refused save leaves the title alone
+- a chosen image is still there after a refused save
+- formatted text is still formatted after a refused save
+- refused:
+  - no title
+  - no place
+  - no image
+  - no address and description of an image of another site
+  - an address of an image that is not one
+  - links with only a text, or only an address
+  - links that are not an address
+- saved with a warning: unreachable links; an unreachable image
+
+### About form
+{: .no_toc }
+
+`forms/about.spec.ts`
+
+- every field keeps what is entered: ten boxes; one box
+- the tests above fill in every field
+- double quotes and tags in a text field are kept, and stay text
+- numberAboutBoxes shows as many as are chosen, with the slider or by typing
+- formatted text is still formatted after a refused save
+- refused: everything that is required left blank
+- saved: no boxes
+
+### What the forms and lists have in common
+{: .no_toc }
+
+`forms/shared.spec.ts`
+
+- Quick Edit warns of an address that another scene has
+- the Media Library can be filtered by instance
+- the pictures of the Media Library, too, can be filtered by instance
+- the Media Library shows everything if no instance is chosen
+- a quote in a text field cannot add a script to the edit screen
+- a modal is refused if its form was changed to leave out what it always has
+- View leads from the form to the public page
+- scripts typed into the forms never run on the public site
+- **two posts in two tabs**
+  - each shows its own messages
+  - each shows its own values
+- **list screens**
+  - columns, and search by title and number, for each of these: instances; scenes; modals; figures
+  - scenes: the filter by instance is remembered, and Status sorts by date
+  - modals: filters by instance and scene
+  - there is no way to change or delete content of several posts at once
+
+### From the form to the public site
+{: .no_toc }
+
+`forms/effects.spec.ts`. Fields that appear when they are needed, previews, and what visitors see of a choice.
+
+- a new instance, scene and modal go from the forms to the public site
+- an instance offers only its own scenes as overview, and shows fields as they are needed
+- a scene shows fields as they are needed
+- a modal shows the fields of what its icon does
+- the order of tabs that is set with Move Up and Move Down is the order visitors see
+- an icon without a modal, set to "visible", is as it is
+- an icon without a modal, set to "hide", is hidden
+- an icon without a modal, set to "translucent", is faint
+- an icon without a modal, set to "color", is in its colour
+- previews of a scene show what is in the form, saved or not
+- previews of a modal show what is in the form, saved or not
+- the form still opens without PHP warnings once its image is gone from the Media Library
+- there is one About page, and a new box shows on it
+- the preview of a scene shows lines typed in its editor, saved or not
+- the preview of a modal shows lines typed in its editor, saved or not
+- the preview of a figure shows lines typed in its editor, saved or not
+
+### Layout of the text editors
+{: .no_toc }
+
+`forms/editor-layout.spec.ts`
+
+- the text editors stay in one piece: instance; scene; modal; figure; about
+- the text editors are white, with a margin
+
+### WordPress pages in an instance
+{: .no_toc }
+
+`forms/pages.spec.ts`
+
+- a page can be put in an instance and its menu
+- a page without an instance leads to the front page
+- values that are not on offer are not saved
+- the editor says so when a page is the overview of its instance
+
+### Settings of the plugin
+{: .no_toc }
+
+`forms/settings.spec.ts`. The menu Graphic Data → Settings.
+
+- every setting keeps what is entered, whichever tab it is saved from
+- Settings says that the changes are saved
+- the line and bar chart defaults are all there and survive a save, with figures waiting or not
+- the front page and the footer show their settings
+- the break text gets a line of its own in the titles of instances
+- figures in a modal have backgrounds in turn, and their links behind a button, if set
+- the code of Google Analytics and Tag Manager is there only with an ID
+- Analytics is told of a scene, a modal, its tabs and its figures
+- Analytics is set up once
+- without an ID, nothing is asked of Google
+- input that is not valid falls back
+- **modal tabs**
+  - colours, prompt, shape and size
+  - the layout grid works
+  - the layout compact works
+  - the layout folder works
+  - the layout grid_folder works
+  - the layout classic works
+  - Classic turns the other controls off, but keeps what they were set to
+
+### Settings of the theme
+{: .no_toc }
+
+`forms/customizer.spec.ts`. The menu Appearance → Customize.
+
+- the header row
+- an enabled header row needs an image of the right size, and its texts
+- the header row is also checked while it is being turned on
+- a header image of the wrong size, set another way, gives a warning
+- the row with the logo and name of the site can be turned off
+- the site can show a single instance
+- the colours of the theme
+- opening the Customizer gives no PHP notice
+
+### Editing a modal from start to end
+{: .no_toc }
+
+`admin-js/modal.spec.ts`
+
+- edit the Line Chart modal of Space Dome
+
+### An icon that another modal has
+{: .no_toc }
+
+`admin-js/modal-icon-claimed.spec.ts`
+
+- warns only when another Modal of the Scene has the icon
+
+### Fields of the Scene form that come and go
+{: .no_toc }
+
+`admin-js/scene.spec.ts`
+
+- **Scene admin: TOC style visibility rules**
+  - setting TOC style to "list" hides section-number and per-section hover fields
+  - setting TOC style away from "list" re-shows the section-number field
+- **Scene admin: orphan icon color visibility**
+  - orphan color field visibility tracks the orphan-icon-action select
+- **Scene admin: red asterisk decoration (utility.js redText)**
+  - inline spans inside asterisked titles are colored red
+- **Scene admin: no JS errors on load**
+  - opening a scene and toggling fields produces no JS errors
+
+### Code that all forms share
+{: .no_toc }
+
+`admin-js/utility.spec.ts`
+
+- **utility.js: cookie-driven field restoration**
+  - fields are restored from the transient-fields JSON when present
+- **utility.js: plain-text paste into TinyMCE**
+  - TinyMCE editors have a paste listener that strips HTML
+
+### Revisions
+{: .no_toc }
+
+`admin-js/revisions.spec.ts`
+
+- a Modal field change is revisioned, compared and restored
+- fields of a scene are in its revisions, and come back with them
+- fields of a figure are in its revisions, and come back with them
+
+### Revisions of data files
+{: .no_toc }
+
+`admin-js/figure-data-revisions.spec.ts`
+
+- a replaced data file is kept and comes back with its revision
+
+## Making and changing figures
+{: #figures }
+
+Interactive figures, images and code in the admin area, and what visitors then see. **Always**, as a computer. **At night:** also with the oldest and newest PHP and WordPress. Folder: `figures/`.
+
+### New figures of each type
+{: .no_toc }
+
+`figures/create.spec.ts`. Each is filled in, given its data and settings, and published. Then it is looked at in its modal and on its standalone pages.
+
+- an image of the site, published with one click
+- an image that links to a page
+- an image of another site
+- double quotes are kept when a new figure is published
+- code, with a script
+- a bar chart from a CSV file
+- a line chart from a JSON file, with a period
+- a table from a CSV file
+- a map from a GeoJSON file
+- an image comparison slider, published with one click
+- an image carousel, published with one click
+- a script in code can use the elements of that code
+
+### Opening a figure again
+{: .no_toc }
+
+`figures/restore.spec.ts`. The settings come back, and Preview draws what was saved.
+
+- settings and preview are as saved, for each of these: bar chart; stacked bar chart; bar chart with error bars; line chart; line chart with events; line chart with a period; table; table with filters; table with a download; map with points; map with areas; map across the date line; slider; carousel
+- a chart is stored as it was drawn
+
+### What can happen to a figure later
+{: .no_toc }
+
+`figures/life.spec.ts`. New data, broken files, drafts, copies, the trash, and texts with code in them.
+
+- charts are drawn without their data file; tables and maps say that they cannot be
+- another data file brings settings for its own columns
+- a draft is left out for visitors, and its standalone pages are gone
+- figures on a tab follow their order
+- a figure in the trash keeps its files; deleting it for good takes them away
+- a duplicate is a draft with files of its own
+- an editor can change a figure, but not its code
+- the list of figures says where each belongs, and filters by place
+- the bar chart defaults of the settings go into a figure when asked
+- the line chart defaults of the settings go into a figure when asked
+- a broken data file is refused with a message:
+  - JSON that is cut off
+  - JSON without columns
+  - an empty JSON file
+  - an empty CSV file
+  - a CSV file with a quote that is never closed
+  - a map without features
+  - a map that is cut off
+- after a refused data file, another can be uploaded
+- a CSV file is read as it is: notes, empty cells and text; commas, quotes and line breaks inside quotes; numbers such as 1e-05
+- a chart with &lt; in a title is still there after saving, as it was typed
+- script in a title of a chart is never run
+- script in a title of a table is never run
+- script in a title of a map is never run
+- a file that the server refuses is refused with the reason
+- script in captions and data files is shown as text or left out, never run
+- a figure restored from the trash is back for visitors
+
+### Every figure in its modal
+{: .no_toc }
+
+`figures/modals.spec.ts`. **Always:** the modals of one scene, which has a figure of every kind. **At night:** all modals, with all 95 figures of the tutorial.
+
+- modals show all their figures
+
+## Blocks in the editor
+{: #blocks }
+
+The four blocks in WordPress's block editor. What visitors see of them is under [The public site](#blocks-in-a-page). **Always**, as a computer. **At night:** also with the oldest and newest PHP and WordPress. Folder: `blocks/`.
+
+### Preview and settings of a block
+{: .no_toc }
+
+`blocks/editor.spec.ts`
+
+- the figure block shows its preview and keeps its settings
+- the scene block shows its preview and keeps its settings
+- the modal block shows its preview and keeps its settings
+- the instance block shows its preview and keeps its settings
+- the modal block can preview a phone, without changing the page
+
+### Choosing what a block shows
+{: .no_toc }
+
+`blocks/post-picker.spec.ts`
+
+- **instance block picker**
+  - full list and title or ID search
+- **scene block picker**
+  - full list and title or ID search
+  - filters by parents
+- **modal block picker**
+  - full list and title or ID search
+  - filters by parents
+- **figure block picker**
+  - full list and title or ID search
+  - filters by parents
+
+### The Insert Modal block in a page
+{: .no_toc }
+
+`blocks/modal-blocks.spec.ts`
+
+- Back leaves a page with a modal in it at once, whatever its visitor looked at
+- a modal in a page draws its figures: Table; Map
+
+## Permissions and safety
+{: #access }
+
+Who may see and change what, and what happens to dangerous input. **Always**, as a computer. **At night:** also with the oldest and newest PHP and WordPress. Folders: `access/` and `rest/`.
+
+### What each role can do
+{: .no_toc }
+
+`access/roles.spec.ts`
+
+- an Author sees only the content of their instance in the lists
+- an Author cannot open the edit screen of content in another instance
+- an Author has no menus for Instances, About and Pages
+- an Editor reaches everything but the pages for administrators
+- visitors and Subscribers reach no admin page
+- **an Author changing content of another instance**
+  - gets no edit links
+  - cannot replace the data file of a figure
+  - cannot delete the standalone page of a figure
+  - cannot change or delete a scene, whichever way they ask
+  - cannot change or delete a modal, whichever way they ask
+  - cannot change or delete a figure, whichever way they ask
+  - cannot move their own content there, even around the form
+- **an Author working in their own instance**
+  - can change a scene, but not move it to another instance
+  - can start a scene, correct it, and delete it
+  - can replace the data file of a figure
+
+### Requests to the server
+{: .no_toc }
+
+`access/actions.spec.ts`. Each is refused for visitors, for requests without a valid security code (nonce) and for people without the permission, and works for those who have it.
+
+- who may use it, for each of these: `graphic_data_figure_edit_link`; `graphic_data_modal_edit_link`; `graphic_data_carousel_image`; `proxy_external_image`; `custom_file_upload`; `custom_file_delete`; `scene_validate_slug`; `graphic_data_gather_urls`; `graphic_data_check_url_batch`; `graphic_data_check_alt_text`; `graphic_data_check_content_structure`; `graphic_data_transfer_preview`; `graphic_data_transfer_import_upload`; `graphic_data_transfer_import_run`; `graphic_data_transfer_import_links`; `graphic_data_transfer_import_cancel`; `graphic_data_transfer_import_undo`; `graphic_data_transfer_html_list`; `graphic_data_transfer_html_build`; `graphic_data_transfer_render_save`; `graphic_data_transfer_export`; `graphic_data_transfer_tsv_template`; `gd_analytics_save`; `gd_analytics_test`; `gd_analytics_report`; `graphic_data_tutorial_content`; `graphic_data_set_uninstall_preference`
+
+### Drafts
+{: .no_toc }
+
+`access/drafts.spec.ts`
+
+- visitors cannot reach drafts by REST, search or the block
+- a draft scene is not in the menu, the search or the front page, and does not open
+- a draft modal has no icon to click, and a draft figure is not in its modal
+- short links to content that is not available give a 404 without its title
+- a signed-in author can follow a short link into a draft scene
+
+### Drafts in the REST API
+{: .no_toc }
+
+`rest/draft-visibility.spec.ts`
+
+- visitors see published and unmarked content in REST lists and search, but no drafts
+- hiding drafts from REST search does not join the post meta table
+
+### WordPress's custom fields
+{: .no_toc }
+
+`access/custom-fields.spec.ts`
+
+- custom fields don't change content: figure; modal; scene; instance; about
+- a script in a custom field of an Author's figure doesn't reach visitors
+- the custom fields of a post, and other plugins' hidden fields, still work
+
+### Standalone pages of figures
+{: .no_toc }
+
+`access/figure-pages.spec.ts`
+
+- a page for a figure can't be sent, replaced or deleted, for each of these: author; editor; admin
+- a script in any field of a figure is not run on its pages
+- the test for scripts notices one that runs
+- an Author sees a change on the pages at once, but not one that was refused
+- only a figure that visitors can see has pages
+
+### Uploaded data files
+{: .no_toc }
+
+`access/uploads.spec.ts`
+
+- uploads with a wrong type or name are refused or made safe
+- deleting takes no path out of the folder
+
+### Pictures fetched from other sites
+{: .no_toc }
+
+`access/image-proxy.spec.ts`
+
+- pictures of external figures are fetched only from public addresses
+- pictures of external figures on public addresses are still fetched
+
+### Checks of links
+{: .no_toc }
+
+`access/link-checks.spec.ts`
+
+- the checks of links visit only public addresses
+- the checks of links still tell which public addresses work
+- a public address with an unusual port is not visited, and not called broken
+
+## Content Transfer
+{: #transfer }
+
+Moving content between sites, with packages and spreadsheets. These tests use up to two sites, and are the slowest. **Always**, as a computer. **At night:** also with the oldest and newest PHP and WordPress. Folder: `content-transfer/`.
+
+### From one site to another
+{: .no_toc }
+
+`content-transfer/round-trip.spec.ts`
+
+- every edit-screen field is transferred or deliberately left out
+- whole Instances move from one site to another
+- the target exports the same package as the source
+- a package from a newer version imports with a warning; an unknown type is refused
+- a spreadsheet bulk import builds bar and line charts
+- Instances exported as spreadsheets come back through a bulk import
+
+### Updating content, checks and undo
+{: .no_toc }
+
+`content-transfer/update-validate.spec.ts`
+
+- edited spreadsheets update what they were exported from, and undo restores it
+- new data for a figure redraws its chart and keeps the old file
+- every validation check finds its problem
+- errors hold new items and stop updates; later updates are undone first
+- existing_id from another site is ignored; bad and repeated IDs stop the import
+- a package from another site updates by slug, and only when chosen
+- a failed update is put back, and an Editor can update a single Figure
+
+### Making standalone pages again
+{: .no_toc }
+
+`tools/rebuild.spec.ts`. The section "Standalone figure HTML" of the screen.
+
+- makes the pages of one instance again
+- an Editor can only build what they imported
+- lists the web pages that are not made again, for administrators
+
+## Admin tools
+{: #tools }
+
+The other screens of the Graphic Data menu. **Always**, as a computer. **At night:** also with the oldest and newest PHP and WordPress. Folder: `tools/`.
+
+### Instance Types
+{: .no_toc }
+
+`tools/instance-types.spec.ts`
+
+- the list shows each type with its order and menu name
+- a new type needs a name, order and menu name, and can then be chosen for an instance
+- the form of an instance lists the types by name
+- a type with a name that is taken says so
+- editing changes the menu and the front page
+- the order decides the order on the front page and in the menu
+- deleting a type asks first; its instances stay, but are no longer listed
+
+### Search
+{: .no_toc }
+
+`tools/search.spec.ts`
+
+- finds each type of content by its title, and leads to its edit screen
+- finds text in a field, also with special characters, and nothing else
+- the columns sort both ways
+- an Author finds only what is in their instance
+
+### Site Checker
+{: .no_toc }
+
+`tools/site-checker.spec.ts`
+
+- checks every address once, in groups of ten, and reports none if all work
+- reports links that fail, with where they are
+- reports images without alt text and gaps in the content
+
+### Figure Reports
+{: .no_toc }
+
+`tools/figure-reports.spec.ts`. Figures in a document or slides.
+
+- lists the figures of an instance by scene and modal
+- without a choice of instance, there is nothing to export
+- asks for a figure
+- a document has the chosen figures, with pictures of images and charts
+- slides have the chosen figures, with pictures of images and charts
+- captions keep their formatting, lists and links
+- captions keep their lines and paragraphs
+- an image that a document can't hold is left out
+- lists all figures of an instance with much content
+- **titles and captions with special characters**
+  - are readable in slides
+  - are readable in a document
+
+### Create SVG
+{: .no_toc }
+
+`tools/create-svg.spec.ts`
+
+- says what is missing or not allowed
+- Preview shows the picture
+- the downloaded picture has the chosen icons, and works as a scene
+- without icons, only the title is there
+
+### Site Analytics
+{: .no_toc }
+
+`tools/site-analytics.spec.ts`. With made-up answers instead of Google's.
+
+- without a connection, it explains the setup and shows no reports
+- refuses wrong settings and files that are not a key
+- saves a connection, and never shows the key again
+- Test connection tells what works and what is missing
+- reports show the counts by scene, figure and modal, and per instance
+- Disconnect removes the key
+
+### Smaller screens and options
+{: .no_toc }
+
+`tools/screens.spec.ts`
+
+- Support loads for administrators, with its picture and links
+- messages of success can be seen
+- the login page has the logo, which leads to the site
+- the footer of the site is available through REST
+- everyone can choose to see post IDs, for themselves only
+- an administrator assigns instances to Authors, and to nobody else
+- the choice of instances is only there while the role on the form is Author
+- visitors see no links to edit screens
+- the title of a page can be moved, and goes back to the default
+- a stubbed answer reaches the site (the tests of tools rely on it)
+
+## Every screen opens
+{: #screens }
+
+Opens one screen after another and looks for errors. New menu pages are included by themselves. **Always**, as a computer. **At night:** also with the oldest and newest PHP and WordPress. Folder: `crawl/`.
+
+### Admin screens
+{: .no_toc }
+
+`crawl/admin.spec.ts`. **Always:** the edit screen of one piece of content of each type. **At night:** those of all tutorial content.
+
+- every screen in the admin menu loads
+- the page editor loads the styles of the theme
+- every screen in the admin menu loads for an Editor and an Author
+- edit screens load: instance; scene; modal; figure; about
+
+### Standalone pages of figures
+{: .no_toc }
+
+`crawl/standalone.spec.ts`. **Always:** those of one scene, which has a figure of every kind. **At night:** those of all figures.
+
+- standalone figure pages draw their figure
+
+## HTML, keyboard and speed
+{: #standards }
+
+**Always**; most as a computer. **At night:** also with the oldest and newest PHP and WordPress. Folder: `quality/`.
+
+### HTML standards
+{: .no_toc }
+
+`quality/html.spec.ts`. All HTML that the plugin and theme make, checked with the W3C's validator and against WordPress's coding standards. New mistakes fail the test; known ones are on a list in it. **Always:** the edit screens of one piece of content of each type, and the standalone pages of one scene. **At night:** all of them.
+
+- public pages
+- standalone pages of figures
+- a scene and its open modals
+- what scripts write in blocks and on the pages of figures
+- edit screens
+- the upload field of a figure is not a form within a form
+- lists and other admin screens
+- the checker finds mistakes, and only those
+- the checker quotes the HTML around a mistake in full, wherever it is in the page
+- the checker sees what scripts write, before the browser repairs it
+- **what scripts write, on a desktop**
+  - scenes, modals and figures
+- **what scripts write, on a phone**
+  - scenes, modals and figures
+
+### Using the site with the keyboard only
+{: .no_toc }
+
+`quality/keyboard.spec.ts`
+
+- a modal opens, stays under the keys, and closes
+- after a modal closes, the focus is back where it was
+- tabs of a modal change with the keyboard
+- sections of an accordion open with the keyboard
+- the menu of the site opens with the keyboard
+
+### What a page costs a visitor
+{: .no_toc }
+
+`quality/speed.spec.ts`. Counts requests and kilobytes, as time depends on the computer.
+
+- a scene loads quickly, and without what only its figures need
+- the front page is light
+
+## Installing, updating and removing
+{: #lifecycle }
+
+**Always**, as a computer. **At night:** also with the oldest and newest PHP and WordPress. Folders: `smoke/` and `lifecycle/`.
+
+### After installing
+{: .no_toc }
+
+`smoke/activation.spec.ts`
+
+- blueprint endpoint reports successful setup
+- wp-admin dashboard loads without fatals
+- custom post type list screens load: scene, modal, figure, instance, about
+- tutorial content was seeded — at least one scene and one figure exist
+- graphic data settings page loads
+
+### Only the plugin or only the theme
+{: .no_toc }
+
+`smoke/parts-missing.spec.ts`
+
+- the theme works without the plugin, and asks for it
+- the plugin works without the theme
+
+### Tutorial content
+{: .no_toc }
+
+`lifecycle/tutorial.spec.ts`. **Always:** leaves the page while the figures are being built. **At night:** also waits until all 95 are.
+
+- installs everything, also when the page is left while figures are built
+- removes it all after a confirmation, and nothing else
+
+### Placeholder content
+{: .no_toc }
+
+`lifecycle/placeholders.spec.ts`. The hidden content that the plugin needs.
+
+- deleted placeholders come back, linked to each other
+- visitors do not see them on the front page, in the menu or in a search
+- search engines are not told about them
+
+### Updates
+{: .no_toc }
+
+`lifecycle/updater.spec.ts`. With made-up answers instead of GitHub's. Nothing is installed.
+
+- a newer release is offered for the plugin and theme, with the right files
+- nothing is offered if the site has the latest release
+- when GitHub refuses, a notice says that checks are paused, and it is left alone
+- without an answer from GitHub, the admin area works as always
+
+### Deactivating and deleting the plugin
+{: .no_toc }
+
+`lifecycle/deactivate-uninstall.spec.ts`
+
+- deactivating asks what to do with the data, and remembers the answer
+- deleting the plugin keeps the data if that was the answer
+- deleting the plugin deletes its data if that was the answer, and nothing else
+- a new site can install, use and delete the plugin again
+
+## The tests themselves
+{: #inventory }
+
+Make sure that nothing is left out. **Always. At night:** also with the oldest and newest PHP and WordPress. Folder: `inventory/`.
+
+### Everything has a test
+{: .no_toc }
+
+`inventory/inventory.spec.ts`. Fails if the plugin gets a new field, setting, request, block, figure type or admin page that isn't on the list of what is tested. The [README of the tests](https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/tests/e2e/README.md#new-features) says what to do then.
+
+- everything the plugin offers has a test, or a plan for one
+- the coverage map names specs that exist
+- the Playground blueprints run hooks and functions that exist
+
+### Slow and skipped tests
+{: .no_toc }
+
+`inventory/run-notes.spec.ts`. The notes on them at the bottom of each run.
+
+- a skipped test is fine if it is on the list for that device
+- a test on the list that is not skipped is mentioned
+- a slow file is fine up to its limit
+- the files on the lists exist
+
+### This page
+{: .no_toc }
+
+`inventory/test-page.spec.ts`. Compares this page with the tests.
+
+- every test is on the page of the documentation, and none that is gone
+- the comparison with that page finds what is missing and what is gone
+
+## Running a test yourself
+
+Install what the tests need as the [README of the tests](https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/tests/e2e/README.md) says. Then, from `tests/e2e/`:
+
+| To run | Command |
+|:--|:--|
+| One file | `npx playwright test specs/frontend/modals.spec.ts` |
+| One test, by its name | `npx playwright test -g "Escape closes a modal"` |
+| One kind of device | `npx playwright test specs/frontend --project=phone` |
+| As at night, with all tutorial content | `GD_FULL=1 npx playwright test specs/crawl` |
+| As at night, with other versions | `GD_PHP=7.4 npx playwright test specs/forms/scene.spec.ts` |
+| As at night, in Safari's engine or Firefox | `npm run test:webkit` or `npm run test:firefox` |
+
+**When you add, rename or remove a test,** change this page too. Otherwise the Tests workflow turns red, and names what is missing here or gone. The numbers of tests aren't checked.

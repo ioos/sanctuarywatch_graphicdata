@@ -65,6 +65,8 @@ Written 24 December 2026, sections 1 and 2 updated 27 December, for a Claude ses
 
 **T17 is corrected** (29 December). It only happens on a computer with other servers, such as Local's, so never on GitHub: `forms/pages.spec.ts` failed while signing in, "Parse Error: Expected HTTP/". The test site had port 10024, which Local's MySQL already had on 127.0.0.1; macOS allows that. `getFreePort()` now checks that address too. Checked with four ports of Local: all were free to the old check, and taken to the new one.
 
+**T18 is corrected** (29 December), not proven on GitHub yet. `tools/screens.spec.ts`, "the title of a page can be moved", failed in the push and the nightly run of 29 December (52669165026, 52669520875). WordPress's welcome guide opened over the block editor: `openEditor()` switched it off in the open editor, but when the server answers late, WordPress switches it on again. Repeated here with answers 800 ms late. `openEditor()` in `fixtures/page-with.ts` now saves that the guide was seen before it opens the editor; with answers 0.4 to 4 seconds late, the test passed five times out of five.
+
 **Part 1 is split in two** (29 December). It took 70 of the 75 minutes allowed, that same night, on the newest WordPress. Content Transfer and the crawls are now part 1, and the rest is shared by parts 2 to 6. If a part comes near the limit again, look at "Slow and skipped tests" on the page of the run.
 
 GitHub seems to list no more than ten failures of a job. The part with the scene form on PHP 7.4 had ten because of T2, so it may have had others.
@@ -151,7 +153,7 @@ For each bug:
 - **The plugin's folder is mounted from the working tree. Never delete or update the plugin in a test.**
 - PHP runs in several workers that don't always notice files another one deleted: see `fixtures/forget-deleted-files.php`. **To check whether something is deleted, or still there, use `isListed()` of `fixtures/files.ts`, not `file_exists()` or `is_dir()`.** If PHP says "No such file or directory" for a file in a folder that is there, that is the test server, not the plugin.
 - Find content with `tutorial(type, tutorial_id)`, never by title.
-- Write a test for the correct behaviour. If the plugin is wrong, mark it `test.fail(true, 'B75: ...')`, add it to section 2.2, and tell the owner. The next number is **B75**.
+- Write a test for the correct behaviour. If the plugin is wrong, mark it `test.fail(true, 'B76: ...')`, add it to section 2.2, and tell the owner. The next number is **B76**.
 - **Check why an expected failure fails:** `python3 scripts/known-bugs.py <json report>`. In the list reporter, `✘` also marks expected failures.
 - For what depends on the window or a keyboard, ask `/phone|tablet/.test(testInfo.project.name)`; for what needs a mouse, `project.name === 'desktop'`. The device `touch` gets the tablet's version of a scene in a wide window.
 - No fixed waits and no retries.

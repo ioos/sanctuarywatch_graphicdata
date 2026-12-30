@@ -109,7 +109,7 @@ test('visitors see no links to edit screens', async ({ visitorPage: page, tutori
     await expect(page.locator('#graphic-data-figure-edit-config')).toHaveCount(0);
 });
 
-test('the title of a page can be moved, and goes back to the default', async ({ adminPage: page, visitorPage, tutorial }) => {
+test('the title of a page can be moved, and goes back to the default', async ({ adminPage: page, visitorPage, php, tutorial }) => {
     test.slow();
     const post = await tutorial('page', 100);
     const look = async () => {
@@ -121,7 +121,7 @@ test('the title of a page can be moved, and goes back to the default', async ({ 
     };
     const before = await look();
     const edit = async () => {
-        await openEditor(page, post.editUrl);
+        await openEditor(page, php, post.editUrl);
         const panel = page.getByRole('button', { name: 'Title Appearance' });
         await expect(panel).toBeVisible();
         if ((await panel.getAttribute('aria-expanded')) === 'false') await panel.click();

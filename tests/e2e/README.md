@@ -142,6 +142,10 @@ For tests that need more than one site, call `startPlayground()` once per extra 
 - An AJAX or `admin_post` action goes in `fixtures/action-list.ts`, with who may use it. That also tests its access rules.
 - Anything else goes in `specs/inventory/coverage-map.json`, with the spec that tests it, or `None:` and the reason it has no test.
 
+### The list of tests in the documentation
+
+[Playwright tests](../../docs/developers/playwright-tests.md) in the documentation names every test, and `specs/inventory/test-page.spec.ts` fails if one is missing there, or is there but gone. So when you add, rename or remove a test, change that page. How the page is written is explained at the top of the spec. To check it: `npx playwright test specs/inventory/test-page.spec.ts`.
+
 ### Slow and skipped tests
 
 The page of each run on GitHub says which tests were slow or skipped, and why that is fine. The lists are in `fixtures/known-slow-and-skipped.ts`; `fixtures/run-notes.ts` compares each run with them.

@@ -88,7 +88,7 @@ Adjust padding of page headers
 @media (max-width: 992px) {
   .site-name-logo-header{
     display: grid;
-    grid-template-columns: 1fr auto 1fr;
+    grid-template-columns: 1fr minmax(0, auto) minmax(min-content, 1fr); /* The name is in the middle, and leaves room for the menu button. */
     column-gap: 15px;              /* ✅ always at least 5px between columns */
     align-items: left;
     width: 100%;
@@ -103,7 +103,12 @@ Adjust padding of page headers
     align-items: center;
     justify-content: center;
     text-align: center;
-    white-space: nowrap;
+    white-space: normal;           /* A long name wraps, so that the menu button stays in the window. */
+    overflow-wrap: anywhere;
+  }
+
+  .site-name-logo-header .navbar-emblem{
+    flex-shrink: 0;
   }
 
   .site-name-logo-header .navbar-toggler{

@@ -7,7 +7,7 @@ test('a page can be put in an instance and its menu', async ({ adminPage: page, 
     test.setTimeout(150_000);
     const { id } = await tutorial('page', 100);
     const instance = await tutorial('instance', 4);
-    await openEditor(page, `/wp-admin/post.php?post=${id}&action=edit`);
+    await openEditor(page, php, `/wp-admin/post.php?post=${id}&action=edit`);
     const select = page.locator('select[name="graphic_data_page_instance"]');
     const box = page.locator('#graphic_data_page_instance_in_navbar');
     const order = page.locator('#scene_order');
@@ -22,7 +22,7 @@ test('a page can be put in an instance and its menu', async ({ adminPage: page, 
     await save(page);
     const meta = () => php(`return array(get_post_meta(${id}, 'scene_location', true), get_post_meta(${id}, 'graphic_data_page_instance_in_navbar', true), (int) get_post_meta(${id}, 'scene_order', true));`);
     expect(await meta()).toEqual([String(instance.id), '1', 3]);
-    await openEditor(page, `/wp-admin/post.php?post=${id}&action=edit`);
+    await openEditor(page, php, `/wp-admin/post.php?post=${id}&action=edit`);
     await expect(select).toHaveValue(String(instance.id));
     await expect(box).toBeChecked();
     await expect(order).toHaveValue('3');
@@ -54,7 +54,7 @@ test('a page without an instance leads to the front page', async ({ visitorPage:
 
 test('values that are not on offer are not saved', async ({ adminPage: page, php, tutorial }) => {
     const { id } = await tutorial('page', 102);
-    await openEditor(page, `/wp-admin/post.php?post=${id}&action=edit`);
+    await openEditor(page, php, `/wp-admin/post.php?post=${id}&action=edit`);
     await page.evaluate(() => {
         document.querySelector('select[name="graphic_data_page_instance"]')!.innerHTML = '<option value="99999" selected>x</option>';
         document.querySelector('#scene_order')!.innerHTML = '<option value="77" selected>x</option>';
@@ -69,10 +69,10 @@ test('the editor says so when a page is the overview of its instance', async ({ 
     const instance = await tutorial('instance', 5);
     const notice = page.getByText('This page is the overview scene for the "Example Instance 3" Instance and serves as its landing page.').first();
     await php(`update_post_meta(${id}, 'scene_location', '${instance.id}');`);
-    await openEditor(page, `/wp-admin/post.php?post=${id}&action=edit`);
+    await openEditor(page, php, `/wp-admin/post.php?post=${id}&action=edit`);
     await expect(notice).toHaveCount(0);
     await php(`update_post_meta(${instance.id}, 'instance_overview_scene', ${id});`);
-    await openEditor(page, `/wp-admin/post.php?post=${id}&action=edit`);
+    await openEditor(page, php, `/wp-admin/post.php?post=${id}&action=edit`);
     await expect(notice).toBeVisible();
     // The list of pages marks it too.
     await page.goto('/wp-admin/edit.php?post_type=page');

@@ -24,7 +24,7 @@ The tutorial content is the main fixture. It covers every table-of-contents styl
 
 ## 2. Where things stand
 
-**On 29 Dec 2026, at version 1.11.0:** 66 spec files with 550 tests. Those of the public pages also run as a phone and a tablet, which makes 786 (those that don't apply to a device are skipped, and listed with the reason in `fixtures/known-slow-and-skipped.ts`). 44 bugs are open (2.2). The suite runs on GitHub on every push and pull request, and every night; [HANDOFF.md](HANDOFF.md) keeps the results.
+**On 29 Dec 2026, at version 1.11.0:** 70 spec files with 553 tests. Those of the public pages also run as a phone and a tablet, which makes 791 (those that don't apply to a device are skipped, and listed with the reason in `fixtures/known-slow-and-skipped.ts`). 44 bugs are open (2.2). The suite runs on GitHub on every push and pull request, and every night; [HANDOFF.md](HANDOFF.md) keeps the results.
 
 ### 2.1 Baseline, before phase 0
 
@@ -47,7 +47,7 @@ The four Node unit tests (`bar-order`, `carousel`, `comparison`, `line-order`) c
 
 ### 2.2 Plugin bugs found while preparing this strategy
 
-B1 to B15 are fixed. B9 to B14 were found in phase 1, and B15 while fixing B14. B16 to B34 were found in phase 2, B35 to B47 in phase 3, B48 to B59 in phase 4, B60 to B66 with the check of HTML standards, B67 in the nightly run on PHP 7.4, B68 while looking into a failure of that run, B69 through a security report, B70 and B71 while checking that report, B72 and B73 while planning the figure's own page, and B74 while testing what this plan promised but no test did. **Of these, B16, B32, B35, B36, B42, B45, B46, B50 and B68 to B74 are fixed, and B64 in part; the others are not.** A bug that is found but not fixed yet gets a test marked as an expected failure, so the suite passes, and reports it as soon as it is fixed.
+B1 to B15 are fixed. B9 to B14 were found in phase 1, and B15 while fixing B14. B16 to B34 were found in phase 2, B35 to B47 in phase 3, B48 to B59 in phase 4, B60 to B66 with the check of HTML standards, B67 in the nightly run on PHP 7.4, B68 while looking into a failure of that run, B69 through a security report, B70 and B71 while checking that report, B72 and B73 while planning the figure's own page, B74 while testing what this plan promised but no test did, and B75 in a nightly run in Safari's engine. **Of these, B16, B32, B35, B36, B42, B45, B46, B50 and B68 to B75 are fixed, and B64 in part; the others are not.** A bug that is found but not fixed yet gets a test marked as an expected failure, so the suite passes, and reports it as soon as it is fixed.
 
 Bugs that were fixed as soon as they were reported have an issue on GitHub, but no number here. On 29 Dec 2026: help text that pushed the text editors apart ([684](https://github.com/ioos/sanctuarywatch_graphicdata/issues/684)), their gray background ([685](https://github.com/ioos/sanctuarywatch_graphicdata/issues/685)), line breaks that visitors ([686](https://github.com/ioos/sanctuarywatch_graphicdata/issues/686)) and Figure Reports ([688](https://github.com/ioos/sanctuarywatch_graphicdata/issues/688)) didn't show, and previews without the new tagline ([687](https://github.com/ioos/sanctuarywatch_graphicdata/issues/687)). Their tests are FRM-07, FRM-08, FE-12 and TL-03.
 
@@ -127,6 +127,7 @@ Bugs that were fixed as soon as they were reported have an issue on GitHub, but 
 | B72 | **A change to a figure that was refused was still on its own pages,** the ones that other sites embed, though not on the site itself. *Fixed 28 Dec 2026* | The browser made the pages and sent them before it sent the form, so before the server checked it. The server now writes them after saving, from the saved fields (`sync()` in `class-figure-html-rebuild.php`). Test: `specs/access/figure-pages.spec.ts` |
 | B73 | **The server stored a figure's own pages as the browser sent them,** from Authors (their figures) and Editors, without checking what was in them. *Fixed 28 Dec 2026* | `custom_file_upload_handler()` in `admin-figure.php` and Content Transfer's `ajax_html_save()` took HTML files. Neither does now: `class-figure-page.php` makes the pages. Pages from before are only replaced when they are written again: Rebuild in Content Transfer. Test: `specs/access/figure-pages.spec.ts` |
 | B74 | **The page behind an open modal moved,** when a visitor turned the mouse wheel past the end of the modal. *Fixed 29 Dec 2026,* also for modals that are too short to scroll, and in the Insert Scene block. Whether a finger did the same on phones and tablets wasn't checked | `.modal` in the theme's `style.css` had no `overscroll-behavior: contain`. Safari ignores that in modals that can't scroll ([WebKit bug 243452](https://bugs.webkit.org/show_bug.cgi?id=243452)), so the page itself is now locked too while a modal is open. Tests: `specs/frontend/modals.spec.ts`, `specs/frontend/scene-block.spec.ts` |
+| B75 | **A long site name pushed the menu button off the screen of a phone,** and the page scrolled sideways: 465 pixels wide in a window of 393 with "Channel Islands Sanctuary" as the name. *Fixed 29 Dec 2026* | The theme's `style.css` kept the name on one line (`white-space: nowrap`), in a column as wide as the name. It wraps now, also within a word that is too long for a line. Test: `specs/frontend/site.spec.ts` |
 
 ### 2.3 Problems in the rig
 
@@ -483,7 +484,7 @@ The tutorial scenes cover the scene variants:
 | FE-01 | Front page: introduction text, code-block starfield, instance-type sections in order, 3 tiles with images, each tile links to its overview scene | All |
 | FE-02 | Mobile tiles use the instance's mobile bg/text colours; layout stacks at breakpoints | P, N, T |
 | FE-03 | Navbar: instance-type dropdowns list instances; per-instance scene menu follows `scene_order`; pages in the navbar appear at order 8 | D, N |
-| FE-04 | Mobile navbar: hamburger opens and closes; dropdowns work by tap; menu closes on navigation | P, T |
+| FE-04 | Mobile navbar: hamburger opens and closes; dropdowns work by tap; menu closes on navigation; a long site name leaves room for the hamburger (**regression for B75**) | P, T |
 | FE-05 | Search dialog: open, cancel, a click beside it closes it, submit → results include post-meta matches (`graphic_data_extend_search_to_postmeta`) | All |
 | FE-10 | Theme without the plugin, and plugin without the theme: front page still loads with no PHP errors, and admin shows the warning | D |
 | FE-06 | *Dropped:* the theme no longer has breadcrumbs, only a link with the site's name | |

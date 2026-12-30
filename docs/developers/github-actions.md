@@ -43,10 +43,12 @@ File: `e2e.yml`. This is the workflow that tells you whether something is broken
 |:--|:--|:--|
 | **Unit tests** | Small parts of the code on their own: how charts, carousels and sliders order and draw their data, and upgrades of Content Transfer files | Always |
 | **Block builds are up to date** | Builds the four editor blocks again and compares them with the built files in the repository. They have to be the same | Always |
-| **Playwright (PHP …, WordPress …, part … of 6)** | The end-to-end tests: a browser uses a WordPress site that has the tutorial content. They cover the public pages, edit forms, figures, admin tools, permissions, accessibility and HTML standards. The tests are split into six parts that run at once | Always |
+| **Playwright (PHP …, WordPress …, part … of 6)** | The end-to-end tests: a browser uses a WordPress site that has the tutorial content. They cover the public pages, edit forms, figures, admin tools, permissions, accessibility and HTML standards. The tests are split into six parts that run at once. [All tests, by subject]({{ '/developers/playwright-tests/' | relative_url }}) | Always |
 | **Playwright, …** | The public pages on more kinds of devices, and figures and modals with the real internet | At night |
 
 ### By day and by night
+
+Every test runs all the time. The night repeats them in more situations:
 
 | | Pull request or push | Night |
 |:--|:--|:--|
@@ -83,36 +85,263 @@ A test for a known bug is *expected* to fail, and doesn't turn the run red. It d
 
 ## Code Quality
 
-File: `code-quality.yml`. Four jobs run at once. Every check turns the run red when it finds a **new** error.
+File: `code-quality.yml`. It reads the code without running it. Four jobs run at once, with six checks, and each check turns the run red when it finds a **new** error.
 
-| Job | What it checks | List of known errors |
-|:--|:--|:--|
-| **ESLint Analysis** | JavaScript, also where it is inside PHP files | `eslint-baseline.json`; none for JavaScript inside PHP files |
-| **TypeScript checkJs Analysis** | Wrong types in JavaScript, such as a missing value or a misspelled property | `typecheck-js-baseline.json` |
-| **Stylelint Analysis** | CSS, against WordPress's coding standards | `stylelint-baseline.json` |
-| **PHPStan & PHPCS Analysis** | PHPStan looks for mistakes in PHP. PHPCS checks PHP against WordPress's coding standards | `phpstan-baseline.neon` and `phpcs-baseline.json` |
+| Job | Check | What it looks at | List of known errors |
+|:--|:--|:--|:--|
+| **ESLint Analysis** | ESLint | JavaScript files: mistakes, WordPress's coding standards and layout | `eslint-baseline.json` |
+| | ESLint, inside PHP | JavaScript in `<script>` tags and in attributes such as `onclick`, in PHP files | None: every error counts |
+| **TypeScript checkJs Analysis** | TypeScript | Wrong types in JavaScript files, such as a value that may be missing or a misspelled property | `typecheck-js-baseline.json` |
+| **Stylelint Analysis** | Stylelint | CSS files, against WordPress's coding standards | `stylelint-baseline.json` |
+| **PHPStan & PHPCS Analysis** | PHPStan | Mistakes and wrong types in PHP, at level 9, the strictest | `phpstan-baseline.neon` |
+| | PHPCS | PHP against WordPress's coding standards: layout, comments, names and security | `phpcs-baseline.json` |
 
-A *baseline* is a list of errors that were there before. They are allowed, so that only new ones fail. For ESLint, Stylelint and PHPCS it holds a number for each file and rule: a file may have as many errors of a rule as it had, but not one more. Warnings never turn the run red.
+All of them look only at `plugins/graphic_data_plugin/` and `themes/graphic_data_theme/`. They skip what isn't written by hand here: `node_modules/`, `vendor/`, the `build/` folders, minified files and the bundled `admin/exopite-simple-options/`.
+
+### In short: how to pass
+{: #how-to-pass }
+
+1. Install the tools once, from the repository root, with the versions that GitHub uses. You need Node 24, PHP and [Composer](https://getcomposer.org/).
+
+   ```bash
+   npm ci
+   composer install
+   ```
+
+2. Write new code by the rules for [JavaScript](#javascript), [CSS](#css) and [PHP](#php) below.
+3. Run the checks for the files you changed, from the repository root. Each takes less than half a minute.
+
+   | You changed | Command | It passes if it says |
+   |:--|:--|:--|
+   | JavaScript | `npm run lint:js:new` | "0 new" |
+   | JavaScript | `npm run typecheck:js` | "0 new" |
+   | CSS | `npm run lint:css:new` | "0 new" |
+   | PHP | `npm run lint:php:new` | "0 new" |
+   | PHP | `composer phpstan` | "No errors" |
+   | JavaScript inside PHP | `npm run lint:php-js` | "Total: 0 errors" |
+
+4. Correct every new error in the code. Don't add it to the list of known errors.
 
 {: .note }
-A green run means that nothing got worse, not that there are no errors. The full reports list the known ones too.
+**Is `main` red already?** Then your run is red too, even if your code is right. At the end of December 2026 that is so for TypeScript (38 errors) and PHPStan (35 errors). Compare with the [last run on `main`](https://github.com/ioos/sanctuarywatch_graphicdata/actions/workflows/code-quality.yml?query=branch%3Amain): what counts is that you add none.
 
-### If it fails
+### What counts as new
 
-Open the job with the red cross; the failed step lists the errors with file and line. If the file already had errors of the same rule, ESLint, Stylelint and PHPCS can't tell which one is new, and list them together. Full reports are at the bottom of the run's page for 30 days. To check on your own computer, from the repository root:
+A *baseline* is a list of the errors that were there before the check was added. They are allowed, so that only new ones fail. No baseline keeps line numbers, so moving code around within a file is safe.
+
+- **ESLint, Stylelint and PHPCS** count the errors for each file and rule. If a file had five errors of a rule, five are fine and a sixth fails.
+- **TypeScript and PHPStan** count them for each file and message.
+- **Warnings never fail,** such as ESLint's for a variable that isn't used.
+
+Three things can surprise you:
+
+- **A file with a new name has no known errors.** If you rename, move or split a file, all its old errors look new. This is the one good reason to update the baseline without having corrected anything; see [below](#updating-a-baseline).
+- **The log can't always say which error is new.** For "1 new, 5 known. The new one(s) are among these", look for the lines that you changed.
+- **A run can be green with errors in it.** It means that nothing got worse. To see the known errors too, use `npm run lint:js`, `lint:css`, `lint:php` or `typecheck:js:all`.
+
+### JavaScript
+
+This passes ESLint and TypeScript:
+
+```js
+/**
+ * Shows a message in a field of a form.
+ *
+ * @param {string} fieldId The ID of the field.
+ * @param {string} message The text to show.
+ * @param {string} [color] Its color, if not the usual one.
+ * @return {boolean} Whether the field is there.
+ */
+function showMessage(fieldId, message, color) {
+	const field = /** @type {HTMLInputElement | null} */ (
+		document.getElementById(fieldId)
+	);
+	if (field === null) {
+		return false;
+	}
+	field.value = message;
+	if (color) {
+		field.style.color = color;
+	}
+	return true;
+}
+
+showMessage('figure-message', 'Saved');
+```
+
+**Layout** is checked by [Prettier](https://prettier.io/), through ESLint, and is the most common error (`prettier/prettier`). Indent with tabs, keep lines within 80 characters, use single quotes, end statements with a semicolon, and put a comma after the last item of a list that has several lines. **Don't put spaces inside parentheses:** `showMessage(id, text)`, not `showMessage( id, text )`. WordPress's own JavaScript has them, and so does PHP in this repository, but Prettier refuses them here.
+
+ESLint can do the layout for you. In a new file, let it correct everything:
+
+```bash
+npx eslint --fix plugins/graphic_data_plugin/admin/js/your-new-file.js
+```
+
+In an older file, that also changes the layout of code that you didn't touch, and makes your change hard to review. There, correct only your own lines.
+
+**Other rules that often fail:**
+
+| Rule | What to do |
+|:--|:--|
+| `camelcase` | Name variables and functions `likeThis`, not `like_this`. Properties may have any name, such as `data.figure_title` |
+| `prefer-const`, `no-var` | Use `const`, or `let` if the value changes. Never `var` |
+| `eqeqeq` | Compare with `===` and `!==` |
+| `curly` | Put braces around the body of every `if`, `else` and loop, even if it is one line |
+| `dot-notation` | Write `item.name`, not `item['name']` |
+| `no-shadow` | Don't give a variable the name of one outside the function |
+| `no-nested-ternary`, `no-else-return` | Use `if` instead of `a ? b : c ? d : e`, and leave out `else` after a `return` |
+| `no-alert` | Show messages on the page, not with `alert()` or `confirm()` |
+| `no-undef` | Declare variables. If WordPress or a `<script>` tag provides it, see below |
+| `jsdoc/…` | A function doesn't need a comment. If it has one, list every parameter with its type and right name, and write `@return`, not `@returns` |
+
+**TypeScript** reads the same files, and takes the types from the comments. What its errors mean:
+
+| Error | Usual cause | What to do |
+|:--|:--|:--|
+| TS2339, "Property 'value' does not exist on type 'HTMLElement'" | `getElementById()` and `querySelector()` can return any kind of element | Say which it is, with `/** @type {HTMLInputElement} */ (…)` as in the example. Or check it with `if (field instanceof HTMLInputElement)` |
+| TS2339 or TS2551, "… does not exist on type 'Window & typeof globalThis'" | A new variable on `window` | Add it to `interface Window` in `types/globals.d.ts` |
+| TS2304, "Cannot find name" | A misspelled or missing variable, so often a real bug; or one that a `<script>` tag provides | Correct it. If it is provided, add it to `types/globals.d.ts` and to `globals` in `.eslintrc.json` |
+| TS2307, "Cannot find module '@graphic-data/…'" | A new script module | Add its name and file to `paths` in `plugins/graphic_data_plugin/jsconfig.json` |
+| TS2554, "Expected 1 arguments, but got 2" | A parameter that the comment or the function doesn't have, or that is optional | Correct the call. For an optional one, put brackets around its name: `@param {string} [color]` |
+| TS2345, TS2322, TS2740, "is not assignable to" | A value of another type, or an object without all its properties | Correct the value, or the type in the comment. Mark a property that may be missing with a question mark: `{height: number, onError?: Function}` |
+
+**New folder of JavaScript?** If ESLint says "'import' and 'export' may appear only with 'sourceType: "module"'", add the folder to `overrides` in `.eslintrc.json`, next to the others.
+
+**JavaScript inside PHP files** follows the same rules, except those for layout and `no-alert`. A `<script>` with PHP in it isn't checked, because it is only complete once PHP has run. For more than a few lines, make a JavaScript file.
+
+### CSS
+
+This passes Stylelint:
+
+```css
+/* The message above a figure. */
+
+.figure-message {
+	margin: 0;
+	color: #fff;
+	font-weight: 700;
+}
+
+.figure-message a {
+	color: inherit;
+}
+```
+
+| Rule | What to do |
+|:--|:--|
+| `selector-class-pattern`, `selector-id-pattern` | Name classes and IDs `like-this`: lowercase, with hyphens. Not `likeThis` or `like_this` |
+| `rule-empty-line-before`, `comment-empty-line-before` | Leave an empty line before each rule and each comment |
+| `no-descending-specificity` | Put general selectors before specific ones: `a` before `.menu a` |
+| `no-duplicate-selectors` | Keep everything for a selector in one place |
+| `color-named`, `color-hex-length` | Write colors as `#fff`, not `white` or `#ffffff` |
+| `length-zero-no-unit` | Write `0`, not `0px` |
+| `font-weight-notation` | Write `700`, not `bold` |
+| `selector-pseudo-element-colon-notation` | Write `::before`, not `:before` |
+
+`npx stylelint --fix path/to/file.css` corrects some of these. As with ESLint, use it on new files.
+
+### PHP
+
+This passes PHPCS and PHPStan:
+
+```php
+<?php
+/**
+ * Messages above figures.
+ *
+ * @package Graphic_Data
+ */
+
+/**
+ * Shows the messages of a figure.
+ *
+ * @param int                   $figure_id The ID of the figure.
+ * @param array<string, string> $labels    Labels, by the name of their field.
+ * @return void
+ */
+function graphic_data_show_messages( int $figure_id, array $labels ): void {
+	foreach ( $labels as $key => $label ) {
+		$value = get_post_meta( $figure_id, $key, true );
+		if ( ! is_string( $value ) || '' === $value ) {
+			continue;
+		}
+		printf( '<p>%1$s: %2$s</p>', esc_html( $label ), esc_html( $value ) );
+	}
+}
+```
+
+**PHPCS** checks how the code is written:
+
+| Subject | What to do |
+|:--|:--|
+| Layout | Indent with tabs. Put spaces inside parentheses, `foo( $a )`, and braces around the body of every `if` and loop |
+| Comparisons | Put the fixed value first: `'' === $value` |
+| Names | Start functions, classes, constants, hooks and global variables with `graphic_data_`, `Graphic_Data_` or `GRAPHIC_DATA_` |
+| Comments | Give every function and class a comment, with each `@param`, its type and what it is, and `@return` |
+| Output | Escape everything where it is printed: `esc_html()`, `esc_attr()`, `esc_url()` or `wp_kses_post()` |
+| Input | Before using `$_POST` or `$_GET`, check the nonce and that the value is there. Then use `wp_unslash()` and a function such as `sanitize_text_field()` or `absint()` |
+| Database | Put values in queries with `$wpdb->prepare()` |
+| Texts | Use the text domain `graphic-data`, and escape: `esc_html__( 'Save', 'graphic-data' )` |
+| Short forms | `$a ?: $b` isn't allowed. `$a ?? $b` and `[ 1, 2 ]` are |
+
+`vendor/bin/phpcbf path/to/file.php` corrects most of the layout.
+
+**PHPStan** checks what the values can be:
+
+| Message | What to do |
+|:--|:--|
+| "has parameter … with no type specified", "has no return type specified" | Add the type to the function, or to its comment |
+| "no value type specified in iterable type array" | Say in the comment what is in the array: `array<string, string>`, `int[]`, or `array<string, mixed>` if it can be anything |
+| "Cannot cast mixed to string", "expects string, mixed given", "Cannot access offset … on mixed" | `mixed` means that it could be anything. That is so for `get_post_meta()`, `get_option()`, `$_POST` and decoded JSON. Check the value first, with `is_string()`, `is_array()` or `is_numeric()` |
+| "expects string, string\|false given" | The function returns `false` when it fails, as `get_permalink()` does. Deal with that case, or write `(string) get_permalink( $id )` if an empty text is fine |
+| "expects string, int given" | Convert it: `esc_attr( (string) $id )` |
+| "generic class WP_REST_Request but does not specify its types" | Keep `@param WP_REST_Request $request` for PHPCS, and add `@phpstan-param WP_REST_Request<array<string, mixed>> $request` for PHPStan |
+| "Ignored error pattern … is expected to occur 1 time, but occurred 2 times" | You added one more of a known error. Correct the new one |
+
+{: .note }
+The plugin supports PHP 7.4, but these checks don't notice newer syntax, such as `match`. The [nightly tests]({{ '/developers/playwright-tests/' | relative_url }}) with PHP 7.4 do.
+
+### If a rule is wrong for your case
+
+Sometimes the code is right and the rule isn't. Then allow that one line, name the rule, and give the reason:
+
+```js
+// eslint-disable-next-line no-alert -- Leaving the page can't wait for a message on it.
+// @ts-expect-error -- Only on these pages.
+```
+
+```css
+/* stylelint-disable-next-line selector-id-pattern -- An ID of the infographic. */
+```
+
+```php
+echo $html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in get_html().
+$text = (string) $value; // @phpstan-ignore cast.string (Always a text or a number.)
+```
+
+The first two lines go right above the code they are about, and so does the one for CSS. The other checks print the name of the rule with the error. For PHPStan, use `composer phpstan -- -v`. Don't switch a rule off for a whole file.
+
+### Updating a baseline
+
+Do this in two cases: you corrected known errors, so the list can be shorter; or a file has a new name.
 
 | Check | Command |
 |:--|:--|
-| ESLint, new errors only | `npm run lint:js:new` |
-| ESLint for JavaScript inside PHP files | `npm run lint:php-js` |
-| Stylelint, new errors only | `npm run lint:css:new` |
-| TypeScript, new errors only | `npm run typecheck:js` |
-| PHPStan | `vendor/bin/phpstan analyse --memory-limit=2048M` |
-| PHPCS, new errors only | `npm run lint:php:new` |
+| ESLint | `npm run lint:js:baseline` |
+| TypeScript | `npm run typecheck:js:baseline` |
+| Stylelint | `npm run lint:css:baseline` |
+| PHPCS | `npm run lint:php:baseline` |
+| PHPStan | `composer phpstan:baseline` |
 
-These need `npm install`, and the last two `composer install` as well. To see the known errors too, use `npm run lint:js`, `lint:css` or `lint:php`.
+These write down **all** errors there are now, new ones included. So look at the changed file before you commit it: numbers should only go down, or move to the new name. Don't use these commands to get rid of a new error.
 
-After correcting known errors, make the list shorter, so that they can't come back: run `npm run lint:js:baseline`, `lint:css:baseline`, `lint:php:baseline` or `typecheck:js:baseline`, or `composer phpstan:baseline`, and commit the changed file. Don't use these to get rid of a new error.
+### If it fails
+
+1. Open the run and the job with the red cross. The failed step lists the new errors, with file and line. On a pull request, most are also shown next to the code.
+2. Run the same check on your own computer, with the command from [In short](#how-to-pass), and correct the errors.
+3. For more, there are full reports at the bottom of the run's page, for 30 days. They have the known errors too.
+
+A job can also fail before its check starts: `npm ci` stops if `package.json` and `package-lock.json` don't match, and `composer validate` if `composer.json` has a mistake. For the first, run `npm install` and commit the lock file.
 
 ## Generate API Documentation
 
