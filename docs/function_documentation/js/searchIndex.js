@@ -1206,6 +1206,71 @@ Search.appendIndex(
             "summary": "The\u0020nonce\u0020field\u0020name\u0020used\u0020when\u0020saving\u0020the\u0020Instance\u0020section.",
             "url": "classes/Graphic-Data-Page-Options.html#constant_NONCE_NAME"
         },                {
+            "fqsen": "\\Graphic_Data_Refused_Save",
+            "name": "Graphic_Data_Refused_Save",
+            "summary": "The\u0020validator\u0020refuses\u0020a\u0020save\u0020with\u0020mistakes\u0020in\u0020it.\u0020WordPress\u0020then\u0020opens\u0020the\nedit\u0020screen\u0020again,\u0020which\u0020has\u0020to\u0020show\u0020what\u0020was\u0020entered\u0020and\u0020not\u0020what\u0020is\u0020stored,\nso\u0020that\u0020no\u0020work\u0020is\u0020lost.\u0020What\u0020was\u0020entered\u0020is\u0020kept\u0020for\u0020one\u0020person\u0020and\u0020one\u0020post,\nand\u0020shown\u0020once.",
+            "url": "classes/Graphic-Data-Refused-Save.html"
+        },                {
+            "fqsen": "\\Graphic_Data_Refused_Save\u003A\u003Akeep\u0028\u0029",
+            "name": "keep",
+            "summary": "Keep\u0020what\u0020was\u0020entered.\u0020The\u0020validator\u0020has\u0020checked\u0020the\u0020form\u0027s\u0020nonce.",
+            "url": "classes/Graphic-Data-Refused-Save.html#method_keep"
+        },                {
+            "fqsen": "\\Graphic_Data_Refused_Save\u003A\u003Aget_entered\u0028\u0029",
+            "name": "get_entered",
+            "summary": "What\u0020was\u0020entered\u0020in\u0020the\u0020fields\u0020of\u0020a\u0020form.",
+            "url": "classes/Graphic-Data-Refused-Save.html#method_get_entered"
+        },                {
+            "fqsen": "\\Graphic_Data_Refused_Save\u003A\u003Aget_fields\u0028\u0029",
+            "name": "get_fields",
+            "summary": "What\u0020was\u0020entered\u0020in\u0020the\u0020fields\u0020of\u0020a\u0020post\u0020whose\u0020save\u0020was\u0020refused,\u0020if\u0020its\u0020form\u0020is\u0020about\u0020to\u0020show\u0020it.",
+            "url": "classes/Graphic-Data-Refused-Save.html#method_get_fields"
+        },                {
+            "fqsen": "\\Graphic_Data_Refused_Save\u003A\u003Aforget\u0028\u0029",
+            "name": "forget",
+            "summary": "Forget\u0020what\u0020was\u0020entered.",
+            "url": "classes/Graphic-Data-Refused-Save.html#method_forget"
+        },                {
+            "fqsen": "\\Graphic_Data_Refused_Save\u003A\u003Aget_key\u0028\u0029",
+            "name": "get_key",
+            "summary": "Name\u0020of\u0020the\u0020transient\u0020of\u0020the\u0020current\u0020user\u0020and\u0020a\u0020post.",
+            "url": "classes/Graphic-Data-Refused-Save.html#method_get_key"
+        },                {
+            "fqsen": "\\Graphic_Data_Refused_Save\u003A\u003Akeep_stored_title\u0028\u0029",
+            "name": "keep_stored_title",
+            "summary": "Keep\u0020the\u0020stored\u0020title\u0020when\u0020the\u0020save\u0020is\u0020refused\u003A\u0020WordPress\u0020saves\u0020the\u0020title\u0020by\u0020itself.",
+            "url": "classes/Graphic-Data-Refused-Save.html#method_keep_stored_title"
+        },                {
+            "fqsen": "\\Graphic_Data_Refused_Save\u003A\u003Ashow\u0028\u0029",
+            "name": "show",
+            "summary": "Show\u0020what\u0020was\u0020entered\u0020in\u0020the\u0020form\u0020that\u0020opens\u0020after\u0020a\u0020refused\u0020save,\u0020once.",
+            "url": "classes/Graphic-Data-Refused-Save.html#method_show"
+        },                {
+            "fqsen": "\\Graphic_Data_Refused_Save\u003A\u003Areplace_stored_fields\u0028\u0029",
+            "name": "replace_stored_fields",
+            "summary": "Give\u0020the\u0020form\u0020what\u0020was\u0020entered\u0020in\u0020place\u0020of\u0020what\u0020is\u0020stored.",
+            "url": "classes/Graphic-Data-Refused-Save.html#method_replace_stored_fields"
+        },                {
+            "fqsen": "\\Graphic_Data_Refused_Save\u003A\u003AEXPIRATION",
+            "name": "EXPIRATION",
+            "summary": "How\u0020long\u0020it\u0020is\u0020kept,\u0020in\u0020seconds\u003A\u0020as\u0020long\u0020as\u0020the\u0020messages\u0020of\u0020the\u0020validator.",
+            "url": "classes/Graphic-Data-Refused-Save.html#constant_EXPIRATION"
+        },                {
+            "fqsen": "\\Graphic_Data_Refused_Save\u003A\u003AKEY",
+            "name": "KEY",
+            "summary": "End\u0020of\u0020the\u0020name\u0020of\u0020the\u0020transient\u003B\u0020the\u0020post\u0020type\u0020comes\u0020before\u0020it.",
+            "url": "classes/Graphic-Data-Refused-Save.html#constant_KEY"
+        },                {
+            "fqsen": "\\Graphic_Data_Refused_Save\u003A\u003A\u0024refused_id",
+            "name": "refused_id",
+            "summary": "The\u0020post\u0020whose\u0020save\u0020is\u0020refused\u0020in\u0020this\u0020request.",
+            "url": "classes/Graphic-Data-Refused-Save.html#property_refused_id"
+        },                {
+            "fqsen": "\\Graphic_Data_Refused_Save\u003A\u003A\u0024shown",
+            "name": "shown",
+            "summary": "What\u0020the\u0020fields\u0020of\u0020the\u0020form\u0020that\u0020is\u0020being\u0020shown\u0020hold,\u0020or\u0020null\u0020for\u0020what\u0020is\u0020stored.",
+            "url": "classes/Graphic-Data-Refused-Save.html#property_shown"
+        },                {
             "fqsen": "\\Graphic_Data_Revisions",
             "name": "Graphic_Data_Revisions",
             "summary": "Class\u0020Graphic_Data_Revisions.",
@@ -3141,11 +3206,6 @@ Search.appendIndex(
             "summary": "Add\u0020nonce\u0020field\u0020to\u0020about,\u0020modal,\u0020scene,\u0020instance,\u0020and\u0020figure\u0020custom\u0020post\u0020types.",
             "url": "classes/Graphic-Data-Utility.html#method_render_nonce_field"
         },                {
-            "fqsen": "\\Graphic_Data_Utility\u003A\u003Aoutput_transient_to_js\u0028\u0029",
-            "name": "output_transient_to_js",
-            "summary": "Output\u0020transient\u0020data\u0020as\u0020JavaScript\u0020for\u0020field\u0020validation.",
-            "url": "classes/Graphic-Data-Utility.html#method_output_transient_to_js"
-        },                {
             "fqsen": "\\Graphic_Data_Utility\u003A\u003Afields_to_transient\u0028\u0029",
             "name": "fields_to_transient",
             "summary": "Store\u0020field\u0020values\u0020in\u0020a\u0020user\u002Dspecific\u0020transient.",
@@ -3160,21 +3220,6 @@ Search.appendIndex(
             "name": "delete_post_messages",
             "summary": "Delete\u0020the\u0020messages\u0020\u0028status,\u0020errors\u0020and\u0020warnings\u0029\u0020that\u0020earlier\u0020saves\u0020of\u0020a\npost\u0020left\u0020for\u0020its\u0020edit\u0020screen.",
             "url": "classes/Graphic-Data-Utility.html#method_delete_post_messages"
-        },                {
-            "fqsen": "\\Graphic_Data_Utility\u003A\u003Aget_fields_from_transient\u0028\u0029",
-            "name": "get_fields_from_transient",
-            "summary": "Helper\u0020function\u0020to\u0020retrieve\u0020field\u0020values\u0020from\u0020transients.",
-            "url": "classes/Graphic-Data-Utility.html#method_get_fields_from_transient"
-        },                {
-            "fqsen": "\\Graphic_Data_Utility\u003A\u003Adelete_fields_transient\u0028\u0029",
-            "name": "delete_fields_transient",
-            "summary": "Helper\u0020function\u0020to\u0020delete\u0020field\u0020values\u0020from\u0020transients",
-            "url": "classes/Graphic-Data-Utility.html#method_delete_fields_transient"
-        },                {
-            "fqsen": "\\Graphic_Data_Utility\u003A\u003Aextract_field_values\u0028\u0029",
-            "name": "extract_field_values",
-            "summary": "Recursively\u0020extract\u0020field\u0020values\u0020from\u0020POST\u0020data\u0020based\u0020on\u0020field\u0020configuration",
-            "url": "classes/Graphic-Data-Utility.html#method_extract_field_values"
         },                {
             "fqsen": "\\Graphic_Data_Utility\u003A\u003Acheck_draft_overview_scene\u0028\u0029",
             "name": "check_draft_overview_scene",
@@ -3218,7 +3263,7 @@ Search.appendIndex(
         },                {
             "fqsen": "\\Graphic_Data_Utility\u003A\u003Areturn_scene_titles\u0028\u0029",
             "name": "return_scene_titles",
-            "summary": "Get\u0020scene\u0020titles\u0020for\u0020scenes\u0020sharing\u0020the\u0020same\u0020instance\u0020as\u0020a\u0020modal.",
+            "summary": "Get\u0020the\u0020titles\u0020of\u0020the\u0020scenes\u0020of\u0020an\u0020instance,\u0020for\u0020the\u0020edit\u0020screen\u0020of\u0020a\u0020modal.",
             "url": "classes/Graphic-Data-Utility.html#method_return_scene_titles"
         },                {
             "fqsen": "\\Graphic_Data_Utility\u003A\u003Asite_url_to_filesystem_path\u0028\u0029",
@@ -3243,7 +3288,7 @@ Search.appendIndex(
         },                {
             "fqsen": "\\Graphic_Data_Utility\u003A\u003Areturn_modal_sections\u0028\u0029",
             "name": "return_modal_sections",
-            "summary": "Retrieve\u0020modal\u0020section\u0020headers\u0020for\u0020a\u0020given\u0020scene.",
+            "summary": "Retrieve\u0020the\u0020sections\u0020of\u0020a\u0020scene\u0027s\u0020table\u0020of\u0020contents,\u0020for\u0020the\u0020Icon\u0020Section\u0020of\u0020a\u0020modal.",
             "url": "classes/Graphic-Data-Utility.html#method_return_modal_sections"
         },                {
             "fqsen": "\\Graphic_Data_Utility\u003A\u003Areturn_scenes_figure\u0028\u0029",
