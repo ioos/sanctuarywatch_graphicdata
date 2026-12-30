@@ -57,6 +57,30 @@ export function appendModalGoToTop(tabPane) {
 
 
 
+/**
+ * The code that shows a figure on another site.
+ * @param {string} url   Address of the figure's standalone page.
+ * @param {string} title Title of the figure, which can have quotes in it.
+ * @return {string} HTML of an iframe.
+ */
+function createEmbedCode(url, title) {
+	// The browser escapes the values.
+	const iframe = document.createElement('iframe');
+	const attributes = {
+		src: url,
+		title,
+		width: '100%',
+		height: '100%',
+		loading: 'lazy',
+		scrolling: 'no',
+		style: 'display: block; width: 100%; height: 100%; min-height: 1000px; border: 0;',
+	};
+	for (const [name, value] of Object.entries(attributes)) {
+		iframe.setAttribute(name, value);
+	}
+	return iframe.outerHTML;
+}
+
 function waitForPlotly() {
 	return new Promise((resolve, reject) => {
 		if (window.Plotly) {
@@ -748,15 +772,7 @@ export async function renderTabInfo(tabContentElement, tabContentContainer, info
                 return;
             }
 
-            const iframeCode = `<iframe
-            src="${iframePath}"
-            title="${info_obj['figureTitle'] || `Figure ${postID}`}"
-            width="100%"
-            height="100%"
-            loading="lazy"
-            scrolling="no"
-            style="display: block; width: 100%; height: 100%; min-height: 1000px; border: 0;"
-        ></iframe>`;
+            const iframeCode = createEmbedCode(iframePath, info_obj['figureTitle'] || `Figure ${postID}`);
 
 
             try {
@@ -805,15 +821,7 @@ export async function renderTabInfo(tabContentElement, tabContentContainer, info
                 return;
             }
 
-            const iframeCode = `<iframe
-                src="${iframePath}"
-                title="${info_obj['figureTitle'] || `Figure ${postID}`}"
-                width="100%"
-                height="100%"
-                loading="lazy"
-                scrolling="no"
-                style="display: block; width: 100%; height: 100%; min-height: 1000px; border: 0;"
-            ></iframe>`;
+            const iframeCode = createEmbedCode(iframePath, info_obj['figureTitle'] || `Figure ${postID}`);
 
 
             try {

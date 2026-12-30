@@ -66,6 +66,24 @@ for (const { type, id, from, preview, kept } of BLOCKS) {
     });
 }
 
+test('the figure block shows a picture as high as chosen', async ({ adminPage: page, php, tutorial, allowConsoleErrors }) => {
+    allowConsoleErrors([/wp-json\/wp\/v2\/(templates|global-styles)/]);
+    const { id } = await tutorial('figure', 51);
+    await pageWith(php, `<!-- wp:create-block/graphic-data-insert-figure {"figureId":${id},"figureHeight":150} /-->`);
+    const pageId: string = await php(`return (string) get_posts(array('post_type' => 'page', 'name' => 'example-page-1'))[0]->ID;`);
+    const guide = page.getByRole('dialog', { name: 'Welcome to the editor' });
+    await page.addLocatorHandler(guide, () => guide.getByRole('button', { name: 'Close' }).click());
+    const canvas = await edit(page, pageId);
+    const picture = canvas.locator(`.graphic-data-figure-preview #img_${id}`);
+    await expect(picture).toHaveCSS('height', '150px', { timeout: 40_000 });
+    // 0 gives the picture its own height again.
+    const sidebar = page.getByRole('region', { name: 'Editor settings' });
+    for (const panel of await sidebar.getByRole('button', { expanded: false }).filter({ hasText: /dimensions/ }).all()) await panel.click();
+    await sidebar.getByRole('spinbutton', { name: 'Height (px)' }).fill('0');
+    await expect.poll(async () => (await picture.boundingBox())?.height ?? 0).toBeGreaterThan(200);
+    await settle(page);
+});
+
 test('the modal block can preview a phone, without changing the page', async ({ adminPage: page, php, tutorial, allowConsoleErrors }) => {
     allowConsoleErrors([/wp-json\/wp\/v2\/(templates|global-styles)/]);
     await pageWith(php, `<!-- wp:create-block/graphic-data-insert-modal {"modalId":${(await tutorial('modal', 18)).id}} /-->`);

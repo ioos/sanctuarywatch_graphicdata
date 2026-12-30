@@ -138,25 +138,40 @@ test('a figure that is a draft, or gone, leaves the rest of the page as it is', 
     await expect(page.locator('.graphic-data-loading-circle')).toHaveCount(0);
 });
 
-test('the code to embed a figure works from a block too', async ({ visitorPage: page, php, tutorial, allowConsoleErrors, browserName }) => {
+test('the code to embed a figure works from a block too', async ({ visitorPage: page, php, tutorial, browserName }) => {
     test.skip(browserName !== 'chromium', 'Reads the clipboard.');
-    test.fail(true, 'B38: the block passes the code on by a name that is not read, so visitors are told that it is unavailable');
-    allowConsoleErrors([/No iframe path was found/]);
     await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
     page.on('dialog', (dialog) => dialog.accept());
     const { id } = await tutorial('figure', 50);
     await page.goto(await pageWith(php, block('figure', { figureId: id, instanceId: 'embed' })));
     const share = figureBlock(page).locator('.figure-share-dropdown');
-    await share.locator('summary').click();
-    await share.getByText('</> Embed Figure & Context').click();
-    await expect.poll(() => page.evaluate(() => navigator.clipboard.readText()), { timeout: 5_000 }).toContain(standalonePages(id).full);
+    for (const [label, url] of [['</> Embed Figure & Context', standalonePages(id).full], ['</> Embed Figure Only', standalonePages(id).only]] as const) {
+        await share.locator('summary').click();
+        await share.getByText(label).click();
+        await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toContain(`${url}"`);
+    }
+});
+
+test('the height chosen for a block goes for pictures too', async ({ visitorPage: page, php, tutorial }) => {
+    const { id } = await tutorial('figure', 51);
+    await page.goto(await pageWith(php, block('figure', { figureId: id, instanceId: 'height', figureHeight: 150 })));
+    const picture = figureBlock(page).locator('.figure img').first();
+    await expect(picture).toBeVisible();
+    await expect(picture).toHaveCSS('height', '150px');
+    // In its own proportions, in the middle, and with the sign to enlarge it on it.
+    const { shape, own, left, right, holder } = await picture.evaluate((el: HTMLImageElement) => {
+        const [box, around] = [el.getBoundingClientRect(), el.closest('.figure')!.getBoundingClientRect()];
+        return { shape: box.width / box.height, own: el.naturalWidth / el.naturalHeight, left: box.left - around.left, right: around.right - box.right, holder: el.parentElement!.clientWidth - el.clientWidth };
+    });
+    expect(shape).toBeCloseTo(own, 1);
+    expect(Math.abs(left - right)).toBeLessThan(3);
+    expect(holder).toBe(0);
 });
 
 test('an image that links to a page does so in a block too', async ({ visitorPage: page, php, tutorial }) => {
-    test.fail(true, 'B39: the block does not pass the link of the image on');
     const { id } = await tutorial('figure', 51);
     await php(`update_post_meta(${id}, 'figure_internal_url_checkbox', 'yes'); update_post_meta(${id}, 'figure_internal_url', 'https://example.com/more'); return null;`);
     await page.goto(await pageWith(php, block('figure', { figureId: id, instanceId: 'link' })));
     await expect(figureBlock(page).locator('.figure img').first()).toBeVisible();
-    await expect(figureBlock(page).locator('a:has(img)')).toHaveAttribute('href', 'https://example.com/more', { timeout: 5_000 });
+    await expect(figureBlock(page).locator('a:has(img)')).toHaveAttribute('href', 'https://example.com/more');
 });

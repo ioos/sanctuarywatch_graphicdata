@@ -8,6 +8,7 @@ import { renderInteractivePlots } from '@graphic-data/figure-render';
 import { ensureFigureInfoBarStyles } from '../../../includes/figures/js/figure-info-bar.js';
 import { ensureTabulatorStyles } from '@graphic-data/tabulator-table';
 import { ensureLeafletStyles } from '../../../includes/figures/js/interactive/leaflet-map.js';
+import { setPictureHeight } from './picture-height';
 import PostPicker, { usePosts, getPostTitle } from '../../shared/post-picker';
 
 import {
@@ -476,7 +477,7 @@ export default function Edit({ attributes, setAttributes, clientId }) {
 				function formatFigureMeta(meta = {}, figureId) {
 					return {
 						code: meta.figure_code || '',
-						figure_iframe_code: meta.figure_iframe_code || '',
+						iframeCode: meta.figure_iframe_code || '',
 						dataLink: meta.figure_data_link_url || '',
 						dataText: meta.figure_data_link_text || '',
 						externalAlt: meta.figure_external_alt || '',
@@ -546,6 +547,8 @@ export default function Edit({ attributes, setAttributes, clientId }) {
         if (comparison && normalizedHeight > 0) comparison.setHeight(normalizedHeight);
         const carousel = containerDiv.querySelector('.gd-carousel')?.graphicDataCarousel;
         if (carousel && normalizedHeight > 0) carousel.setHeight(normalizedHeight);
+
+				setPictureHeight(containerDiv, figureId, normalizedHeight);
 
 				// Tabulator tables: their stylesheet does not move with them into the
 				// editor iframe, so add it there, then redraw at the final size.

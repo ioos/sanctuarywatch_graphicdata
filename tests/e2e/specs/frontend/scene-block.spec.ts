@@ -146,6 +146,14 @@ test('two scenes in a page share its history', async ({ visitorPage: page, php, 
 	await expect(page).toHaveURL(/\/about\/$/);
 });
 
+test('an image that links to a page does so in the modal of a block', async ({ visitorPage: page, php, tutorial }) => {
+	const { id } = await tutorial('figure', 45);
+	await php(`update_post_meta(${id}, 'figure_internal_url_checkbox', 'yes'); update_post_meta(${id}, 'figure_internal_url', 'https://example.com/more'); return null;`);
+	await page.goto(await pageWith(php, sceneBlock((await tutorial('scene', 7)).id)));
+	await openModal(page, 'Image');
+	await expect(dialog(page).locator(`#figure-${id} a:has(img)`)).toHaveAttribute('href', 'https://example.com/more');
+});
+
 test('Back closes the full scene on phones', async ({ visitorPage: page, php, tutorial }, testInfo) => {
 	test.skip(testInfo.project.name !== 'phone', 'Only phones have this button.');
 	const url = await pageWith(php, sceneBlock((await tutorial('scene', 7)).id));

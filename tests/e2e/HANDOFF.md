@@ -81,11 +81,11 @@ The changed **Code Quality** workflow ran there on 27 December (`79cb0a9a`): ESL
 
 ## 3. Bugs to fix
 
-Open: **B20, B22, B23, B27 to B29, B33, B34, B37 to B39, B41, B43, B47, B49, B51 to B55, B57, B59 to B61, B63, B65 and B66.** TEST-PLAN.md, section 2.2, describes each, with its cause and its test. The owner decides which, and in what order. A suggested order:
+Open: **B20, B22, B23, B27 to B29, B33, B34, B37, B41, B43, B49, B51 to B55, B57, B59 to B61, B63, B65 and B66.** TEST-PLAN.md, section 2.2, describes each, with its cause and its test. The owner decides which, and in what order. A suggested order:
 
 | Group | Bugs | Why |
 |---|---|---|
-| **What visitors notice** | B59 (pages get heavier with each modal), B38, B39, B47 (sharing and links of figures), B41, B43 | B38, B39 and B47 are small |
+| **What visitors notice** | B59 (pages get heavier with each modal), B41, B43 | B41 and B43 are smaller than B59 |
 | **Tracking and search engines** | B34, B27, B57 | All small |
 | **Figure Reports** | B51, B52, B53 | All in `admin-export-figures.js`: fix them together |
 | **Smaller admin things** | B20, B22, B23, B28, B29, B33, B37, B49, B54, B55 | Mostly small |
@@ -150,7 +150,7 @@ For each bug:
 - **The plugin's folder is mounted from the working tree. Never delete or update the plugin in a test.**
 - PHP runs in several workers that don't always notice files another one deleted: see `fixtures/forget-deleted-files.php`. **To check whether something is deleted, or still there, use `isListed()` of `fixtures/files.ts`, not `file_exists()` or `is_dir()`.** If PHP says "No such file or directory" for a file in a folder that is there, that is the test server, not the plugin.
 - Find content with `tutorial(type, tutorial_id)`, never by title.
-- Write a test for the correct behaviour. If the plugin is wrong, mark it `test.fail(true, 'B78: ...')`, add it to section 2.2, and tell the owner. The next number is **B78**.
+- Write a test for the correct behaviour. If the plugin is wrong, mark it `test.fail(true, 'B79: ...')`, add it to section 2.2, and tell the owner. The next number is **B79**.
 - **Check why an expected failure fails:** `python3 scripts/known-bugs.py <json report>`. In the list reporter, `✘` also marks expected failures.
 - For what depends on the window or a keyboard, ask `/phone|tablet/.test(testInfo.project.name)`; for what needs a mouse, `project.name === 'desktop'`. The device `touch` gets the tablet's version of a scene in a wide window.
 - No fixed waits and no retries.

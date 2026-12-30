@@ -299,20 +299,26 @@ test('the code to embed a figure leads to its standalone page', async ({ scene, 
 
 test('the code to embed a figure keeps a title with double quotes whole', async ({ scene, tutorial, php, browserName }) => {
     test.skip(browserName !== 'chromium', 'Reads the clipboard.');
-    test.fail(true, 'B47: the title is put in the code without escaping, so a double quote ends it');
     const { page } = scene;
     await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
     page.on('dialog', (dialog) => dialog.accept());
     const { id } = await tutorial('figure', 49); // In Space Dome.
-    await php(`update_post_meta(${id}, 'figure_title', 'The "blue" one'); return null;`);
+    await php(`update_post_meta(${id}, 'figure_title', 'The "blue" & "red" one'); return null;`);
     await scene.open((await tutorial('scene', 11)).url);
     await scene.openModal('Image');
     const share = scene.pane.locator(`#figure-${id} .figure-share-dropdown`);
-    await share.locator('summary').click();
-    await share.getByText('</> Embed Figure Only').click();
-    await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toContain('<iframe');
-    const title = await page.evaluate(async () => new DOMParser().parseFromString(await navigator.clipboard.readText(), 'text/html').querySelector('iframe')!.title);
-    expect(title).toBe('The "blue" one');
+    for (const [label, url] of [['</> Embed Figure & Context', standalonePages(id).full], ['</> Embed Figure Only', standalonePages(id).only]] as const) {
+        await share.locator('summary').click();
+        await share.getByText(label).click();
+        await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toContain(`${url}"`);
+        // As the site reads it where the code is pasted.
+        const pasted = await page.evaluate(async () => {
+            const { body } = new DOMParser().parseFromString(await navigator.clipboard.readText(), 'text/html');
+            const { title, style, attributes } = body.querySelector('iframe')!;
+            return { title, minHeight: style.minHeight, names: [...attributes].map(({ name }) => name), elements: body.children.length, text: body.textContent!.trim() };
+        });
+        expect(pasted).toEqual({ title: 'The "blue" & "red" one', minHeight: '1000px', names: ['src', 'title', 'width', 'height', 'loading', 'scrolling', 'style'], elements: 1, text: '' });
+    }
 });
 
 test('the title of a figure is as large, bold and aligned as chosen', async ({ scene, tutorial, php }) => {

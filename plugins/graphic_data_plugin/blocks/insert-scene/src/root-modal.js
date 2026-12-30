@@ -379,6 +379,9 @@ export function openSceneModal(child, config, onClose) {
 							? figure.figure_external_url
 							: figure.figure_image,
 					externalAlt: figure.figure_external_alt,
+					figureInternalUrlCheckbox:
+						figure.figure_internal_url_checkbox,
+					figureInternalUrl: figure.figure_internal_url,
 					code: figure.figure_code,
 					iframeCode: figure.figure_iframe_code,
 					shortCaption: figure.figure_caption_short,

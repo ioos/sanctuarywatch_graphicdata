@@ -20,7 +20,7 @@ Every end-to-end test of the plugin and theme, by subject, and when each one run
 
 [Playwright](https://playwright.dev/) is a tool that uses a browser the way a person does: it opens pages, clicks, types and looks at the result. Here it does that on a real WordPress site with the plugin, the theme and the tutorial content. In every test, a JavaScript error, a failed request or a PHP error on a page counts as a failure too.
 
-At the end of December 2026 there are 568 tests in 70 files, in [`tests/e2e/specs/`](https://github.com/ioos/sanctuarywatch_graphicdata/tree/main/tests/e2e/specs).
+At the end of December 2026 there are 571 tests in 70 files, in [`tests/e2e/specs/`](https://github.com/ioos/sanctuarywatch_graphicdata/tree/main/tests/e2e/specs).
 
 ## When they run
 
@@ -33,7 +33,7 @@ At the end of December 2026 there are 568 tests in 70 files, in [`tests/e2e/spec
 | **[Modals](#modals) and [figures](#figures-as-visitors-use-them) of the public site** | With saved copies of Plotly, map tiles and other outside files | Also with the real ones from the internet, as a computer |
 | **Tests marked "At night"** | One piece of tutorial content of each kind | All of it: every figure, modal and edit screen |
 
-By day that makes 818 tests, as the 125 of the public site run three times. At night it is about 3,100.
+By day that makes 825 tests, as the 127 of the public site run three times. At night it is about 3,100.
 
 Starting the workflow by hand runs the nightly version.
 
@@ -41,10 +41,10 @@ Starting the workflow by hand runs the nightly version.
 
 | Subject | Tests, December 2026 | What the night adds |
 |:--|--:|:--|
-| [The public site](#public) | 125 | With more versions of PHP and WordPress; in Safari's engine and Firefox, on a touchscreen computer and as a current iPad; figures and modals with the real internet too |
+| [The public site](#public) | 127 | With more versions of PHP and WordPress; in Safari's engine and Firefox, on a touchscreen computer and as a current iPad; figures and modals with the real internet too |
 | [Edit forms and settings](#forms) | 175 | With more versions of PHP and WordPress |
 | [Making and changing figures](#figures) | 56 | With more versions of PHP and WordPress; every modal and figure |
-| [Blocks in the editor](#blocks) | 15 | With more versions of PHP and WordPress |
+| [Blocks in the editor](#blocks) | 16 | With more versions of PHP and WordPress |
 | [Permissions and safety](#access) | 70 | With more versions of PHP and WordPress |
 | [Content Transfer](#transfer) | 16 | With more versions of PHP and WordPress |
 | [Admin tools](#tools) | 45 | With more versions of PHP and WordPress |
@@ -204,6 +204,7 @@ What a visitor who isn't signed in sees and does, on each kind of device. Folder
 - the Insert Instance block is a tile that leads to the instance
 - a figure that is a draft, or gone, leaves the rest of the page as it is
 - the code to embed a figure works from a block too *(only in Chrome)*
+- the height chosen for a block goes for pictures too
 - an image that links to a page does so in a block too
 
 ### Back, Forward and closing in the Insert Scene block
@@ -217,6 +218,7 @@ What a visitor who isn't signed in sees and does, on each kind of device. Folder
 - a reloaded page shows its modal again, and Back closes it
 - the address of a section of the page stays as it is
 - two scenes in a page share its history
+- an image that links to a page does so in the modal of a block
 - Back closes the full scene on phones *(phones only)*
 - tiles of a scene open with the keyboard *(phones only)*
 - sections of a scene stay open on a phone held sideways *(phones only)*
@@ -617,6 +619,7 @@ The four blocks in WordPress's block editor. What visitors see of them is under 
 - the scene block shows its preview and keeps its settings
 - the modal block shows its preview and keeps its settings
 - the instance block shows its preview and keeps its settings
+- the figure block shows a picture as high as chosen
 - the modal block can preview a phone, without changing the page
 
 ### Choosing what a block shows

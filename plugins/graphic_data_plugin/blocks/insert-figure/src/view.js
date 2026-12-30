@@ -4,14 +4,17 @@ import {
 	renderInteractivePlots,
 	renderTabInfo,
 } from '@graphic-data/figure-render';
+import { setPictureHeight } from './picture-height';
 
 function formatFigureMeta(meta = {}, figureId) {
 	return {
 		code: meta.figure_code || '',
-		figure_iframe_code: meta.figure_iframe_code || '',
+		iframeCode: meta.figure_iframe_code || '',
 		dataLink: meta.figure_data_link_url || '',
 		dataText: meta.figure_data_link_text || '',
 		externalAlt: meta.figure_external_alt || '',
+		figureInternalUrl: meta.figure_internal_url || '',
+		figureInternalUrlCheckbox: meta.figure_internal_url_checkbox || '',
 		figureTitle: meta.figure_title || '',
 		figure_title_alignment: meta.figure_title_alignment,
 		figure_title_bold: meta.figure_title_bold,
@@ -119,14 +122,7 @@ async function renderFigureBlock(block) {
 		});
 
 		const plotDiv = targetDiv.querySelector('.js-plotly-plot');
-		const figureMedia = targetDiv.querySelector(
-			'.figure > img, .figure > video'
-		);
-
-		if (figureMedia && figureHeight > 0) {
-			figureMedia.style.height = `${figureHeight}px`;
-			figureMedia.style.objectFit = 'contain';
-		}
+		setPictureHeight(targetDiv, figureId, figureHeight);
 
 		const comparison = targetDiv.querySelector(
 			'.gd-comparison-stack'
