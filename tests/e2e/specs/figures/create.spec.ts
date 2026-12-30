@@ -313,7 +313,7 @@ test.describe('figures from scratch', () => {
             await expect(shown.locator('.gd-text')).toHaveText('Second');
             await expect(shown.locator('img')).toHaveAttribute('alt', 'Gray two');
             await expect(figure.locator('.gd-caption strong')).toHaveText('second');
-            await expect(figure.getByRole('button', { name: 'Start automatic playback' })).toBeVisible();
+            await expect(figure.getByRole('button', { name: 'Play automatically' })).toBeVisible();
         });
     });
 

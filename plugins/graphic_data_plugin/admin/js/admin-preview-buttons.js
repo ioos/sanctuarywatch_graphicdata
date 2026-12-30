@@ -317,24 +317,24 @@ if (previewFigureOrModalElements.length > 0) {
 			// --- INJECT MODAL HTML MARKUP to wpcontent---
 			const markup = `
                     <!-- for the mobile image stuff -->
-                    <div class="modal" id="mobileModal" tabindex="-1">
+                    <div class="modal" id="mobileModal" tabindex="-1" aria-labelledby="modal-title1">
                     <div class="modal-dialog modal-lg" style="margin-top: 5%; max-width: 95%;">
                         <div class="modal-content">
                         <div class="modal-header">
                             <h4 id="modal-title1" class="modal-title"> Full Scene Image</h4>
-                            <button id="close1" type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                            <button id="close1" type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                         </div>
                         <div class="modal-body"></div>
                         </div>
                     </div>
                     </div>
 
-                    <div class="modal" id="myModal" tabindex="-1">
+                    <div class="modal" id="myModal" tabindex="-1" aria-labelledby="modal-title">
                     <div class="modal-dialog modal-lg" style="margin: 5% auto;">
-                        <div class="modal-content" aria-labelledby="modal-title">
+                        <div class="modal-content">
                         <div class="modal-header">
                             <h4 id="modal-title" class="modal-title"></h4>
-                            <button id="close1" type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                            <button id="close1" type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                         </div>
 
                         <div class="modal-body">
@@ -1100,7 +1100,7 @@ if (previewSceneElements.length > 0) {
 
                         <div class="modal-header">
                             <h5 class="modal-title1"></h5>
-                            <button id="close1" type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                            <button id="close1" type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                         </div>
 
                         <div class="modal-body" id="sceneModalBody" style="padding: 0%;">

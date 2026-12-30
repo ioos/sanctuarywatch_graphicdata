@@ -43,7 +43,7 @@ if ( ( $graphic_data_instance_footer > 0 ) || ( true == $graphic_data_sitewide_f
 					echo '<div class="col-sm footer-column">';
 					// This wrapper will be centered in .col-sm, and its text content will be left-aligned.
 					echo '  <div class="footer-content-wrapper">';
-					echo '    <h6 class="footer-column-title">' . esc_html( $graphic_data_instance_footer[ 'instance_footer_column_title' . $graphic_data_i ] ) . '</h6>';
+					echo '    <h2 class="footer-column-title h6">' . esc_html( $graphic_data_instance_footer[ 'instance_footer_column_title' . $graphic_data_i ] ) . '</h2>';
 					echo '    <div class="footer_component">';
 					echo wp_kses_post( wpautop( $graphic_data_instance_footer[ 'instance_footer_column_content' . $graphic_data_i ] ) );
 					echo '    </div>';
@@ -59,7 +59,7 @@ if ( ( $graphic_data_instance_footer > 0 ) || ( true == $graphic_data_sitewide_f
 		echo '<div class="col-sm footer-column">';
 		// This wrapper will be centered in .col-sm, and its text content will be left-aligned.
 		echo '  <div class="footer-content-wrapper">';
-		echo '    <h6 class="footer-column-title">' . esc_html( $graphic_data_sitewide_footer_title ) . '</h6>';
+		echo '    <h2 class="footer-column-title h6">' . esc_html( $graphic_data_sitewide_footer_title ) . '</h2>';
 		echo '    <div class="footer_component">';
 		echo wp_kses_post( $graphic_data_sitewide_footer );
 		echo '    </div>';

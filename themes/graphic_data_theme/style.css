@@ -6,6 +6,16 @@ Description: The Graphic Data Theme is an interactive theme used for the easy vi
 Version: 1.12.0
 */
 
+/*
+The light blue of Bootstrap's links is hard to read on white and light gray.
+*/
+:root {
+  --bs-link-color: #15679a;
+  --bs-link-color-rgb: 21, 103, 154;
+  --bs-link-hover-color: #0f5480;
+  --bs-link-hover-color-rgb: 15, 84, 128;
+}
+
 #index-frontpage{
   max-width: none !important;
   width: 100% !important;
@@ -526,7 +536,7 @@ body > h1{
       content: var(--gd-modal-tab-cue, none);
       flex: 0 0 100%;
       overflow-wrap: anywhere;
-      color: rgba(68, 68, 68, 0.7);
+      color: rgba(68, 68, 68, 0.85);
       font-size: 0.8em;
       font-weight: 400;
       line-height: 1.5;
@@ -1091,6 +1101,12 @@ button:focus,
 .accordion-button:focus {
   outline: 4px solid red;
   outline-offset: 4px;
+}
+
+/* Sections and tiles of a scene on phones: only for the keyboard, not after a tap. */
+.gd-scene-section:focus:not(:focus-visible),
+.gd-scene-tile:focus:not(:focus-visible) {
+  outline: none;
 }
 #top-button:focus {
   outline: 4px solid red;

@@ -33,7 +33,7 @@ for (const { id, name, toc, fullScreen, text } of SCENES) {
 			const captions = await tiles.evaluateAll((all) => all.map((tile) => (tile.lastElementChild as HTMLElement).textContent!.trim()));
 			// In sections, the order is within each section.
 			expect([...captions].sort()).toEqual([...titles].sort());
-			const sections = page.locator('.accordion-header[data-target]');
+			const sections = page.locator('.accordion-header > button[data-target]');
 			await expect(sections).toHaveText(toc === 'list' ? [] : [/First Section/, /Second Section/]);
 			return;
 		}

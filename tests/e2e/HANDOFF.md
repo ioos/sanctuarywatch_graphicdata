@@ -81,13 +81,12 @@ The changed **Code Quality** workflow ran there on 27 December (`79cb0a9a`): ESL
 
 ## 3. Bugs to fix
 
-Open: **B20, B22, B23, B27 to B29, B33, B34, B37 to B39, B41, B43, B47, B49, B51 to B57, and B59 to B66.** TEST-PLAN.md, section 2.2, describes each, with its cause and its test. The owner decides which, and in what order. A suggested order:
+Open: **B20, B22, B23, B27 to B29, B33, B34, B37 to B39, B41, B43, B47, B49, B51 to B55, B57, B59 to B61, B63, B65 and B66.** TEST-PLAN.md, section 2.2, describes each, with its cause and its test. The owner decides which, and in what order. A suggested order:
 
 | Group | Bugs | Why |
 |---|---|---|
 | **What visitors notice** | B59 (pages get heavier with each modal), B38, B39, B47 (sharing and links of figures), B41, B43 | B38, B39 and B47 are small |
 | **Tracking and search engines** | B34, B27, B57 | All small |
-| **Accessibility** | B56, B62, B64, and the contrast listed in `KNOWN` in `specs/frontend/accessibility.spec.ts` | B56 is one line |
 | **Figure Reports** | B51, B52, B53 | All in `admin-export-figures.js`: fix them together |
 | **Smaller admin things** | B20, B22, B23, B28, B29, B33, B37, B49, B54, B55 | Mostly small |
 | **HTML mistakes** | B60, B61, B63, B65, B66 | Browsers cope. Most of B65 is in the bundled Exopite framework |
@@ -95,7 +94,7 @@ Open: **B20, B22, B23, B27 to B29, B33, B34, B37 to B39, B41, B43, B47, B49, B51
 For each bug:
 
 1. Describe it to the owner in plain language: what someone sees, when, and the suggested fix. **Wait for "fix it".** Don't change plugin or theme code unasked.
-2. Fix it, and remove its `test.fail(true, 'B..')` line or its `knownBug`. `form-suite.ts` serves five forms, so its lines count for all of them. `form-suite.ts` and `customizer.spec.ts` also accept a PHP message because of B22 and B33; take those out with the fix. Accessibility problems are in `KNOWN` in `specs/frontend/accessibility.spec.ts`, and HTML problems at the top of `specs/quality/html.spec.ts`, which says when one is solved.
+2. Fix it, and remove its `test.fail(true, 'B..')` line or its `knownBug`. `form-suite.ts` serves five forms, so its lines count for all of them. `form-suite.ts` and `customizer.spec.ts` also accept a PHP message because of B22 and B33; take those out with the fix. Accessibility problems would be in `KNOWN` in `specs/frontend/accessibility.spec.ts`, which is empty, and HTML problems at the top of `specs/quality/html.spec.ts`, which says when one is solved.
 3. **After a change to scripts of figures or scenes,** run `npm run build:insert-figure` and `npm run build:insert-scene` in `plugins/graphic_data_plugin`. Both blocks contain copies of them, and the built files belong in the same push.
 4. Run the specs that cover it, and those of anything else the changed code affects. Run `npm run lint:js:new`, `lint:css:new` or `lint:php:new` in the repo root.
 5. Mark it *Fixed* in section 2.2, and take it out of the lists in this file.
@@ -108,7 +107,7 @@ For each bug:
 
 **Not started, and optional.** The other tests check that things are there and work. They would still pass if a colour changed, a font was missing or two elements overlapped. Phase 5 compares pictures of about ten screens with approved ones.
 
-**When:** the advice to the owner was to wait until the nightly run is green (sections 1 and 2) and until bugs that change these screens are fixed, or the pictures have to be made again: B49, B56, B60, B61, B62, B65 and the contrast. Start when the owner says so. It is worth most if the theme's styling will change, or WordPress, Bootstrap or Plotly will be updated.
+**When:** the advice to the owner was to wait until the nightly run is green (sections 1 and 2) and until bugs that change these screens are fixed, or the pictures have to be made again: B49, B60, B61 and B65. Start when the owner says so. It is worth most if the theme's styling will change, or WordPress, Bootstrap or Plotly will be updated.
 
 **Proposed screens.** The owner hasn't chosen yet, so ask; the public ones alone are a good start.
 
@@ -151,7 +150,7 @@ For each bug:
 - **The plugin's folder is mounted from the working tree. Never delete or update the plugin in a test.**
 - PHP runs in several workers that don't always notice files another one deleted: see `fixtures/forget-deleted-files.php`. **To check whether something is deleted, or still there, use `isListed()` of `fixtures/files.ts`, not `file_exists()` or `is_dir()`.** If PHP says "No such file or directory" for a file in a folder that is there, that is the test server, not the plugin.
 - Find content with `tutorial(type, tutorial_id)`, never by title.
-- Write a test for the correct behaviour. If the plugin is wrong, mark it `test.fail(true, 'B76: ...')`, add it to section 2.2, and tell the owner. The next number is **B76**.
+- Write a test for the correct behaviour. If the plugin is wrong, mark it `test.fail(true, 'B78: ...')`, add it to section 2.2, and tell the owner. The next number is **B78**.
 - **Check why an expected failure fails:** `python3 scripts/known-bugs.py <json report>`. In the list reporter, `✘` also marks expected failures.
 - For what depends on the window or a keyboard, ask `/phone|tablet/.test(testInfo.project.name)`; for what needs a mouse, `project.name === 'desktop'`. The device `touch` gets the tablet's version of a scene in a wide window.
 - No fixed waits and no retries.

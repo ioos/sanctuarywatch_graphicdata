@@ -135,6 +135,7 @@ export function mountModalTopicPicker(tabs) {
 
 	const picker = doc.createElement('li');
 	picker.className = 'gd-modal-topic-picker';
+	picker.setAttribute('role', 'presentation'); // Not an item of a list: the tabs are a tablist or a group.
 	picker.hidden = true;
 	const label = doc.createElement('label');
 	const prompt = doc.createElement('strong');

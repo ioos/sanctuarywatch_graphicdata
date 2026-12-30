@@ -22,7 +22,7 @@ for (const [style, id] of [['sectioned_list', 10], ['accordion', 11]] as const) 
 		const { page, toc } = scene;
 
 		if (testInfo.project.name === 'phone') {
-			await expect(page.locator('.accordion-header[data-target]')).toHaveText([/First Section/, /Second Section/, /No Section/]);
+			await expect(page.locator('.accordion-header > button[data-target]')).toHaveText([/First Section/, /Second Section/, /No Section/]);
 		} else {
 			await expect(toc.getByText(/^(First Section|Second Section|No Section)$/)).toHaveText(['First Section', 'Second Section', 'No Section']);
 			await expect(toc.locator('ul[id="None"] li')).toHaveText([...GONE]);

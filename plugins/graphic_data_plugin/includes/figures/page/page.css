@@ -268,14 +268,14 @@ iframe {
 }
 
 .figure-footer-link {
-	color: rgba(68, 68, 68, 0.55);
+	color: rgba(68, 68, 68, 0.85);
 	font-size: 0.8rem;
 	text-decoration: none;
 }
 
 .figure-footer-link:hover,
 .figure-footer-link:focus {
-	color: rgba(68, 68, 68, 0.9);
+	color: rgba(68, 68, 68, 1);
 	text-decoration: underline;
 }
 

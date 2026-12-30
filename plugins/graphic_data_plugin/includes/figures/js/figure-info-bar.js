@@ -1,4 +1,5 @@
-export const FIGURE_INFO_COLOR = 'rgba(68, 68, 68, 0.7)';
+// Dark enough to read on white and on light gray (at least 4.5:1).
+export const FIGURE_INFO_COLOR = 'rgba(68, 68, 68, 0.85)';
 export const FIGURE_INFO_TOOLTIP_CSS = `
         .figure-info-link-with-tooltip { position: relative; display: inline-flex; }
         .figure-info-link-with-tooltip .figure-info-tooltip {

@@ -154,6 +154,20 @@ export function isTouchscreen(){
         || (navigator.msMaxTouchPoints > 0);
 }
 
+/**
+ * Opens or closes a section of tiles on a phone, and tells screen readers which.
+ *
+ * @param {HTMLElement} body The section.
+ * @param {boolean}     open Whether it is to be open.
+ * @return {void}
+ */
+export function showSection(body, open) {
+	body.style.display = open ? 'block' : 'none';
+	body.parentElement
+		?.querySelector(`[data-target="${body.id}"]`)
+		?.setAttribute('aria-expanded', String(open));
+}
+
 //creates an accordion item w/custom IDs based on input
 /**
  * Creates and returns a fully structured Bootstrap accordion item with a header, button, and collapsible content.
@@ -201,7 +215,6 @@ export function createAccordionItem(
 	const accordionCollapse = document.createElement('div');
 	accordionCollapse.classList.add('accordion-collapse', 'collapse');
 	accordionCollapse.setAttribute('id', collapseId);
-	accordionCollapse.setAttribute('aria-labelledby', headerId);
 
 	// Create Accordion Collapse Body
 	const accordionCollapseBody = document.createElement('div');
@@ -906,8 +919,6 @@ export async function handleHashNavigation() {
 			const bodyEl =
 				targetLink.closest('[id^="accordion-body-"]');
 
-			bodyEl.style.display = 'block';
-
 			if (!bodyEl) {
 				// console.log(
 				// 	'expandAccordionForLink: No accordion body found.'
@@ -915,7 +926,8 @@ export async function handleHashNavigation() {
 
 				return;
 			}
-			
+
+			showSection(bodyEl, true);
 		}
 
 		function collectModalIds() {

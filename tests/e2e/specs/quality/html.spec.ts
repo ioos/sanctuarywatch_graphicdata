@@ -24,24 +24,16 @@ const HEADER: Known[] = [
     { bug: 'B60', message: /^A “charset” attribute on a “meta” element found after the first 1024 bytes/, at: /<meta charset/ },
     { bug: 'B60', message: /^Element “div” not allowed as child of element “span”/, at: /site-name-logo-header/ },
 ];
-const FOOTER: Known = { bug: 'B62', message: /^The heading “h6” .* skipping \d heading levels?/, at: /footer-column-title/ };
 const PUBLIC: Known[] = [
     ...HEADER,
-    { bug: 'B61', message: /^Element “p” not allowed as child of element “h4”/, at: /#033c73;'><p>/ },
     { bug: 'B61', message: /^CSS: “margin”: Parse Error/, at: /id="code-block" style="padding:0 ; margin 0"/ },
     { bug: 'B61', message: /^Stray end tag “body”/, at: /<\/html><\/body>/ },
-    FOOTER,
-    { bug: 'B62', message: /^The heading “h4” .* skipping 1 heading level/, at: /<h4 style='color:#033c73;'>/ }, // The front page.
-    { bug: 'B62', message: /^The heading “h4” .* skipping 1 heading level/, at: /modal-title1/ },
     { bug: 'B63', message: /^Element “style” not allowed as child of element “div”/, at: /<style>/ }, // The front page.
     { bug: 'B63', message: /^Element “style” not allowed as child of element “body”/, at: /<style>/ }, // About.
-    { bug: 'B64', message: /^The “aria-labelledby” attribute must not be specified on any “div”/, at: /class="modal-content"/ },
 ];
 const STANDALONE: Known[] = [];
 const SCENE: Known[] = [
     { bug: 'B63', message: /^Element “style” not allowed as child of element “section”/, at: /<style>/ }, // Sliders and galleries.
-    { bug: 'B64', message: /^The “aria-labelledby” attribute must not be specified on any “div”/, at: /class="modal-content"|accordion-collapse/ },
-    { bug: 'B64', message: /^Element “img” is missing one or more of the following attributes: “src”/, at: /<img alt=/ }, // Pictures of a gallery that aren't shown yet.
 ];
 /** What scripts write, before the browser repairs it. */
 const WRITTEN: Known[] = [];

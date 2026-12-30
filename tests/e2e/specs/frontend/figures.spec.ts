@@ -214,7 +214,7 @@ test('a carousel goes forward, back and to any image, and stops playing when use
     await expect(button('Pause automatic playback')).toBeVisible();
     await expect(shown).toHaveAttribute('aria-label', '2 of 3');
     await button('Go to image 1').click();
-    await expect(button('Start automatic playback')).toBeVisible();
+    await expect(button('Play automatically')).toBeVisible();
     await expect(shown).toHaveAttribute('aria-label', '1 of 3');
     await page.waitForTimeout(1_500);
     await expect(shown).toHaveAttribute('aria-label', '1 of 3');
@@ -235,7 +235,7 @@ test('a carousel goes forward, back and to any image, and stops playing when use
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await scene.open(url);
     await scene.openModal('Gallery');
-    await expect(button('Start automatic playback')).toBeVisible();
+    await expect(button('Play automatically')).toBeVisible();
     await page.waitForTimeout(1_500);
     await expect(shown).toHaveAttribute('aria-label', '1 of 3');
 });

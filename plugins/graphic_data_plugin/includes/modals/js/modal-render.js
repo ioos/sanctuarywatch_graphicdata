@@ -120,7 +120,7 @@ export function renderModal(key, obj, modal_obj){
                     </svg>
                     <span>Edit Modal</span>
                 `;
-                editLink.style.cssText = 'display: inline-flex; align-items: center; gap: 4px; color: rgba(68, 68, 68, 0.55); text-decoration: none; font-size: 0.8em; white-space: nowrap;';
+                editLink.style.cssText = 'display: inline-flex; align-items: center; gap: 4px; color: rgba(68, 68, 68, 0.85); text-decoration: none; font-size: 0.8em; white-space: nowrap;';
 
                 const editLinks = document.createElement('div');
                 editLinks.className = 'graphic-data-modal-edit-links';

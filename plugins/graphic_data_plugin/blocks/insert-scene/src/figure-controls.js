@@ -25,7 +25,7 @@ export function configureSceneFigureControls(host, closeModal) {
 			close.textContent = '× Close';
 			close.setAttribute('aria-label', 'Close modal');
 			close.style.cssText =
-				'border:0;padding:0;background:transparent;color:rgba(68,68,68,.55);font-size:.8em;cursor:pointer;';
+				'border:0;padding:0;background:transparent;color:rgba(68,68,68,.85);font-size:.8em;cursor:pointer;';
 			close.addEventListener('click', closeModal);
 			originalClose.replaceWith(close);
 		}

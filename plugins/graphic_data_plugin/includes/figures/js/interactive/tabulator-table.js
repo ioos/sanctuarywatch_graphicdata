@@ -617,6 +617,31 @@ function resolveDataUrl(spec, figureId) {
 }
 
 /**
+ * Completes the roles that Tabulator gives its elements, so that screen readers
+ * and accessibility checks find only rows and cells inside the grid.
+ *
+ * The scrolling part can take the focus and has no role, and the bar with the
+ * page buttons is inside the grid without being a row of it.
+ *
+ * @param {HTMLElement} tableElement The element that Tabulator was built in.
+ */
+function correctTableRoles(tableElement) {
+	const setRole = (selector, role) =>
+		tableElement
+			.querySelectorAll(selector)
+			.forEach((element) => element.setAttribute('role', role));
+
+	setRole('.tabulator-tableholder', 'rowgroup');
+	setRole('.tabulator-tableholder > .tabulator-table', 'presentation');
+	// The rows are inside the grid already.
+	tableElement.removeAttribute('aria-owns');
+
+	setRole('.tabulator-footer', 'rowgroup');
+	setRole('.tabulator-footer-contents', 'row');
+	setRole('.tabulator-footer-contents > *', 'gridcell');
+}
+
+/**
  * Renders a table spec into an element.
  *
  * @param {HTMLElement|string} target             Element, or the ID of the element, to render into.
@@ -698,6 +723,12 @@ export async function mountTabulatorTable(target, spec, options = {}) {
 	}
 	if (spec.table?.narrow === 'collapse') {
 		tabulatorOptions.responsiveLayout = 'collapse';
+		// The folded columns are inside the row, without a role of their own.
+		tabulatorOptions.rowFormatter = (row) =>
+			row
+				.getElement()
+				.querySelector('.tabulator-responsive-collapse')
+				?.setAttribute('role', 'gridcell');
 	}
 
 	const table = new Tabulator(tableElement, tabulatorOptions);
@@ -705,6 +736,7 @@ export async function mountTabulatorTable(target, spec, options = {}) {
 	await new Promise((resolve) => {
 		table.on('tableBuilt', resolve);
 	});
+	correctTableRoles(tableElement);
 
 	if (downloadButton) {
 		const fileName = `figure-${options.figureId || spec.figureId || 'table'}.csv`;

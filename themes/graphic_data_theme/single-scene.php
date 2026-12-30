@@ -56,13 +56,13 @@ get_header();
 $graphic_data_instance = get_post_meta( $graphic_data_post_id, 'scene_location', true );
 ?>
 
-  <div class="modal" id="mobileModal" style="z-index: 9999; background-color: rgba(0,0,0,0.8);">
+  <div class="modal" id="mobileModal" role="dialog" aria-modal="true" aria-labelledby="modal-title1" style="z-index: 9999; background-color: rgba(0,0,0,0.8);">
   <div class="modal-dialog modal-lg" style="z-index: 9999;margin-top: 5%; max-width: 95%;/* margin-right: 10%; */">
 	<div class="modal-content" >
 
 	<div class="modal-header">
-		<h4 id = "modal-title1" class="modal-title"> Full Scene Image</h4>
-		<button id="close1" type="button" class="btn-close" data-bs-dismiss="modal"></button>
+		<h2 id="modal-title1" class="modal-title h4"> Full Scene Image</h2>
+		<button id="close1" type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
 	  </div>
 
 	  <!-- Modal body -->
@@ -75,14 +75,14 @@ $graphic_data_instance = get_post_meta( $graphic_data_post_id, 'scene_location',
 </div>
 
 <!-- <body class="p-3 m-0 border-0 bd-example m-0 border-0"> -->
-<div class="modal" id="myModal" style="z-index: 9999; background-color: rgba(0,0,0,0.8);">
+<div class="modal" id="myModal" role="dialog" aria-modal="true" aria-labelledby="modal-title" style="z-index: 9999; background-color: rgba(0,0,0,0.8);">
   <div class="modal-dialog modal-lg" style="z-index: 9999; margin: 5% auto; ">
-	<div class="modal-content" aria-labelledby="modal-title">
+	<div class="modal-content">
 
 	  <!-- Modal Header -->
 	  <div class="modal-header">
-		<h4 id = "modal-title" class="modal-title"></h4>
-		<button id="close" type="button" class="btn-close" data-bs-dismiss="modal"></button>
+		<h2 id="modal-title" class="modal-title h4"></h2>
+		<button id="close" type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
 	  </div>
 
 	  <!-- Modal body -->

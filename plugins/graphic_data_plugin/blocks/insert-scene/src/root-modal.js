@@ -150,7 +150,10 @@ export function openSceneModal(child, config, onClose) {
 	const doc = document;
 	const controller = new AbortController();
 	const id = `scene-root-modal-${++nextInstance}`;
+	/** @type {*} */
 	const previousFocus = doc.activeElement;
+	// The scene is in an iframe, where a tile or link was used.
+	const previousFocusInScene = previousFocus?.contentDocument?.activeElement;
 	const dialog = doc.createElement('dialog');
 	dialog.className = 'graphic-data-scene-root-modal';
 	dialog.setAttribute('aria-labelledby', `${id}-title`);
@@ -197,6 +200,7 @@ export function openSceneModal(child, config, onClose) {
 		}
 		if (previousFocus?.isConnected) {
 			previousFocus.focus();
+			previousFocusInScene?.focus({ preventScroll: true });
 		}
 		onClose();
 	};

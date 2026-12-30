@@ -6,7 +6,7 @@ import {
     sceneData, setSceneData,
     getSceneData, deviceDetector,
     isMobile, isTouchscreen, slugify, decodeHtmlEntities, modalTitleSlug, debounce, hexToRgba,
-    getMobileLayer, removeOuterDiv, createAccordionItem, handleHashNavigation
+    getMobileLayer, removeOuterDiv, createAccordionItem, showSection, handleHashNavigation
 } from '@graphic-data/scene-shared';
 import { renderModal } from '@graphic-data/modal-render';
 import { modalClosed, modalOpened, watchModalHistory } from '../../modals/js/modal-history.js';
@@ -334,24 +334,28 @@ export function mobileHelper(svgElement, iconsArr, mobile_icons) {
             const accordionWrapper = document.createElement("div");
             accordionWrapper.classList.add("accordion-group");
 
-            const header = document.createElement("div");
-            header.classList.add("accordion-header");
-            header.textContent = decodeHtmlEntities(sectionTitle);
-            header.style.cursor = "pointer";
-            header.style.padding = "12px";
-            header.style.marginRight = "7px";
-            header.style.marginLeft = "7px";
+            const heading = document.createElement("h2");
+            heading.classList.add("accordion-header");
+            heading.style.cssText = "margin: 0 7px 16px; line-height: 1.5;";
+
+            const header = document.createElement("button");
+            header.type = "button";
+            header.className = "gd-scene-section";
+            header.style.cssText = "display: block; width: 100%; border: 0; padding: 12px;";
             header.style.backgroundColor = sectionColor; 
             header.style.fontWeight = "bold";
+            // Large text stays readable on more of the colors an editor can choose.
+            header.style.fontSize = "1.2rem";
             header.style.color = textColor;
-            //header.style.border = "1px solid #ccc";
             header.style.borderRadius = "10px";
-            header.style.marginBottom = "16px";
             header.style.textAlign = "center";
-            header.innerHTML = `${sectionTitle} <i class="fas fa-chevron-down" style="float: right; padding-right: 12px; padding-top: 5px;"></i>`;
+            header.innerHTML = `${sectionTitle} <i class="fas fa-chevron-down" aria-hidden="true" style="float: right; padding-right: 12px; padding-top: 5px;"></i>`;
             header.setAttribute("data-target", `accordion-body-${groupIndex}`);
+            header.setAttribute("aria-controls", `accordion-body-${groupIndex}`);
+            header.setAttribute("aria-expanded", "false");
 
-            accordionWrapper.appendChild(header);
+            heading.appendChild(header);
+            accordionWrapper.appendChild(heading);
 
             const body = document.createElement("div");
             body.classList.add("accordion-body");
@@ -465,7 +469,7 @@ export function mobileHelper(svgElement, iconsArr, mobile_icons) {
                                 svgClone.setAttribute('viewBox', `${bbox.x} ${bbox.y} ${bbox.width} ${bbox.height}`);
                                 renderedIcons++;
                                 if (renderedIcons === iconIds.length) {
-                                    body.style.display = "none"; // only hide once ALL icons are done
+                                    showSection(body, false); // only hide once ALL icons are done
                                 } 
                             });
 
@@ -483,9 +487,7 @@ export function mobileHelper(svgElement, iconsArr, mobile_icons) {
             outer_cont.style.maxWidth = "95%";
 
             header.addEventListener("click", () => {
-                const current = document.getElementById(header.getAttribute("data-target"));
-                const isVisible = current.style.display === "block";
-                current.style.display = isVisible ? "none" : "block";
+                showSection(body, body.style.display !== "block");
             });
         });
     }
@@ -1757,7 +1759,8 @@ function sectioned_list() {
 	for (let i = 0; i < sections.length; i++) {
 		const sect = document.createElement('div');
 
-		const heading = document.createElement('h5');
+		const heading = document.createElement('h2');
+		heading.classList.add('h5');
 		heading.setAttribute('id', `heading${i}`);
 		if (
 			sections[i] != 'None' &&
@@ -1803,7 +1806,9 @@ function sectioned_list() {
 			//use the section above in here to put it back the way it was before.
 		}
 
-		sect.appendChild(heading);
+		if (heading.innerHTML) {
+			sect.appendChild(heading);
+		}
 
 		const tocCollapse = document.createElement('div');
 
@@ -1923,7 +1928,6 @@ function toc_sections() {
             let tocCollapse = document.createElement("div");
             tocCollapse.setAttribute("id", `toccollapse${i}`);
             tocCollapse.classList.add("accordion-collapse", "collapse");
-            tocCollapse.setAttribute("aria-labelledby", `heading${i}`);
 
             let tocbody = document.createElement("div");
             tocbody.classList.add("accordion-body");
@@ -2256,6 +2260,30 @@ function installModalClosing() {
 }
 
 /**
+ * Lets keyboards and screen readers use a tile of a phone, as a tap does.
+ *
+ * @param {*}      tile The tile, which already reacts to a click.
+ * @param {string} role "button" if it opens a modal, "link" if it leads to a page.
+ * @return {void}
+ */
+function makeTileOperable(tile, role) {
+	tile.classList.add('gd-scene-tile');
+	tile.setAttribute('role', role);
+	tile.tabIndex = 0;
+	// The caption is its name. The drawing can have the title in it too.
+	tile.querySelector('svg')?.setAttribute('aria-hidden', 'true');
+	// Assigned, not added: this can run again for the same tile.
+	tile.onkeydown = (event) => {
+		if (event.key === 'Enter' || (role === 'button' && event.key === ' ')) {
+			event.preventDefault();
+			if (!event.repeat) {
+				tile.click();
+			}
+		}
+	};
+}
+
+/**
  * Generates and handles modal windows or external URL redirects when SVG elements are clicked.
  *
  * This function adds click event listeners to SVG elements (identified by `g[id="key"]`) from `childObj`.
@@ -2287,6 +2315,9 @@ function add_modal(){
         if (childObj[key]['modal']){
             const opener = isMobile() ? document.querySelector(`#${keySlugified}-container`) : elem;
             opener.addEventListener('click', () => openModal(key));
+			if (isMobile()) {
+				makeTileOperable(opener, 'button');
+			}
         } else {
             elem.addEventListener('click', function(event) {   
                 if (!window.location.href.includes('post.php')) { 
@@ -2296,6 +2327,7 @@ function add_modal(){
             });
             if (isMobile()){
                 let itemContainer = document.querySelector(`#${keySlugified}-container`);
+				makeTileOperable(itemContainer, 'link');
                 itemContainer.addEventListener('click', function() {
                     if (!window.location.href.includes('post.php')) {
                         let link =  childObj[key]['external_url'];

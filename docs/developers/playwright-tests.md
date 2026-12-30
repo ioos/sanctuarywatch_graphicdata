@@ -20,7 +20,7 @@ Every end-to-end test of the plugin and theme, by subject, and when each one run
 
 [Playwright](https://playwright.dev/) is a tool that uses a browser the way a person does: it opens pages, clicks, types and looks at the result. Here it does that on a real WordPress site with the plugin, the theme and the tutorial content. In every test, a JavaScript error, a failed request or a PHP error on a page counts as a failure too.
 
-At the end of December 2026 there are 562 tests in 70 files, in [`tests/e2e/specs/`](https://github.com/ioos/sanctuarywatch_graphicdata/tree/main/tests/e2e/specs).
+At the end of December 2026 there are 568 tests in 70 files, in [`tests/e2e/specs/`](https://github.com/ioos/sanctuarywatch_graphicdata/tree/main/tests/e2e/specs).
 
 ## When they run
 
@@ -33,7 +33,7 @@ At the end of December 2026 there are 562 tests in 70 files, in [`tests/e2e/spec
 | **[Modals](#modals) and [figures](#figures-as-visitors-use-them) of the public site** | With saved copies of Plotly, map tiles and other outside files | Also with the real ones from the internet, as a computer |
 | **Tests marked "At night"** | One piece of tutorial content of each kind | All of it: every figure, modal and edit screen |
 
-By day that makes 800 tests, as the 119 of the public site run three times. At night it is about 3,100.
+By day that makes 818 tests, as the 125 of the public site run three times. At night it is about 3,100.
 
 Starting the workflow by hand runs the nightly version.
 
@@ -41,7 +41,7 @@ Starting the workflow by hand runs the nightly version.
 
 | Subject | Tests, December 2026 | What the night adds |
 |:--|--:|:--|
-| [The public site](#public) | 119 | With more versions of PHP and WordPress; in Safari's engine and Firefox, on a touchscreen computer and as a current iPad; figures and modals with the real internet too |
+| [The public site](#public) | 125 | With more versions of PHP and WordPress; in Safari's engine and Firefox, on a touchscreen computer and as a current iPad; figures and modals with the real internet too |
 | [Edit forms and settings](#forms) | 175 | With more versions of PHP and WordPress |
 | [Making and changing figures](#figures) | 56 | With more versions of PHP and WordPress; every modal and figure |
 | [Blocks in the editor](#blocks) | 15 | With more versions of PHP and WordPress |
@@ -218,20 +218,26 @@ What a visitor who isn't signed in sees and does, on each kind of device. Folder
 - the address of a section of the page stays as it is
 - two scenes in a page share its history
 - Back closes the full scene on phones *(phones only)*
+- tiles of a scene open with the keyboard *(phones only)*
 - sections of a scene stay open on a phone held sideways *(phones only)*
 - a section stays open when a phone is turned *(phones only)*
 
 ### Accessibility
 {: .no_toc }
 
-`frontend/accessibility.spec.ts`. The tool [axe](https://github.com/dequelabs/axe-core) looks for problems for people who use a screen reader or a keyboard, or have poor eyesight. New serious problems fail the test; known ones are on a list in it.
+`frontend/accessibility.spec.ts`. The tool [axe](https://github.com/dequelabs/axe-core) looks for problems for people who use a screen reader or a keyboard, or have poor eyesight. Serious problems fail the test.
 
 - front page, About and a page
 - a scene with a list
 - a scene with a sectioned list
 - a scene with an accordion
 - an open modal with each kind of figure
-- the button that closes a modal has a name
+- a modal is a dialog with a name, and so is its X
+- a table with pages, and one that folds columns away
+- sections on a phone open with the keyboard *(phones only)*
+- tiles on a phone open with the keyboard: a list *(phones only)*
+- tiles on a phone open with the keyboard: sections *(phones only)*
+- sections and tiles on a phone get an outline from the keyboard, not from a tap *(phones only)*
 
 ### Every public page and link
 {: .no_toc }

@@ -386,13 +386,13 @@ async function renderScene(
 		${mode === 'desktop' ? '#title-container .row{flex-wrap:nowrap;} #title-container .col-md-10{width:83.333%;} #title-container .col-md-2{width:16.667%;}' : ''}`;
 	doc.head.appendChild(style);
 	doc.body.innerHTML = `
-		<div id="myModal" class="modal"><div class="modal-dialog modal-lg"><div class="modal-content">
+		<div id="myModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><div class="modal-dialog modal-lg"><div class="modal-content">
 			<div class="modal-header"><h2 id="modal-title" class="modal-title"></h2><button id="close" type="button" class="btn-close" aria-label="Close"></button></div>
 			<div class="modal-body"><div class="row"><div id="tagline-container"></div><div id="accordion-container"></div></div>
 			<ul id="myTab" class="nav nav-tabs" role="tablist"></ul><div id="myTabContent" class="tab-content"></div></div>
 		</div></div></div>
-		<div id="mobileModal" class="modal"><div class="modal-dialog modal-lg"><div class="modal-content">
-			<div class="modal-header"><h2 class="modal-title">Full Scene Image</h2><button id="close1" type="button" class="btn-close" aria-label="Close"></button></div><div class="modal-body"></div>
+		<div id="mobileModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title1"><div class="modal-dialog modal-lg"><div class="modal-content">
+			<div class="modal-header"><h2 id="modal-title1" class="modal-title">Full Scene Image</h2><button id="close1" type="button" class="btn-close" aria-label="Close"></button></div><div class="modal-body"></div>
 		</div></div></div>
 		<div id="entire_thing"><div id="title-container"></div><div id="mobile-view-image"></div>
 			<div id="scene-fluid" class="container-fluid"><div id="scene-row" class="row">

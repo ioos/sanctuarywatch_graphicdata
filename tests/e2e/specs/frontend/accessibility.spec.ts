@@ -6,26 +6,11 @@ import { test, expect } from '../../fixtures/playground';
  * Accessibility (QA-01): axe looks for problems that keep people with a screen
  * reader, a keyboard or poor eyesight from using a page.
  *
- * What it finds is attached to the test in full. Only *serious* and *critical*
- * problems that are not in KNOWN fail it. KNOWN is the state of 24 Dec 2026:
- * take a rule out once it is solved.
+ * What it finds is attached to the test in full; only *serious* and *critical*
+ * problems fail it. A problem that can't be solved yet goes in KNOWN, by the
+ * name of the page, with the number of its bug.
  */
-const CONTRAST = 'color-contrast'; // Links, the number and Share button of a figure, and headings of sections on phones.
-const MODAL = [CONTRAST, 'button-name', 'listitem']; // The X has no name (B56); the list of topics on phones is no list.
-const KNOWN: Record<string, string[]> = {
-	'the About page': [CONTRAST],
-	'a scene with a list': [CONTRAST],
-	'a scene with a sectioned list': [CONTRAST],
-	'a scene with an accordion': [CONTRAST],
-	'the modal Image': MODAL,
-	'the modal Video': MODAL,
-	'the modal Interactive-Bar-Chart': MODAL,
-	'the modal Code-Block': MODAL,
-	'the modal Table': [...MODAL, 'aria-required-children'],
-	'the modal Map': MODAL,
-	'the modal Slider': MODAL,
-	'the modal Gallery': [...MODAL, 'label-content-name-mismatch'],
-};
+const KNOWN: Record<string, string[]> = {};
 
 async function scan(page: Page, name: string, testInfo: TestInfo): Promise<void> {
 	// Drawings with their own colours, such as charts, and pages of other sites are not ours to judge.
@@ -63,9 +48,89 @@ test('an open modal with each kind of figure', async ({ scene, tutorial }, testI
 	}
 });
 
-test('the button that closes a modal has a name', async ({ scene, tutorial }) => {
-	test.fail(true, 'B56: a screen reader says only "button"');
+test('a modal is a dialog with a name, and so is its X', async ({ scene, tutorial }) => {
 	await scene.open((await tutorial('scene', 7)).url);
 	await scene.openModal('Image');
-	await expect(scene.modal.locator('#close')).toHaveAccessibleName(/close/i, { timeout: 3_000 });
+	await expect(scene.modal).toHaveRole('dialog');
+	await expect(scene.modal).toHaveAccessibleName('Image');
+	await expect(scene.modal.locator('#close')).toHaveAccessibleName('Close');
+});
+
+test('a table with pages, and one that folds columns away', async ({ scene, tutorial, php }, testInfo) => {
+	const { id } = await tutorial('figure', 300);
+	const { url } = await tutorial('scene', 7);
+	for (const [name, table] of [['a table with pages', "'pageSize' => 2"], ['a table that folds', "'narrow' => 'collapse'"]] as const) {
+		await php(`
+			$spec = json_decode(get_post_meta(${id}, 'figure_interactive_args_rendered', true), true);
+			$spec['table'] = array_merge($spec['table'], array(${table}));
+			update_post_meta(${id}, 'figure_interactive_args_rendered', wp_slash(wp_json_encode($spec)));
+			return null;`);
+		await scene.open(url);
+		await scene.openModal('Table');
+		await expect(scene.pane.getByRole('grid').getByRole('row').nth(1)).toBeVisible();
+		await scan(scene.page, name, testInfo);
+	}
+});
+
+test('sections on a phone open with the keyboard', async ({ scene, tutorial }, testInfo) => {
+	test.skip(testInfo.project.name !== 'phone', 'Only phones have tiles.');
+	const { url } = await tutorial('scene', 10);
+	await scene.open(url);
+	const { page } = scene;
+	const section = page.getByRole('heading', { name: 'First Section' }).getByRole('button');
+	await expect(section).toHaveAttribute('aria-expanded', 'false');
+	await expect(scene.icon('Image')).toBeHidden();
+	await section.press('Enter');
+	await expect(section).toHaveAttribute('aria-expanded', 'true');
+	await expect(scene.icon('Image')).toBeVisible();
+	await scan(page, 'a scene with an open section', testInfo);
+	await section.press('Space');
+	await expect(section).toHaveAttribute('aria-expanded', 'false');
+	await expect(scene.icon('Image')).toBeHidden();
+	await expect(page.getByRole('button', { name: 'Second Section' })).toHaveAttribute('aria-expanded', 'false');
+});
+
+for (const [toc, id] of [['a list', 7], ['sections', 10]] as const) {
+	test(`tiles on a phone open with the keyboard: ${toc}`, async ({ scene, tutorial }, testInfo) => {
+		test.skip(testInfo.project.name !== 'phone', 'Only phones have tiles.');
+		await scene.open((await tutorial('scene', id)).url);
+		const { page } = scene;
+		await scene.showTile('Image');
+		const tile = page.getByRole('button', { name: 'Image', exact: true });
+		await expect(tile).toHaveAttribute('id', 'image-container');
+		for (const key of ['Enter', 'Space']) {
+			await tile.press(key);
+			await scene.expectModal('Image');
+			await page.keyboard.press('Escape');
+			await expect(scene.modal).toBeHidden();
+			await expect(tile).toBeFocused();
+		}
+		// The Tab key goes from one tile to the next.
+		await page.keyboard.press('Tab');
+		await expect(page.locator('.gd-scene-tile:focus')).toHaveCount(1);
+		await expect(tile).not.toBeFocused();
+
+		const link = page.getByRole('link', { name: 'Page', exact: true });
+		const before = page.url();
+		await link.press('Enter');
+		await expect(page).not.toHaveURL(before);
+	});
+}
+
+test('sections and tiles on a phone get an outline from the keyboard, not from a tap', async ({ scene, tutorial }, testInfo) => {
+	test.skip(testInfo.project.name !== 'phone', 'Only phones have tiles.');
+	await scene.open((await tutorial('scene', 10)).url);
+	const section = scene.page.getByRole('button', { name: 'First Section' });
+	const tile = scene.icon('Image');
+	await scene.showTile('Image');
+	await section.tap();
+	await expect(tile).toBeHidden();
+	await expect(section).toHaveCSS('outline-style', 'none');
+	await section.tap();
+	await tile.tap();
+	await scene.expectModal('Image');
+	await scene.close();
+	await expect(tile).toHaveCSS('outline-style', 'none');
+	await section.press('Enter');
+	await expect(section).toHaveCSS('outline-style', 'solid');
 });

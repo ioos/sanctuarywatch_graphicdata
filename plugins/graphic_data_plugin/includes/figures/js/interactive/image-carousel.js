@@ -209,7 +209,6 @@ export async function mountImageCarousel(
 		const img = doc.createElement('img');
 		img.alt = slide.alt || '';
 		img.decoding = 'async';
-		el.append(img);
 		if (slide.text) {
 			const text = doc.createElement('div');
 			text.className = 'gd-text';
@@ -254,6 +253,8 @@ export async function mountImageCarousel(
 					img.sizes = '(max-width: 2048px) 100vw, 2048px';
 				}
 				img.src = spec.slides[i].src;
+				// Only now: an image without a source is not valid HTML.
+				slides[i].el.prepend(img);
 				if (img.complete) {
 					done();
 				}
@@ -296,7 +297,7 @@ export async function mountImageCarousel(
 		play.textContent = playing ? 'Pause' : 'Play';
 		play.setAttribute(
 			'aria-label',
-			playing ? 'Pause automatic playback' : 'Start automatic playback'
+			playing ? 'Pause automatic playback' : 'Play automatically'
 		);
 		status.setAttribute('aria-live', playing ? 'off' : 'polite');
 		status.textContent =

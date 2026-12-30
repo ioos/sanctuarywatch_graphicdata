@@ -727,7 +727,7 @@ export async function renderTabInfo(tabContentElement, tabContentContainer, info
 
         embedLink.href = '#';
         embedLink.textContent = '</> Embed Figure & Context';
-        embedLink.style.color = 'rgba(68, 68, 68, 0.55)';
+        embedLink.style.color = FIGURE_INFO_COLOR;
         embedLink.style.textDecoration = 'none';
         embedLink.style.fontSize = '0.8em';
         embedLink.style.marginRight = '0.8em';
@@ -782,7 +782,7 @@ export async function renderTabInfo(tabContentElement, tabContentContainer, info
 
         embedLinkFigureOnly.href = '#';
         embedLinkFigureOnly.textContent = '</> Embed Figure Only';
-        embedLinkFigureOnly.style.color = 'rgba(68, 68, 68, 0.55)';
+        embedLinkFigureOnly.style.color = FIGURE_INFO_COLOR;
         embedLinkFigureOnly.style.textDecoration = 'none';
         embedLinkFigureOnly.style.fontSize = '0.8em';
         embedLinkFigureOnly.style.marginRight = '0.8em';
@@ -839,7 +839,7 @@ export async function renderTabInfo(tabContentElement, tabContentContainer, info
         const shareLink = document.createElement("a");
 
         shareLink.href = "#";
-        shareLink.style.color = "rgba(68, 68, 68, 0.55)";
+        shareLink.style.color = FIGURE_INFO_COLOR;
         shareLink.style.textDecoration = "none";
         shareLink.style.fontSize = "0.8em";
         shareLink.style.display = "inline-flex";

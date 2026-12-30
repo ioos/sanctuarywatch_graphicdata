@@ -168,6 +168,20 @@ test('Back closes the full scene on phones', async ({ visitorPage: page, php, tu
 	await expect(page).toHaveURL(/\/about\/$/);
 });
 
+test('tiles of a scene open with the keyboard', async ({ visitorPage: page, php, tutorial }, testInfo) => {
+	test.skip(testInfo.project.name !== 'phone', 'Only phones have tiles.');
+	await page.goto(await pageWith(php, sceneBlock((await tutorial('scene', 10)).id)));
+	const frame = page.frameLocator('.graphic-data-frontend-scene iframe');
+	const tile = frame.getByRole('button', { name: 'Image', exact: true });
+	await expect(tile).toBeHidden();
+	await frame.getByRole('button', { name: 'First Section' }).press('Enter');
+	await tile.press('Enter');
+	await expectModal(page, 'Image');
+	await page.keyboard.press('Escape');
+	await expect(dialog(page)).toHaveCount(0);
+	await expect(tile).toBeFocused();
+});
+
 test('sections of a scene stay open on a phone held sideways', async ({ visitorPage: page, php, tutorial }, testInfo) => {
 	test.skip(testInfo.project.name !== 'phone', 'Only phones have tiles.');
 	const { width, height } = page.viewportSize()!;
@@ -178,7 +192,7 @@ test('sections of a scene stay open on a phone held sideways', async ({ visitorP
 		// Opening a section makes the iframe taller than it is wide. The scene once
 		// took that for a turned phone, and drew its tiles again with all sections closed.
 		for (const [section, title] of [['First Section', 'Image'], ['Second Section', 'Slider']]) {
-			await frame.locator('.accordion-header[data-target]', { hasText: section }).tap();
+			await frame.locator('.accordion-header > button[data-target]', { hasText: section }).tap();
 			await openModal(page, title);
 			await page.goBack();
 			await expect(dialog(page)).toHaveCount(0);
@@ -192,7 +206,7 @@ test('a section stays open when a phone is turned', async ({ visitorPage: page, 
 	const { width, height } = page.viewportSize()!;
 	await page.goto(await pageWith(php, sceneBlock((await tutorial('scene', 10)).id)));
 	const frame = page.frameLocator('.graphic-data-frontend-scene iframe');
-	await frame.locator('.accordion-header[data-target]', { hasText: 'First Section' }).tap();
+	await frame.locator('.accordion-header > button[data-target]', { hasText: 'First Section' }).tap();
 	for (const size of [{ width: height, height: width }, { width, height }]) {
 		await page.setViewportSize(size);
 		await openModal(page, 'Image');
