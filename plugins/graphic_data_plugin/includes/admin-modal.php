@@ -94,19 +94,6 @@ class Graphic_Data_Modal {
 		$function_utilities = new Graphic_Data_Utility();
 		$locations = $function_utilities->return_all_instances();
 
-		$transient_fields_exist = false;
-
-		// Get current user ID.
-		$user_id = get_current_user_id();
-
-		// Check if transient exists for this user.
-		$transient_name = "modal_error_all_fields_user_{$user_id}";
-		$transient_fields = get_transient( $transient_name );
-
-		if ( false !== $transient_fields ) {
-			$transient_fields_exist = true;
-		}
-
 		$scene_titles = [];
 		$modal_icons = [];
 		$icon_page_out = [];
@@ -115,37 +102,16 @@ class Graphic_Data_Modal {
 		// used by both scene and icon dropdowns.
 		if ( array_key_exists( 'post', $_GET ) ) {
 			$modal_id = intval( $_GET['post'] );
-			$scene_id = intval( get_post_meta( $modal_id, 'modal_scene', true ) );
-			$scene_titles = $function_utilities->return_scene_titles( $scene_id, $modal_id );
-			if ( $transient_fields_exist ) {
-				$scene_titles = $function_utilities->return_scene_titles( $transient_fields['modal_scene'], $modal_id );
-			} else {
-				$scene_titles = $function_utilities->return_scene_titles( $scene_id, $modal_id );
-			}
+			// After a refused save, the lists belong to what was entered.
+			$entered  = Graphic_Data_Refused_Save::get_fields( 'modal', $modal_id );
+			$location = $entered['modal_location'] ?? get_post_meta( $modal_id, 'modal_location', true );
+			$scene_id = intval( $entered['modal_scene'] ?? get_post_meta( $modal_id, 'modal_scene', true ) );
 
-			if ( $transient_fields_exist ) {
-				$modal_icons = $function_utilities->return_icons( $transient_fields['modal_scene'] );
-			} else {
-				$modal_icons = $function_utilities->return_icons( $scene_id );
-			}
-
-			if ( $transient_fields_exist ) {
-				$icon_scene_out = $function_utilities->return_scenes_except_current( $transient_fields['modal_scene'] );
-			} else {
-				$icon_scene_out = $function_utilities->return_scenes_except_current( $scene_id );
-			}
-
-			if ( $transient_fields_exist ) {
-				$icon_page_out = $function_utilities->return_pages( $transient_fields['modal_scene'] );
-			} else {
-				$icon_page_out = $function_utilities->return_pages( $scene_id );
-			}
-
-			if ( $transient_fields_exist ) {
-				$modal_section = $function_utilities->return_modal_sections( $transient_fields['modal_scene'] );
-			} else {
-				$modal_section = $function_utilities->return_modal_sections( $scene_id );
-			}
+			$scene_titles   = $function_utilities->return_scene_titles( $location );
+			$modal_icons    = $function_utilities->return_icons( $scene_id );
+			$icon_scene_out = $function_utilities->return_scenes_except_current( $scene_id );
+			$icon_page_out  = $function_utilities->return_pages( $scene_id );
+			$modal_section  = $function_utilities->return_modal_sections( $scene_id );
 		}
 
 		$fields = array(

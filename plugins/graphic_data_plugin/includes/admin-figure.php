@@ -529,19 +529,6 @@ class Graphic_Data_Figure {
 		// Only administrators may edit the raw HTML/JS code field; everyone else sees it grayed out and read-only.
 		$user_can_edit_figure_code = current_user_can( 'manage_options' );
 
-		$transient_fields_exist = false;
-
-		// Get current user ID.
-		$user_id = get_current_user_id();
-
-		// Check if transient exists for this user.
-		$transient_name = "figure_error_all_fields_user_{$user_id}";
-		$transient_fields = get_transient( $transient_name );
-
-		if ( false !== $transient_fields ) {
-			$transient_fields_exist = true;
-		}
-
 		$scene_titles = [];
 		$modal_icons = [];
 		$modal_tabs = [];
@@ -549,27 +536,12 @@ class Graphic_Data_Figure {
 		// used by both scene and icon dropdowns.
 		if ( array_key_exists( 'post', $_GET ) ) {
 			$figure_id = intval( $_GET['post'] );
-			$location = get_post_meta( $figure_id, 'location', true );
-			if ( $transient_fields_exist ) {
-				$scene_titles = $function_utilities->return_scenes_figure( $transient_fields['location'] );
-			} else {
-				$scene_titles = $function_utilities->return_scenes_figure( $location );
-			}
+			// After a refused save, the lists belong to what was entered.
+			$entered = Graphic_Data_Refused_Save::get_fields( 'figure', $figure_id );
 
-			$scene_id = get_post_meta( $figure_id, 'figure_scene', true );
-			if ( $transient_fields_exist ) {
-				$modal_icons = $function_utilities->return_figure_icons( $transient_fields['figure_scene'] );
-			} else {
-				$modal_icons = $function_utilities->return_figure_icons( $scene_id );
-			}
-
-			$modal_id = get_post_meta( $figure_id, 'figure_modal', true );
-
-			if ( $transient_fields_exist ) {
-				$modal_tabs = $function_utilities->return_modal_tabs( $transient_fields['figure_modal'] );
-			} else {
-				$modal_tabs = $function_utilities->return_modal_tabs( $modal_id );
-			}
+			$scene_titles = $function_utilities->return_scenes_figure( $entered['location'] ?? get_post_meta( $figure_id, 'location', true ) );
+			$modal_icons  = $function_utilities->return_figure_icons( $entered['figure_scene'] ?? get_post_meta( $figure_id, 'figure_scene', true ) );
+			$modal_tabs   = $function_utilities->return_modal_tabs( $entered['figure_modal'] ?? get_post_meta( $figure_id, 'figure_modal', true ) );
 		}
 
 		$fields[] = array(

@@ -183,13 +183,13 @@ export function formSuite(spec: FormSpec): void {
         }
 
         if (!spec.noTitle) {
-            test('a refused save leaves the title alone', async ({ adminPage: page, php, tutorial }) => {
-                test.fail(true, 'B19: the new title is stored, though the save is refused');
+            test('a refused save leaves the title alone, and still shows the new one (B19)', async ({ adminPage: page, php, tutorial }) => {
                 const { form, setup, id } = await start(page, php, tutorial);
                 const title = await storedTitle(php, id);
                 await form.setAll({ ...spec.refusal(setup), post_title: 'Another title' });
                 expect((await form.save()).saved).toBe(false);
                 expect(await storedTitle(php, id)).toBe(title);
+                expect(await form.control('post_title').inputValue()).toBe('Another title');
             });
         }
 
@@ -201,14 +201,12 @@ export function formSuite(spec: FormSpec): void {
             await expect.poll(() => form.values(Object.keys(entered)), { timeout: 5_000 }).toEqual(entered);
         };
         if (spec.image) {
-            test('a chosen image is still there after a refused save', async ({ adminPage: page, php, tutorial }) => {
-                test.fail(true, 'B17: the image that was chosen is replaced by the stored one');
+            test('a chosen image is still there after a refused save (B17)', async ({ adminPage: page, php, tutorial }) => {
                 await refused(page, php, tutorial, spec.image!);
             });
         }
         if (spec.richText) {
-            test('formatted text is still formatted after a refused save', async ({ adminPage: page, php, tutorial }) => {
-                test.fail(true, 'B18: bold, links and paragraphs are taken out of the text');
+            test('formatted text is still formatted after a refused save (B18)', async ({ adminPage: page, php, tutorial }) => {
                 await refused(page, php, tutorial, () => ({ [spec.richText!]: richText('Text') }));
             });
         }
@@ -217,25 +215,19 @@ export function formSuite(spec: FormSpec): void {
             test(`${errors.length ? 'refused' : warnings.length ? 'saved with a warning' : 'saved'}: ${what}`, async ({ adminPage: page, php, tutorial }) => {
                 if (knownBug) test.fail(true, knownBug);
                 const { form, setup, id } = await start(page, php, tutorial, open);
-                const fields = await fieldsOf(php, type);
-                const stored = await storedFields(php, id);
+                const stored = [await storedFields(php, id), await storedTitle(php, id)];
+                const opened = await form.values();
                 await form.setAll(change(setup));
-                // Images and formatted text: see the tests above.
-                const held = async () => {
-                    const values = await form.values();
-                    for (const field of fields) if (errors.length && ['image', 'editor'].includes(field.type)) delete values[field.name];
-                    return values;
-                };
-                const entered = { ...(await held()), ...afterwards };
+                const entered = { ...(await form.values()), ...afterwards };
                 expect(await form.save()).toEqual({ errors, warnings, saved: !errors.length });
-                await expect.poll(held).toEqual(entered);
-                const after = await storedFields(php, id);
+                await expect.poll(() => form.values()).toEqual(entered);
                 if (errors.length) {
-                    expect(after).toEqual(stored);
-                    // The messages are shown once.
+                    expect([await storedFields(php, id), await storedTitle(php, id)]).toEqual(stored);
+                    // The messages, and what was refused, are shown once.
                     await page.reload();
                     await form.ready();
                     expect(await form.messages()).toEqual({ errors: [], warnings: [], saved: false });
+                    expect(await form.values()).toEqual(opened);
                 }
             });
         }

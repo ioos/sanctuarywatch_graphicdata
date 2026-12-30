@@ -1,20 +1,10 @@
 // These functions only fire upon editing or creating a post of Instance custom content type
 
 import {
-	replaceFieldValuesWithTransientValues,
 	redText,
 	applyPlainTextPaste,
-	onCorrectEditPage,
-	cookieExists,
-	getCookie,
 	moveTitleIntoFormFields,
 } from '@graphic-data/admin-utility';
-
-// the last stop in the field validation process (if needed)
-replaceFieldValuesWithTransientValues();
-
-// In case of data entry error with instance post, let's set the instance field values to the values in the cookie
-writeCookieValuesToInstanceFields();
 
 // Move the post title into the form so it looks like the other fields.
 moveTitleIntoFormFields(
@@ -113,51 +103,6 @@ export function displayFooterEntries() {
 			document.getElementsByName(targetTextTitle)[0];
 		targetTextTitleDiv.parentElement.parentElement.parentElement.parentElement.parentElement.parentElement.parentElement.style.display =
 			'block';
-	}
-}
-
-// This function is the last stop on a field validation path. When a user edits a instance post and hits save, the following happens:
-// 1. The instance post is validated. If there are errors, the field values are not saved to the database but they are saved to a temporary cookie.
-// 2. The user is redirected back to the edit page for the instance post and an error message is displayed.
-// 3. The cookie is read and the field values are written to the fields on the edit page. It is this last step that is done by this function.
-export function writeCookieValuesToInstanceFields() {
-	if (onCorrectEditPage('instance') === true) {
-		if (cookieExists('instance_error_all_fields')) {
-			const instanceCookie = getCookie('instance_error_all_fields');
-			// Parse the main JSON object
-			const instanceCookieValues = JSON.parse(instanceCookie);
-
-			// Fill in values for simple fields
-			const instanceFieldNames = [
-				'instance_short_title',
-				'instance_slug',
-				'instance_type',
-				'instance_overview_scene',
-				'instance_status',
-				'instance_tile',
-				'instance_legacy_content',
-				'instance_legacy_content_url',
-				'instance_footer_column_title_1',
-				'instance_footer_column_title_2',
-				'instance_footer_column_title_3',
-			];
-
-			instanceFieldNames.forEach((element) => {
-				document.getElementsByName(element)[0].value =
-					instanceCookieValues[element];
-			});
-
-			// Fill in values for complex fieldsets
-			document.getElementsByName(
-				'instance_footer[instance_footer_about]'
-			)[0].value = instanceCookieValues.instance_footer_about;
-			document.getElementsByName(
-				'instance_footer[instance_footer_contact]'
-			)[0].value = instanceCookieValues.instance_footer_contact;
-			document.getElementsByName(
-				'instance_footer[instance_footer_reports]'
-			)[0].value = instanceCookieValues.instance_footer_reports;
-		}
 	}
 }
 

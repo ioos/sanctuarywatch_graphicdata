@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { clickSave } from '../../fixtures/edit-form';
+import { clickSave, EditForm } from '../../fixtures/edit-form';
 import { test, expect } from '../../fixtures/playground';
 import { isRefused, signIn } from '../../fixtures/actions';
 import { isListed } from '../../fixtures/files';
@@ -187,6 +187,17 @@ test.describe('an Author working in their own instance', () => {
         await save(page);
         await expect(page.locator('body')).toContainText('must be an Instance that you are assigned to');
         expect(await location()).toBe(mine.id);
+    });
+
+    test('can move a modal to another scene, also one that is a draft', async ({ authorPage: page, php, tutorial }) => {
+        const [mine, scene, modal] = [await tutorial('instance', 4), await tutorial('scene', 10), await tutorial('modal', 37)];
+        const draft = String(await php(`$id = wp_insert_post(array('post_type' => 'scene', 'post_status' => 'draft', 'post_title' => 'Draft scene')); foreach (get_post_meta(${scene.id}) as $key => $value) if ($key !== 'tutorial_id') update_post_meta($id, $key, maybe_unserialize($value[0])); return $id;`));
+        const form = await new EditForm(page, 'modal').open(modal.editUrl);
+        await form.set('modal_location', String(mine.id));
+        expect(await form.options('modal_scene')).toEqual(expect.arrayContaining([String(scene.id), draft]));
+        await form.setAll({ modal_scene: draft, modal_icons: 'Image', icon_toc_section: '1' });
+        expect(await form.save()).toMatchObject({ errors: [], saved: true });
+        expect(await form.values(['modal_scene', 'icon_toc_section'])).toEqual({ modal_scene: draft, icon_toc_section: '1' });
     });
 
     test('can start a scene, correct it, and delete it', async ({ authorPage: page, php, tutorial }) => {

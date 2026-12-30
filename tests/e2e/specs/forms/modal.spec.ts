@@ -1,4 +1,5 @@
-import { UNREACHABLE, type Values } from '../../fixtures/edit-form';
+import { EditForm, UNREACHABLE, type Values } from '../../fixtures/edit-form';
+import { test, expect } from '../../fixtures/playground';
 import { addMedia, png } from '../../fixtures/files';
 import { formSuite, type Setup } from '../../fixtures/form-suite';
 
@@ -35,7 +36,7 @@ formSuite({
         { what: 'an icon that opens an address', first: (setup) => ({ ...home(setup), icon_function: 'External URL' }) },
         { what: 'an icon that opens a page', first: (setup) => ({ ...home(setup), icon_function: 'Page' }) },
         { what: 'an icon that opens a scene', open: 'first', first: (setup) => ({ modal_location: setup.firstInstance, modal_scene: setup.firstScene, modal_icons: 'Image', icon_function: 'Scene' }) },
-        { what: 'a draft', first: (setup) => ({ ...home(setup), modal_published: 'draft', icon_function: 'Page' }), knownBug: 'B25: the Icon Section of a draft is read without signing in, so it shows as blank' },
+        { what: 'a draft', first: (setup) => ({ ...home(setup), modal_published: 'draft', icon_function: 'Page' }) },
     ],
     skipped: { modal_tab_order: 'Set with the Move Up and Move Down buttons: specs/admin-js' },
     special: (setup) => ({ modal_published: 'published', ...Object.fromEntries([1, 2, 3, 4, 5, 6].map((i) => [`modal_photo${i}[modal_photo_internal${i}]`, setup['photo.png']])) }),
@@ -59,9 +60,15 @@ formSuite({
                 ...['Info', 'Photo'].flatMap((kind) => [`The Modal ${kind} Link 1 is blank.`, `Error in Modal ${kind} Link 2`, `Error in Modal ${kind} Link 3`]),
             ],
         },
-        { what: 'no section', change: () => ({ icon_toc_section: '' }), errors: ['The Icon Section field cannot be left blank.'], knownBug: 'B26: after a refused save, Icon Section shows what is stored and not what was chosen' },
+        { what: 'no section', change: () => ({ icon_toc_section: '' }), errors: ['The Icon Section field cannot be left blank.'] },
         // Without a scene there are no icons to choose from.
         { what: 'no instance and scene', change: () => ({ modal_location: '', modal_scene: '' }), errors: ['The Instance field cannot be left blank.', 'The Scene field cannot be left blank.'], afterwards: { modal_icons: '' } },
+        {
+            what: 'another place, but no title',
+            change: (setup) => ({ modal_location: setup.instance, modal_scene: setup.scene, modal_icons: 'Map', icon_toc_section: '1', post_title: '' }),
+            errors: ['There is no modal title.'],
+            warnings: [CLAIMED],
+        },
         { what: 'no icon', change: () => ({ modal_icons: '' }), errors: ['The Icons field cannot be left blank.'] },
         { what: 'no address to open', change: () => ({ icon_function: 'External URL', icon_external_url: '' }), errors: ['The Icon External URL field is blank.'] },
         { what: 'an address that is not one', change: () => ({ icon_function: 'External URL', icon_external_url: 'not an address' }), errors: ['The Icon External URL is not valid'] },
@@ -86,4 +93,25 @@ formSuite({
         { what: 'a word of 14 letters, with accents', change: () => ({ post_title: 'Äääääääääääää Ñ' }), knownBug: 'B20: letters with accents count twice' },
         { what: 'an icon that another modal has', change: () => ({ modal_icons: 'Video' }), warnings: [CLAIMED] },
     ],
+});
+
+test('a modal can be in a scene that is still a draft', async ({ adminPage: page, php, tutorial }) => {
+    const modal = await tutorial('modal', 37);
+    const scene = await tutorial('scene', 10);
+    const home = String((await tutorial('instance', 4)).id);
+    await php(`wp_update_post(array('ID' => ${scene.id}, 'post_status' => 'draft')); return null;`);
+    const form = await new EditForm(page, 'modal').open(modal.editUrl);
+    const names = ['modal_location', 'modal_scene', 'icon_toc_section'];
+    const opened = await form.values(names);
+    expect(opened).toEqual({ modal_location: home, modal_scene: String(scene.id), icon_toc_section: await php(`return get_post_meta(${modal.id}, 'icon_toc_section', true);`) });
+    await expect(page.locator('#preview_window svg')).toBeVisible();
+
+    // Another place, and back again.
+    await form.set('modal_location', String((await tutorial('instance', 5)).id));
+    await form.set('modal_location', home);
+    await form.set('modal_scene', String(scene.id));
+    expect(await form.values(names)).toEqual(opened);
+    expect(await form.options('icon_toc_section')).toEqual(['1', '2']);
+    await form.set('modal_icons', 'Image');
+    expect(await form.save()).toMatchObject({ errors: [], saved: true });
 });

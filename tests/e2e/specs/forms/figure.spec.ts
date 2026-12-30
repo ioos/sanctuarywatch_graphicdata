@@ -47,6 +47,8 @@ formSuite({
     refusal: () => link('science', 'Text only', ''),
     cases: [
         { what: 'no title', change: () => ({ post_title: '' }), errors: ['There is no figure title.'] },
+        { what: 'code, but no title', change: () => ({ figure_path: 'Code', figure_code: CODE, post_title: '' }), errors: ['There is no figure title.'] },
+        { what: 'another place, but no title', change: (setup) => ({ ...elsewhere(setup), post_title: '' }), errors: ['There is no figure title.'] },
         {
             what: 'no place',
             change: () => ({ location: '', figure_scene: '', figure_modal: '', figure_tab: '' }),
@@ -86,4 +88,13 @@ test('a figure without code can be previewed: it asks for the code', async ({ ad
     await expect(adminPage.locator('#myModal')).toContainText('input code to preview your figure');
     await adminPage.waitForTimeout(500);
     expect(errors).toEqual([]);
+});
+
+test('a figure can be in a scene and modal that are still drafts', async ({ adminPage: page, php, tutorial }) => {
+    const [instance, scene, modal] = [await tutorial('instance', 5), await tutorial('scene', 11), await tutorial('modal', 44)].map(({ id }) => String(id));
+    await php(`foreach (array(${scene}, ${modal}) as $id) wp_update_post(array('ID' => $id, 'post_status' => 'draft')); return null;`);
+    const form = await new EditForm(page, 'figure').open((await tutorial('figure', 45)).editUrl);
+    await form.setAll({ location: instance, figure_scene: scene, figure_modal: modal, figure_tab: '2' });
+    expect(await form.save()).toMatchObject({ errors: [], saved: true });
+    expect(await form.values(['figure_scene', 'figure_modal', 'figure_tab'])).toEqual({ figure_scene: scene, figure_modal: modal, figure_tab: '2' });
 });

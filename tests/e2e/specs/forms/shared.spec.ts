@@ -19,8 +19,7 @@ test.describe('two posts in two tabs', () => {
         expect(await one.messages()).toEqual({ errors: ['The Infographic field cannot be left blank.'], warnings: [], saved: false });
     });
 
-    test('each shows its own values', async ({ adminPage: page, php, tutorial }) => {
-        test.fail(true, 'B24: refused values are kept for a person and not for a post, so another post of the same type gets them');
+    test('each shows its own values (B24)', async ({ adminPage: page, php, tutorial }) => {
         const [first, second] = [await tutorial('scene', 10), await tutorial('scene', 11)];
         const one = await new EditForm(page, 'scene').open(first.editUrl);
         await one.set('scene_infographic', '');
@@ -28,7 +27,16 @@ test.describe('two posts in two tabs', () => {
         await one.sendOnly();
         const two = await new EditForm(await page.context().newPage(), 'scene').open(second.editUrl);
         expect(await two.control('scene_order').inputValue()).toBe(await php(`return get_post_meta(${second.id}, 'scene_order', true);`));
+        await one.open(first.editUrl);
+        expect(await one.control('scene_order').inputValue()).toBe('9');
     });
+});
+
+test('a new post that is refused keeps its title and what was entered', async ({ adminPage: page }) => {
+    const form = await new EditForm(page, 'scene').openNew();
+    await form.setAll({ post_title: 'A new scene', scene_order: '7' });
+    expect((await form.save()).saved).toBe(false);
+    expect(await form.values(['post_title', 'scene_order'])).toEqual({ post_title: 'A new scene', scene_order: '7' });
 });
 
 test.describe('list screens', () => {

@@ -1,10 +1,4 @@
-import {
-	replaceFieldValuesWithTransientValues,
-	applyPlainTextPaste,
-} from '@graphic-data/admin-utility';
-
-// the last stop in the field validation process (if needed)
-replaceFieldValuesWithTransientValues();
+import { applyPlainTextPaste } from '@graphic-data/admin-utility';
 
 // The following code changes the number of visible about boxes depending on the value of "Number of About Boxes"
 displayAboutBoxes();

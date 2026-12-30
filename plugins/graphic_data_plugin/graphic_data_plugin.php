@@ -14,7 +14,7 @@
  * Plugin Name:       Graphic Data Plugin
  * Plugin URI:        https://github.com/ioos/sanctuarywatch_graphicdata
  * Description:       This plugin customizes a Wordpress installation for the requirements of the Graphic Data framework.
- * Version:           1.11.0
+ * Version:           1.12.0
  * Author:            Graphic Data Team
  * Author URI:        https://www.noaa.gov
  * License:           MIT
@@ -382,7 +382,7 @@ function graphic_data_rest_protect_draft( $response, $handler, $request ) {
 		( in_array( $post->post_type, array( 'about', 'scene', 'modal', 'figure' ), true ) &&
 			'draft' === get_post_meta( $post->ID, $post->post_type . '_published', true ) )
 	) {
-		return new WP_Error( 'rest_post_invalid_id', __( 'Invalid post ID.' ), array( 'status' => 404 ) );
+		return new WP_Error( 'rest_post_invalid_id', 'Invalid post ID.', array( 'status' => 404 ) );
 	}
 
 	return $response;

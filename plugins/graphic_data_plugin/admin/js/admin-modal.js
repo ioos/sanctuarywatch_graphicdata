@@ -1,14 +1,12 @@
 import { getModalTabOrder } from '../../includes/modals/js/tab-order.js';
 import {
-	replaceFieldValuesWithTransientValues,
+	ANY_STATUS,
+	fetchAsUser,
 	redText,
 	displayEntries,
 	applyPlainTextPaste,
 	moveTitleIntoFormFields,
 } from '@graphic-data/admin-utility';
-
-// the last stop in the field validation process (if needed)
-replaceFieldValuesWithTransientValues();
 
 // Move the post title into the form so it looks like the other fields.
 moveTitleIntoFormFields('Modal Title*', 'What is the title of the modal?');
@@ -36,6 +34,12 @@ displayEntries(
 const openingTabEntries =
 	document.getElementsByName('modal_tab_number')[0].value;
 displayTabEntries(openingTabEntries);
+
+// The scene and section that the form opened with: the server fills them in.
+const storedSection = {
+	scene: document.querySelector("select[name='modal_scene']").value,
+	section: document.querySelector("select[name='icon_toc_section']").value,
+};
 
 // used by modal_scene_change function to determine if the page has just loaded
 let isPageLoad = true;
@@ -226,8 +230,9 @@ export function iconSceneOutDropdown() {
 			'//' +
 			host +
 			'/wp-json/wp/v2/scene?_fields=title,id&orderby=title&order=asc&per_page=100&scene_location=' +
-			modalLocation;
-		fetch(restURL)
+			modalLocation +
+			ANY_STATUS;
+		fetchAsUser(restURL)
 			.then((response) => response.json())
 			.then((data) => {
 				const option = document.createElement('option');
@@ -728,8 +733,9 @@ export function modalLocationChange() {
 				'//' +
 				host +
 				'/wp-json/wp/v2/scene?_fields=title,id,scene_location&orderby=title&order=asc&per_page=100&scene_location=' +
-				modalLocationNoSpace;
-			fetch(restURL)
+				modalLocationNoSpace +
+				ANY_STATUS;
+			fetchAsUser(restURL)
 				.then((response) => response.json())
 				.then((data) => {
 					// Variable to hold the JSON object
@@ -764,8 +770,8 @@ export function modalLocationChange() {
  * This function fetches section data for the currently selected scene from the WordPress REST API and populates
  * the "icon_toc_section" dropdown with the available sections. It constructs the REST API URL using the selected
  * scene ID and requests section-related fields. If the scene uses a non-list TOC style and has one or more sections,
- * the dropdown is populated with options for each section, and the current value is set based on the database value
- * for the modal (if available). If the scene has no sections or uses a "list" TOC style, the dropdown is left empty.
+ * the dropdown is populated with options for each section. Going back to the scene that the form opened with also
+ * brings back its section. If the scene has no sections or uses a "list" TOC style, the dropdown is left empty.
  * After updating the dropdown, the function calls `hideIconSection()` to show or hide the field as appropriate.
  *
  * @function modal_section_options
@@ -774,7 +780,6 @@ export function modalLocationChange() {
  * - Retrieves the selected scene ID from the "modal_scene" dropdown.
  * - Constructs a REST API URL to fetch section data for the selected scene.
  * - Fetches the section data and populates the "icon_toc_section" dropdown with options for each section.
- * - If a modal post ID is present, fetches the current "icon_toc_section" value from the modal and sets it.
  * - Calls `hideIconSection()` to update the visibility of the section field.
  *
  * @modifies
@@ -786,7 +791,6 @@ export function modalLocationChange() {
  *
  * Globals:
  * - Assumes the existence of select elements named "modal_scene" and "icon_toc_section" in the DOM.
- * - Assumes the existence of an input named "post_ID" for the modal post ID.
  * - Requires the WordPress REST API to be available and accessible.
  * - Assumes the existence of the helper function `hideIconSection`.
  */
@@ -814,7 +818,7 @@ export function modalSectionOptions() {
 		sceneID +
 		'?_fields=title,id,scene_toc_style,scene_section_number,' +
 		sceneSection;
-	fetch(restURL)
+	fetchAsUser(restURL)
 		.then((response) => response.json())
 		.then((data) => {
 			const sceneTocStyle = data.scene_toc_style;
@@ -833,32 +837,8 @@ export function modalSectionOptions() {
 					modalSection.add(optionEl);
 				}
 
-				// let's set the value of the icon_toc_section field to the value of the icon_toc_section field in the database
-				const modalId = document.querySelector('input[name="post_ID"]');
-
-				if (modalId && modalId.value) {
-					const restURL2 =
-						protocol +
-						'//' +
-						host +
-						'/wp-json/wp/v2/modal/' +
-						modalId.value +
-						'?_fields=id,icon_toc_section';
-					fetch(restURL2)
-						.then((response) => response.json())
-						.then((sectionData) => {
-							const iconTocSection = sectionData.icon_toc_section;
-							if (
-								iconTocSection !== null &&
-								iconTocSection !== undefined &&
-								iconTocSection !== ''
-							) {
-								modalSection.value = iconTocSection;
-							}
-						})
-						.catch((error) =>
-							console.error('Error fetching data:', error)
-						);
+				if (String(sceneID) === storedSection.scene) {
+					modalSection.value = storedSection.section;
 				}
 			}
 			hideIconSection();
@@ -880,11 +860,13 @@ export function modalSectionOptions() {
  *
  * @function modal_scene_change
  *
+ * @param {Event} [event] - The change of the field; nothing when the form opens.
+ *
  * @description
  * - Removes the preview window if it exists.
  * - Checks if a valid scene is selected.
  * - If not in the initial page load, updates the "icon_scene_out" dropdown.
- * - Updates the "icon_toc_section" dropdown with sections for the selected scene.
+ * - If the user chose the scene, updates the "icon_toc_section" dropdown with its sections.
  * - Fetches and displays the scene infographic SVG, highlights the selected icon, and updates the "modal_icons" dropdown.
  * - Handles hover color extraction and applies it to the icon highlight.
  * - Handles errors gracefully and logs them to the console.
@@ -905,7 +887,7 @@ export function modalSectionOptions() {
  * - Uses the global variable hoverColor for icon highlight color.
  * - Requires the WordPress REST API to be available and accessible.
  */
-export function modalSceneChange() {
+export function modalSceneChange(event) {
 	// Let's remove the preview window if it already exists
 	const previewWindow = document.getElementById('preview_window');
 	// If the element exists
@@ -926,7 +908,10 @@ export function modalSceneChange() {
 			iconSceneOutDropdown();
 		}
 
-		modalSectionOptions();
+		// When the form opens, the server has filled in the sections.
+		if (event) {
+			modalSectionOptions();
+		}
 
 		const newDiv = document.createElement('div');
 		newDiv.id = 'preview_window';
@@ -955,7 +940,7 @@ export function modalSceneChange() {
 			sceneID +
 			'?_fields=scene_hover_color';
 
-		fetch(restHoverColor)
+		fetchAsUser(restHoverColor)
 			.then((response) => response.json())
 			.then((data) => {
 				const rawHoverColorString = data.scene_hover_color;
@@ -966,7 +951,7 @@ export function modalSceneChange() {
 						hoverColor = hoverColor.substring(0, commaIndex);
 					}
 				}
-				return fetch(restURL);
+				return fetchAsUser(restURL);
 			})
 			.then((response) => response.json())
 			.then((svgJson) => {
@@ -1114,7 +1099,7 @@ export function modalIconsChange() {
 			modalInstance +
 			'?per_page=100';
 
-		fetch(restHoverColor)
+		fetchAsUser(restHoverColor)
 			.then((response) => response.json())
 			.then((data) => {
 				const rawHoverColorString = data.instance_hover_color;

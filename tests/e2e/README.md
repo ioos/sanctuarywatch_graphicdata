@@ -127,7 +127,7 @@ For figures, `FigureForm` (`fixtures/figure-form.ts`) adds `chooseGraph()`, `upl
 
 `fixtures/form-suite.ts` makes the tests that all forms share. A new field is tested as soon as it shows in one of the form's `states`; if none shows it, a test says so. A new validation message needs a line in `cases`.
 
-A bug that isn't fixed yet has a test with `test.fail(true, 'B17: ...')`. When the bug is fixed, that test fails until the line is removed.
+A bug that isn't fixed yet has a test with `test.fail(true, 'B..: what goes wrong')`, with the bug's number in TEST-PLAN.md. When the bug is fixed, that test fails until the line is removed.
 
 When the site itself asks another server something, such as GitHub for updates or Google for reports, `answerRequests(php, [...])` (`fixtures/server-requests.ts`) gives the answers, and `takeRequests(php)` tells what was asked.
 
@@ -157,7 +157,7 @@ On your own computer, both are only mentioned at the end of a run.
 
 ### Known bugs
 
-A test for a bug that isn't fixed yet is written for the correct behavior and marked with `test.fail(true, 'B12: ...')`. The suite passes, and once the bug is fixed the test fails with "Expected to fail, but passed": then remove that line. The numbers are in [TEST-PLAN.md](TEST-PLAN.md), section 2.2.
+A test for a bug that isn't fixed yet is written for the correct behavior and marked with `test.fail(true, 'B..: what goes wrong')`. The suite passes, and once the bug is fixed the test fails with "Expected to fail, but passed": then remove that line. The numbers are in [TEST-PLAN.md](TEST-PLAN.md), section 2.2.
 
 ### HTML standards
 

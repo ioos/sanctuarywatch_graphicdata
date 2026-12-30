@@ -60,6 +60,7 @@ const config = {
 	entryPointStrategy: 'resolve',
 	out: 'docs/js_documentation',
 	readme: 'docs/_js-reference-home.md',
+	favicon: 'docs/favicon.ico',
 	projectDocuments: [scriptsPage],
 	skipErrorChecking: true,
 	excludeExternals: true,

@@ -20,7 +20,7 @@ Every end-to-end test of the plugin and theme, by subject, and when each one run
 
 [Playwright](https://playwright.dev/) is a tool that uses a browser the way a person does: it opens pages, clicks, types and looks at the result. Here it does that on a real WordPress site with the plugin, the theme and the tutorial content. In every test, a JavaScript error, a failed request or a PHP error on a page counts as a failure too.
 
-At the end of December 2026 there are 553 tests in 70 files, in [`tests/e2e/specs/`](https://github.com/ioos/sanctuarywatch_graphicdata/tree/main/tests/e2e/specs).
+At the end of December 2026 there are 559 tests in 70 files, in [`tests/e2e/specs/`](https://github.com/ioos/sanctuarywatch_graphicdata/tree/main/tests/e2e/specs).
 
 ## When they run
 
@@ -33,7 +33,7 @@ At the end of December 2026 there are 553 tests in 70 files, in [`tests/e2e/spec
 | **[Modals](#modals) and [figures](#figures-as-visitors-use-them) of the public site** | With saved copies of Plotly, map tiles and other outside files | Also with the real ones from the internet, as a computer |
 | **Tests marked "At night"** | One piece of tutorial content of each kind | All of it: every figure, modal and edit screen |
 
-By day that makes 791 tests, as the 119 of the public site run three times. At night it is about 3,100.
+By day that makes 797 tests, as the 119 of the public site run three times. At night it is about 3,100.
 
 Starting the workflow by hand runs the nightly version.
 
@@ -257,9 +257,9 @@ The five forms have the same tests. "Refused" means that the form isn't saved an
 - the tests above fill in every field
 - double quotes and tags in a text field are kept, and stay text
 - instance_footer_columns shows as many as are chosen, with the slider or by typing
-- a refused save leaves the title alone
-- a chosen image is still there after a refused save
-- formatted text is still formatted after a refused save
+- a refused save leaves the title alone, and still shows the new one (B19)
+- a chosen image is still there after a refused save (B17)
+- formatted text is still formatted after a refused save (B18)
 - refused:
   - everything that is required left blank
   - an address that is not one
@@ -281,9 +281,9 @@ The five forms have the same tests. "Refused" means that the form isn't saved an
 - double quotes and tags in a text field are kept, and stay text
 - scene_info_entries shows as many as are chosen, with the slider or by typing
 - scene_photo_entries shows as many as are chosen, with the slider or by typing
-- a refused save leaves the title alone
-- a chosen image is still there after a refused save
-- formatted text is still formatted after a refused save
+- a refused save leaves the title alone, and still shows the new one (B19)
+- a chosen image is still there after a refused save (B17)
+- formatted text is still formatted after a refused save (B18)
 - refused:
   - everything that is required left blank
   - a table of contents without sections
@@ -312,13 +312,14 @@ The five forms have the same tests. "Refused" means that the form isn't saved an
 - modal_info_entries shows as many as are chosen, with the slider or by typing
 - modal_photo_entries shows as many as are chosen, with the slider or by typing
 - modal_tab_number shows as many as are chosen, with the slider or by typing
-- a refused save leaves the title alone
-- a chosen image is still there after a refused save
-- formatted text is still formatted after a refused save
+- a refused save leaves the title alone, and still shows the new one (B19)
+- a chosen image is still there after a refused save (B17)
+- formatted text is still formatted after a refused save (B18)
 - refused:
   - everything that is required left blank
   - no section
   - no instance and scene
+  - another place, but no title
   - no icon
   - no address to open
   - an address that is not one
@@ -327,6 +328,7 @@ The five forms have the same tests. "Refused" means that the form isn't saved an
   - links that are not an address
 - saved with a warning: unreachable links; an unreachable address to open; a long title, with a long word; an icon that another modal has
 - saved: a word of 14 letters, with accents
+- a modal can be in a scene that is still a draft
 
 ### Figure form
 {: .no_toc }
@@ -338,11 +340,13 @@ The five forms have the same tests. "Refused" means that the form isn't saved an
 - every field keeps what is entered: an image of the site that links to a page; an image of another site; code; a draft
 - the tests above fill in every field
 - double quotes and tags in a text field are kept, and stay text
-- a refused save leaves the title alone
-- a chosen image is still there after a refused save
-- formatted text is still formatted after a refused save
+- a refused save leaves the title alone, and still shows the new one (B19)
+- a chosen image is still there after a refused save (B17)
+- formatted text is still formatted after a refused save (B18)
 - refused:
   - no title
+  - code, but no title
+  - another place, but no title
   - no place
   - no image
   - no address and description of an image of another site
@@ -350,6 +354,7 @@ The five forms have the same tests. "Refused" means that the form isn't saved an
   - links with only a text, or only an address
   - links that are not an address
 - saved with a warning: unreachable links; an unreachable image
+- a figure can be in a scene and modal that are still drafts
 
 ### About form
 {: .no_toc }
@@ -360,7 +365,7 @@ The five forms have the same tests. "Refused" means that the form isn't saved an
 - the tests above fill in every field
 - double quotes and tags in a text field are kept, and stay text
 - numberAboutBoxes shows as many as are chosen, with the slider or by typing
-- formatted text is still formatted after a refused save
+- formatted text is still formatted after a refused save (B18)
 - refused: everything that is required left blank
 - saved: no boxes
 
@@ -375,11 +380,12 @@ The five forms have the same tests. "Refused" means that the form isn't saved an
 - the Media Library shows everything if no instance is chosen
 - a quote in a text field cannot add a script to the edit screen
 - a modal is refused if its form was changed to leave out what it always has
+- a new post that is refused keeps its title and what was entered
 - View leads from the form to the public page
 - scripts typed into the forms never run on the public site
 - **two posts in two tabs**
   - each shows its own messages
-  - each shows its own values
+  - each shows its own values (B24)
 - **list screens**
   - columns, and search by title and number, for each of these: instances; scenes; modals; figures
   - scenes: the filter by instance is remembered, and Status sorts by date
@@ -499,8 +505,6 @@ The five forms have the same tests. "Refused" means that the form isn't saved an
 
 `admin-js/utility.spec.ts`
 
-- **utility.js: cookie-driven field restoration**
-  - fields are restored from the transient-fields JSON when present
 - **utility.js: plain-text paste into TinyMCE**
   - TinyMCE editors have a paste listener that strips HTML
 
@@ -657,6 +661,7 @@ Who may see and change what, and what happens to dangerous input. **Always**, as
   - cannot move their own content there, even around the form
 - **an Author working in their own instance**
   - can change a scene, but not move it to another instance
+  - can move a modal to another scene, also one that is a draft
   - can start a scene, correct it, and delete it
   - can replace the data file of a figure
 

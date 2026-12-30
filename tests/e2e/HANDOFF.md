@@ -81,11 +81,10 @@ The changed **Code Quality** workflow ran there on 27 December (`79cb0a9a`): ESL
 
 ## 3. Bugs to fix
 
-Open: **B17 to B31, B33, B34, B37 to B41, B43, B44, B47 to B49, and B51 to B67.** TEST-PLAN.md, section 2.2, describes each, with its cause and its test. The owner decides which, and in what order. A suggested order:
+Open: **B20 to B23, B27 to B31, B33, B34, B37 to B41, B43, B44, B47 to B49, and B51 to B67.** TEST-PLAN.md, section 2.2, describes each, with its cause and its test. The owner decides which, and in what order. A suggested order:
 
 | Group | Bugs | Why |
 |---|---|---|
-| **Work that gets lost or changed when a save is refused** | B17, B18, B19, B24, B26 (also B25: a draft modal can't be saved again) | People lose what they entered. They share their cause, how refused values are kept, so look at them together |
 | **No message, or a wrong one** | B58 first, then B30, B48, B40 and B44, B21, B31, B67 (on PHP 7.4) | B58 hides every green message in the whole admin area. B30 can't be seen as fixed before it is. B67 is a few characters |
 | **What visitors notice** | B59 (pages get heavier with each modal), B38, B39, B47 (sharing and links of figures), B41, B43 | B38, B39 and B47 are small |
 | **Tracking and search engines** | B34, B27, B57 | All small |

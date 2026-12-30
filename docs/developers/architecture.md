@@ -169,7 +169,9 @@ Each content type class (`Graphic_Data_Scene`, `Graphic_Data_Modal`, `Graphic_Da
 
 The edit screens are classic (non-block) WordPress screens. The fields come from the bundled **Exopite Simple Options** framework (`admin/exopite-simple-options/`), extended with Graphic Data's own field types such as the data-file upload box.
 
-Validation happens *before* WordPress saves the fields. When the framework sets up its meta box hooks on a POST, it calls `Graphic_Data_Validation::master_validate()` for the submitted post type, and only attaches its `save` method to `save_post` if the checks pass. When a check fails, the messages are stored in a transient and shown as an admin notice by `Graphic_Data_Utility`, and the field values are kept so the editor doesn't lose their work.
+Validation happens *before* WordPress saves the fields. When the framework sets up its meta box hooks on a POST, it calls `Graphic_Data_Validation::master_validate()` for the submitted post type, and only attaches its `save` method to `save_post` if the checks pass. When a check fails, the messages are stored in a transient and shown as an admin notice by `Graphic_Data_Utility`.
+
+No work is lost: `Graphic_Data_Refused_Save` keeps what was entered, for that person and that post, and the edit screen that opens next is drawn with it, once. What is stored stays as it was, the title included. A new post has no stored title yet, so it gets the one that was entered.
 
 ```mermaid
 sequenceDiagram
@@ -191,7 +193,8 @@ sequenceDiagram
         WP->>Exo: save_post
         Exo->>DB: update_post_meta() for each field
     else invalid
-        Val-->>Editor: Errors via transient + admin notice
+        Val->>WP: Keep what was entered and the stored title
+        WP-->>Editor: Form with what was entered + admin notice
     end
 ```
 

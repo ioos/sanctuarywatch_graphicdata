@@ -3,141 +3,23 @@
  */
 
 /**
- * Checks whether a cookie with the given name exists in the browser.
+ * Requests a REST address as the person who is signed in.
  *
- * @param {string} cookieName - The name of the cookie to look for.
- * @return {boolean} True if the cookie exists, false otherwise.
+ * Without the nonce WordPress takes the request for one of a visitor, and leaves
+ * out drafts. wpApiSettings is of WordPress' script wp-api-request; the heartbeat
+ * keeps its nonce fresh.
+ *
+ * @param {string} url - The address of the request.
+ * @return {Promise<Response>} The response.
  */
-export function cookieExists(cookieName) {
-	return document.cookie
-		.split(';')
-		.some((cookie) => cookie.trim().startsWith(cookieName + '='));
-}
-
-/**
- * Replaces current form field values with those stored in the allCustomFields object.
- *
- * Intended as the last step in field validation on edit post pages. Iterates over
- * each entry in allCustomFields and sets the matching field's value via its
- * data-depend-id attribute. Range inputs are handled separately by also updating
- * their adjacent sibling element.
- *
- * @return {void}
- */
-export function replaceFieldValuesWithTransientValues() {
-	const el = document.getElementById('graphic-data-transient-fields');
-	if (!el) {
-		return;
-	}
-	let allCustomFields;
-	try {
-		allCustomFields = JSON.parse(el.textContent);
-	} catch (e) {
-		console.error('graphic-data-transient-fields: failed to parse JSON', e);
-		return;
-	}
-
-	const setEditorContent = (editor, value) => {
-		if (editor.initialized) {
-			editor.setContent(value);
-			editor.save();
-		} else {
-			editor.on('init', () => {
-				editor.setContent(value);
-				editor.save();
-			});
-		}
-	};
-
-	const applyValue = (metaBoxName, metaValue) => {
-		const editor =
-			typeof tinymce !== 'undefined' ? tinymce.get(metaBoxName) : null;
-
-		if (editor) {
-			setEditorContent(editor, metaValue);
-			return;
-		}
-
-		const element = document.querySelector(
-			`[data-depend-id="${metaBoxName}"]`
-		);
-		if (element) {
-			element.value = metaValue;
-			if (element.tagName === 'INPUT' && element.type === 'range') {
-				element.nextElementSibling.value = metaValue;
-			}
-		}
-	};
-
-	// Apply immediately for anything already present (the 12 plain fields,
-	// plus any editor that happens to already be registered).
-	Object.entries(allCustomFields).forEach(([name, value]) => {
-		applyValue(name, value);
+export function fetchAsUser(url) {
+	return fetch(url, {
+		headers: { 'X-WP-Nonce': window.wpApiSettings.nonce },
 	});
-
-	// Catch editor fields that register AFTER this function runs.
-	if (typeof tinymce !== 'undefined') {
-		tinymce.on('AddEditor', (e) => {
-			const id = e.editor.id;
-			if (Object.prototype.hasOwnProperty.call(allCustomFields, id)) {
-				setEditorContent(e.editor, allCustomFields[id]);
-			}
-		});
-	}
 }
 
-/**
- * Retrieves the value of a cookie by name.
- *
- * @param {string} cookieName - The name of the cookie to retrieve.
- * @return {string|null} The decoded cookie value, or null if not found.
- */
-export function getCookie(cookieName) {
-	const name = cookieName + '=';
-	const decodedCookie = decodeURIComponent(document.cookie);
-	const cookieArray = decodedCookie.split(';');
-
-	for (let i = 0; i < cookieArray.length; i++) {
-		const cookie = cookieArray[i].trim();
-		if (cookie.indexOf(name) === 0) {
-			return cookie.substring(name.length, cookie.length);
-		}
-	}
-	return null;
-}
-
-/**
- * Determines whether the current page is the correct WordPress edit screen for a given custom post type.
- *
- * Checks both new-post and existing-post edit URLs, resolving the actual post type from the URL
- * query string or the global `window.typenow` variable (used by WordPress when the post type
- * is not present in the URL, e.g. when editing an existing post via post.php?post=123).
- *
- * @param {string} customPostType - The post type slug to check against (e.g. 'graphic_data').
- * @return {boolean} True if the current page is an edit screen for the specified post type, false otherwise.
- */
-export function onCorrectEditPage(customPostType) {
-	// Get the current URL
-	const currentUrl = window.location.href;
-
-	// Check if the URL indicates we're editing a post
-	const isEditPage =
-		currentUrl.includes('post.php') || currentUrl.includes('post-new.php');
-
-	// Look for the post type parameter in the URL
-	const urlParams = new URLSearchParams(window.location.search);
-	const postType = urlParams.get('post_type') || 'post'; // Default to 'post' if not specified
-
-	// For editing existing posts, the post type might not be in the URL
-	// In that case, we can rely on the global typenow variable
-	const actualPostType = window.typenow || postType;
-
-	// Check if we're editing the right kind of custom content post
-	if (isEditPage && actualPostType === customPostType) {
-		return true;
-	}
-	return false;
-}
+/** For lists of posts: visitors' requests can only have published ones. */
+export const ANY_STATUS = '&status=publish,future,draft,pending,private';
 
 /**
  * Moves the WordPress post title input into the Exopite metabox form as the first field, styled like the other fields.

@@ -32,6 +32,7 @@ class Graphic_Data_Validation {
 	public function master_validate( $validate_content_type ) {
 		// Messages of an earlier save must not be shown with those of this one.
 		( new Graphic_Data_Utility() )->delete_post_messages( $validate_content_type, $this->get_submitted_post_id() );
+		Graphic_Data_Refused_Save::forget( $validate_content_type, $this->get_submitted_post_id() );
 
 		switch ( $validate_content_type ) {
 			case 'about':
@@ -107,7 +108,6 @@ class Graphic_Data_Validation {
 	 * Transients set on validation failure:
 	 * - 'about_errors': Array of error messages (30 second expiration)
 	 * - 'about_post_status': Set to "post_error" (30 second expiration)
-	 * - 'about_error_all_fields': Field configuration and submitted values (30 second expiration)
 	 *
 	 * Transient set on validation success:
 	 * - 'about_post_status': Set to "post_good" (30 second expiration)
@@ -151,9 +151,8 @@ class Graphic_Data_Validation {
 			// Get the list of custom fields for the content type.
 			$fields_config = $this->get_fields_config( 'about', $about_class );
 
-			// save the fields to the transient.
-
-			$function_utilities->fields_to_transient( 'about_error_all_fields', $fields_config, 30 );
+			// Keep what was entered, for the form that opens next.
+			Graphic_Data_Refused_Save::keep( 'about', $this->get_submitted_post_id(), $fields_config );
 		} else {
 			$function_utilities->fields_to_transient( 'about_post_status', 'post_good', 30, $this->get_submitted_post_id() );
 		}
@@ -203,7 +202,6 @@ class Graphic_Data_Validation {
 	 * Transients set on validation failure:
 	 * - 'instance_errors': Array of error messages (30 second expiration)
 	 * - 'instance_post_status': Set to "post_error" (30 second expiration)
-	 * - 'instance_error_all_fields': Field configuration and submitted values (30 second expiration)
 	 *
 	 * Transient set on validation success:
 	 * - 'modal_post_status': Set to "post_good" (30 second expiration)
@@ -343,8 +341,8 @@ class Graphic_Data_Validation {
 			// Get the list of custom fields for the content type.
 			$fields_config = $this->get_fields_config( 'instance', $instance_class );
 
-			// save the fields to the transient.
-			$function_utilities->fields_to_transient( 'instance_error_all_fields', $fields_config, 30 );
+			// Keep what was entered, for the form that opens next.
+			Graphic_Data_Refused_Save::keep( 'instance', $this->get_submitted_post_id(), $fields_config );
 		} else {
 			$function_utilities->fields_to_transient( 'instance_post_status', 'post_good', 30, $this->get_submitted_post_id() );
 		}
@@ -366,7 +364,6 @@ class Graphic_Data_Validation {
 	 * Transients set on validation failure:
 	 * - 'figure_errors': Array of error messages (30 second expiration)
 	 * - 'figure_post_status': Set to "post_error" (30 second expiration)
-	 * - 'figure_error_all_fields': Field configuration and submitted values (30 second expiration)
 	 *
 	 * Transient set on validation success:
 	 * - 'figure_post_status': Set to "post_good" (30 second expiration)
@@ -502,8 +499,8 @@ class Graphic_Data_Validation {
 			// Get the list of custom fields for the content type.
 			$fields_config = $this->get_fields_config( 'figure', $figure_class );
 
-			// save the fields to the transient.
-			$function_utilities->fields_to_transient( 'figure_error_all_fields', $fields_config, 30 );
+			// Keep what was entered, for the form that opens next.
+			Graphic_Data_Refused_Save::keep( 'figure', $this->get_submitted_post_id(), $fields_config );
 		} else {
 			$function_utilities->fields_to_transient( 'figure_post_status', 'post_good', 30, $this->get_submitted_post_id() );
 		}
@@ -528,7 +525,6 @@ class Graphic_Data_Validation {
 	 * Transients set on validation failure:
 	 * - 'modal_errors': Array of error messages (30 second expiration)
 	 * - 'modal_post_status': Set to "post_error" (30 second expiration)
-	 * - 'modal_error_all_fields': Field configuration and submitted values (30 second expiration)
 	 *
 	 * Transient set on validation success:
 	 * - 'modal_post_status': Set to "post_good" (30 second expiration)
@@ -790,8 +786,8 @@ class Graphic_Data_Validation {
 			// Get the custom fields list for the content type.
 			$fields_config = $this->get_fields_config( 'modal', $modal_class );
 
-			// save the fields to the transient.
-			$function_utilities->fields_to_transient( 'modal_error_all_fields', $fields_config, 30 );
+			// Keep what was entered, for the form that opens next.
+			Graphic_Data_Refused_Save::keep( 'modal', $this->get_submitted_post_id(), $fields_config );
 
 		} else {
 			$function_utilities->fields_to_transient( 'modal_post_status', 'post_good', 30, $this->get_submitted_post_id() );
@@ -822,7 +818,6 @@ class Graphic_Data_Validation {
 	 * - 'scene_errors': Array of error messages (30 second expiration)
 	 * - 'scene_warnings': Array of warning messages (30 second expiration)
 	 * - 'scene_post_status': Set to "post_error" (30 second expiration)
-	 * - 'scene_error_all_fields': Field configuration and submitted values (30 second expiration)
 	 *
 	 * Transient set on validation success:
 	 * - 'scene_post_status': Set to "post_good" (30 second expiration)
@@ -963,8 +958,8 @@ class Graphic_Data_Validation {
 			// Get the custom fields list for the content type.
 			$fields_config = $this->get_fields_config( 'scene', $scene_class );
 
-			// save the fields to the transient.
-			$function_utilities->fields_to_transient( 'scene_error_all_fields', $fields_config, 30 );
+			// Keep what was entered, for the form that opens next.
+			Graphic_Data_Refused_Save::keep( 'scene', $this->get_submitted_post_id(), $fields_config );
 		} else {
 			$function_utilities->fields_to_transient( 'scene_post_status', 'post_good', 30, $this->get_submitted_post_id() );
 		}

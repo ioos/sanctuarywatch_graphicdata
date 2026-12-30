@@ -1531,7 +1531,8 @@ if ( ! class_exists( 'Exopite_Simple_Options_Framework' ) ) :
 
 						if ( $this->is_options_simple() ) {
 
-							$meta = get_post_meta( get_the_ID() );
+							// After a refused save, the plugin shows what was entered (Graphic_Data_Refused_Save).
+							$meta = apply_filters( 'exopite_sof_post_meta', get_post_meta( get_the_ID() ) );
 
 							/**
 							 * get_post_meta return empty on non existing meta

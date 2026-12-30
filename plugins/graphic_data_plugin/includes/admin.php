@@ -94,6 +94,9 @@ class Graphic_Data_Plugin {
 		 */
 		require_once plugin_dir_path( __DIR__ ) . 'admin/class-admin.php';
 
+		// The class that keeps what was entered in a form whose save was refused.
+		require_once plugin_dir_path( __DIR__ ) . 'admin/class-refused-save.php';
+
 		// The class that defines the metaboxes used for field entry.
 		require_once plugin_dir_path( __DIR__ ) . 'admin/exopite-simple-options/exopite-simple-options-framework-class.php';
 
@@ -205,11 +208,16 @@ class Graphic_Data_Plugin {
 		// Load class and functions of utility functions.
 		$plugin_utility = new Graphic_Data_Utility();
 		$this->loader->add_action( 'admin_notices', $plugin_utility, 'post_admin_notice' );
-		$this->loader->add_action( 'admin_footer', $plugin_utility, 'output_transient_to_js' );
 		$this->loader->add_action( 'admin_notices', $plugin_utility, 'display_warning_message_if_new_post_impossible', 10 );
 		$this->loader->add_action( 'admin_notices', $plugin_utility, 'check_draft_overview_scene', 40 );
 		$this->loader->add_action( 'edit_form_after_title', $plugin_utility, 'render_nonce_field' );
 		$this->loader->add_action( 'admin_footer', $plugin_utility, 'inject_tinymce_changes' );
+
+		// After a refused save, show what was entered and leave what is stored alone.
+		$plugin_refused_save = new Graphic_Data_Refused_Save();
+		$this->loader->add_filter( 'wp_insert_post_data', $plugin_refused_save, 'keep_stored_title', 10, 2 );
+		$this->loader->add_action( 'edit_form_top', $plugin_refused_save, 'show' );
+		$this->loader->add_filter( 'exopite_sof_post_meta', $plugin_refused_save, 'replace_stored_fields' );
 
 		// Load class and functions associated with new user roles.
 		$plugin_search = new Graphic_Data_Search();

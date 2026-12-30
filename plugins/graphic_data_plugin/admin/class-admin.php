@@ -369,6 +369,7 @@ class Graphic_Data_Admin {
 				GRAPHIC_DATA_PLUGIN_VERSION
 			);
 			wp_enqueue_script_module( '@graphic-data/admin-modal' );
+			wp_enqueue_script( 'wp-api-request' ); // Has the nonce that fetchAsUser() sends.
 
 			// Enqueue admin-preview-buttons.js.
 			wp_enqueue_script_module( '@graphic-data/admin-preview-buttons' );
@@ -418,6 +419,7 @@ class Graphic_Data_Admin {
 				GRAPHIC_DATA_PLUGIN_VERSION
 			);
 			wp_enqueue_script_module( '@graphic-data/admin-figure' );
+			wp_enqueue_script( 'wp-api-request' ); // Has the nonce that fetchAsUser() sends.
 
 			// Enqueue the modal render module.
 			wp_enqueue_script_module( '@graphic-data/modal-render' );

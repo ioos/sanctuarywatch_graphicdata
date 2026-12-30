@@ -133,57 +133,6 @@ class Graphic_Data_Utility {
 	}
 
 	/**
-	 * Output transient data as JavaScript for field validation.
-	 *
-	 * Retrieves user-specific transient data containing custom field values
-	 * and outputs it as a JavaScript variable on post edit pages. Only runs
-	 * for specific custom post types (modal, scene, instance, figure, about).
-	 * The transient is deleted after being output.
-	 *
-	 * @return void
-	 * @since 1.0.0
-	 */
-	public function output_transient_to_js() {
-		// Only run on edit post pages for certain custom content post types.
-		global $pagenow, $post;
-
-		if ( 'post.php' !== $pagenow ) {
-			return;
-		}
-
-		$acceptable_post_types = [ 'modal', 'scene', 'instance', 'figure', 'about' ];
-		$current_post_type = isset( $post->post_type ) ? $post->post_type : '';
-
-		if ( ! $post || ! in_array( $current_post_type, $acceptable_post_types ) ) {
-			return;
-		}
-
-		// Get current user ID.
-		$user_id = get_current_user_id();
-
-		if ( ! $user_id ) {
-			return;
-		}
-
-		// Check if transient exists for this user.
-		$transient_name = $current_post_type . "_error_all_fields_user_{$user_id}";
-
-		$transient_data = get_transient( $transient_name );
-
-		if ( false !== $transient_data ) {
-			// Output the transient data as JavaScript.
-			?>
-			<script type="application/json" id="graphic-data-transient-fields">
-				<?php echo wp_json_encode( $transient_data ); ?>
-			</script>
-			<?php
-
-			// Delete the transient after outputting it.
-			delete_transient( $transient_name );
-		}
-	}
-
-	/**
 	 * Store field values in a user-specific transient.
 	 *
 	 * Writes field configuration data to a transient for later retrieval during
@@ -204,13 +153,7 @@ class Graphic_Data_Utility {
 
 		$variable_type = gettype( $fields_config );
 
-		if ( 'array' == $variable_type ) {
-			if ( substr( $key_name, -16 ) === 'error_all_fields' ) {
-				$this->extract_field_values( $fields_config, $all_fields, $key_name );
-			} else {
-				$all_fields = $fields_config;
-			}
-		} else if ( 'string' === $variable_type ) {
+		if ( 'array' === $variable_type || 'string' === $variable_type ) {
 			$all_fields = $fields_config;
 		}
 		// Create a unique transient key for this user and content type.
@@ -246,84 +189,6 @@ class Graphic_Data_Utility {
 	public function delete_post_messages( $post_type, $post_id ) {
 		foreach ( array( '_post_status', '_errors', '_warnings' ) as $message_type ) {
 			delete_transient( $this->get_user_transient_key( $post_type . $message_type, $post_id ) );
-		}
-	}
-
-	/**
-	 * Helper function to retrieve field values from transients.
-	 *
-	 * @param string $content_type The custom content type
-	 * @return array|false The stored field values or false if not found
-	 */
-	public function get_fields_from_transient( $content_type ) {
-		$transient_key = $this->get_user_transient_key( $content_type . '_error_all_fields' );
-		return get_transient( $transient_key );
-	}
-
-	/**
-	 * Helper function to delete field values from transients
-	 *
-	 * @param string $content_type The custom content type
-	 * @return bool True if successful, false otherwise
-	 */
-	public function delete_fields_transient( $content_type ) {
-		$transient_key = $this->get_user_transient_key( $content_type . '_error_all_fields' );
-		return delete_transient( $transient_key );
-	}
-
-	/**
-	 * Recursively extract field values from POST data based on field configuration
-	 *
-	 * @param array  $fields The fields configuration array
-	 * @param array  &$all_fields Reference to array where field values will be stored
-	 * @param string $key_name  The base key for the associated transient, used  (e.g., 'modal_error_all_fields').
-	 */
-	public function extract_field_values( $fields, &$all_fields, $key_name ) {
-
-		$content_type = strstr( $key_name, '_', true );
-		$nonce_action = 'save_' . $content_type . '_fields';
-		$nonce_name = $content_type . '_nonce';
-
-		// Verify nonce first.
-		if ( ! isset( $_POST[ $nonce_name ] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST[ $nonce_name ] ) ), $nonce_action ) ) {
-			wp_die( 'Security check failed during function extract_field_values.' );
-		}
-
-		foreach ( $fields as $field ) {
-			// Skip button type fields.
-			if ( isset( $field['type'] ) && 'button' === $field['type'] ) {
-				continue;
-			}
-
-			// Handle fieldsets (nested fields).
-			if ( isset( $field['type'] ) && 'fieldset' === $field['type'] ) {
-				$fieldset_id = $field['id'];
-
-				// Process each field within the fieldset.
-				if ( isset( $field['fields'] ) && is_array( $field['fields'] ) ) {
-					foreach ( $field['fields'] as $nested_field ) {
-						if ( isset( $nested_field['id'] ) && isset( $nested_field['type'] ) && 'button' !== $nested_field['type'] ) {
-							$nested_field_id = $nested_field['id'];
-							// For fieldsets, data is nested: $_POST[fieldset_id][field_id].
-							if ( isset( $_POST[ $fieldset_id ][ $nested_field_id ] ) ) {
-								$all_fields[ $nested_field_id ] = sanitize_text_field( wp_unslash( $_POST[ $fieldset_id ][ $nested_field_id ] ) );
-							}
-						}
-					}
-				}
-			} elseif ( isset( $field['id'] ) && isset( $field['type'] ) ) {
-				// Handle regular fields.
-				$field_id = $field['id'];
-				// For regular fields, data is direct: $_POST[field_id].
-				if ( isset( $_POST[ $field_id ] ) ) {
-					$all_fields[ $field_id ] = sanitize_text_field( wp_unslash( $_POST[ $field_id ] ) );
-				}
-			}
-
-			// Handle nested field arrays (like tabFields).
-			if ( isset( $field['fields'] ) && is_array( $field['fields'] ) ) {
-				$this->extract_field_values( $field['fields'], $all_fields, $key_name );
-			}
 		}
 	}
 
@@ -774,17 +639,14 @@ class Graphic_Data_Utility {
 	}
 
 	/**
-	 * Get scene titles for scenes sharing the same instance as a modal.
+	 * Get the titles of the scenes of an instance, for the edit screen of a modal.
 	 *
-	 * @param int $scene_id The scene ID to get the title for.
-	 * @param int $modal_id The modal ID to determine the scene instance.
+	 * @param mixed $scene_location The instance ID.
 	 * @return array Associative array of scene IDs to titles with an empty option first, sorted alphabetically.
 	 */
-	public function return_scene_titles( $scene_id, $modal_id ) {
+	public function return_scene_titles( $scene_location ) {
 		$final_scene_titles = array( ' ' => '' );
 		if ( array_key_exists( 'post', $_GET ) ) {
-			$scene_location = get_post_meta( $modal_id, 'modal_location', true );
-
 			$args = array(
 				'post_type' => 'scene',  // Your custom post type.
 				'posts_per_page' => -1,  // Retrieve all matching posts (-1 means no limit).
@@ -1055,31 +917,22 @@ class Graphic_Data_Utility {
 	}
 
 	/**
-	 * Retrieve modal section headers for a given scene.
-	 *
-	 * Iterates through up to six scene sections, pulling each section's
-	 * post meta and collecting non-empty titles. The resulting array is
-	 * sorted alphabetically and prefixed with a blank entry for use as
-	 * dropdown options.
+	 * Retrieve the sections of a scene's table of contents, for the Icon Section of a modal.
 	 *
 	 * @param int $scene_id The post ID of the scene.
-	 * @return array Associative array keyed by section field name (e.g. 'scene_section1')
-	 *               with section titles as values. Includes a leading empty entry.
+	 * @return array Section titles by section number, after a blank entry. Empty if the scene has no sections.
 	 */
 	public function return_modal_sections( $scene_id ) {
-		$modal_sections = array();
-		for ( $i = 1; $i < 7; $i++ ) {
-			$field_target = 'scene_section' . $i;
-			$target_section = get_post_meta( $scene_id, $field_target, true );
-			if ( null != $target_section && '' != $target_section & is_array( $target_section ) ) {
-				$target_title = $target_section[ 'scene_section_title' . $i ];
-				if ( null != $target_title && '' != $target_title ) {
-					$modal_sections[ $field_target ] = $target_title;
-				}
-			}
+		$section_number = get_post_meta( $scene_id, 'scene_section_number', true );
+		$section_number = is_numeric( $section_number ) ? (int) $section_number : 0;
+		if ( $section_number < 1 || 'list' === get_post_meta( $scene_id, 'scene_toc_style', true ) ) {
+			return array();
 		}
-		asort( $modal_sections );
-		$modal_sections = array_merge( array( '' => '' ), $modal_sections );
+		$modal_sections = array( '' => '' );
+		for ( $i = 1; $i <= min( $section_number, 6 ); $i++ ) {
+			$section = get_post_meta( $scene_id, 'scene_section' . $i, true );
+			$modal_sections[ $i ] = $section[ 'scene_section_title' . $i ] ?? '';
+		}
 		return $modal_sections;
 	}
 

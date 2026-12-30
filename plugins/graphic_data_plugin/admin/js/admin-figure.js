@@ -2,14 +2,12 @@ import { getModalTabOrder } from '../../includes/modals/js/tab-order.js';
 import { checkIfFileExistsAndLoadJson } from '@graphic-data/file-upload';
 
 import {
-	replaceFieldValuesWithTransientValues,
+	ANY_STATUS,
+	fetchAsUser,
 	redText,
 	applyPlainTextPaste,
 	moveTitleIntoFormFields,
 } from '@graphic-data/admin-utility';
-
-// the last stop in the field validation process (if needed)
-replaceFieldValuesWithTransientValues();
 
 // Move the post title into the form so it looks like the other fields.
 moveTitleIntoFormFields(
@@ -50,10 +48,11 @@ export function runAdminFigures() {
 			'//' +
 			host +
 			'/wp-json/wp/v2/scene?_fields=id,title&orderby=title&order=asc&per_page=100&scene_location=' +
-			figureInstance;
+			figureInstance +
+			ANY_STATUS;
 
 		// Fetch scene data from the REST API
-		fetch(restScene)
+		fetchAsUser(restScene)
 			.then((response) => response.json())
 			.then((data) => {
 				// Update the "figure_scene" dropdown with fetched scene data
@@ -114,8 +113,9 @@ export function runAdminFigures() {
 			'//' +
 			host +
 			'/wp-json/wp/v2/modal?_fields=id,title,modal_scene,icon_function&orderby=title&order=asc&per_page=100&modal_scene=' +
-			figureScene;
-		fetch(restModal)
+			figureScene +
+			ANY_STATUS;
+		fetchAsUser(restModal)
 			.then((response) => response.json())
 			.then((data) => {
 				const figureModal =
@@ -173,7 +173,7 @@ export function runAdminFigures() {
 			figureModal +
 			'?per_page=100';
 
-		fetch(restModal)
+		fetchAsUser(restModal)
 			.then((response) => response.json())
 			.then((data) => {
 				// Clear existing tab options

@@ -93,6 +93,8 @@ A test for a known bug is *expected* to fail, and doesn't turn the run red. It d
 
 File: `code-quality.yml`. It reads the code without running it. Four jobs run at once, with six checks, and each check turns the run red when it finds a **new** error.
 
+The quality of the HTML is checked too, but in the [Tests](#tests) workflow: PHP and scripts put the HTML together, so it is only complete once the site runs. It is the last row of the table.
+
 | Job | Check | What it looks at | List of known errors |
 |:--|:--|:--|:--|
 | **ESLint Analysis** | ESLint | JavaScript files: mistakes, WordPress's coding standards and layout | `eslint-baseline.json` |
@@ -101,8 +103,9 @@ File: `code-quality.yml`. It reads the code without running it. Four jobs run at
 | **Stylelint Analysis** | Stylelint | CSS files, against WordPress's coding standards | `stylelint-baseline.json` |
 | **PHPStan & PHPCS Analysis** | PHPStan | Mistakes and wrong types in PHP, at level 9, the strictest | `phpstan-baseline.neon` |
 | | PHPCS | PHP against WordPress's coding standards: layout, comments, names and security | `phpcs-baseline.json` |
+| **Playwright**, in the [Tests](#tests) workflow | HTML | The HTML of public pages, modals, standalone figures and admin screens. It has to be valid by the [W3C's validator](https://validator.w3.org/nu/), and follow [WordPress's coding standards for HTML](https://developer.wordpress.org/coding-standards/wordpress-coding-standards/html/), except for indentation. See [HTML](#html) | In the test itself, `tests/e2e/specs/quality/html.spec.ts` |
 
-All of them look only at `plugins/graphic_data_plugin/` and `themes/graphic_data_theme/`. They skip what isn't written by hand here: `node_modules/`, `vendor/`, the `build/` folders, minified files and the bundled `admin/exopite-simple-options/`.
+The six checks of this workflow look only at `plugins/graphic_data_plugin/` and `themes/graphic_data_theme/`. They skip what isn't written by hand here: `node_modules/`, `vendor/`, the `build/` folders, minified files and the bundled `admin/exopite-simple-options/`.
 
 ### In short: how to pass
 {: #how-to-pass }
@@ -114,8 +117,8 @@ All of them look only at `plugins/graphic_data_plugin/` and `themes/graphic_data
    composer install
    ```
 
-2. Write new code by the rules for [JavaScript](#javascript), [CSS](#css) and [PHP](#php) below.
-3. Run the checks for the files you changed, from the repository root. Each takes less than half a minute.
+2. Write new code by the rules for [JavaScript](#javascript), [CSS](#css), [PHP](#php) and [HTML](#html) below.
+3. Run the checks for the files you changed, from the repository root. Each takes less than half a minute, except the one for HTML: that takes about two minutes, once its test site is built.
 
    | You changed | Command | It passes if it says |
    |:--|:--|:--|
@@ -125,6 +128,7 @@ All of them look only at `plugins/graphic_data_plugin/` and `themes/graphic_data
    | PHP | `npm run lint:php:new` | "0 new" |
    | PHP | `composer phpstan` | "No errors" |
    | JavaScript inside PHP | `npm run lint:php-js` | "Total: 0 errors" |
+   | HTML, in PHP or JavaScript | `npm run test:html`, in `tests/e2e/` ([set it up first](https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/tests/e2e/README.md#setup)) | "passed", and no "failed" |
 
 4. Correct every new error in the code. Don't add it to the list of known errors.
 
@@ -306,6 +310,33 @@ function graphic_data_show_messages( int $figure_id, array $labels ): void {
 
 {: .note }
 The plugin supports PHP 7.4, but these checks don't notice newer syntax, such as `match`. The [nightly tests]({{ '/developers/playwright-tests/' | relative_url }}) with PHP 7.4 do.
+
+### HTML
+
+This passes the HTML check:
+
+```html
+<section class="figure-message" id="figure-message-7">
+	<h2>Water temperature</h2>
+	<p>Measured at the surface,<br />every hour.</p>
+	<img src="stations.png" alt="Map of the stations" />
+</section>
+```
+
+| Standard | What to do |
+|:--|:--|
+| Valid HTML, by the W3C's validator | Close every tag, and in the right order |
+| | Put elements only where they are allowed: no `<p>` inside a `<h4>`, and no `<div>` inside a `<span>` |
+| | Use an ID only once on a page |
+| | Give every `<img>` an `alt` and a `src` |
+| | Don't skip a level of heading: after an `<h2>` comes an `<h3>`, not an `<h4>` |
+| WordPress's coding standards | Write tags and attributes in lowercase: `<p class="a">`, not `<P CLASS="a">` |
+| | Put values in quotes: `class="a"`, not `class=a` |
+| | Put a space before the slash of a tag that closes itself: `<br />`, not `<br/>` |
+
+The HTML is checked as the server sends it and as scripts write it, before the browser repairs it. That is why a page can look right and still fail. Indentation isn't checked, and neither are mistakes of WordPress itself.
+
+As with the other checks, known errors are allowed. They are in lists at the top of the test, each with the number of its bug. If you correct one, the test fails until you take it out of the list. [What it opens]({{ '/developers/playwright-tests/#standards' | relative_url }}) is on the page about the Playwright tests.
 
 ### If a rule is wrong for your case
 
