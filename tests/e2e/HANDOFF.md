@@ -81,11 +81,11 @@ The changed **Code Quality** workflow ran there on 27 December (`79cb0a9a`): ESL
 
 ## 3. Bugs to fix
 
-Open: **B20, B22, B23, B27 to B29, B33, B34, B37, B41, B43, B49, B51 to B55, B57, B59 to B61, B63, B65 and B66.** TEST-PLAN.md, section 2.2, describes each, with its cause and its test. The owner decides which, and in what order. A suggested order:
+Open: **B20, B22, B23, B27 to B29, B33, B34, B37, B41, B43, B49, B51 to B55, B57, B60, B61, B63, B65 and B66.** TEST-PLAN.md, section 2.2, describes each, with its cause and its test. The owner decides which, and in what order. A suggested order:
 
 | Group | Bugs | Why |
 |---|---|---|
-| **What visitors notice** | B59 (pages get heavier with each modal), B41, B43 | B41 and B43 are smaller than B59 |
+| **What visitors notice** | B41, B43 | Both small |
 | **Tracking and search engines** | B34, B27, B57 | All small |
 | **Figure Reports** | B51, B52, B53 | All in `admin-export-figures.js`: fix them together |
 | **Smaller admin things** | B20, B22, B23, B28, B29, B33, B37, B49, B54, B55 | Mostly small |
@@ -100,7 +100,6 @@ For each bug:
 5. Mark it *Fixed* in section 2.2, and take it out of the lists in this file.
 
 - **B34** (Analytics set up twice) is certain in the page's code. Whether visits are really counted twice can only be seen in Google Analytics, so don't claim that they are.
-- **B59:** check each kind of figure by itself. Each has a cause of its own.
 - **Content of the plugin's own types is never a WordPress draft.** Instances, scenes, modals, figures and About always have the post status `publish`; "draft" is the plugin's own Status field (`scene_published`, `modal_published`, `figure_published`, and `instance_status` with a capital: `Draft`). Never set another post status for them. This matters for B43.
 
 ## 4. Phase 5: comparing pictures

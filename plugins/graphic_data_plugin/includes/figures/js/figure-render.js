@@ -58,6 +58,20 @@ export function appendModalGoToTop(tabPane) {
 
 
 /**
+ * Close every open Share menu, except the one that was clicked.
+ * @param {*} event
+ */
+function closeShareMenus(event) {
+	document
+		.querySelectorAll('.figure-share-dropdown[open]')
+		.forEach((menu) => {
+			if (!menu.contains(event.target)) {
+				menu.removeAttribute('open');
+			}
+		});
+}
+
+/**
  * The code that shows a figure on another site.
  * @param {string} url   Address of the figure's standalone page.
  * @param {string} title Title of the figure, which can have quotes in it.
@@ -1046,11 +1060,8 @@ export async function renderTabInfo(tabContentElement, tabContentContainer, info
 
 
         if (!figurePreview) {
-            document.addEventListener('click', function (event) {
-                if (!shareDropdown.contains(event.target)) {
-                    shareDropdown.removeAttribute('open');
-                }
-            });
+			// The same function for every figure, so the document gets it only once.
+			document.addEventListener('click', closeShareMenus);
         }
     }
 

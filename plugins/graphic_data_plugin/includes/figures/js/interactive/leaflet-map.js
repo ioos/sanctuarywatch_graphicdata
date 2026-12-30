@@ -1293,6 +1293,7 @@ export async function mountLeafletMap(target, spec, options = {}) {
 	// Maps built inside a hidden tab have no size. Recalculate whenever the
 	// available size changes, which also covers a tab becoming visible.
 	let resizeObserver = null;
+	let frame = 0;
 	const resize = () => {
 		map.invalidateSize({ animate: false });
 		if (!readerMovedMap) {
@@ -1307,7 +1308,6 @@ export async function mountLeafletMap(target, spec, options = {}) {
 	};
 	if (typeof ResizeObserver !== 'undefined') {
 		let previous = `${wrapper.clientWidth}x${wrapper.clientHeight}`;
-		let frame = 0;
 		resizeObserver = new ResizeObserver(() => {
 			const size = `${wrapper.clientWidth}x${wrapper.clientHeight}`;
 			if (!wrapper.clientWidth || size === previous) {
@@ -1346,6 +1346,7 @@ export async function mountLeafletMap(target, spec, options = {}) {
 		},
 		destroy: () => {
 			resizeObserver?.disconnect();
+			cancelAnimationFrame(frame);
 			map.remove();
 			wrapper.remove();
 		},

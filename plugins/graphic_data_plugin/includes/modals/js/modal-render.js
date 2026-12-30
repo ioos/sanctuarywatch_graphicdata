@@ -2,10 +2,36 @@ import { getModalTabOrder } from './tab-order.js';
 import { mountModalTopicPicker } from './modal-topic-picker.js';
 import { modalOpened, modalTabShown } from './modal-history.js';
 import { editorTextToHtml } from '../../figures/js/editor-text.js';
+import { destroyFigures } from '../../figures/js/figure-cleanup.js';
 import { appendModalGoToTop, renderInteractivePlots, renderTabInfo } from '@graphic-data/figure-render';
 import {  isMobile, modalTitleSlug, createAccordionItem, getSceneData, childObj as sharedChildObj } from '@graphic-data/scene-shared';
 
 let unmountTopicPicker;
+
+// The modal that was asked for last. What arrives for another one is left out.
+let currentModal;
+
+/** Leaves out what is still on its way for the modal, which was closed. */
+export function stopRenderingModal() {
+	currentModal = undefined;
+}
+
+/**
+ * Draws the interactive part of a figure, unless its modal was closed in the meantime.
+ *
+ * @param {HTMLElement} pane     - The tab with the figure.
+ * @param {Object}      info     - What is known of the figure.
+ * @param {string}      targetId - ID of the element to draw in.
+ */
+async function renderInteractiveFigure(pane, info, targetId) {
+	if (!pane.isConnected) {
+		return;
+	}
+	await renderInteractivePlots(pane, info, null, targetId);
+	if (!pane.isConnected) {
+		destroyFigures(pane);
+	}
+}
 
 /**
  * Fetches every figure of a modal, for all of its tabs.
@@ -55,6 +81,8 @@ async function fetchModalFigures(modal_id) {
  * @param          modal_obj
  */
 export function renderModal(key, obj, modal_obj){
+	const thisModal = {};
+	currentModal = thisModal;
 
     // Inline modals can be nested inside the block editor's canvas iframe.
     const hostStyles = [];
@@ -303,6 +331,9 @@ export function renderModal(key, obj, modal_obj){
                 //Before we create tabs we are going to see which ones have figures and only create those.
                 try {
                     const data = await modalFigures;
+					if (currentModal !== thisModal) {
+						return;
+					}
 
                     let all_figure_data =
                         data.filter(
@@ -450,7 +481,9 @@ export function renderModal(key, obj, modal_obj){
             .then(data => {
                 let modal_data = data; //.find(modal => modal.id === id);
                 //('modal_data:', modal_data);
-                populateModalContent(modal_data, resolvedChildObj, key);
+				if (currentModal === thisModal) {
+					populateModalContent(modal_data, resolvedChildObj, key);
+				}
             })  
         .catch(error => console.error('Error fetching data:', error));
     }
@@ -647,6 +680,9 @@ function trapFocus(modalElement) {
     
     return modalFigures
         .then(async (data) => {
+			if (!tabContentElement.isConnected) {
+				return;
+			}
 
             let all_figure_data = data.filter(figure => Number(figure.figure_tab) === Number(tab_id));
             all_figure_data = all_figure_data.filter(figure => Number(figure.figure_modal) === Number(modal_id) && String(figure.figure_published).toLowerCase() === 'published');
@@ -762,7 +798,7 @@ function trapFocus(modalElement) {
                     figure_interactive_args_rendered: figure_data["figure_interactive_args_rendered"],
                 };
                 const target = await renderTabInfo(tabContentElement, tabContentContainer, info_obj, idx, null, tab_id, tab_title, total_published_figures, true);
-                await renderInteractivePlots(tabContentElement, info_obj, null, target);
+                await renderInteractiveFigure(tabContentElement, info_obj, target);
             }));
             for (const result of results) {
                 if (result.status === 'rejected') console.error('Unable to render modal figure:', result.reason);

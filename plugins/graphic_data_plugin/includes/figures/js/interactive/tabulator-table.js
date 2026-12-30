@@ -748,9 +748,9 @@ export async function mountTabulatorTable(target, spec, options = {}) {
 	// Tables built inside a hidden tab have no width. Redraw whenever the
 	// available width changes, which also covers a tab becoming visible.
 	let resizeObserver = null;
+	let frame = 0;
 	if (typeof ResizeObserver !== 'undefined') {
 		let previousWidth = wrapper.clientWidth;
-		let frame = 0;
 		resizeObserver = new ResizeObserver(() => {
 			const width = wrapper.clientWidth;
 			if (!width || width === previousWidth) {
@@ -770,6 +770,7 @@ export async function mountTabulatorTable(target, spec, options = {}) {
 		setHeight: (height) => table.setHeight(height),
 		destroy: () => {
 			resizeObserver?.disconnect();
+			cancelAnimationFrame(frame);
 			table.destroy();
 			wrapper.remove();
 		},

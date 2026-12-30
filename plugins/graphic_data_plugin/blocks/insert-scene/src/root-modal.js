@@ -1,6 +1,7 @@
 import { getModalTabOrder } from '../../../includes/modals/js/tab-order.js';
 import { mountModalTopicPicker } from '../../../includes/modals/js/modal-topic-picker.js';
 import { editorTextToHtml } from '../../../includes/figures/js/editor-text.js';
+import { destroyFigures } from '../../../includes/figures/js/figure-cleanup.js';
 import { configureSceneFigureControls } from './figure-controls';
 import apiFetch from '@wordpress/api-fetch';
 import {
@@ -188,9 +189,7 @@ export function openSceneModal(child, config, onClose) {
 		closed = true;
 		controller.abort();
 		observer.disconnect();
-		dialog
-			.querySelectorAll('.js-plotly-plot')
-			.forEach((plot) => window.Plotly?.purge?.(plot));
+		destroyFigures(dialog);
 		if (dialog.open) {
 			dialog.close();
 		}
@@ -421,6 +420,11 @@ export function openSceneModal(child, config, onClose) {
 					return;
 				}
 				await renderInteractivePlots(pane, info, doc, target);
+				if (controller.signal.aborted) {
+					// Closed while the figure loaded.
+					destroyFigures(pane);
+					return;
+				}
 			}
 			if (controller.signal.aborted) {
 				return;

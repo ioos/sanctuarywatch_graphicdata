@@ -55,6 +55,26 @@ test('the page behind a short modal stays where it is', async ({ visitorPage: pa
 	await expect.poll(position, 'the page can move again').toBeGreaterThan(before + 50);
 });
 
+for (const title of ['Image', 'Bar Chart', 'Table', 'Map']) {
+	test(`a closed modal of a block is not kept in memory: ${title}`, async ({ visitorPage: page, php, tutorial }, testInfo) => {
+		test.skip(testInfo.project.name !== 'desktop' || testInfo.project.use.defaultBrowserType !== 'chromium', 'Only Chromium tells.');
+		await page.goto(await pageWith(php, sceneBlock((await tutorial('scene', 7)).id)));
+		const browser = await page.context().newCDPSession(page);
+		/** Event listeners that are still in use, after the modal was opened and closed. */
+		const listeners = async () => {
+			await openModal(page, title);
+			await dialog(page).locator('.scene-modal-close').click();
+			await expect(dialog(page)).toHaveCount(0);
+			await browser.send('HeapProfiler.collectGarbage');
+			return (await browser.send('Memory.getDOMCounters')).jsEventListeners;
+		};
+		await listeners(); // Loads what the figures share.
+		const second = await listeners();
+		await listeners();
+		expect((await listeners()) - second).toBeLessThan(25);
+	});
+}
+
 test('Back closes a modal, Forward opens it again, and the next Back leaves', async ({ visitorPage: page, php, tutorial }) => {
 	const url = await pageWith(php, sceneBlock((await tutorial('scene', 7)).id));
 	await page.goto('/about/');

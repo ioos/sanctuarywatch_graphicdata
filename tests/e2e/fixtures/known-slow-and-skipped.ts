@@ -140,7 +140,10 @@ export const SKIPPED: { why: string; on: Device[]; tests: string[] }[] = [
     {
         why: 'Only Chrome tells what stays in memory, and it is the same on every device',
         on: ['phone', 'tablet', 'touch', ...NOT_CHROME],
-        tests: ['Image', 'Interactive-Bar-Chart', 'Table', 'Map', 'Gallery'].map((modal) => `frontend/modals.spec.ts › a closed modal is not kept in memory: ${modal}`),
+        tests: [
+            ...['Image', 'Interactive-Bar-Chart', 'Interactive-Line-Chart', 'Table', 'Map', 'Slider', 'Gallery'].map((modal) => `frontend/modals.spec.ts › a closed modal is not kept in memory: ${modal}`),
+            ...['Image', 'Bar Chart', 'Table', 'Map'].map((modal) => `frontend/scene-block.spec.ts › a closed modal of a block is not kept in memory: ${modal}`),
+        ],
     },
     {
         why: "Reads the clipboard, which only Chrome lets a test do",

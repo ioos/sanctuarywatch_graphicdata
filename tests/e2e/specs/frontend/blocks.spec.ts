@@ -152,6 +152,24 @@ test('the code to embed a figure works from a block too', async ({ visitorPage: 
     }
 });
 
+test('a Share menu closes with a click elsewhere, or when another opens', async ({ visitorPage: page, php, tutorial }) => {
+    const [first, second] = [await tutorial('figure', 50), await tutorial('figure', 51)];
+    await page.goto(await pageWith(php, block('figure', { figureId: first.id, instanceId: 'one' }) + block('figure', { figureId: second.id, instanceId: 'two' })));
+    const menus = figureBlock(page).locator('.figure-share-dropdown');
+    await expect(menus).toHaveCount(2);
+    await settle(page);
+    const open = (number: number) => expect(menus.nth(number)).toHaveAttribute('open', '');
+    const closed = (number: number) => expect(menus.nth(number)).not.toHaveAttribute('open');
+    await menus.nth(0).locator('summary').click();
+    await open(0);
+    await menus.nth(1).locator('summary').click();
+    await open(1);
+    await closed(0);
+    // Not its own title, which the open menu covers on a phone.
+    await figureBlock(page).nth(0).locator('.figureTitle').click();
+    await closed(1);
+});
+
 test('the height chosen for a block goes for pictures too', async ({ visitorPage: page, php, tutorial }) => {
     const { id } = await tutorial('figure', 51);
     await page.goto(await pageWith(php, block('figure', { figureId: id, instanceId: 'height', figureHeight: 150 })));

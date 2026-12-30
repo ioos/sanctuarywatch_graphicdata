@@ -407,11 +407,37 @@ test('opening many modals in a row leaves nothing behind', async ({ scene, tutor
 	expect(await elements()).toBeLessThan(before + 60);
 });
 
-// B59 has one cause per kind; they are listed in TEST-PLAN.md, 2.2.
-for (const icon of ['Image', 'Interactive-Bar-Chart', 'Table', 'Map', 'Gallery'] as const) {
+for (const request of ['modal', 'figure'] as const) {
+	test(`a modal that is closed while it loads its ${request === 'modal' ? 'texts' : 'figures'} leaves nothing in the next one`, async ({ scene, tutorial }) => {
+		await scene.open((await tutorial('scene', 7)).url);
+		const { page } = scene;
+		let answer = () => {};
+		const held = new Promise<void>((resolve) => (answer = resolve));
+		// The answer for the first modal comes after the second has opened.
+		await page.route(`**/wp-json/wp/v2/${request}${request === 'modal' ? '/*' : '?*'}`, async (route) => {
+			await held;
+			await route.continue();
+		}, { times: 1 });
+		const asked = page.waitForRequest(`**/wp-json/wp/v2/${request}${request === 'modal' ? '/*' : '?*'}`);
+		await scene.activate('Table');
+		const late = (await asked).response();
+		await scene.close();
+		await scene.openModal('Image');
+		const shown = () => scene.modal.locator('#myTab button[role="tab"], .figure, .accordion-item').evaluateAll((all) => all.map((el) => el.id));
+		await settle(page);
+		const before = await shown();
+		answer();
+		await (await late)?.finished();
+		await settle(page);
+		expect(await shown()).toEqual(before);
+		await expect(scene.modalTitle).toHaveText('Image');
+	});
+}
+
+// Each kind of figure needs a clean-up of its own (figure-cleanup.js).
+for (const icon of ['Image', 'Interactive-Bar-Chart', 'Interactive-Line-Chart', 'Table', 'Map', 'Slider', 'Gallery'] as const) {
 	test(`a closed modal is not kept in memory: ${icon}`, async ({ scene, tutorial }, testInfo) => {
 		test.skip(testInfo.project.name !== 'desktop' || testInfo.project.use.defaultBrowserType !== 'chromium', 'Only Chromium tells.');
-		test.fail(true, 'B59: what belongs to its figures stays');
 		await scene.open((await tutorial('scene', 7)).url);
 		const browser = await scene.page.context().newCDPSession(scene.page);
 		/** Event listeners that are still in use, after the modal was opened and closed. */

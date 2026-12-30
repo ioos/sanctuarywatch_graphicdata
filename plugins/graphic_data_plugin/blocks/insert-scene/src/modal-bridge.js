@@ -12,3 +12,6 @@ export function renderModal(key, children) {
 	}
 	window.openSceneRootModal?.(key, children);
 }
+
+/** The page itself stops its modal (root-modal.js); there is nothing in the scene's own. */
+export function stopRenderingModal() {}

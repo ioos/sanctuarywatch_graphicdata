@@ -8,9 +8,10 @@ import {
     isMobile, isTouchscreen, slugify, decodeHtmlEntities, modalTitleSlug, debounce, hexToRgba,
     getMobileLayer, removeOuterDiv, createAccordionItem, showSection, handleHashNavigation
 } from '@graphic-data/scene-shared';
-import { renderModal } from '@graphic-data/modal-render';
+import { renderModal, stopRenderingModal } from '@graphic-data/modal-render';
 import { modalClosed, modalOpened, watchModalHistory } from '../../modals/js/modal-history.js';
 import { editorTextToHtml } from '../../figures/js/editor-text.js';
+import { destroyFigures } from '../../figures/js/figure-cleanup.js';
 
 let graphicDataSceneData = getSceneData();
 
@@ -2195,6 +2196,11 @@ function hideOpenModal() {
         }
     }
     document.body.style.overflow = '';
+	stopRenderingModal();
+	const figures = document.getElementById('myTabContent');
+	if (figures) {
+		destroyFigures(figures);
+	}
     for (const id of ['accordion-container', 'tagline-container', 'myTab', 'myTabContent']) {
         document.getElementById(id)?.replaceChildren();
     }
