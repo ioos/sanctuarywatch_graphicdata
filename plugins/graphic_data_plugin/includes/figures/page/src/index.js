@@ -16,6 +16,7 @@ import {
 	FIGURE_RESOURCE_ICONS,
 	createFigureResourceLinks,
 } from '../../js/figure-info-bar.js';
+import { appendFigureCode } from '../../js/figure-code.js';
 import { enableFigureImageViewer } from '../../js/image-viewer.js';
 import {
 	createEvaluationPeriodTrends,
@@ -307,57 +308,6 @@ function mountModule(target, figure) {
 }
 
 /**
- * Append a node of a figure's code. Scripts are made anew, because those from
- * innerHTML don't run, and one with an address is waited for, to keep their order.
- *
- * @param {HTMLElement} parent
- * @param {any}         source
- */
-async function appendCode(parent, source) {
-	if (source.nodeName === 'SCRIPT') {
-		const script = document.createElement('script');
-		for (const { name, value } of source.attributes) {
-			if (name !== 'src' && name !== 'async') {
-				script.setAttribute(name, value);
-			}
-		}
-		const src = source.getAttribute('src');
-		if (!src) {
-			script.textContent = source.textContent;
-			parent.append(script);
-			return;
-		}
-		await new Promise((resolve) => {
-			script.async = false;
-			script.addEventListener('load', resolve, { once: true });
-			script.addEventListener(
-				'error',
-				() => {
-					window.console.error(
-						'Unable to load code-figure script:',
-						src
-					);
-					resolve();
-				},
-				{ once: true }
-			);
-			script.src = src;
-			parent.append(script);
-		});
-		return;
-	}
-	if (source.nodeType !== window.Node.ELEMENT_NODE) {
-		parent.append(source.cloneNode(true));
-		return;
-	}
-	const element = source.cloneNode(false);
-	parent.append(element);
-	for (const child of [...source.childNodes]) {
-		await appendCode(element, child);
-	}
-}
-
-/**
  * Code, which only administrators can enter.
  *
  * @param {HTMLElement} target
@@ -368,11 +318,7 @@ async function runCode(target) {
 		return;
 	}
 	try {
-		const template = document.createElement('template');
-		template.innerHTML = page.code;
-		for (const node of [...template.content.childNodes]) {
-			await appendCode(target, node);
-		}
+		await appendFigureCode(target, page.code);
 		sendHeightTwice();
 	} catch (error) {
 		window.console.error('Unable to render code figure:', error);

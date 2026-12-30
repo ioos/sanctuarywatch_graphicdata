@@ -20,7 +20,7 @@ Every end-to-end test of the plugin and theme, by subject, and when each one run
 
 [Playwright](https://playwright.dev/) is a tool that uses a browser the way a person does: it opens pages, clicks, types and looks at the result. Here it does that on a real WordPress site with the plugin, the theme and the tutorial content. In every test, a JavaScript error, a failed request or a PHP error on a page counts as a failure too.
 
-At the end of December 2026 there are 583 tests in 70 files, in [`tests/e2e/specs/`](https://github.com/ioos/sanctuarywatch_graphicdata/tree/main/tests/e2e/specs).
+At the end of December 2026 there are 585 tests in 70 files, in [`tests/e2e/specs/`](https://github.com/ioos/sanctuarywatch_graphicdata/tree/main/tests/e2e/specs).
 
 ## When they run
 
@@ -33,7 +33,7 @@ At the end of December 2026 there are 583 tests in 70 files, in [`tests/e2e/spec
 | **[Modals](#modals) and [figures](#figures-as-visitors-use-them) of the public site** | With saved copies of Plotly, map tiles and other outside files | Also with the real ones from the internet, as a computer |
 | **Tests marked "At night"** | One piece of tutorial content of each kind | All of it: every figure, modal and edit screen |
 
-By day that makes 855 tests, as the 136 of the public site run three times. At night it is about 3,100.
+By day that makes 859 tests, as the 137 of the public site run three times. At night it is about 3,100.
 
 Starting the workflow by hand runs the nightly version.
 
@@ -41,8 +41,8 @@ Starting the workflow by hand runs the nightly version.
 
 | Subject | Tests, December 2026 | What the night adds |
 |:--|--:|:--|
-| [The public site](#public) | 136 | With more versions of PHP and WordPress; in Safari's engine and Firefox, on a touchscreen computer and as a current iPad; figures and modals with the real internet too |
-| [Edit forms and settings](#forms) | 178 | With more versions of PHP and WordPress |
+| [The public site](#public) | 137 | With more versions of PHP and WordPress; in Safari's engine and Firefox, on a touchscreen computer and as a current iPad; figures and modals with the real internet too |
+| [Edit forms and settings](#forms) | 179 | With more versions of PHP and WordPress |
 | [Making and changing figures](#figures) | 56 | With more versions of PHP and WordPress; every modal and figure |
 | [Blocks in the editor](#blocks) | 16 | With more versions of PHP and WordPress |
 | [Permissions and safety](#access) | 70 | With more versions of PHP and WordPress |
@@ -206,6 +206,7 @@ What a visitor who isn't signed in sees and does, on each kind of device. Folder
 - the Insert Instance block is a tile that leads to the instance
 - a figure that is a draft, or gone, leaves the rest of the page as it is
 - the code to embed a figure works from a block too *(only in Chrome)*
+- code in a block runs in the order it was written in
 - a Share menu closes with a click elsewhere, or when another opens
 - the height chosen for a block goes for pictures too
 - an image that links to a page does so in a block too
@@ -386,6 +387,7 @@ The five forms have the same tests. "Refused" means that the form isn't saved an
 
 `forms/shared.spec.ts`
 
+- content restored from the trash is as it was before
 - Quick Edit warns of an address that another scene has
 - the Media Library can be filtered by instance
 - the pictures of the Media Library, too, can be filtered by instance

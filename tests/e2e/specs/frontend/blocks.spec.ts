@@ -152,6 +152,20 @@ test('the code to embed a figure works from a block too', async ({ visitorPage: 
     }
 });
 
+test('code in a block runs in the order it was written in', async ({ visitorPage: page, php, tutorial }) => {
+    const { id } = await tutorial('figure', 95);
+    // As the code of a widget: a place, a library from elsewhere, and a script that uses both.
+    const code = `<div><p id="mine">Not yet</p><script src="/widget-library.js"></script></div>
+        <script nomodule src="/for-old-browsers.js"></script><script type="application/json" id="data">{"text":"Drawn"}</script>
+        <script>document.getElementById("mine").textContent = window.widget(JSON.parse(document.getElementById("data").textContent).text) + " with " + document.querySelectorAll("#after").length;</script>
+        <p id="after">After</p>`;
+    await php(`update_post_meta(${id}, 'figure_code', wp_slash(${JSON.stringify(code).replace(/\$/g, '\\$')})); return null;`);
+    await page.route('**/widget-library.js', (route) => route.fulfill({ contentType: 'text/javascript', body: 'window.widget = (text) => text + "!";' }));
+    await page.goto(await pageWith(php, block('figure', { figureId: id, instanceId: 'code' })));
+    await expect(figureBlock(page).locator('#mine')).toHaveText('Drawn! with 0');
+    await expect(figureBlock(page).locator('#after')).toHaveText('After');
+});
+
 test('a Share menu closes with a click elsewhere, or when another opens', async ({ visitorPage: page, php, tutorial }) => {
     const [first, second] = [await tutorial('figure', 50), await tutorial('figure', 51)];
     await page.goto(await pageWith(php, block('figure', { figureId: first.id, instanceId: 'one' }) + block('figure', { figureId: second.id, instanceId: 'two' })));

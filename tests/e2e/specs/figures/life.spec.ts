@@ -3,7 +3,7 @@ import { test, expect } from '../../fixtures/playground';
 import { EditForm, type Values } from '../../fixtures/edit-form';
 import { FigureForm, standalonePages } from '../../fixtures/figure-form';
 import { isListed } from '../../fixtures/files';
-import type { ScenePage } from '../../fixtures/scene-page';
+import { settle, type ScenePage } from '../../fixtures/scene-page';
 
 /**
  * What happens to a figure after it is made: its data replaced or gone, its
@@ -436,9 +436,10 @@ test('a figure restored from the trash is back for visitors', async ({ adminPage
     await page.goto(TRASH);
     await rowAction(page, id, 'Restore');
     await expect(page.locator('#message')).toContainText('restored from the Trash');
-    test.fail(true, 'B43: WordPress restores it as a draft, although the figure and the list say Published');
     expect(await php(`return array(get_post_status(${id}), get_post_meta(${id}, 'figure_published', true));`)).toEqual(['publish', 'published']);
     await scene.open((await tutorial('scene', 10)).url);
     await scene.openModal('Interactive-Bar-Chart');
     await expect(scene.modal.locator(`#figure-${id}`)).toHaveCount(1);
+    await settle(scene.page); // Leaving while something loads logs an error.
+    for (const url of Object.values(standalonePages(id))) expect((await scene.page.goto(url))?.status(), url).toBe(200);
 });

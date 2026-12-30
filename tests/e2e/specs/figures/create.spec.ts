@@ -318,7 +318,6 @@ test.describe('figures from scratch', () => {
     });
 
     test('a script in code can use the elements of that code', async ({ adminPage, scene }) => {
-        test.fail(true, 'B41: in a modal, the script runs before the elements are on the page');
         const code = '<p id="mine">Not yet</p><script>document.getElementById("mine").textContent = "Drawn";</script>';
         const form = await new FigureForm(adminPage).start(site!.place, about('Own elements', { figure_path: 'Code', figure_code: code }));
         expect((await form.save()).saved).toBe(true);

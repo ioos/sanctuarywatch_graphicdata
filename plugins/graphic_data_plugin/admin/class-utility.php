@@ -1148,6 +1148,23 @@ class Graphic_Data_Utility {
 
 
 	/**
+	 * Take Graphic Data content out of the Trash as it went in.
+	 *
+	 * WordPress makes every post that is restored a draft. For this content, draft is
+	 * a value of the plugin's own Status field, so it would stay hidden from visitors
+	 * while that field says Published.
+	 *
+	 * @param string $new_status      The status that WordPress gives the post.
+	 * @param int    $post_id         Post ID.
+	 * @param string $previous_status The status it had before it went to the Trash.
+	 * @return string
+	 */
+	public function restore_previous_status( $new_status, $post_id, $previous_status ) {
+		$types = array( 'instance', 'scene', 'modal', 'figure', 'about' );
+		return $previous_status && in_array( get_post_type( $post_id ), $types, true ) ? $previous_status : $new_status;
+	}
+
+	/**
 	 * Display warning message if add new post is not possible for custom content post type.
 	 *
 	 * This function display a warning message on the admin screen for a custom content type, if the underlying data necessary

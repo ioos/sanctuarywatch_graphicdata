@@ -185,6 +185,36 @@ test.describe('list screens', () => {
     });
 });
 
+test('content restored from the trash is as it was before', async ({ php, tutorial }) => {
+    const ids = [(await tutorial('scene', 10)).id, (await tutorial('modal', 212)).id];
+    const states = await php(`
+        $ids = array(${ids.join(', ')});
+        $ids[] = (int) get_post_meta($ids[0], 'scene_location', true);
+        $ids[] = get_posts(array('post_type' => 'about', 'fields' => 'ids'))[0];
+        $drafts = array(
+            wp_insert_post(array('post_type' => 'modal', 'post_status' => 'draft', 'post_title' => 'A draft', 'post_name' => 'a-draft')),
+            // Other content is left to WordPress, which makes it a draft.
+            wp_insert_post(array('post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'A page')),
+        );
+        $out = array();
+        foreach (array_merge($ids, $drafts) as $id) {
+            $address = get_post($id)->post_name;
+            wp_trash_post($id);
+            $trashed = get_post_status($id);
+            wp_untrash_post($id);
+            $out[] = array(get_post_type($id), $trashed, get_post_status($id), get_post($id)->post_name === $address);
+        }
+        return $out;`);
+    expect(states).toEqual([
+        ['scene', 'trash', 'publish', true],
+        ['modal', 'trash', 'publish', true],
+        ['instance', 'trash', 'publish', true],
+        ['about', 'trash', 'publish', true],
+        ['modal', 'trash', 'draft', true],
+        ['page', 'trash', 'draft', true],
+    ]);
+});
+
 test('Quick Edit warns of an address that another scene has', async ({ adminPage: page, tutorial }) => {
     const scene = await tutorial('scene', 7);
     const other = await tutorial('scene', 8);

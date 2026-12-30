@@ -5,6 +5,7 @@ import {
 import { createFigureResourceLinks, figureResourcesAreCondensed, ensureFigureInfoBarStyles, FIGURE_INFO_COLOR } from './figure-info-bar.js';
 import { enableFigureImageViewer } from './image-viewer.js';
 import { editorTextToHtml } from './editor-text.js';
+import { appendFigureCode } from './figure-code.js';
 import { renderComparisonFigure } from './interactive/image-comparison.js';
 import { renderCarouselFigure } from './interactive/image-carousel.js';
 import { producePlotlyLineFigure } from '@graphic-data/plotly-timeseries-line';
@@ -1264,26 +1265,6 @@ export async function renderTabInfo(tabContentElement, tabContentContainer, info
                 }
             }
 
-            // Parse the embed code and extract <script> tags
-            const tempDiv = document.createElement("div");
-            tempDiv.innerHTML = embedCode;
-
-            // Move <script> tags to the head and inject the rest into the preview div
-            const scripts = tempDiv.querySelectorAll("script");
-            scripts.forEach((script) => {
-                const newScript = document.createElement("script");
-                newScript.type = script.type || "text/javascript";
-                if (script.src) {
-                    newScript.src = script.src; // External script
-                } else {
-                    newScript.textContent = script.textContent; // Inline script
-                }
-                document.head.appendChild(newScript); // Add to <head>
-                script.remove(); // Remove the script tag from tempDiv
-            });
-            // Inject remaining HTML into the codeDiv
-            codeDiv.innerHTML = tempDiv.innerHTML;
-
             //Google Tags
             // document.addEventListener('graphic-data:figureCodeDisplayLoaded', (event) => {  
             //     console.log('Received graphic-data:figureCodeDisplayLoaded', event.detail);
@@ -1378,6 +1359,16 @@ export async function renderTabInfo(tabContentElement, tabContentContainer, info
     
     tabContentElement.appendChild(figureDiv);
     tabContentContainer.appendChild(tabContentElement); 
+
+	// Not before the figure is on the page: scripts in the code look for its elements.
+	if (figureType === 'Code' && embedCode) {
+		/** @type {*} */
+		const codeWindow = figureDiv.querySelector('#code_display_window');
+		// Not waited for: a script of another site can take long.
+		appendFigureCode(codeWindow, embedCode).catch((error) =>
+			console.error('Unable to render code figure:', error)
+		);
+	}
 
     // Register only the rendered figure resource links.
     for (const [selector, eventName] of [
