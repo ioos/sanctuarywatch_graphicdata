@@ -169,11 +169,20 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
  */
 const WEBKIT_NOISE = [/Prefetch request denied: URL must be secure/, /TypeError: Load failed/, /ResizeObserver loop completed with undelivered notifications/];
 
+/** What only Firefox logs, and what is no error of the site: a font that was still loading when the visitor left the page (NS_BINDING_ABORTED). */
+const FIREFOX_NOISE = [/downloadable font: download failed .* status=2152398850 /];
+
 /**
  * No error of the site in any browser: the newest WordPress fades from one admin
- * page to the next, and Chromium reports a fade that is cut short.
+ * page to the next, and Chromium reports a fade that is cut short, or that
+ * leads to a page of the site, which doesn't fade. Chrome 159 and later refuse
+ * an old event that WordPress's own text editor, TinyMCE, uses.
  */
-const BROWSER_NOISE = [/^pageerror: Transition was skipped/];
+const BROWSER_NOISE = [
+    /^pageerror: Transition was skipped/,
+    /^pageerror: Transition was aborted because of invalid state\. ViewTransition opt-in disabled/,
+    /^console\.error: Permissions policy violation: unload is not allowed in this document\. \(\S+\/wp-includes\/js\/tinymce\//,
+];
 
 /** Open a page as a role, or signed out, and fail if it had JavaScript errors. */
 async function withPage(
@@ -202,7 +211,8 @@ async function withPage(
     const until = errors.length;
     await context.close();
     // Only now: the test itself can have added to what is allowed.
-    const accepted = [...allowed, ...BROWSER_NOISE, ...(browser.browserType().name() === 'webkit' ? WEBKIT_NOISE : [])];
+    const own = { chromium: [], webkit: WEBKIT_NOISE, firefox: FIREFOX_NOISE }[browser.browserType().name()] ?? [];
+    const accepted = [...allowed, ...BROWSER_NOISE, ...own];
     const unexpected = errors.slice(0, until).filter((error) => !accepted.some((pattern) => pattern.test(error)));
     if (unexpected.length) {
         throw new Error(`The page had ${unexpected.length} JavaScript error(s):\n${unexpected.join('\n')}`);

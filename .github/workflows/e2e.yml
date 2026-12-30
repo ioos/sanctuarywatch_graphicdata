@@ -4,8 +4,8 @@ name: Tests
 #   - unit:   Node and PHP tests that need no WordPress
 #   - blocks: the committed block builds match their source
 #   - e2e:    Playwright against WordPress Playground (tests/e2e/README.md)
-#   - nightly: at night only, the public pages in the engine of Safari and with a
-#             touchscreen, and figures and modals with the real internet
+#   - nightly: at night only, the public pages in the engine of Safari, in Firefox
+#             and with a touchscreen, and figures and modals with the real internet
 #
 # Pushes and pull requests test one PHP and WordPress version. The nightly run
 # also tests the oldest ones that docs/getting-started/installation.md promises,
@@ -234,6 +234,8 @@ jobs:
           # A computer with a touchscreen, which is also what current iPads say they are.
           - { name: touchscreen computer, id: touch, browser: '', live: '', touch: '1', args: '' }
           - { name: current iPad, id: ipad, browser: webkit, live: '', touch: '1', args: '' }
+          # Only a computer: Playwright can't imitate a phone in Firefox.
+          - { name: Firefox, id: firefox, browser: firefox, live: '', args: '' }
           # Figures and modals with Plotly, Leaflet, map tiles and others from the
           # internet, not from saved copies: tells when one of those servers changes.
           - { name: real internet, id: internet, browser: '', live: '1', args: 'specs/frontend/modals.spec.ts specs/frontend/figures.spec.ts --project=desktop' }
@@ -260,9 +262,10 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      # Chromium builds the test site for every run.
+      # Chromium builds the test site for every run. The other one is the browser
+      # that is tested; without one, that is Chromium too.
       - name: Install the browsers
-        run: npx playwright install --with-deps chromium webkit
+        run: npx playwright install --with-deps chromium ${{ matrix.run.browser }}
 
       # As in the job above.
       - name: Find the week

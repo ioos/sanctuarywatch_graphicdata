@@ -20,8 +20,20 @@ export function trackLoading(context: BrowserContext): void {
     context.on('page', (page) => {
         const requests = new Set<Request>();
         loading.set(page, requests);
-        // What the page before it was loading doesn't always end.
-        page.on('framenavigated', (frame) => frame === page.mainFrame() && requests.clear());
+        // What the page before it was loading doesn't always end. Without a request
+        // for a new page, only the address changed, such as when a modal closes.
+        let next: Request | null = null;
+        page.on('request', (request) => {
+            if (request.isNavigationRequest() && request.frame() === page.mainFrame()) next = request;
+        });
+        page.on('requestfailed', (request) => {
+            if (request === next) next = null;
+        });
+        page.on('framenavigated', (frame) => {
+            if (frame !== page.mainFrame() || !next) return;
+            requests.clear();
+            next = null;
+        });
     });
     context.on('request', (request) => {
         const page = pageOf(request);

@@ -61,7 +61,11 @@ Written 24 December 2026, sections 1 and 2 updated 27 December, for a Claude ses
 
 **T15 is corrected** (29 December), not proven on GitHub yet. `tools/site-analytics.spec.ts` found the notice "GitHub Rate Limit" beside its own (run 52610889214): the site really asked GitHub for updates, and GitHub refuses addresses that ask too often. Test sites now get a made-up answer with an old release (`gd-playground-overrides.php` in `blueprints/blueprint.test.json`). A test that needs another answer gives it with `answerRequests()`, as the updater's do.
 
-**Part 1 is split in two** (29 December). It took 70 of the 75 minutes allowed, that same night, on the newest WordPress. Content Transfer and the crawls are now part 1, and the rest is shared by parts 2 to 6. If a part comes near the limit again, look at the "Slow Test" warnings of the run, which list no more than five files per job.
+**T16 is corrected** (29 December), not proven on GitHub, as it is chance. `frontend/modals.spec.ts`, "Back from a link to a modal", logged "Failed to fetch" (run 52637297121): the request for a picture's alt text, cut off because the test left the page. The message itself couldn't be repeated here, but the cut-off requests could. `settle()` wouldn't have helped: it forgot what was loading whenever the address changed, and closing a modal does that without leaving the page. With a slow server, 12 of 26 requests were cut off after the old `settle()`, and none of 20 after the new one (`fixtures/loading.ts`). **Before a test leaves a page or loads it again, call `settle()`;** `leave()` in `modals.spec.ts` does that and goes back.
+
+**T17 is corrected** (29 December). It only happens on a computer with other servers, such as Local's, so never on GitHub: `forms/pages.spec.ts` failed while signing in, "Parse Error: Expected HTTP/". The test site had port 10024, which Local's MySQL already had on 127.0.0.1; macOS allows that. `getFreePort()` now checks that address too. Checked with four ports of Local: all were free to the old check, and taken to the new one.
+
+**Part 1 is split in two** (29 December). It took 70 of the 75 minutes allowed, that same night, on the newest WordPress. Content Transfer and the crawls are now part 1, and the rest is shared by parts 2 to 6. If a part comes near the limit again, look at "Slow and skipped tests" on the page of the run.
 
 GitHub seems to list no more than ten failures of a job. The part with the scene form on PHP 7.4 had ten because of T2, so it may have had others.
 
@@ -131,10 +135,11 @@ For each bug:
 
 ## 5. Other work, if the owner wants it
 
-- **Update Playwright, once the nightly run is green** (sections 1 and 2), not before: otherwise nobody can tell whether a failure comes from the update. `package-lock.json` pins it to 1.59.1, with Chrome 147; 1.66.1 is out (27 December). In Chrome 159, admin pages with the text editor of WordPress 6.8 (TinyMCE) log "Permissions policy violation: unload is not allowed in this document", which fails tests. It is no error of the plugin: allow that message in `BROWSER_NOISE` in `fixtures/playground.ts`. Then run `npm run install:browsers` and the whole suite.
+- **Playwright was updated** (29 December) from 1.59.1 to 1.66.1, which has Chrome 161 and version 27.2 of Safari's engine. `package.json` now names the exact version, so it only changes on purpose. `BROWSER_NOISE` in `fixtures/playground.ts` allows two new messages that aren't errors of the site. Chrome 159 and later log "Permissions policy violation: unload is not allowed in this document" for the text editor of WordPress 6.8 (TinyMCE); from any other script it still fails a test. And from the admin area of the newest WordPress to a public page, Chrome 161 logs "Transition was aborted because of invalid state. ViewTransition opt-in disabled": WordPress fades between its own admin pages, and the site doesn't. No test had to change for the new browsers. **For the next update:** `npm install --save-dev --save-exact @playwright/test@<version>`, `npm run install:browsers`, then the whole suite and the runs of the job `nightly` in `e2e.yml`.
 - **Code Quality is red** in two jobs, and was before the tests existed. TypeScript finds 38 errors that aren't in its baseline (most in `plotly-bar.js` and `plotly-timeseries-line.js`), PHPStan 33 (most in `admin-settings-page.php`, `admin-tutorial-content.php` and `graphic_data_plugin.php`). Nobody has looked into the causes. The owner was offered this twice and hasn't taken it up, so don't press it.
 - **Old code style errors:** 5,846 of ESLint, 511 of Stylelint and 37 of PHPCS are in the baselines. 4,637 of ESLint's are about layout, which `npm run lint:js:fix` can correct, but that touches nearly every script. Only in a change of its own, with the whole suite run after it.
-- **Browsers not tested:** Firefox, and the admin area in Safari's engine.
+- **Firefox was added** (29 December) to the nightly run: the public pages, on a computer. Passed twice as a whole on the owner's Mac, 97 passed and 21 skipped; not yet run on GitHub. No bugs of the site turned up. `FIREFOX_NOISE` in `fixtures/playground.ts` allows one message, about a font that was still loading when the visitor left the page. On that Mac, Firefox only started with a Library folder of its own ("Could not find profile folder"); `playwright.config.ts` gives it one in `.cache/`.
+- **Not tested:** the admin area in Safari's engine and in Firefox, and phones and tablets in Firefox, which Playwright can't imitate.
 - **[Pull request 571](https://github.com/ioos/sanctuarywatch_graphicdata/pull/571)** has security fixes for the workflows. It is from before they were rewritten, and changes files that don't exist any more. Its ideas may still be worth taking over; nobody has reviewed it.
 - **`main` isn't protected,** so a red run doesn't stop a merge. That is a setting on GitHub, for the owner.
 
@@ -150,6 +155,7 @@ For each bug:
 - **Check why an expected failure fails:** `python3 scripts/known-bugs.py <json report>`. In the list reporter, `✘` also marks expected failures.
 - For what depends on the window or a keyboard, ask `/phone|tablet/.test(testInfo.project.name)`; for what needs a mouse, `project.name === 'desktop'`. The device `touch` gets the tablet's version of a scene in a wide window.
 - No fixed waits and no retries.
+- **A test that is skipped on purpose has to be on the list in `fixtures/known-slow-and-skipped.ts`,** or the run on GitHub turns red. Slow files are there too, with the minutes they may take; those of the edit forms are estimates until a nightly run has shown the real ones (README.md, "Slow and skipped tests").
 - The older Plotly map is left out on purpose: the owner doesn't want it tested, nor added to the tutorial.
 
 Tutorial content, by `tutorial_id`:

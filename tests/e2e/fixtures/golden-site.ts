@@ -302,6 +302,15 @@ function isRunning(pid: number): boolean {
     }
 }
 
+/** Whether a port is free: on one address, or on every address, as Playground uses it. */
+function canListen(port: number, host?: string): Promise<boolean> {
+    return new Promise((resolve) => {
+        const server = net.createServer();
+        server.on('error', () => resolve(false));
+        server.listen(port, host, () => server.close(() => resolve(true)));
+    });
+}
+
 /**
  * A free port with five digits, below the ones that systems hand out by
  * themselves: those could be taken again before the server starts. Not 10080,
@@ -311,12 +320,9 @@ export async function getFreePort(): Promise<number> {
     for (;;) {
         const port = 10_000 + Math.floor(Math.random() * 20_000);
         if (port === 10_080) continue;
-        const free = await new Promise<boolean>((resolve) => {
-            const server = net.createServer();
-            server.on('error', () => resolve(false));
-            // On every address, as Playground does.
-            server.listen(port, () => server.close(() => resolve(true)));
-        });
+        // macOS lets a server listen on every address while another program, such
+        // as the MySQL of Local, has the port on 127.0.0.1, where the tests go.
+        const free = (await canListen(port, '127.0.0.1')) && (await canListen(port));
         if (free) return port;
     }
 }

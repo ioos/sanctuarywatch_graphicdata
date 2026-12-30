@@ -1,7 +1,22 @@
 import { defineConfig, devices } from '@playwright/test';
+import fs from 'node:fs';
+import path from 'node:path';
 
 /** GD_BROWSER=webkit tests the public pages in the engine of Safari, which all iPhones and iPads use. */
 const webkit = process.env.GD_BROWSER === 'webkit';
+/** GD_BROWSER=firefox tests them in Firefox, on a computer only: Playwright can't imitate a phone in it. */
+const firefox = process.env.GD_BROWSER === 'firefox';
+
+/**
+ * On a Mac, Firefox only starts if it can make a folder in the Library of its user,
+ * which can fail ("Could not find profile folder"). So it gets a Library of its own.
+ */
+function firefoxHome(): Record<string, string> {
+  if (process.platform !== 'darwin') return {};
+  const home = path.join(import.meta.dirname, '.cache', 'firefox-home');
+  fs.mkdirSync(path.join(home, 'Library', 'Application Support'), { recursive: true });
+  return { CFFIXED_USER_HOME: home };
+}
 /** GD_TOUCH=1 tests the public pages on a computer with a touchscreen, which is also what current iPads say they are. */
 const touch = !!process.env.GD_TOUCH;
 
@@ -22,9 +37,9 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   retries: 0,
   workers: process.env.PW_WORKERS ? Number(process.env.PW_WORKERS) : process.env.CI ? 2 : 3,
-  reporter: process.env.CI
-    ? [['github'], ['html', { open: 'never' }]]
-    : [['list'], ['html', { open: 'never' }]],
+  reporter: [[process.env.CI ? 'github' : 'list'], ['html', { open: 'never' }], ['./fixtures/run-notes.ts']],
+  // run-notes.ts does this, with a list of the files that may be slow.
+  reportSlowTests: null,
 
   // Per-test timeout. Individual assertions can still be faster.
   timeout: 120_000,
@@ -48,6 +63,16 @@ export default defineConfig({
       testDir: './specs/frontend',
       // The window of an iPad Air on its side.
       use: { ...devices[webkit ? 'Desktop Safari' : 'Desktop Chrome'], viewport: { width: 1180, height: 820 }, hasTouch: true },
+    },
+  ] : firefox ? [
+    {
+      name: 'desktop',
+      testDir: './specs/frontend',
+      use: {
+        ...devices['Desktop Firefox'],
+        viewport: { width: 1440, height: 900 },
+        launchOptions: { env: { ...(process.env as Record<string, string>), ...firefoxHome() } },
+      },
     },
   ] : [
     {

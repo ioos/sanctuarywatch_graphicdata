@@ -40,7 +40,7 @@ test('every public page loads and fits the window', async ({ visitorPage: page, 
 });
 
 test('every short link leads to its scene, modal and tab', async ({ visitorPage: page, php }, testInfo) => {
-    test.skip(testInfo.project.name !== 'desktop' || testInfo.project.use.defaultBrowserType === 'webkit', 'The same redirects for every device and browser.');
+    test.skip(testInfo.project.name !== 'desktop' || testInfo.project.use.defaultBrowserType !== 'chromium', 'The same redirects for every device and browser.');
     test.slow(); // More than 100 links, one after the other.
     const links: { from: string; path: string; hash: string }[] = await php(`
         $links = array();

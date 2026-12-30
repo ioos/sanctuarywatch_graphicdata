@@ -24,7 +24,7 @@ The tutorial content is the main fixture. It covers every table-of-contents styl
 
 ## 2. Where things stand
 
-**On 29 Dec 2026, at version 1.11.0:** 65 spec files with 546 tests. Those of the public pages also run as a phone and a tablet, which makes 782 (a few don't apply to a device and are skipped). 44 bugs are open (2.2). The suite runs on GitHub on every push and pull request, and every night; [HANDOFF.md](HANDOFF.md) keeps the results.
+**On 29 Dec 2026, at version 1.11.0:** 66 spec files with 550 tests. Those of the public pages also run as a phone and a tablet, which makes 786 (those that don't apply to a device are skipped, and listed with the reason in `fixtures/known-slow-and-skipped.ts`). 44 bugs are open (2.2). The suite runs on GitHub on every push and pull request, and every night; [HANDOFF.md](HANDOFF.md) keeps the results.
 
 ### 2.1 Baseline, before phase 0
 
@@ -173,6 +173,7 @@ CSS breakpoints (mainly 600, 768 and 992 px) and parts of the modal also depend 
 | `touch` (`GD_TOUCH=1`) | Desktop Chrome with touch, 1180×820; with `GD_BROWSER=webkit`, a current iPad | Tablet layout with a desktop user agent. Current iPads identify themselves this way too | Nightly |
 | `phone-landscape` | Pixel 7, landscape | Four-column grid, rotation | *Not a project:* tests in `scenes.spec.ts` and `scene-block.spec.ts` turn the phone |
 | `GD_BROWSER=webkit` | The three devices on WebKit, as a Mac, iPhone 15 and iPad Mini | Differences in Safari | Nightly |
+| `GD_BROWSER=firefox` | Desktop Firefox, 1440×900. No phone or tablet: Playwright can't imitate one in Firefox | Differences in Firefox | Nightly |
 
 ---
 
@@ -224,7 +225,7 @@ Small page objects: `EditForm` (fill, save, read messages) and `ScenePage`, whic
 | Job | Runs | Contents | Time |
 |---|---|---|---|
 | Pull request | Every pull request and push to `main` that changes the plugin, theme or tests | The whole suite on PHP 8.3 with WordPress 6.8, on desktop, phone and tablet; Node and PHP unit tests; block-build check | About 30 min |
-| Nightly | Daily, or by hand | The same, also on PHP 7.4 with WordPress 6.8 and on PHP 8.4 with the latest; every Figure, also in its modal, and every edit screen (`GD_FULL`); the public pages in WebKit, on a touchscreen computer and as a current iPad; figures and modals with the real internet | 70 min on 28 Dec, before the slowest part was split |
+| Nightly | Daily, or by hand | The same, also on PHP 7.4 with WordPress 6.8 and on PHP 8.4 with the latest; every Figure, also in its modal, and every edit screen (`GD_FULL`); the public pages in WebKit, in Firefox, on a touchscreen computer and as a current iPad; figures and modals with the real internet | 70 min on 28 Dec, before the slowest part was split |
 
 The suite runs in six parts at once. The first has Content Transfer and the crawls, which are the slowest; the other five share the rest. A part is stopped after 75 minutes. The report, with traces and screenshots of failures, is kept for 14 days. [github-actions.md](../../docs/developers/github-actions.md) explains the workflow.
 

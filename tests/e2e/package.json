@@ -15,18 +15,19 @@
     "test:tools": "playwright test specs/tools specs/lifecycle",
     "test:html": "playwright test specs/quality/html.spec.ts",
     "test:webkit": "GD_BROWSER=webkit playwright test",
+    "test:firefox": "GD_BROWSER=firefox playwright test",
     "test:touch": "GD_TOUCH=1 playwright test",
     "test:transfer": "playwright test specs/content-transfer",
     "test:report": "playwright show-report",
     "typecheck": "tsc -p .",
-    "install:browsers": "playwright install chromium webkit"
+    "install:browsers": "playwright install chromium webkit firefox"
   },
   "engines": {
     "node": ">=22.13"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
-    "@playwright/test": "^1.48.0",
+    "@playwright/test": "1.66.1",
     "@types/node": "^24.19.5",
     "@wp-playground/cli": "3.1.61",
     "typescript": "^5.4.0",

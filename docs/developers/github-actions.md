@@ -52,12 +52,24 @@ File: `e2e.yml`. This is the workflow that tells you whether something is broken
 |:--|:--|:--|
 | **PHP and WordPress** | PHP 8.3 with WordPress 6.8 | Also PHP 7.4 with WordPress 6.8, and PHP 8.4 with the newest WordPress |
 | **Tutorial content** | One of each kind of figure and edit form | Every figure and edit form |
-| **Public pages** | Chrome's engine, as a computer, a phone and a tablet | Also Safari's engine, as a Mac, an iPhone and an iPad; and a touchscreen computer and a current iPad |
+| **Public pages** | Chrome's engine, as a computer, a phone and a tablet | Also Safari's engine, as a Mac, an iPhone and an iPad; Firefox, as a computer; and a touchscreen computer and a current iPad |
 | **Plotly, maps and other outside files** | Saved copies | Saved copies, and one run with the real ones |
 
 The nightly run is scheduled for 08:17 UTC. GitHub often starts scheduled runs hours late. It runs even if nothing has changed, because a new version of WordPress or a change at an outside service can break something too. Starting the workflow by hand also runs the nightly version.
 
 A newer push to the same branch cancels a run that is still going.
+
+### Slow and skipped tests
+
+At the bottom of a run's page, each Playwright job has a summary, "Slow and skipped tests". It names the slow files and the skipped tests, with the reason why that is fine. Many tests are skipped on purpose, because they are about something that a device doesn't have, such as a keyboard on a phone.
+
+| What you see | What it means |
+|:--|:--|
+| ✅ No unexpected slow or skipped tests | Everything slow or skipped is on the list |
+| ⚠️ Slower than expected | A file took over 5 minutes and isn't on the list, or took longer than the list allows. The run stays green, but look into it |
+| ❌ Skipped, but not on the list | Something is no longer tested. The run turns red |
+
+The list is `tests/e2e/fixtures/known-slow-and-skipped.ts`. The README of the tests explains how to add to it.
 
 ### If it fails
 

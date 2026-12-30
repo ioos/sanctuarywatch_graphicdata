@@ -1,6 +1,6 @@
 import { addMedia, svg } from '../../fixtures/files';
 import { test, expect } from '../../fixtures/playground';
-import { expectNoSidewaysScroll, MODAL_ICONS, toggleAccordion } from '../../fixtures/scene-page';
+import { expectNoSidewaysScroll, MODAL_ICONS, settle, toggleAccordion } from '../../fixtures/scene-page';
 
 /**
  * The scene itself (TEST-PLAN.md, N2), for each of the tutorial's scenes, on
@@ -161,6 +161,7 @@ test('a picture without a text layer gives a scene without the text button', asy
 			await expect(scene.page.getByText(/^(Show|Hide) Text$/)).toHaveCount(0);
 			await scene.openModal('Image');
 			await scene.close();
+			await settle(scene.page);
 		}
 	} finally {
 		await set(was[0], was[1]);

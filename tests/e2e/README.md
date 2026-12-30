@@ -10,7 +10,7 @@ There are ten groups:
 
 1. **Smoke** (`specs/smoke/`): the plugin activates, admin screens load and the tutorial content is there.
 2. **Admin** (`specs/admin-js/`, `specs/blocks/`): the edit screens' JavaScript, revisions and the block editor's post picker. These pin down behavior that a refactor has to keep.
-3. **Frontend** (`specs/frontend/`): what a signed-out visitor sees. These run three times: on a computer, a phone and a tablet. At night they also run in Safari's engine, and as a touchscreen computer and a current iPad.
+3. **Frontend** (`specs/frontend/`): what a signed-out visitor sees. These run three times: on a computer, a phone and a tablet. At night they also run in Safari's engine, in Firefox, and as a touchscreen computer and a current iPad.
 4. **Content Transfer** (`specs/content-transfer/`): Instances move between two sites as packages and as spreadsheets, including updates, undo and validation. The schema upgrade steps have a separate test that needs no WordPress: `php tests/content-transfer/schema-upgrade.test.php` from the repo root.
 5. **Access** (`specs/access/`): drafts stay hidden, and every action of the plugin refuses people who may not use it.
 6. **Crawls and inventory** (`specs/crawl/`, `specs/frontend/crawl.spec.ts`, `specs/inventory/`): every public page, admin screen and standalone figure page opens without errors, and everything the plugin offers is listed with the test that covers it.
@@ -32,7 +32,7 @@ npm ci
 npm run install:browsers
 ```
 
-You need Node 24.18 or newer, with npm 11.16 or newer: WordPress Playground asks for them. With an older version, `npm ci` only warns ("Unsupported engine"), but the test server may not work as it should. Use `npm ci` rather than `npm install`, so that you test with the same version of Playground as GitHub does.
+You need Node 24.18 or newer, with npm 11.16 or newer: WordPress Playground asks for them. With an older version, `npm ci` only warns ("Unsupported engine"), but the test server may not work as it should. Use `npm ci` rather than `npm install`, so that you test with the same version of Playground as GitHub does. Run both commands again when `package.json` has a new version of Playwright: each version needs its own browsers.
 
 ## Running
 
@@ -45,6 +45,7 @@ npm run test:transfer
 npm run test:tools
 npm run test:html        # the HTML against WordPress's coding standards
 npm run test:webkit      # the public pages in the engine of Safari
+npm run test:firefox     # the public pages in Firefox, on a computer
 npm run test:touch       # the public pages on a computer with a touchscreen
 npx playwright test specs/blocks
 npm run test:ui          # interactive UI mode, best for iterating
@@ -67,6 +68,7 @@ The first run also builds the test site, which takes about 5 minutes. It is kept
 | `GD_LIVE_NETWORK=1` | Load CDN files, map tiles, analytics and embedded YouTube videos from the internet. Embedded CodePens stay a blank page: CodePen refuses GitHub's computers |
 | `GD_TOUCH=1` | Test the public pages only on a computer with a touchscreen. Current iPads say they are one too; with `GD_BROWSER=webkit` as well, that is what is imitated |
 | `GD_BROWSER=webkit` | Test the public pages in WebKit, the engine of Safari and of all browsers on iPhones and iPads |
+| `GD_BROWSER=firefox` | Test the public pages in Firefox, on a computer only: Playwright can't imitate a phone in it |
 
 The Node unit tests in `tests/` run from the repo root: `npm ci`, then `npm run test:unit`.
 
@@ -79,7 +81,7 @@ The Node unit tests in `tests/` run from the repo root: `npm ci`, then `npm run 
 5. **Files from CDNs** (Plotly, Leaflet, Bootstrap and others) are downloaded once and then served from `.cache/cdn`. Map tiles are blank images (`fixtures/network.ts`).
 6. **PHP errors** are logged by a test-only mu-plugin in the blueprint. The fixtures in `fixtures/playground.ts` read the log after each test.
 
-On GitHub, `.github/workflows/e2e.yml` runs everything on pushes and pull requests to `main`, in six parts at once, and every night with the oldest and newest PHP and WordPress too. The nightly run also tests the public pages in WebKit and on a computer with a touchscreen, and figures and modals with the real internet instead of the saved copies.
+On GitHub, `.github/workflows/e2e.yml` runs everything on pushes and pull requests to `main`, in six parts at once, and every night with the oldest and newest PHP and WordPress too. The nightly run also tests the public pages in WebKit, in Firefox and on a computer with a touchscreen, and figures and modals with the real internet instead of the saved copies.
 
 ## Differences from the production `blueprint.json`
 
@@ -139,6 +141,15 @@ For tests that need more than one site, call `startPlayground()` once per extra 
 
 - An AJAX or `admin_post` action goes in `fixtures/action-list.ts`, with who may use it. That also tests its access rules.
 - Anything else goes in `specs/inventory/coverage-map.json`, with the spec that tests it, or `None:` and the reason it has no test.
+
+### Slow and skipped tests
+
+The page of each run on GitHub says which tests were slow or skipped, and why that is fine. The lists are in `fixtures/known-slow-and-skipped.ts`; `fixtures/run-notes.ts` compares each run with them.
+
+- **A skipped test that isn't on the list turns the run red.** If you skip one on purpose, give the reason in `test.skip()`, and add the test to `SKIPPED` with the devices it is skipped on. A test on the list with a new name needs the new name there too.
+- **A slow file gives a warning,** if it takes more than 5 minutes and isn't on the list, or more than the list allows. Find out why. If it has to be, add it to `SLOW` or raise its limit.
+
+On your own computer, both are only mentioned at the end of a run.
 
 ### Known bugs
 

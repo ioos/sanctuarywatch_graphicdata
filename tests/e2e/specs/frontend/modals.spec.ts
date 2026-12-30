@@ -1,7 +1,14 @@
+import type { Page } from '@playwright/test';
 import { test, expect } from '../../fixtures/playground';
 import { expectNoSidewaysScroll, settle, toggleAccordion } from '../../fixtures/scene-page';
 
 /** Modals (TEST-PLAN.md, N3), on a computer, a phone and a tablet. */
+
+/** Go back to the page before. The browser logs an error for what a page is still loading when it is left. */
+async function leave(page: Page): Promise<void> {
+	await settle(page);
+	await page.goBack();
+}
 
 test('a modal opens from the list as from its icon, with everything in it', async ({ scene, tutorial }, testInfo) => {
 	await scene.open((await tutorial('scene', 7)).url);
@@ -95,7 +102,7 @@ test('Back closes a modal, Forward opens it again, and the next Back leaves the 
 
 		await page.goBack();
 		await expect(scene.modal).toBeHidden();
-		await page.goBack();
+		await leave(page);
 		await expect(page).toHaveURL(/\/about\/$/);
 	}
 });
@@ -111,7 +118,7 @@ test('closing a modal leaves nothing to go back through', async ({ scene, tutori
 	await expect(page).toHaveURL(/#image\/1$/);
 	await scene.close();
 	await expect(page).not.toHaveURL(/#/);
-	await page.goBack();
+	await leave(page);
 	await expect(page).toHaveURL(/\/about\/$/);
 });
 
@@ -126,7 +133,7 @@ test('Back from a link to a modal returns to where it was; its X stays on the sc
 		await expect(page).toHaveURL(/#table\/3$/);
 	};
 	await follow();
-	await page.goBack();
+	await leave(page);
 	await expect(page).toHaveURL(/\/about\/$/);
 
 	await follow();
@@ -136,7 +143,7 @@ test('Back from a link to a modal returns to where it was; its X stays on the sc
 	await page.goBack();
 	await expect(scene.modal).toBeHidden();
 	await expect(page).toHaveURL(url);
-	await page.goBack();
+	await leave(page);
 	await expect(page).toHaveURL(/\/about\/$/);
 });
 
@@ -146,13 +153,14 @@ test('Back closes a modal after the page was loaded again', async ({ scene, tuto
 	await scene.open((await tutorial('scene', 7)).url);
 	await scene.openModal('Table');
 	await scene.selectTab(2);
+	await settle(page);
 	await page.reload();
 	await scene.expectModal('Table');
 	await expect(scene.modal.locator('#table-2-pane')).toBeVisible();
 	await page.goBack();
 	await expect(scene.modal).toBeHidden();
 	await expect(page).not.toHaveURL(/#/);
-	await page.goBack();
+	await leave(page);
 	await expect(page).toHaveURL(/\/about\/$/);
 });
 
@@ -206,6 +214,7 @@ test('short links open the modal, and the tab with the figure', async ({ scene, 
 	await scene.expectModal('Table');
 	await expect(page).toHaveURL(/\/example-instance-2\/space-base\/#table/);
 
+	await settle(page);
 	const figure = await tutorial('figure', 311); // In the third tab of Table, in Example Scene 2.
 	await page.goto(`/f/${figure.id}/`);
 	await scene.expectModal('Table');
@@ -228,6 +237,7 @@ test('a copied figure link opens the same figure', async ({ scene, tutorial, bro
 	await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toMatch(/^http/);
 	const link = await page.evaluate(() => navigator.clipboard.readText());
 
+	await settle(page);
 	await page.goto('about:blank');
 	await page.goto(link);
 	await scene.expectModal('Bar Chart');
@@ -400,7 +410,7 @@ test('opening many modals in a row leaves nothing behind', async ({ scene, tutor
 // B59 has one cause per kind; they are listed in TEST-PLAN.md, 2.2.
 for (const icon of ['Image', 'Interactive-Bar-Chart', 'Table', 'Map', 'Gallery'] as const) {
 	test(`a closed modal is not kept in memory: ${icon}`, async ({ scene, tutorial }, testInfo) => {
-		test.skip(testInfo.project.name !== 'desktop' || testInfo.project.use.defaultBrowserType === 'webkit', 'Only Chromium tells.');
+		test.skip(testInfo.project.name !== 'desktop' || testInfo.project.use.defaultBrowserType !== 'chromium', 'Only Chromium tells.');
 		test.fail(true, 'B59: what belongs to its figures stays');
 		await scene.open((await tutorial('scene', 7)).url);
 		const browser = await scene.page.context().newCDPSession(scene.page);

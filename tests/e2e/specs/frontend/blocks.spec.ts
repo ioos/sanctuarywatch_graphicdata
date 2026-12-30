@@ -106,7 +106,7 @@ test('the Insert Instance block is a tile that leads to the instance', async ({ 
     const tile = page.locator('.graphic-data-instance-tile');
     await expect(tile.getByRole('link', { name: 'Example Instance 1' }).last()).toHaveText('Example Instance 1');
     await expect.poll(() => tile.locator('img').evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
-    expect((await tile.boundingBox())!.width).toBeLessThanOrEqual(300);
+    expect(Math.round((await tile.boundingBox())!.width)).toBeLessThanOrEqual(300);
     await tile.locator('.graphic-data-instance-tile__button').click();
     await expect(page).toHaveURL(/\/example-instance-1\//);
 
@@ -138,7 +138,8 @@ test('a figure that is a draft, or gone, leaves the rest of the page as it is', 
     await expect(page.locator('.graphic-data-loading-circle')).toHaveCount(0);
 });
 
-test('the code to embed a figure works from a block too', async ({ visitorPage: page, php, tutorial, allowConsoleErrors }) => {
+test('the code to embed a figure works from a block too', async ({ visitorPage: page, php, tutorial, allowConsoleErrors, browserName }) => {
+    test.skip(browserName !== 'chromium', 'Reads the clipboard.');
     test.fail(true, 'B38: the block passes the code on by a name that is not read, so visitors are told that it is unavailable');
     allowConsoleErrors([/No iframe path was found/]);
     await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
