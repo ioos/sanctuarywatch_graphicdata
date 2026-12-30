@@ -4,7 +4,7 @@ Tags: data visualization, charts, maps, infographic, svg
 Requires at least: 6.8
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.11.0
+Stable tag: 1.12.0
 License: MIT
 License URI: https://opensource.org/license/mit
 
@@ -107,6 +107,17 @@ Figures can load more from other websites, such as external images and whatever 
 
 These are the latest releases. All [release notes](https://github.com/ioos/sanctuarywatch_graphicdata/releases) are on GitHub.
 
+= 1.12.0 =
+* Security: the server now makes the figures' own pages, which other sites can embed. To update existing pages, rebuild them once in Content Transfer, under "Standalone figure HTML".
+* A figure's own pages are removed when it is unpublished and updated when an earlier version is restored. A refused change no longer shows on them.
+* When a save is refused, the form keeps everything that was entered, and what is stored stays as it was.
+* Draft scenes and modals can be chosen in the forms of modals and figures.
+* Line breaks from the text editors show on the site, in previews and in Figure Reports.
+* Figure Reports no longer garble titles and captions.
+* The text editors are white again, and long help text no longer pushes them apart.
+* The page behind an open modal stays still (theme).
+* A long site name no longer pushes the menu button off the screen of a phone (theme).
+
 = 1.11.0 =
 * Security: permission is now checked when a figure's files are uploaded or deleted, and custom fields can no longer go around the checks of the edit screens.
 * Security: fetching external images and checking links no longer reach internal addresses.
@@ -121,6 +132,9 @@ These are the latest releases. All [release notes](https://github.com/ioos/sanct
 * New look for figures and modals, on computers and phones.
 
 == Upgrade Notice ==
+
+= 1.12.0 =
+Fixes a security problem in the figures' own pages. After updating, rebuild all figures once in Content Transfer.
 
 = 1.11.0 =
 Fixes several security problems. Update as soon as you can.
