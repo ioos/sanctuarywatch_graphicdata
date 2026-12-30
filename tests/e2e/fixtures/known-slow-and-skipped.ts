@@ -73,7 +73,7 @@ export const SKIPPED: { why: string; on: Device[]; tests: string[] }[] = [
         why: 'Phones show tiles, not the scene that this is about',
         on: PHONES,
         tests: [
-            'frontend/modal-figure-requests.spec.ts › a modal requests its figures once and shows those past the 24th',
+            'frontend/modal-figure-requests.spec.ts › a modal with more than 24 figures shows them all, and loads them in one go',
             'frontend/scene-hotspot-modal.spec.ts › Frontend: scene hotspot opens the correct modal › clicking the bar chart icon opens the Bar Chart modal',
             'frontend/scenes.spec.ts › Default: the icon without content is dimmed and does nothing',
             'frontend/scenes.spec.ts › Space Base: the icon without content is dimmed and does nothing',

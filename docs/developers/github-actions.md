@@ -37,14 +37,20 @@ Results are on the repository's [Actions tab](https://github.com/ioos/sanctuaryw
 
 ## Tests
 
-File: `e2e.yml`. This is the workflow that tells you whether something is broken. It has four kinds of jobs.
+File: `e2e.yml`. This is the workflow that tells you whether something is broken. These are its jobs, with the names that you see in the list on the left of a run's page.
 
 | Job | What it checks | When |
 |:--|:--|:--|
-| **Unit tests** | Small parts of the code on their own: how charts, carousels and sliders order and draw their data, and upgrades of Content Transfer files | Always |
+| **Unit tests** | Small parts of the code on their own: how charts, carousels and sliders order and draw their data, and whether files exported with an older version of Content Transfer can still be imported | Always |
 | **Block builds are up to date** | Builds the four editor blocks again and compares them with the built files in the repository. They have to be the same | Always |
-| **Playwright (PHP …, WordPress …, part … of 6)** | The end-to-end tests: a browser uses a WordPress site that has the tutorial content. They cover the public pages, edit forms, figures, admin tools, permissions, accessibility and HTML standards. The tests are split into six parts that run at once. [All tests, by subject]({{ '/developers/playwright-tests/' | relative_url }}) | Always |
-| **Playwright, …** | The public pages on more kinds of devices, and figures and modals with the real internet | At night |
+| **Playwright**, in six parts, such as "Playwright (PHP 8.3, WordPress 6.8, part 1 of 6)" | The end-to-end tests: a browser uses a WordPress site that has the tutorial content. They cover the public pages, edit forms, figures, admin tools, permissions, accessibility and HTML standards. [All tests, by subject]({{ '/developers/playwright-tests/' | relative_url }}) | Always |
+| **Playwright, Safari**, in two parts | The public pages in Safari's engine, as a Mac, an iPhone and an iPad | At night |
+| **Playwright, Firefox** | The public pages in Firefox, as a computer | At night |
+| **Playwright, touchscreen computer** | The public pages on a computer with a touchscreen | At night |
+| **Playwright, current iPad** | The public pages on an iPad that identifies itself as a Mac, as current ones do | At night |
+| **Playwright, real internet** | Figures and modals with the real Plotly, maps and other outside files, instead of saved copies | At night |
+
+The end-to-end tests are split into six parts that run at the same time, because one after the other would take too long. The name of each of these jobs says which versions of PHP and WordPress its test site has, and which part it is. A push or pull request has six of them, with PHP 8.3 and WordPress 6.8. The night has eighteen: the same six parts with three pairs of versions.
 
 ### By day and by night
 
@@ -76,7 +82,7 @@ The list is `tests/e2e/fixtures/known-slow-and-skipped.ts`. The README of the te
 ### If it fails
 
 1. Open the run and the job with the red cross. The summary names each test that failed, with the error.
-2. For the Playwright jobs, download `playwright-report-…` at the bottom of the run's page. It has screenshots, videos and a step-by-step recording of each failure, and is kept for 14 days.
+2. For the Playwright jobs, download the report at the bottom of the run's page. Its name starts with `playwright-report-` and ends with the job it belongs to, such as `playwright-report-php8.3-wp6.8-part1`. It has screenshots, videos and a step-by-step recording of each failure, and is kept for 14 days.
 3. If **Block builds are up to date** failed, run the `build:insert-…` scripts in `plugins/graphic_data_plugin/` and commit the result.
 4. To run a test on your own computer, see the [README of the tests](https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/tests/e2e/README.md).
 

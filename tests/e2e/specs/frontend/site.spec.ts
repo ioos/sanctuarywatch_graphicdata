@@ -77,17 +77,19 @@ test('the menu closes again', async ({ visitorPage: page }, testInfo) => {
 	await expect(page.locator('#navbarColor01')).toBeHidden();
 });
 
-test('a long name of the site leaves room for the menu button (B75)', async ({ visitorPage: page, php }, testInfo) => {
+test('a long name of the site fits the window, and leaves room for the menu button (B75)', async ({ visitorPage: page, php }) => {
 	const name = await php(`return get_option('blogname');`);
 	try {
-		// On a phone, the first word of the second one is too long for a line.
-		for (const long of ['Florida Keys National Marine Sanctuary and the Waters around It', 'Papahanaumokuakea Marine National Monument']) {
+		// The first one is too long for a line on any device; on a phone, so is the first word of the second one.
+		for (const long of ['Florida Keys National Marine Sanctuary and the Waters around It, from Key Largo to the Dry Tortugas', 'Papahanaumokuakea Marine National Monument']) {
 			await php(`update_option('blogname', '${long}'); return null;`);
 			await page.goto('/');
 			await expect(page.locator('#site-name-logo-banner')).toContainText(long);
 			await expectNoSidewaysScroll(page);
-			if (testInfo.project.name === 'desktop') continue; // It has no such button.
-			await expect(page.locator('.navbar-toggler')).toBeInViewport({ ratio: 1 });
+			const toggler = page.locator('.navbar-toggler');
+			// Wide windows always show the menu, and have no button.
+			if (page.viewportSize()!.width < 992) await expect(toggler).toBeInViewport({ ratio: 1 });
+			else await expect(toggler).toBeHidden();
 			await openMenu(page);
 		}
 	} finally {

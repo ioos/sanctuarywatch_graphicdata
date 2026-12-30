@@ -85,6 +85,11 @@ Adjust padding of page headers
   min-height: 3rem;
 }
 
+.site-name-logo-header .navbar-brand {
+  white-space: normal; /* A long name wraps, so that it stays in the window, and so does the menu button. */
+  overflow-wrap: anywhere;
+}
+
 @media (max-width: 992px) {
   .site-name-logo-header{
     display: grid;
@@ -103,12 +108,6 @@ Adjust padding of page headers
     align-items: center;
     justify-content: center;
     text-align: center;
-    white-space: normal;           /* A long name wraps, so that the menu button stays in the window. */
-    overflow-wrap: anywhere;
-  }
-
-  .site-name-logo-header .navbar-emblem{
-    flex-shrink: 0;
   }
 
   .site-name-logo-header .navbar-toggler{
@@ -190,6 +189,7 @@ Adjust padding of page headers
 
 
 .navbar-emblem {
+  flex-shrink: 0;
   margin-right: 10px;
   size: 10%;
   display: block;

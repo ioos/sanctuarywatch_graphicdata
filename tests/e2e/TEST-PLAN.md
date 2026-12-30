@@ -127,7 +127,7 @@ Bugs that were fixed as soon as they were reported have an issue on GitHub, but 
 | B72 | **A change to a figure that was refused was still on its own pages,** the ones that other sites embed, though not on the site itself. *Fixed 28 Dec 2026* | The browser made the pages and sent them before it sent the form, so before the server checked it. The server now writes them after saving, from the saved fields (`sync()` in `class-figure-html-rebuild.php`). Test: `specs/access/figure-pages.spec.ts` |
 | B73 | **The server stored a figure's own pages as the browser sent them,** from Authors (their figures) and Editors, without checking what was in them. *Fixed 28 Dec 2026* | `custom_file_upload_handler()` in `admin-figure.php` and Content Transfer's `ajax_html_save()` took HTML files. Neither does now: `class-figure-page.php` makes the pages. Pages from before are only replaced when they are written again: Rebuild in Content Transfer. Test: `specs/access/figure-pages.spec.ts` |
 | B74 | **The page behind an open modal moved,** when a visitor turned the mouse wheel past the end of the modal. *Fixed 29 Dec 2026,* also for modals that are too short to scroll, and in the Insert Scene block. Whether a finger did the same on phones and tablets wasn't checked | `.modal` in the theme's `style.css` had no `overscroll-behavior: contain`. Safari ignores that in modals that can't scroll ([WebKit bug 243452](https://bugs.webkit.org/show_bug.cgi?id=243452)), so the page itself is now locked too while a modal is open. Tests: `specs/frontend/modals.spec.ts`, `specs/frontend/scene-block.spec.ts` |
-| B75 | **A long site name pushed the menu button off the screen of a phone,** and the page scrolled sideways: 465 pixels wide in a window of 393 with "Channel Islands Sanctuary" as the name. *Fixed 29 Dec 2026* | The theme's `style.css` kept the name on one line (`white-space: nowrap`), in a column as wide as the name. It wraps now, also within a word that is too long for a line. Test: `specs/frontend/site.spec.ts` |
+| B75 | **A long site name pushed the menu button off the screen of a phone,** and the page scrolled sideways: 465 pixels wide in a window of 393 with "Channel Islands Sanctuary" as the name. *Fixed 29 Dec 2026* | The theme's `style.css` kept the name on one line (`white-space: nowrap`), in a column as wide as the name. It wraps now, at every width, also within a word that is too long for a line. Wider windows had the same problem with very long names, of about 60 letters in a window of 993 pixels. Test: `specs/frontend/site.spec.ts` |
 
 ### 2.3 Problems in the rig
 
@@ -484,7 +484,7 @@ The tutorial scenes cover the scene variants:
 | FE-01 | Front page: introduction text, code-block starfield, instance-type sections in order, 3 tiles with images, each tile links to its overview scene | All |
 | FE-02 | Mobile tiles use the instance's mobile bg/text colours; layout stacks at breakpoints | P, N, T |
 | FE-03 | Navbar: instance-type dropdowns list instances; per-instance scene menu follows `scene_order`; pages in the navbar appear at order 8 | D, N |
-| FE-04 | Mobile navbar: hamburger opens and closes; dropdowns work by tap; menu closes on navigation; a long site name leaves room for the hamburger (**regression for B75**) | P, T |
+| FE-04 | Mobile navbar: hamburger opens and closes; dropdowns work by tap; menu closes on navigation; a long site name fits the window, and leaves room for the hamburger (All; **regression for B75**) | P, T |
 | FE-05 | Search dialog: open, cancel, a click beside it closes it, submit → results include post-meta matches (`graphic_data_extend_search_to_postmeta`) | All |
 | FE-10 | Theme without the plugin, and plugin without the theme: front page still loads with no PHP errors, and admin shows the warning | D |
 | FE-06 | *Dropped:* the theme no longer has breadcrumbs, only a link with the site's name | |
@@ -524,7 +524,7 @@ The tutorial scenes cover the scene variants:
 | MD-05 | Close by X, Escape and backdrop; focus returns to the trigger; the page is where it was (All); the page behind an open modal doesn't move (**regression for B74**) | D, N |
 | MD-09 | Phone modal: the topic picker replaces the tabs and switches topics. On wider screens, "View figures" jumps to the first figure if it is out of view | P, D |
 | MD-10 | "Copy Figure Link" copies an address that opens the same figure (Chromium only). There is no link to copy for a modal or tab: `modal-render.js` still makes a "Copy Tab Link" button, but the line that puts it on the page is switched off. The address in the browser does the same (MD-03) | All |
-| MD-11 | A modal asks for its figures once, however many tabs it has, and shows those past the 24th | D, T |
+| MD-11 | A modal with more than 24 figures shows them all, and loads them in one go, however many tabs it has | D, T |
 | MD-06 | Mobile modal: full-screen layout; scroll within the modal; close button reachable | P |
 | MD-07 | Open and close 10 different modals in a row: no errors, no leftover Plotly divs, no growing listener count (known to grow: B59) | D |
 | MD-08 | Logged-in admin sees "Edit Modal" in the modal; anonymous visitors do not (TL-12) | D |

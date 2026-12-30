@@ -73,7 +73,7 @@ What a visitor who isn't signed in sees and does, on each kind of device. Folder
 - the menu of the site lists instances by type
 - the menu of an instance lists its scenes in order, then its pages
 - the menu closes again *(phones and tablets only)*
-- a long name of the site leaves room for the menu button (B75)
+- a long name of the site fits the window, and leaves room for the menu button (B75)
 - search finds text in captions, and can be limited to an instance
 - the footer has the columns of the instance and of the site
 - the About page shows its boxes
@@ -164,7 +164,7 @@ What a visitor who isn't signed in sees and does, on each kind of device. Folder
 
 `frontend/modal-figure-requests.spec.ts`
 
-- a modal requests its figures once and shows those past the 24th *(not on phones)*
+- a modal with more than 24 figures shows them all, and loads them in one go *(not on phones)*
 
 ### Figures, as visitors use them
 {: .no_toc }

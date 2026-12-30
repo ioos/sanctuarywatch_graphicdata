@@ -5,7 +5,7 @@ import { test, expect } from '../../fixtures/playground';
  * of them. It used to make two requests per tab, one tab after another, each
  * limited to the first 24 figures of the whole modal.
  */
-test('a modal requests its figures once and shows those past the 24th', async ({ visitorPage: page, tutorial, php }, testInfo) => {
+test('a modal with more than 24 figures shows them all, and loads them in one go', async ({ visitorPage: page, tutorial, php }, testInfo) => {
     test.skip(testInfo.project.name === 'phone', 'Phones have no scene to click.');
     const scene = await tutorial('scene', 9);
     const { id } = await tutorial('modal', 32);
