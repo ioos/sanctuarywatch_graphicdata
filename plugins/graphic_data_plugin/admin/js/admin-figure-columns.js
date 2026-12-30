@@ -1,4 +1,5 @@
 // These functions only fire on the Figure admin columns screen
+import { titleToText } from '@graphic-data/admin-utility';
 
 // change contents of Scenes dropdown filter based on instance
 function figureInstanceChange() {
@@ -18,7 +19,7 @@ function figureInstanceChange() {
 			protocol +
 			'//' +
 			host +
-			'/wp-json/wp/v2/scene?_fields=id,title&scene_location=' +
+			'/wp-json/wp/v2/scene?_fields=id,title&per_page=100&scene_location=' +
 			figureInstanceValue;
 		fetch(restURL)
 			.then((response) => response.json())
@@ -29,7 +30,7 @@ function figureInstanceChange() {
 				data.forEach((targetRow) => {
 					const optionScene = document.createElement('option');
 					optionScene.value = targetRow.id;
-					optionScene.text = targetRow.title.rendered;
+					optionScene.text = titleToText(targetRow.title.rendered);
 					figureScene.appendChild(optionScene);
 				});
 			})
@@ -57,7 +58,7 @@ function figureSceneChange() {
 			protocol +
 			'//' +
 			host +
-			'/wp-json/wp/v2/modal?_fields=id,title&icon_function=Modal&modal_scene=' +
+			'/wp-json/wp/v2/modal?_fields=id,title&per_page=100&icon_function=Modal&modal_scene=' +
 			figureSceneValue;
 		fetch(restURL)
 			.then((response) => response.json())
@@ -68,8 +69,7 @@ function figureSceneChange() {
 				data.forEach((targetRow) => {
 					const optionIcon = document.createElement('option');
 					optionIcon.value = targetRow.id;
-
-					optionIcon.text = targetRow.title.rendered;
+					optionIcon.text = titleToText(targetRow.title.rendered);
 					figureIcon.appendChild(optionIcon);
 				});
 			})

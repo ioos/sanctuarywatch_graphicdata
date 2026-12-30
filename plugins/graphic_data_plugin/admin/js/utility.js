@@ -22,6 +22,20 @@ export function fetchAsUser(url) {
 export const ANY_STATUS = '&status=publish,future,draft,pending,private';
 
 /**
+ * The text of a title as the REST API gives it, where some characters are HTML
+ * codes, such as "&#038;" for "&".
+ *
+ * @param {string} html - The title.
+ * @return {string} Plain text, for example for an option of a list.
+ */
+export function titleToText(html) {
+	// What is in a textarea stays text, so a "<" in a title is kept, and no code runs.
+	const textarea = document.createElement('textarea');
+	textarea.innerHTML = html;
+	return textarea.value;
+}
+
+/**
  * Moves the WordPress post title input into the Exopite metabox form as the first field, styled like the other fields.
  *
  * The title input keeps its id and name ("post_title"), so it is still submitted with the post form

@@ -20,7 +20,7 @@ Every end-to-end test of the plugin and theme, by subject, and when each one run
 
 [Playwright](https://playwright.dev/) is a tool that uses a browser the way a person does: it opens pages, clicks, types and looks at the result. Here it does that on a real WordPress site with the plugin, the theme and the tutorial content. In every test, a JavaScript error, a failed request or a PHP error on a page counts as a failure too.
 
-At the end of December 2026 there are 571 tests in 70 files, in [`tests/e2e/specs/`](https://github.com/ioos/sanctuarywatch_graphicdata/tree/main/tests/e2e/specs).
+At the end of December 2026 there are 574 tests in 70 files, in [`tests/e2e/specs/`](https://github.com/ioos/sanctuarywatch_graphicdata/tree/main/tests/e2e/specs).
 
 ## When they run
 
@@ -33,7 +33,7 @@ At the end of December 2026 there are 571 tests in 70 files, in [`tests/e2e/spec
 | **[Modals](#modals) and [figures](#figures-as-visitors-use-them) of the public site** | With saved copies of Plotly, map tiles and other outside files | Also with the real ones from the internet, as a computer |
 | **Tests marked "At night"** | One piece of tutorial content of each kind | All of it: every figure, modal and edit screen |
 
-By day that makes 825 tests, as the 127 of the public site run three times. At night it is about 3,100.
+By day that makes 828 tests, as the 127 of the public site run three times. At night it is about 3,100.
 
 Starting the workflow by hand runs the nightly version.
 
@@ -42,7 +42,7 @@ Starting the workflow by hand runs the nightly version.
 | Subject | Tests, December 2026 | What the night adds |
 |:--|--:|:--|
 | [The public site](#public) | 127 | With more versions of PHP and WordPress; in Safari's engine and Firefox, on a touchscreen computer and as a current iPad; figures and modals with the real internet too |
-| [Edit forms and settings](#forms) | 175 | With more versions of PHP and WordPress |
+| [Edit forms and settings](#forms) | 178 | With more versions of PHP and WordPress |
 | [Making and changing figures](#figures) | 56 | With more versions of PHP and WordPress; every modal and figure |
 | [Blocks in the editor](#blocks) | 16 | With more versions of PHP and WordPress |
 | [Permissions and safety](#access) | 70 | With more versions of PHP and WordPress |
@@ -398,6 +398,9 @@ The five forms have the same tests. "Refused" means that the form isn't saved an
   - columns, and search by title and number, for each of these: instances; scenes; modals; figures
   - scenes: the filter by instance is remembered, and Status sorts by date
   - modals: filters by instance and scene
+  - filters show titles as they were entered (B79)
+  - lists in the forms of modals and figures show titles as they were entered (B79)
+  - filters offer all scenes and icons, also more than ten (B80)
   - there is no way to change or delete content of several posts at once
 
 ### From the form to the public site

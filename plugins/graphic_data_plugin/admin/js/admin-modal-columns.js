@@ -17,7 +17,7 @@ function modalInstanceChange() {
 			protocol +
 			'//' +
 			host +
-			'/wp-json/wp/v2/scene?_fields=id,title&scene_location=' +
+			'/wp-json/wp/v2/scene?_fields=id,title&per_page=100&scene_location=' +
 			modalInstanceValue;
 		fetch(restURL)
 			.then((response) => response.json())

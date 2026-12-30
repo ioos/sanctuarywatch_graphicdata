@@ -454,7 +454,7 @@ class Graphic_Data_Admin {
 			wp_register_script_module(
 				'@graphic-data/admin-figure_columns',
 				plugin_dir_url( __FILE__ ) . 'js/admin-figure-columns.js',
-				array(),
+				array( array( 'id' => '@graphic-data/admin-utility' ) ),
 				GRAPHIC_DATA_PLUGIN_VERSION
 			);
 			wp_enqueue_script_module( '@graphic-data/admin-figure_columns' );

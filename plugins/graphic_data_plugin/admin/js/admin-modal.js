@@ -6,6 +6,7 @@ import {
 	displayEntries,
 	applyPlainTextPaste,
 	moveTitleIntoFormFields,
+	titleToText,
 } from '@graphic-data/admin-utility';
 
 // Move the post title into the form so it looks like the other fields.
@@ -244,7 +245,7 @@ export function iconSceneOutDropdown() {
 					if (String(element.id) !== String(modalScene)) {
 						const optionEl = document.createElement('option');
 						optionEl.value = element.id;
-						optionEl.text = element.title.rendered;
+						optionEl.text = titleToText(element.title.rendered);
 						iconSceneOut.appendChild(optionEl);
 					}
 				});
@@ -745,7 +746,10 @@ export function modalLocationChange() {
 					const sceneArray = [];
 					let newRow;
 					jsonData.forEach((element) => {
-						newRow = [element.id, element.title.rendered];
+						newRow = [
+							element.id,
+							titleToText(element.title.rendered),
+						];
 						sceneArray.push(newRow);
 					});
 					modalSceneDropdown(sceneArray);

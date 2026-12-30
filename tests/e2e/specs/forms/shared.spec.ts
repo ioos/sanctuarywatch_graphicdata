@@ -102,6 +102,81 @@ test.describe('list screens', () => {
         for (const id of await ids(page)) expect(mine).toContain(id);
     });
 
+    // WordPress gives "&" as "&#038;" and "<" as "&lt;" in the titles that a list is filled with.
+    const TITLE = 'Kelp & crabs < 5 m > sand';
+
+    /** Such titles for an instance, two of its scenes and an icon of the first. */
+    async function specialTitles(php: (code: string) => Promise<any>, tutorial: (type: any, id: number) => Promise<{ id: number }>) {
+        const [instance, scene] = [(await tutorial('instance', 4)).id, (await tutorial('scene', 10)).id];
+        const [icon, other] = await php(`
+            $icon = get_posts(array('post_type' => 'modal', 'numberposts' => 1, 'fields' => 'ids', 'meta_query' => array(array('key' => 'modal_scene', 'value' => ${scene}), array('key' => 'icon_function', 'value' => 'Modal'))))[0];
+            $other = wp_insert_post(array('post_type' => 'scene', 'post_status' => 'publish', 'post_title' => 'Other', 'meta_input' => array('scene_location' => ${instance}, 'scene_published' => 'published')));
+            foreach (array(${instance}, ${scene}, $icon, $other) as $id) wp_update_post(array('ID' => $id, 'post_title' => '${TITLE} ' . $id));
+            return array($icon, $other);`);
+        return { instance, scene, icon, other };
+    }
+
+    test('filters show titles as they were entered (B79)', async ({ adminPage: page, php, tutorial }) => {
+        const { instance, scene, icon, other } = await specialTitles(php, tutorial);
+        const option = (name: string, id: number) => page.locator(`select[name="${name}"] option[value="${id}"]`);
+        await page.goto('/wp-admin/edit.php?post_type=scene');
+        await expect(option('scene_instance', instance)).toHaveText(`${TITLE} ${instance}`);
+        for (const type of ['modal', 'figure']) {
+            await page.goto(`/wp-admin/edit.php?post_type=${type}`);
+            // Filled as soon as an instance and a scene are chosen, and by the server once the list is filtered.
+            await page.locator(`select[name="${type}_instance"]`).selectOption(String(instance));
+            await expect(option(`${type}_scene`, scene)).toHaveText(`${TITLE} ${scene}`);
+            await page.locator(`select[name="${type}_scene"]`).selectOption(String(scene));
+            if (type === 'figure') await expect(option('figure_icon', icon)).toHaveText(`${TITLE} ${icon}`);
+            await page.locator('#post-query-submit').click();
+            await page.waitForURL(/_scene=\d/);
+            await expect(option(`${type}_instance`, instance)).toHaveText(`${TITLE} ${instance}`);
+            for (const id of [scene, other]) await expect(option(`${type}_scene`, id)).toHaveText(`${TITLE} ${id}`);
+            if (type === 'figure') await expect(option('figure_icon', icon)).toHaveText(`${TITLE} ${icon}`);
+        }
+    });
+
+    test('lists in the forms of modals and figures show titles as they were entered (B79)', async ({ adminPage: page, php, tutorial }) => {
+        const { instance, scene, icon, other } = await specialTitles(php, tutorial);
+        const elsewhere = (await tutorial('instance', 3)).id;
+        const option = (name: string, id: number) => page.locator(`select[name="${name}"] option[value="${id}"]`);
+        const figure = await php(`return get_posts(array('post_type' => 'figure', 'numberposts' => 1, 'fields' => 'ids', 'meta_key' => 'figure_modal', 'meta_value' => ${icon}))[0];`);
+        for (const [id, location, scenes] of [[icon, 'modal_location', 'modal_scene'], [figure, 'location', 'figure_scene']] as const) {
+            await page.goto(`/wp-admin/post.php?post=${id}&action=edit`);
+            await expect(option(location, instance)).toHaveText(`${TITLE} ${instance}`);
+            await settle(page);
+            // Another instance and back: the browser fills the lists again.
+            await page.locator(`select[name="${location}"]`).selectOption(String(elsewhere));
+            await expect(option(scenes, scene)).toHaveCount(0);
+            await page.locator(`select[name="${location}"]`).selectOption(String(instance));
+            await expect(option(scenes, scene)).toHaveText(`${TITLE} ${scene}`);
+            await page.locator(`select[name="${scenes}"]`).selectOption(String(scene));
+            if (id === icon) {
+                await page.locator('select[name="icon_function"]').selectOption('Scene');
+                await expect(option('icon_scene_out', other)).toHaveText(`${TITLE} ${other}`);
+            } else {
+                await expect(option('figure_modal', icon)).toHaveText(`${TITLE} ${icon}`);
+            }
+            await settle(page);
+        }
+    });
+
+    test('filters offer all scenes and icons, also more than ten (B80)', async ({ adminPage: page, php, tutorial }) => {
+        const [instance, scene] = [(await tutorial('instance', 4)).id, (await tutorial('scene', 10)).id];
+        await php(`for ($i = 0; $i < 11; $i++) {
+            wp_insert_post(array('post_type' => 'scene', 'post_status' => 'publish', 'post_title' => "Extra scene $i", 'meta_input' => array('scene_location' => ${instance})));
+            wp_insert_post(array('post_type' => 'modal', 'post_status' => 'publish', 'post_title' => "Extra icon $i", 'meta_input' => array('modal_scene' => ${scene}, 'icon_function' => 'Modal')));
+        } return null;`);
+        const extra = (name: string, title: string) => page.locator(`select[name="${name}"] option`, { hasText: title });
+        for (const type of ['modal', 'figure']) {
+            await page.goto(`/wp-admin/edit.php?post_type=${type}`);
+            await page.locator(`select[name="${type}_instance"]`).selectOption(String(instance));
+            await expect(extra(`${type}_scene`, 'Extra scene')).toHaveCount(11);
+        }
+        await page.locator('select[name="figure_scene"]').selectOption(String(scene));
+        await expect(extra('figure_icon', 'Extra icon')).toHaveCount(11);
+    });
+
     test('there is no way to change or delete content of several posts at once', async ({ adminPage: page }) => {
         for (const type of Object.keys(TYPES)) {
             await page.goto(`/wp-admin/edit.php?post_type=${type}`);
