@@ -3331,6 +3331,11 @@ Search.appendIndex(
             "summary": "REST\u0020API\u0020get\u0020callback\u0020for\u0020retrieving\u0020a\u0020post\u0020meta\u0020value.",
             "url": "classes/Graphic-Data-Utility.html#method_meta_get_callback"
         },                {
+            "fqsen": "\\Graphic_Data_Utility\u003A\u003Arestore_previous_status\u0028\u0029",
+            "name": "restore_previous_status",
+            "summary": "Take\u0020Graphic\u0020Data\u0020content\u0020out\u0020of\u0020the\u0020Trash\u0020as\u0020it\u0020went\u0020in.",
+            "url": "classes/Graphic-Data-Utility.html#method_restore_previous_status"
+        },                {
             "fqsen": "\\Graphic_Data_Utility\u003A\u003Adisplay_warning_message_if_new_post_impossible\u0028\u0029",
             "name": "display_warning_message_if_new_post_impossible",
             "summary": "Display\u0020warning\u0020message\u0020if\u0020add\u0020new\u0020post\u0020is\u0020not\u0020possible\u0020for\u0020custom\u0020content\u0020post\u0020type.",
