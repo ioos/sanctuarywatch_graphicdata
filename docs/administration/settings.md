@@ -65,8 +65,8 @@ Default styles for each series of new line charts and bar charts: colors, line t
 
 | Setting | What it does |
 |:--|:--|
-| **Google Analytics Measurement ID** | Your GA4 measurement ID (`G-…`). Adds Google Analytics to every page. |
-| **Google Tags Container ID** | Your Google Tag Manager container ID (`GTM-…`). |
+| **Google Analytics Measurement ID** | Your GA4 measurement ID (`G-…`). Adds Google Analytics to every page. Without an ID, nothing is loaded from Google Analytics. |
+| **Google Tags Container ID** | Your Google Tag Manager container ID (`GTM-…`). Without an ID, Tag Manager isn't loaded. |
 | **Download Container File** | With both IDs entered, downloads a ready-made container to import into Google Tag Manager. It records Graphic Data events such as Scene and modal views, tab views, figure loads and link clicks, each with the Scene, Modal or Figure ID. |
 
 Use [Site Analytics]({{ '/site-analytics/' | relative_url }}) to view the results in WordPress.

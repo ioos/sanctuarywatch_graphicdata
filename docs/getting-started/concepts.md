@@ -86,6 +86,8 @@ Instances, Scenes, Modals and Figures each have their own **Status** field (Draf
 
 This lets you go live with part of a Scene and finish the rest later. Icons whose Modal is still a draft can be hidden, dimmed or recolored; see [Icon visibility]({{ '/scenes/#icon-visibility' | relative_url }}). Instances also have a **Coming soon** status, which shows the tile on the front page without linking it to anything yet.
 
+The site's sitemap (`/wp-sitemap.xml`), which search engines read, follows the same status: it lists published Scenes of published Instances, and the About page if it is published. Modals and Figures are not listed separately, because they are part of a Scene.
+
 ## How the levels map to the screen
 
 | Level | Where visitors see it | Where you edit it |

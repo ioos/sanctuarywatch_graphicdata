@@ -302,7 +302,8 @@ class Graphic_Data_About {
 	 * Intercepts requests to the /about URL and manually sets up the WordPress
 	 * query to display the About custom post type using single-about.php template.
 	 * Configures global query variables, prevents 404 status, and loads the
-	 * appropriate template file before exiting.
+	 * appropriate template file before exiting. If the theme has no such
+	 * template, /about is left to WordPress: the site can have a page of its own.
 	 *
 	 * @since 1.0.0
 	 *
@@ -321,7 +322,8 @@ class Graphic_Data_About {
 			$request_path = substr( $request_path, strlen( $home_path ) );
 		}
 
-		if ( '/about' === $request_path ) {
+		$template = locate_template( 'single-about.php' );
+		if ( '/about' === $request_path && '' !== $template ) {
 			$about_posts = get_posts(
 				array(
 					'post_type'      => 'about',
@@ -343,7 +345,7 @@ class Graphic_Data_About {
 				$wp_query->queried_object = $about_posts[0];
 				$wp_query->queried_object_id = $about_posts[0]->ID;
 				setup_postdata( $about_posts[0] );
-				include get_template_directory() . '/single-about.php';
+				include $template;
 				exit;
 			}
 		}

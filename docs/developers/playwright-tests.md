@@ -20,7 +20,7 @@ Every end-to-end test of the plugin and theme, by subject, and when each one run
 
 [Playwright](https://playwright.dev/) is a tool that uses a browser the way a person does: it opens pages, clicks, types and looks at the result. Here it does that on a real WordPress site with the plugin, the theme and the tutorial content. In every test, a JavaScript error, a failed request or a PHP error on a page counts as a failure too.
 
-At the end of December 2026 there are 592 tests in 70 files, in [`tests/e2e/specs/`](https://github.com/ioos/sanctuarywatch_graphicdata/tree/main/tests/e2e/specs).
+At the end of December 2026 there are 597 tests in 70 files, in [`tests/e2e/specs/`](https://github.com/ioos/sanctuarywatch_graphicdata/tree/main/tests/e2e/specs).
 
 ## When they run
 
@@ -33,7 +33,7 @@ At the end of December 2026 there are 592 tests in 70 files, in [`tests/e2e/spec
 | **[Modals](#modals) and [figures](#figures-as-visitors-use-them) of the public site** | With saved copies of Plotly, map tiles and other outside files | Also with the real ones from the internet, as a computer |
 | **Tests marked "At night"** | One piece of tutorial content of each kind | All of it: every figure, modal and edit screen |
 
-By day that makes 870 tests, as the 139 of the public site run three times. At night it is about 3,100.
+By day that makes 875 tests, as the 139 of the public site run three times. At night it is about 3,100.
 
 Starting the workflow by hand runs the nightly version.
 
@@ -42,15 +42,15 @@ Starting the workflow by hand runs the nightly version.
 | Subject | Tests, December 2026 | What the night adds |
 |:--|--:|:--|
 | [The public site](#public) | 139 | With more versions of PHP and WordPress; in Safari's engine and Firefox, on a touchscreen computer and as a current iPad; figures and modals with the real internet too |
-| [Edit forms and settings](#forms) | 182 | With more versions of PHP and WordPress |
+| [Edit forms and settings](#forms) | 183 | With more versions of PHP and WordPress |
 | [Making and changing figures](#figures) | 56 | With more versions of PHP and WordPress; every modal and figure |
 | [Blocks in the editor](#blocks) | 16 | With more versions of PHP and WordPress |
-| [Permissions and safety](#access) | 70 | With more versions of PHP and WordPress |
+| [Permissions and safety](#access) | 71 | With more versions of PHP and WordPress |
 | [Content Transfer](#transfer) | 16 | With more versions of PHP and WordPress |
 | [Admin tools](#tools) | 47 | With more versions of PHP and WordPress |
 | [Every screen opens](#screens) | 9 | With more versions of PHP and WordPress; every edit screen and standalone page |
 | [HTML, keyboard and speed](#standards) | 19 | With more versions of PHP and WordPress; every standalone page and edit screen |
-| [Installing, updating and removing](#lifecycle) | 20 | With more versions of PHP and WordPress; the tutorial is installed to the last figure |
+| [Installing, updating and removing](#lifecycle) | 23 | With more versions of PHP and WordPress; the tutorial is installed to the last figure |
 | [The tests themselves](#inventory) | 9 | With more versions of PHP and WordPress |
 
 The names below are those in the code, so you can search this page for a test that failed. Tests that only differ in one detail share a line. A note such as *(phones only)* means that the test is skipped on other devices, because it is about something they don't have. A run's page lists [all skipped tests]({{ '/developers/github-actions/' | relative_url }}#slow-and-skipped-tests) with the reason.
@@ -420,6 +420,7 @@ The five forms have the same tests. "Refused" means that the form isn't saved an
 `forms/effects.spec.ts`. Fields that appear when they are needed, previews, and what visitors see of a choice.
 
 - a new instance, scene and modal go from the forms to the public site
+- an instance's new URL component works at once, also with the address rules of an earlier version (B85)
 - an instance offers only its own scenes as overview, and shows fields as they are needed
 - a scene shows fields as they are needed
 - a modal shows the fields of what its icon does
@@ -467,8 +468,8 @@ The five forms have the same tests. "Refused" means that the form isn't saved an
 - figures in a modal have backgrounds in turn, and their links behind a button, if set
 - the code of Google Analytics and Tag Manager is there only with an ID
 - Analytics is told of a scene, a modal, its tabs and its figures
-- Analytics is set up once
-- without an ID, nothing is asked of Google
+- Analytics is set up once (B34)
+- without an ID, nothing is asked of Google (B27)
 - input that is not valid falls back
 - **modal tabs**
   - colours, prompt, shape and size
@@ -707,6 +708,7 @@ Who may see and change what, and what happens to dangerous input. **Always**, as
 - a draft modal has no icon to click, and a draft figure is not in its modal
 - short links to content that is not available give a 404 without its title
 - a signed-in author can follow a short link into a draft scene
+- the sitemap only has pages that visitors can open (B57)
 
 ### Drafts in the REST API
 {: .no_toc }
@@ -985,6 +987,10 @@ Opens one screen after another and looks for errors. New menu pages are included
 
 - the theme works without the plugin, and asks for it
 - the plugin works without the theme
+- **with another theme**
+  - the sitemap has no Graphic Data content, which that theme has no pages for
+  - categories, authors, dates and pages under a page have their addresses (B85)
+  - /about/ is the page that the site has there, or not found (B86)
 
 ### Tutorial content
 {: .no_toc }
@@ -1001,7 +1007,7 @@ Opens one screen after another and looks for errors. New menu pages are included
 
 - deleted placeholders come back, linked to each other
 - visitors do not see them on the front page, in the menu or in a search
-- search engines are not told about them
+- search engines are not told about them (B57)
 
 ### Updates
 {: .no_toc }

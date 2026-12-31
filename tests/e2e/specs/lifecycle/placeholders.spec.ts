@@ -1,4 +1,5 @@
 import { test, expect } from '../../fixtures/playground';
+import { readSitemap } from '../../fixtures/sitemap';
 
 /** The content that the plugin needs behind the scenes (TL-15): always there, never shown to visitors. */
 
@@ -32,13 +33,8 @@ test('visitors do not see them on the front page, in the menu or in a search', a
     await expect(page.locator('main, #entire_thing, body').first()).not.toContainText(/Placeholder (Scene|Modal|Instance)/);
 });
 
-test('search engines are not told about them', async ({ visitorPage: page }) => {
-    test.fail(true, 'B57: they are in the sitemap');
-    const index = await (await page.request.get('/wp-sitemap.xml')).text();
-    const maps = [...index.matchAll(/<loc>(.*?)<\/loc>/g)].map(([, url]) => url);
-    expect(maps.length).toBeGreaterThan(0);
-    const listed: string[] = [];
-    for (const map of maps) listed.push(...[...(await (await page.request.get(map)).text()).matchAll(/<loc>(.*?)<\/loc>/g)].map(([, url]) => url));
+test('search engines are not told about them (B57)', async ({ visitorPage: page }) => {
+    const listed = Object.values(await readSitemap(page)).flat();
     expect(listed.length).toBeGreaterThan(5);
     expect(listed.filter((url) => /placeholder/.test(url))).toEqual([]);
 });

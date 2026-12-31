@@ -21,7 +21,6 @@ import { recordWrittenHtml } from '../../fixtures/written-html';
 type Known = { bug: string; message: RegExp; at: RegExp };
 
 const HEADER: Known[] = [
-    { bug: 'B60', message: /^A “charset” attribute on a “meta” element found after the first 1024 bytes/, at: /<meta charset/ },
     { bug: 'B60', message: /^Element “div” not allowed as child of element “span”/, at: /site-name-logo-header/ },
 ];
 const PUBLIC: Known[] = [

@@ -161,7 +161,8 @@ test('WordPress pages belong to their instance', async ({ visitorPage: page }) =
 
 test('an address that does not exist gives a 404', async ({ visitorPage: page, allowConsoleErrors }) => {
 	allowConsoleErrors([/status of 404/]);
-	for (const url of ['/no-such-page/', '/example-instance-1/no-such-scene/']) {
+	// The theme has no pages for categories, authors and dates.
+	for (const url of ['/no-such-page/', '/example-instance-1/no-such-scene/', '/category/uncategorized/', '/author/admin/', `/${new Date().getUTCFullYear()}/`]) {
 		const response = await page.goto(url);
 		expect(response?.status(), url).toBe(404);
 	}

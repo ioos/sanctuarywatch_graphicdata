@@ -564,7 +564,7 @@ class Graphic_Data_Page_Options {
 	 * Route an `{instance_slug}/{page_slug}` request to the matching page.
 	 *
 	 * Filter callback for `request`. The Scene custom post type registers a
-	 * catch-all rewrite rule that maps every two-segment URL to
+	 * rewrite rule that maps every two-segment URL of an Instance to
 	 * `post_type=scene&name={segment2}&instance_slug={segment1}`. This callback
 	 * inspects that resolved query: if no published Scene in the named Instance
 	 * owns the slug, but a published page does carry that slug and is assigned

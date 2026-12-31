@@ -1222,6 +1222,41 @@ class Graphic_Data_Scene {
 	}
 
 	/**
+	 * What the address of a scene, {instance_slug}/{scene_slug}, stands for.
+	 */
+	const SCENE_REWRITE_QUERY = 'index.php?post_type=scene&name=$matches[2]&instance_slug=$matches[1]';
+
+	/**
+	 * The rewrite rule for the addresses of scenes.
+	 *
+	 * Only for addresses that start with the slug of an instance, so those of
+	 * other content of two parts, such as /category/news/, still work. Those of
+	 * the plugin's own post types are included, as they have no pages: without
+	 * this, /modals/{modal_slug}/ would show the title of a draft.
+	 *
+	 * @return array<string, string> The rule, regex => query string.
+	 */
+	private function get_scene_rewrite_rule(): array {
+		$starts    = array( 'instances', 'scenes', 'modals', 'figures' );
+		$instances = get_posts(
+			array(
+				'post_type'      => 'instance',
+				'post_status'    => 'any',
+				'posts_per_page' => -1,
+				'fields'         => 'ids',
+			)
+		);
+		update_meta_cache( 'post', $instances );
+		foreach ( $instances as $instance_id ) {
+			$slug = get_post_meta( $instance_id, 'instance_slug', true );
+			if ( is_string( $slug ) && '' !== trim( $slug, '/' ) ) {
+				$starts[] = preg_quote( trim( $slug, '/' ), '#' );
+			}
+		}
+		return array( '(' . implode( '|', $starts ) . ')/([^/]+)/?$' => self::SCENE_REWRITE_QUERY );
+	}
+
+	/**
 	 * Add custom rewrite rules for scene permalinks.
 	 *
 	 * Prepends a rewrite rule that maps a two-segment URL structure
@@ -1236,10 +1271,29 @@ class Graphic_Data_Scene {
 	 * @return array Modified rewrite rules with the scene rule prepended.
 	 */
 	public function add_scene_rewrite_rules( $rules ) {
-		$new_rules = array(
-			'([^/]+)/([^/]+)/?$' => 'index.php?post_type=scene&name=$matches[2]&instance_slug=$matches[1]', // Map URL structure to scene post type.
-		);
-		return $new_rules + $rules;
+		return $this->get_scene_rewrite_rule() + $rules;
+	}
+
+	/**
+	 * Keep the rule for scenes in step with the instances.
+	 *
+	 * WordPress stores its rules, and makes them again only now and then. The
+	 * stored one can be of before an instance was added, or its slug changed.
+	 *
+	 * Intended as a callback for the 'option_rewrite_rules' filter.
+	 *
+	 * @param mixed $rules The stored rules, regex => query string.
+	 * @return mixed The rules, with that for scenes as it should be now.
+	 */
+	public function refresh_scene_rewrite_rule( $rules ) {
+		if ( ! is_array( $rules ) || ! in_array( self::SCENE_REWRITE_QUERY, $rules, true ) ) {
+			return $rules;
+		}
+		$current = array();
+		foreach ( $rules as $regex => $query ) {
+			$current += self::SCENE_REWRITE_QUERY === $query ? $this->get_scene_rewrite_rule() : array( $regex => $query );
+		}
+		return $current;
 	}
 
 	/**

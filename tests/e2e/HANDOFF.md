@@ -81,11 +81,10 @@ The changed **Code Quality** workflow ran there on 27 December (`79cb0a9a`): ESL
 
 ## 3. Bugs to fix
 
-Open: **B20, B22, B23, B27 to B29, B33, B34, B37, B49, B54, B55, B57, B60, B61, B63, B65 and B66.** TEST-PLAN.md, section 2.2, describes each, with its cause and its test. The owner decides which, and in what order. A suggested order:
+Open: **B20, B22, B23, B28, B29, B33, B37, B49, B54, B55, B60, B61, B63, B65 and B66.** TEST-PLAN.md, section 2.2, describes each, with its cause and its test. The owner decides which, and in what order. A suggested order:
 
 | Group | Bugs | Why |
 |---|---|---|
-| **Tracking and search engines** | B34, B27, B57 | All small |
 | **Smaller admin things** | B20, B22, B23, B28, B29, B33, B37, B49, B54, B55 | Mostly small |
 | **HTML mistakes** | B60, B61, B63, B65, B66 | Browsers cope. Most of B65 is in the bundled Exopite framework |
 
@@ -97,7 +96,7 @@ For each bug:
 4. Run the specs that cover it, and those of anything else the changed code affects. Run `npm run test:unit` (it takes seconds), and `npm run lint:js:new`, `lint:css:new` or `lint:php:new` in the repo root.
 5. Mark it *Fixed* in section 2.2, and take it out of the lists in this file.
 
-- **B34** (Analytics set up twice) is certain in the page's code. Whether visits are really counted twice can only be seen in Google Analytics, so don't claim that they are.
+- **B34** (Analytics set up twice) is fixed in the page's code. Whether visits were really counted twice can only be seen in Google Analytics, so don't claim that they were.
 - **Content of the plugin's own types is never a WordPress draft.** Instances, scenes, modals, figures and About always have the post status `publish`; "draft" is the plugin's own Status field (`scene_published`, `modal_published`, `figure_published`, and `instance_status` with a capital: `Draft`). Never set another post status for them.
 
 ## 4. Phase 5: comparing pictures

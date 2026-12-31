@@ -17,6 +17,7 @@ defined( 'ABSPATH' ) || exit;
 <!doctype html>
 <html <?php language_attributes(); ?>>
 <head>
+<meta charset="<?php bloginfo( 'charset' ); ?>" />
 
 <!-- // Google Tags/Analytics Measurement ID call from wp_options index.php -->
 <?php
@@ -45,15 +46,10 @@ $graphic_data_google_tags_container_id = isset( $graphic_data_settings['google_t
   };
 </script>
 
-<!-- Google tag specifically from analytics datastream (gtag.js) index.php-->
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-
-  gtag('config', '<?php echo esc_js( $graphic_data_google_analytics_measurement_id ); ?>');
-</script>
-
+<?php
+// Google Analytics itself is set up by graphic_data_enqueue_google_analytics() in functions.php.
+if ( '' !== $graphic_data_google_tags_container_id ) :
+	?>
 <!-- Google Tag Manager index.php-->
 <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
 new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
@@ -61,9 +57,9 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
 })(window,document,'script','dataLayer','<?php echo esc_js( $graphic_data_google_tags_container_id ); ?>');</script>
 <!-- End Google Tag Manager -->
+<?php endif; ?>
 
 
-<meta charset="<?php bloginfo( 'charset' ); ?>" />
 <meta http-equiv="X-UA-Compatible" content="IE=edge" />
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
 <link rel="profile" href="http://gmpg.org/xfn/11" />

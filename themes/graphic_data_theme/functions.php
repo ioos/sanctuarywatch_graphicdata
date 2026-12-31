@@ -161,6 +161,82 @@ function graphic_data_page_instance_redirect() {
 add_action( 'template_redirect', 'graphic_data_page_instance_redirect' );
 
 /**
+ * Answer "not found" for lists of posts by category, tag, Instance Type, author or date.
+ *
+ * This theme has no pages for them. WordPress would show the front page instead. Their feeds work.
+ *
+ * @return void
+ */
+function graphic_data_no_post_archives() {
+	if ( ! is_feed() && ( is_category() || is_tag() || is_tax() || is_author() || is_date() ) ) {
+		global $wp_query;
+		$wp_query->set_404();
+		status_header( 404 );
+		nocache_headers();
+	}
+}
+add_action( 'template_redirect', 'graphic_data_no_post_archives', 1 );
+
+/**
+ * Leave Pages with no usable Instance out of the sitemap.
+ *
+ * Visitors can't open them, see graphic_data_page_instance_redirect().
+ *
+ * @param array<string, mixed> $args      Arguments of the query for the sitemap.
+ * @param string               $post_type The post type that is listed.
+ * @return array<string, mixed>
+ */
+function graphic_data_sitemap_page_args( $args, $post_type ) {
+	if ( 'page' !== $post_type ) {
+		return $args;
+	}
+
+	$hidden = get_posts(
+		array(
+			'post_type'      => 'page',
+			'posts_per_page' => -1,
+			'fields'         => 'ids',
+			'meta_query'     => array(
+				'relation' => 'OR',
+				array(
+					'key'     => 'scene_location',
+					'compare' => 'NOT EXISTS',
+				),
+				array(
+					'key'     => 'scene_location',
+					'value'   => array( '', 'none' ),
+					'compare' => 'IN',
+				),
+			),
+		)
+	);
+	// The front page opens without an Instance too.
+	$front_page = get_option( 'page_on_front' );
+	if ( 'page' === get_option( 'show_on_front' ) && is_numeric( $front_page ) ) {
+		$hidden = array_diff( $hidden, array( (int) $front_page ) );
+	}
+
+	$args['post__not_in'] = array_merge( (array) ( $args['post__not_in'] ?? array() ), $hidden );
+	return $args;
+}
+add_filter( 'wp_sitemaps_posts_query_args', 'graphic_data_sitemap_page_args', 10, 2 );
+
+/**
+ * Leave authors out of the sitemap: this theme has no page for them.
+ *
+ * @param WP_Sitemaps_Provider|false $provider What lists the addresses.
+ * @param string                     $name     Its name.
+ * @return WP_Sitemaps_Provider|false
+ */
+function graphic_data_sitemap_provider( $provider, $name ) {
+	return 'users' === $name ? false : $provider;
+}
+add_filter( 'wp_sitemaps_add_provider', 'graphic_data_sitemap_provider', 10, 2 );
+
+// The same for categories, tags and Instance Types.
+add_filter( 'wp_sitemaps_taxonomies', '__return_empty_array' );
+
+/**
  * Sort callback for navigation-bar item tuples.
  *
  * Orders [ title, order, ID ] tuples by their numeric order (index 1), falling

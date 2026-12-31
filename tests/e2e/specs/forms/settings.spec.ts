@@ -272,15 +272,13 @@ test('Analytics is told of a scene, a modal, its tabs and its figures', async ({
     await expect.poll(async () => (await events('figureInternalImageLoaded')).length + (await events('figureExternalImageLoaded')).length).toBeGreaterThan(0);
 });
 
-test('Analytics is set up once', async ({ visitorPage: page, php }) => {
-    test.fail(true, 'B34: both header.php and functions.php of the theme set it up');
+test('Analytics is set up once (B34)', async ({ visitorPage: page, php }) => {
     await change(php, { google_analytics_measurement_id: 'G-TEST123' });
     await page.goto('/');
     expect(await page.evaluate(() => (window as any).dataLayer.filter((entry: any) => entry[0] === 'config').length)).toBe(1);
 });
 
-test('without an ID, nothing is asked of Google', async ({ visitorPage: page, php }) => {
-    test.fail(true, 'B27: Tag Manager is loaded on every page, with an empty ID');
+test('without an ID, nothing is asked of Google (B27)', async ({ visitorPage: page, php }) => {
     const asked: string[] = [];
     page.on('request', (request) => /googletagmanager|google-analytics/.test(request.url()) && asked.push(request.url()));
     await change(php, { google_analytics_measurement_id: '', google_tags_container_id: '' });

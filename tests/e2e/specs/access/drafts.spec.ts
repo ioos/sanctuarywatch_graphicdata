@@ -1,4 +1,6 @@
+import { keepPost, restorePost } from '../../fixtures/edit-form';
 import { test, expect } from '../../fixtures/playground';
+import { readSitemap } from '../../fixtures/sitemap';
 
 /**
  * Content whose Status is Draft stays hidden from visitors (ACC-01), and short
@@ -126,4 +128,42 @@ test('a signed-in author can follow a short link into a draft scene', async ({ a
     await page.goto(`/m/${modal.id}/`);
     await expect(page).toHaveURL(/\/space-base\/#table/);
     await expect(page.locator('#modal-title')).toHaveText('Table');
+});
+
+test('the sitemap only has pages that visitors can open (B57)', async ({ visitorPage: page, php, tutorial }) => {
+    const [scene, hidden, instance] = [await tutorial('scene', 7), await tutorial('scene', 9), await tutorial('instance', 4)];
+    const inHidden = await tutorial('scene', 10); // Published, but its instance won't be.
+    const about: { id: number; url: string } = await php(`$id = get_posts(array('post_type' => 'about', 'numberposts' => 1, 'fields' => 'ids'))[0]; return array('id' => $id, 'url' => get_permalink($id));`);
+    const pages: { id: number; url: string }[] = await php(`
+        $out = array();
+        foreach (array('Of an instance' => ${(await tutorial('instance', 3)).id}, 'Of the site' => 'global', 'Of nothing' => 'none', 'Not set' => null) as $title => $location) {
+            $id = wp_insert_post(array('post_type' => 'page', 'post_status' => 'publish', 'post_title' => $title));
+            if (null === $location) delete_post_meta($id, 'scene_location'); else update_post_meta($id, 'scene_location', $location);
+            $out[] = array('id' => $id, 'url' => get_permalink($id));
+        }
+        return $out;`);
+    await keepPost(php, instance.id);
+    try {
+        await draft(php, 'scene', hidden.id);
+        await php(`update_post_meta(${instance.id}, 'instance_status', 'Draft'); return null;`);
+        const lists = await readSitemap(page);
+        expect(Object.keys(lists).sort()).toEqual(['posts-about', 'posts-page', 'posts-post', 'posts-scene']);
+        for (const url of Object.values(lists).flat()) expect.soft((await page.request.get(url, { maxRedirects: 0 })).status(), url).toBe(200);
+        expect(lists['posts-scene']).toContain(scene.url);
+        for (const { url } of [hidden, inHidden]) expect(lists['posts-scene']).not.toContain(url);
+        expect(lists['posts-about']).toEqual([about.url]);
+        for (const [i, { url }] of pages.entries()) expect(lists['posts-page'].includes(url), url).toBe(i < 2);
+
+        // A page that is the front page opens without an instance.
+        await php(`update_option('show_on_front', 'page'); update_option('page_on_front', ${pages[3].id}); return null;`);
+        const front = (await readSitemap(page))['posts-page'];
+        expect(front.map((url) => new URL(url).pathname)).toContain('/');
+        expect(front).not.toContain(pages[2].url);
+
+        await draft(php, 'about', about.id);
+        expect(Object.values(await readSitemap(page)).flat()).not.toContain(about.url);
+    } finally {
+        await php(`update_option('show_on_front', 'posts'); update_option('page_on_front', 0); foreach (array(${pages.map(({ id }) => id).join(', ')}) as $id) wp_delete_post($id, true); return null;`);
+        await restorePost(php, instance.id);
+    }
 });

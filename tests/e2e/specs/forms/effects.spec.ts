@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { EditForm, type Values } from '../../fixtures/edit-form';
+import { EditForm, keepPost, restorePost, type Values } from '../../fixtures/edit-form';
 import { addMedia, png, svg } from '../../fixtures/files';
 import { test, expect } from '../../fixtures/playground';
 import { ScenePage, settle } from '../../fixtures/scene-page';
@@ -219,3 +219,28 @@ for (const [type, id, field, box, place] of [
         }
     });
 }
+
+test("an instance's new URL component works at once, also with the address rules of an earlier version (B85)", async ({ visitorPage: page, php, tutorial }) => {
+    const [instance, scene] = [await tutorial('instance', 4), await tutorial('scene', 10)];
+    const status = async (path: string) => (await page.request.get(path, { maxRedirects: 0 })).status();
+    const name = new URL(scene.url).pathname.split('/')[2];
+    await keepPost(php, instance.id);
+    const child: number[] = await php(`
+        $rules = array();
+        foreach (get_option('rewrite_rules') as $regex => $query) $rules[str_contains($query, 'post_type=scene&name=') && str_contains($query, 'instance_slug=') ? '([^/]+)/([^/]+)/?$' : $regex] = $query;
+        update_option('rewrite_rules', $rules);
+        $parent = wp_insert_post(array('post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Outer', 'meta_input' => array('scene_location' => 'global')));
+        $child = wp_insert_post(array('post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Inner', 'post_parent' => $parent, 'meta_input' => array('scene_location' => 'global')));
+        update_post_meta(${instance.id}, 'instance_slug', 'renamed-instance');
+        return array($child, $parent);`);
+    try {
+        await page.request.get('/'); // The test server answers a visitor's first request with a redirect.
+        expect(await status(`/renamed-instance/${name}/`)).toBe(200);
+        expect(await status(new URL(scene.url).pathname)).not.toBe(200);
+        expect(await status('/outer/inner/')).toBe(200);
+    } finally {
+        await php(`foreach (array(${child.join(', ')}) as $id) wp_delete_post($id, true); return null;`);
+        await restorePost(php, instance.id);
+        await php(`flush_rewrite_rules(); return null;`);
+    }
+});
