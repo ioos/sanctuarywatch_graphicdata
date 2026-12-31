@@ -7,9 +7,9 @@ Updated 31 December 2026, for a Claude session, perhaps on another computer, tha
 - [github-actions.md](../../docs/developers/github-actions.md): what GitHub runs, and when
 - [playwright-tests.md](../../docs/developers/playwright-tests.md): every test by name, for readers of the documentation
 
-**In short:** phases 0 to 4 are built, every problem that was found in the tests is corrected, and no bug of the plugin or theme on the list is open. The whole nightly run passed on 29 December, and the latest push, for issue 706, on the 31st. Nothing has to be done; what is left is optional:
+**In short:** phases 0 to 4 are built, every problem that was found in the tests is corrected, and no bug of the plugin or theme on the list is open. The whole nightly run passed on 29 December, and the push for issue 706 on the 31st; the one after it, for issues 707 and 708, was still running when this was written. Nothing has to be done; what is left is optional:
 
-1. [Look at the next nightly run](#2-what-github-has-shown), the first with the changes of issues 698 to 708
+1. [Look at the run of the latest push](#state), and at [the next nightly run](#2-what-github-has-shown), the first with the changes of issues 698 to 708
 2. [Phase 5](#4-phase-5-comparing-pictures), comparing pictures
 3. [Smaller things](#5-other-work-if-the-owner-wants-it)
 
@@ -31,13 +31,14 @@ Updated 31 December 2026, for a Claude session, perhaps on another computer, tha
 | Nightly run of 30 December (`a346b3a1`, run 52788990733) | All 24 Playwright jobs passed. Red through the unit test of the carousel, corrected since |
 | Push for issue 705 (`f279de9c`, run 52921387768) | One failure: a test still marked as a known bug (B22), though the bug was solved. Corrected in the next push |
 | Push for issue 706 (`45256104`, run 52932521075) | Everything passed. Two files were slower than expected, `blocks/editor` (5.1 minutes) and `frontend/modals` (5.8): they had grown with new tests. For the modals, a comparison with the version before showed that the site itself didn't get slower. Both are on the list of slow files now |
-| Issues [707](https://github.com/ioos/sanctuarywatch_graphicdata/issues/707), the older Plotly map removed, and [708](https://github.com/ioos/sanctuarywatch_graphicdata/issues/708), the tutorial's CodePen replaced | Not pushed yet when this was written. On the owner's Mac, the specs of what they change passed, and the code checks found nothing new. If the issues are closed, look at their run on GitHub first |
+| Push for issues [707](https://github.com/ioos/sanctuarywatch_graphicdata/issues/707) and [708](https://github.com/ioos/sanctuarywatch_graphicdata/issues/708) (`b523697d`, run 52945667292): the older Plotly map removed, and the tutorial's CodePen replaced by a planet with code of its own | Still running when this was written: look at it first. On the owner's Mac, the specs of what they change passed, and the code checks found nothing new |
+| After that push: the test rig's special rule for CodePen removed (`fixtures/network.ts`), and T20 corrected | Not pushed yet when this was written |
 
 "Passed" includes tests of known bugs, if there are any, which are expected to fail. "Skipped" are tests that don't apply to that device.
 
 ## 1. Problems of the tests, all corrected
 
-If a test fails by chance, look here first: it may be the same cause elsewhere. Those marked *chance* can't be proven by one good run; none of them came back in the two nightly runs above, but T19 was corrected after those.
+If a test fails by chance, look here first: it may be the same cause elsewhere. Those marked *chance* can't be proven by one good run; none of them came back in the two nightly runs above, but T19 and T20 were corrected after those.
 
 | # | What went wrong | What to do about it |
 |---|---|---|
@@ -45,8 +46,8 @@ If a test fails by chance, look here first: it may be the same cause elsewhere. 
 | T5 | PHP said that a deleted folder was still there: one PHP worker doesn't notice what another deleted | Use `isListed()` in `fixtures/files.ts`, not `file_exists()` |
 | T6 | A click in an iframe missed on a slow computer, as the page around it was still scrolling | Tap something large, with `reducedMotion` |
 | T7 | The HTML validator cuts its quotes off, so a known mistake looked new | `fixtures/html-checker.ts` completes the quote |
-| T8 | codepen.io refuses GitHub's computers | CodePen is a blank page, also with `GD_LIVE_NETWORK=1`. Since 31 December the tutorial has none: its Code Block figure draws a planet with code of its own, and `frontend/figures` checks that |
-| T9 *(chance)* | "Context is stopped" in Safari's engine: YouTube's player, when its page closes | Embedded YouTube is a blank page, except with the real internet. The message itself isn't allowed, so our own code would still be caught |
+| T8 | codepen.io refuses GitHub's computers | Nothing uses CodePen any more: since 31 December the tutorial's Code Block figure draws a planet with code of its own (issue 708). Don't use a CodePen in the tutorial or in a test |
+| T9 *(chance)* | "Context is stopped" in Safari's engine: YouTube's player, when its page closes | Embedded YouTube is a blank page, except in the job that loads everything live from the internet (`GD_LIVE_NETWORK=1`). The message itself isn't allowed, so our own code would still be caught |
 | T10, T17 | A test site got a port that browsers refuse, or that another program had | `getFreePort()` avoids both |
 | T11 *(chance)* | A download for the test site failed | Tried again (`fixtures/downloads.ts`); GitHub keeps WordPress for a week |
 | T12, T16 *(chance)* | "Failed to fetch": a test left the page while something was loading | **Call `settle()` before a test leaves or reloads a page,** and to wait for what a click loads. Not `waitForLoadState('networkidle')`, which comes once per page. Some specs in `admin-js`, `access` and `frontend` still use that: look there first |
@@ -55,6 +56,7 @@ If a test fails by chance, look here first: it may be the same cause elsewhere. 
 | T15 *(chance)* | "GitHub Rate Limit": test sites really asked GitHub for updates | They get a made-up answer. A test that needs another gives it with `answerRequests()` |
 | T18 | WordPress's welcome guide opened over the block editor | Open it with `openEditor()` in `fixtures/page-with.ts` |
 | T19 *(chance)* | A table was read before all its rows had arrived | **After a click that opens a page, `allInnerTexts()` and `count()` don't wait for its last rows:** call `waitForLoadState('domcontentloaded')` first |
+| T20 *(chance)* | A modal was measured before its table had arrived, which takes longer when files are loaded live | **Call `settle()` before measuring a modal** or what is in it |
 
 The next number is **T20**. More about each is in earlier versions of this file.
 

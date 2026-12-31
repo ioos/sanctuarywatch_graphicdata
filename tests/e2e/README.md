@@ -70,7 +70,7 @@ The first run also builds the test site, which takes about 5 minutes. It is kept
 | `GD_PHP=7.4`, `GD_WP=latest` | Test with other versions (default PHP 8.3 and WordPress 6.8). The plugin can't work on WordPress before 6.7, and supports 6.8 or later. Each combination keeps its own test site |
 | `GD_FULL=1` | The crawls, the HTML test and `figures/modals` open all of the tutorial's Figures and edit screens, not one of each kind, and the test of the Tutorial tab waits until all figures are built |
 | `PW_WORKERS=1` | Spec files to run at once (default 3; 2 on GitHub) |
-| `GD_LIVE_NETWORK=1` | Load CDN files, map tiles, analytics and embedded YouTube videos from the internet. Embedded CodePens stay a blank page: CodePen refuses GitHub's computers |
+| `GD_LIVE_NETWORK=1` | Load CDN files, map tiles, analytics and embedded YouTube videos live from the internet, as visitors do, instead of saved copies and blank stand-ins (step 5 below). Slower, but shows if one of those servers changed something |
 | `GD_TOUCH=1` | Test the public pages only on a computer with a touchscreen. Current iPads say they are one too; with `GD_BROWSER=webkit` as well, that is what is imitated |
 | `GD_BROWSER=webkit` | Test the public pages in WebKit, the engine of Safari and of all browsers on iPhones and iPads |
 | `GD_BROWSER=firefox` | Test the public pages in Firefox, on a computer only: Playwright can't imitate a phone in it |
@@ -85,10 +85,10 @@ The Node unit tests in `tests/` run from the repo root: `npm ci`, then `npm run 
 2. **Each spec file gets its own copy** on its own port, which takes about 2 seconds. Tests in a file share the copy; nothing they change reaches another file.
 3. **The plugin and theme come from your working tree.** They are mounted, not copied, so edits take effect on the next run.
 4. **WordPress and SVG Support** are downloaded for the first build. If a download fails, it is tried again three times (`fixtures/downloads.ts`).
-5. **Files from CDNs** (Plotly, Leaflet, Bootstrap and others) are downloaded once and then served from `.cache/cdn`. Map tiles are blank images, and embedded YouTube videos and CodePens blank pages (`fixtures/network.ts`).
+5. **Files from CDNs** (Plotly, Leaflet, Bootstrap and others) are downloaded once and then served from `.cache/cdn`. Map tiles are blank images, and embedded YouTube videos blank pages (`fixtures/network.ts`). Don't let a test depend on what another site shows: it may change, or refuse GitHub's computers.
 6. **PHP errors** are logged by a test-only mu-plugin in the blueprint. The fixtures in `fixtures/playground.ts` read the log after each test.
 
-On GitHub, `.github/workflows/e2e.yml` runs everything on pushes and pull requests to `main`, in six parts at once, and every night with the oldest and newest PHP and WordPress too. The nightly run also tests the public pages in WebKit, in Firefox, on a computer with a touchscreen and as a current iPad, and figures and modals with the real internet instead of the saved copies. [GitHub Actions](../../docs/developers/github-actions.md#tests) explains the page of a run.
+On GitHub, `.github/workflows/e2e.yml` runs everything on pushes and pull requests to `main`, in six parts at once, and every night with the oldest and newest PHP and WordPress too. The nightly run also tests the public pages in WebKit, in Firefox, on a computer with a touchscreen and as a current iPad, and figures and modals with everything loaded live from the internet (`GD_LIVE_NETWORK=1`). [GitHub Actions](../../docs/developers/github-actions.md#tests) explains the page of a run.
 
 ## Differences from the production `blueprint.json`
 

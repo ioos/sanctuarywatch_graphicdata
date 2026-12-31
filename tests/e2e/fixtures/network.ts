@@ -10,15 +10,13 @@ import { fileURLToPath } from 'node:url';
  * Pages load Plotly, Leaflet, Bootstrap and others from CDNs. The first
  * request for each file goes to the internet and is saved in .cache/cdn; from
  * then on it comes from there. Map tiles are replaced by a blank image,
- * analytics by an empty script, and embedded YouTube videos and CodePens by an
- * empty page. GD_LIVE_NETWORK=1 turns all of this off, except for CodePen.
+ * analytics by an empty script, and embedded YouTube videos by an empty page.
+ * GD_LIVE_NETWORK=1 turns all of this off.
  */
 const CACHE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '.cache', 'cdn');
 
 const TILE = /\/tile\/\d+\/\d+\/\d+|\/\d+\/\d+\/\d+(@2x)?\.(png|jpe?g|webp)/;
 const ANALYTICS = /(^|\.)(googletagmanager|google-analytics)\.com$/;
-/** Turns automated browsers away, and GitHub's computers always. */
-const CODEPEN = /(^|\.)codepen\.io$/;
 /** Safari's engine logs "Context is stopped" if a modal closes while YouTube's player uses the Cache API. */
 const YOUTUBE = /(^|\.)youtube(-nocookie)?\.com$/;
 const BLANK_PNG = Buffer.from(
@@ -27,18 +25,12 @@ const BLANK_PNG = Buffer.from(
 );
 
 export async function useSavedNetwork(context: BrowserContext): Promise<void> {
-    if (process.env.GD_LIVE_NETWORK) {
-        await context.route((url) => CODEPEN.test(url.hostname), (route) => (isPageOf(CODEPEN, route) ? blankPage(route) : route.continue()));
-        return;
-    }
+    if (process.env.GD_LIVE_NETWORK) return;
     await context.route(
         (url) => /^https?:$/.test(url.protocol) && url.hostname !== '127.0.0.1' && url.hostname !== 'localhost',
         respond,
     );
 }
-
-const isPageOf = (site: RegExp, route: Route) => site.test(new URL(route.request().url()).hostname) && route.request().resourceType() === 'document';
-const blankPage = (route: Route) => route.fulfill({ contentType: 'text/html', body: '<!doctype html><html lang="en"><title>Embedded page</title></html>' });
 
 async function respond(route: Route): Promise<void> {
     const request = route.request();
@@ -46,7 +38,9 @@ async function respond(route: Route): Promise<void> {
     if (ANALYTICS.test(url.hostname)) {
         return route.fulfill({ contentType: 'text/javascript', body: '' });
     }
-    if (isPageOf(CODEPEN, route) || isPageOf(YOUTUBE, route)) return blankPage(route);
+    if (YOUTUBE.test(url.hostname) && request.resourceType() === 'document') {
+        return route.fulfill({ contentType: 'text/html', body: '<!doctype html><html lang="en"><title>Embedded page</title></html>' });
+    }
     if (TILE.test(url.pathname)) {
         return route.fulfill({ contentType: 'image/png', headers: { 'access-control-allow-origin': '*' }, body: BLANK_PNG });
     }

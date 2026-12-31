@@ -303,6 +303,7 @@ for (const [length, height] of [['long', 700], ['short', 1_600]] as const) {
 			await settle(page);
 		};
 		await scene.openModal('Table');
+		await settle(page); // The modal is short until its table is there.
 		const rest = () => scene.modal.evaluate((el) => Math.round(el.scrollHeight - el.clientHeight - el.scrollTop));
 		// Safari treats modals that can't scroll differently.
 		if (length === 'long') expect(await rest()).toBeGreaterThan(50);

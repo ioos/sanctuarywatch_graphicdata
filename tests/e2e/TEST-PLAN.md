@@ -52,6 +52,8 @@ Bugs that were fixed as soon as they were reported have an issue on GitHub, but 
 
 On 31 Dec 2026 the older Plotly map was removed ([707](https://github.com/ioos/sanctuarywatch_graphicdata/issues/707)). It wasn't a bug, but it never was a working map either: it always drew the same example, and only in the edit form. FIG-23 checks what the form does with a figure that still has this type.
 
+On the same day the CodePen in the tutorial's Code Block figure was replaced by a planet that the figure's own code draws ([708](https://github.com/ioos/sanctuarywatch_graphicdata/issues/708)). The tests can check that it really runs (FF-02, MD-07), which they couldn't with a page of another site.
+
 | # | Bug | Evidence |
 |---|---|---|
 | B1 | **Sectioned scenes fail on tablets and touchscreen laptops.** *Fixed 19 Dec 2026.* An error stops the icon highlighting on Space Base and Space Dome | `flicker_highlight_icons()`, `scene-render.js:1475`: cannot read `scene_section_hover_color2` of undefined. Reproduced with iPad Mini and touch-enabled desktop profiles |
@@ -225,7 +227,7 @@ Small page objects: `EditForm` (fill, save, read messages) and `ScenePage`, whic
 
 ### 4.4 Network and reliability
 
-- CDN libraries come from a local cache; map tiles, analytics and embedded YouTube videos and CodePens are stubbed. A nightly job tests figures and modals against the real internet, except for CodePen, which refuses GitHub's computers.
+- CDN libraries come from a local cache; map tiles, analytics and embedded YouTube videos are stubbed. A nightly job tests figures and modals with all of these loaded live from the internet.
 - No fixed waits. Tests wait for a visible result, or with `settle()` until nothing is loading.
 - No automatic retries of tests. Only the downloads of WordPress and the SVG Support plugin, for building the test site, are tried again.
 
@@ -240,7 +242,7 @@ Small page objects: `EditForm` (fill, save, read messages) and `ScenePage`, whic
 | Job | Runs | Contents | Time |
 |---|---|---|---|
 | Pull request | Every pull request and push to `main` that changes the plugin, theme or tests | The whole suite on PHP 8.3 with WordPress 6.8, on desktop, phone and tablet; Node and PHP unit tests; block-build check | 25 to 35 min |
-| Nightly | Daily, or by hand | The same, also on PHP 7.4 with WordPress 6.8 and on PHP 8.4 with the latest; every Figure, also in its modal, and every edit screen (`GD_FULL`); the public pages in WebKit, in Firefox, on a touchscreen computer and as a current iPad; figures and modals with the real internet | 41 to 54 min (29 and 30 Dec) |
+| Nightly | Daily, or by hand | The same, also on PHP 7.4 with WordPress 6.8 and on PHP 8.4 with the latest; every Figure, also in its modal, and every edit screen (`GD_FULL`); the public pages in WebKit, in Firefox, on a touchscreen computer and as a current iPad; figures and modals with files, map tiles and videos loaded live from the internet | 41 to 54 min (29 and 30 Dec) |
 
 The suite runs in six parts at once. The first has Content Transfer and the crawls, which are the slowest; the other five share the rest. A part is stopped after 75 minutes. The report, with traces and screenshots of failures, is kept for 14 days. [github-actions.md](../../docs/developers/github-actions.md) explains the workflow.
 
