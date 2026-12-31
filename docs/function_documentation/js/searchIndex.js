@@ -4916,6 +4916,11 @@ Search.appendIndex(
             "summary": "Redirect\u0020Pages\u0020with\u0020no\u0020usable\u0020Instance\u0020to\u0020the\u0020front\u0020page.",
             "url": "namespaces/default.html#function_graphic_data_page_instance_redirect"
         },                {
+            "fqsen": "\\graphic_data_split_styles\u0028\u0029",
+            "name": "graphic_data_split_styles",
+            "summary": "Take\u0020the\u0020style\u0020elements\u0020out\u0020of\u0020HTML,\u0020as\u0020they\u0020are\u0020only\u0020allowed\u0020in\u0020the\u0020head\u0020of\u0020a\u0020page.",
+            "url": "namespaces/default.html#function_graphic_data_split_styles"
+        },                {
             "fqsen": "\\graphic_data_no_post_archives\u0028\u0029",
             "name": "graphic_data_no_post_archives",
             "summary": "Answer\u0020\u0022not\u0020found\u0022\u0020for\u0020lists\u0020of\u0020posts\u0020by\u0020category,\u0020tag,\u0020Instance\u0020Type,\u0020author\u0020or\u0020date.",
