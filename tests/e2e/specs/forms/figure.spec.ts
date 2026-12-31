@@ -79,14 +79,14 @@ test('code keeps its HTML entities when the form is saved again', async ({ admin
 });
 
 test('a figure without code can be previewed: it asks for the code', async ({ adminPage, tutorial }) => {
-    test.fail(true, 'B37: a JavaScript error, as the empty code window is not on the page yet when it is taken away');
     const form = await new EditForm(adminPage, 'figure').open((await tutorial('figure', 95)).editUrl);
     await form.set('figure_code', '');
     const errors: string[] = [];
     adminPage.on('pageerror', (error) => errors.push(error.message));
     await adminPage.locator('[data-depend-id="figure_preview"]').click();
     await expect(adminPage.locator('#myModal')).toContainText('input code to preview your figure');
-    await adminPage.waitForTimeout(500);
+    // The empty figure goes last.
+    await expect(adminPage.locator('#myTabContent .figure')).toHaveCount(0);
     expect(errors).toEqual([]);
 });
 

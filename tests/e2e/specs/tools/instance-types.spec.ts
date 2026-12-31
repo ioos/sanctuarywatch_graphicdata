@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test';
+import { settle } from '../../fixtures/scene-page';
 import { test, expect } from '../../fixtures/playground';
 
 /** Graphic Data → Instance Types (ITY-01 to ITY-05): the kinds of instance, and their order on the public site. */
@@ -43,10 +44,13 @@ test('a new type needs a name, order and menu name, and can then be chosen for a
     await expect(page.locator('#edit_instance_navbar_name')).toHaveValue(values.instance_navbar_name);
 });
 
-test('the form of an instance lists the types by name', async ({ adminPage: page, tutorial }) => {
-    test.fail(true, 'B49: it shows their slugs, such as "Tutorial-instance-example-1"');
-    await page.goto((await tutorial('instance', 3)).editUrl);
-    await expect(page.locator('[name="instance_type"] option', { hasText: 'First Instance Type' })).toBeAttached({ timeout: 5_000 });
+test('the form and the list of instances show the types by name', async ({ adminPage: page, tutorial }) => {
+    const { id, editUrl } = await tutorial('instance', 3);
+    await page.goto(editUrl);
+    await expect(page.locator('[name="instance_type"] option:checked')).toHaveText('First Instance Type');
+    await settle(page);
+    await page.goto('/wp-admin/edit.php?post_type=instance');
+    await expect(page.locator(`#post-${id} .column-type`)).toHaveText('First Instance Type');
 });
 
 test('a type with a name that is taken says so', async ({ adminPage: page, php }) => {

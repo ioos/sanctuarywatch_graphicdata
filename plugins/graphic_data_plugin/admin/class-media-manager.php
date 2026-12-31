@@ -219,7 +219,7 @@ class Graphic_Data_Media_Manager {
 		);
 
 		$selected = isset( $_GET['graphic_data_instance_id'] )
-			? absint( $_GET['graphic_data_instance_id'] )
+			? intval( $_GET['graphic_data_instance_id'] )
 			: 0;
 
 		echo '<select name="graphic_data_instance_id">';
@@ -252,7 +252,8 @@ class Graphic_Data_Media_Manager {
 			return;
 		}
 
-		$instance_id = absint( $_GET['graphic_data_instance_id'] );
+		// Not absint(): it would make post 1 of the -1 for "Instances Not Selected".
+		$instance_id = intval( $_GET['graphic_data_instance_id'] );
 		if ( $instance_id < 1 ) {
 			return;
 		}

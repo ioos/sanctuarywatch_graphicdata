@@ -98,8 +98,8 @@ document.addEventListener('graphic-data:figurePreviewError', (e) => {
 			divID.appendChild(errorMessageSummary);
 		}
 		if (figureType === 'Code') {
-			const codeDiv = document.getElementById('code_display_window');
-			codeDiv.remove();
+			// It may not be on the page yet; then it goes with the figure, above.
+			document.getElementById('code_display_window')?.remove();
 		}
 	}
 });

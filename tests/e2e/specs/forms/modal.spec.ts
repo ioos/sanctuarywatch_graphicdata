@@ -90,7 +90,7 @@ formSuite({
             change: () => ({ post_title: `Extraordinarily ${'long '.repeat(12)}title` }),
             warnings: ["The word 'Extraordinarily' in the modal title is longer than 14 characters, which may cause issues in mobile view.", 'The title length is 81 characters long, which exceeds the 70 character limit recommendation for proper layout.'],
         },
-        { what: 'a word of 14 letters, with accents', change: () => ({ post_title: 'Äääääääääääää Ñ' }), knownBug: 'B20: letters with accents count twice' },
+        { what: 'a word of 14 letters in a title of 70, with accents', change: () => ({ post_title: 'Äääääääääääää' + ' ñandúes'.repeat(7) }) },
         { what: 'an icon that another modal has', change: () => ({ modal_icons: 'Video' }), warnings: [CLAIMED] },
     ],
 });

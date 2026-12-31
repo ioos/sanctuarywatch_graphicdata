@@ -39,6 +39,11 @@ const aboutInfoRangeElement = document.querySelector(
 	".range[data-depend-id='numberAboutBoxes']"
 );
 aboutInfoRangeElement.addEventListener('change', displayAboutBoxes);
+// The number next to the slider: once it is typed in full, as a lower number empties the boxes after it.
+aboutInfoRangeElement.nextElementSibling.addEventListener(
+	'change',
+	displayAboutBoxes
+);
 
 // Ensure that only plain text is pasted into the TinyMCE editors
 // (aboutMain, aboutDetail, plus aboutBoxMain and aboutBoxDetail 1 through 10).

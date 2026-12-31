@@ -104,21 +104,25 @@ class Graphic_Data_Deactivation_Cleanup {
 	 * @return void
 	 */
 	public function delete_all_data() {
-		$this->delete_data_directory();
+		if ( defined( 'GRAPHIC_DATA_DATA_DIR' ) ) {
+			$this->delete_directory( GRAPHIC_DATA_DATA_DIR );
+		}
+		// Unfinished imports of Content Transfer: Graphic_Data_Transfer_Importer::WORK_FOLDER.
+		$this->delete_directory( trailingslashit( wp_get_upload_dir()['basedir'] ) . 'graphic-data-transfer' );
 		$this->delete_custom_post_type_posts();
 		$this->delete_instance_type_taxonomy();
-		delete_option( 'graphic_data_settings' );
-		delete_option( 'graphic_data_placeholders_ready' );
+		$this->delete_options();
 		$this->delete_instance_associated_images();
 	}
 
 	/**
-	 * Recursively delete the wp-content/data directory.
+	 * Recursively delete a directory, if it is there.
 	 *
+	 * @param string $directory Path of the directory.
 	 * @return void
 	 */
-	private function delete_data_directory() {
-		if ( ! defined( 'GRAPHIC_DATA_DATA_DIR' ) || ! is_dir( GRAPHIC_DATA_DATA_DIR ) ) {
+	private function delete_directory( $directory ) {
+		if ( ! is_dir( $directory ) ) {
 			return;
 		}
 
@@ -130,12 +134,13 @@ class Graphic_Data_Deactivation_Cleanup {
 		}
 
 		if ( $wp_filesystem ) {
-			$wp_filesystem->delete( GRAPHIC_DATA_DATA_DIR, true );
+			$wp_filesystem->delete( $directory, true );
 		}
 	}
 
 	/**
-	 * Delete every post of the about, instance, scene, modal, and figure post types.
+	 * Delete every post of the about, instance, scene, modal, and figure post types,
+	 * also those in the Trash and unsaved new ones, which the status 'any' leaves out.
 	 *
 	 * @return void
 	 */
@@ -143,7 +148,7 @@ class Graphic_Data_Deactivation_Cleanup {
 		$post_ids = get_posts(
 			array(
 				'post_type'   => array( 'about', 'instance', 'scene', 'modal', 'figure' ),
-				'post_status' => 'any',
+				'post_status' => array_values( get_post_stati() ),
 				'numberposts' => -1,
 				'fields'      => 'ids',
 			)
@@ -155,13 +160,35 @@ class Graphic_Data_Deactivation_Cleanup {
 	}
 
 	/**
+	 * Delete all settings of the plugin, among them the history and backups of
+	 * Content Transfer. The names of all of them start with graphic_data_.
+	 *
+	 * @return void
+	 */
+	private function delete_options() {
+		global $wpdb;
+		$names = $wpdb->get_col(
+			$wpdb->prepare( "SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE %s", $wpdb->esc_like( 'graphic_data_' ) . '%' )
+		);
+
+		foreach ( $names as $name ) {
+			delete_option( $name );
+		}
+	}
+
+	/**
 	 * Delete every instance_type taxonomy term, along with its term meta and
 	 * term relationships. Taxonomy registration itself is code-based and has
-	 * nothing persisted in the database beyond its terms.
+	 * nothing persisted in the database beyond its terms. The plugin is off by
+	 * now, so WordPress has to be told about the taxonomy to find those.
 	 *
 	 * @return void
 	 */
 	private function delete_instance_type_taxonomy() {
+		if ( ! taxonomy_exists( 'instance_type' ) ) {
+			register_taxonomy( 'instance_type', 'post' );
+		}
+
 		$terms = get_terms(
 			array(
 				'taxonomy'   => 'instance_type',
@@ -179,7 +206,8 @@ class Graphic_Data_Deactivation_Cleanup {
 	}
 
 	/**
-	 * Delete every attachment that has a graphic_data_instance_id postmeta value.
+	 * Delete every attachment that has a graphic_data_instance_id postmeta value,
+	 * also in the Trash, which sites can turn on for the Media Library.
 	 *
 	 * @return void
 	 */
@@ -187,7 +215,7 @@ class Graphic_Data_Deactivation_Cleanup {
 		$attachment_ids = get_posts(
 			array(
 				'post_type'   => 'attachment',
-				'post_status' => 'any',
+				'post_status' => array_values( get_post_stati() ),
 				'numberposts' => -1,
 				'fields'      => 'ids',
 				'meta_key'    => 'graphic_data_instance_id', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key

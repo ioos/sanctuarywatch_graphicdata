@@ -226,6 +226,7 @@ class Graphic_Data_Custom_Capabilities {
 		// Display the fields.
 		if ( 'author' == $selected_user_role ) {
 			?>
+			<div id="graphic-data-instance-assignments">
 			<h3>Instance Assignments</h3>
 			<?php wp_nonce_field( 'save_assigned_instances_' . $user->ID, 'assigned_instances_nonce' ); ?>
 			<table class="form-table">
@@ -260,32 +261,10 @@ class Graphic_Data_Custom_Capabilities {
 								return;
 							}
 
-							const headings = document.querySelectorAll('h3');
-							let instanceHeading = null;
-							let instanceTable = null;
-
-							// Locate the specific <h3> and its following .form-table
-							headings.forEach(function (heading) {
-								if (heading.textContent.trim() === 'Instance Assignments') {
-									const table = heading.nextElementSibling;
-									if (table && table.classList.contains('form-table')) {
-										instanceHeading = heading;
-										instanceTable = table;
-									}
-								}
-							});
-
-							if (!instanceHeading || !instanceTable) {
-								console.warn('Instance Assignments section not found.');
-								return;
-							}
+							const section = document.getElementById('graphic-data-instance-assignments');
 
 							function toggleInstanceSection() {
-								const selectedRole = roleDropdown.value;
-								const show = selectedRole === 'author';
-
-								instanceHeading.style.display = show ? '' : 'none';
-								instanceTable.style.display = show ? '' : 'none';
+								section.style.display = roleDropdown.value === 'author' ? '' : 'none';
 							}
 
 							// Initial check on load.
@@ -298,6 +277,7 @@ class Graphic_Data_Custom_Capabilities {
 					</td>
 				</tr>
 			</table>
+			</div>
 			<?php
 		}
 	}

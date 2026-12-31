@@ -91,8 +91,8 @@ Removing the tutorial permanently deletes all of its content, including any chan
 
 | Section | Settings |
 |:--|:--|
-| **Header Row** | An optional row above the main header, with a background color and a linked image exactly 433 × 50 pixels, its alternative text, and the name shown in the breadcrumb row. Typically used for a parent organization's logo. |
-| **Other Settings** | **Enable Site Logo & Site Name Row** above the navigation bar. **Single Instance View**: choose an Instance to use its overview as the home page and its navigation and footer across the whole site, for sites with only one Instance. |
+| **Header Row** | An optional row above the main header, with a background color and a linked image exactly 433 × 50 pixels, and the image's alternative text. Typically used for a parent organization's logo. |
+| **Other Settings** | **Single Instance View**: choose an Instance to use its overview as the home page and its navigation and footer across the whole site, for sites with only one Instance. |
 | **Theme Colors** | Six colors used throughout the theme: the navigation bar, breadcrumb bar, titles, the Scene table of contents and buttons, and the page background. Each color's description lists where it's used. |
 
 The site logo and name are set in the Customizer's **Site Identity** section.

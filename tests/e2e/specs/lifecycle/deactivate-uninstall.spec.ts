@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 import { startPlayground, runPhp, test, expect, type PlaygroundSite } from '../../fixtures/playground';
-import { isListed } from '../../fixtures/files';
+import { addMedia, isListed, png } from '../../fixtures/files';
 
 /**
  * Deactivating and deleting the plugin (TL-11, TL-14).
@@ -61,15 +61,31 @@ test('deleting the plugin keeps the data if that was the answer', async ({ admin
     await expect(visitorPage.locator('#svg1 svg')).toBeVisible();
 });
 
-test('deleting the plugin deletes its data if that was the answer, and nothing else', async ({ adminPage: page, site, php }) => {
-    test.fail(true, 'B54: the instance types stay, as WordPress no longer knows them without the plugin');
-    const own: number = await php(`return wp_insert_post(array('post_type' => 'post', 'post_status' => 'publish', 'post_title' => 'My own post'));`);
+test('deleting the plugin deletes its data if that was the answer, and nothing else', async ({ adminPage: page, site, php, tutorial }) => {
+    const { id } = await tutorial('scene', 7);
+    const image = await addMedia(php, 'in-the-trash.png', png(20, 20));
+    // Also what is easily forgotten: the Trash, a figure that was never saved, and an unfinished import (B88).
+    const own: number = await php(`
+        wp_trash_post(${id});
+        wp_insert_post(array('post_type' => 'figure', 'post_status' => 'auto-draft', 'post_title' => 'Never saved'));
+        $image = attachment_url_to_postid('${image}');
+        update_post_meta($image, 'graphic_data_instance_id', 1);
+        wp_update_post(array('ID' => $image, 'post_status' => 'trash'));
+        update_option('graphic_data_transfer_batches', array('A former import'));
+        wp_mkdir_p(wp_get_upload_dir()['basedir'] . '/graphic-data-transfer/unfinished');
+        return wp_insert_post(array('post_type' => 'post', 'post_status' => 'publish', 'post_title' => 'My own post'));`);
+    const settings = `global $wpdb; return $wpdb->get_col("SELECT option_name FROM $wpdb->options WHERE option_name LIKE 'graphic_data_%'");`;
+    const imports = `return ${isListed("wp_get_upload_dir()['basedir'] . '/graphic-data-transfer'")};`;
     await deactivate(page, true);
     const before = await state(site);
+    expect(await runPhp(site, settings)).toEqual(expect.arrayContaining(['graphic_data_settings', 'graphic_data_transfer_batches', 'graphic_data_tutorial_figure_post_ids']));
+    expect(await runPhp(site, imports)).toBe(true);
     await uninstall(site);
     const after = await state(site);
     expect(await php(`return get_post_status(${own});`)).toBe('publish');
     expect(after).toEqual({ content: 0, types: 0, images: 0, folder: false, settings: false, preference: false, pages: before.pages });
+    expect(await runPhp(site, settings)).toEqual([]);
+    expect(await runPhp(site, imports)).toBe(false);
 });
 
 test('a new site can install, use and delete the plugin again', async ({}) => {

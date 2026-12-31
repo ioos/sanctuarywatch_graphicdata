@@ -147,58 +147,12 @@ class Graphic_Data_Customizer_Settings {
 			)
 		);
 
-		// Add setting for header name within breadcrumb row.
-		$wp_customize->add_setting(
-			'header_row_breadcrumb_name',
-			array(
-				'default'           => 'IOOS',
-				'sanitize_callback' => 'sanitize_text_field',
-				'validate_callback' => [ $this, 'validate_required_when_header_enabled' ],
-				'transport'         => 'refresh',
-			)
-		);
-
-		// Add control for header name within breadcrumb row.
-		$wp_customize->add_control(
-			'header_row_breadcrumb_name',
-			array(
-				'label'           => 'Header Name Within Breadcrumb Row',
-				'description'     => 'Text to display in the breadcrumb navigation for this header. This field is required when the header row is enabled.',
-				'section'         => 'header_row_section',
-				'type'            => 'text',
-				'priority'        => 60,
-				'active_callback' => [ $this, 'is_header_row_enabled' ],
-			)
-		);
-
 		// Add a new section for Other settings.
 		$wp_customize->add_section(
 			'other_settings',
 			array(
 				'title'    => 'Other Settings',
 				'priority' => 50,
-			)
-		);
-
-		// Add setting for breadcrumb row enable/disable.
-		$wp_customize->add_setting(
-			'breadcrumb_row_enable',
-			array(
-				'default'           => '',
-				'sanitize_callback' => 'sanitize_text_field',
-				'transport'         => 'refresh',
-			)
-		);
-
-		// Add control for breadcrumb row enable/disable.
-		$wp_customize->add_control(
-			'breadcrumb_row_enable',
-			array(
-				'label'       => 'Enable Site Logo & Site Name Row',
-				'description' => 'Check to display a row with the logo and site name (both linked) above the navigation bar.',
-				'section'     => 'other_settings',
-				'type'        => 'checkbox',
-				'priority'    => 10,
 			)
 		);
 
@@ -460,7 +414,7 @@ class Graphic_Data_Customizer_Settings {
 		$manager = $setting->manager;
 		$checked = $manager->unsanitized_post_values( array( 'exclude_changeset' => true ) );
 		$changes = $manager->unsanitized_post_values();
-		foreach ( array( 'header_row_image', 'header_row_image_alt', 'header_row_image_link', 'header_row_breadcrumb_name' ) as $id ) {
+		foreach ( array( 'header_row_image', 'header_row_image_alt', 'header_row_image_link' ) as $id ) {
 			$other = $manager->get_setting( $id );
 			if ( ! $other || isset( $checked[ $id ] ) ) {
 				continue; // WordPress checks this one itself, with a message of its own.
@@ -536,7 +490,6 @@ class Graphic_Data_Customizer_Settings {
 				$field_names = [
 					'header_row_image_alt'  => 'Header Image Alt Text',
 					'header_row_image_link' => 'Header Image Link',
-					'header_row_breadcrumb_name' => 'Header Name Within Breadcrumb Row',
 				];
 
 				$field_name = isset( $field_names[ $setting->id ] ) ? $field_names[ $setting->id ] : 'This field';
@@ -809,8 +762,7 @@ class Graphic_Data_Customizer_Settings {
 					'header_row_bg_color',
 					'header_row_image', 
 					'header_row_image_alt',
-					'header_row_image_link',
-					'header_row_breadcrumb_name'
+					'header_row_image_link'
 				];
 				
 				// Function to slide down (show) an element
@@ -1033,13 +985,6 @@ class Graphic_Data_Customizer_Settings {
 	}
 
 	/**
-	 * Helper function to get header row breadcrumb name
-	 */
-	public function get_header_row_breadcrumb_name() {
-		return get_theme_mod( 'header_row_breadcrumb_name', 'IOOS' );
-	}
-
-	/**
 	 * Return the preview to the homepage when changing the selected instance.
 	 */
 	public function enqueue_single_instance_scripts() {
@@ -1072,11 +1017,12 @@ class Graphic_Data_Customizer_Settings {
 
 
 	/**
-	 * Remove specific sections and panels from the WordPress Customizer.
+	 * Remove specific sections from the WordPress Customizer.
 	 *
-	 * This function removes the Menus panel, Additional CSS section, and Homepage
-	 * Settings section from the WordPress Customizer interface to streamline the
-	 * customization options available to users.
+	 * This function removes the Additional CSS section and Homepage Settings section
+	 * from the WordPress Customizer interface to streamline the customization options
+	 * available to users. The plugin leaves out the Menus panel, as WordPress chooses
+	 * its own panels before a theme is loaded.
 	 *
 	 * @since 1.0.0
 	 *
@@ -1087,9 +1033,6 @@ class Graphic_Data_Customizer_Settings {
 	 * @return void
 	 */
 	public function remove_customizer_sections( $wp_customize ) {
-		// Remove Menus panel.
-		$wp_customize->remove_panel( 'nav_menus' );
-
 		// Remove Additional CSS section.
 		$wp_customize->remove_section( 'custom_css' );
 

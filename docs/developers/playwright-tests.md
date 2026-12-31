@@ -20,7 +20,7 @@ Every end-to-end test of the plugin and theme, by subject, and when each one run
 
 [Playwright](https://playwright.dev/) is a tool that uses a browser the way a person does: it opens pages, clicks, types and looks at the result. Here it does that on a real WordPress site with the plugin, the theme and the tutorial content. In every test, a JavaScript error, a failed request or a PHP error on a page counts as a failure too.
 
-At the end of December 2026 there are 610 tests in 70 files, in [`tests/e2e/specs/`](https://github.com/ioos/sanctuarywatch_graphicdata/tree/main/tests/e2e/specs).
+At the end of December 2026 there are 609 tests in 70 files, in [`tests/e2e/specs/`](https://github.com/ioos/sanctuarywatch_graphicdata/tree/main/tests/e2e/specs).
 
 ## When they run
 
@@ -33,7 +33,7 @@ At the end of December 2026 there are 610 tests in 70 files, in [`tests/e2e/spec
 | **[Modals](#modals) and [figures](#figures-as-visitors-use-them) of the public site** | With saved copies of Plotly, map tiles and other outside files | Also with the real ones from the internet, as a computer |
 | **Tests marked "At night"** | One piece of tutorial content of each kind | All of it: every figure, modal and edit screen |
 
-By day that makes 890 tests, as the 140 of the public site run three times. At night it is about 3,100.
+By day that makes 889 tests, as the 140 of the public site run three times. At night it is about 3,100.
 
 Starting the workflow by hand runs the nightly version.
 
@@ -42,7 +42,7 @@ Starting the workflow by hand runs the nightly version.
 | Subject | Tests, December 2026 | What the night adds |
 |:--|--:|:--|
 | [The public site](#public) | 140 | With more versions of PHP and WordPress; in Safari's engine and Firefox, on a touchscreen computer and as a current iPad; figures and modals with the real internet too |
-| [Edit forms and settings](#forms) | 198 | With more versions of PHP and WordPress |
+| [Edit forms and settings](#forms) | 197 | With more versions of PHP and WordPress |
 | [Making and changing figures](#figures) | 58 | With more versions of PHP and WordPress; every modal and figure |
 | [Blocks in the editor](#blocks) | 19 | With more versions of PHP and WordPress |
 | [Permissions and safety](#access) | 72 | With more versions of PHP and WordPress |
@@ -343,7 +343,7 @@ The five forms have the same tests. "Refused" means that the form isn't saved an
   - no page to open
   - links that are not an address
 - saved with a warning: unreachable links; an unreachable address to open; a long title, with a long word; an icon that another modal has
-- saved: a word of 14 letters, with accents
+- saved: a word of 14 letters in a title of 70, with accents
 - a modal can be in a scene that is still a draft
 
 ### Figure form
@@ -497,10 +497,9 @@ The five forms have the same tests. "Refused" means that the form isn't saved an
 - an enabled header row needs an image of the right size, and its texts
 - the header row is also checked while it is being turned on
 - a header image of the wrong size, set another way, gives a warning
-- the row with the logo and name of the site can be turned off
 - the site can show a single instance
 - the colours of the theme
-- opening the Customizer gives no PHP notice
+- the Customizer has the settings of the theme and no menus, and opens without PHP notices
 
 ### Editing a modal from start to end
 {: .no_toc }
@@ -825,7 +824,7 @@ The other screens of the Graphic Data menu. **Always**, as a computer. **At nigh
 
 - the list shows each type with its order and menu name
 - a new type needs a name, order and menu name, and can then be chosen for an instance
-- the form of an instance lists the types by name
+- the form and the list of instances show the types by name
 - a type with a name that is taken says so
 - a change to a slug that is taken is refused as a whole, and what was entered stays
 - editing changes the menu and the front page

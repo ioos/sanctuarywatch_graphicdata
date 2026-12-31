@@ -67,7 +67,7 @@ Written 24 December 2026, sections 1 and 2 updated 27 December, for a Claude ses
 
 **T18 is corrected** (29 December), and passes on GitHub since (`3196f6f5`). `tools/screens.spec.ts`, "the title of a page can be moved", failed in the push and the nightly run of 29 December (52669165026, 52669520875). WordPress's welcome guide opened over the block editor: `openEditor()` switched it off in the open editor, but when the server answers late, WordPress switches it on again. Repeated here with answers 800 ms late. `openEditor()` in `fixtures/page-with.ts` now saves that the guide was seen before it opens the editor; with answers 0.4 to 4 seconds late, the test passed five times out of five.
 
-**T19 is open** (30 December). `tools/search.spec.ts`, "the columns sort both ways", sometimes fails when the computer is busy: 5 of 35 times here with several runs at once, also with the code of before that day, and 0 of 10 times alone. The test reads the table as soon as its heading has changed, but by then the page may not have arrived in full: once it saw 2 rows of 91 results. Suggested: wait for `domcontentloaded` before it reads. Not a problem of the plugin.
+**T19 is corrected** (30 December), not proven on GitHub, as it is chance. `tools/search.spec.ts`, "the columns sort both ways", sometimes failed when the computer was busy: 5 of 35 times on the owner's Mac with several runs at once. The test read the table as soon as its heading had changed, but by then the page may not have arrived in full: once it saw 2 rows of 91 results. It now waits for the whole page (`column()`), and passed 40 times out of 40, with four at once. **After a click that opens a page, `allInnerTexts()`, `count()` and the like don't wait for its last rows: call `waitForLoadState('domcontentloaded')` first.**
 
 **Part 1 is split in two** (29 December). It took 70 of the 75 minutes allowed, that same night, on the newest WordPress. Content Transfer and the crawls are now part 1, and the rest is shared by parts 2 to 6. If a part comes near the limit again, look at "Slow and skipped tests" on the page of the run.
 
@@ -83,16 +83,12 @@ The changed **Code Quality** workflow ran there on 27 December (`79cb0a9a`): ESL
 
 ## 3. Bugs to fix
 
-Open: **B20, B22, B23, B28, B29, B33, B37, B49, B54 and B55.** TEST-PLAN.md, section 2.2, describes each, with its cause and its test. The owner decides which, and in what order. A suggested order:
-
-| Group | Bugs | Why |
-|---|---|---|
-| **Smaller admin things** | B20, B22, B23, B28, B29, B33, B37, B49, B54, B55 | Mostly small |
+Open: **none** (31 December). TEST-PLAN.md, section 2.2, describes all that were found, with their causes and tests.
 
 For each bug:
 
 1. Describe it to the owner in plain language: what someone sees, when, and the suggested fix. **Wait for "fix it".** Don't change plugin or theme code unasked.
-2. Fix it, and remove its `test.fail(true, 'B..')` line or its `knownBug`. `form-suite.ts` serves five forms, so its lines count for all of them. `form-suite.ts` and `customizer.spec.ts` also accept a PHP message because of B22 and B33; take those out with the fix. Accessibility problems would be in `KNOWN` in `specs/frontend/accessibility.spec.ts`, which is empty. `specs/quality/html.spec.ts` knows no HTML problems any more: all fail it.
+2. Fix it, and remove its `test.fail(true, 'B..')` line or its `knownBug`. `form-suite.ts` serves five forms, so its lines count for all of them. Accessibility problems would be in `KNOWN` in `specs/frontend/accessibility.spec.ts`, which is empty. `specs/quality/html.spec.ts` knows no HTML problems any more: all fail it.
 3. **After a change to scripts of figures or scenes,** run `npm run build:insert-figure` and `npm run build:insert-scene` in `plugins/graphic_data_plugin`. Both blocks contain copies of them, and the built files belong in the same push.
 4. Run the specs that cover it, and those of anything else the changed code affects. Run `npm run test:unit` (it takes seconds), and `npm run lint:js:new`, `lint:css:new` or `lint:php:new` in the repo root.
 5. Mark it *Fixed* in section 2.2, and take it out of the lists in this file.
@@ -104,7 +100,7 @@ For each bug:
 
 **Not started, and optional.** The other tests check that things are there and work. They would still pass if a colour changed, a font was missing or two elements overlapped. Phase 5 compares pictures of about ten screens with approved ones.
 
-**When:** the advice to the owner was to wait until the nightly run is green (sections 1 and 2) and until bugs that change these screens are fixed, or the pictures have to be made again: B49. Start when the owner says so. It is worth most if the theme's styling will change, or WordPress, Bootstrap or Plotly will be updated.
+**When:** the advice to the owner was to wait until the nightly run is green (sections 1 and 2) and until bugs that change these screens were fixed, which they are. Start when the owner says so. It is worth most if the theme's styling will change, or WordPress, Bootstrap or Plotly will be updated.
 
 **Proposed screens.** The owner hasn't chosen yet, so ask; the public ones alone are a good start.
 
@@ -147,7 +143,7 @@ For each bug:
 - **The plugin's folder is mounted from the working tree. Never delete or update the plugin in a test.**
 - PHP runs in several workers that don't always notice files another one deleted: see `fixtures/forget-deleted-files.php`. **To check whether something is deleted, or still there, use `isListed()` of `fixtures/files.ts`, not `file_exists()` or `is_dir()`.** If PHP says "No such file or directory" for a file in a folder that is there, that is the test server, not the plugin.
 - Find content with `tutorial(type, tutorial_id)`, never by title.
-- Write a test for the correct behaviour. If the plugin is wrong, mark it `test.fail(true, 'B81: ...')`, add it to section 2.2, and tell the owner. The next number is **B81**.
+- Write a test for the correct behaviour. If the plugin is wrong, mark it `test.fail(true, 'B89: ...')`, add it to section 2.2, and tell the owner. The next number is **B89**.
 - **Check why an expected failure fails:** `python3 scripts/known-bugs.py <json report>`. In the list reporter, `✘` also marks expected failures.
 - For what depends on the window or a keyboard, ask `/phone|tablet/.test(testInfo.project.name)`; for what needs a mouse, `project.name === 'desktop'`. The device `touch` gets the tablet's version of a scene in a wide window.
 - No fixed waits and no retries.

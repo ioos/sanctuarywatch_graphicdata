@@ -559,14 +559,14 @@ class Graphic_Data_Validation {
 			foreach ( $words as $word ) {
 				// Remove any punctuation for accurate word length.
 				$clean_word = preg_replace( '/[^\p{L}\p{N}]/u', '', $word );
-				if ( strlen( $clean_word ) > 14 ) {
+				if ( mb_strlen( (string) $clean_word ) > 14 ) {
 					array_push( $modal_warnings, "The word '" . $clean_word . "' in the modal title is longer than 14 characters, which may cause issues in mobile view." );
 				}
 			}
 		}
 
 		// Report warning if total title length exceeds 70 characters.
-		$string_length = strlen( $modal_title );
+		$string_length = mb_strlen( $modal_title );
 		if ( $string_length > 70 ) {
 			array_push( $modal_warnings, "The title length is {$string_length} characters long, which exceeds the 70 character limit recommendation for proper layout." );
 		}

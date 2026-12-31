@@ -127,7 +127,7 @@ class Graphic_Data_Instance {
 		$instance_type_array = [];
 		if ( ! is_wp_error( $instance_type_terms ) && ! empty( $instance_type_terms ) ) {
 			foreach ( $instance_type_terms as $term ) {
-				$instance_type_array[ $term->term_id ] = ucwords( $term->slug );
+				$instance_type_array[ $term->term_id ] = $term->name;
 			}
 		}
 
@@ -423,7 +423,7 @@ class Graphic_Data_Instance {
 	/**
 	 * Renders the content for custom columns on the Instance admin list table.
 	 *
-	 * Outputs the appropriate value for each custom column: type (taxonomy term slug),
+	 * Outputs the appropriate value for each custom column: type (taxonomy term name),
 	 * tile (thumbnail image), state (instance status meta), overview_scene (linked scene
 	 * title), and status (last modified timestamp and author name). Intended for use
 	 * with the 'manage_instance_posts_custom_column' action.
@@ -437,16 +437,10 @@ class Graphic_Data_Instance {
 	public function custom_instance_column( $column, $post_id ) {
 
 		if ( 'type' === $column ) {
-			global $wpdb;
 			$instance_type_id = get_post_meta( $post_id, 'instance_type', true );
-			$instance_type_slug = $wpdb->get_var(
-				$wpdb->prepare(
-					"SELECT slug FROM {$wpdb->terms} WHERE term_id = %d",
-					$instance_type_id
-				)
-			);
-			if ( ! empty( $instance_type_slug ) ) {
-				echo esc_html( ucwords( $instance_type_slug ) );
+			$instance_type    = is_numeric( $instance_type_id ) ? get_term( (int) $instance_type_id, 'instance_type' ) : null;
+			if ( $instance_type instanceof WP_Term ) {
+				echo esc_html( $instance_type->name );
 			}
 		}
 

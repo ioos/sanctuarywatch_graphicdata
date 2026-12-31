@@ -163,7 +163,6 @@ test('previews of a modal show what is in the form, saved or not', async ({ admi
 });
 
 test('the form still opens without PHP warnings once its image is gone from the Media Library', async ({ adminPage: page, php, tutorial }) => {
-    test.fail(true, 'B22: the image field expects to find the image');
     const { id, editUrl } = await tutorial('instance', 5);
     const image = await addMedia(php, 'deleted.png', png(500, 400));
     await php(`update_post_meta(${id}, 'instance_tile', '${image}'); wp_delete_attachment(attachment_url_to_postid('${image}'), true);`);

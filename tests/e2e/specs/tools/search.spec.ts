@@ -11,7 +11,11 @@ async function search(page: Page, text: string): Promise<void> {
     await page.locator('#submit').click();
     await expect(page.locator('input[name="s"]:visible')).toHaveValue(text);
 }
-const column = (page: Page, number: number) => rows(page).locator(`td:nth-child(${number})`).allInnerTexts();
+async function column(page: Page, number: number): Promise<string[]> {
+    // The top of a page can be there before its last rows.
+    await page.waitForLoadState('domcontentloaded');
+    return rows(page).locator(`td:nth-child(${number})`).allInnerTexts();
+}
 
 test('finds each type of content by its title, and leads to its edit screen', async ({ adminPage: page, tutorial }) => {
     for (const [type, id] of [['instance', 3], ['scene', 10], ['modal', 16], ['figure', 45]] as const) {

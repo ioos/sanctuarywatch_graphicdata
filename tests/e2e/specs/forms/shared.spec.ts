@@ -456,7 +456,6 @@ test('the pictures of the Media Library, too, can be filtered by instance', asyn
 });
 
 test('the Media Library shows everything if no instance is chosen', async ({ adminPage: page, php }) => {
-    test.fail(true, 'B28: "Instances Not Selected" (-1) is taken for the post with number 1, so the list is empty');
     await addMedia(php, 'any.png', png(20, 20));
     await page.goto('/wp-admin/upload.php?mode=list');
     await page.locator('#post-query-submit').click();

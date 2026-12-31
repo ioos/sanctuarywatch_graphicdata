@@ -91,12 +91,14 @@ test('an administrator assigns instances to Authors, and to nobody else', async 
 });
 
 test('the choice of instances is only there while the role on the form is Author', async ({ adminPage: page, php }) => {
-    test.fail(true, 'B55: it stays when another role is chosen, as its script does not find it');
     await page.goto(`/wp-admin/user-edit.php?user_id=${await php(`return get_user_by('login', 'author')->ID;`)}`);
     const picker = page.locator('input[name="assigned_instances[]"]').first();
     await expect(picker).toBeVisible();
     await page.locator('#role').selectOption('editor');
-    await expect(picker).toBeHidden({ timeout: 3_000 });
+    await expect(picker).toBeHidden();
+    await expect(page.getByText('Instance Assignments')).toBeHidden();
+    await page.locator('#role').selectOption('author');
+    await expect(picker).toBeVisible();
 });
 
 test('visitors see no links to edit screens', async ({ visitorPage: page, tutorial }) => {

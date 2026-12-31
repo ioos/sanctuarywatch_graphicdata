@@ -515,6 +515,20 @@ class Graphic_Data_Admin {
 	}
 
 	/**
+	 * Leave the Menus panel out of the Customizer: the Graphic Data theme makes its
+	 * own menus.
+	 *
+	 * This can't be done in the theme, as WordPress runs this filter before it loads one.
+	 *
+	 * @param string[]             $components Parts of the Customizer to load.
+	 * @param WP_Customize_Manager $manager    The Customizer, which may show another theme than the active one.
+	 * @return string[]
+	 */
+	public function remove_customizer_menus( $components, $manager ) {
+		return 'graphic_data_theme' === $manager->get_template() ? array_diff( $components, array( 'nav_menus' ) ) : $components;
+	}
+
+	/**
 	 * Enqueue Bootstrap (version 5.3.0) CSS and Javascript.
 	 *
 	 * @since    1.0.0

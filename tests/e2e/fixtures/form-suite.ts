@@ -86,11 +86,7 @@ export function formSuite(spec: FormSpec): void {
 
     test.describe(`${type} form`, () => {
         test.setTimeout(150_000);
-        // Cases with an image that does not exist: B22, which has a test in specs/forms/effects.spec.ts.
-        test.beforeEach(({ allowPhpErrors, allowConsoleErrors }) => {
-            allowPhpErrors([/fields\/image\.php:84/]);
-            allowConsoleErrors([/unreachable\.example\.com/]);
-        });
+        test.beforeEach(({ allowConsoleErrors }) => allowConsoleErrors([/unreachable\.example\.com/]));
 
         const start = async (page: Page, php: Php, tutorial: any, name?: string) => {
             if (!prepared) {

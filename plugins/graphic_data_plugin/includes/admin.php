@@ -246,6 +246,7 @@ class Graphic_Data_Plugin {
 		$this->loader->add_action( 'admin_enqueue_scripts', $plugin_admin, 'enqueue_styles', 10 );
 		$this->loader->add_action( 'admin_enqueue_scripts', $plugin_admin, 'enqueue_scripts', 10 );
 		$this->loader->add_action( 'login_head', $plugin_admin, 'add_favicon' );
+		$this->loader->add_filter( 'customize_loaded_components', $plugin_admin, 'remove_customizer_menus', 10, 2 );
 		$this->loader->add_action( 'admin_head', $plugin_admin, 'add_favicon' );
 		$this->loader->add_filter( 'posts_search', $plugin_admin, 'search_admin_posts_by_id', 10, 2 );
 		// Per-user "show post IDs" option (Profile → Personal Options); the callbacks check the current user's choice.

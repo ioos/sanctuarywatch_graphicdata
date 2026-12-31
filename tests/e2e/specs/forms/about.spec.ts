@@ -16,7 +16,7 @@ formSuite({
     ],
     textField: 'aboutBox1[aboutBoxTitle1]',
     richText: 'centralAbout[aboutDetail]',
-    ranges: [{ name: 'numberAboutBoxes', item: (i) => `aboutBox${i}[aboutBoxTitle${i}]`, knownBug: 'B23: the boxes only follow the slider, not a number that is typed' }],
+    ranges: [{ name: 'numberAboutBoxes', item: (i) => `aboutBox${i}[aboutBoxTitle${i}]` }],
     noTitle: true,
     refusal: () => ({ numberAboutBoxes: '1', 'aboutBox1[aboutBoxTitle1]': '' }),
     cases: [

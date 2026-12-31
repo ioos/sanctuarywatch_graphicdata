@@ -27,15 +27,13 @@ async function publish(page: Page): Promise<string[]> {
 test.describe('settings of the theme', () => {
     test.setTimeout(150_000);
     test.beforeEach(({ allowConsoleErrors }) => allowConsoleErrors([/customize_messenger|Failed to load resource/]));
-    // B33, which has a test below.
-    test.beforeEach(({ allowPhpErrors }) => allowPhpErrors([/WP_Customize_Manager::remove_panel/]));
 
     test('the header row', async ({ adminPage: page, visitorPage, php }) => {
         const image = await addMedia(php, 'header.png', png(433, 50));
         const id = await php(`return attachment_url_to_postid('${image}');`);
         await customize(page);
         await set(page, { header_row_enable: true });
-        await set(page, { header_row_bg_color: '#123456', header_row_image: id, header_row_image_alt: 'The "sea" & co', header_row_image_link: 'https://example.com/a?b=1&c=2', header_row_breadcrumb_name: 'Sea' });
+        await set(page, { header_row_bg_color: '#123456', header_row_image: id, header_row_image_alt: 'The "sea" & co', header_row_image_link: 'https://example.com/a?b=1&c=2' });
         expect(await publish(page)).toEqual([]);
 
         await visitorPage.goto('/');
@@ -57,11 +55,10 @@ test.describe('settings of the theme', () => {
         const id = await php(`return attachment_url_to_postid('${big}');`);
         await php(`set_theme_mod('header_row_enable', '1');`);
         await customize(page);
-        await set(page, { header_row_image: id, header_row_image_alt: '', header_row_image_link: '', header_row_breadcrumb_name: '' });
+        await set(page, { header_row_image: id, header_row_image_alt: '', header_row_image_link: '' });
         expect((await publish(page)).sort()).toEqual([
             'Header Image Alt Text is required when header row is enabled.',
             'Header Image Link is required when header row is enabled.',
-            'Header Name Within Breadcrumb Row is required when header row is enabled.',
             'Header image must be exactly 433 pixels wide and 50 pixels tall. Your image is 600x100 pixels.',
         ]);
         await set(page, { header_row_image: '' });
@@ -72,7 +69,7 @@ test.describe('settings of the theme', () => {
     test('the header row is also checked while it is being turned on', async ({ adminPage: page, visitorPage, php }) => {
         const image = await addMedia(php, 'header-on.png', png(433, 50));
         const id = await php(`return attachment_url_to_postid('${image}');`);
-        const forget = `foreach (array('enable', 'image', 'image_alt', 'image_link', 'breadcrumb_name') as $key) remove_theme_mod("header_row_$key"); return null;`;
+        const forget = `foreach (array('enable', 'image', 'image_alt', 'image_link') as $key) remove_theme_mod("header_row_$key"); return null;`;
         await php(forget);
         // With the logo and the texts of the theme it can be turned on right away.
         await customize(page);
@@ -101,17 +98,6 @@ test.describe('settings of the theme', () => {
         await page.goto('/wp-admin/index.php');
         await expect(page.locator('.notice-warning')).toContainText(['Warning: Header image dimensions are 600x100 pixels, but should be exactly 433x50 pixels.']);
         await php(`remove_theme_mod('header_row_enable'); remove_theme_mod('header_row_image');`);
-    });
-
-    test('the row with the logo and name of the site can be turned off', async ({ adminPage: page, visitorPage }) => {
-        test.fail(true, 'B29: nothing uses this setting, nor "Header Name Within Breadcrumb Row"');
-        for (const on of [true, false]) {
-            await customize(page);
-            await set(page, { breadcrumb_row_enable: on });
-            expect(await publish(page)).toEqual([]);
-            await visitorPage.goto('/');
-            await expect(visitorPage.locator('#site-name-logo-banner')).toBeVisible({ visible: on, timeout: 5_000 });
-        }
     });
 
     test('the site can show a single instance', async ({ adminPage: page, visitorPage, php, tutorial }) => {
@@ -162,9 +148,19 @@ test.describe('settings of the theme', () => {
         await expect(visitorPage.locator('#title-container .accordion-button').first()).toHaveCSS('background-color', rgb(1));
     });
 
-    test('opening the Customizer gives no PHP notice', async ({ adminPage: page, allowed }) => {
-        test.fail(true, 'B33: the menus are taken out in a way that WordPress warns about');
-        allowed.php = [];
+    test('the Customizer has the settings of the theme and no menus, and opens without PHP notices', async ({ adminPage: page }) => {
         await customize(page);
+        const { panels, controls } = await page.evaluate(() => {
+            const { panel, control } = (window as any).wp.customize;
+            const controls: Record<string, string[]> = {};
+            control.each((one: any) => (controls[one.section()] ??= []).push(one.id));
+            const panels: string[] = [];
+            panel.each((one: any) => panels.push(one.id));
+            return { panels, controls };
+        });
+        expect(panels).not.toContain('nav_menus');
+        // A setting that is added here needs a test that it does something (B29).
+        expect(controls.header_row_section.sort()).toEqual(['bg_color', 'enable', 'image', 'image_alt', 'image_link'].map((name) => `header_row_${name}`));
+        expect(controls.other_settings).toEqual(['single_instance_id']);
     });
 });
