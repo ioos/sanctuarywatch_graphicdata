@@ -230,7 +230,6 @@ flowchart TD
     FR["@graphic-data/figure-render<br/>includes/figures/js/figure-render.js"]
     PL["@graphic-data/plotly-timeseries-line"]
     PB["@graphic-data/plotly-bar"]
-    PM["@graphic-data/plotly-map"]
     TT["@graphic-data/tabulator-table"]
     PU["@graphic-data/plotly-utility"]
     REL["relative imports:<br/>leaflet-map.js, image-carousel.js,<br/>image-comparison.js, evaluation-period-trends.js,<br/>figure-info-bar.js, image-viewer.js"]
@@ -243,13 +242,11 @@ flowchart TD
     MR --> SS
     FR --> PL
     FR --> PB
-    FR --> PM
     FR --> TT
     FR --> PU
     FR --> REL
     PL --> PU
     PB --> PU
-    PM --> PU
 ```
 
 The same modules are used in three places, which is why changes to them need care:

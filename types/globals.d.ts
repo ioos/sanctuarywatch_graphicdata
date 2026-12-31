@@ -59,7 +59,6 @@ interface Window {
 	graphicDataSiteChecker: any;
 	graphicDataDeactivation: any;
 	fileDeleteSaveInProgress: boolean;
-	plotlyMapParameterFields: any;
 	new_tab_by_default: any;
 	openSceneRootModal: any;
 }

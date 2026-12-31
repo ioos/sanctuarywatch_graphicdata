@@ -67,6 +67,22 @@ test('another data file brings settings for its own columns', async ({ adminPage
     expect(drawn.data[0].y).toEqual([1, 3]);
 });
 
+test('the form offers each type of chart, and asks for one if that of the figure no longer exists', async ({ adminPage, tutorial, php }) => {
+    const { id, editUrl } = await tutorial('figure', 66);
+    const settings = await meta(php, id, 'figure_interactive_arguments');
+    // The Plotly map, which was removed on 31 Dec 2026.
+    await php(`update_post_meta(${id}, 'figure_interactive_arguments', '[["graphType","Plotly map"]]'); return null;`);
+    try {
+        await new FigureForm(adminPage).open(editUrl);
+        const type = adminPage.locator('#graphType');
+        await expect(type).toHaveValue('None');
+        await expect(type.locator('option')).toHaveText(['Choose an interactive type', 'Bar chart', 'Image Carousel', 'Image Comparison Slider', 'Map', 'Table', 'Timeseries / line / scatter plot']);
+        await settle(adminPage);
+    } finally {
+        await php(`update_post_meta(${id}, 'figure_interactive_arguments', wp_slash(${JSON.stringify(settings).replace(/\$/g, '\\$')})); return null;`);
+    }
+});
+
 test('a draft is left out for visitors, and its standalone pages are gone', async ({ adminPage, scene, tutorial, php }) => {
     const first = await tutorial('figure', 45);
     const second = await tutorial('figure', 50);

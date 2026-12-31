@@ -107,6 +107,25 @@ Figures can load more from other websites, such as external images and whatever 
 
 These are the latest releases. All [release notes](https://github.com/ioos/sanctuarywatch_graphicdata/releases) are on GitHub.
 
+= Next release =
+* Update the plugin and the theme together. Then rebuild the figures' own pages once in Content Transfer, under "Standalone figure HTML", so that they get these changes too.
+* Public pages work with a keyboard and a screen reader, also on phones, and faint text is easier to read.
+* Restored content is visible to visitors again, if it was before it went to the Trash. What was restored earlier has to be published once more.
+* Scripts in a figure's code can use the HTML that comes with it.
+* In blocks, "Embed Figure", images that link to a page and the height chosen for a picture work.
+* Titles with an ampersand no longer show HTML codes in the infographic, modals, lists and filters.
+* Pages no longer grow heavier with every modal that is opened, and a modal never shows contents of the one before.
+* Figure Reports list every scene, modal and figure, and include SVG, WebP and GIF images.
+* Lists and filters no longer offer scenes of another instance, or only the first ten.
+* Admin screens say whether something was saved and why a file was refused. Green messages show again, also those of other plugins.
+* Google Analytics and Tag Manager only load with an ID, and only once. The sitemap only lists pages that visitors can open.
+* With another theme, the addresses of categories, tags, authors and `/about/` work. So do pages under another page, with any theme.
+* Two settings without effect are gone from the Customizer: the switch for the row with the site's logo and name, which always shows, and the header name in the breadcrumb row (theme).
+* Deleting the plugin with its data also deletes the Instance Types, the Trash and all settings of the plugin.
+* The older Plotly map is gone. A figure that still has this type asks for another one in its edit form; use "Map" for maps.
+* Tutorial: the Code Block figure draws a planet with code of its own, instead of showing one from CodePen. To get it, remove the tutorial content and install it again.
+* Many smaller corrections in the edit forms and in the HTML of pages.
+
 = 1.12.0 =
 * Security: the server now makes the figures' own pages, which other sites can embed. To update existing pages, rebuild them once in Content Transfer, under "Standalone figure HTML".
 * A figure's own pages are removed when it is unpublished and updated when an earlier version is restored. A refused change no longer shows on them.

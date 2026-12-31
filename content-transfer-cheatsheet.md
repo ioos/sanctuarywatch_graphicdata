@@ -118,7 +118,7 @@ What spreadsheets can't carry. The standing notice plus the preview warnings say
 - Re-importing can update what was exported or make held copies; see "Updating" in section 4.
 - Images inside formatted (html) text aren't included and keep pointing at the source site. The preview warns per item.
 - Images carry alt text and caption only. One already in this site's Media Library (same attachment ID and sha256) is reused.
-- Interactive charts are rebuilt from their settings. Types outside `Graphic_Data_Transfer_Tsv::GRAPH_TYPES` (for example "Plotly map"), Figures with no settings and Figures with missing data import as Draft. The preview warns per Figure.
+- Interactive charts are rebuilt from their settings. Types outside `Graphic_Data_Transfer_Tsv::GRAPH_TYPES`, Figures with no settings and Figures with missing data import as Draft. The preview warns per Figure.
 - A `slug:` link requires the target site to have that slug. A Modal linking to a page fails unless the page exists on the target.
 - Cells over 32,767 characters (Excel's limit) are listed. The file still holds the full value.
 - Spreadsheet programs may change values (dates, numbers, quotes).

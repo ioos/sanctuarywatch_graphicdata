@@ -20,7 +20,7 @@ Every end-to-end test of the plugin and theme, by subject, and when each one run
 
 [Playwright](https://playwright.dev/) is a tool that uses a browser the way a person does: it opens pages, clicks, types and looks at the result. Here it does that on a real WordPress site with the plugin, the theme and the tutorial content. In every test, a JavaScript error, a failed request or a PHP error on a page counts as a failure too.
 
-At the end of December 2026 there are 609 tests in 70 files, in [`tests/e2e/specs/`](https://github.com/ioos/sanctuarywatch_graphicdata/tree/main/tests/e2e/specs).
+At the end of December 2026 there are 612 tests in 70 files, in [`tests/e2e/specs/`](https://github.com/ioos/sanctuarywatch_graphicdata/tree/main/tests/e2e/specs).
 
 ## When they run
 
@@ -33,7 +33,7 @@ At the end of December 2026 there are 609 tests in 70 files, in [`tests/e2e/spec
 | **[Modals](#modals) and [figures](#figures-as-visitors-use-them) of the public site** | With saved copies of Plotly, map tiles and other outside files | Also with the real ones from the internet, as a computer |
 | **Tests marked "At night"** | One piece of tutorial content of each kind | All of it: every figure, modal and edit screen |
 
-By day that makes 889 tests, as the 140 of the public site run three times. At night it is about 3,100.
+By day that makes 896 tests, as the 142 of the public site run three times. At night it is about 3,100.
 
 Starting the workflow by hand runs the nightly version.
 
@@ -41,9 +41,9 @@ Starting the workflow by hand runs the nightly version.
 
 | Subject | Tests, December 2026 | What the night adds |
 |:--|--:|:--|
-| [The public site](#public) | 140 | With more versions of PHP and WordPress; in Safari's engine and Firefox, on a touchscreen computer and as a current iPad; figures and modals with the real internet too |
+| [The public site](#public) | 142 | With more versions of PHP and WordPress; in Safari's engine and Firefox, on a touchscreen computer and as a current iPad; figures and modals with the real internet too |
 | [Edit forms and settings](#forms) | 197 | With more versions of PHP and WordPress |
-| [Making and changing figures](#figures) | 58 | With more versions of PHP and WordPress; every modal and figure |
+| [Making and changing figures](#figures) | 59 | With more versions of PHP and WordPress; every modal and figure |
 | [Blocks in the editor](#blocks) | 19 | With more versions of PHP and WordPress |
 | [Permissions and safety](#access) | 72 | With more versions of PHP and WordPress |
 | [Content Transfer](#transfer) | 16 | With more versions of PHP and WordPress |
@@ -159,7 +159,7 @@ What a visitor who isn't signed in sees and does, on each kind of device. Folder
 - opening many modals in a row leaves nothing behind
 - a modal that is closed while it loads its texts leaves nothing in the next one
 - a modal that is closed while it loads its figures leaves nothing in the next one
-- a closed modal is not kept in memory *(computer with Chrome only)*: Image; Interactive-Bar-Chart; Interactive-Line-Chart; Table; Map; Slider; Gallery
+- a closed modal is not kept in memory *(computer with Chrome only)*: Image; Code-Block; Interactive-Bar-Chart; Interactive-Line-Chart; Table; Map; Slider; Gallery
 - people who may edit a modal get links to it *(computers without a touchscreen only)*
 
 ### How a modal asks for its figures
@@ -176,6 +176,7 @@ What a visitor who isn't signed in sees and does, on each kind of device. Folder
 
 - images load, with their alt text, and open full screen
 - a video and a code block fit in their modal
+- the code block draws its planet, which turns until it is paused
 - charts show all their series, at the right size, on every tab
 - tables show all rows, sort, filter and download
 - maps show their features, legend and base map, and say what a feature is
@@ -592,6 +593,7 @@ Interactive figures, images and code in the admin area, and what visitors then s
 
 - charts are drawn without their data file; tables and maps say that they cannot be
 - another data file brings settings for its own columns
+- the form offers each type of chart, and asks for one if that of the figure no longer exists
 - a draft is left out for visitors, and its standalone pages are gone
 - figures on a tab follow their order
 - a figure in the trash keeps its files; deleting it for good takes them away

@@ -261,16 +261,9 @@ class Graphic_Data_Admin {
 			);
 
 			wp_register_script_module(
-				'@graphic-data/plotly-map',
-				$interactive_base . 'plotly-map.js',
-				array( '@graphic-data/plotly-utility' ),
-				GRAPHIC_DATA_PLUGIN_VERSION
-			);
-
-			wp_register_script_module(
 				'@graphic-data/figure-render',
 				dirname( plugin_dir_url( __FILE__ ) ) . '/includes/figures/js/figure-render.js',
-				array( '@graphic-data/plotly-timeseries-line', '@graphic-data/plotly-bar', '@graphic-data/plotly-map', '@graphic-data/tabulator-table' ),
+				array( '@graphic-data/plotly-timeseries-line', '@graphic-data/plotly-bar', '@graphic-data/tabulator-table' ),
 				GRAPHIC_DATA_PLUGIN_VERSION
 			);
 
@@ -405,7 +398,6 @@ class Graphic_Data_Admin {
 					'@graphic-data/tabulator-table',
 					'@graphic-data/tabulator-table-settings',
 					'@graphic-data/plotly-timeseries-line',
-					'@graphic-data/plotly-map',
 				),
 				GRAPHIC_DATA_PLUGIN_VERSION
 			);

@@ -272,7 +272,6 @@ async function renderScene(
 			[
 				'plotly-timeseries-line',
 				'plotly-bar',
-				'plotly-map',
 				'plotly-utility',
 				'tabulator-table',
 			].map((name) => [

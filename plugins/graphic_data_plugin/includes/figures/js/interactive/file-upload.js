@@ -63,10 +63,6 @@ export async function checkIfFileExistsAndLoadJson() {
 		[CAROUSEL_TYPE, 'Image Carousel'],
 		[COMPARISON_TYPE, 'Image Comparison Slider'],
 	];
-	// Older figures may use the retired Plotly map; offer it only to them.
-	if (saved.graphType === 'Plotly map') {
-		types.push(['Plotly map', 'Map (legacy Plotly)']);
-	}
 	// The prompt stays first; the types follow in alphabetical order of their labels.
 	[
 		['None', 'Choose an interactive type'],
@@ -75,6 +71,10 @@ export async function checkIfFileExistsAndLoadJson() {
 		),
 	].forEach(([value, text]) => select.add(new Option(text, value)));
 	select.value = saved.graphType || 'None';
+	if (select.selectedIndex < 0) {
+		// A type that no longer exists.
+		select.value = 'None';
+	}
 	// Copies the settings as one line of JSON, for the figure_interactive_arguments
 	// column of a bulk import (Graphic Data > Content Transfer).
 	const copyLabel = 'Copy settings for bulk import';
@@ -270,11 +270,6 @@ function secondaryGraphFields(
 		case 'None':
 			// Clear any previously created graph fields
 			clearPreviousGraphFields();
-			break;
-		case 'Plotly map':
-			// Clear any previously created graph fields
-			clearPreviousGraphFields();
-			window.plotlyMapParameterFields(jsonColumns, interactiveArguments);
 			break;
 		case 'Plotly bar graph':
 			// Clear any previously created graph fields

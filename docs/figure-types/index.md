@@ -61,10 +61,6 @@ Uploads can be up to 300 MB, but files under 5 MB keep the site fast. The **Help
 
 Administrators can set the default styles of new bar charts and line charts (colors, line types, markers and so on) in [Settings → Advanced]({{ '/settings/#advanced' | relative_url }}). In any chart, **Apply Custom Bar Styles to All Bars** or **Apply Custom Line Styles to All Lines** applies those defaults to every series at once.
 
-### Older map figures
-
-Figures made with the retired Plotly map type still display. Their editor shows **Map (legacy Plotly)** as the Interactive Type. Use **Map** for new maps.
-
 ## Figure types in the tutorial
 
 Every tutorial Scene has a Modal for each figure type, so you can open each example and its editor side by side.

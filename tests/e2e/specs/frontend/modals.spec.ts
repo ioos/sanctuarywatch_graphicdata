@@ -434,8 +434,8 @@ for (const request of ['modal', 'figure'] as const) {
 	});
 }
 
-// Each kind of figure needs a clean-up of its own (figure-cleanup.js).
-for (const icon of ['Image', 'Interactive-Bar-Chart', 'Interactive-Line-Chart', 'Table', 'Map', 'Slider', 'Gallery'] as const) {
+// Each kind of figure needs a clean-up of its own (figure-cleanup.js). The code of the Code Block has its own.
+for (const icon of ['Image', 'Code-Block', 'Interactive-Bar-Chart', 'Interactive-Line-Chart', 'Table', 'Map', 'Slider', 'Gallery'] as const) {
 	test(`a closed modal is not kept in memory: ${icon}`, async ({ scene, tutorial }, testInfo) => {
 		test.skip(testInfo.project.name !== 'desktop' || testInfo.project.use.defaultBrowserType !== 'chromium', 'Only Chromium tells.');
 		await scene.open((await tutorial('scene', 7)).url);

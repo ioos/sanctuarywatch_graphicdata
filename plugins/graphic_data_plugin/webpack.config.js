@@ -56,11 +56,6 @@ module.exports = {
 				'includes/figures/js/interactive/tabulator-table.js'
 			),
 
-			'@graphic-data/plotly-map': path.resolve(
-				__dirname,
-				'includes/figures/js/interactive/plotly-map.js'
-			),
-
 			'@graphic-data/plotly-utility': path.resolve(
 				__dirname,
 				'includes/figures/js/interactive/plotly-utility.js'

@@ -189,7 +189,6 @@
 	"plugins/graphic_data_plugin/includes/figures/js/interactive/plotly-bar.js | TS2362 | The left-hand side of an arithmetic operation must be of type 'any', 'number', 'bigint' or an enum type.": 6,
 	"plugins/graphic_data_plugin/includes/figures/js/interactive/plotly-bar.js | TS2365 | Operator '+' cannot be applied to types 'number' and 'string | number'.": 3,
 	"plugins/graphic_data_plugin/includes/figures/js/interactive/plotly-bar.js | TS2554 | Expected 1 arguments, but got 2.": 28,
-	"plugins/graphic_data_plugin/includes/figures/js/interactive/plotly-map.js | TS2339 | Property 'value' does not exist on type 'HTMLElement'.": 2,
 	"plugins/graphic_data_plugin/includes/figures/js/interactive/plotly-timeseries-line.js | TS2322 | Type 'number' is not assignable to type 'string'.": 8,
 	"plugins/graphic_data_plugin/includes/figures/js/interactive/plotly-timeseries-line.js | TS2322 | Type 'string | number' is not assignable to type 'string'.": 3,
 	"plugins/graphic_data_plugin/includes/figures/js/interactive/plotly-timeseries-line.js | TS2322 | Type 'string' is not assignable to type 'number'.": 2,

@@ -1,6 +1,6 @@
 # Graphic Data end-to-end test strategy
 
-Status: phases 0 to 4 built, 24 Dec 2026; more tests since, mostly with bug fixes; phase 5 is optional · compared with the code on 29 Dec 2026
+Status: phases 0 to 4 built, 24 Dec 2026; more tests since, mostly with bug fixes, and all 88 bugs that were found are fixed; phase 5 is optional · compared with the code on 31 Dec 2026
 
 ## 1. What the suite must answer
 
@@ -11,11 +11,10 @@ On every pull request:
 3. **Does content get from admin to visitor?** What an editor saves appears on the public site and in the standalone figure pages.
 4. **Do visitors and each role see only what they should?** Drafts stay hidden, Authors stay in their own Instances, and every server action checks permissions.
 
-The tutorial content is the main fixture. It covers every table-of-contents style, every icon action and every figure type except the Plotly map.
+The tutorial content is the main fixture. It covers every table-of-contents style, every icon action and every figure type.
 
 ### Not covered
 
-- The older Plotly map (*Map (legacy Plotly)*). It is only offered for figures that already use it; new maps are Leaflet maps.
 - WordPress core and third-party libraries (Exopite, Plotly, Leaflet, Tabulator), except where our code uses them.
 - Real Google Analytics reports and real GitHub updates. These are tested against stubbed responses.
 - Pixel-perfect appearance. A small visual check is optional, in Phase 5.
@@ -24,7 +23,7 @@ The tutorial content is the main fixture. It covers every table-of-contents styl
 
 ## 2. Where things stand
 
-**On 31 Dec 2026, just after version 1.12.0:** 70 spec files with 609 tests. Those of the public pages also run as a phone and a tablet, which makes 889 (those that don't apply to a device are skipped, and listed with the reason in `fixtures/known-slow-and-skipped.ts`). No bug is open (2.2). The suite runs on GitHub on every push and pull request, and every night; [HANDOFF.md](HANDOFF.md) keeps the results.
+**On 31 Dec 2026, just after version 1.12.0:** 70 spec files with 612 tests. Those of the public pages also run as a phone and a tablet, which makes 896 (those that don't apply to a device are skipped, and listed with the reason in `fixtures/known-slow-and-skipped.ts`). No bug is open (2.2). The suite runs on GitHub on every push and pull request, and every night; [HANDOFF.md](HANDOFF.md) keeps the results.
 
 ### 2.1 Baseline, before phase 0
 
@@ -50,6 +49,8 @@ The four Node unit tests (`bar-order`, `carousel`, `comparison`, `line-order`) c
 B1 to B15 are fixed. B9 to B14 were found in phase 1, and B15 while fixing B14. B16 to B34 were found in phase 2, B35 to B47 in phase 3, B48 to B59 in phase 4, B60 to B66 with the check of HTML standards, B67 in the nightly run on PHP 7.4, B68 while looking into a failure of that run, B69 through a security report, B70 and B71 while checking that report, B72 and B73 while planning the figure's own page, B74 while testing what this plan promised but no test did, B75 in a nightly run in Safari's engine, B76 and B77 while fixing the accessibility bugs, B78 while fixing B39, B79 through a report of the owner, B80 while checking that, B81 through another report of the owner, B82 while fixing B51 to B53, B83 while testing B82, B84 while fixing B83, B85 and B86 while fixing B57, B87 while fixing B63, and B88 while fixing B54. **All of them are fixed.** A bug that is found but not fixed yet gets a test marked as an expected failure, so the suite passes, and reports it as soon as it is fixed.
 
 Bugs that were fixed as soon as they were reported have an issue on GitHub, but no number here. On 29 Dec 2026: help text that pushed the text editors apart ([684](https://github.com/ioos/sanctuarywatch_graphicdata/issues/684)), their gray background ([685](https://github.com/ioos/sanctuarywatch_graphicdata/issues/685)), line breaks that visitors ([686](https://github.com/ioos/sanctuarywatch_graphicdata/issues/686)) and Figure Reports ([688](https://github.com/ioos/sanctuarywatch_graphicdata/issues/688)) didn't show, and previews without the new tagline ([687](https://github.com/ioos/sanctuarywatch_graphicdata/issues/687)). Their tests are FRM-07, FRM-08, FE-12 and TL-03.
+
+On 31 Dec 2026 the older Plotly map was removed ([707](https://github.com/ioos/sanctuarywatch_graphicdata/issues/707)). It wasn't a bug, but it never was a working map either: it always drew the same example, and only in the edit form. FIG-23 checks what the form does with a figure that still has this type.
 
 | # | Bug | Evidence |
 |---|---|---|
@@ -191,13 +192,13 @@ CSS breakpoints (mainly 600, 768 and 992 px) and parts of the modal also depend 
 
 ---
 
-## 4. How the rig will work
+## 4. How the rig works
 
 ### 4.1 Build the site once, then reuse it
 
-*Built in phase 0; [README.md](README.md) describes how to use it.*
+*Built in phase 0; [README.md](README.md) describes how to use it, and has the rules for writing tests.*
 
-1. **Global setup** boots one Playground, seeds the tutorial, opens the Settings page as an administrator and waits for all 95 figures to be built. It saves the whole site as the **golden site**. A second golden site has no Graphic Data content.
+1. **Global setup** boots one Playground, seeds the tutorial, opens the Settings page as an administrator and waits for all 95 figures to be built. It saves the whole site as the **golden site**. A second golden site has no Graphic Data content. Both are kept until the tutorial content or the code in `includes/figures/` changes.
 2. **Each spec file** gets its own copy, which starts in about 2 seconds. Saved content contains the site's address, so the port in it is replaced in the copy.
 3. **Tests that change content** therefore can't affect another file. Tests within a file share a copy.
 
@@ -220,7 +221,7 @@ A failed request of a page counts as a JavaScript error. The crawls also fail on
 
 ### 4.3 Helpers
 
-Small page objects: `EditForm` (fill, save, read messages) and `ScenePage`, which includes the modal; `FigureForm` adds graphs, data files, settings and Preview. `form-suite.ts` makes the shared form tests from a description of a form. `settle()` waits until a page has stopped loading, also after a click. `recordWrittenHtml()` keeps the HTML that scripts write, for QA-04. Add `data-testid` attributes only where no stable selector exists.
+Small page objects: `EditForm` (fill, save, read messages) and `ScenePage`, which includes the modal; `FigureForm` adds graphs, data files, settings and Preview. `form-suite.ts` makes the shared form tests from a description of a form. `settle()` waits until a page has stopped loading, also after a click. `recordWrittenHtml()` keeps the HTML that scripts write, for QA-04. Tests find things by their role and name, as a screen reader does, or by the ids of WordPress and the forms. No `data-testid` attributes were needed.
 
 ### 4.4 Network and reliability
 
@@ -232,14 +233,14 @@ Small page objects: `EditForm` (fill, save, read messages) and `ScenePage`, whic
 
 "Test everything" only stays true if the suite notices new features. One test lists every form field (from `create_*_fields()`), setting, AJAX action, REST route, block and figure type, and compares the list with a checked-in coverage map. Adding a feature without a test, or an explicit exemption, fails the build.
 
-*Built in phase 1:* `specs/inventory/coverage-map.json` names, for each item, the spec that tests it, or the reason it has none. Every AJAX and form action is in `fixtures/action-list.ts`, from which `specs/access/actions.spec.ts` makes a test for each.
+*Built in phase 1:* `specs/inventory/coverage-map.json` names, for each item, the spec that tests it, or the reason it has none. Every AJAX and form action is in `fixtures/action-list.ts`, from which `specs/access/actions.spec.ts` makes a test for each. Since 29 Dec 2026, `specs/inventory` also fails if a test is missing from [playwright-tests.md](../../docs/developers/playwright-tests.md), or is there but gone, and a run fails if a test is skipped that isn't in `fixtures/known-slow-and-skipped.ts`. A file that takes over 5 minutes and isn't there, or takes longer than it may, gives a warning. Then find out whether the site or only the file has grown.
 
 ### 4.6 CI
 
 | Job | Runs | Contents | Time |
 |---|---|---|---|
-| Pull request | Every pull request and push to `main` that changes the plugin, theme or tests | The whole suite on PHP 8.3 with WordPress 6.8, on desktop, phone and tablet; Node and PHP unit tests; block-build check | About 30 min |
-| Nightly | Daily, or by hand | The same, also on PHP 7.4 with WordPress 6.8 and on PHP 8.4 with the latest; every Figure, also in its modal, and every edit screen (`GD_FULL`); the public pages in WebKit, in Firefox, on a touchscreen computer and as a current iPad; figures and modals with the real internet | 70 min on 28 Dec, before the slowest part was split |
+| Pull request | Every pull request and push to `main` that changes the plugin, theme or tests | The whole suite on PHP 8.3 with WordPress 6.8, on desktop, phone and tablet; Node and PHP unit tests; block-build check | 25 to 35 min |
+| Nightly | Daily, or by hand | The same, also on PHP 7.4 with WordPress 6.8 and on PHP 8.4 with the latest; every Figure, also in its modal, and every edit screen (`GD_FULL`); the public pages in WebKit, in Firefox, on a touchscreen computer and as a current iPad; figures and modals with the real internet | 41 to 54 min (29 and 30 Dec) |
 
 The suite runs in six parts at once. The first has Content Transfer and the crawls, which are the slowest; the other five share the rest. A part is stopped after 75 minutes. The report, with traces and screenshots of failures, is kept for 14 days. [github-actions.md](../../docs/developers/github-actions.md) explains the workflow.
 
@@ -247,7 +248,7 @@ The suite runs in six parts at once. The first has Content Transfer and the craw
 
 ## 5. Test catalogue
 
-Each row is one test or one parameterised family. **M** = changes content. **Dev**: D desktop, N narrow, P phone, L landscape, T tablet and touch laptop, All.
+Each row is one test or one parameterised family. The tests by name, for each spec file, are in [playwright-tests.md](../../docs/developers/playwright-tests.md); the test of each bug is in section 2.2. **M** = changes content. **Dev**: D desktop, N narrow, P phone, L landscape, T tablet and touch laptop, All.
 
 ### A. Settings (Site, Modals & Figures, Advanced, Tutorial tabs)
 
@@ -269,8 +270,8 @@ Each row is one test or one parameterised family. **M** = changes content. **Dev
 | ID | Test | Key assertions | M | Dev |
 |---|---|---|---|---|
 | ITY-01 | List shows both tutorial types with order and navbar name | — | | D |
-| ITY-02 | Add type; required fields enforced (name, order, navbar name) | New term exists with the right term meta; appears in the Instance form's type select | ✓ | D |
-| ITY-03 | Edit inline (the `#edit-form` reveal) | Values pre-filled; save updates the term; navbar label changes on the frontend | ✓ | D |
+| ITY-02 | Add type; required fields enforced (name, order, navbar name); a name that is taken is refused with a message (**regression for B48**) | New term exists with the right term meta; appears by its name in the Instance form's type select and in the list of instances (**regression for B49**) | ✓ | D |
+| ITY-03 | Edit inline (the `#edit-form` reveal) | Values pre-filled; save updates the term; navbar label changes on the frontend; a slug that is taken is refused as a whole, and what was entered stays | ✓ | D |
 | ITY-04 | Order controls frontend grouping | Swapping `instance_order` swaps the front page sections and navbar dropdown order | ✓ | D |
 | ITY-05 | Delete | Term removed; what happens to instances using it (pin the current behaviour) | ✓ | D |
 
@@ -282,7 +283,7 @@ Run for Instance, Scene, Modal, Figure and About, driven by each form's own fiel
 |---|---|---|---|---|
 | FRM-01 | **Round trip:** give every field a non-default value, save, reload | Every field returns the value entered, including quotes, accents, `&` and HTML in rich text | ✓ | D |
 | FRM-02 | **Validation:** one case for every message in `class-validation.php` (52 errors, plus warnings). A figure's messages are in `specs/forms/figure.spec.ts`. One can't be caused by a test: a server without `DOCUMENT_ROOT` | The right message shows, the stored fields are unchanged, and the editor's input is kept on screen | ✓ | D |
-| FRM-03 | Warnings save but still show | Long modal title, icon already claimed, unreachable link, missing tile | ✓ | D |
+| FRM-03 | Warnings save but still show | Long modal title (letters with accents count once: **regression for B20**), icon already claimed, unreachable link, missing tile | ✓ | D |
 | FRM-04 | Two posts open in two tabs, one invalid | Each tab shows its own messages and values | ✓ | D |
 | FRM-05 | Admin-bar buttons: Preview (Desktop), Preview (Mobile), View, Duplicate | Each opens the right result for the current, unsaved form values | | D |
 | FRM-06 | List screens: columns, filters, sorting by status, search by title and by ID, remembered filters. Titles in the filters, and in the lists of the forms, read as they were entered (**regression for B79**), and the filters offer more than ten (**B80**). They leave out those of others with a similar ID (**B82**), and like the lists of the forms they are for what was chosen last (**B83**, **B84**) | No way to change or delete several posts at once | | D |
@@ -296,7 +297,7 @@ Run for Instance, Scene, Modal, Figure and About, driven by each form's own fiel
 | INS-01 | Each tutorial instance loads with saved values | short title, slug, type, overview scene, status, tile preview, colours, 3 footer columns | | D |
 | INS-02 | Overview-scene select is limited to the instance's own scenes | Instance 1 offers Overview, Default, Table, Space only | | D |
 | INS-03 | Legacy content = yes shows the URL field; = no hides it | | | D |
-| INS-04 | Footer columns range 0–3 shows exactly N fieldsets | | | D |
+| INS-04 | Footer columns range 0–3 shows exactly N fieldsets, with the slider or by typing | | | D |
 | INS-06 | Create a valid instance end to end | Appears on the front page in its type section with its tile; mobile tile uses the bg/text colours | ✓ | D, P |
 | INS-07 | Status Draft hides the instance from the front page and navbar | | ✓ | D |
 | INS-08 | Uploaded tile image is linked to the instance (`add_instance_id_to_media`) | Media item has the instance field; the Media Library instance filter (`media-filter.js`) finds it | ✓ | D |
@@ -344,7 +345,7 @@ Run for Instance, Scene, Modal, Figure and About, driven by each form's own fiel
 | FIG-03 | Title alignment, bold, large; internal URL checkbox shows the URL field; science/data link fieldsets | | D |
 | FIG-04 | **Each tutorial figure kind** (one per kind, from one scene) loads and restores its interactive settings with `fillFormFieldValues()`. The settings controls appear for the graph type | Bar, line, table, map, slider, carousel all restore with no errors | D |
 | FIG-05 | **Preview parity:** for each interactive tutorial figure, click Preview and compare the rendered JSON with the saved `figure_interactive_args_rendered` | Same trace count and data arrays, same layout keys. This is a strong regression test for the Plotly, Tabulator and Leaflet builders | D |
-| FIG-06 | Desktop and mobile Preview for each figure kind | | D |
+| FIG-06 | Desktop and mobile Preview for each figure kind | A figure without code asks for it, without errors (**regression for B37**) | D |
 
 **F2. Create each figure kind end to end** (each test creates its own figure on a tutorial modal tab ✓)
 
@@ -376,19 +377,20 @@ Additional figure tests:
 | FIG-20 | **New-post flow:** Publish on a post that has no ID yet saves it once, and the server writes its pages | HTML files exist after the single Publish click; no orphaned draft | ✓ | D |
 | FIG-21 | **Bar and line charts use only the saved chart:** delete the source file with `php()` after publishing | The modal and the standalone page still draw them. Tables and maps read their file when displayed, so they should show a clear message instead | ✓ | D |
 | FIG-22 | Replace the data file (re-upload) and delete it (`custom_file_delete`) | Settings controls rebuild; old file kept for revisions (existing revision test extended) | ✓ | D |
+| FIG-23 | The form offers each interactive type. A figure whose type no longer exists (the older Plotly map) asks for one | No error; "Choose an interactive type" is selected | ✓ | D |
 | FIG-24 | `figure_published` draft is skipped on the frontend | Tab shows the remaining figures; no errors | ✓ | D |
 | FIG-25 | Figure order: two figures on one tab render in `figure_order` | | ✓ | D |
 | FIG-26 | Permanently deleting a figure removes its `data/figure_<id>/` folder; trashing it does not | Restoring from the trash gives back a working figure | ✓ | D |
+| FIG-27 | Figure list columns and filters (`admin-figure-columns.js`) | | | D |
 | FIG-28 | **Duplicate** from the list and the admin bar | Copy is a draft titled "… - Copy"; data files are copied and paths point to the new folder; changing or deleting the copy leaves the original intact | ✓ | D |
 | FIG-29 | Only administrators can change figure code | An Editor can save the other fields; the stored code is unchanged | ✓ | D |
 | FIG-30 | A CSV file is read as it is (**regression for B45 and B46**) | Notes, empty cells, commas, quotes and line breaks in quotes, numbers such as `1e-05`; the form and bulk import give the same result | ✓ | D |
-| FIG-27 | Figure list columns and filters (`admin-figure-columns.js`) | | | D |
 
 ### G. About form
 
 | ID | Test | Key assertions | M | Dev |
 |---|---|---|---|---|
-| ABT-01 | Tutorial About loads; the box count range shows N boxes | | | D |
+| ABT-01 | Tutorial About loads; the box count range shows N boxes, with the slider or by typing (**regression for B23**) | | | D |
 | ABT-04 | Only one About page can exist | The Add button is hidden or blocked, with a notice | ✓ | D |
 | ABT-03 | Edit and add a box → frontend About page shows it | | ✓ | D, P |
 
@@ -424,10 +426,10 @@ Additional figure tests:
 | TL-06 | **Support** | Loads | | D |
 | TL-07 | **Content Transfer** | *Existing specs*, kept. They run on every PR, and check that no field is forgotten (**regression for B4**). Give one Modal a custom tab order first, so the round trips also cover it as a new copy, an update and a spreadsheet row. Add the Rebuild screen | ✓ | D |
 | TL-08 | **Revisions** | *Existing.* Extend to scene and figure settings | ✓ | D |
-| TL-09 | **Media** | Instance field on attachments; instance filter in the list and grid views | ✓ | D |
+| TL-09 | **Media** | Instance field on attachments; instance filter in the list and grid views; without a choice the list shows everything (**regression for B28**). A form whose image is gone from the library still opens (**B22**) | ✓ | D |
 | TL-10 | **Login** | Custom logo and logo URL. `custom_login_title()` exists but nothing uses it, so the title is WordPress's own | | D |
 | TL-11 | **Plugin deactivation** | Cleanup dialog: "keep data" keeps everything; "delete data" removes posts, terms, data folder and images | ✓ | D |
-| TL-14 | **Uninstall** | "Keep data" leaves everything except the analytics credential; "delete data" removes the plugin's content, files and images only | ✓ | D |
+| TL-14 | **Uninstall** | "Keep data" leaves everything except the analytics credential; "delete data" removes the plugin's content, also what is in the Trash or was never saved, Instance Types, settings, files and images, and nothing else (**regression for B54 and B88**) | ✓ | D |
 | TL-15 | **Placeholder content** | Deleting a placeholder brings it back, linked correctly; placeholders never appear on the public site, or in the sitemap, which only has pages that visitors can open (**regression for B57**) | ✓ | D |
 | TL-16 | **Updater** | With stubbed GitHub responses: update offered, none available, rate limited | ✓ | D |
 | TL-17 | **Profile option to show post IDs** | IDs appear in lists and headings for that user only | ✓ | D |
@@ -438,7 +440,7 @@ Additional figure tests:
 
 | ID | Test | Key assertions | M | Dev |
 |---|---|---|---|---|
-| ROL-01 | The profile screen shows the instance picker only when the role is Author; selections save | | ✓ | D |
+| ROL-01 | The profile screen shows the instance picker only when the role is Author, also while another role is chosen on it (**regression for B55**); selections save | | ✓ | D |
 | ROL-02 | An Author assigned to Instance 2 sees only Instance 2 content in the lists; Pages, Instances and About menus hidden; "New" admin-bar items restricted | | ✓ | D |
 | ROL-03 | The Author cannot open an Instance 1 scene's edit URL directly (`restrict_editing`) | | ✓ | D |
 | ROL-05 | Subscriber and signed-out users | Cannot reach any Graphic Data admin page | | D |
@@ -463,8 +465,8 @@ Additional figure tests:
 
 | ID | Test | Key assertions | M | Dev |
 |---|---|---|---|---|
-| CUS-01 | Header row enable, background colour, image, alt text, link, breadcrumb name → header and breadcrumb on the frontend | | ✓ | D, P |
-| CUS-02 | Site logo and site name row on/off | | ✓ | D, P |
+| CUS-01 | Header row enable, background colour, image, alt text, link → header on the frontend | | ✓ | D, P |
+| CUS-02 | The Customizer has only settings that do something, and no menus; it opens without PHP notices (**regression for B29 and B33**). The switch for the row with the site's logo and name was one that did nothing, and is gone | | | D |
 | CUS-03 | **Single Instance View**: front page redirects (302) to that instance's overview scene | | ✓ | D |
 | CUS-04 | Theme colours 1–6 appear in the generated CSS and on the expected elements (navbar, modal controls) | | ✓ | D |
 | CUS-05 | Header settings validation on save (`validate_header_settings_on_save`) | | ✓ | D |
@@ -549,7 +551,7 @@ At night, `specs/figures/modals.spec.ts` opens all 95 in their modals, on a comp
 | ID | Kind | Assertions | Dev |
 |---|---|---|---|
 | FF-01 | Internal image ×2, External image | `<img>` loaded (`naturalWidth > 0`); alt text; image viewer opens and closes | All |
-| FF-02 | Video, Code block | iframe or code window present; size fits the modal | All |
+| FF-02 | Video, Code block | iframe or drawing present; size fits the modal. The script of the Code block runs: its planet turns, pauses, and waits for people who prefer less motion, in the modal and on the figure's own pages | All |
 | FF-03 | Plotly bar, Plotly line | `.main-svg` present; **trace count = saved JSON**; hover shows a tooltip (desktop); modebar per config; resizes on tab switch (the hidden-tab sizing bug class) | All |
 | FF-04 | Tabulator ×3 (simple / filter-sort / download) | Row count = data rows; header click sorts; filter narrows rows; download button triggers a download with the right file type | All |
 | FF-05 | Leaflet ×3 (points / polygons / basemaps) | Feature count = GeoJSON features; legend entries; tiles requested from the right basemap; basemap switch; popup or tooltip on feature click; antimeridian shift for the splashdown data (`shouldShiftLongitudes`) | All |
@@ -565,7 +567,7 @@ At night, `specs/figures/modals.spec.ts` opens all 95 in their modals, on a comp
 | QA-01 | Accessibility scan (`@axe-core/playwright`) on the front page, one scene per TOC style, an open modal per figure kind, tables with pages and with folded columns, an open section on phones, a page and About. Report only at first, then fail on *serious* and *critical* (§8). *Done: fails on every one; none is known since 30 Dec 2026* | All |
 | QA-02 | Keyboard only: Tab reaches the TOC items, Enter opens the modal, Tab moves within the modal, Escape closes and focus returns (D). On phones, sections and tiles of a scene open with Enter and Space (in the Insert Scene block, only Enter is tested), and show an outline for the keyboard but not after a tap (P; **regression for B76 and B77**, in `specs/frontend/accessibility.spec.ts` and `scene-block.spec.ts`) | D, P |
 | QA-03 | Performance budget (smoke level): the scene and front page stay under a number of requests and kilobytes, measured on 24 Dec 2026 plus about 30%, and a generous time limit; Plotly is not loaded until a Plotly figure is shown | D |
-| QA-04 | HTML against [WordPress's coding standards](https://developer.wordpress.org/coding-standards/wordpress-coding-standards/html/): valid according to the W3C's validator, lowercase, quotes, a space before `/>`. Public pages, blocks, standalone figures, a scene and its modals, edit forms, lists and other admin screens, and the HTML that scripts write in scenes, modals, figures and blocks, before the browser repairs it (29 Dec 2026). *Fails on new problems; the known ones are listed in `specs/quality/html.spec.ts`.* Not checked: indentation (the owner decided against it), what scripts write in the admin area, and what is inside a wrongly placed element | D |
+| QA-04 | HTML against [WordPress's coding standards](https://developer.wordpress.org/coding-standards/wordpress-coding-standards/html/): valid according to the W3C's validator, lowercase, quotes, a space before `/>`. Public pages, blocks, standalone figures, a scene and its modals, edit forms, lists and other admin screens, and the HTML that scripts write in scenes, modals, figures and blocks, before the browser repairs it (29 Dec 2026). *Fails on any problem of our own HTML; none is known since 30 Dec 2026 (**regression for B60, B61, B63, B65 and B66**).* Not checked: indentation (the owner decided against it), what scripts write in the admin area, and what is inside a wrongly placed element | D |
 | QA-05 | *Phase 5, not built.* Pictures of about ten screens against approved ones, made on GitHub: colours, fonts and overlaps that no other test sees. See HANDOFF.md, section 4 | D, P |
 
 ---
@@ -591,9 +593,9 @@ Each phase is useful on its own and leaves the suite green.
 | **0. Trustworthy rig** | *Done 21 Dec 2026.* R1–R13, golden site, fixtures, CI. Update the four out-of-date tests and repair the Node unit tests. | Every existing test runs on GitHub on every PR, signed-out tests really are signed out, and a deliberate PHP warning or JavaScript error fails the build |
 | **1. Broad safety net** | *Done 23 Dec 2026, except mobile tile colours (FE-02), narrow desktop windows (SC-11) and the listener count of MD-07, which came with phase 4.* Crawls (M), scenes and modals on desktop, phone and tablet (N1–N3), access rules, inventory guard | Every public page, admin screen and AJAX action is touched by at least one test |
 | **2. Forms** | *Done 23 Dec 2026, except defaults in a new figure (SET-09) and Duplicate (FRM-05), which came with phase 3.* Shared form tests, then Instance, Scene, Modal, About, Page, Settings and Customizer | Every field round-trips and every validation message has a case |
-| **3. Figures** | *Done 23 Dec 2026.* The older Plotly map is left out on purpose. Create, preview, publish and view each figure type; duplicate, replace and delete; all 95 tutorial figures; blocks | Every figure type is proven from upload to visitor and standalone page |
-| **4. Everything else** | *Done 24 Dec 2026.* Tools, roles, tutorial lifecycle, uninstall, accessibility, WebKit, live-network nightly. Added the same day: HTML standards (QA-04) and the `touch` device (§3). Since then, with the fixes they belong to: ACC-07 to ACC-10, FRM-07, FRM-08 and FE-12; and the HTML that scripts write (QA-04) | The coverage map has no unexplained gaps |
-| **5. Optional** | *Not started.* Visual comparison of about ten key screens (QA-05). HANDOFF.md, section 4, has the plan | The pictures match three times in a row on GitHub, and a colour changed on purpose makes it fail. Best after the nightly run is green and the bugs that change these screens are fixed |
+| **3. Figures** | *Done 23 Dec 2026.* The older Plotly map was left out on purpose, and was removed from the plugin on 31 Dec 2026. Create, preview, publish and view each figure type; duplicate, replace and delete; all 95 tutorial figures; blocks | Every figure type is proven from upload to visitor and standalone page |
+| **4. Everything else** | *Done 24 Dec 2026.* Tools, roles, tutorial lifecycle, uninstall, accessibility, WebKit, live-network nightly. Added the same day: HTML standards (QA-04) and the `touch` device (§3). Since then, with the fixes they belong to: ACC-07 to ACC-10, FRM-07, FRM-08 and FE-12; the HTML that scripts write (QA-04); and the public pages in Firefox (§3) | The coverage map has no unexplained gaps |
+| **5. Optional** | *Not started.* Visual comparison of about ten key screens (QA-05). HANDOFF.md, section 4, has the plan | The pictures match three times in a row on GitHub, and a colour changed on purpose makes it fail. Best after the nightly run is green and the bugs that change these screens are fixed. The first was so on 29 Dec 2026, the second since 31 Dec |
 
 Access rules and the crawls come early because they cover the most ground for the least work. Figures come after forms because they reuse the form helpers.
 
@@ -609,8 +611,8 @@ Access rules and the crawls come early because they cover the most ground for th
 
 | Topic | Choice |
 |---|---|
-| Tablets | Full scene, as the code intends. The tests will hold it to that |
+| Tablets | Full scene, as the code intends. The tests hold it to that |
 | Accessibility | Serious findings fail. Since 30 Dec 2026 none is left. The scan finds only part of all problems, so a clean one doesn't prove that a page is accessible |
 | WebKit | Nightly only. It is the engine of Safari, not Safari itself: what depends on macOS or iOS needs a look on a real device |
-| `data-testid` | Added only where no stable selector exists |
-| Known plugin bugs | Tests are written to the correct behaviour and marked as expected failures, so a fix shows up at once |
+| `data-testid` | Not used. Roles, names and ids turned out to be stable enough |
+| Known plugin bugs | Tests are written to the correct behaviour and marked as expected failures, so a fix shows up at once. None is marked since 31 Dec 2026 |

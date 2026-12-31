@@ -14,7 +14,7 @@ const figureBlock = (page: Page) => page.locator('.graphic-data-frontend-figure'
 const DRAWN = {
     image: [45, '.figure img'],
     'image of another site': [55, '.figure img'],
-    code: [95, '#code_display_window iframe'],
+    code: [95, '#code_display_window canvas'],
     'bar chart': [65, '.main-svg'],
     'line chart': [80, '.main-svg'],
     table: [300, '.tabulator-row'],

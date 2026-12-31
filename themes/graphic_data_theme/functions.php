@@ -835,7 +835,6 @@ function graphic_data_enqueue_scripts() {
 			array(
 				'@graphic-data/plotly-timeseries-line',
 				'@graphic-data/plotly-bar',
-				'@graphic-data/plotly-map',
 				'@graphic-data/tabulator-table',
 			),
 			GRAPHIC_DATA_PLUGIN_VERSION
@@ -881,14 +880,6 @@ function graphic_data_enqueue_scripts() {
 			'@graphic-data/tabulator-table',
 			content_url() . '/plugins/graphic_data_plugin/includes/figures/js/interactive/tabulator-table.js',
 			array(),
-			graphic_data_get_theme_asset_version()
-		);
-
-		// register the plotly map module used in interactive figures.
-		wp_register_script_module(
-			'@graphic-data/plotly-map',
-			content_url() . '/plugins/graphic_data_plugin/includes/figures/js/interactive/plotly-map.js',
-			array( '@graphic-data/plotly-utility' ),
 			graphic_data_get_theme_asset_version()
 		);
 	}

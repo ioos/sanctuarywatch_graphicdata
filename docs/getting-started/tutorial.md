@@ -61,7 +61,7 @@ Every scene has one icon for each thing a Modal can do:
 | **Video** | A modal window | A YouTube video embedded with the Code figure type |
 | **Interactive-Bar-Chart** | A modal window | *Visits from Seven Alien Civilizations* (stacked bars), *Cargo Manifests of the Outer Rim Freighters* (stacked categories), *Ray Gun Field Trials* (error bars) |
 | **Interactive-Line-Chart** | A modal window | *Invasion Threat from Seven Alien Civilizations* (many lines), *Listening for Aliens: The Wow! Signal* (markers and spread), *Oxygen Reserves of the Lunar Colonies* (evaluation period with status and trends) |
-| **Code-Block** | A modal window | An interactive 3D planet embedded from CodePen with the Code figure type |
+| **Code-Block** | A modal window | A turning planet, drawn by a script in a Code figure |
 | **Table** | A modal window | *Galactic Freighter Fleet Registry* (simple table), *Catalog of Known Alien Species* (filter and sort), *Starship Perihelion Mission Telemetry* (download data) |
 | **Map** | A modal window | *Famous UFO Reports, 1945 to 1975* (points), *The Martian Invasion of New Jersey, 1938* (polygons), *Apollo Splashdown Sites, 1968 to 1972* (basemaps) |
 | **Slider** | A modal window | *From Blueprint to Habitat* (image comparison slider) |

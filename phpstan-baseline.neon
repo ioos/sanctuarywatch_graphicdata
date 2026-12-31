@@ -136,7 +136,7 @@ parameters:
 			path: plugins/graphic_data_plugin/admin/class-admin.php
 
 		-
-			message: "#^Parameter \\#3 \\$deps of function wp_register_script_module expects array\\<int\\|string, array\\{id\\: string, import\\?\\: string\\}\\>, array\\{'@graphic\\-data…', '@graphic\\-data…', '@graphic\\-data…', '@graphic\\-data…', '@graphic\\-data…'\\} given\\.$#"
+			message: "#^Parameter \\#3 \\$deps of function wp_register_script_module expects array\\<int\\|string, array\\{id\\: string, import\\?\\: string\\}\\>, array\\{'@graphic\\-data…', '@graphic\\-data…', '@graphic\\-data…'\\} given\\.$#"
 			count: 1
 			path: plugins/graphic_data_plugin/admin/class-admin.php
 
@@ -152,7 +152,7 @@ parameters:
 
 		-
 			message: "#^Parameter \\#3 \\$deps of function wp_register_script_module expects array\\<int\\|string, array\\{id\\: string, import\\?\\: string\\}\\>, array\\{'@graphic\\-data…'\\} given\\.$#"
-			count: 4
+			count: 3
 			path: plugins/graphic_data_plugin/admin/class-admin.php
 
 		-
@@ -3776,13 +3776,13 @@ parameters:
 			path: themes/graphic_data_theme/functions.php
 
 		-
-			message: "#^Parameter \\#3 \\$deps of function wp_register_script_module expects array\\<int\\|string, array\\{id\\: string, import\\?\\: string\\}\\>, array\\{'@graphic\\-data…', '@graphic\\-data…', '@graphic\\-data…', '@graphic\\-data…'\\} given\\.$#"
+			message: "#^Parameter \\#3 \\$deps of function wp_register_script_module expects array\\<int\\|string, array\\{id\\: string, import\\?\\: string\\}\\>, array\\{'@graphic\\-data…', '@graphic\\-data…', '@graphic\\-data…'\\} given\\.$#"
 			count: 1
 			path: themes/graphic_data_theme/functions.php
 
 		-
 			message: "#^Parameter \\#3 \\$deps of function wp_register_script_module expects array\\<int\\|string, array\\{id\\: string, import\\?\\: string\\}\\>, array\\{'@graphic\\-data…'\\} given\\.$#"
-			count: 4
+			count: 3
 			path: themes/graphic_data_theme/functions.php
 
 		-

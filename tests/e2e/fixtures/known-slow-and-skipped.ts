@@ -10,10 +10,11 @@ export const SLOW_FROM = 5;
 
 /**
  * Minutes that a file in specs/ may take on GitHub: somewhat more than the longest
- * time seen in December 2026, in nightly runs. Those of the edit forms, except
- * effects, are estimates from a Mac, as Playwright's own warning left them out.
+ * time seen in December 2026. Those of the edit forms, except effects and figure,
+ * are estimates from a Mac, as Playwright's own warning left them out.
  */
 export const SLOW: Record<string, { minutes: number; why: string }> = {
+    'blocks/editor.spec.ts': { minutes: 8, why: 'Opens the block editor again for every block, and waits for its preview' },
     'content-transfer/round-trip.spec.ts': { minutes: 25, why: 'Moves whole Instances from one site to another and back' },
     'content-transfer/update-validate.spec.ts': { minutes: 10, why: 'Updates content with imports, and checks what they refuse' },
     'crawl/admin.spec.ts': { minutes: 25, why: 'At night, opens the edit screen of nearly all tutorial content' },
@@ -21,11 +22,12 @@ export const SLOW: Record<string, { minutes: number; why: string }> = {
     'figures/life.spec.ts': { minutes: 17, why: 'Changes, copies, replaces and deletes figures' },
     'figures/restore.spec.ts': { minutes: 7, why: 'Opens and saves figures of every kind again' },
     'forms/effects.spec.ts': { minutes: 7, why: 'Saves forms, and looks at the result as a visitor' },
-    'forms/figure.spec.ts': { minutes: 8, why: 'Fills in every field of the form, and saves many times' },
+    'forms/figure.spec.ts': { minutes: 12, why: 'Fills in every field of the form, and saves many times' },
     'forms/instance.spec.ts': { minutes: 7, why: 'Fills in every field of the form, and saves many times' },
     'forms/modal.spec.ts': { minutes: 16, why: 'Fills in every field of the longest form, and saves many times' },
     'forms/scene.spec.ts': { minutes: 7, why: 'Fills in every field of the form, and saves many times' },
     'forms/shared.spec.ts': { minutes: 12, why: 'What all forms have in common, one form after another' },
+    'frontend/modals.spec.ts': { minutes: 8, why: 'Opens many modals, some of them several times to see what stays in memory' },
     'frontend/scenes.spec.ts': { minutes: 8, why: 'Opens every modal of every kind of scene' },
     'lifecycle/tutorial.spec.ts': { minutes: 12, why: 'Installs and removes the tutorial content' },
     'quality/html.spec.ts': { minutes: 8, why: "Sends every kind of page through the W3C's validator" },
@@ -141,7 +143,7 @@ export const SKIPPED: { why: string; on: Device[]; tests: string[] }[] = [
         why: 'Only Chrome tells what stays in memory, and it is the same on every device',
         on: ['phone', 'tablet', 'touch', ...NOT_CHROME],
         tests: [
-            ...['Image', 'Interactive-Bar-Chart', 'Interactive-Line-Chart', 'Table', 'Map', 'Slider', 'Gallery'].map((modal) => `frontend/modals.spec.ts › a closed modal is not kept in memory: ${modal}`),
+            ...['Image', 'Code-Block', 'Interactive-Bar-Chart', 'Interactive-Line-Chart', 'Table', 'Map', 'Slider', 'Gallery'].map((modal) => `frontend/modals.spec.ts › a closed modal is not kept in memory: ${modal}`),
             ...['Image', 'Bar Chart', 'Table', 'Map'].map((modal) => `frontend/scene-block.spec.ts › a closed modal of a block is not kept in memory: ${modal}`),
         ],
     },

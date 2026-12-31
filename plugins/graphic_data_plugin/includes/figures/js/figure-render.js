@@ -10,7 +10,6 @@ import { renderComparisonFigure } from './interactive/image-comparison.js';
 import { renderCarouselFigure } from './interactive/image-carousel.js';
 import { producePlotlyLineFigure } from '@graphic-data/plotly-timeseries-line';
 import { producePlotlyBarFigure } from '@graphic-data/plotly-bar';
-import { producePlotlyMap } from '@graphic-data/plotly-map';
 import { renderTabulatorFigure } from '@graphic-data/tabulator-table';
 import { renderLeafletMapFigure } from './interactive/leaflet-map.js';
 import { fitCartesianPlotlyRightMargin, isCartesianPlotlyChart, loadPlotlyScript, pinPlotlyModebar, PINNED_PLOTLY_MODEBAR_CLASS, placePlotlyLegend, waitForElementById } from '@graphic-data/plotly-utility';
@@ -527,57 +526,6 @@ export async function renderInteractivePlots(tabContentElement, info_obj, target
         			try {
         				await waitForElementByIdPolling(targetId, 15000);
         				await producePlotlyBarFigure(
-        					targetId,
-        					interactive_arguments,
-        					postID,
-                            targetDocument,
-                            plotlyDivID
-        				);
-        				await waitForPlotlyDiv(plotlyDivID);
-                        await adjustPlotlyLayoutForMobile(plotlyDivID);
-
-        				// Manually trigger for initially active tab
-        				const activeTab =
-        					document.querySelector('.tab-pane.active');
-        				if (activeTab && activeTab.id === tabContentElement.id) {
-        					if (!document.getElementById(plotlyDivID)) {
-        						await producePlotlyBarFigure(
-        							targetId,
-        							interactive_arguments,
-        							postID,
-                                    targetDocument,
-                                    plotlyDivID
-        						);
-        						await waitForPlotlyDiv(plotlyDivID);
-                                await adjustPlotlyLayoutForMobile(plotlyDivID);
-        						// console.log('RIP - PLOT2', postID);
-        					}
-        				}
-
-        				refreshPlotWhenTabOpens();
-        			} catch (err) {
-        				console.error('Plotly interactive plot error:', err);
-        			}
-        		}
-
-        		if (graphType === 'Plotly map') {
-                    async function waitForPlotlyDiv(plotlyDivID, retries = 150, interval = 300) {
-                        for (let i = 0; i < retries; i++) {
-                            const el = document.getElementById(plotlyDivID);
-                            if (el) {
-                                return el;
-                            }
-                            await new Promise((resolve) => setTimeout(resolve, interval));
-                            // producePlotly* call removed — this function only WAITS for the div,
-                            // it does not re-render. Re-rendering here caused duplicate fetch calls
-                            // and empty charts in admin preview context.
-                        }
-                        throw new Error(`Plotly div ${plotlyDivID} not found after ${retries * interval}ms`);
-                    }
-
-        			try {
-        				await waitForElementByIdPolling(targetId, 15000);
-        				await producePlotlyMap(
         					targetId,
         					interactive_arguments,
         					postID,

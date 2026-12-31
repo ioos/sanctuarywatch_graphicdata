@@ -21,7 +21,7 @@ A Code figure inserts your own HTML, CSS and JavaScript into a modal window. Use
 The tutorial has two Code figures:
 
 - **Video** embeds a YouTube video with the iframe code that YouTube's **Share → Embed** gives you.
-- **Code Block** embeds an interactive 3D planet from CodePen.
+- **Code Block** draws a turning planet with a script of about 90 lines, without any other software. Edit the figure as an administrator to read its code, which you can use as a starting point.
 
 ![The Video figure: an embedded YouTube player]({{ '/assets/images/fig-video.jpg' | relative_url }})
 

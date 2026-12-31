@@ -41,13 +41,55 @@ test('a video and a code block fit in their modal', async ({ scene, tutorial }) 
     await scene.open((await tutorial('scene', 7)).url);
     for (const modal of ['Video', 'Code-Block'] as const) {
         await scene.openModal(modal);
-        const embedded = scene.pane.locator('.figure iframe, .figure video').first();
+        const embedded = scene.pane.locator('.figure iframe, .figure video, .figure canvas').first();
         await expect(embedded).toBeVisible();
         await embedded.scrollIntoViewIfNeeded();
         await expectFits(scene, embedded);
         await settle(scene.page);
         await scene.close();
     }
+});
+
+/** The planet of the tutorial's Code Block figure, which a script in its code draws. */
+async function expectPlanet(figure: Locator): Promise<void> {
+    const canvas = figure.getByRole('img', { name: 'A turning planet with a moon' });
+    const picture = () => canvas.evaluate((el: HTMLCanvasElement) => el.toDataURL());
+    /** The sea or land in the middle, not the dark sky around it. */
+    const middle = () => canvas.evaluate((el: HTMLCanvasElement) => Math.max(...el.getContext('2d')!.getImageData(el.width / 2, el.height * 0.4, 1, 1).data.slice(0, 3)));
+    await canvas.scrollIntoViewIfNeeded();
+    await expect.poll(middle).toBeGreaterThan(60);
+    const first = await picture();
+    await expect.poll(picture, 'it turns').not.toBe(first);
+
+    await figure.getByRole('button', { name: 'Pause' }).click();
+    await expect(figure.getByRole('button', { name: 'Play' })).toBeVisible();
+    // What was drawn after the click stays, however many times the script draws it again.
+    const [before, after] = await canvas.evaluate(async (el: HTMLCanvasElement) => {
+        const frames = async (count: number) => {
+            for (let i = 0; i < count; i++) await new Promise(requestAnimationFrame);
+            return el.toDataURL();
+        };
+        return [await frames(3), await frames(20)];
+    });
+    expect(after === before, 'it stands still').toBe(true);
+    await figure.getByRole('button', { name: 'Play' }).click();
+    await expect.poll(picture, 'it turns again').not.toBe(after);
+}
+
+test('the code block draws its planet, which turns until it is paused', async ({ scene, tutorial }) => {
+    const { page } = scene;
+    const { id } = await tutorial('figure', 95);
+    await scene.open((await tutorial('scene', 7)).url);
+    await scene.openModal('Code-Block');
+    await expectPlanet(scene.pane.locator('.figure'));
+    for (const url of Object.values(standalonePages(id))) {
+        await page.goto(url);
+        await expectPlanet(page.locator('.figure-content-wrapper'));
+    }
+    // It waits for people who asked their device for less motion.
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.reload();
+    await expect(page.getByRole('button', { name: 'Play' })).toBeVisible();
 });
 
 test('charts show all their series, at the right size, on every tab', async ({ scene, tutorial, php }, testInfo) => {
