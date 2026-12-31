@@ -1,10 +1,37 @@
 import type { Page } from '@playwright/test';
-import { EditForm } from '../../fixtures/edit-form';
+import { EditForm, keepPost, restorePost } from '../../fixtures/edit-form';
 import { addMedia, png } from '../../fixtures/files';
 import { test, expect } from '../../fixtures/playground';
 import { settle } from '../../fixtures/scene-page';
+import { addSimilarIds } from '../../fixtures/similar-ids';
 
 /** What the forms and list screens have in common (FRM-04 to FRM-06). */
+
+/** Does something that asks the server more than once, and lets the page have the answers in the wrong order: the last one first. */
+async function lastAnswerFirst(page: Page, act: () => Promise<void>): Promise<void> {
+    await page.evaluate(() => {
+        const [ask, held] = [window.fetch, [] as { ready: boolean; use: () => void }[]];
+        window.fetch = async (...request) => {
+            const answer = { ready: false, use: () => {} };
+            held.push(answer);
+            const used = new Promise<void>((resolve) => (answer.use = resolve));
+            const content = await (await ask(...request)).json();
+            answer.ready = true;
+            await used;
+            return Object.assign(new Response(), { json: async () => content });
+        };
+        Object.assign(window, { held, letGo: () => (window.fetch = ask) });
+    });
+    await act();
+    await page.waitForFunction(() => (window as any).held.length > 1 && (window as any).held.every((answer: any) => answer.ready));
+    await page.evaluate(async () => {
+        (window as any).letGo();
+        for (const answer of (window as any).held.reverse()) {
+            answer.use();
+            await new Promise((resolve) => setTimeout(resolve));
+        }
+    });
+}
 
 test.describe('two posts in two tabs', () => {
     test('each shows its own messages', async ({ adminPage: page, tutorial }) => {
@@ -138,7 +165,7 @@ test.describe('list screens', () => {
 
     test('lists in the forms of modals and figures show titles as they were entered (B79)', async ({ adminPage: page, php, tutorial }) => {
         const { instance, scene, icon, other } = await specialTitles(php, tutorial);
-        const elsewhere = (await tutorial('instance', 3)).id;
+        const [elsewhere, sceneElsewhere] = [(await tutorial('instance', 3)).id, (await tutorial('scene', 7)).id];
         const option = (name: string, id: number) => page.locator(`select[name="${name}"] option[value="${id}"]`);
         const figure = await php(`return get_posts(array('post_type' => 'figure', 'numberposts' => 1, 'fields' => 'ids', 'meta_key' => 'figure_modal', 'meta_value' => ${icon}))[0];`);
         for (const [id, location, scenes] of [[icon, 'modal_location', 'modal_scene'], [figure, 'location', 'figure_scene']] as const) {
@@ -147,7 +174,7 @@ test.describe('list screens', () => {
             await settle(page);
             // Another instance and back: the browser fills the lists again.
             await page.locator(`select[name="${location}"]`).selectOption(String(elsewhere));
-            await expect(option(scenes, scene)).toHaveCount(0);
+            await expect(option(scenes, sceneElsewhere)).toHaveCount(1);
             await page.locator(`select[name="${location}"]`).selectOption(String(instance));
             await expect(option(scenes, scene)).toHaveText(`${TITLE} ${scene}`);
             await page.locator(`select[name="${scenes}"]`).selectOption(String(scene));
@@ -175,6 +202,107 @@ test.describe('list screens', () => {
         }
         await page.locator('select[name="figure_scene"]').selectOption(String(scene));
         await expect(extra('figure_icon', 'Extra icon')).toHaveCount(11);
+    });
+
+    test('lists of scenes and icons leave out those of others with a similar ID (B82)', async ({ adminPage: page, php, tutorial }) => {
+        const [instance, scene] = [(await tutorial('instance', 4)).id, (await tutorial('scene', 10)).id];
+        const [elsewhere, sceneElsewhere] = [(await tutorial('instance', 3)).id, (await tutorial('scene', 7)).id];
+        const others = await addSimilarIds(php, instance, scene);
+        const option = (name: string, id: number) => page.locator(`select[name="${name}"] option[value="${id}"]`);
+        const [icon, figure]: number[] = await php(`
+            $icon = get_posts(array('post_type' => 'modal', 'numberposts' => 1, 'orderby' => 'ID', 'order' => 'ASC', 'fields' => 'ids', 'meta_query' => array(array('key' => 'modal_scene', 'value' => ${scene}), array('key' => 'icon_function', 'value' => 'Modal'))))[0];
+            return array($icon, get_posts(array('post_type' => 'figure', 'numberposts' => 1, 'orderby' => 'ID', 'order' => 'ASC', 'fields' => 'ids', 'meta_key' => 'figure_modal', 'meta_value' => $icon))[0]);`);
+        try {
+            for (const type of ['modal', 'figure']) {
+                await page.goto(`/wp-admin/edit.php?post_type=${type}`);
+                await page.locator(`select[name="${type}_instance"]`).selectOption(String(instance));
+                await expect(option(`${type}_scene`, scene)).toHaveCount(1);
+                await expect.soft(option(`${type}_scene`, others.scene), `filter of ${type}s`).toHaveCount(0);
+            }
+            await page.locator('select[name="figure_scene"]').selectOption(String(scene));
+            await expect(option('figure_icon', icon)).toHaveCount(1);
+            await expect.soft(option('figure_icon', others.modal), 'filter by icon').toHaveCount(0);
+
+            for (const [id, location, scenes] of [[icon, 'modal_location', 'modal_scene'], [figure, 'location', 'figure_scene']] as const) {
+                await page.goto(`/wp-admin/post.php?post=${id}&action=edit`);
+                await settle(page);
+                // Another instance and back: the browser fills the list again.
+                await page.locator(`select[name="${location}"]`).selectOption(String(elsewhere));
+                await expect(option(scenes, sceneElsewhere)).toHaveCount(1);
+                await page.locator(`select[name="${location}"]`).selectOption(String(instance));
+                await expect(option(scenes, scene)).toHaveCount(1);
+                await expect.soft(option(scenes, others.scene), `form, ${scenes}`).toHaveCount(0);
+                await settle(page);
+            }
+        } finally {
+            await others.remove();
+        }
+    });
+
+    test('lists in the forms of modals and figures are for what was chosen last (B83)', async ({ adminPage: page, php, tutorial }) => {
+        const [first, second] = [(await tutorial('instance', 3)).id, (await tutorial('instance', 4)).id];
+        const [scene, other] = [(await tutorial('scene', 7)).id, (await tutorial('scene', 8)).id];
+        const [icon, otherIcon] = [(await tutorial('modal', 16)).id, (await tutorial('modal', 18)).id];
+        const figure = await php(`return get_posts(array('post_type' => 'figure', 'numberposts' => 1, 'fields' => 'ids', 'meta_key' => 'figure_modal', 'meta_value' => ${icon}))[0];`);
+        for (const id of [scene, other]) await keepPost(php, id);
+        try {
+            // One scene with two sections, and one with a single section.
+            await php(`foreach (array(${scene} => 2, ${other} => 1) as $id => $sections) {
+                update_post_meta($id, 'scene_toc_style', 'accordion');
+                update_post_meta($id, 'scene_section_number', $sections);
+                for ($i = 1; $i <= $sections; $i++) update_post_meta($id, "scene_section$i", array("scene_section_title$i" => "Section $i"));
+            } return null;`);
+            // What is chosen, first one and right after it another, and the lists that depend on it.
+            const cases: [post: number, field: string, choices: [number, number], lists: string[]][] = [
+                [icon, 'modal_location', [first, second], ['modal_scene']],
+                [icon, 'modal_scene', [scene, other], ['icon_scene_out', 'icon_toc_section']],
+                [figure, 'location', [first, second], ['figure_scene']],
+                [figure, 'figure_scene', [scene, other], ['figure_modal']],
+                [figure, 'figure_modal', [icon, otherIcon], ['figure_tab']],
+            ];
+            for (const [post, field, choices, lists] of cases) {
+                await page.goto(`/wp-admin/post.php?post=${post}&action=edit`);
+                await settle(page);
+                const choose = (value: number) => page.locator(`select[name="${field}"]`).selectOption(String(value));
+                const listed = () => page.evaluate((names) => names.map((name) => [name, ...[...document.querySelector<HTMLSelectElement>(`select[name="${name}"]`)!.options].map((option) => `${option.value} ${option.text}`.trim())]), lists);
+                // With time in between. The other way round, as the form opens with the first.
+                await choose(choices[1]);
+                await settle(page);
+                const right = await listed();
+                await choose(choices[0]);
+                await settle(page);
+                const wrong = await listed();
+                for (const i of lists.keys()) expect(right[i], field).not.toEqual(wrong[i]);
+
+                await lastAnswerFirst(page, async () => {
+                    await choose(choices[0]);
+                    await choose(choices[1]);
+                });
+                expect.soft(await listed(), field).toEqual(right);
+            }
+        } finally {
+            for (const id of [scene, other]) await restorePost(php, id);
+        }
+    });
+
+    test('filters are for what was chosen last (B84)', async ({ adminPage: page, tutorial }) => {
+        const instances = [(await tutorial('instance', 3)).id, (await tutorial('instance', 4)).id];
+        const scenes = [(await tutorial('scene', 7)).id, (await tutorial('scene', 8)).id];
+        for (const [type, field, choices, list] of [['modal', 'modal_instance', instances, 'modal_scene'], ['figure', 'figure_instance', instances, 'figure_scene'], ['figure', 'figure_scene', scenes, 'figure_icon']] as const) {
+            await page.goto(`/wp-admin/edit.php?post_type=${type}`);
+            if (field === 'figure_scene') await page.locator('select[name="figure_instance"]').selectOption(String(instances[0]));
+            const choose = (value: number) => page.locator(`select[name="${field}"]`).selectOption(String(value));
+            const listed = () => page.locator(`select[name="${list}"] option`).evaluateAll((options) => options.map((option) => (option as HTMLOptionElement).value));
+            await choose(choices[1]);
+            await settle(page);
+            const right = await listed();
+            expect(right.length).toBeGreaterThan(1);
+            await lastAnswerFirst(page, async () => {
+                await choose(choices[0]);
+                await choose(choices[1]);
+            });
+            expect.soft(await listed(), field).toEqual(right);
+        }
     });
 
     test('there is no way to change or delete content of several posts at once', async ({ adminPage: page }) => {

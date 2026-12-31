@@ -2,6 +2,7 @@ import { getModalTabOrder } from '../../includes/modals/js/tab-order.js';
 import {
 	ANY_STATUS,
 	fetchAsUser,
+	rememberChoice,
 	redText,
 	displayEntries,
 	applyPlainTextPaste,
@@ -233,9 +234,14 @@ export function iconSceneOutDropdown() {
 			'/wp-json/wp/v2/scene?_fields=title,id&orderby=title&order=asc&per_page=100&scene_location=' +
 			modalLocation +
 			ANY_STATUS;
+		const isStillChosen = rememberChoice('modal_location', 'modal_scene');
 		fetchAsUser(restURL)
 			.then((response) => response.json())
 			.then((data) => {
+				if (!isStillChosen()) {
+					return;
+				}
+				iconSceneOut.innerHTML = '';
 				const option = document.createElement('option');
 				option.value = '';
 				option.text = '';
@@ -736,9 +742,13 @@ export function modalLocationChange() {
 				'/wp-json/wp/v2/scene?_fields=title,id,scene_location&orderby=title&order=asc&per_page=100&scene_location=' +
 				modalLocationNoSpace +
 				ANY_STATUS;
+			const isStillChosen = rememberChoice('modal_location');
 			fetchAsUser(restURL)
 				.then((response) => response.json())
 				.then((data) => {
+					if (!isStillChosen()) {
+						return;
+					}
 					// Variable to hold the JSON object
 					const jsonData = data;
 
@@ -822,9 +832,14 @@ export function modalSectionOptions() {
 		sceneID +
 		'?_fields=title,id,scene_toc_style,scene_section_number,' +
 		sceneSection;
+	const isStillChosen = rememberChoice('modal_location', 'modal_scene');
 	fetchAsUser(restURL)
 		.then((response) => response.json())
 		.then((data) => {
+			if (!isStillChosen()) {
+				return;
+			}
+			modalSection.innerHTML = '';
 			const sceneTocStyle = data.scene_toc_style;
 			const sceneSectionNumber = parseInt(data.scene_section_number);
 			if (sceneTocStyle !== 'list' && sceneSectionNumber > 0) {
@@ -959,6 +974,10 @@ export function modalSceneChange(event) {
 			})
 			.then((response) => response.json())
 			.then((svgJson) => {
+				// Gone if another scene or instance is chosen since.
+				if (!imageColumn.isConnected) {
+					return;
+				}
 				const svgUrl = svgJson.scene_infographic;
 				if (svgUrl === '') {
 					imageColumn.innerHTML = 'No infographic for scene';
@@ -967,6 +986,9 @@ export function modalSceneChange(event) {
 					fetch(svgUrl)
 						.then((response) => response.text())
 						.then((svgContent) => {
+							if (!imageColumn.isConnected) {
+								return;
+							}
 							imageColumn.innerHTML = svgContent;
 							imageColumn.children[0].id = 'previewSvg';
 							document

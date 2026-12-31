@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import type { Page } from '@playwright/test';
 import { addMedia, png } from '../../fixtures/files';
 import { runPhp, test, expect, type PlaygroundSite } from '../../fixtures/playground';
+import { addSimilarIds } from '../../fixtures/similar-ids';
 
 /** Graphic Data → Figure Reports (TL-03): figures of an instance in a document or slides. */
 
@@ -47,13 +48,30 @@ test('lists the figures of an instance by scene and modal', async ({ adminPage: 
     expect(shown).toEqual(all);
 });
 
-test('without a choice of instance, there is nothing to export', async ({ adminPage: page }) => {
-    test.fail(true, 'B53: the figures of all instances are listed');
-    await page.goto('/wp-admin/admin.php?page=graphic-data-export-figures');
+test('without a choice of instance, there is nothing to export', async ({ adminPage: page, tutorial }) => {
+    await choose(page, (await tutorial('instance', 4)).id);
+    await page.locator('#location').selectOption({ index: 0 });
+    // The list of the instance before goes too, so nobody exports that by mistake.
+    const message = page.waitForEvent('dialog').then(async (dialog) => {
+        await dialog.dismiss();
+        return dialog.message();
+    });
     await page.locator('#chooseInstance').click();
-    const listed = await page.locator('#optionCanvas', { hasText: 'Modal:' }).waitFor({ timeout: 15_000 }).then(() => true, () => false);
-    if (listed) await expect(page.locator('#submit')).toBeVisible({ timeout: 60_000 }); // Leaving earlier logs an error.
-    expect(listed).toBe(false);
+    expect(await message).toBe('No Instance selected.');
+    await expect(page.locator('#optionCanvas')).toBeEmpty();
+});
+
+test('lists only the scenes and modals of the chosen instance (B82)', async ({ adminPage: page, php, tutorial }) => {
+    const instance = (await tutorial('instance', 4)).id;
+    const others = await addSimilarIds(php, instance, (await tutorial('scene', 10)).id);
+    try {
+        await choose(page, instance);
+        await expect(page.locator('.modalHeader').first()).toBeVisible();
+        await expect.soft(page.locator('.sceneHeader', { hasText: 'Scene of another instance' })).toHaveCount(0);
+        await expect.soft(page.locator('.modalHeader', { hasText: 'Modal of another scene' })).toHaveCount(0);
+    } finally {
+        await others.remove();
+    }
 });
 
 test('asks for a figure', async ({ adminPage: page, tutorial }) => {
@@ -195,31 +213,92 @@ test('captions keep their lines and paragraphs', async ({ adminPage: page, php, 
     for (const slide of lines) expect.soft(slide.join('\n'), 'slide').toMatch(/Alpha\nBeta\n\nGamma/);
 });
 
-test('an image that a document can\'t hold is left out', async ({ adminPage: page, php, tutorial }) => {
-    test.fail(true, 'B51: the document says "undefined" in its place');
+test('a document shows images of a kind that it can\'t hold as PNG', async ({ adminPage: page, php, tutorial }) => {
     const modal = await tutorial('modal', 16);
-    const drawing = '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"><rect width="40" height="40"/></svg>';
-    const id = await php(addFigure('Drawing', 'A drawing', await addMedia(php, 'drawing.svg', drawing), modal.id));
-    await choose(page, Number(await php(`return get_post_meta(${modal.id}, 'modal_location', true);`)));
-    await box(page, id).check();
-    const text = (await download(page, 'document')).content.toString('latin1');
-    await php(`wp_delete_post(${id}, true); return null;`);
-    expect(text).toContain('Drawing');
-    expect(text).not.toContain('undefined');
+    const drawing = (size: string) => `<svg xmlns="http://www.w3.org/2000/svg" ${size}><rect width="40" height="20" fill="#f00"/></svg>`;
+    const images: Record<string, Buffer | string> = {
+        'drawing.svg': drawing('width="40" height="20"'),
+        'no-size.svg': drawing('viewBox="0 0 40 20"'),
+        'photo.webp': Buffer.from('UklGRhoAAABXRUJQVlA4TA0AAAAvAAAAEAcQERGIiP4HAA==', 'base64'),
+        'moving.gif': Buffer.from('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7', 'base64'),
+    };
+    const ids: number[] = [];
+    try {
+        for (const [name, content] of Object.entries(images)) ids.push(await php(addFigure(name, 'A picture', await addMedia(php, name, content), modal.id)));
+        await choose(page, Number(await php(`return get_post_meta(${modal.id}, 'modal_location', true);`)));
+        for (const id of ids) await box(page, id).check();
+        const text = (await download(page, 'document')).content.toString('latin1');
+        expect(text).not.toContain('undefined');
+        const pictures = [...text.matchAll(/\\pngblip\\picw(\d+)\\pich(\d+)\\picwgoal(\d+)\\pichgoal(\d+)\s+([0-9a-f]+)\}/g)];
+        expect(pictures).toHaveLength(ids.length);
+        for (const [, width, height, , , hex] of pictures) {
+            const file = Buffer.from(hex, 'hex');
+            // A PNG has its size at these places. Word damages the rest of a document if the size that it gives is another.
+            expect([file.toString('latin1', 1, 4), file.readUInt32BE(16), file.readUInt32BE(20)]).toEqual(['PNG', Number(width), Number(height)]);
+        }
+        // By title: drawing.svg, moving.gif, no-size.svg, photo.webp.
+        for (const [name, picture] of [['drawing.svg', pictures[0]], ['no-size.svg', pictures[2]]] as const) {
+            const [, width, height, shownWidth, shownHeight, hex] = picture;
+            expect.soft(Number(width), name).toBeGreaterThanOrEqual(1800); // Sharp in print.
+            expect.soft(Number(width) / Number(height), name).toBeCloseTo(2, 1);
+            expect.soft(Number(shownWidth) / Number(shownHeight), name).toBeCloseTo(2, 1);
+            const color = await page.evaluate(async (data) => {
+                const image = new Image();
+                image.src = `data:image/png;base64,${data}`;
+                await image.decode();
+                const context = document.createElement('canvas').getContext('2d')!;
+                context.drawImage(image, 0, 0, 10, 10);
+                return [...context.getImageData(5, 5, 1, 1).data];
+            }, Buffer.from(hex, 'hex').toString('base64'));
+            expect.soft(color, name).toEqual([255, 0, 0, 255]);
+        }
+    } finally {
+        await php(`foreach (json_decode('${JSON.stringify(ids)}') as $id) wp_delete_post($id, true); return null;`);
+    }
 });
 
-test('lists all figures of an instance with much content', async ({ adminPage: page, php, tutorial }) => {
-    test.fail(true, 'B52: only the first ten of each scene, modal and figure are listed');
+test('says so where an image is missing', async ({ adminPage: page, php, site, tutorial, allowConsoleErrors }) => {
+    allowConsoleErrors([/Error (fetching|loading) image/, /404/]);
     const modal = await tutorial('modal', 16);
-    const ids: number[] = await php(`
+    const ids: number[] = [];
+    try {
+        ids.push(await php(addFigure('No image', 'A caption', '', modal.id)));
+        ids.push(await php(addFigure('Lost image', 'A caption', '/wp-content/uploads/lost.png', modal.id)));
+        await choose(page, Number(await php(`return get_post_meta(${modal.id}, 'modal_location', true);`)));
+        for (const id of ids) await box(page, id).check();
+        const note = "The image of this figure couldn't be added.";
+        const text = (await download(page, 'document')).content.toString('latin1');
+        expect.soft(text.split(note)).toHaveLength(3);
+        expect.soft(text).not.toContain('undefined');
+        const [, ...made] = await slides(site, (await download(page, 'slide')).content);
+        expect(made).toHaveLength(2);
+        for (const slide of made) expect.soft(slide.text).toContain(note);
+    } finally {
+        await php(`foreach (json_decode('${JSON.stringify(ids)}') as $id) wp_delete_post($id, true); return null;`);
+    }
+});
+
+test('lists all figures of an instance with much content', async ({ adminPage: page, php }) => {
+    // WordPress gives ten at a time if not asked for more, and never more than a hundred.
+    const { instance, ids }: { instance: number; ids: number[] } = await php(`
         $ids = array();
-        for ($i = 1; $i <= 12; $i++) {
-            $ids[] = $id = wp_insert_post(array('post_type' => 'figure', 'post_status' => 'publish', 'post_title' => "Many $i"));
-            foreach (array('figure_published' => 'published', 'location' => get_post_meta(${modal.id}, 'modal_location', true), 'figure_scene' => get_post_meta(${modal.id}, 'modal_scene', true), 'figure_modal' => ${modal.id}, 'figure_tab' => 1, 'figure_path' => 'Internal') as $key => $value) update_post_meta($id, $key, $value);
-        }
-        return $ids;`);
-    await choose(page, Number(await php(`return get_post_meta(${modal.id}, 'modal_location', true);`)));
-    const shown = await page.locator('#optionCanvas label', { hasText: /^Many \d+$/ }).count();
-    await php(`foreach (json_decode('${JSON.stringify(ids)}') as $id) wp_delete_post($id, true); return null;`);
-    expect(shown).toBe(12);
+        $add = function ($type, $title, $meta) use (&$ids) {
+            $ids[] = $id = wp_insert_post(array('post_type' => $type, 'post_status' => 'publish', 'post_title' => $title));
+            foreach ($meta as $key => $value) update_post_meta($id, $key, $value);
+            return $id;
+        };
+        $instance = $add('instance', 'Much content', array());
+        for ($i = 1; $i <= 12; $i++) $scene = $add('scene', "Scene $i", array('scene_location' => $instance));
+        for ($i = 1; $i <= 12; $i++) $modal = $add('modal', "Modal $i", array('modal_location' => $instance, 'modal_scene' => $scene, 'icon_function' => 'Modal'));
+        for ($i = 1; $i <= 102; $i++) $add('figure', 'Same title', array('location' => $instance, 'figure_scene' => $scene, 'figure_modal' => $modal, 'figure_path' => 'Internal'));
+        return array('instance' => $instance, 'ids' => $ids);`);
+    try {
+        await choose(page, instance);
+        await expect.soft(page.locator('#optionCanvas .sceneHeader')).toHaveCount(12);
+        await expect.soft(page.locator('#optionCanvas .modalHeader')).toHaveCount(12);
+        const figures = await page.locator('#optionCanvas input[name^="figure"]').evaluateAll((boxes) => boxes.map((el) => Number(el.id)).sort((a, b) => a - b));
+        expect.soft(figures).toEqual(ids.slice(-102));
+    } finally {
+        await php(`foreach (array_reverse(json_decode('${JSON.stringify(ids)}')) as $id) wp_delete_post($id, true); return null;`);
+    }
 });

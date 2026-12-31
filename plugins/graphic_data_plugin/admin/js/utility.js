@@ -18,6 +18,26 @@ export function fetchAsUser(url) {
 	});
 }
 
+/**
+ * Remembers what is chosen in fields of the form now. For lists that are asked
+ * for by that choice: if someone chooses again, the answer for the choice before
+ * can come last, and must not be used.
+ *
+ * @param {...string} names - The names of the fields.
+ * @return {function(): boolean} Whether the same is still chosen.
+ */
+export function rememberChoice(...names) {
+	const read = () =>
+		names
+			.map((name) => {
+				const [field] = document.getElementsByName(name);
+				return /** @type {HTMLSelectElement} */ (field).value;
+			})
+			.join('\n');
+	const chosen = read();
+	return () => read() === chosen;
+}
+
 /** For lists of posts: visitors' requests can only have published ones. */
 export const ANY_STATUS = '&status=publish,future,draft,pending,private';
 

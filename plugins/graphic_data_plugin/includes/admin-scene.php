@@ -1197,9 +1197,9 @@ class Graphic_Data_Scene {
 	/**
 	 * Filter REST API queries for scenes by the "scene_location" meta field.
 	 *
-	 * Appends a LIKE meta_query clause to the WP_Query arguments when the
-	 * 'scene_location' parameter is present in the REST request, enabling
-	 * partial-match filtering on the scene_location post meta value.
+	 * Appends a meta_query clause to the WP_Query arguments when the
+	 * 'scene_location' parameter, the ID of an instance, is present in the
+	 * REST request. The whole ID has to match: 12 is not 112.
 	 *
 	 * Intended as a callback for the 'rest_scene_query' filter.
 	 *
@@ -1214,8 +1214,8 @@ class Graphic_Data_Scene {
 		if ( isset( $request['scene_location'] ) ) {
 			$args['meta_query'][] = array(
 				'key' => 'scene_location',
-				'value' => $request['scene_location'],
-				'compare' => 'LIKE', // Change comparison method as needed.
+				'value' => (int) $request['scene_location'],
+				'compare' => '=',
 			);
 		}
 		return $args;

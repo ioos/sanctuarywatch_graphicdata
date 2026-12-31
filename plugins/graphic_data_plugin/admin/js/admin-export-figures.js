@@ -243,6 +243,35 @@ async function fetchFigureImage(imageUrl, isExternal) {
 	};
 }
 
+// What a report says in the place of an image that it can't show.
+const IMAGE_MISSING = "The image of this figure couldn't be added.";
+
+/**
+ * Makes a PNG of an image of another kind, such as SVG, WebP or GIF, which an
+ * RTF file can't hold.
+ *
+ * @param {HTMLImageElement} img  The image, loaded.
+ * @param {string}           type Its MIME type.
+ * @return {Promise<Blob>} The PNG.
+ */
+async function imageToPng(img, type) {
+	const canvas = document.createElement('canvas');
+	// A drawing (SVG) is sharp at any size: enough for 6 inches at 300 dpi.
+	const scale = type.startsWith('image/svg')
+		? Math.max(1, 1800 / img.naturalWidth)
+		: 1;
+	canvas.width = Math.round(img.naturalWidth * scale);
+	canvas.height = Math.round(img.naturalHeight * scale);
+	canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+	const png = await new Promise((resolve) =>
+		canvas.toBlob(resolve, 'image/png')
+	);
+	if (!png) {
+		throw new Error('Unable to convert the image.');
+	}
+	return png;
+}
+
 /**
  * Click handler for the "Export Figures" button.
  *
@@ -256,7 +285,7 @@ async function fetchFigureImage(imageUrl, isExternal) {
  */
 async function downloadFile() {
 	const instanceSelect = document.getElementById('location');
-	const instanceValue = instanceSelect.value;
+	const instanceValue = instanceSelect.value.trim();
 	if (instanceValue !== '') {
 		// Find the option with the specified value
 		let instanceValueText = '';
@@ -583,20 +612,13 @@ async function downloadPPTX(introText, selectedCheckBoxes) {
 					figureData[0].id,
 					figureData[0].figure_iframe_code
 				);
-				if (figureImageURL) {
-					await addImageToSlide(newSlide, figureImageURL, false);
-				}
+				await addImageToSlide(newSlide, figureImageURL, false);
 				break;
 			case 'Code':
-				newSlide.addText("No image shown for 'Code' based figures.", {
-					x: 0.5,
-					y: 2.3,
-					w: 6,
-					h: 1,
-					fontSize: 14,
-					italic: true,
-					color: EXPORT_COLOR_LABEL,
-				});
+				addNoteToSlide(
+					newSlide,
+					"No image shown for 'Code' based figures."
+				);
 				break;
 		}
 
@@ -617,15 +639,18 @@ async function downloadPPTX(introText, selectedCheckBoxes) {
 /**
  * Fetches a figure image and places it on a slide, 6 inches wide with its
  * height scaled to preserve the image's aspect ratio. Errors are logged and
- * the slide is left without an image.
+ * the slide gets a note instead.
  *
- * @param {Object}  slide      A PptxGenJS slide.
- * @param {string}  imageUrl   The image URL to fetch.
- * @param {boolean} isExternal Whether imageUrl points to a third-party host (see fetchFigureImage()).
+ * @param {Object}      slide      A PptxGenJS slide.
+ * @param {string|null} imageUrl   The image URL to fetch.
+ * @param {boolean}     isExternal Whether imageUrl points to a third-party host (see fetchFigureImage()).
  * @return {Promise<void>}
  */
 async function addImageToSlide(slide, imageUrl, isExternal) {
 	try {
+		if (!imageUrl) {
+			throw new Error('The figure has no image.');
+		}
 		const { blob } = await fetchFigureImage(imageUrl, isExternal);
 		const base64Image = await convertBlobToBase64(blob);
 		const img = new Image();
@@ -654,7 +679,27 @@ async function addImageToSlide(slide, imageUrl, isExternal) {
 		});
 	} catch (error) {
 		console.error('Error loading image:', error);
+		addNoteToSlide(slide, IMAGE_MISSING);
 	}
+}
+
+/**
+ * Puts a note on a slide in the place of an image.
+ *
+ * @param {Object} slide A PptxGenJS slide.
+ * @param {string} text  The note.
+ * @return {void}
+ */
+function addNoteToSlide(slide, text) {
+	slide.addText(text, {
+		x: 0.5,
+		y: 2.3,
+		w: 6,
+		h: 1,
+		fontSize: 14,
+		italic: true,
+		color: EXPORT_COLOR_LABEL,
+	});
 }
 
 /**
@@ -728,68 +773,72 @@ function getFormattedDate() {
 /**
  * Fetches a figure image and encodes it as an RTF \pict group (hex-encoded
  * bytes), displayed at up to 6 inches wide with its aspect ratio preserved,
- * followed by two paragraph breaks. Only PNG and JPEG images are supported.
+ * followed by two paragraph breaks. RTF holds PNG and JPEG images; those of
+ * another kind are converted to PNG.
  *
- * @param {string}  imageUrl   The image URL to fetch.
- * @param {boolean} isExternal Whether imageUrl points to a third-party host (see fetchFigureImage()).
- * @return {Promise<string|undefined>} The RTF picture markup, or undefined if the image
- *                                     isn't PNG/JPEG or couldn't be fetched.
+ * @param {string|null} imageUrl   The image URL to fetch.
+ * @param {boolean}     isExternal Whether imageUrl points to a third-party host (see fetchFigureImage()).
+ * @return {Promise<string>} The RTF picture markup, or a note if the image couldn't be added.
  */
 async function imageToRtf(imageUrl, isExternal) {
-	// Fetch the image and convert to base64
 	try {
+		if (!imageUrl) {
+			throw new Error('The figure has no image.');
+		}
 		const { blob, contentType } = await fetchFigureImage(
 			imageUrl,
 			isExternal
 		);
 
-		let imageType;
+		// \picw/\pich must match the image's real pixel dimensions - a
+		// mismatch (eg a hardcoded placeholder) causes RTF readers to
+		// silently corrupt/truncate everything in the document after
+		// this picture. \picwgoal/\pichgoal (in twips, 1440 per inch)
+		// control the on-page display size independently.
+		const objectURL = URL.createObjectURL(blob);
+		const img = new Image();
+		img.src = objectURL;
+		await img.decode();
+		let picWidth = img.naturalWidth;
+		let picHeight = img.naturalHeight;
 
-		switch (contentType) {
-			case 'image/png':
-				imageType = 'png';
-				break;
-			case 'image/jpeg':
-				imageType = 'jpeg';
-				break;
-			default:
-				imageType = 'other';
+		const maxGoalWidth = 6 * 1440; // 6 inches, matching the PPTX export's slide image width
+		const goalWidth = Math.min(maxGoalWidth, picWidth * 15); // 15 twips/px at 96 DPI
+		const goalHeight = Math.round((goalWidth / picWidth) * picHeight);
+
+		let picture = blob;
+		if (!['image/png', 'image/jpeg'].includes(contentType)) {
+			picture = await imageToPng(img, contentType ?? '');
+			({ width: picWidth, height: picHeight } =
+				await createImageBitmap(picture));
+		}
+		URL.revokeObjectURL(objectURL);
+
+		// Convert image to hex string as RTF requires hex format
+		const byteArray = new Uint8Array(await picture.arrayBuffer());
+		let hexImage = '';
+		for (let i = 0; i < byteArray.length; i++) {
+			hexImage += byteArray[i].toString(16).padStart(2, '0');
 		}
 
-		if (imageType !== 'other') {
-			const arrayBuffer = await blob.arrayBuffer();
-			const byteArray = new Uint8Array(arrayBuffer);
-
-			// Convert image to hex string as RTF requires hex format
-			let hexImage = '';
-			for (let i = 0; i < byteArray.length; i++) {
-				hexImage += byteArray[i].toString(16).padStart(2, '0');
-			}
-
-			// \picw/\pich must match the image's real pixel dimensions - a
-			// mismatch (eg a hardcoded placeholder) causes RTF readers to
-			// silently corrupt/truncate everything in the document after
-			// this picture. \picwgoal/\pichgoal (in twips, 1440 per inch)
-			// control the on-page display size independently.
-			const objectURL = URL.createObjectURL(blob);
-			const img = new Image();
-			img.src = objectURL;
-			await img.decode();
-			const picWidth = img.naturalWidth;
-			const picHeight = img.naturalHeight;
-			URL.revokeObjectURL(objectURL);
-
-			const maxGoalWidth = 6 * 1440; // 6 inches, matching the PPTX export's slide image width
-			const goalWidth = Math.min(maxGoalWidth, picWidth * 15); // 15 twips/px at 96 DPI
-			const goalHeight = Math.round((goalWidth / picWidth) * picHeight);
-
-			const blipType = imageType === 'png' ? '\\pngblip' : '\\jpegblip';
-			return `{\\pict${blipType}\\picw${picWidth}\\pich${picHeight}\\picwgoal${goalWidth}\\pichgoal${goalHeight}
+		const blipType =
+			contentType === 'image/jpeg' ? '\\jpegblip' : '\\pngblip';
+		return `{\\pict${blipType}\\picw${picWidth}\\pich${picHeight}\\picwgoal${goalWidth}\\pichgoal${goalHeight}
 				${hexImage}}\\par\\par`;
-		}
 	} catch (error) {
 		console.error('Error fetching image:', error);
+		return noteToRtf(IMAGE_MISSING);
 	}
+}
+
+/**
+ * A note in the place of an image, for an RTF file.
+ *
+ * @param {string} text The note.
+ * @return {string} The RTF paragraph.
+ */
+function noteToRtf(text) {
+	return `\\pard\\fs28\\i\\cf3 ${textToRtf(text)}\\i0\\cf0\\par`;
 }
 
 /**
@@ -884,15 +933,13 @@ async function downloadRTF(introText, selectedCheckBoxes) {
 					figureData[0].id,
 					figureData[0].figure_iframe_code
 				);
-				if (figureImageURL) {
-					rtfContent =
-						rtfContent + (await imageToRtf(figureImageURL, false));
-				}
+				rtfContent =
+					rtfContent + (await imageToRtf(figureImageURL, false));
 				break;
 			case 'Code':
 				rtfContent =
 					rtfContent +
-					"\\pard\\fs28\\i\\cf3 No image shown for 'Code' based figures.\\i0\\cf0\\par";
+					noteToRtf("No image shown for 'Code' based figures.");
 				break;
 		}
 
@@ -976,38 +1023,66 @@ function captionToRtf(caption) {
 }
 
 /**
+ * Asks the REST API for all posts that match, however many there are. It gives
+ * at most 100 at a time.
+ *
+ * @param {string} type   The post type.
+ * @param {string} filter The rest of the query, such as "&figure_modal=12".
+ * @return {Promise<{id: number, title: string}[]>} The posts, by title.
+ */
+async function getAllPosts(type, filter) {
+	const posts = [];
+	let pages = 1;
+	for (let page = 1; page <= pages; page++) {
+		// By ID, as posts with the same title have no fixed order: one could
+		// then be on two pages, and another on none.
+		const response = await fetch(
+			`${window.location.origin}/wp-json/wp/v2/${type}?_fields=id,title&orderby=id&order=asc&per_page=100&page=${page}${filter}`
+		);
+		if (!response.ok) {
+			throw new Error(`Unable to list posts: ${response.status}`);
+		}
+		pages = Number(response.headers.get('X-WP-TotalPages'));
+		posts.push(...(await response.json()));
+	}
+	return posts
+		.map(({ id, title }) => ({ id, title: titleToText(title.rendered) }))
+		.sort((a, b) => a.title.localeCompare(b.title));
+}
+
+/**
  * Click handler for the "Choose Instance" button.
  *
  * Queries the REST API for the selected Instance's Scenes, each Scene's
  * Modals, and each Modal's Figures, and renders them into #optionCanvas as a
  * nested checkbox tree (with a "Select all figures" master checkbox). Below
  * the tree it adds the Document/Slide export format radio buttons, the
- * "Export Figures" button and its spinner. Does nothing if no Instance is
+ * "Export Figures" button and its spinner. Alerts the user if no Instance is
  * selected.
  *
  * @return {Promise<void>}
  */
 async function generateFigureOptions() {
 	// Get the integer value of "Location" select element
-	const instanceID = document.getElementById('location').value;
+	// (the value of its blank option is a space)
+	const instanceID = document.getElementById('location').value.trim();
+
+	// Empty the target div tag of any existing content
+	const divCanvas = document.getElementById('optionCanvas');
+	divCanvas.innerHTML = '';
 
 	// If Location select element is not blank, execute code
-	if (instanceID !== '') {
+	if (instanceID === '') {
+		alert('No Instance selected.');
+	} else {
 		// document.getElementsByName("submit")[0].style.display = "block";
-
-		// Empty the target div tag of any existing content
-		const divCanvas = document.getElementById('optionCanvas');
-		divCanvas.innerHTML = '';
-
-		// Create the target API call to call the WordPress database for information from the Scene custom content type
-		const protocol = window.location.protocol;
-		const host = window.location.host;
-		const restSceneURL = `${protocol}//${host}/wp-json/wp/v2/scene?_fields=title,id,scene_location&orderby=title&order=asc&scene_location=${instanceID}`;
 
 		try {
 			// Fetch the scene data
-			const sceneResponse = await fetch(restSceneURL);
-			const jsonData = await sceneResponse.json();
+			const scenes = await getAllPosts(
+				'scene',
+				`&scene_location=${instanceID}`
+			);
 
 			const masterCheckBox = document.createElement('input');
 			masterCheckBox.type = 'checkbox';
@@ -1022,44 +1097,31 @@ async function generateFigureOptions() {
 			divCanvas.appendChild(masterCheckBox);
 			divCanvas.appendChild(masterCheckBoxLabel);
 			divCanvas.appendChild(document.createElement('hr'));
-			// Loop through every row of jsonData
-			for (const element of jsonData) {
-				const sceneID = element.id;
-				const sceneTitle = titleToText(element.title.rendered);
+			for (const { id: sceneID, title: sceneTitle } of scenes) {
 				const sceneHeader = document.createElement('div');
 				sceneHeader.textContent = `Scene: ${sceneTitle}`;
 				sceneHeader.classList.add('sceneHeader');
 
-				// Create the modal API call
-				const restModalURL = `${protocol}//${host}/wp-json/wp/v2/modal?_fields=id,title,modal_scene,icon_function&orderby=title&order=asc&modal_scene=${sceneID}&icon_function=modal`;
-
-				// Fetch the modal data
-				const modalResponse = await fetch(restModalURL);
-				const jsonModalData = await modalResponse.json();
-
-				// Loop through every row of jsonModalData
-				for (const modalElement of jsonModalData) {
-					const modalTitle = titleToText(modalElement.title.rendered);
-					const modalID = modalElement.id;
+				const modals = await getAllPosts(
+					'modal',
+					`&modal_scene=${sceneID}&icon_function=modal`
+				);
+				for (const { id: modalID, title: modalTitle } of modals) {
 					const modalHeader = document.createElement('div');
 					modalHeader.textContent = `Modal: ${modalTitle}`;
 					modalHeader.classList.add('modalHeader');
-					// Create the modal API call
-					const restFigureURL = `${protocol}//${host}/wp-json/wp/v2/figure?_fields=id,title,figure_modal&orderby=title&order=asc&figure_modal=${modalID}`;
 
-					// Fetch the modal data
-					const figureResponse = await fetch(restFigureURL);
-					const jsonFigureData = await figureResponse.json();
-
-					// Loop through every row of jsonModalData
-					for (const figureElement of jsonFigureData) {
-						const figureTitle = titleToText(
-							figureElement.title.rendered
-						);
-						const figureID = figureElement.id;
+					const figures = await getAllPosts(
+						'figure',
+						`&figure_modal=${modalID}`
+					);
+					for (const {
+						id: figureID,
+						title: figureTitle,
+					} of figures) {
 						const figureCheckBox = document.createElement('input');
 						figureCheckBox.type = 'checkbox';
-						figureCheckBox.id = figureID;
+						figureCheckBox.id = String(figureID);
 						figureCheckBox.name = 'figure' + figureID;
 						figureCheckBox.value = JSON.stringify([
 							figureID,

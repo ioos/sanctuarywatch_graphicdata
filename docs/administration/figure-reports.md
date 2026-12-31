@@ -25,4 +25,4 @@ permalink: /figure-reports/
 | **Document** | `figure-export.rtf`, which opens in Word, Pages, LibreOffice and Google Docs | A heading with the Instance name and date, then for each figure: its title, Scene and Modal, short and long captions, and image. |
 | **Slide** | `export-figures.pptx`, for PowerPoint, Keynote and Google Slides | A title slide, then one slide per figure with its title, Scene and Modal, captions, image and slide number. |
 
-Images, external images and interactive figures are included as pictures: interactive figures as a snapshot of the saved chart. Code figures get a placeholder note instead.
+Images, external images and interactive figures are included as pictures: interactive figures as a snapshot of the saved chart. Code figures get a placeholder note instead, and so do figures whose image is missing or can't be loaded. In a document, images of a kind that it can't hold, such as SVG, WebP and GIF, are converted to PNG.

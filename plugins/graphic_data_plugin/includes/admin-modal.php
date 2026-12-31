@@ -487,7 +487,8 @@ class Graphic_Data_Modal {
 	 *
 	 * Appends meta_query clauses to the WP_Query arguments when the
 	 * 'modal_scene' and/or 'icon_function' parameters are present in the
-	 * REST request. Results are always ordered alphabetically by title.
+	 * REST request. The whole ID of the scene has to match: 12 is not 112.
+	 * Results are always ordered alphabetically by title.
 	 *
 	 * Intended as a callback for the 'rest_modal_query' filter.
 	 *
@@ -501,8 +502,8 @@ class Graphic_Data_Modal {
 		if ( isset( $request['modal_scene'] ) ) {
 			$args['meta_query'][] = array(
 				'key' => 'modal_scene',
-				'value' => $request['modal_scene'],
-				'compare' => 'LIKE', // Change comparison method as needed.
+				'value' => (int) $request['modal_scene'],
+				'compare' => '=',
 			);
 		}
 		// Filter by icon_function if set.

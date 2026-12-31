@@ -81,12 +81,11 @@ The changed **Code Quality** workflow ran there on 27 December (`79cb0a9a`): ESL
 
 ## 3. Bugs to fix
 
-Open: **B20, B22, B23, B27 to B29, B33, B34, B37, B49, B51 to B55, B57, B60, B61, B63, B65 and B66.** TEST-PLAN.md, section 2.2, describes each, with its cause and its test. The owner decides which, and in what order. A suggested order:
+Open: **B20, B22, B23, B27 to B29, B33, B34, B37, B49, B54, B55, B57, B60, B61, B63, B65 and B66.** TEST-PLAN.md, section 2.2, describes each, with its cause and its test. The owner decides which, and in what order. A suggested order:
 
 | Group | Bugs | Why |
 |---|---|---|
 | **Tracking and search engines** | B34, B27, B57 | All small |
-| **Figure Reports** | B51, B52, B53 | All in `admin-export-figures.js`: fix them together |
 | **Smaller admin things** | B20, B22, B23, B28, B29, B33, B37, B49, B54, B55 | Mostly small |
 | **HTML mistakes** | B60, B61, B63, B65, B66 | Browsers cope. Most of B65 is in the bundled Exopite framework |
 

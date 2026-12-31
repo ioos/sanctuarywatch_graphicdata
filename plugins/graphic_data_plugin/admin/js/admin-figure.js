@@ -4,6 +4,7 @@ import { checkIfFileExistsAndLoadJson } from '@graphic-data/file-upload';
 import {
 	ANY_STATUS,
 	fetchAsUser,
+	rememberChoice,
 	redText,
 	applyPlainTextPaste,
 	moveTitleIntoFormFields,
@@ -51,10 +52,15 @@ export function runAdminFigures() {
 			figureInstance +
 			ANY_STATUS;
 
+		const isStillChosen = rememberChoice('location');
+
 		// Fetch scene data from the REST API
 		fetchAsUser(restScene)
 			.then((response) => response.json())
 			.then((data) => {
+				if (!isStillChosen()) {
+					return;
+				}
 				// Update the "figure_scene" dropdown with fetched scene data
 				const figureScene =
 					document.getElementsByName('figure_scene')[0];
@@ -115,9 +121,13 @@ export function runAdminFigures() {
 			'/wp-json/wp/v2/modal?_fields=id,title,modal_scene,icon_function&orderby=title&order=asc&per_page=100&modal_scene=' +
 			figureScene +
 			ANY_STATUS;
+		const isStillChosen = rememberChoice('location', 'figure_scene');
 		fetchAsUser(restModal)
 			.then((response) => response.json())
 			.then((data) => {
+				if (!isStillChosen()) {
+					return;
+				}
 				const figureModal =
 					document.getElementsByName('figure_modal')[0];
 				figureModal.value = ' ';
@@ -173,9 +183,17 @@ export function runAdminFigures() {
 			figureModal +
 			'?per_page=100';
 
+		const isStillChosen = rememberChoice(
+			'location',
+			'figure_scene',
+			'figure_modal'
+		);
 		fetchAsUser(restModal)
 			.then((response) => response.json())
 			.then((data) => {
+				if (!isStillChosen()) {
+					return;
+				}
 				// Clear existing tab options
 				const figureTab = document.getElementsByName('figure_tab')[0];
 				figureTab.value = ' ';

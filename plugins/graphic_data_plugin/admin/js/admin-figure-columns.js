@@ -1,5 +1,5 @@
 // These functions only fire on the Figure admin columns screen
-import { titleToText } from '@graphic-data/admin-utility';
+import { rememberChoice, titleToText } from '@graphic-data/admin-utility';
 
 // change contents of Scenes dropdown filter based on instance
 function figureInstanceChange() {
@@ -21,9 +21,14 @@ function figureInstanceChange() {
 			host +
 			'/wp-json/wp/v2/scene?_fields=id,title&per_page=100&scene_location=' +
 			figureInstanceValue;
+		const isStillChosen = rememberChoice('figure_instance');
 		fetch(restURL)
 			.then((response) => response.json())
 			.then((data) => {
+				if (!isStillChosen()) {
+					return;
+				}
+				figureScene.replaceChildren(figureSceneFirstOption);
 				data.sort((a, b) =>
 					a.title.rendered.localeCompare(b.title.rendered)
 				);
@@ -60,9 +65,14 @@ function figureSceneChange() {
 			host +
 			'/wp-json/wp/v2/modal?_fields=id,title&per_page=100&icon_function=Modal&modal_scene=' +
 			figureSceneValue;
+		const isStillChosen = rememberChoice('figure_instance', 'figure_scene');
 		fetch(restURL)
 			.then((response) => response.json())
 			.then((data) => {
+				if (!isStillChosen()) {
+					return;
+				}
+				figureIcon.replaceChildren(figureIconFirstOption);
 				data.sort((a, b) =>
 					a.title.rendered.localeCompare(b.title.rendered)
 				);
