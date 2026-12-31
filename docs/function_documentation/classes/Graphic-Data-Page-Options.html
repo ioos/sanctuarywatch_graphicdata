@@ -1347,7 +1347,7 @@ live without JavaScript).</p>
         </div>
     
         <section class="phpdocumentor-description"><p>Filter callback for <code class="prettyprint">request</code>. The Scene custom post type registers a
-catch-all rewrite rule that maps every two-segment URL to
+rewrite rule that maps every two-segment URL of an Instance to
 <code class="prettyprint">post_type=scene&amp;name={segment2}&amp;instance_slug={segment1}</code>. This callback
 inspects that resolved query: if no published Scene in the named Instance
 owns the slug, but a published page does carry that slug and is assigned

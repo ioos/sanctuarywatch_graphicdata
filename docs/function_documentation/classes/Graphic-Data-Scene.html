@@ -389,6 +389,20 @@ Quick Edit validation, and bulk/row action customization.</p>
 
 
 
+<h4 id="toc-constants">
+    Constants
+    <a href="classes/Graphic-Data-Scene.html#toc-constants" class="headerlink"><i class="fas fa-link"></i></a>
+
+</h4>
+<dl class="phpdocumentor-table-of-contents">
+            <dt class="phpdocumentor-table-of-contents__entry -constant -public">
+    <a class="" href="classes/Graphic-Data-Scene.html#constant_SCENE_REWRITE_QUERY">SCENE_REWRITE_QUERY</a>
+    <span>
+        &nbsp;: mixed&nbsp;= &#039;index.php?post_type=scene&amp;name=$matches[2]&amp;ins...                            </span>
+</dt>
+<dd>What the address of a scene, {instance_slug}/{scene_slug}, stands for.</dd>
+
+    </dl>
 
 
 
@@ -504,6 +518,13 @@ Quick Edit validation, and bulk/row action customization.</p>
 <dd>Modifies the main WordPress query to enable sorting by the last modified date.</dd>
 
             <dt class="phpdocumentor-table-of-contents__entry -method -public">
+    <a class="" href="classes/Graphic-Data-Scene.html#method_refresh_scene_rewrite_rule">refresh_scene_rewrite_rule()</a>
+    <span>
+                                &nbsp;: mixed    </span>
+</dt>
+<dd>Keep the rule for scenes in step with the instances.</dd>
+
+            <dt class="phpdocumentor-table-of-contents__entry -method -public">
     <a class="" href="classes/Graphic-Data-Scene.html#method_register_scene_rest_fields">register_scene_rest_fields()</a>
     <span>
                                 &nbsp;: mixed    </span>
@@ -580,11 +601,56 @@ Quick Edit validation, and bulk/row action customization.</p>
 </dt>
 <dd>Shorten string without cutting words midword.</dd>
 
+            <dt class="phpdocumentor-table-of-contents__entry -method -private">
+    <a class="" href="classes/Graphic-Data-Scene.html#method_get_scene_rewrite_rule">get_scene_rewrite_rule()</a>
+    <span>
+                                &nbsp;: array&lt;string, string&gt;    </span>
+</dt>
+<dd>The rewrite rule for the addresses of scenes.</dd>
+
     </dl>
 
 
 
         
+    <section class="phpdocumentor-constants">
+        <h3 class="phpdocumentor-elements__header" id="constants">
+            Constants
+            <a href="classes/Graphic-Data-Scene.html#constants" class="headerlink"><i class="fas fa-link"></i></a>
+
+        </h3>
+                    <article class="phpdocumentor-element -constant -public ">
+    <h4 class="phpdocumentor-element__name" id="constant_SCENE_REWRITE_QUERY">
+        SCENE_REWRITE_QUERY
+        <a href="classes/Graphic-Data-Scene.html#constant_SCENE_REWRITE_QUERY" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/includes/admin-scene.php"><a href="files/plugins-graphic-data-plugin-includes-admin-scene.html"><abbr title="plugins/graphic_data_plugin/includes/admin-scene.php">admin-scene.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">1227</span>
+
+    </aside>
+
+        <p class="phpdocumentor-summary">What the address of a scene, {instance_slug}/{scene_slug}, stands for.</p>
+
+    
+    <code class="phpdocumentor-signature phpdocumentor-code ">
+    <span class="phpdocumentor-signature__visibility">public</span>
+        <span class="phpdocumentor-signature__type">mixed</span>
+    <span class="phpdocumentor-signature__name">SCENE_REWRITE_QUERY</span>
+    = <span class="phpdocumentor-signature__default-value">&#039;index.php?post_type=scene&amp;name=$matches[2]&amp;instance_slug=$matches[1]&#039;</span>
+</code>
+
+
+    
+    
+    
+
+        
+    </article>
+            </section>
 
         
 
@@ -608,7 +674,7 @@ Quick Edit validation, and bulk/row action customization.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/includes/admin-scene.php"><a href="files/plugins-graphic-data-plugin-includes-admin-scene.html"><abbr title="plugins/graphic_data_plugin/includes/admin-scene.php">admin-scene.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">1260</span>
+    <span class="phpdocumentor-element-found-in__line">1314</span>
 
     </aside>
 
@@ -683,7 +749,7 @@ actual instance.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/includes/admin-scene.php"><a href="files/plugins-graphic-data-plugin-includes-admin-scene.html"><abbr title="plugins/graphic_data_plugin/includes/admin-scene.php">admin-scene.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">1238</span>
+    <span class="phpdocumentor-element-found-in__line">1273</span>
 
     </aside>
 
@@ -1582,7 +1648,7 @@ row actions on the Scene admin list table. Intended for use with the
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/includes/admin-scene.php"><a href="files/plugins-graphic-data-plugin-includes-admin-scene.html"><abbr title="plugins/graphic_data_plugin/includes/admin-scene.php">admin-scene.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">1322</span>
+    <span class="phpdocumentor-element-found-in__line">1376</span>
 
     </aside>
 
@@ -1618,6 +1684,65 @@ or descending order, depending on user selection.</p>
         
     
     
+</article>
+                    <article
+        class="phpdocumentor-element
+            -method
+            -public
+                                                        "
+>
+    <h4 class="phpdocumentor-element__name" id="method_refresh_scene_rewrite_rule">
+        refresh_scene_rewrite_rule()
+        <a href="classes/Graphic-Data-Scene.html#method_refresh_scene_rewrite_rule" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/includes/admin-scene.php"><a href="files/plugins-graphic-data-plugin-includes-admin-scene.html"><abbr title="plugins/graphic_data_plugin/includes/admin-scene.php">admin-scene.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">1288</span>
+
+    </aside>
+
+        <p class="phpdocumentor-summary">Keep the rule for scenes in step with the instances.</p>
+
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility">public</span>
+                    <span class="phpdocumentor-signature__name">refresh_scene_rewrite_rule</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">mixed&nbsp;</span><span class="phpdocumentor-signature__argument__name">$rules</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">mixed</span></code>
+
+    <div class="phpdocumentor-label-line">
+        </div>
+    
+        <section class="phpdocumentor-description"><p>WordPress stores its rules, and makes them again only now and then. The
+stored one can be of before an instance was added, or its slug changed.</p>
+<p>Intended as a callback for the 'option_rewrite_rules' filter.</p>
+</section>
+
+        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
+    <dl class="phpdocumentor-argument-list">
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$rules</span>
+                : <span class="phpdocumentor-argument-list__argument__type">mixed</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>The stored rules, regex =&gt; query string.</p>
+</section>
+
+            </dd>
+            </dl>
+
+    
+
+        
+    
+            <section>
+        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
+        <span class="phpdocumentor-signature__response_type">mixed</span>
+                    &mdash;
+                <section class="phpdocumentor-description"><p>The rules, with that for scenes as it should be now.</p>
+</section>
+
+            </section>
+
 </article>
                     <article
         class="phpdocumentor-element
@@ -1682,7 +1807,7 @@ or descending order, depending on user selection.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/includes/admin-scene.php"><a href="files/plugins-graphic-data-plugin-includes-admin-scene.html"><abbr title="plugins/graphic_data_plugin/includes/admin-scene.php">admin-scene.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">1307</span>
+    <span class="phpdocumentor-element-found-in__line">1361</span>
 
     </aside>
 
@@ -1798,7 +1923,7 @@ or descending order, depending on user selection.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/includes/admin-scene.php"><a href="files/plugins-graphic-data-plugin-includes-admin-scene.html"><abbr title="plugins/graphic_data_plugin/includes/admin-scene.php">admin-scene.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">1285</span>
+    <span class="phpdocumentor-element-found-in__line">1339</span>
 
     </aside>
 
@@ -2348,6 +2473,54 @@ It only runs on the Scene post type admin screen and requires a logged-in user.<
     
     
 </article>
+                    <article
+        class="phpdocumentor-element
+            -method
+            -private
+                                                        "
+>
+    <h4 class="phpdocumentor-element__name" id="method_get_scene_rewrite_rule">
+        get_scene_rewrite_rule()
+        <a href="classes/Graphic-Data-Scene.html#method_get_scene_rewrite_rule" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/includes/admin-scene.php"><a href="files/plugins-graphic-data-plugin-includes-admin-scene.html"><abbr title="plugins/graphic_data_plugin/includes/admin-scene.php">admin-scene.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">1239</span>
+
+    </aside>
+
+        <p class="phpdocumentor-summary">The rewrite rule for the addresses of scenes.</p>
+
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility">private</span>
+                    <span class="phpdocumentor-signature__name">get_scene_rewrite_rule</span><span>(</span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">array&lt;string, string&gt;</span></code>
+
+    <div class="phpdocumentor-label-line">
+        </div>
+    
+        <section class="phpdocumentor-description"><p>Only for addresses that start with the slug of an instance, so those of
+other content of two parts, such as /category/news/, still work. Those of
+the plugin's own post types are included, as they have no pages: without
+this, /modals/{modal_slug}/ would show the title of a draft.</p>
+</section>
+
+    
+    
+
+        
+    
+            <section>
+        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
+        <span class="phpdocumentor-signature__response_type">array&lt;string, string&gt;</span>
+                    &mdash;
+                <section class="phpdocumentor-description"><p>The rule, regex =&gt; query string.</p>
+</section>
+
+            </section>
+
+</article>
             </section>
 
         
@@ -2362,9 +2535,16 @@ It only runs on the Scene post type admin screen and requires a logged-in user.<
             <li class="phpdocumentor-on-this-page-section__title">Table Of Contents</li>
             <li>
                 <ul class="phpdocumentor-list -clean">
+                                        <li><a href="classes/Graphic-Data-Scene.html#toc-constants">Constants</a></li>
                                                                                 <li><a href="classes/Graphic-Data-Scene.html#toc-methods">Methods</a></li>
                                     </ul>
             </li>
+                            <li class="phpdocumentor-on-this-page-section__title">Constants</li>
+                <li>
+                    <ul class="phpdocumentor-list -clean">
+                                                    <li class=""><a href="classes/Graphic-Data-Scene.html#constant_SCENE_REWRITE_QUERY">SCENE_REWRITE_QUERY</a></li>
+                                            </ul>
+                </li>
             
             
                         <li class="phpdocumentor-on-this-page-section__title">Methods</li>
@@ -2385,6 +2565,7 @@ It only runs on the Scene post type admin screen and requires a logged-in user.<
                                             <li class=""><a href="classes/Graphic-Data-Scene.html#method_graphic_data_transform_svg_inkscape">graphic_data_transform_svg_inkscape()</a></li>
                                             <li class=""><a href="classes/Graphic-Data-Scene.html#method_modify_scene_quick_edit_link">modify_scene_quick_edit_link()</a></li>
                                             <li class=""><a href="classes/Graphic-Data-Scene.html#method_orderby_status_column">orderby_status_column()</a></li>
+                                            <li class=""><a href="classes/Graphic-Data-Scene.html#method_refresh_scene_rewrite_rule">refresh_scene_rewrite_rule()</a></li>
                                             <li class=""><a href="classes/Graphic-Data-Scene.html#method_register_scene_rest_fields">register_scene_rest_fields()</a></li>
                                             <li class=""><a href="classes/Graphic-Data-Scene.html#method_register_status_as_sortable_column">register_status_as_sortable_column()</a></li>
                                             <li class=""><a href="classes/Graphic-Data-Scene.html#method_remove_bulk_actions">remove_bulk_actions()</a></li>
@@ -2396,6 +2577,7 @@ It only runs on the Scene post type admin screen and requires a logged-in user.<
                                             <li class=""><a href="classes/Graphic-Data-Scene.html#method_scene_validate_slug_ajax">scene_validate_slug_ajax()</a></li>
                                             <li class=""><a href="classes/Graphic-Data-Scene.html#method_store_scene_filter_values">store_scene_filter_values()</a></li>
                                             <li class=""><a href="classes/Graphic-Data-Scene.html#method_string_truncate">string_truncate()</a></li>
+                                            <li class=""><a href="classes/Graphic-Data-Scene.html#method_get_scene_rewrite_rule">get_scene_rewrite_rule()</a></li>
                                     </ul>
             </li>
                     </ul>

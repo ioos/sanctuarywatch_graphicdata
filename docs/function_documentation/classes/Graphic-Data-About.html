@@ -586,7 +586,7 @@ Used to enforce the single About page limitation.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/includes/admin-about.php"><a href="files/plugins-graphic-data-plugin-includes-admin-about.html"><abbr title="plugins/graphic_data_plugin/includes/admin-about.php">admin-about.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">365</span>
+    <span class="phpdocumentor-element-found-in__line">367</span>
 
     </aside>
 
@@ -770,7 +770,7 @@ the 'about_limit_reached' query parameter in the URL.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/includes/admin-about.php"><a href="files/plugins-graphic-data-plugin-includes-admin-about.html"><abbr title="plugins/graphic_data_plugin/includes/admin-about.php">admin-about.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">313</span>
+    <span class="phpdocumentor-element-found-in__line">314</span>
 
     </aside>
 
@@ -786,7 +786,8 @@ the 'about_limit_reached' query parameter in the URL.</p>
         <section class="phpdocumentor-description"><p>Intercepts requests to the /about URL and manually sets up the WordPress
 query to display the About custom post type using single-about.php template.
 Configures global query variables, prevents 404 status, and loads the
-appropriate template file before exiting.</p>
+appropriate template file before exiting. If the theme has no such
+template, /about is left to WordPress: the site can have a page of its own.</p>
 </section>
 
     

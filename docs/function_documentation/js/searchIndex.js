@@ -4091,10 +4091,20 @@ Search.appendIndex(
             "summary": "Filter\u0020REST\u0020API\u0020queries\u0020for\u0020scenes\u0020by\u0020the\u0020\u0022scene_location\u0022\u0020meta\u0020field.",
             "url": "classes/Graphic-Data-Scene.html#method_filter_scene_by_scene_location"
         },                {
+            "fqsen": "\\Graphic_Data_Scene\u003A\u003Aget_scene_rewrite_rule\u0028\u0029",
+            "name": "get_scene_rewrite_rule",
+            "summary": "The\u0020rewrite\u0020rule\u0020for\u0020the\u0020addresses\u0020of\u0020scenes.",
+            "url": "classes/Graphic-Data-Scene.html#method_get_scene_rewrite_rule"
+        },                {
             "fqsen": "\\Graphic_Data_Scene\u003A\u003Aadd_scene_rewrite_rules\u0028\u0029",
             "name": "add_scene_rewrite_rules",
             "summary": "Add\u0020custom\u0020rewrite\u0020rules\u0020for\u0020scene\u0020permalinks.",
             "url": "classes/Graphic-Data-Scene.html#method_add_scene_rewrite_rules"
+        },                {
+            "fqsen": "\\Graphic_Data_Scene\u003A\u003Arefresh_scene_rewrite_rule\u0028\u0029",
+            "name": "refresh_scene_rewrite_rule",
+            "summary": "Keep\u0020the\u0020rule\u0020for\u0020scenes\u0020in\u0020step\u0020with\u0020the\u0020instances.",
+            "url": "classes/Graphic-Data-Scene.html#method_refresh_scene_rewrite_rule"
         },                {
             "fqsen": "\\Graphic_Data_Scene\u003A\u003Aadd_scene_query_vars\u0028\u0029",
             "name": "add_scene_query_vars",
@@ -4115,6 +4125,11 @@ Search.appendIndex(
             "name": "orderby_status_column",
             "summary": "Modifies\u0020the\u0020main\u0020WordPress\u0020query\u0020to\u0020enable\u0020sorting\u0020by\u0020the\u0020last\u0020modified\u0020date.",
             "url": "classes/Graphic-Data-Scene.html#method_orderby_status_column"
+        },                {
+            "fqsen": "\\Graphic_Data_Scene\u003A\u003ASCENE_REWRITE_QUERY",
+            "name": "SCENE_REWRITE_QUERY",
+            "summary": "What\u0020the\u0020address\u0020of\u0020a\u0020scene,\u0020\u007Binstance_slug\u007D\/\u007Bscene_slug\u007D,\u0020stands\u0020for.",
+            "url": "classes/Graphic-Data-Scene.html#constant_SCENE_REWRITE_QUERY"
         },                {
             "fqsen": "\\Graphic_Data_Settings_Page",
             "name": "Graphic_Data_Settings_Page",
@@ -4751,6 +4766,16 @@ Search.appendIndex(
             "summary": "Target\u0020only\u0020the\u0020main\u0020Page\u0020title,\u0020never\u0020navigation,\u0020scenes,\u0020or\u0020modal\u0020titles.",
             "url": "namespaces/default.html#function_graphic_data_enqueue_page_title_style"
         },                {
+            "fqsen": "\\graphic_data_sitemap_post_types\u0028\u0029",
+            "name": "graphic_data_sitemap_post_types",
+            "summary": "Leave\u0020out\u0020content\u0020that\u0020has\u0020no\u0020page\u0020of\u0020its\u0020own.",
+            "url": "namespaces/default.html#function_graphic_data_sitemap_post_types"
+        },                {
+            "fqsen": "\\graphic_data_sitemap_query_args\u0028\u0029",
+            "name": "graphic_data_sitemap_query_args",
+            "summary": "Leave\u0020out\u0020drafts\u0020and\u0020placeholders,\u0020and\u0020scenes\u0020of\u0020an\u0020instance\u0020that\u0020isn\u0027t\u0020published.",
+            "url": "namespaces/default.html#function_graphic_data_sitemap_query_args"
+        },                {
             "fqsen": "\\Graphic_Data_Customizer_Settings",
             "name": "Graphic_Data_Customizer_Settings",
             "summary": "Register\u0020class\u0020that\u0020defines\u0020the\u0020Customizer\u0020settings\u0020for\u0020the\u0020theme",
@@ -4890,6 +4915,21 @@ Search.appendIndex(
             "name": "graphic_data_page_instance_redirect",
             "summary": "Redirect\u0020Pages\u0020with\u0020no\u0020usable\u0020Instance\u0020to\u0020the\u0020front\u0020page.",
             "url": "namespaces/default.html#function_graphic_data_page_instance_redirect"
+        },                {
+            "fqsen": "\\graphic_data_no_post_archives\u0028\u0029",
+            "name": "graphic_data_no_post_archives",
+            "summary": "Answer\u0020\u0022not\u0020found\u0022\u0020for\u0020lists\u0020of\u0020posts\u0020by\u0020category,\u0020tag,\u0020Instance\u0020Type,\u0020author\u0020or\u0020date.",
+            "url": "namespaces/default.html#function_graphic_data_no_post_archives"
+        },                {
+            "fqsen": "\\graphic_data_sitemap_page_args\u0028\u0029",
+            "name": "graphic_data_sitemap_page_args",
+            "summary": "Leave\u0020Pages\u0020with\u0020no\u0020usable\u0020Instance\u0020out\u0020of\u0020the\u0020sitemap.",
+            "url": "namespaces/default.html#function_graphic_data_sitemap_page_args"
+        },                {
+            "fqsen": "\\graphic_data_sitemap_provider\u0028\u0029",
+            "name": "graphic_data_sitemap_provider",
+            "summary": "Leave\u0020authors\u0020out\u0020of\u0020the\u0020sitemap\u003A\u0020this\u0020theme\u0020has\u0020no\u0020page\u0020for\u0020them.",
+            "url": "namespaces/default.html#function_graphic_data_sitemap_provider"
         },                {
             "fqsen": "\\graphic_data_compare_navbar_items\u0028\u0029",
             "name": "graphic_data_compare_navbar_items",
