@@ -1215,9 +1215,9 @@ The CSS is only enqueued when on the edit.php screen for the modal post type.</p
     <div class="phpdocumentor-label-line">
         </div>
     
-        <section class="phpdocumentor-description"><p>Appends a LIKE meta_query clause to the WP_Query arguments when the
-'scene_location' parameter is present in the REST request, enabling
-partial-match filtering on the scene_location post meta value.</p>
+        <section class="phpdocumentor-description"><p>Appends a meta_query clause to the WP_Query arguments when the
+'scene_location' parameter, the ID of an instance, is present in the
+REST request. The whole ID has to match: 12 is not 112.</p>
 <p>Intended as a callback for the 'rest_scene_query' filter.</p>
 </section>
 
