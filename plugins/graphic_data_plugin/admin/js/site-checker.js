@@ -236,7 +236,7 @@ function hideProgress() {
 }
 
 /**
- * Show or hide a report block — the wrapper around a report's `<h4>` heading
+ * Show or hide a report block — the wrapper around a report's heading
  * and its content region. Headings stay hidden until a scan has actually
  * produced a result for that report, rather than being visible up front.
  *

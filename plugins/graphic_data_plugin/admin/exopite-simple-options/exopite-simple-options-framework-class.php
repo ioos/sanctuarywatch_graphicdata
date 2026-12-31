@@ -1505,15 +1505,15 @@ if ( ! class_exists( 'Exopite_Simple_Options_Framework' ) ) :
 
 			if ( isset( $field['title'] ) ) {
 
-				$output .= '<h4 class="exopite-sof-title">';
+				$output .= '<div class="exopite-sof-title">';
 
-				$output .= $field['title'];
+				$output .= '<h3>' . $field['title'] . '</h3>';
 
 				if ( ! empty( $field['description'] ) ) {
 					$output .= '<p class="exopite-sof-description">' . $field['description'] . '</p>';
 				}
 
-				$output .= '</h4>'; // exopite-sof-title
+				$output .= '</div>'; // exopite-sof-title
 				$output .= '<div class="exopite-sof-fieldset">';
 			}
 

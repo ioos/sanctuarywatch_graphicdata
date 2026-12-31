@@ -730,7 +730,7 @@ class Graphic_Data_Modal {
 			$function_utilities->create_instance_dropdown_filter( 'modal_instance' );
 
 			// Scene dropdown.
-			echo '<select name="modal_scene" id="modal_scene">';
+			echo '<select name="modal_scene" id="modal_scene_filter">';
 			echo '<option value="">All Scenes</option>';
 
 			// Get selected scene from URL or from stored value.

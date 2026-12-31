@@ -7,6 +7,13 @@
 
 defined( 'ABSPATH' ) || exit;
 
+add_action(
+	'wp_enqueue_scripts',
+	function () {
+		wp_enqueue_style( 'graphic-data-about', get_template_directory_uri() . '/assets/css/about.css', array( 'style' ), graphic_data_get_theme_asset_version() );
+	}
+);
+
 get_header();
 
 // Check if user is not logged in and metavalue for about_published is draft - redirect if so.
@@ -72,73 +79,4 @@ $graphic_data_about_central_details = $graphic_data_about_central_array['aboutDe
 </div>
 </div>
 
-<style>
-.page-header {
-	text-align: center;
-	max-width: 800px;
-	margin: 2rem auto;
-	padding: 0 1rem;
-}
-
-.page-header h2 {
-	color: #333;
-	font-size: 2rem;
-	margin-bottom: 1rem;
-}
-
-.tagline-content {
-	color: #666;
-	line-height: 1.6;
-	font-size: 1.1rem;
-	margin-bottom: 1rem;
-}
-
-.about-container {
-	display: grid;
-	grid-template-columns: repeat(2, 1fr);
-	gap: 2rem;
-	padding: 2rem;
-	margin: 0 auto;
-}
-
-.about-card {
-	background: #ffffff;
-	border-radius: 8px;
-	box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-	padding: 1.5rem;
-	transition: transform 0.2s ease;
-}
-
-.about-card:hover {
-	transform: translateY(-5px);
-}
-
-.about-card h2 {
-	color: #333;
-	margin-bottom: 1rem;
-	font-size: 1.5rem;
-	border-bottom: 2px solid #eee;
-	padding-bottom: 0.5rem;
-}
-
-.card-content {
-	color: #666;
-	line-height: 1.6;
-}
-
-@media (max-width: 768px) {
-	.about-container {
-		grid-template-columns: 1fr;
-		padding: 1rem;
-	}
-	
-	.page-header {
-		margin: 1rem auto;
-	}
-	
-	.tagline-content {
-		margin-bottom: 2rem;
-	}
-}
-</style>
 <?php get_footer(); ?>

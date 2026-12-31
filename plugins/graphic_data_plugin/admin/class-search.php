@@ -177,7 +177,7 @@ class Graphic_Data_Search {
 		<div class="wrap">
 			<h1>Search Graphic Data Content</h1>
 
-			<form method="get" action="">
+			<form method="get">
 				<input type="hidden" name="page" value="graphic-data-search" />
 				<p>
 					<input

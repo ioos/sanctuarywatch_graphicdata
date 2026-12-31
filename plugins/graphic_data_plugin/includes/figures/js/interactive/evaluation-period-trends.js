@@ -1,3 +1,4 @@
+import { addFigureStyles } from '../figure-styles.js';
 import {
 	PINNED_PLOTLY_MODEBAR_CLASS,
 	PINNED_PLOTLY_MODEBAR_CSS,
@@ -150,54 +151,7 @@ export function evaluationPeriodColors(settings) {
 	return { accent, tint: hex + alpha };
 }
 
-function formatPeriodDate(value) {
-	const date = new Date(value + 'T00:00:00Z');
-	return Number.isNaN(date.getTime())
-		? value
-		: new Intl.DateTimeFormat(undefined, {
-				dateStyle: 'medium',
-				timeZone: 'UTC',
-			}).format(date);
-}
-
-export function createEvaluationPeriodTrends(doc, settings, chartId) {
-	if (typeof settings === 'string') {
-		try {
-			settings = Object.fromEntries(JSON.parse(settings));
-		} catch {
-			return null;
-		}
-	}
-	if (
-		settings?.graphType !== 'Plotly line graph (time series)' ||
-		settings.EvaluationPeriod !== 'on' ||
-		!settings.EvaluationPeriodStartDate ||
-		!settings.EvaluationPeriodEndDate
-	) {
-		return null;
-	}
-
-	const selected = EVALUATION_PERIOD_INDICATORS.map(
-		({ key, label, choices }) => ({
-			key,
-			label,
-			choice: choices.find(({ value }) => value === settings[key]),
-		})
-	).filter(({ choice }) => choice);
-	if (!selected.length) {
-		return null;
-	}
-
-	const section = doc.createElement('section');
-	section.className = 'gd-evaluation-trends';
-	section.dataset.position =
-		settings[EVALUATION_PERIOD_TREND_POSITION.key] === 'above'
-			? 'above'
-			: 'below';
-	const { tint } = evaluationPeriodColors(settings);
-	section.style.setProperty('--gd-period-tint', tint);
-	const style = doc.createElement('style');
-	style.textContent = `
+const EVALUATION_TRENDS_CSS = `
 		.gd-evaluation-trends { margin: 1rem; padding: .75rem 1rem; background: var(--gd-period-tint); border-radius: 4px; container: gd-period / inline-size; }
 		.gd-evaluation-trends[data-position="above"] { margin: 0; }
 		${PINNED_PLOTLY_MODEBAR_CSS}
@@ -257,6 +211,54 @@ export function createEvaluationPeriodTrends(doc, settings, chartId) {
 			.gd-evaluation-trends .gd-period-readout:hover .gd-period-explanation { visibility: visible; }
 		}
 	`;
+
+function formatPeriodDate(value) {
+	const date = new Date(value + 'T00:00:00Z');
+	return Number.isNaN(date.getTime())
+		? value
+		: new Intl.DateTimeFormat(undefined, {
+				dateStyle: 'medium',
+				timeZone: 'UTC',
+			}).format(date);
+}
+
+export function createEvaluationPeriodTrends(doc, settings, chartId) {
+	if (typeof settings === 'string') {
+		try {
+			settings = Object.fromEntries(JSON.parse(settings));
+		} catch {
+			return null;
+		}
+	}
+	if (
+		settings?.graphType !== 'Plotly line graph (time series)' ||
+		settings.EvaluationPeriod !== 'on' ||
+		!settings.EvaluationPeriodStartDate ||
+		!settings.EvaluationPeriodEndDate
+	) {
+		return null;
+	}
+
+	const selected = EVALUATION_PERIOD_INDICATORS.map(
+		({ key, label, choices }) => ({
+			key,
+			label,
+			choice: choices.find(({ value }) => value === settings[key]),
+		})
+	).filter(({ choice }) => choice);
+	if (!selected.length) {
+		return null;
+	}
+
+	const section = doc.createElement('section');
+	section.className = 'gd-evaluation-trends';
+	section.dataset.position =
+		settings[EVALUATION_PERIOD_TREND_POSITION.key] === 'above'
+			? 'above'
+			: 'below';
+	const { tint } = evaluationPeriodColors(settings);
+	section.style.setProperty('--gd-period-tint', tint);
+	addFigureStyles(doc, 'gd-evaluation-trends-styles', EVALUATION_TRENDS_CSS);
 
 	const heading = doc.createElement('div');
 	heading.id = chartId + '-period-trends';
@@ -365,7 +367,7 @@ export function createEvaluationPeriodTrends(doc, settings, chartId) {
 		readout.append(icon, text, explanation);
 		layout.append(readout);
 	}
-	section.append(style, layout);
+	section.append(layout);
 	enableEvaluationPeriodInfoDismissal(section);
 	return section;
 }

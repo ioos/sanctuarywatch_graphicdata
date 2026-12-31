@@ -921,57 +921,6 @@ class Graphic_Data_Settings_Page {
 		</label>
 		<br>
 		<p>If checked, all Info and Photo links will open in a new tab. Additionally, if checked, links within taglines and figure captions will open by default in a new tab.<br>For the latter, individual links can still be individually selected to open in the same tab. </p>
-		<style>
-			/* Toggle switch styling */
-			.switch {
-				position: relative;
-				display: inline-block;
-				width: 60px;
-				height: 34px;
-			}
-
-			.switch input {
-				opacity: 0;
-				width: 0;
-				height: 0;
-			}
-
-			.slider {
-				position: absolute;
-				cursor: pointer;
-				top: 0;
-				left: 0;
-				right: 0;
-				bottom: 0;
-				background-color: #ccc;
-				transition: .4s;
-				border-radius: 34px;
-			}
-
-			.slider:before {
-				position: absolute;
-				content: "";
-				height: 26px;
-				width: 26px;
-				left: 4px;
-				bottom: 4px;
-				background-color: white;
-				transition: .4s;
-				border-radius: 50%;
-			}
-
-			input:checked + .slider {
-				background-color: #2196F3;
-			}
-
-			input:focus + .slider {
-				box-shadow: 0 0 1px #2196F3;
-			}
-
-			input:checked + .slider:before {
-				transform: translateX(26px);
-			}
-		</style>
 		<?php
 	}
 
@@ -1287,7 +1236,7 @@ class Graphic_Data_Settings_Page {
 			<br>
 			Enter both IDs above, then click below to download, then import this container into your Google Tag Manager instance.
 			<br>
-			<a href="#" id="downloadLink" target="" rel="noopener noreferrer">Download Container File</a>
+			<a href="#" id="downloadLink">Download Container File</a>
 			<br>
 			<a href="https://support.google.com/tagmanager/answer/6106997" target="_blank" rel="noopener noreferrer">Learn how to import a container into Google Tag Manager</a>
 			<br>
@@ -1545,7 +1494,8 @@ class Graphic_Data_Settings_Page {
 		?>
 		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="gd-tutorial-form">
 			<input type="hidden" name="action" value="<?php echo esc_attr( self::TUTORIAL_ACTION ); ?>">
-			<?php wp_nonce_field( self::TUTORIAL_ACTION ); ?>
+			<input type="hidden" name="_wpnonce" value="<?php echo esc_attr( wp_create_nonce( self::TUTORIAL_ACTION ) ); ?>">
+			<?php wp_referer_field(); ?>
 			<?php if ( $present ) : ?>
 				<input type="hidden" name="tutorial_action" value="remove">
 				<p>Removing the tutorial content <strong>permanently deletes</strong> all of it, including any changes you made to it. It also clears the front page introduction, the site-wide footer and the front page code block.</p>
@@ -1555,11 +1505,11 @@ class Graphic_Data_Settings_Page {
 						Yes, permanently delete the tutorial content
 					</label>
 				</p>
-				<?php submit_button( 'Remove Tutorial Content', 'gd-button-danger', 'submit', false ); ?>
+				<?php submit_button( 'Remove Tutorial Content', 'gd-button-danger', 'submit', false, array( 'id' => 'remove-tutorial-content' ) ); ?>
 			<?php else : ?>
 				<input type="hidden" name="tutorial_action" value="install">
 				<p>Installing replaces the front page introduction, the site-wide footer and the front page code block with the tutorial's example text. When you are done with the tutorial, remove it from this tab.</p>
-				<?php submit_button( 'Install Tutorial Content', 'primary', 'submit', false ); ?>
+				<?php submit_button( 'Install Tutorial Content', 'primary', 'submit', false, array( 'id' => 'install-tutorial-content' ) ); ?>
 			<?php endif; ?>
 		</form>
 		<?php
@@ -1676,31 +1626,6 @@ class Graphic_Data_Settings_Page {
 				});
 			});
 		</script>
-		<style>
-			/* Section heading styling */
-			.gd-settings h2 {
-				font-size: 1.3rem;
-				font-weight: 400;
-				text-decoration: underline;
-			}
-			.gd-settings .gd-settings-tabs {
-				margin-bottom: 0;
-			}
-			.gd-settings .gd-settings-panel > h2:first-child {
-				margin-top: 1.5em;
-			}
-			.gd-settings .gd-button-danger {
-				color: #fff;
-				background: #b32d2e;
-				border-color: #b32d2e;
-			}
-			.gd-settings .gd-button-danger:hover,
-			.gd-settings .gd-button-danger:focus {
-				color: #fff;
-				background: #8a2424;
-				border-color: #8a2424;
-			}
-		</style>
 		<?php
 	}
 

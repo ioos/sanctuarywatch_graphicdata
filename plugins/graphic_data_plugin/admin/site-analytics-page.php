@@ -84,7 +84,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 		<section class="gd-panel gd-report" id="gd-<?php echo esc_attr( $graphic_data_section ); ?>" data-section="<?php echo esc_attr( $graphic_data_section ); ?>">
 			<div class="gd-report-heading"><h2><?php echo esc_html( $graphic_data_title ); ?></h2><span class="gd-total"></span></div>
 			<p class="gd-report-note"></p>
-			<div class="gd-chart" aria-label="Daily event counts"></div>
+			<div class="gd-chart" role="group" aria-label="Daily event counts"></div>
 			<h3>Most-used content</h3><div class="gd-bars"></div>
 			<div class="gd-table-wrap"><table class="widefat striped"><caption>Counts for each content and event combination in the selected period. Users overlap between rows and are not additive.</caption><thead><tr><th scope="col">Content</th><th scope="col">Current instance</th><th scope="col">Event</th><th scope="col">Events</th><th scope="col">Users</th></tr></thead><tbody></tbody></table></div>
 			<div class="gd-pagination"><button type="button" class="button gd-prev">Previous</button><span class="gd-page"></span><button type="button" class="button gd-next">Next</button></div>

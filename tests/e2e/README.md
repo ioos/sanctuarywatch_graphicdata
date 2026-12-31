@@ -163,9 +163,8 @@ A test for a bug that isn't fixed yet is written for the correct behavior and ma
 
 `specs/quality/html.spec.ts` checks the HTML of public pages, standalone figures, modals and admin screens with the W3C's validator, and for lowercase, quotes and the space before `/>`, which WordPress asks for too. The validator (`vnu-jar`) runs on your computer. It needs Java 11 or later, and downloads its own into `node_modules` if there is none.
 
-- **"new HTML problems"**: the message gives the mistake, the HTML around it, and the pages and lines. Correct the plugin or theme.
+- **"HTML problems"**: the message gives the mistake, the HTML around it, and the pages and lines. Correct the plugin or theme.
 - **A name such as `modal-render.js:179 in <div>, text 3`** is HTML that a script writes with `innerHTML` and the like: the file and line that wrote it, and the element it was written to. Browsers repair such text at once, so `fixtures/written-html.ts` records it on its way. Only code that runs during the test is seen, and not what Leaflet or Tabulator write for us, such as the text of a map's popups. In a block, the line is that of its built file.
-- **"known HTML problems that are solved"**: you corrected one of the known mistakes. Take it out of the list at the top of the spec.
 - `html-problems.json`, attached to each test in the report, has everything that was found, known or not.
 - After a wrongly placed element, the validator says nothing about what is inside it ("Suppressing further errors from this subtree"). Correcting one mistake can therefore bring up others.
 - `vnu-jar` stays at 26.5.2 on purpose: later versions need Java 17, but don't check for it.

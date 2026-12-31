@@ -324,11 +324,11 @@ class Graphic_Data_Figure {
 
 			// Instances dropdown.
 			$function_utilities = new Graphic_Data_Utility();
-			$function_utilities->create_instance_dropdown_filter( 'figure_instance' );
+			$function_utilities->create_instance_dropdown_filter( 'figure_instance', 'figure_instance_filter' );
 
 			global $wpdb;
 			// Scene dropdown.
-			echo '<select name="figure_scene" id="figure_scene">';
+			echo '<select name="figure_scene" id="figure_scene_filter">';
 			echo '<option value="">All Scenes</option>';
 
 			// If we have an instance selected (either from URL or stored value).

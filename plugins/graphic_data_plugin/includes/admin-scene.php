@@ -585,7 +585,7 @@ class Graphic_Data_Scene {
 		if ( 'scene_infographic' === $column ) {
 				$scene_infographic = get_post_meta( $post_id, 'scene_infographic', true );
 			if ( ! empty( $scene_infographic ) ) {
-					echo '<img src="' . esc_url( $scene_infographic ) . '" style="max-width:100px; max-height:100px;" /><br>';
+					echo '<img src="' . esc_url( $scene_infographic ) . '" alt="' . esc_attr( 'Infographic of ' . get_the_title( $post_id ) ) . '" style="max-width:100px; max-height:100px;" /><br>';
 			}
 		}
 
@@ -930,7 +930,7 @@ class Graphic_Data_Scene {
 				'title'       => 'Scene Hover Text Color',
 				'description' => 'What should the hover text color be?',
 				'picker'      => 'html5',
-				'default'     => '#000',
+				'default'     => '#000000',
 				'sanitize'    => 'sanitize_hex_color',
 			),
 			array(

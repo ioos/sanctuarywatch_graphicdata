@@ -10,6 +10,11 @@ if ( ! class_exists( 'Exopite_Simple_Options_Framework_Field_image' ) ) {
 
 	class Exopite_Simple_Options_Framework_Field_image extends Exopite_Simple_Options_Framework_Fields {
 
+		/**
+		 * An empty picture, as an image can't be without an address.
+		 */
+		const NO_IMAGE = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+
 		public function __construct( $field, $value = '', $unique = '', $config = array() ) {
 			parent::__construct( $field, $value, $unique, $config );
 		}
@@ -81,12 +86,17 @@ if ( ! class_exists( 'Exopite_Simple_Options_Framework_Field_image' ) ) {
 			if ( ! empty( $value ) ) {
 
 				$attachment = wp_get_attachment_image_src( $this->get_attachment_id( $value ), 'thumbnail' );
-				$preview    = $attachment[0];
+				if ( $attachment ) {
+					$preview = $attachment[0];
+				} elseif ( attachment_url_to_postid( '/' === $value[0] ? get_site_url() . $value : $value ) ) {
+					// No thumbnail, such as of an SVG: show the picture itself, if it is in the Media Library.
+					$preview = $value;
+				}
 			}
 
 			echo '<div class="exopite-sof-media exopite-sof-image ' . $classes . '" ' . $this->element_attributes() . '>';
 			echo '<div class="exopite-sof-image-preview' . $hidden . '">';
-			echo '<div class="exopite-sof-image-inner"><i class="fa fa-times exopite-sof-image-remove"></i><img src="' . esc_url( (string) $preview ) . '" alt="preview" /></div>';
+			echo '<div class="exopite-sof-image-inner"><i class="fa fa-times exopite-sof-image-remove"></i><img src="' . ( $preview ? esc_url( $preview ) : self::NO_IMAGE ) . '" alt="preview" /></div>';
 			echo '</div>';
 
 			echo '<input type="text" name="' . $this->element_name() . '" value="' . esc_attr( $this->element_value() ) . '">';

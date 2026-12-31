@@ -453,7 +453,7 @@ class Graphic_Data_Instance {
 		if ( 'tile' === $column ) {
 			$instance_tile = get_post_meta( $post_id, 'instance_tile', true );
 			if ( ! empty( $instance_tile ) ) {
-					echo '<img src="' . esc_url( $instance_tile ) . '" style="max-width:100px; max-height:100px;" /><br>';
+					echo '<img src="' . esc_url( $instance_tile ) . '" alt="' . esc_attr( 'Tile of ' . get_the_title( $post_id ) ) . '" style="max-width:100px; max-height:100px;" /><br>';
 			}
 		}
 

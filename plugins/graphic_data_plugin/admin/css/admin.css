@@ -380,3 +380,125 @@
     margin-top: 0;
     color: #23282d;
 }
+
+/* The titles of fields in the edit forms */
+.exopite-sof-title {
+	font-size: 15px;
+	font-weight: 500;
+	line-height: 1.2;
+}
+
+.exopite-sof-title > h3 {
+	margin: 0;
+	font: inherit;
+}
+
+.gd-required-fields {
+	margin-bottom: 8px;
+	font-size: 15px;
+	font-weight: 500;
+	line-height: 1.2;
+}
+
+/* The information below the upload field of a figure */
+.custom-div {
+	color: #aaa;
+	font-size: 13px;
+	text-align: left;
+}
+
+/* The order of a page only matters if it is in the navigation bar */
+#graphic-data-page-instance-fields .graphic-data-order-row {
+	display: none;
+}
+
+#graphic-data-page-instance-fields:has([name="graphic_data_page_instance_in_navbar"]:checked) .graphic-data-order-row {
+	display: block;
+}
+
+.graphic-data-site-checker h2 {
+	font-size: 28px;
+}
+
+.graphic-data-site-checker h3 {
+	margin: 0 0 8px;
+	font-size: 15px;
+	font-weight: 500;
+}
+
+/* The Settings page */
+.gd-settings .switch {
+	position: relative;
+	display: inline-block;
+	width: 60px;
+	height: 34px;
+}
+
+.gd-settings .switch input {
+	opacity: 0;
+	width: 0;
+	height: 0;
+}
+
+.gd-settings .slider {
+	position: absolute;
+	cursor: pointer;
+	top: 0;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	background-color: #ccc;
+	transition: 0.4s;
+	border-radius: 34px;
+}
+
+.gd-settings .slider::before {
+	position: absolute;
+	content: "";
+	height: 26px;
+	width: 26px;
+	left: 4px;
+	bottom: 4px;
+	background-color: #fff;
+	transition: 0.4s;
+	border-radius: 50%;
+}
+
+.gd-settings input:checked + .slider {
+	background-color: #2196f3;
+}
+
+.gd-settings input:focus + .slider {
+	box-shadow: 0 0 1px #2196f3;
+}
+
+.gd-settings input:checked + .slider::before {
+	transform: translateX(26px);
+}
+
+.gd-settings h2 {
+	font-size: 1.3rem;
+	font-weight: 400;
+	text-decoration: underline;
+}
+
+.gd-settings .gd-settings-tabs {
+	margin-bottom: 0;
+}
+
+.gd-settings .gd-settings-panel > h2:first-child {
+	margin-top: 1.5em;
+}
+
+.gd-settings .gd-button-danger {
+	color: #fff;
+	background: #b32d2e;
+	border-color: #b32d2e;
+}
+
+.gd-settings .gd-button-danger:hover,
+.gd-settings .gd-button-danger:focus {
+	color: #fff;
+	background: #8a2424;
+	border-color: #8a2424;
+}

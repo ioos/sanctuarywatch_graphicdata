@@ -35,7 +35,7 @@ class Graphic_Data_Export_Figures {
 
 			echo '<select id="location" name="location">'; // Opening the <select> tag.
 			foreach ( $locations as $key => $value ) {
-				echo '<option value="' . esc_attr( $key ) . '">' . esc_html( $value ) . '</option>'; // Dynamically generating options.
+				echo '<option value="' . esc_attr( $key ) . '">' . ( '' === $value ? '&nbsp;' : esc_html( $value ) ) . '</option>'; // An option has to have text.
 			}
 			echo '</select>'; // Closing the <select> tag.
 			?>

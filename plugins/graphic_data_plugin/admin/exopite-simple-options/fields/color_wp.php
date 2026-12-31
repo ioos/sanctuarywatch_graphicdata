@@ -31,7 +31,7 @@ if ( ! class_exists( 'Exopite_Simple_Options_Framework_Field_color_wp' ) ) {
 				echo 'data-alpha="true" ';
 			}
 			echo 'name="' . $this->element_name() . '" value="' . esc_attr( $this->element_value() ) . '"';
-			echo $this->element_attributes() . '/>';
+			echo $this->element_attributes() . ' />';
 
 		}
 

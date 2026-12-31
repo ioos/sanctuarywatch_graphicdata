@@ -24,6 +24,18 @@
 
 defined( 'ABSPATH' ) || exit;
 
+// Styles in the code block belong in the head of the page.
+$graphic_data_options = get_option( 'graphic_data_settings' );
+$graphic_data_code_block = $graphic_data_options['front_page_code_block'] ?? '';
+$graphic_data_code_block = graphic_data_split_styles( is_string( $graphic_data_code_block ) ? $graphic_data_code_block : '' );
+add_action(
+	'wp_head',
+	function () use ( $graphic_data_code_block ) {
+		echo $graphic_data_code_block['styles']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- code that an administrator entered for this page.
+	},
+	100
+);
+
 get_header();
 
 $graphic_data_args = array(
@@ -89,13 +101,11 @@ if ( $graphic_data_instances_query->have_posts() ) {
 	?>
 </div> 
 
-<div id="code-block" style="padding:0 ; margin 0" class="container-fluid-index code-container">
+<div id="code-block" style="padding: 0; margin: 0" class="container-fluid-index code-container">
 	<?php
-	$graphic_data_options = get_option( 'graphic_data_settings' );
-	$graphic_data_code_block_value = isset( $graphic_data_options['front_page_code_block'] ) ? $graphic_data_options['front_page_code_block'] : '';
-	if ( '' !== trim( $graphic_data_code_block_value ) ) {
+	if ( '' !== trim( $graphic_data_code_block['html'] ) ) {
 		echo '<div id="front-page-code-block">';
-		echo $graphic_data_code_block_value; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		echo $graphic_data_code_block['html']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		echo '</div>';
 	}
 	?>
@@ -120,8 +130,8 @@ if ( ! is_wp_error( $graphic_data_terms ) ) {
 	);
 }
 
-if ( empty( $graphic_data_terms ) || is_wp_error( $graphic_data_terms ) ) {
-	return; // No terms found or an error occurred.
+if ( is_wp_error( $graphic_data_terms ) ) {
+	$graphic_data_terms = array();
 }
 
 // Prepare an array with instance_order.
@@ -265,6 +275,4 @@ foreach ( $graphic_data_terms_array as $graphic_data_term ) {
 
 </div>
 <?php
- get_footer();
-?>
-</body>
+get_footer();

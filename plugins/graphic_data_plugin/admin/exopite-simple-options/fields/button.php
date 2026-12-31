@@ -41,7 +41,7 @@ if ( ! class_exists( 'Exopite_Simple_Options_Framework_Field_button' ) ) {
             }
             echo ' target="' . $this->field['options']['target'] . '"';
             echo ' class="' . $this->field['options']['btn-class'] . ' ' . $classes . '"';
-            echo $this->element_attributes() . '/>' . $this->field['options']['value'] . '</a>';
+            echo $this->element_attributes() . '>' . $this->field['options']['value'] . '</a>';
             echo $this->element_after();
 
 		}

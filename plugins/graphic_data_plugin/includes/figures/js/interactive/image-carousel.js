@@ -1,3 +1,4 @@
+import { addFigureStyles } from '../figure-styles.js';
 import { sanitizeCarouselCaption } from './carousel-caption.js';
 /** Shared carousel specification and renderer. No import map is required by exports. */
 export const CAROUSEL_TYPE = 'Image Carousel';
@@ -88,6 +89,31 @@ export function buildCarouselSpec(argumentsValue) {
 	};
 }
 
+const CAROUSEL_CSS = `
+	.gd-carousel{width:100%;min-width:0}.gd-carousel *{box-sizing:border-box}.gd-carousel [hidden]{display:none!important}
+	.gd-carousel .gd-controls{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;margin:10px 0}
+	.gd-carousel button{min-width:36px;min-height:36px;border:1px solid #888;border-radius:6px;background:#fff;color:#222;cursor:pointer}
+	.gd-carousel button:focus-visible{outline:3px solid #1675b6;outline-offset:2px}
+	.gd-carousel button[aria-current=true]{background:#234b68;color:white}
+	.gd-carousel .gd-stage{position:relative;aspect-ratio:16/9;width:100%;background:#111;overflow:hidden;border-radius:10px}
+	.gd-carousel .gd-slide{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity var(--gd-fade,1000ms) ease-in-out}
+	.gd-carousel .gd-slide[aria-hidden=false]{opacity:1;z-index:2;pointer-events:auto}
+	.gd-carousel .gd-slide img{width:100%;height:100%;object-fit:contain;display:block}
+	.gd-carousel .gd-text{position:absolute;max-width:calc(100% - 20px);max-height:45%;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:rgba(0,0,0,.88);color:white;padding:8px 12px;border-radius:6px;font-size:clamp(12px,2vw,16px)}
+	.gd-carousel .gd-caption{margin:2% 1.5% 1.5%;text-align:left;overflow-wrap:anywhere;line-height:1.5}
+	.gd-carousel .gd-caption[data-format=text]{white-space:pre-wrap}
+	.gd-carousel .gd-caption > :first-child{margin-top:0}
+	.gd-carousel .gd-caption > :last-child{margin-bottom:0}
+	.gd-carousel .gd-status{text-align:center;font-size:14px;margin:6px 0}
+	.gd-carousel .gd-text[data-position^="top-"]{top:10px}
+	.gd-carousel .gd-text[data-position^="bottom-"]{bottom:10px}
+	.gd-carousel .gd-text[data-position$="-right"]{right:10px}
+	.gd-carousel .gd-text[data-position$="-left"]{left:10px}
+	.gd-carousel .gd-text[data-position$="-center"]{left:50%;transform:translateX(-50%);width:max-content}
+
+	@media(prefers-reduced-motion:reduce){.gd-carousel .gd-slide{transition:none}}
+	`;
+
 /**
  * Mount independent instances, including when Gutenberg moves them between documents.
  * @param {*}      target
@@ -116,32 +142,7 @@ export async function mountImageCarousel(
 	root.className = 'gd-carousel';
 	root.setAttribute('aria-label', label || 'Image carousel');
 	root.setAttribute('aria-roledescription', 'carousel');
-	const style = doc.createElement('style');
-	style.textContent = `
-	.gd-carousel{width:100%;min-width:0}.gd-carousel *{box-sizing:border-box}.gd-carousel [hidden]{display:none!important}
-	.gd-carousel .gd-controls{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;margin:10px 0}
-	.gd-carousel button{min-width:36px;min-height:36px;border:1px solid #888;border-radius:6px;background:#fff;color:#222;cursor:pointer}
-	.gd-carousel button:focus-visible{outline:3px solid #1675b6;outline-offset:2px}
-	.gd-carousel button[aria-current=true]{background:#234b68;color:white}
-	.gd-carousel .gd-stage{position:relative;aspect-ratio:16/9;width:100%;background:#111;overflow:hidden;border-radius:10px}
-	.gd-carousel .gd-slide{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity var(--gd-fade,1000ms) ease-in-out}
-	.gd-carousel .gd-slide[aria-hidden=false]{opacity:1;z-index:2;pointer-events:auto}
-	.gd-carousel .gd-slide img{width:100%;height:100%;object-fit:contain;display:block}
-	.gd-carousel .gd-text{position:absolute;max-width:calc(100% - 20px);max-height:45%;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:rgba(0,0,0,.88);color:white;padding:8px 12px;border-radius:6px;font-size:clamp(12px,2vw,16px)}
-	.gd-carousel .gd-caption{margin:2% 1.5% 1.5%;text-align:left;overflow-wrap:anywhere;line-height:1.5}
-	.gd-carousel .gd-caption[data-format=text]{white-space:pre-wrap}
-	.gd-carousel .gd-caption > :first-child{margin-top:0}
-	.gd-carousel .gd-caption > :last-child{margin-bottom:0}
-	.gd-carousel .gd-status{text-align:center;font-size:14px;margin:6px 0}
-	.gd-carousel .gd-text[data-position^="top-"]{top:10px}
-	.gd-carousel .gd-text[data-position^="bottom-"]{bottom:10px}
-	.gd-carousel .gd-text[data-position$="-right"]{right:10px}
-	.gd-carousel .gd-text[data-position$="-left"]{left:10px}
-	.gd-carousel .gd-text[data-position$="-center"]{left:50%;transform:translateX(-50%);width:max-content}
-
-	@media(prefers-reduced-motion:reduce){.gd-carousel .gd-slide{transition:none}}
-	`;
-	root.append(style);
+	addFigureStyles(doc, 'gd-carousel-styles', CAROUSEL_CSS);
 	const controls = doc.createElement('div');
 	controls.className = 'gd-controls';
 	root.append(controls);

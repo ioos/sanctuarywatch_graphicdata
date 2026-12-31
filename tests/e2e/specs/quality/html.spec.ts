@@ -1,5 +1,5 @@
 import { devices, type Page, type TestInfo } from '@playwright/test';
-import { checkHtml, type HtmlDocument, type HtmlProblem } from '../../fixtures/html-checker';
+import { checkHtml, type HtmlDocument } from '../../fixtures/html-checker';
 import { standalonePages } from '../../fixtures/figure-form';
 import { pageWith } from '../../fixtures/page-with';
 import { MODAL_ICONS, ScenePage, settle, type Layout, type ModalIcon } from '../../fixtures/scene-page';
@@ -11,75 +11,27 @@ import { recordWrittenHtml } from '../../fixtures/written-html';
  * theme make: public pages, standalone figures, modals and admin screens. What
  * is checked, and how, is in fixtures/html-checker.ts.
  *
- * Every problem is attached to the test. Those not in the lists below fail it,
- * and so does one that is in a list but wasn't found: then it is solved, and has
- * to be taken out of the list. The lists are the state of 24 Dec 2026; the
- * numbers are those of TEST-PLAN.md, section 2.2.
+ * Every problem is attached to the test, and fails it: the last of those known
+ * were solved on 30 Dec 2026 (B60 to B66).
  *
  * GD_FULL=1 checks every edit screen and standalone page, not one of each kind.
  */
-type Known = { bug: string; message: RegExp; at: RegExp };
-
-const HEADER: Known[] = [
-    { bug: 'B60', message: /^Element “div” not allowed as child of element “span”/, at: /site-name-logo-header/ },
-];
-const PUBLIC: Known[] = [
-    ...HEADER,
-    { bug: 'B61', message: /^CSS: “margin”: Parse Error/, at: /id="code-block" style="padding:0 ; margin 0"/ },
-    { bug: 'B61', message: /^Stray end tag “body”/, at: /<\/html><\/body>/ },
-    { bug: 'B63', message: /^Element “style” not allowed as child of element “div”/, at: /<style>/ }, // The front page.
-    { bug: 'B63', message: /^Element “style” not allowed as child of element “body”/, at: /<style>/ }, // About.
-];
-const STANDALONE: Known[] = [];
-const SCENE: Known[] = [
-    { bug: 'B63', message: /^Element “style” not allowed as child of element “section”/, at: /<style>/ }, // Sliders and galleries.
-];
-/** What scripts write, before the browser repairs it. */
-const WRITTEN: Known[] = [];
-const FORMS: Known[] = [
-    { bug: 'B63', message: /^Element “style” not allowed as child of element “div”/, at: /<style>/ }, // The upload field.
-    { bug: 'B65', message: /^Element “p” not allowed as child of element “h4”/, at: /exopite-sof-description/ },
-    { bug: 'B65', message: /^The heading “h4” .* skipping 1 heading level/, at: /exopite-sof-title/ },
-    { bug: 'B65', message: /^Self-closing syntax \(“\/>”\) used on a non-void HTML element/, at: /<a [^>]*exopite-sof-btn/ },
-    { bug: 'B65', message: /^Bad value “” for attribute “src” on element “img”/, at: /alt="preview"/ },
-    { bug: 'B65', message: /^Element “option” without attribute “label” must not be empty/, at: /<\/option>/ },
-    { bug: 'B65', message: /^There is no space before the slash of "(input|a)"/, at: /./ },
-    { bug: 'B65', message: /^Bad character “=” after “<”/, at: /<= 5MB/ },
-    { bug: 'B65', message: /^Bad value “#000” for attribute “value” on element “input”/, at: /scene_hover_text_color/ },
-    { bug: 'B65', message: /^Duplicate ID “graphic_data_page_instance”/, at: /<select/ },
-    { bug: 'B65', message: /^The first child “option” element of a “select” element with a “required” attribute/, at: /value="none"/ },
-];
-const SCREENS: Known[] = [
-    { bug: 'B63', message: /^Element “style” not allowed as child of element “(div|td)”/, at: /<style>/ }, // Settings.
-    { bug: 'B66', message: /^An “img” element must have an “alt” attribute/, at: /max-width:100px/ },
-    { bug: 'B66', message: /^Duplicate ID “(modal_scene|figure_instance|figure_scene)”/, at: /<th / },
-    { bug: 'B66', message: /^Duplicate ID “(instance_type_nonce|submit|_wpnonce)”/, at: /<input/ },
-    { bug: 'B66', message: /^Bad value “” for attribute “action” on element “form”/, at: /<form/ },
-    { bug: 'B66', message: /^Bad value “” for attribute “target” on element “a”/, at: /downloadLink/ },
-    { bug: 'B66', message: /^No “p” element in scope but a “p” end tag seen/, at: /<\/ol><\/p>/ },
-    { bug: 'B66', message: /^Element “option” without attribute “label” must not be empty/, at: /<\/option>/ },
-    { bug: 'B66', message: /^The “aria-label” attribute must not be specified on any “div”/, at: /class="gd-chart"/ },
-    { bug: 'B66', message: /^The heading “h3” .* skipping 1 heading level/, at: /<h3>Conten/ },
-];
 /**
  * Mistakes of WordPress itself: quick edits in its lists and, in version 7.2, what the login page
  * loads ahead, the Add Media button and the styles of blocks. New versions can bring more.
  */
 const OF_WORDPRESS = /class="colspanchange"|<link rel='prefetch' href='[^']*\/wp-(includes|admin)\/|aria-controls="wp-media-modal"|<style id="global-styles-inline-css"/;
 
-async function check(documents: HtmlDocument[], known: Known[], testInfo: TestInfo): Promise<void> {
+async function check(documents: HtmlDocument[], testInfo: TestInfo): Promise<void> {
     const found = await checkHtml(documents, testInfo);
-    const matches = (problem: HtmlProblem) => ({ message, at }: Known) => message.test(problem.message) && at.test(problem.extract);
     const all = [...found].flatMap(([name, problems]) => problems.filter(({ extract }) => !OF_WORDPRESS.test(extract)).map((problem) => ({ on: name, ...problem })));
-    const fresh = all.filter((problem) => !known.some(matches(problem)));
     // The same mistake on ten pages is one line.
     const lines = new Map<string, string[]>();
-    for (const { on, line, message, extract } of fresh) {
+    for (const { on, line, message, extract } of all) {
         const key = `${message}\n    ${extract}`;
         lines.set(key, [...(lines.get(key) ?? []), `${on}, line ${line}`]);
     }
-    expect.soft([...lines].map(([problem, where]) => `${problem}\n    ${where.slice(0, 3).join('; ')}${where.length > 3 ? ` and ${where.length - 3} more` : ''}`), 'new HTML problems').toEqual([]);
-    expect.soft(known.filter((entry) => !all.some((problem) => matches(problem)(entry))).map(({ bug, message, at }) => `${bug}: ${message} at ${at}`), 'known HTML problems that are solved: take them out of the list').toEqual([]);
+    expect.soft([...lines].map(([problem, where]) => `${problem}\n    ${where.slice(0, 3).join('; ')}${where.length > 3 ? ` and ${where.length - 3} more` : ''}`), 'HTML problems').toEqual([]);
 }
 
 /** The HTML as the server sends it, before a browser repairs it. */
@@ -101,7 +53,7 @@ test('public pages', async ({ visitorPage: page, php, tutorial }, testInfo) => {
     const documents = await Promise.all(['/', '/?s=alien', '/?s=nothingmatchesthis', '/no-such-page/', '/wp-login.php', ...urls].map((url) => sent(page, url)));
     documents.push(await sent(page, await pageWith(php, blocks.join('')), 'a page with the four blocks'));
     for (const name of ['figure', 'scene', 'modal', 'instance']) expect(documents.at(-1)!.html).toContain(`wp-block-create-block-graphic-data-insert-${name}`);
-    await check(documents, PUBLIC, testInfo);
+    await check(documents, testInfo);
 });
 
 test('standalone pages of figures', async ({ visitorPage: page, php }, testInfo) => {
@@ -115,7 +67,7 @@ test('standalone pages of figures', async ({ visitorPage: page, php }, testInfo)
     expect(ids.length).toBeGreaterThanOrEqual(19);
     const documents: HtmlDocument[] = [];
     for (const url of ids.flatMap((id) => Object.values(standalonePages(id)))) documents.push(await sent(page, url));
-    await check(documents, STANDALONE, testInfo);
+    await check(documents, testInfo);
 });
 
 /**
@@ -138,7 +90,7 @@ test('a scene and its open modals', async ({ scene, tutorial }, testInfo) => {
         documents.push({ name: `the modal ${icon}`, html, only: { from: /<div[^>]*id="myModal"/, to: /<footer/ } });
         await scene.close();
     }
-    await check(documents, SCENE, testInfo);
+    await check(documents, testInfo);
 });
 
 /**
@@ -167,7 +119,7 @@ for (const layout of ['desktop', 'phone'] satisfies Layout[]) {
             }
             const documents = written();
             for (const script of ['scene-render', 'scene-shared', 'modal-render', 'figure-render']) expect(documents.map(({ name }) => name).join('\n')).toContain(`/${script}.js:`);
-            await check(documents, WRITTEN, testInfo);
+            await check(documents, testInfo);
         });
     });
 }
@@ -192,10 +144,8 @@ test('what scripts write in blocks and on the pages of figures', async ({ visito
     await settle(page);
     const documents = written();
     for (const block of ['figure', 'modal', 'scene']) expect(documents.map(({ name }) => name).join('\n')).toContain(`/insert-${block}/build/`);
-    await check(documents, WRITTEN, testInfo);
+    await check(documents, testInfo);
 });
-
-const UPLOAD_FORM = /<form (id="custom-file-upload"[^>]*)>([\s\S]*?)<\/form>/;
 
 test('edit screens', async ({ adminPage: page, php }, testInfo) => {
     test.slow();
@@ -214,21 +164,12 @@ test('edit screens', async ({ adminPage: page, php }, testInfo) => {
         const { name, html } = await sent(page, url);
         documents.push({
             name,
-            // The validator stops at the form within the form, which has its own test below.
-            html: html.replace(UPLOAD_FORM, '<div $1>$2</div>').replace('<div id="custom-file-upload" enctype="multipart/form-data">', '<div id="custom-file-upload">'),
+            html,
             // The rest of the screen is WordPress's.
             only: { from: /<div id="graphic_data_(plugin|page_instance)" class="postbox/, to: /<div id="(wpfooter|poststuff)"/ },
         });
     }
-    await check(documents, FORMS, testInfo);
-});
-
-test('the upload field of a figure is not a form within a form', async ({ adminPage: page, tutorial }, testInfo) => {
-    const { html } = await sent(page, (await tutorial('figure', 65)).editUrl);
-    const problems = [...(await checkHtml([{ name: 'figure', html }], testInfo)).values()].flat();
-    expect(problems.length).toBeGreaterThan(0);
-    test.fail(true, 'B65: the browser ignores the inner form, and the validator stops there');
-    expect(problems.filter(({ message }) => /Nested forms are not allowed|Cannot recover/.test(message))).toEqual([]);
+    await check(documents, testInfo);
 });
 
 test('lists and other admin screens', async ({ adminPage: page }, testInfo) => {
@@ -236,7 +177,7 @@ test('lists and other admin screens', async ({ adminPage: page }, testInfo) => {
     const ours = [...new Set(links)].filter((href) => /^edit\.php\?post_type=(instance|scene|modal|figure|about)$/.test(href) || /page=(graphic-data|manage-instance-types|create-svg)/.test(href));
     expect(ours.length).toBeGreaterThanOrEqual(5 + 9);
     const documents = await Promise.all(ours.map((href) => sent(page, `/wp-admin/${href}`)));
-    await check(documents.map((document) => ({ ...document, only: { from: /<div class="wrap\b/, to: /<div id="wpfooter"/ } })), SCREENS, testInfo);
+    await check(documents.map((document) => ({ ...document, only: { from: /<div class="wrap\b/, to: /<div id="wpfooter"/ } })), testInfo);
 });
 
 /** A checker that finds nothing looks the same as pages without mistakes. */

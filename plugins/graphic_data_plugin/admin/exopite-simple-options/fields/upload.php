@@ -58,18 +58,10 @@ if ( ! class_exists( 'Exopite_Simple_Options_Framework_Field_upload' ) ) {
 			error_log('$file_label UPLOAD ' . $file_label );
 
 
-			// Style for the .custom-div where the light grey text is located. 
-			echo '<style>
-			.custom-div {
-				color: #aaa; /* Light grey text */
-				font-size: 13px; /* Text size */
-				text-align: left; /* Left justified */
-			}
-			</style>';
-
 			?>
 			<!-- Custom form elements for the file select, upload, and -->
-			<form id="custom-file-upload" enctype="multipart/form-data">
+			<?php // Not a form: it is within the form of the edit screen. ?>
+			<div id="custom-file-upload">
 				<input type="hidden" id="existing-file-name" value="<?php echo esc_attr(basename($existing_file)); ?>">
 				<input type="hidden" name="post_id" value="<?php echo get_the_ID(); ?>">
 
@@ -86,7 +78,7 @@ if ( ! class_exists( 'Exopite_Simple_Options_Framework_Field_upload' ) ) {
 				<?php if ($existing_file): ?>
 					<button type="button" id="delete-btn">Delete File</button>
 				<?php endif; ?>
-			</form>
+			</div>
 
 			<div class="custom-div">
 				<?php
@@ -104,7 +96,7 @@ if ( ! class_exists( 'Exopite_Simple_Options_Framework_Field_upload' ) ) {
 				//echo esc_attr__( 'Allowed file types: ', 'exopite-sof' ) . '.csv, .json, .geojson'  . '<br>';
 				echo esc_attr__( 'Allowed file types: ', 'exopite-sof' ) . '.csv, .json (charts and tables), .geojson (maps)'  . '<br>';
 				echo esc_attr__( 'Maximum Allowed File Size: ', 'exopite-sof' ) . '300MB'  . '<br>';
-				echo esc_attr__( 'Recommended File Size: ', 'exopite-sof' ) . '<= 5MB'  . '<br><br>';
+				echo esc_attr__( 'Recommended File Size: ', 'exopite-sof' ) . '&lt;= 5MB'  . '<br><br>';
 
 				// Output links to example files
 				// Define the folder path inside wp-content

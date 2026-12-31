@@ -103,7 +103,7 @@ The quality of the HTML is checked too, but in the [Tests](#tests) workflow: PHP
 | **Stylelint Analysis** | Stylelint | CSS files, against WordPress's coding standards | `stylelint-baseline.json` |
 | **PHPStan & PHPCS Analysis** | PHPStan | Mistakes and wrong types in PHP, at level 9, the strictest | `phpstan-baseline.neon` |
 | | PHPCS | PHP against WordPress's coding standards: layout, comments, names and security | `phpcs-baseline.json` |
-| **Playwright**, in the [Tests](#tests) workflow | HTML | The HTML of public pages, modals, standalone figures and admin screens. It has to be valid by the [W3C's validator](https://validator.w3.org/nu/), and follow [WordPress's coding standards for HTML](https://developer.wordpress.org/coding-standards/wordpress-coding-standards/html/), except for indentation. See [HTML](#html) | In the test itself, `tests/e2e/specs/quality/html.spec.ts` |
+| **Playwright**, in the [Tests](#tests) workflow | HTML | The HTML of public pages, modals, standalone figures and admin screens. It has to be valid by the [W3C's validator](https://validator.w3.org/nu/), and follow [WordPress's coding standards for HTML](https://developer.wordpress.org/coding-standards/wordpress-coding-standards/html/), except for indentation. See [HTML](#html) | None are allowed |
 
 The six checks of this workflow look only at `plugins/graphic_data_plugin/` and `themes/graphic_data_theme/`. They skip what isn't written by hand here: `node_modules/`, `vendor/`, the `build/` folders, minified files and the bundled `admin/exopite-simple-options/`.
 
@@ -336,7 +336,7 @@ This passes the HTML check:
 
 The HTML is checked as the server sends it and as scripts write it, before the browser repairs it. That is why a page can look right and still fail. Indentation isn't checked, and neither are mistakes of WordPress itself.
 
-As with the other checks, known errors are allowed. They are in lists at the top of the test, each with the number of its bug. If you correct one, the test fails until you take it out of the list. [What it opens]({{ '/developers/playwright-tests/#standards' | relative_url }}) is on the page about the Playwright tests.
+Unlike in the other checks, there are no known errors that are allowed: any mistake fails the test. [What it opens]({{ '/developers/playwright-tests/#standards' | relative_url }}) is on the page about the Playwright tests.
 
 ### If a rule is wrong for your case
 

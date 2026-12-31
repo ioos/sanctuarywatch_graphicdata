@@ -103,12 +103,12 @@ test.describe('Scene admin: orphan icon color visibility', () => {
 });
 
 test.describe('Scene admin: red asterisk decoration (utility.js redText)', () => {
-    // redText() in utility.js finds every <h4 class="exopite-sof-title">,
+    // redText() in utility.js finds the <h3> in every .exopite-sof-title,
     // checks whether the first text node ends with an asterisk, and if so
     // replaces that text node with a <span style="color: red">.
     //
-    // Earlier version of this test queried the <h4> itself and got the
-    // <h4>'s computed color (the default near-black). The red styling is
+    // Earlier version of this test queried the heading itself and got its
+    // computed color (the default near-black). The red styling is
     // on the inner <span> only.
 
     test('inline spans inside asterisked titles are colored red', async ({ adminPage }) => {

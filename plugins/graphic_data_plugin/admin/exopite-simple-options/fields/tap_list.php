@@ -38,7 +38,7 @@ if ( ! class_exists( 'Exopite_Simple_Options_Framework_Field_tap_list' ) ) {
 					switch ( $input_type ) {
 						case 'radio':
 							echo '<label class="radio-button">';
-							echo '<input type="' . $input_type . '" name="' . $this->element_name( $input_attr ) . '" class="radio-button__input" id="' . $this->field['id'] . '-' . sanitize_title( $value ) . '" value="' . $key . '"' . $this->element_attributes( $key ) . $this->checked( $this->element_value(), $key ) . '/>';
+							echo '<input type="' . $input_type . '" name="' . $this->element_name( $input_attr ) . '" class="radio-button__input" id="' . $this->field['id'] . '-' . sanitize_title( $value ) . '" value="' . $key . '"' . $this->element_attributes( $key ) . $this->checked( $this->element_value(), $key ) . ' />';
 							echo '<div class="radio-button__checkmark"></div>';
 							echo '</label>';
 							break;

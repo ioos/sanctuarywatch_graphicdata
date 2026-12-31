@@ -59,6 +59,51 @@ test.describe('two posts in two tabs', () => {
     });
 });
 
+test.describe('fields', () => {
+    for (const type of ['instance', 'scene', 'modal', 'figure', 'about'] as const) {
+        test(`${type}: the titles in the form are headings, without their descriptions (B65)`, async ({ adminPage: page, php }) => {
+            await page.goto(await php(`return get_edit_post_link(get_posts(array('post_type' => '${type}', 'numberposts' => 1))[0], 'raw');`));
+            const titles = page.locator('.exopite-sof-title');
+            expect(await titles.count()).toBeGreaterThan(3);
+            const wrong = await titles.evaluateAll((all) => all.filter((title) => title.matches('h1, h2, h3, h4, h5, h6') || title.querySelectorAll('h3').length !== 1 || title.querySelector('h3 p')).map((title) => title.outerHTML));
+            expect(wrong).toEqual([]);
+            // Titles of required fields are still red.
+            if (type !== 'about') await expect(titles.locator('h3 > span').filter({ hasText: /\*$/ }).first()).toHaveCSS('color', 'rgb(255, 0, 0)');
+        });
+    }
+
+    test('an infographic is shown in the form, and there is no broken picture without one (B65)', async ({ adminPage: page, php, tutorial }) => {
+        const scene = await tutorial('scene', 10);
+        await keepPost(php, scene.id);
+        const preview = page.locator('.exopite-sof-field-image').filter({ has: page.locator('[name="scene_infographic"]') }).locator('img');
+        const width = () => preview.evaluate((img: HTMLImageElement) => (img.complete ? img.naturalWidth : 0));
+        try {
+            await page.goto(scene.editUrl);
+            await expect(preview).toHaveAttribute('src', /\.svg$/);
+            await expect.poll(width).toBeGreaterThan(1);
+            await php(`update_post_meta(${scene.id}, 'scene_infographic', ''); return null;`);
+            await page.goto(scene.editUrl);
+            await expect(preview).toBeHidden();
+            expect(await width()).toBe(1);
+        } finally {
+            await restorePost(php, scene.id);
+        }
+    });
+
+    test('a color written with three digits is shown as it is (B65)', async ({ adminPage: page, php, tutorial }) => {
+        const scene = await tutorial('scene', 10);
+        await keepPost(php, scene.id);
+        try {
+            await php(`update_post_meta(${scene.id}, 'scene_hover_text_color', '#0Af'); return null;`);
+            await page.goto(scene.editUrl);
+            // Newer browsers would read three digits too, so this looks at the HTML.
+            await expect(page.locator('input[type="color"][name="scene_hover_text_color"]')).toHaveAttribute('value', '#00AAff');
+        } finally {
+            await restorePost(php, scene.id);
+        }
+    });
+});
+
 test('a new post that is refused keeps its title and what was entered', async ({ adminPage: page }) => {
     const form = await new EditForm(page, 'scene').openNew();
     await form.setAll({ post_title: 'A new scene', scene_order: '7' });
@@ -90,6 +135,18 @@ test.describe('list screens', () => {
             for (const text of await page.locator('#the-list .row-title').allInnerTexts()) expect(text).toContain(title.split(' ')[0]);
         });
     }
+
+    test('pictures in the lists say what they are (B66)', async ({ adminPage: page }) => {
+        for (const [type, text] of [['instance', 'Tile of '], ['scene', 'Infographic of ']]) {
+            await page.goto(`/wp-admin/edit.php?post_type=${type}`);
+            const pictures = page.locator('#the-list td img');
+            expect(await pictures.count()).toBeGreaterThan(0);
+            for (const picture of await pictures.all()) {
+                const title = await picture.locator('xpath=ancestor::tr').locator('.row-title').innerText();
+                await expect(picture).toHaveAttribute('alt', text + title);
+            }
+        }
+    });
 
     test('scenes: the filter by instance is remembered, and Status sorts by date', async ({ adminPage: page, php, tutorial }) => {
         const instance = await tutorial('instance', 3);

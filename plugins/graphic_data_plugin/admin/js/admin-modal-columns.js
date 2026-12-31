@@ -4,7 +4,7 @@ import { rememberChoice } from '@graphic-data/admin-utility';
 // change contents of Scenes dropdown filter based on instance
 function modalInstanceChange() {
 	const modalInstanceValue = document.getElementById('modal_instance').value;
-	const modalScene = document.getElementById('modal_scene');
+	const modalScene = document.getElementById('modal_scene_filter');
 	modalScene.innerHTML = null;
 	const modalSceneFirstOption = document.createElement('option');
 	modalSceneFirstOption.value = '';

@@ -54,7 +54,7 @@ if ( ! class_exists( 'Exopite_Simple_Options_Framework_Field_attached' ) ) {
                                     class="exopite-sof-attachment-media-delete-overlay"></span><span
                                     class="exopite-sof-attachment-media-delete exopite-sof-attachment-media-delete-js"><i
                                         class="fa fa-times" aria-hidden="true"></i></span><img
-                                    src="<?php echo wp_get_attachment_image_src( $image->ID, 'thumbnail' )[0]; ?>"/></span>
+                                    src="<?php echo wp_get_attachment_image_src( $image->ID, 'thumbnail' )[0]; ?>" /></span>
 					<?php }
 
 					echo '</div>';

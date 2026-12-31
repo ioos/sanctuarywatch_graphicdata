@@ -167,6 +167,42 @@ test('the front page and the footer show their settings', async ({ visitorPage: 
     await expect(page.locator('#front-page-code-block')).toHaveCount(0);
 });
 
+test('styles in the code block of the front page go to the head of the page (B63)', async ({ visitorPage: page, php }) => {
+    const before: string = await php(`return get_option('graphic_data_settings')['front_page_code_block'];`);
+    const code = '<style media="all">#styled { color: rgb(1, 2, 3); }</style><!-- <style>a comment</style> --><p id="styled">Text</p><STYLE>#styled { font-size: 31px; }</STYLE><script>window.kept = "<style>text</style>";</script>';
+    try {
+        await change(php, { front_page_code_block: code });
+        await page.goto('/');
+        const styled = page.locator('#front-page-code-block #styled');
+        await expect(styled).toHaveCSS('color', 'rgb(1, 2, 3)');
+        await expect(styled).toHaveCSS('font-size', '31px');
+        await expect(page.locator('body style')).toHaveCount(0);
+        // What only looks like styles stays where it is.
+        expect(await page.evaluate(() => (window as any).kept)).toBe('<style>text</style>');
+        expect(await page.locator('#front-page-code-block').innerHTML()).toContain('<!-- <style>a comment</style> -->');
+    } finally {
+        await change(php, { front_page_code_block: before });
+    }
+});
+
+test('the front page is complete without instance types (B61)', async ({ visitorPage: page, php }) => {
+    const rename = (from: string, to: string) => php(`global $wpdb; $wpdb->update($wpdb->term_taxonomy, array('taxonomy' => '${to}'), array('taxonomy' => '${from}')); wp_cache_flush(); return null;`);
+    const title: string = await php(`return get_option('graphic_data_settings')['sitewide_footer_title'];`);
+    await change(php, { sitewide_footer_title: 'The end' });
+    await rename('instance_type', 'set_aside');
+    try {
+        await page.goto('/');
+        await expect(page.locator('.instance_type_title')).toHaveCount(0);
+        await expect(page.locator('footer.site-footer')).toContainText('The end');
+        expect(await (await page.request.get('/')).text()).toMatch(/<\/body>\s*<\/html>\s*$/);
+    } finally {
+        await rename('set_aside', 'instance_type');
+        await change(php, { sitewide_footer_title: title });
+    }
+    await page.goto('/');
+    await expect(page.locator('.instance_type_title')).toHaveCount(2);
+});
+
 test('the break text gets a line of its own in the titles of instances', async ({ visitorPage: page, php }) => {
     const title = page.locator('#entire_thing .instance_published_button').filter({ hasText: /Example\s*Instance\s*1/ });
     await change(php, { front_page_break_text: 'Instance' });

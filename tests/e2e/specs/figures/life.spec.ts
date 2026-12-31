@@ -198,9 +198,9 @@ test('the list of figures says where each belongs, and filters by place', async 
     const scene = await tutorial('scene', 9);
     const modal = await tutorial('modal', 30);
     await page.goto('/wp-admin/edit.php?post_type=figure');
-    await page.locator('select#figure_instance').selectOption(String((await tutorial('instance', 3)).id));
-    await expect(page.locator(`select#figure_scene option[value="${scene.id}"]`)).toBeAttached();
-    await page.locator('select#figure_scene').selectOption(String(scene.id));
+    await page.locator('select#figure_instance_filter').selectOption(String((await tutorial('instance', 3)).id));
+    await expect(page.locator(`select#figure_scene_filter option[value="${scene.id}"]`)).toBeAttached();
+    await page.locator('select#figure_scene_filter').selectOption(String(scene.id));
     await expect(page.locator(`select#figure_icon option[value="${modal.id}"]`)).toBeAttached();
     await page.locator('select#figure_icon').selectOption(String(modal.id));
     await page.locator('#post-query-submit').click();

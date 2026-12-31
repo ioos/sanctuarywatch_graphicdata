@@ -161,6 +161,36 @@ function graphic_data_page_instance_redirect() {
 add_action( 'template_redirect', 'graphic_data_page_instance_redirect' );
 
 /**
+ * Take the style elements out of HTML, as they are only allowed in the head of a page.
+ *
+ * Those within scripts and comments are text, and stay.
+ *
+ * @param string $html HTML, such as the code block of the front page.
+ * @return array{styles: string, html: string} The style elements, and what is left.
+ */
+function graphic_data_split_styles( $html ) {
+	$styles = '';
+	$rest   = preg_replace_callback(
+		'~<!--.*?-->|<(script|template|textarea|svg|noscript)\b.*?</\1\s*>|<style\b[^>]*>.*?</style\s*>~is',
+		function ( $found ) use ( &$styles ) {
+			if ( 0 !== stripos( $found[0], '<style' ) ) {
+				return $found[0];
+			}
+			$styles .= $found[0] . "\n";
+			return '';
+		},
+		$html
+	);
+	return null === $rest ? array(
+		'styles' => '',
+		'html'   => $html,
+	) : array(
+		'styles' => $styles,
+		'html'   => $rest,
+	);
+}
+
+/**
  * Answer "not found" for lists of posts by category, tag, Instance Type, author or date.
  *
  * This theme has no pages for them. WordPress would show the front page instead. Their feeds work.

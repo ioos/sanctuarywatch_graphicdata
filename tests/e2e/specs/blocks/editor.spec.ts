@@ -84,6 +84,41 @@ test('the figure block shows a picture as high as chosen', async ({ adminPage: p
     await settle(page);
 });
 
+test('sliders, galleries and trends have their styles in the editor (B63)', async ({ adminPage: page, php, allowConsoleErrors }) => {
+    allowConsoleErrors([/wp-json\/wp\/v2\/(templates|global-styles)/]);
+    const ids: number[] = await php(`return array_map(fn ($text) => get_posts(array('post_type' => 'figure', 'numberposts' => 1, 'fields' => 'ids', 'orderby' => 'ID', 'order' => 'ASC', 'meta_query' => array(array('key' => 'tutorial_id'), array('key' => 'figure_interactive_arguments', 'value' => $text, 'compare' => 'LIKE'))))[0], array('Image Comparison Slider', 'Image Carousel', '["EvaluationPeriodSlope","down"]'));`);
+    const blocks = ids.map((id) => `<!-- wp:create-block/graphic-data-insert-figure {"figureId":${id}} /-->`).join('');
+    await pageWith(php, `<!-- wp:group --><div class="wp-block-group">${blocks}</div><!-- /wp:group -->`);
+    const pageId: string = await php(`return (string) get_posts(array('post_type' => 'page', 'name' => 'example-page-1'))[0]->ID;`);
+    const guide = page.getByRole('dialog', { name: 'Welcome to the editor' });
+    await page.addLocatorHandler(guide, () => guide.getByRole('button', { name: 'Close' }).click());
+    const canvas = await edit(page, pageId);
+    // The editor shows its content in a frame, which has styles of its own.
+    const parts = { '.gd-comparison-stage': ['position', 'relative'], '.gd-stage': ['position', 'relative'], '.gd-evaluation-trends': ['container-type', 'inline-size'] };
+    for (const [part, [property, value]] of Object.entries(parts)) {
+        await expect(canvas.locator(`.graphic-data-figure-preview ${part}`)).toHaveCSS(property, value, { timeout: 40_000 });
+    }
+    await expect(canvas.locator('.graphic-data-figure-preview style:not(svg style)')).toHaveCount(0);
+    await settle(page);
+});
+
+// Of other line charts, Plotly places the legend, also for visitors.
+for (const [kind, setting] of [['line chart with trends', '"EvaluationPeriodSlope","down"'], ['bar chart', '"Plotly bar graph"']]) {
+    test(`the legend of a ${kind} is in its place in the editor (B87)`, async ({ adminPage: page, php, allowConsoleErrors }) => {
+        allowConsoleErrors([/wp-json\/wp\/v2\/(templates|global-styles)/]);
+        const id: number = await php(`return get_posts(array('post_type' => 'figure', 'numberposts' => 1, 'fields' => 'ids', 'orderby' => 'ID', 'order' => 'ASC', 'meta_query' => array(array('key' => 'tutorial_id'), array('key' => 'figure_interactive_arguments', 'value' => '${setting}', 'compare' => 'LIKE'))))[0];`);
+        await pageWith(php, `<!-- wp:create-block/graphic-data-insert-figure {"figureId":${id}} /-->`);
+        const pageId: string = await php(`return (string) get_posts(array('post_type' => 'page', 'name' => 'example-page-1'))[0]->ID;`);
+        const guide = page.getByRole('dialog', { name: 'Welcome to the editor' });
+        await page.addLocatorHandler(guide, () => guide.getByRole('button', { name: 'Close' }).click());
+        const chart = (await edit(page, pageId)).locator('.graphic-data-figure-preview .js-plotly-plot');
+        await expect(chart.locator('.main-svg').first()).toBeVisible({ timeout: 40_000 });
+        await settle(page);
+        // Placed by its distance from the edge of the chart, so that the buttons have room.
+        await expect.poll(() => chart.evaluate((plot: any) => plot.layout.legend?.yref)).toBe('container');
+    });
+}
+
 test('the modal block can preview a phone, without changing the page', async ({ adminPage: page, php, tutorial, allowConsoleErrors }) => {
     allowConsoleErrors([/wp-json\/wp\/v2\/(templates|global-styles)/]);
     await pageWith(php, `<!-- wp:create-block/graphic-data-insert-modal {"modalId":${(await tutorial('modal', 18)).id}} /-->`);

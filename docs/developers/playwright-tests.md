@@ -20,7 +20,7 @@ Every end-to-end test of the plugin and theme, by subject, and when each one run
 
 [Playwright](https://playwright.dev/) is a tool that uses a browser the way a person does: it opens pages, clicks, types and looks at the result. Here it does that on a real WordPress site with the plugin, the theme and the tutorial content. In every test, a JavaScript error, a failed request or a PHP error on a page counts as a failure too.
 
-At the end of December 2026 there are 597 tests in 70 files, in [`tests/e2e/specs/`](https://github.com/ioos/sanctuarywatch_graphicdata/tree/main/tests/e2e/specs).
+At the end of December 2026 there are 610 tests in 70 files, in [`tests/e2e/specs/`](https://github.com/ioos/sanctuarywatch_graphicdata/tree/main/tests/e2e/specs).
 
 ## When they run
 
@@ -33,7 +33,7 @@ At the end of December 2026 there are 597 tests in 70 files, in [`tests/e2e/spec
 | **[Modals](#modals) and [figures](#figures-as-visitors-use-them) of the public site** | With saved copies of Plotly, map tiles and other outside files | Also with the real ones from the internet, as a computer |
 | **Tests marked "At night"** | One piece of tutorial content of each kind | All of it: every figure, modal and edit screen |
 
-By day that makes 875 tests, as the 139 of the public site run three times. At night it is about 3,100.
+By day that makes 890 tests, as the 140 of the public site run three times. At night it is about 3,100.
 
 Starting the workflow by hand runs the nightly version.
 
@@ -41,15 +41,15 @@ Starting the workflow by hand runs the nightly version.
 
 | Subject | Tests, December 2026 | What the night adds |
 |:--|--:|:--|
-| [The public site](#public) | 139 | With more versions of PHP and WordPress; in Safari's engine and Firefox, on a touchscreen computer and as a current iPad; figures and modals with the real internet too |
-| [Edit forms and settings](#forms) | 183 | With more versions of PHP and WordPress |
-| [Making and changing figures](#figures) | 56 | With more versions of PHP and WordPress; every modal and figure |
-| [Blocks in the editor](#blocks) | 16 | With more versions of PHP and WordPress |
-| [Permissions and safety](#access) | 71 | With more versions of PHP and WordPress |
+| [The public site](#public) | 140 | With more versions of PHP and WordPress; in Safari's engine and Firefox, on a touchscreen computer and as a current iPad; figures and modals with the real internet too |
+| [Edit forms and settings](#forms) | 198 | With more versions of PHP and WordPress |
+| [Making and changing figures](#figures) | 58 | With more versions of PHP and WordPress; every modal and figure |
+| [Blocks in the editor](#blocks) | 19 | With more versions of PHP and WordPress |
+| [Permissions and safety](#access) | 72 | With more versions of PHP and WordPress |
 | [Content Transfer](#transfer) | 16 | With more versions of PHP and WordPress |
-| [Admin tools](#tools) | 47 | With more versions of PHP and WordPress |
+| [Admin tools](#tools) | 48 | With more versions of PHP and WordPress |
 | [Every screen opens](#screens) | 9 | With more versions of PHP and WordPress; every edit screen and standalone page |
-| [HTML, keyboard and speed](#standards) | 19 | With more versions of PHP and WordPress; every standalone page and edit screen |
+| [HTML, keyboard and speed](#standards) | 18 | With more versions of PHP and WordPress; every standalone page and edit screen |
 | [Installing, updating and removing](#lifecycle) | 23 | With more versions of PHP and WordPress; the tutorial is installed to the last figure |
 | [The tests themselves](#inventory) | 9 | With more versions of PHP and WordPress |
 
@@ -181,6 +181,7 @@ What a visitor who isn't signed in sees and does, on each kind of device. Folder
 - maps show their features, legend and base map, and say what a feature is
 - a comparison slider moves by dragging, tapping and with the keyboard
 - a carousel goes forward, back and to any image, and stops playing when used
+- the styles of sliders, galleries and trends are in the head of the page, once (B63)
 - the bar above a figure and its captions
 - resource links can be small buttons that explain themselves
 - the code to embed a figure leads to its standalone page *(only in Chrome)*
@@ -396,6 +397,10 @@ The five forms have the same tests. "Refused" means that the form isn't saved an
 - the Media Library shows everything if no instance is chosen
 - a quote in a text field cannot add a script to the edit screen
 - a modal is refused if its form was changed to leave out what it always has
+- **fields**
+  - the titles in the form are headings, without their descriptions (B65), for each of these: instance; scene; modal; figure; about
+  - an infographic is shown in the form, and there is no broken picture without one (B65)
+  - a color written with three digits is shown as it is (B65)
 - a new post that is refused keeps its title and what was entered
 - View leads from the form to the public page
 - scripts typed into the forms never run on the public site
@@ -404,6 +409,7 @@ The five forms have the same tests. "Refused" means that the form isn't saved an
   - each shows its own values (B24)
 - **list screens**
   - columns, and search by title and number, for each of these: instances; scenes; modals; figures
+  - pictures in the lists say what they are (B66)
   - scenes: the filter by instance is remembered, and Status sorts by date
   - modals: filters by instance and scene
   - filters show titles as they were entered (B79)
@@ -464,6 +470,8 @@ The five forms have the same tests. "Refused" means that the form isn't saved an
 - Settings says that the changes are saved
 - the line and bar chart defaults are all there and survive a save, with figures waiting or not
 - the front page and the footer show their settings
+- styles in the code block of the front page go to the head of the page (B63)
+- the front page is complete without instance types (B61)
 - the break text gets a line of its own in the titles of instances
 - figures in a modal have backgrounds in turn, and their links behind a button, if set
 - the code of Google Analytics and Tag Manager is there only with an ID
@@ -635,6 +643,9 @@ The four blocks in WordPress's block editor. What visitors see of them is under 
 - the modal block shows its preview and keeps its settings
 - the instance block shows its preview and keeps its settings
 - the figure block shows a picture as high as chosen
+- sliders, galleries and trends have their styles in the editor (B63)
+- the legend of a line chart with trends is in its place in the editor (B87)
+- the legend of a bar chart is in its place in the editor (B87)
 - the modal block can preview a phone, without changing the page
 
 ### Choosing what a block shows
@@ -928,14 +939,13 @@ Opens one screen after another and looks for errors. New menu pages are included
 ### HTML standards
 {: .no_toc }
 
-`quality/html.spec.ts`. All HTML that the plugin and theme make, checked with the W3C's validator and against WordPress's coding standards. New mistakes fail the test; known ones are on a list in it. **Always:** the edit screens of one piece of content of each type, and the standalone pages of one scene. **At night:** all of them.
+`quality/html.spec.ts`. All HTML that the plugin and theme make, checked with the W3C's validator and against WordPress's coding standards. Any mistake fails the test, except those of WordPress itself. **Always:** the edit screens of one piece of content of each type, and the standalone pages of one scene. **At night:** all of them.
 
 - public pages
 - standalone pages of figures
 - a scene and its open modals
 - what scripts write in blocks and on the pages of figures
 - edit screens
-- the upload field of a figure is not a form within a form
 - lists and other admin screens
 - the checker finds mistakes, and only those
 - the checker quotes the HTML around a mistake in full, wherever it is in the page

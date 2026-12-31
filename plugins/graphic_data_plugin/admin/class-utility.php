@@ -451,8 +451,8 @@ class Graphic_Data_Utility {
 	 *
 	 * @global wpdb $wpdb WordPress database abstraction object.
 	 *
-	 * @param string $element_name The name and ID attribute for the select element.
-	 *                             Used for form submission and DOM targeting.
+	 * @param string $element_name The name attribute for the select element, used for form submission.
+	 * @param string $element_id   Its ID, if that isn't the name. A list has columns with some of the same names.
 	 *
 	 * @return void Outputs the HTML select element directly to the buffer.
 	 *
@@ -477,7 +477,7 @@ class Graphic_Data_Utility {
 	 *
 	 * @access public
 	 */
-	public function create_instance_dropdown_filter( $element_name ) {
+	public function create_instance_dropdown_filter( $element_name, string $element_id = '' ) {
 		global $wpdb;
 		$instances = array(); // Initialize as empty array.
 
@@ -537,7 +537,7 @@ class Graphic_Data_Utility {
 		$current_selection = isset( $_GET[ $element_name ] ) ? absint( $_GET[ $element_name ] ) : $this->get_filter_value( "{$element_name}" );
 
 		// Generate the dropdown HTML.
-		echo '<select name="' . esc_attr( $element_name ) . '" id="' . esc_attr( $element_name ) . '">';
+		echo '<select name="' . esc_attr( $element_name ) . '" id="' . esc_attr( '' !== $element_id ? $element_id : $element_name ) . '">';
 		echo '<option value="">All Instances</option>';
 
 		// Check if $instances is not null and is an array before looping.

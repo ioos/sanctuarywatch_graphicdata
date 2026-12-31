@@ -240,6 +240,26 @@ test('a carousel goes forward, back and to any image, and stops playing when use
     await expect(shown).toHaveAttribute('aria-label', '1 of 3');
 });
 
+test('the styles of sliders, galleries and trends are in the head of the page, once (B63)', async ({ scene, tutorial }) => {
+    const { page } = scene;
+    await scene.open((await tutorial('scene', 7)).url);
+    const figures = {
+        Slider: ['gd-comparison-styles', '.gd-comparison-stage', 'position', 'relative'],
+        Gallery: ['gd-carousel-styles', '.gd-stage', 'position', 'relative'],
+        'Interactive-Line-Chart': ['gd-evaluation-trends-styles', '.gd-evaluation-trends', 'container-type', 'inline-size'],
+    } as const;
+    for (const again of [false, true]) {
+        for (const [icon, [id, part, property, value]] of Object.entries(figures)) {
+            await scene.openModal(icon as keyof typeof figures);
+            if (icon === 'Interactive-Line-Chart') await scene.selectTab(3);
+            await expect(scene.pane.locator(part).first(), again ? `${icon}, opened again` : icon).toHaveCSS(property, value);
+            await expect(page.locator(`head style#${id}`)).toHaveCount(1);
+            await expect(page.locator('body style:not(svg style)')).toHaveCount(0);
+            await scene.close();
+        }
+    }
+});
+
 test('the bar above a figure and its captions', async ({ scene, tutorial }) => {
     await scene.open((await tutorial('scene', 7)).url);
     await scene.openModal('Image');

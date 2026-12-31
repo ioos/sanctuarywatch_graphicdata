@@ -1381,7 +1381,7 @@ jQuery.fn.findExclude = function (selector, mask, result) {
             plugin.$element.find('.exopite-sof-search').val('').blur();
             plugin.$element.find('.exopite-sof-nav').removeClass('search');
             plugin.$element.find('.exopite-sof-section-header').hide();
-            plugin.$element.find('.exopite-sof-field h4').closest('.exopite-sof-field').not('.hidden').removeAttr('style');
+            plugin.$element.find('.exopite-sof-field .exopite-sof-title').closest('.exopite-sof-field').not('.hidden').removeAttr('style');
             plugin.$element.find('.exopite-sof-field-card').removeAttr('style');
             var activeElement = plugin.$nav.find("ul li.active").data('section');
             plugin.$element.find('.exopite-sof-sections .exopite-sof-section-' + activeElement).removeClass('hide');
@@ -1400,7 +1400,7 @@ jQuery.fn.findExclude = function (selector, mask, result) {
             }
             plugin.$element.find('.exopite-sof-sections .exopite-sof-section').addClass('hide');
             plugin.$element.find('.exopite-sof-sections .exopite-sof-section-' + activeElement).removeClass('hide');
-            plugin.$element.find('.exopite-sof-field h4').closest('.exopite-sof-field').not('.hidden').removeAttr('style');
+            plugin.$element.find('.exopite-sof-field .exopite-sof-title').closest('.exopite-sof-field').not('.hidden').removeAttr('style');
             plugin.$element.find('.exopite-sof-field-card').removeAttr('style');
 
         },
@@ -1425,9 +1425,9 @@ jQuery.fn.findExclude = function (selector, mask, result) {
                 }
                 this.$element.find('.exopite-sof-section-header').show();
                 this.$element.find('.exopite-sof-section').removeClass('hide');
-                this.$element.find('.exopite-sof-field h4').closest('.exopite-sof-field').not('.hidden').hide();
+                this.$element.find('.exopite-sof-field .exopite-sof-title').closest('.exopite-sof-field').not('.hidden').hide();
                 this.$element.find('.exopite-sof-field-card').hide();
-                this.$element.find('.exopite-sof-field h4:containsIgnoreCase(' + searchValue + ')').closest('.exopite-sof-field').not('.hidden').show();
+                this.$element.find('.exopite-sof-field .exopite-sof-title:containsIgnoreCase(' + searchValue + ')').closest('.exopite-sof-field').not('.hidden').show();
             } else {
                 activeElement = this.$element.data('section');
                 this.$element.removeData('section');

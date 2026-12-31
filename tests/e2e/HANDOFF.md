@@ -43,7 +43,7 @@ Written 24 December 2026, sections 1 and 2 updated 27 December, for a Claude ses
 
 **T6 is corrected too** (27 December), and passes on GitHub. It was `frontend/scene-block.spec.ts` on `phone`: the click on an icon timed out. Visitors don't have that problem. The theme scrolls smoothly, Playwright doesn't notice that the page around an iframe is still moving, and the test aimed at a small word in the drawing of a tile, so on a slow computer it missed again and again. With the processor slowed down six times (`Emulation.setCPUThrottlingRate`), 3 of 6 tests failed in Chromium; in Safari's engine it couldn't be repeated here. The tests now tap the whole tile, with smooth scrolling off (`reducedMotion`), also in `frontend/blocks.spec.ts`. **For a click in an iframe, do the same.** The search brought up a real bug, B68, which is fixed.
 
-**T7 is corrected too** (27 December), and passes on GitHub. It was `quality/html.spec.ts`, "edit screens", on the newest WordPress: a new HTML problem, "File Size: <= 5M". It was B65, which is known, but the B of "5MB" was missing. The validator reads a page in blocks and cuts its quote off where one ends: after 1024 characters, then every 2048. In two figures the text fell on such a place. `fixtures/html-checker.ts` now completes the quote from the page, and has a test of its own.
+**T7 is corrected too** (27 December), and passes on GitHub. It was `quality/html.spec.ts`, "edit screens", on the newest WordPress: a new HTML problem, "File Size: <= 5M". It was B65, which was known then, but the B of "5MB" was missing. The validator reads a page in blocks and cuts its quote off where one ends: after 1024 characters, then every 2048. In two figures the text fell on such a place. `fixtures/html-checker.ts` now completes the quote from the page, and has a test of its own.
 
 **T8 is corrected too** (27 December), and passes on GitHub. It was `frontend/figures.spec.ts`, "a video and a code block fit in their modal", with the real internet: codepen.io answers 403 to GitHub's computers. Visitors aren't affected; on the owner's Mac the pen loads in Chromium and in Safari's engine. CodePen is now a blank page with `GD_LIVE_NETWORK=1` too, so no test notices if CodePen itself stops working.
 
@@ -67,6 +67,8 @@ Written 24 December 2026, sections 1 and 2 updated 27 December, for a Claude ses
 
 **T18 is corrected** (29 December), and passes on GitHub since (`3196f6f5`). `tools/screens.spec.ts`, "the title of a page can be moved", failed in the push and the nightly run of 29 December (52669165026, 52669520875). WordPress's welcome guide opened over the block editor: `openEditor()` switched it off in the open editor, but when the server answers late, WordPress switches it on again. Repeated here with answers 800 ms late. `openEditor()` in `fixtures/page-with.ts` now saves that the guide was seen before it opens the editor; with answers 0.4 to 4 seconds late, the test passed five times out of five.
 
+**T19 is open** (30 December). `tools/search.spec.ts`, "the columns sort both ways", sometimes fails when the computer is busy: 5 of 35 times here with several runs at once, also with the code of before that day, and 0 of 10 times alone. The test reads the table as soon as its heading has changed, but by then the page may not have arrived in full: once it saw 2 rows of 91 results. Suggested: wait for `domcontentloaded` before it reads. Not a problem of the plugin.
+
 **Part 1 is split in two** (29 December). It took 70 of the 75 minutes allowed, that same night, on the newest WordPress. Content Transfer and the crawls are now part 1, and the rest is shared by parts 2 to 6. If a part comes near the limit again, look at "Slow and skipped tests" on the page of the run.
 
 GitHub seems to list no more than ten failures of a job. The part with the scene form on PHP 7.4 had ten because of T2, so it may have had others.
@@ -81,17 +83,16 @@ The changed **Code Quality** workflow ran there on 27 December (`79cb0a9a`): ESL
 
 ## 3. Bugs to fix
 
-Open: **B20, B22, B23, B28, B29, B33, B37, B49, B54, B55, B60, B61, B63, B65 and B66.** TEST-PLAN.md, section 2.2, describes each, with its cause and its test. The owner decides which, and in what order. A suggested order:
+Open: **B20, B22, B23, B28, B29, B33, B37, B49, B54 and B55.** TEST-PLAN.md, section 2.2, describes each, with its cause and its test. The owner decides which, and in what order. A suggested order:
 
 | Group | Bugs | Why |
 |---|---|---|
 | **Smaller admin things** | B20, B22, B23, B28, B29, B33, B37, B49, B54, B55 | Mostly small |
-| **HTML mistakes** | B60, B61, B63, B65, B66 | Browsers cope. Most of B65 is in the bundled Exopite framework |
 
 For each bug:
 
 1. Describe it to the owner in plain language: what someone sees, when, and the suggested fix. **Wait for "fix it".** Don't change plugin or theme code unasked.
-2. Fix it, and remove its `test.fail(true, 'B..')` line or its `knownBug`. `form-suite.ts` serves five forms, so its lines count for all of them. `form-suite.ts` and `customizer.spec.ts` also accept a PHP message because of B22 and B33; take those out with the fix. Accessibility problems would be in `KNOWN` in `specs/frontend/accessibility.spec.ts`, which is empty, and HTML problems at the top of `specs/quality/html.spec.ts`, which says when one is solved.
+2. Fix it, and remove its `test.fail(true, 'B..')` line or its `knownBug`. `form-suite.ts` serves five forms, so its lines count for all of them. `form-suite.ts` and `customizer.spec.ts` also accept a PHP message because of B22 and B33; take those out with the fix. Accessibility problems would be in `KNOWN` in `specs/frontend/accessibility.spec.ts`, which is empty. `specs/quality/html.spec.ts` knows no HTML problems any more: all fail it.
 3. **After a change to scripts of figures or scenes,** run `npm run build:insert-figure` and `npm run build:insert-scene` in `plugins/graphic_data_plugin`. Both blocks contain copies of them, and the built files belong in the same push.
 4. Run the specs that cover it, and those of anything else the changed code affects. Run `npm run test:unit` (it takes seconds), and `npm run lint:js:new`, `lint:css:new` or `lint:php:new` in the repo root.
 5. Mark it *Fixed* in section 2.2, and take it out of the lists in this file.
@@ -103,7 +104,7 @@ For each bug:
 
 **Not started, and optional.** The other tests check that things are there and work. They would still pass if a colour changed, a font was missing or two elements overlapped. Phase 5 compares pictures of about ten screens with approved ones.
 
-**When:** the advice to the owner was to wait until the nightly run is green (sections 1 and 2) and until bugs that change these screens are fixed, or the pictures have to be made again: B49, B60, B61 and B65. Start when the owner says so. It is worth most if the theme's styling will change, or WordPress, Bootstrap or Plotly will be updated.
+**When:** the advice to the owner was to wait until the nightly run is green (sections 1 and 2) and until bugs that change these screens are fixed, or the pictures have to be made again: B49. Start when the owner says so. It is worth most if the theme's styling will change, or WordPress, Bootstrap or Plotly will be updated.
 
 **Proposed screens.** The owner hasn't chosen yet, so ask; the public ones alone are a good start.
 

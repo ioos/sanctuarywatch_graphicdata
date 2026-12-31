@@ -193,7 +193,7 @@ class Graphic_Data_Site_Checker {
 			</p>
 
 			<div class="graphic-data-site-checker__section" id="graphic-data-broken-links-section">
-				<h3>Content Health Checks</h3>
+				<h2>Content Health Checks</h2>
 				<p>
 				<?php
 				$function_utilities = new Graphic_Data_Utility();
@@ -217,27 +217,27 @@ class Graphic_Data_Site_Checker {
 				</div>
 
 				<div class="graphic-data-site-checker__report-block" id="graphic-data-broken-links-block" hidden>
-					<h4>Broken Links</h4>
+					<h3>Broken Links</h3>
 					<div class="graphic-data-site-checker__report" id="graphic-data-broken-links-report" hidden></div>
 				</div>
 
 				<div class="graphic-data-site-checker__report-block" id="graphic-data-alt-text-block" hidden>
-					<h4>Missing Alt Text</h4>
+					<h3>Missing Alt Text</h3>
 					<div class="graphic-data-site-checker__report" id="graphic-data-alt-text-report" hidden></div>
 				</div>
 
 				<div class="graphic-data-site-checker__report-block" id="graphic-data-instance-issues-block" hidden>
-					<h4>Instance Issues</h4>
+					<h3>Instance Issues</h3>
 					<div class="graphic-data-site-checker__report" id="graphic-data-instance-issues-report" hidden></div>
 				</div>
 
 				<div class="graphic-data-site-checker__report-block" id="graphic-data-scene-issues-block" hidden>
-					<h4>Scene Issues</h4>
+					<h3>Scene Issues</h3>
 					<div class="graphic-data-site-checker__report" id="graphic-data-scene-issues-report" hidden></div>
 				</div>
 
 				<div class="graphic-data-site-checker__report-block" id="graphic-data-modal-issues-block" hidden>
-					<h4>Modal Issues</h4>
+					<h3>Modal Issues</h3>
 					<div class="graphic-data-site-checker__report" id="graphic-data-modal-issues-report" hidden></div>
 				</div>
 			</div>

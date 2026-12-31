@@ -138,12 +138,12 @@ if ( true == $graphic_data_ioos_bar_replacement ) {
  */
 
 echo '<div id="site-name-logo-banner">';
-echo '	<span id="header-margin">';
+echo '	<div id="header-margin">';
 
 // NEW LOGO AND SITE NAME DISPLAY LOGIC.
 echo '<div class="site-name-logo-header">';
 echo '  <a class="navbar-brand" href="' . esc_url( home_url() ) . '">
-			<img class="navbar-emblem" width="65px"
+			<img class="navbar-emblem" width="65"
 				src="' . esc_url( get_site_icon_url( 512, get_stylesheet_directory_uri() . '/assets/images/graphic_data_logo_no_text_340.png' ) ) . '"
 				alt="Header Emblem">
 			' . esc_html( get_bloginfo( 'name' ) ) . '
@@ -159,7 +159,7 @@ echo '  <button class="navbar-toggler" type="button"
 		</button>';
 echo '</div>';
 
-echo '	</span>';
+echo '	</div>';
 echo '</div>';
 
 get_template_part( 'template-parts/navbar' );

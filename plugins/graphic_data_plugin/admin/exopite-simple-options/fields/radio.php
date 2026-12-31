@@ -43,7 +43,7 @@ if ( ! class_exists( 'Exopite_Simple_Options_Framework_Field_radio' ) ) {
 								break;
 
 							default:
-								echo '<li><label><input type="radio" name="' . $this->element_name() . '" value="' . $key . '"' . $this->element_attributes( $key ) . $this->checked( $this->element_value(), $key ) . '/> ' . $value . '</label></li>';
+								echo '<li><label><input type="radio" name="' . $this->element_name() . '" value="' . $key . '"' . $this->element_attributes( $key ) . $this->checked( $this->element_value(), $key ) . ' /> ' . $value . '</label></li>';
 								break;
 						}
 
@@ -64,7 +64,7 @@ if ( ! class_exists( 'Exopite_Simple_Options_Framework_Field_radio' ) ) {
 						break;
 
 					default:
-						echo '<label><input type="radio" name="' . $this->element_name() . '" value="1"' . $this->element_class() . $this->element_attributes() . checked( $this->element_value(), 1, false ) . '/> ' . $label . '</label>';
+						echo '<label><input type="radio" name="' . $this->element_name() . '" value="1"' . $this->element_class() . $this->element_attributes() . checked( $this->element_value(), 1, false ) . ' /> ' . $label . '</label>';
 						break;
 				}
 

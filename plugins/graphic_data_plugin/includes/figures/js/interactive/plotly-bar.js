@@ -903,10 +903,13 @@ export async function producePlotlyBarFigure(targetFigureElement, interactive_ar
 
 			//When the graph is rendered in preview save the full arguments into the field.
 			if (window.location.href.includes('post.php')) {
-				//Save the plotly figure as an html file.
-					const figure_interactive_args_rendered = document.querySelector('textarea[data-depend-id="figure_interactive_args_rendered"]');
-					figure_interactive_args_rendered.value = JSON.stringify(savedFigure, null, 2);
-
+				// The editor of a page has no such field.
+				const field = document.querySelector(
+					'textarea[data-depend-id="figure_interactive_args_rendered"]'
+				);
+				if (field) {
+					field.value = JSON.stringify(savedFigure, null, 2);
+				}
 			}
 			// Also returned, for building bulk-imported figures on the Content Transfer page.
 			placePlotlyLegend(plotDiv, Plotly);

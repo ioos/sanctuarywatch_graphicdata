@@ -351,24 +351,16 @@ class Graphic_Data_Page_Options {
 
 		$options = $this->get_instance_options();
 		?>
-		<style>
-			#graphic-data-page-instance-fields .graphic-data-order-row {
-				display: none;
-			}
-			#graphic-data-page-instance-fields:has( #graphic_data_page_instance_in_navbar:checked ) .graphic-data-order-row {
-				display: block;
-			}
-		</style>
 		<div id="graphic-data-page-instance-fields">
 			<p>
-				<label for="graphic_data_page_instance" style="display:inline-flex;align-items:center;gap:4px;">
+				<label for="graphic_data_page_instance_select" style="display:inline-flex;align-items:center;gap:4px;">
 					<span class="dashicons dashicons-admin-site-alt3" aria-hidden="true"></span>
 					<strong><?php esc_html_e( 'Instance', 'graphic-data' ); ?></strong>
 					<span class="description">(<?php esc_html_e( 'required', 'graphic-data' ); ?>)</span>
 				</label>
 			</p>
 			<p>
-				<select name="graphic_data_page_instance" id="graphic_data_page_instance" class="widefat" style="width:100%;max-width:100%;box-sizing:border-box;" required>
+				<select name="graphic_data_page_instance" id="graphic_data_page_instance_select" class="widefat" style="width:100%;max-width:100%;box-sizing:border-box;">
 					<?php foreach ( $options as $value => $label ) : ?>
 						<option value="<?php echo esc_attr( $value ); ?>" <?php selected( $selected_instance, (string) $value ); ?>>
 							<?php echo esc_html( $label ); ?>

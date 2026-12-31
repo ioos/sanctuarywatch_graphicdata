@@ -78,9 +78,11 @@ export function moveTitleIntoFormFields(label, description) {
 	const field = document.createElement('div');
 	field.className = 'exopite-sof-field exopite-sof-field-text';
 
-	const heading = document.createElement('h4');
+	const heading = document.createElement('div');
 	heading.className = 'exopite-sof-title';
-	heading.appendChild(document.createTextNode(label));
+	const title = document.createElement('h3');
+	title.textContent = label;
+	heading.appendChild(title);
 	const descriptionEl = document.createElement('p');
 	descriptionEl.className = 'exopite-sof-description';
 	descriptionEl.textContent = description;
@@ -127,8 +129,8 @@ export function redText() {
 
 	// Check if the element exists before proceeding
 	if (contentElement) {
-		// Create the new h4 element
-		const infoHeader = document.createElement('h4');
+		const infoHeader = document.createElement('p');
+		infoHeader.className = 'gd-required-fields';
 
 		// Set the text content
 		infoHeader.textContent =
@@ -166,12 +168,11 @@ export function redText() {
 		}
 	}
 
-	// Find all h4 elements with class "exopite-sof-title"
-	const titleElements = document.querySelectorAll('h4.exopite-sof-title');
+	// The titles of all fields
+	const titleElements = document.querySelectorAll('.exopite-sof-title > h3');
 
 	// Loop through each matching element
 	titleElements.forEach(function (element) {
-		// Get the text content of the h4 element, excluding the p element
 		// We find the first text node as it contains the title text
 		const titleNode = Array.from(element.childNodes).find(
 			(node) => node.nodeType === Node.TEXT_NODE

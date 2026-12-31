@@ -6,6 +6,7 @@ import { producePlotlyBarFigure } from '@graphic-data/plotly-bar';
 import { renderTabInfo } from '@graphic-data/figure-render';
 import { renderInteractivePlots } from '@graphic-data/figure-render';
 import { ensureFigureInfoBarStyles } from '../../../includes/figures/js/figure-info-bar.js';
+import { copyFigureStyles } from '../../../includes/figures/js/figure-styles.js';
 import { ensureTabulatorStyles } from '@graphic-data/tabulator-table';
 import { ensureLeafletStyles } from '../../../includes/figures/js/interactive/leaflet-map.js';
 import { setPictureHeight } from './picture-height';
@@ -537,6 +538,7 @@ export default function Edit({ attributes, setAttributes, clientId }) {
 
 				if (isIframeEditor && stagingHost) {
 					ensureFigureInfoBarStyles(targetDocument);
+					copyFigureStyles(targetDocument);
 					previewElement.appendChild(containerDiv);
 					stagingHost.remove();
 					stagingHost = null;

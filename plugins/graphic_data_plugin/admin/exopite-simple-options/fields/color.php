@@ -43,11 +43,16 @@ if ( ! class_exists( 'Exopite_Simple_Options_Framework_Field_color' ) ) {
 			if ( in_array( $format, $formats ) ) {
 				echo 'data-format="' . $format . '" '; // hue, brightness, saturation, wheel
 			}
-			echo 'name="' . $this->element_name() . '" value="' . esc_attr( $this->element_value() ) . '"';
+			$value = (string) $this->element_value();
+			if ( isset( $this->field['picker'] ) && $this->field['picker'] == 'html5' ) {
+				// The browser's own picker only knows colors of six digits.
+				$value = preg_replace( '/^#([0-9a-f])([0-9a-f])([0-9a-f])$/i', '#$1$1$2$2$3$3', $value );
+			}
+			echo 'name="' . $this->element_name() . '" value="' . esc_attr( $value ) . '"';
 			if ( isset( $this->field['picker'] ) && $this->field['picker'] == 'html5' ) {
 				echo $this->element_class();
 			}
-			echo $this->element_attributes() . '/>';
+			echo $this->element_attributes() . ' />';
 
 		}
 

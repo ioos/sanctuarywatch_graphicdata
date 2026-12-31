@@ -3,9 +3,10 @@ import { rememberChoice, titleToText } from '@graphic-data/admin-utility';
 
 // change contents of Scenes dropdown filter based on instance
 function figureInstanceChange() {
-	const figureInstanceValue =
-		document.getElementById('figure_instance').value;
-	const figureScene = document.getElementById('figure_scene');
+	const figureInstanceValue = document.getElementById(
+		'figure_instance_filter'
+	).value;
+	const figureScene = document.getElementById('figure_scene_filter');
 	figureScene.innerHTML = null;
 	const figureSceneFirstOption = document.createElement('option');
 	figureSceneFirstOption.value = '';
@@ -48,7 +49,9 @@ function figureInstanceChange() {
 
 // change contents of Icons dropdown filter based on scene
 function figureSceneChange() {
-	const figureSceneValue = document.getElementById('figure_scene').value;
+	const figureSceneValue = document.getElementById(
+		'figure_scene_filter'
+	).value;
 	const figureIcon = document.getElementById('figure_icon');
 	figureIcon.innerHTML = null;
 	const figureIconFirstOption = document.createElement('option');
@@ -91,9 +94,9 @@ function figureSceneChange() {
 
 document.addEventListener('DOMContentLoaded', function () {
 	document
-		.getElementById('figure_instance')
+		.getElementById('figure_instance_filter')
 		.addEventListener('change', figureInstanceChange);
 	document
-		.getElementById('figure_scene')
+		.getElementById('figure_scene_filter')
 		.addEventListener('change', figureSceneChange);
 });
