@@ -56,6 +56,11 @@ Search.appendIndex(
             "summary": "Adjusts\u0020the\u0020admin\u0020bar\u0020\u0022New\u0022\u0020menu\u0020based\u0020on\u0020the\u0020active\u0020theme.",
             "url": "classes/Graphic-Data-Admin.html#method_change_admin_bar_options"
         },                {
+            "fqsen": "\\Graphic_Data_Admin\u003A\u003Aremove_customizer_menus\u0028\u0029",
+            "name": "remove_customizer_menus",
+            "summary": "Leave\u0020the\u0020Menus\u0020panel\u0020out\u0020of\u0020the\u0020Customizer\u003A\u0020the\u0020Graphic\u0020Data\u0020theme\u0020makes\u0020its\nown\u0020menus.",
+            "url": "classes/Graphic-Data-Admin.html#method_remove_customizer_menus"
+        },                {
             "fqsen": "\\Graphic_Data_Admin\u003A\u003Aenqueue_bootstrap_admin\u0028\u0029",
             "name": "enqueue_bootstrap_admin",
             "summary": "Enqueue\u0020Bootstrap\u0020\u0028version\u00205.3.0\u0029\u0020CSS\u0020and\u0020Javascript.",
@@ -416,24 +421,29 @@ Search.appendIndex(
             "summary": "Delete\u0020all\u0020data\u0020and\u0020images\u0020associated\u0020with\u0020the\u0020plugin.",
             "url": "classes/Graphic-Data-Deactivation-Cleanup.html#method_delete_all_data"
         },                {
-            "fqsen": "\\Graphic_Data_Deactivation_Cleanup\u003A\u003Adelete_data_directory\u0028\u0029",
-            "name": "delete_data_directory",
-            "summary": "Recursively\u0020delete\u0020the\u0020wp\u002Dcontent\/data\u0020directory.",
-            "url": "classes/Graphic-Data-Deactivation-Cleanup.html#method_delete_data_directory"
+            "fqsen": "\\Graphic_Data_Deactivation_Cleanup\u003A\u003Adelete_directory\u0028\u0029",
+            "name": "delete_directory",
+            "summary": "Recursively\u0020delete\u0020a\u0020directory,\u0020if\u0020it\u0020is\u0020there.",
+            "url": "classes/Graphic-Data-Deactivation-Cleanup.html#method_delete_directory"
         },                {
             "fqsen": "\\Graphic_Data_Deactivation_Cleanup\u003A\u003Adelete_custom_post_type_posts\u0028\u0029",
             "name": "delete_custom_post_type_posts",
-            "summary": "Delete\u0020every\u0020post\u0020of\u0020the\u0020about,\u0020instance,\u0020scene,\u0020modal,\u0020and\u0020figure\u0020post\u0020types.",
+            "summary": "Delete\u0020every\u0020post\u0020of\u0020the\u0020about,\u0020instance,\u0020scene,\u0020modal,\u0020and\u0020figure\u0020post\u0020types,\nalso\u0020those\u0020in\u0020the\u0020Trash\u0020and\u0020unsaved\u0020new\u0020ones,\u0020which\u0020the\u0020status\u0020\u0027any\u0027\u0020leaves\u0020out.",
             "url": "classes/Graphic-Data-Deactivation-Cleanup.html#method_delete_custom_post_type_posts"
+        },                {
+            "fqsen": "\\Graphic_Data_Deactivation_Cleanup\u003A\u003Adelete_options\u0028\u0029",
+            "name": "delete_options",
+            "summary": "Delete\u0020all\u0020settings\u0020of\u0020the\u0020plugin,\u0020among\u0020them\u0020the\u0020history\u0020and\u0020backups\u0020of\nContent\u0020Transfer.\u0020The\u0020names\u0020of\u0020all\u0020of\u0020them\u0020start\u0020with\u0020graphic_data_.",
+            "url": "classes/Graphic-Data-Deactivation-Cleanup.html#method_delete_options"
         },                {
             "fqsen": "\\Graphic_Data_Deactivation_Cleanup\u003A\u003Adelete_instance_type_taxonomy\u0028\u0029",
             "name": "delete_instance_type_taxonomy",
-            "summary": "Delete\u0020every\u0020instance_type\u0020taxonomy\u0020term,\u0020along\u0020with\u0020its\u0020term\u0020meta\u0020and\nterm\u0020relationships.\u0020Taxonomy\u0020registration\u0020itself\u0020is\u0020code\u002Dbased\u0020and\u0020has\nnothing\u0020persisted\u0020in\u0020the\u0020database\u0020beyond\u0020its\u0020terms.",
+            "summary": "Delete\u0020every\u0020instance_type\u0020taxonomy\u0020term,\u0020along\u0020with\u0020its\u0020term\u0020meta\u0020and\nterm\u0020relationships.\u0020Taxonomy\u0020registration\u0020itself\u0020is\u0020code\u002Dbased\u0020and\u0020has\nnothing\u0020persisted\u0020in\u0020the\u0020database\u0020beyond\u0020its\u0020terms.\u0020The\u0020plugin\u0020is\u0020off\u0020by\nnow,\u0020so\u0020WordPress\u0020has\u0020to\u0020be\u0020told\u0020about\u0020the\u0020taxonomy\u0020to\u0020find\u0020those.",
             "url": "classes/Graphic-Data-Deactivation-Cleanup.html#method_delete_instance_type_taxonomy"
         },                {
             "fqsen": "\\Graphic_Data_Deactivation_Cleanup\u003A\u003Adelete_instance_associated_images\u0028\u0029",
             "name": "delete_instance_associated_images",
-            "summary": "Delete\u0020every\u0020attachment\u0020that\u0020has\u0020a\u0020graphic_data_instance_id\u0020postmeta\u0020value.",
+            "summary": "Delete\u0020every\u0020attachment\u0020that\u0020has\u0020a\u0020graphic_data_instance_id\u0020postmeta\u0020value,\nalso\u0020in\u0020the\u0020Trash,\u0020which\u0020sites\u0020can\u0020turn\u0020on\u0020for\u0020the\u0020Media\u0020Library.",
             "url": "classes/Graphic-Data-Deactivation-Cleanup.html#method_delete_instance_associated_images"
         },                {
             "fqsen": "\\Graphic_Data_Deactivation_Cleanup\u003A\u003ANONCE_ACTION",
@@ -4871,11 +4881,6 @@ Search.appendIndex(
             "summary": "Helper\u0020function\u0020to\u0020get\u0020header\u0020row\u0020image\u0020link",
             "url": "classes/Graphic-Data-Customizer-Settings.html#method_get_header_row_image_link"
         },                {
-            "fqsen": "\\Graphic_Data_Customizer_Settings\u003A\u003Aget_header_row_breadcrumb_name\u0028\u0029",
-            "name": "get_header_row_breadcrumb_name",
-            "summary": "Helper\u0020function\u0020to\u0020get\u0020header\u0020row\u0020breadcrumb\u0020name",
-            "url": "classes/Graphic-Data-Customizer-Settings.html#method_get_header_row_breadcrumb_name"
-        },                {
             "fqsen": "\\Graphic_Data_Customizer_Settings\u003A\u003Aenqueue_single_instance_scripts\u0028\u0029",
             "name": "enqueue_single_instance_scripts",
             "summary": "Return\u0020the\u0020preview\u0020to\u0020the\u0020homepage\u0020when\u0020changing\u0020the\u0020selected\u0020instance.",
@@ -4888,7 +4893,7 @@ Search.appendIndex(
         },                {
             "fqsen": "\\Graphic_Data_Customizer_Settings\u003A\u003Aremove_customizer_sections\u0028\u0029",
             "name": "remove_customizer_sections",
-            "summary": "Remove\u0020specific\u0020sections\u0020and\u0020panels\u0020from\u0020the\u0020WordPress\u0020Customizer.",
+            "summary": "Remove\u0020specific\u0020sections\u0020from\u0020the\u0020WordPress\u0020Customizer.",
             "url": "classes/Graphic-Data-Customizer-Settings.html#method_remove_customizer_sections"
         },                {
             "fqsen": "\\graphic_data_get_theme_asset_version\u0028\u0029",

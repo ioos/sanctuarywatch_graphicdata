@@ -459,21 +459,23 @@ next time it is deleted.</dd>
     <span>
                                 &nbsp;: void    </span>
 </dt>
-<dd>Delete every post of the about, instance, scene, modal, and figure post types.</dd>
+<dd>Delete every post of the about, instance, scene, modal, and figure post types,
+also those in the Trash and unsaved new ones, which the status &#039;any&#039; leaves out.</dd>
 
             <dt class="phpdocumentor-table-of-contents__entry -method -private">
-    <a class="" href="classes/Graphic-Data-Deactivation-Cleanup.html#method_delete_data_directory">delete_data_directory()</a>
+    <a class="" href="classes/Graphic-Data-Deactivation-Cleanup.html#method_delete_directory">delete_directory()</a>
     <span>
                                 &nbsp;: void    </span>
 </dt>
-<dd>Recursively delete the wp-content/data directory.</dd>
+<dd>Recursively delete a directory, if it is there.</dd>
 
             <dt class="phpdocumentor-table-of-contents__entry -method -private">
     <a class="" href="classes/Graphic-Data-Deactivation-Cleanup.html#method_delete_instance_associated_images">delete_instance_associated_images()</a>
     <span>
                                 &nbsp;: void    </span>
 </dt>
-<dd>Delete every attachment that has a graphic_data_instance_id postmeta value.</dd>
+<dd>Delete every attachment that has a graphic_data_instance_id postmeta value,
+also in the Trash, which sites can turn on for the Media Library.</dd>
 
             <dt class="phpdocumentor-table-of-contents__entry -method -private">
     <a class="" href="classes/Graphic-Data-Deactivation-Cleanup.html#method_delete_instance_type_taxonomy">delete_instance_type_taxonomy()</a>
@@ -482,7 +484,16 @@ next time it is deleted.</dd>
 </dt>
 <dd>Delete every instance_type taxonomy term, along with its term meta and
 term relationships. Taxonomy registration itself is code-based and has
-nothing persisted in the database beyond its terms.</dd>
+nothing persisted in the database beyond its terms. The plugin is off by
+now, so WordPress has to be told about the taxonomy to find those.</dd>
+
+            <dt class="phpdocumentor-table-of-contents__entry -method -private">
+    <a class="" href="classes/Graphic-Data-Deactivation-Cleanup.html#method_delete_options">delete_options()</a>
+    <span>
+                                &nbsp;: void    </span>
+</dt>
+<dd>Delete all settings of the plugin, among them the history and backups of
+Content Transfer. The names of all of them start with graphic_data_.</dd>
 
     </dl>
 
@@ -710,11 +721,12 @@ own.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-deactivation-cleanup.php"><a href="files/plugins-graphic-data-plugin-admin-class-deactivation-cleanup.html"><abbr title="plugins/graphic_data_plugin/admin/class-deactivation-cleanup.php">class-deactivation-cleanup.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">142</span>
+    <span class="phpdocumentor-element-found-in__line">147</span>
 
     </aside>
 
-        <p class="phpdocumentor-summary">Delete every post of the about, instance, scene, modal, and figure post types.</p>
+        <p class="phpdocumentor-summary">Delete every post of the about, instance, scene, modal, and figure post types,
+also those in the Trash and unsaved new ones, which the status &#039;any&#039; leaves out.</p>
 
     <code class="phpdocumentor-code phpdocumentor-signature ">
     <span class="phpdocumentor-signature__visibility">private</span>
@@ -737,29 +749,41 @@ own.</p>
             -private
                                                         "
 >
-    <h4 class="phpdocumentor-element__name" id="method_delete_data_directory">
-        delete_data_directory()
-        <a href="classes/Graphic-Data-Deactivation-Cleanup.html#method_delete_data_directory" class="headerlink"><i class="fas fa-link"></i></a>
+    <h4 class="phpdocumentor-element__name" id="method_delete_directory">
+        delete_directory()
+        <a href="classes/Graphic-Data-Deactivation-Cleanup.html#method_delete_directory" class="headerlink"><i class="fas fa-link"></i></a>
 
     </h4>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-deactivation-cleanup.php"><a href="files/plugins-graphic-data-plugin-admin-class-deactivation-cleanup.html"><abbr title="plugins/graphic_data_plugin/admin/class-deactivation-cleanup.php">class-deactivation-cleanup.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">120</span>
+    <span class="phpdocumentor-element-found-in__line">124</span>
 
     </aside>
 
-        <p class="phpdocumentor-summary">Recursively delete the wp-content/data directory.</p>
+        <p class="phpdocumentor-summary">Recursively delete a directory, if it is there.</p>
 
     <code class="phpdocumentor-code phpdocumentor-signature ">
     <span class="phpdocumentor-signature__visibility">private</span>
-                    <span class="phpdocumentor-signature__name">delete_data_directory</span><span>(</span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">void</span></code>
+                    <span class="phpdocumentor-signature__name">delete_directory</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">string&nbsp;</span><span class="phpdocumentor-signature__argument__name">$directory</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">void</span></code>
 
     <div class="phpdocumentor-label-line">
         </div>
     
     
-    
+        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
+    <dl class="phpdocumentor-argument-list">
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$directory</span>
+                : <span class="phpdocumentor-argument-list__argument__type">string</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>Path of the directory.</p>
+</section>
+
+            </dd>
+            </dl>
+
     
 
         
@@ -780,11 +804,12 @@ own.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-deactivation-cleanup.php"><a href="files/plugins-graphic-data-plugin-admin-class-deactivation-cleanup.html"><abbr title="plugins/graphic_data_plugin/admin/class-deactivation-cleanup.php">class-deactivation-cleanup.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">186</span>
+    <span class="phpdocumentor-element-found-in__line">214</span>
 
     </aside>
 
-        <p class="phpdocumentor-summary">Delete every attachment that has a graphic_data_instance_id postmeta value.</p>
+        <p class="phpdocumentor-summary">Delete every attachment that has a graphic_data_instance_id postmeta value,
+also in the Trash, which sites can turn on for the Media Library.</p>
 
     <code class="phpdocumentor-code phpdocumentor-signature ">
     <span class="phpdocumentor-signature__visibility">private</span>
@@ -815,17 +840,54 @@ own.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-deactivation-cleanup.php"><a href="files/plugins-graphic-data-plugin-admin-class-deactivation-cleanup.html"><abbr title="plugins/graphic_data_plugin/admin/class-deactivation-cleanup.php">class-deactivation-cleanup.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">164</span>
+    <span class="phpdocumentor-element-found-in__line">187</span>
 
     </aside>
 
         <p class="phpdocumentor-summary">Delete every instance_type taxonomy term, along with its term meta and
 term relationships. Taxonomy registration itself is code-based and has
-nothing persisted in the database beyond its terms.</p>
+nothing persisted in the database beyond its terms. The plugin is off by
+now, so WordPress has to be told about the taxonomy to find those.</p>
 
     <code class="phpdocumentor-code phpdocumentor-signature ">
     <span class="phpdocumentor-signature__visibility">private</span>
                     <span class="phpdocumentor-signature__name">delete_instance_type_taxonomy</span><span>(</span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">void</span></code>
+
+    <div class="phpdocumentor-label-line">
+        </div>
+    
+    
+    
+    
+
+        
+    
+    
+</article>
+                    <article
+        class="phpdocumentor-element
+            -method
+            -private
+                                                        "
+>
+    <h4 class="phpdocumentor-element__name" id="method_delete_options">
+        delete_options()
+        <a href="classes/Graphic-Data-Deactivation-Cleanup.html#method_delete_options" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-deactivation-cleanup.php"><a href="files/plugins-graphic-data-plugin-admin-class-deactivation-cleanup.html"><abbr title="plugins/graphic_data_plugin/admin/class-deactivation-cleanup.php">class-deactivation-cleanup.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">168</span>
+
+    </aside>
+
+        <p class="phpdocumentor-summary">Delete all settings of the plugin, among them the history and backups of
+Content Transfer. The names of all of them start with graphic_data_.</p>
+
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility">private</span>
+                    <span class="phpdocumentor-signature__name">delete_options</span><span>(</span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">void</span></code>
 
     <div class="phpdocumentor-label-line">
         </div>
@@ -872,9 +934,10 @@ nothing persisted in the database beyond its terms.</p>
                                             <li class=""><a href="classes/Graphic-Data-Deactivation-Cleanup.html#method_delete_all_data">delete_all_data()</a></li>
                                             <li class=""><a href="classes/Graphic-Data-Deactivation-Cleanup.html#method_enqueue_deactivation_script">enqueue_deactivation_script()</a></li>
                                             <li class=""><a href="classes/Graphic-Data-Deactivation-Cleanup.html#method_delete_custom_post_type_posts">delete_custom_post_type_posts()</a></li>
-                                            <li class=""><a href="classes/Graphic-Data-Deactivation-Cleanup.html#method_delete_data_directory">delete_data_directory()</a></li>
+                                            <li class=""><a href="classes/Graphic-Data-Deactivation-Cleanup.html#method_delete_directory">delete_directory()</a></li>
                                             <li class=""><a href="classes/Graphic-Data-Deactivation-Cleanup.html#method_delete_instance_associated_images">delete_instance_associated_images()</a></li>
                                             <li class=""><a href="classes/Graphic-Data-Deactivation-Cleanup.html#method_delete_instance_type_taxonomy">delete_instance_type_taxonomy()</a></li>
+                                            <li class=""><a href="classes/Graphic-Data-Deactivation-Cleanup.html#method_delete_options">delete_options()</a></li>
                                     </ul>
             </li>
                     </ul>
