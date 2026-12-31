@@ -391,6 +391,13 @@
 <dd>Redirect Pages with no usable Instance to the front page.</dd>
 
             <dt class="phpdocumentor-table-of-contents__entry -function -">
+    <a class="" href="namespaces/default.html#function_graphic_data_split_styles">graphic_data_split_styles()</a>
+    <span>
+                                &nbsp;: array{styles: string, html: string}    </span>
+</dt>
+<dd>Take the style elements out of HTML, as they are only allowed in the head of a page.</dd>
+
+            <dt class="phpdocumentor-table-of-contents__entry -function -">
     <a class="" href="namespaces/default.html#function_graphic_data_no_post_archives">graphic_data_no_post_archives()</a>
     <span>
                                 &nbsp;: void    </span>
@@ -915,6 +922,54 @@ alone so pages can still be configured before an Instance is assigned.</p>
     
 </article>
                     <article class="phpdocumentor-element -function - ">
+    <h4 class="phpdocumentor-element__name" id="function_graphic_data_split_styles">
+        graphic_data_split_styles()
+        <a href="namespaces/default.html#function_graphic_data_split_styles" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="themes/graphic_data_theme/functions.php"><a href="files/themes-graphic-data-theme-functions.html"><abbr title="themes/graphic_data_theme/functions.php">functions.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">171</span>
+
+    </aside>
+
+        <p class="phpdocumentor-summary">Take the style elements out of HTML, as they are only allowed in the head of a page.</p>
+
+    
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility"></span>
+                    <span class="phpdocumentor-signature__name">graphic_data_split_styles</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">string&nbsp;</span><span class="phpdocumentor-signature__argument__name">$html</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">array{styles: string, html: string}</span></code>
+
+        <section class="phpdocumentor-description"><p>Those within scripts and comments are text, and stay.</p>
+</section>
+
+        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
+    <dl class="phpdocumentor-argument-list">
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$html</span>
+                : <span class="phpdocumentor-argument-list__argument__type">string</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>HTML, such as the code block of the front page.</p>
+</section>
+
+            </dd>
+            </dl>
+
+    
+
+            <section>
+        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
+        <span class="phpdocumentor-signature__response_type">array{styles: string, html: string}</span>
+                    &mdash;
+                <section class="phpdocumentor-description"><p>The style elements, and what is left.</p>
+</section>
+
+            </section>
+
+</article>
+                    <article class="phpdocumentor-element -function - ">
     <h4 class="phpdocumentor-element__name" id="function_graphic_data_no_post_archives">
         graphic_data_no_post_archives()
         <a href="namespaces/default.html#function_graphic_data_no_post_archives" class="headerlink"><i class="fas fa-link"></i></a>
@@ -923,7 +978,7 @@ alone so pages can still be configured before an Instance is assigned.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="themes/graphic_data_theme/functions.php"><a href="files/themes-graphic-data-theme-functions.html"><abbr title="themes/graphic_data_theme/functions.php">functions.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">170</span>
+    <span class="phpdocumentor-element-found-in__line">200</span>
 
     </aside>
 
@@ -951,7 +1006,7 @@ alone so pages can still be configured before an Instance is assigned.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="themes/graphic_data_theme/functions.php"><a href="files/themes-graphic-data-theme-functions.html"><abbr title="themes/graphic_data_theme/functions.php">functions.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">189</span>
+    <span class="phpdocumentor-element-found-in__line">219</span>
 
     </aside>
 
@@ -1004,7 +1059,7 @@ alone so pages can still be configured before an Instance is assigned.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="themes/graphic_data_theme/functions.php"><a href="files/themes-graphic-data-theme-functions.html"><abbr title="themes/graphic_data_theme/functions.php">functions.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">231</span>
+    <span class="phpdocumentor-element-found-in__line">261</span>
 
     </aside>
 
@@ -1055,7 +1110,7 @@ alone so pages can still be configured before an Instance is assigned.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="themes/graphic_data_theme/functions.php"><a href="files/themes-graphic-data-theme-functions.html"><abbr title="themes/graphic_data_theme/functions.php">functions.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">251</span>
+    <span class="phpdocumentor-element-found-in__line">281</span>
 
     </aside>
 
@@ -1127,7 +1182,7 @@ back to a case-sensitive title comparison (index 0) when the order matches.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="themes/graphic_data_theme/functions.php"><a href="files/themes-graphic-data-theme-functions.html"><abbr title="themes/graphic_data_theme/functions.php">functions.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">271</span>
+    <span class="phpdocumentor-element-found-in__line">301</span>
 
     </aside>
 
@@ -1193,7 +1248,7 @@ returned list is pre-sorted by scene_order and then by title.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="themes/graphic_data_theme/functions.php"><a href="files/themes-graphic-data-theme-functions.html"><abbr title="themes/graphic_data_theme/functions.php">functions.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">337</span>
+    <span class="phpdocumentor-element-found-in__line">367</span>
 
     </aside>
 
@@ -1236,7 +1291,7 @@ with specified font weights for use throughout the theme.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="themes/graphic_data_theme/functions.php"><a href="files/themes-graphic-data-theme-functions.html"><abbr title="themes/graphic_data_theme/functions.php">functions.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">353</span>
+    <span class="phpdocumentor-element-found-in__line">383</span>
 
     </aside>
 
@@ -1282,7 +1337,7 @@ with specified font weights for use throughout the theme.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="themes/graphic_data_theme/functions.php"><a href="files/themes-graphic-data-theme-functions.html"><abbr title="themes/graphic_data_theme/functions.php">functions.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">383</span>
+    <span class="phpdocumentor-element-found-in__line">413</span>
 
     </aside>
 
@@ -1332,7 +1387,7 @@ with specified font weights for use throughout the theme.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="themes/graphic_data_theme/functions.php"><a href="files/themes-graphic-data-theme-functions.html"><abbr title="themes/graphic_data_theme/functions.php">functions.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">398</span>
+    <span class="phpdocumentor-element-found-in__line">428</span>
 
     </aside>
 
@@ -1391,7 +1446,7 @@ full upload. Tiles are lazy-loaded, since they sit below the front-page map.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="themes/graphic_data_theme/functions.php"><a href="files/themes-graphic-data-theme-functions.html"><abbr title="themes/graphic_data_theme/functions.php">functions.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">442</span>
+    <span class="phpdocumentor-element-found-in__line">472</span>
 
     </aside>
 
@@ -1437,7 +1492,7 @@ as recommended by Google Analytics documentation.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="themes/graphic_data_theme/functions.php"><a href="files/themes-graphic-data-theme-functions.html"><abbr title="themes/graphic_data_theme/functions.php">functions.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">487</span>
+    <span class="phpdocumentor-element-found-in__line">517</span>
 
     </aside>
 
@@ -1511,7 +1566,7 @@ original tag otherwise.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="themes/graphic_data_theme/functions.php"><a href="files/themes-graphic-data-theme-functions.html"><abbr title="themes/graphic_data_theme/functions.php">functions.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">504</span>
+    <span class="phpdocumentor-element-found-in__line">534</span>
 
     </aside>
 
@@ -1554,7 +1609,7 @@ throughout the theme.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="themes/graphic_data_theme/functions.php"><a href="files/themes-graphic-data-theme-functions.html"><abbr title="themes/graphic_data_theme/functions.php">functions.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">527</span>
+    <span class="phpdocumentor-element-found-in__line">557</span>
 
     </aside>
 
@@ -1586,7 +1641,7 @@ that the main stylesheet is properly added to the HTML output of the WordPress t
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="themes/graphic_data_theme/functions.php"><a href="files/themes-graphic-data-theme-functions.html"><abbr title="themes/graphic_data_theme/functions.php">functions.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">541</span>
+    <span class="phpdocumentor-element-found-in__line">571</span>
 
     </aside>
 
@@ -1614,7 +1669,7 @@ that the main stylesheet is properly added to the HTML output of the WordPress t
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="themes/graphic_data_theme/functions.php"><a href="files/themes-graphic-data-theme-functions.html"><abbr title="themes/graphic_data_theme/functions.php">functions.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">563</span>
+    <span class="phpdocumentor-element-found-in__line">593</span>
 
     </aside>
 
@@ -1657,7 +1712,7 @@ for interacting with the WordPress REST API.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="themes/graphic_data_theme/functions.php"><a href="files/themes-graphic-data-theme-functions.html"><abbr title="themes/graphic_data_theme/functions.php">functions.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">584</span>
+    <span class="phpdocumentor-element-found-in__line">614</span>
 
     </aside>
 
@@ -1702,7 +1757,7 @@ set as the site icon.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="themes/graphic_data_theme/functions.php"><a href="files/themes-graphic-data-theme-functions.html"><abbr title="themes/graphic_data_theme/functions.php">functions.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">650</span>
+    <span class="phpdocumentor-element-found-in__line">680</span>
 
     </aside>
 
@@ -1731,7 +1786,7 @@ block support flags plus a page.php template that calls the_content().</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="themes/graphic_data_theme/functions.php"><a href="files/themes-graphic-data-theme-functions.html"><abbr title="themes/graphic_data_theme/functions.php">functions.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">669</span>
+    <span class="phpdocumentor-element-found-in__line">699</span>
 
     </aside>
 
@@ -1781,7 +1836,7 @@ the text touches the edge.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="themes/graphic_data_theme/functions.php"><a href="files/themes-graphic-data-theme-functions.html"><abbr title="themes/graphic_data_theme/functions.php">functions.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">686</span>
+    <span class="phpdocumentor-element-found-in__line">716</span>
 
     </aside>
 
@@ -1833,7 +1888,7 @@ the text touches the edge.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="themes/graphic_data_theme/functions.php"><a href="files/themes-graphic-data-theme-functions.html"><abbr title="themes/graphic_data_theme/functions.php">functions.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">717</span>
+    <span class="phpdocumentor-element-found-in__line">747</span>
 
     </aside>
 
@@ -1906,7 +1961,7 @@ warning notice in the WordPress admin panel with a link to activate the plugin.<
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="themes/graphic_data_theme/functions.php"><a href="files/themes-graphic-data-theme-functions.html"><abbr title="themes/graphic_data_theme/functions.php">functions.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">754</span>
+    <span class="phpdocumentor-element-found-in__line">784</span>
 
     </aside>
 
@@ -1967,7 +2022,7 @@ from graphic_data_get_theme_asset_version() for cache busting.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="themes/graphic_data_theme/functions.php"><a href="files/themes-graphic-data-theme-functions.html"><abbr title="themes/graphic_data_theme/functions.php">functions.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">896</span>
+    <span class="phpdocumentor-element-found-in__line">926</span>
 
     </aside>
 
@@ -2174,6 +2229,7 @@ or before the limit, then appends a Unicode ellipsis. Multibyte-safe.</p>
                                                     <li class=""><a href="namespaces/default.html#function_graphic_data_single_instance_front_page_redirect">graphic_data_single_instance_front_page_redirect()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_graphic_data_sitemap_page_args">graphic_data_sitemap_page_args()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_graphic_data_sitemap_provider">graphic_data_sitemap_provider()</a></li>
+                                                    <li class=""><a href="namespaces/default.html#function_graphic_data_split_styles">graphic_data_split_styles()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_graphic_data_theme_add_page_block_support">graphic_data_theme_add_page_block_support()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_graphic_data_theme_check_required_plugin">graphic_data_theme_check_required_plugin()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_graphic_data_theme_text_editor_style">graphic_data_theme_text_editor_style()</a></li>
