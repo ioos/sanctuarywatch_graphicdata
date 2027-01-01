@@ -21,7 +21,7 @@ Updated 1 January 2027, for a Claude session, perhaps on another computer, that 
 3. `npm run typecheck`, then `npm run test:smoke`. The first run builds the test site, about 5 minutes. Each other pair of PHP and WordPress versions builds its own, once. After a change to the tutorial content or to anything in `includes/figures/` of the plugin it is built again: run one short spec first (`specs/inventory`), then several at once.
 4. For the code checks, in the repo root: `npm ci` and `composer install`. For block builds: `npm ci` in `plugins/graphic_data_plugin`.
 
-`CLAUDE.md` and `.claude/`, with notes on how figures and Content Transfer work, are not in the repo: the owner keeps them on one computer.
+How figures and Content Transfer work, step by step: [docs/developers/interactive-figures.md](../../docs/developers/interactive-figures.md) and [docs/developers/content-transfer.md](../../docs/developers/content-transfer.md).
 
 ## State
 

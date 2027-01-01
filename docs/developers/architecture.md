@@ -267,7 +267,7 @@ The same modules are used in three places, which is why changes to them need car
 
 - **The theme** loads them as script modules on public pages.
 - **The admin** (`Graphic_Data_Admin::enqueue_scripts()`) registers the same names so the Scene, Modal and Figure previews on the edit screens draw exactly what visitors will see.
-- **The editor blocks** bundle them with webpack (`webpack.config.js` aliases the `@graphic-data/...` names to the files). A change to the rendering code only reaches the blocks after you rebuild them.
+- **The editor blocks** use them in two ways. The Figure block, and the modal that opens from a Scene block, bundle the figure modules with webpack (`webpack.config.js` aliases the `@graphic-data/...` names to the files), so a change only reaches them after you rebuild the blocks. The Scene and Modal blocks load the modules from the plugin in an iframe.
 
 **If something doesn't load,** `createLoadError()` in `load-error.js` makes the message that takes its place, such as "The chart could not be loaded.", with a **Try again** button if it is given a function that loads it again. Screen readers announce it. Use it for anything new that visitors wait for, and log the error itself to the console. The modules of tables, maps and carousels use it too. Standalone pages load those by URL, so `load-error.js` must not import anything.
 
@@ -291,7 +291,7 @@ sequenceDiagram
     Visitor->>SR: Click an icon
     SR->>MR: renderModal()
     MR->>API: GET /wp/v2/modal/ID
-    MR->>API: GET /wp/v2/figure?figure_modal=ID&figure_tab=N
+    MR->>API: GET /wp/v2/figure?figure_modal=ID<br/>(all tabs at once)
     MR->>FR: renderTabInfo(), renderInteractivePlots()
     FR->>FR: replay saved Plotly JSON,<br/>or build table / map / carousel
     FR->>DATA: fetch data file (tables, maps)
@@ -331,7 +331,7 @@ flowchart TD
 - **Rendered output** (`figure_interactive_args_rendered`) is the Plotly `{ data, layout, config }` object, or for tables and maps a small spec. Tables and maps read their rows and features from the data file when they are displayed.
 - **Standalone HTML** is written by the server after each save, for share links and iframe embeds (`admin/class-figure-page.php`). It has no WordPress dependency: its styles (`includes/figures/page/page.css`) and script (`includes/figures/page/src/index.js`) are copied into each page. Changing how figures look means running `npm run build:figure-page` and then writing the pages again (re-publish, or use **Rebuild** on the Content Transfer page).
 
-For the step-by-step version with function names, start from `run_admin_figures()` in `admin/js/admin-figure.js` and `saveFigureFromPreview()` in `admin/js/admin-preview-buttons.js`.
+For the step-by-step version with function names, and what to build after a change, see [Interactive figures]({{ '/developers/interactive-figures/' | relative_url }}).
 
 {: .warning }
 Standalone pages are on the site's own address, so a script in one could do whatever the person viewing it may do. Never let a browser send one. What people enter goes into the page as escaped text, as captions cleaned with `wp_kses_post()`, or as JSON that the page's script reads. Only a Code figure runs code, which only administrators can enter.
@@ -350,8 +350,9 @@ flowchart LR
     end
     BF -- "GET /graphic-data/v1/figure/ID" --> R1["graphic_data_get_figure_block_meta()"]
     BF --> FR["figure-render.js (bundled)"]
-    BM --> MR["modal-render.js (bundled)"]
-    BS --> SR["inline-scene.js / root-modal.js<br/>+ scene and figure modules (bundled)"]
+    BM --> MR["modal-render.js (in an iframe)"]
+    BS --> SR["scene-render.js (in an iframe)"]
+    BS --> RM["root-modal.js, for its modals<br/>+ figure-render.js (bundled)"]
     BI --> IR["render.php: Instance tiles"]
 ```
 
@@ -433,6 +434,8 @@ classDiagram
 
 After an import, the Content Transfer page does in the browser what the Figure edit screen would have done: it renders bulk-imported interactive figures from their settings. It then asks the server to write each figure's standalone HTML. The spreadsheet format is described in the `README.tsv` that comes with every spreadsheet export and template.
 
+For each step with its functions, the rules of an import, and a checklist for changing fields, see [Content Transfer]({{ '/developers/content-transfer/' | relative_url }}).
+
 {: .important }
 When you add, rename or remove a field on any content type, add the meta key to `Graphic_Data_Transfer_Schema::get_meta_keys()`. Fields that aren't listed there are silently left out of exports.
 
@@ -443,8 +446,8 @@ When you add, rename or remove a field on any content type, add the meta key to 
 | Add a field to a content type | `create_*_fields()` in `includes/admin-<type>.php`; validation in `admin/class-validation.php`; the transfer allowlist in `admin/class-transfer-schema.php`; the REST field in `register_*_rest_fields()` if the front end needs it. |
 | Change how a Scene behaves | `includes/scenes/js/scene-render.js` and `scene-shared.js`; the data it starts from is built in `themes/graphic_data_theme/single-scene.php`. |
 | Change how Modals look or load | `includes/modals/js/modal-render.js`. |
-| Change a chart type | The producer in `includes/figures/js/interactive/` and its `settings-*.js`; then rebuild the `insert-figure` and `insert-scene` blocks, and re-save or rebuild existing figures. |
-| Add a figure type | `figure-render.js` dispatch, the producer and settings modules, the figure's own page (`class-figure-page.php` and `includes/figures/page/src/index.js`), and for bulk import `Graphic_Data_Transfer_Tsv::GRAPH_TYPES` and `content-transfer.js`. |
+| Change a chart type | The producer in `includes/figures/js/interactive/`, which also makes its settings controls; then rebuild the `insert-figure` and `insert-scene` blocks. Existing charts change when they are [redrawn]({{ '/developers/content-transfer/' | relative_url }}#redrawing-charts). |
+| Add a figure type | `figure-render.js` dispatch, the producer and settings modules, the figure's own page (`class-figure-page.php` and `includes/figures/page/src/index.js`), and for bulk import `Graphic_Data_Transfer_Tsv::GRAPH_TYPES` and `renderSavedFigure()` in `admin/js/figure-html-build.js`. |
 | Change the header, footer or colours | `themes/graphic_data_theme/customizer.php`, `header.php`, `footer.php`. |
 | Add a site-wide setting | `includes/admin-settings-page.php`. |
 | Change who can do what | `admin/class-new-capabilities.php`. |

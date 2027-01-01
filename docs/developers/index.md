@@ -34,6 +34,8 @@ From the repository root, `npm run lint:all` runs the JavaScript, CSS and type c
 | Page | |
 |:--|:--|
 | [How the code works]({{ '/developers/architecture/' | relative_url }}) | Start here: how the plugin and theme fit together, with diagrams of the main classes and flows. |
+| [Interactive figures]({{ '/developers/interactive-figures/' | relative_url }}) | Step by step, with function names: how a chart, table or map is set up, drawn, saved and shown, and what to build after a change. |
+| [Content Transfer]({{ '/developers/content-transfer/' | relative_url }}) | Step by step, with function names: export, import, spreadsheets, undo and rebuilding figures. Has a checklist for when you add or change a field. |
 | [Development setup]({{ '/development/development.html' | relative_url }}) | Set up a local WordPress environment with Local, VS Code and Xdebug. |
 | [PHP reference]({{ '/function_documentation.html' | relative_url }}) | Reference for the plugin's and theme's PHP classes and functions. |
 | [JavaScript reference]({{ '/js_reference.html' | relative_url }}) | Reference for the plugin's JavaScript modules and their exported functions. |
