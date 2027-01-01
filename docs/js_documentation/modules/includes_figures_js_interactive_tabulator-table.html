@@ -10,6 +10,28 @@
 <ul class="tsd-breadcrumb" aria-label="Breadcrumb">
 <li><a href="" aria-current="page">includes/figures/js/interactive/tabulator-table</a></li></ul>
 <h1>Module includes/figures/js/interactive/tabulator-table</h1></div>
+<section class="tsd-panel tsd-comment">
+<div class="tsd-comment tsd-typography"><p>Tabulator table figures.</p>
+<p>A table figure is described by a small JSON &quot;spec&quot; that is saved in the
+figure_interactive_args_rendered post meta field:</p>
+<p>{
+type: 'tabulator',
+version: 1,
+figureId: 123,
+dataUrl: '/wp-content/data/figure_123/data.json',
+columns: [ { field, title, format, decimals, headerFilter, frozen } ],
+table:   { pageSize, layout, narrow, download }
+}</p>
+<p>The same three steps are used everywhere a table is shown:</p>
+<p>buildTabulatorSpec()  settings + column names  -&gt; spec   (pure, no DOM)
+mountTabulatorTable() spec + element           -&gt; table  (admin, frontend, standalone HTML)
+renderTabulatorFigure() glue used by figure-render.js</p>
+<p>Rows are not copied into the spec. They are read from the figure's uploaded
+data file each time the table is shown, so post meta stays small.</p>
+<p>IMPORTANT: this module has no bare-specifier imports on purpose. The
+standalone figure HTML files import it directly by URL, where no import
+map is available.</p>
+</div></section>
 <details class="tsd-panel-group tsd-member-group tsd-accordion" open><summary class="tsd-accordion-summary" data-key="section-Variables"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>
 <h2 class="tsd-anchor-link" id="variables">Variables<a href="#variables" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2></summary><dl class="tsd-member-summaries"><dt class="tsd-member-summary" id="table_defaults"><span class="tsd-member-summary-name"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Variable"><use href="../assets/icons.svg#icon-32"></use></svg><a href="../variables/includes_figures_js_interactive_tabulator-table.TABLE_DEFAULTS.html">TABLE_DEFAULTS</a><a href="#table_defaults" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></span></dt><dd class="tsd-member-summary"></dd><dt class="tsd-member-summary" id="table_field"><span class="tsd-member-summary-name"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Variable"><use href="../assets/icons.svg#icon-32"></use></svg><a href="../variables/includes_figures_js_interactive_tabulator-table.TABLE_FIELD.html">TABLE_FIELD</a><a href="#table_field" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></span></dt><dd class="tsd-member-summary"></dd><dt class="tsd-member-summary" id="tablecolumnfield"><span class="tsd-member-summary-name"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Variable"><use href="../assets/icons.svg#icon-32"></use></svg><a href="../variables/includes_figures_js_interactive_tabulator-table.tableColumnField.html">tableColumnField</a><a href="#tablecolumnfield" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></span></dt><dd class="tsd-member-summary"></dd><dt class="tsd-member-summary" id="tabulator_graph_type"><span class="tsd-member-summary-name"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Variable"><use href="../assets/icons.svg#icon-32"></use></svg><a href="../variables/includes_figures_js_interactive_tabulator-table.TABULATOR_GRAPH_TYPE.html">TABULATOR_GRAPH_TYPE</a><a href="#tabulator_graph_type" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></span></dt><dd class="tsd-member-summary"></dd><dt class="tsd-member-summary" id="tabulator_spec_type"><span class="tsd-member-summary-name"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Variable"><use href="../assets/icons.svg#icon-32"></use></svg><a href="../variables/includes_figures_js_interactive_tabulator-table.TABULATOR_SPEC_TYPE.html">TABULATOR_SPEC_TYPE</a><a href="#tabulator_spec_type" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></span></dt><dd class="tsd-member-summary"></dd><dt class="tsd-member-summary" id="tabulator_spec_version"><span class="tsd-member-summary-name"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Variable"><use href="../assets/icons.svg#icon-32"></use></svg><a href="../variables/includes_figures_js_interactive_tabulator-table.TABULATOR_SPEC_VERSION.html">TABULATOR_SPEC_VERSION</a><a href="#tabulator_spec_version" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></span></dt><dd class="tsd-member-summary"></dd></dl></details>
 <details class="tsd-panel-group tsd-member-group tsd-accordion" open><summary class="tsd-accordion-summary" data-key="section-Functions"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>
