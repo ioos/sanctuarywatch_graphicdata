@@ -7,9 +7,9 @@ Updated 1 January 2027, for a Claude session, perhaps on another computer, that 
 - [github-actions.md](../../docs/developers/github-actions.md): what GitHub runs, and when
 - [playwright-tests.md](../../docs/developers/playwright-tests.md): every test by name, for readers of the documentation
 
-**In short:** phases 0 to 4 are built, and phase 5, pictures of how the screens look, was built on 31 December. It has run on GitHub once, and 35 of its 61 pictures are approved and up to date. In the last push, everything else passed. To do, in this order:
+**In short:** phases 0 to 4 are built, and phase 5, pictures of how the screens look, was built on 31 December. All its 61 pictures are approved. It is done once they have matched three times on GitHub. In the last push, everything else passed. To do, in this order:
 
-1. [Finish phase 5](#4-phase-5-how-the-screens-look): push, approve the 26 pictures that are new or changed, and see them all match three times. **Until then, the job "Pictures" is red. That is expected.**
+1. [Finish phase 5](#4-phase-5-how-the-screens-look): push the last 25 approved pictures, and see all 61 match three times in a row.
 2. Look at the next nightly run: the Firefox test that failed in the last one (T21) is corrected in the same push
 3. [Smaller things](#5-other-work-if-the-owner-wants-it), all optional
 
@@ -37,7 +37,8 @@ Updated 1 January 2027, for a Claude session, perhaps on another computer, that 
 | Next push (`a15f8ba9`, run 53085699070): that test is on the list, and two slow files may take longer | Everything passed |
 | Nightly run by hand of the same version (run 53085712455) | 23 of the 24 Playwright jobs passed, among them all with other versions of PHP and WordPress. One failure, in Firefox: T21, corrected since |
 | Push for issue [710](https://github.com/ioos/sanctuarywatch_graphicdata/issues/710) (`d748492e`, run 53101216862): phase 5, T21 and B90 corrected, and a section in the documentation on running everything on one's own computer | Everything passed, except "Pictures", as no picture was approved yet: that was the only reason in all 61 |
-| Since then: B91, B92 and some typing errors corrected (issue [711](https://github.com/ioos/sanctuarywatch_graphicdata/issues/711)), the picture of Site Analytics corrected, GitHub's pictures put in `pictures/approved/`, and a section in the documentation on changing the tests with Graphic Data | Not pushed yet when this was written |
+| Push for issue [711](https://github.com/ioos/sanctuarywatch_graphicdata/issues/711), version 1.13.0 (`a1056f89`, run 53111875785): B91, B92 and some typing errors corrected, the picture of Site Analytics corrected, GitHub's first pictures approved | Everything passed, except "Pictures": 24 pictures were outdated through the corrections and Site Analytics had none, as expected |
+| Since then: these 25 pictures approved | Not pushed yet when this was written |
 
 "Passed" includes tests of known bugs, if there are any, which are expected to fail. "Skipped" are tests that don't apply to that device.
 
@@ -102,7 +103,7 @@ For a new bug:
 
 ## 4. Phase 5: how the screens look
 
-**Built on 31 December, and not finished:** it has run on GitHub once, before any picture was approved. It compares 61 pictures of 50 screens, 39 of them in the admin area, which the owner asked for. README.md, "Pictures", has how it works and how to approve pictures; [playwright-tests.md](../../docs/developers/playwright-tests.md#pictures) has the list of screens.
+**Built on 31 December, and not finished:** it has run on GitHub twice, before all pictures were approved. It compares 61 pictures of 50 screens, 39 of them in the admin area, which the owner asked for. README.md, "Pictures", has how it works and how to approve pictures; [playwright-tests.md](../../docs/developers/playwright-tests.md#pictures) has the list of screens.
 
 The owner's coworkers run tests on their own computers, which draw text differently. That is why pictures are never compared between computers: GitHub has approved ones of its own, and `npm run test:pictures` draws both `main` and the working tree on the same computer.
 
@@ -110,8 +111,8 @@ The owner's coworkers run tests on their own computers, which draw text differen
 
 **To finish it:**
 
-1. The owner pushes. "Pictures" is then red for about 26 pictures: Site Analytics has none yet, as GitHub's first one was taken while the page was scrolled down (corrected in `fixtures/picture.ts`), and 25 are outdated through the corrections of B91, B92 and typing errors. The comparison on the Mac showed which, and that nothing else changed: the forms and lists of figures and instances, the lists of scenes and modals, the preview of a figure, Instance Types, Settings, the Customizer, the front page and About page (also on phones), a scene, and the Image modal.
-2. Look at the new pictures, and copy `new-pictures` over `pictures/approved/`, where they replace the old ones. Downloading them needs the owner's permission. The other 35 were looked at on 1 January.
+1. The owner pushes the last 25 pictures. All 61 were looked at on 1 January, and "Pictures" should pass.
+2. If one fails although nothing changed, see the next point. New pictures: copy `new-pictures` over `pictures/approved/`. Downloading them needs the owner's permission.
 3. Start the workflow by hand until the job has passed three times in a row. If a picture isn't steady, find out what moves in it. Don't raise the limits.
 4. Change "Status" and section 7 in TEST-PLAN.md, and this file.
 
