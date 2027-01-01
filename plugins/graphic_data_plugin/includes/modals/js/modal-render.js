@@ -3,6 +3,7 @@ import { mountModalTopicPicker } from './modal-topic-picker.js';
 import { modalOpened, modalTabShown } from './modal-history.js';
 import { editorTextToHtml } from '../../figures/js/editor-text.js';
 import { destroyFigures } from '../../figures/js/figure-cleanup.js';
+import { createLoadError } from '../../figures/js/load-error.js';
 import { appendModalGoToTop, renderInteractivePlots, renderTabInfo } from '@graphic-data/figure-render';
 import {  isMobile, modalTitleSlug, createAccordionItem, getSceneData, childObj as sharedChildObj } from '@graphic-data/scene-shared';
 
@@ -174,6 +175,27 @@ export function renderModal(key, obj, modal_obj){
         void addModalEditLink();
     }
 
+	/**
+	 * Shows a message in the open modal, unless it was closed in the meantime.
+	 * Blocks have a message of their own.
+	 *
+	 * @param {string}   message - What didn't load.
+	 * @param {Function} retry   - Loads it again.
+	 */
+	function showModalError(message, retry) {
+		if (currentModal !== thisModal || document.getElementById('inline-modal')) {
+			return;
+		}
+		document.getElementById('myTabContent')?.append(
+			createLoadError(document, message, () => currentModal === thisModal && retry())
+		);
+		const dialog = document.querySelector('#myModal > div');
+		if (dialog) {
+			releaseFocus?.();
+			releaseFocus = trapFocus(dialog);
+		}
+	}
+
     //function for rendering the modal content after fetching data
     async function populateModalContent(modal_data, childObj, key) {
         // --- Title ---
@@ -317,6 +339,21 @@ export function renderModal(key, obj, modal_obj){
         const tabOrder = getModalTabOrder(modal_data.modal_tab_order, num_tabs);
         // Shared by all tabs, so that the figures are requested only once.
         const modalFigures = tabOrder.length ? fetchModalFigures(modal_id) : Promise.resolve([]);
+		// The preview in the modal's form shows its tabs without figures too.
+		const isPreview = window.location.href.includes('post.php') || window.location.href.includes('post-new.php');
+		try {
+			if (!isPreview) {
+				await modalFigures;
+			}
+		} catch (error) {
+			console.error('Error fetching data:', error);
+			showModalError('The figures could not be loaded.', () => {
+				// The accordions are made again too.
+				accordion_container.replaceChildren();
+				return populateModalContent(modal_data, childObj, key);
+			});
+			return;
+		}
         for (const i of tabOrder) {
             let tab_key = `modal_tab_title${i}`;
             let tab_title = modal_data[tab_key];
@@ -408,6 +445,7 @@ export function renderModal(key, obj, modal_obj){
                     );
 
                     if (i === tabOrder[tabOrder.length - 1]) {
+						/** @type {HTMLElement} */
                         let mdialog =
                             document.querySelector(
                                 "#myModal > div"
@@ -443,6 +481,7 @@ export function renderModal(key, obj, modal_obj){
                 );
 
                 if (i === tabOrder[tabOrder.length - 1]) {
+					/** @type {HTMLElement} */
                     let mdialog =
                         document.querySelector(
                             "#myModal > div"
@@ -476,16 +515,27 @@ export function renderModal(key, obj, modal_obj){
         const protocol = window.location.protocol;
         const host = window.location.host;
         const fetchURL  =  protocol + "//" + host  + `/wp-json/wp/v2/modal/${id}`;
-        fetch(fetchURL)
-            .then(response => response.json())
-            .then(data => {
-                let modal_data = data; //.find(modal => modal.id === id);
-                //('modal_data:', modal_data);
-				if (currentModal === thisModal) {
-					populateModalContent(modal_data, resolvedChildObj, key);
+		const loadModal = async () => {
+			let modalData;
+			try {
+				const response = await fetch(fetchURL);
+				if (!response.ok) {
+					throw new Error(`Unable to load modal ${id}: HTTP ${response.status}`);
 				}
-            })  
-        .catch(error => console.error('Error fetching data:', error));
+				modalData = await response.json();
+			} catch (error) {
+				console.error('Error fetching data:', error);
+				if (currentModal === thisModal) {
+					document.getElementById('modal-title').innerHTML = resolvedChildObj[key].title;
+				}
+				showModalError('The content could not be loaded.', loadModal);
+				return;
+			}
+			if (currentModal === thisModal) {
+				await populateModalContent(modalData, resolvedChildObj, key);
+			}
+		};
+		void loadModal();
     }
     //dumpComputedCSS('.modal-dialog');
 }

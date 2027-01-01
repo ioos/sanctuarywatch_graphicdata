@@ -12,8 +12,11 @@ import { renderModal, stopRenderingModal } from '@graphic-data/modal-render';
 import { modalClosed, modalOpened, watchModalHistory } from '../../modals/js/modal-history.js';
 import { editorTextToHtml } from '../../figures/js/editor-text.js';
 import { destroyFigures } from '../../figures/js/figure-cleanup.js';
+import { createLoadError } from '../../figures/js/load-error.js';
 
 let graphicDataSceneData = getSceneData();
+/** Listens for a phone that is turned. Replaced each time a scene is drawn. @type {EventListener|undefined} */
+let orientationListener;
 
 
 const isAdminEditor =
@@ -44,14 +47,33 @@ window.location.href.includes('edit.php');
 export async function init() {
     try {
         await makeTitle();
-        const url = graphicDataSceneData.svgUrl;
-        // console.log('url', url);
-        await loadSVG(url, 'svg1');
+		await drawScene();
     } catch (error) {
         if (!isAdminEditor) {
             console.error('Error:', error);
         }
     }
+}
+
+/** Draws the scene's picture and list. If the picture doesn't load, a message takes its place. */
+async function drawScene() {
+	if (!(await loadSVG(graphicDataSceneData.svgUrl, 'svg1'))) {
+		document.getElementById('svg1')?.append(createLoadError(document, 'The scene could not be loaded.', drawScene));
+	}
+}
+
+/**
+ * Hides the icons for phones, once the page has loaded. "Try again" draws the scene later than that.
+ *
+ * @return {void}
+ */
+function hideMobileIcons() {
+	const hide = () => document.querySelector('#mobile')?.setAttribute('display', 'none');
+	if (document.readyState === 'complete') {
+		hide();
+	} else {
+		window.addEventListener('load', hide);
+	}
 }
 
 /**
@@ -741,11 +763,11 @@ export function mobileHelper(svgElement, iconsArr, mobile_icons) {
         updateNumCols(); // only when portrait <-> landscape changes
     }
     
-    if (loadSVG._orientationListener) {
-        window.removeEventListener('resize', loadSVG._orientationListener);
+    if (orientationListener) {
+        window.removeEventListener('resize', orientationListener);
     }
-    loadSVG._orientationListener = debounce(onMaybeOrientationChange, 150);
-    window.addEventListener('resize', loadSVG._orientationListener);
+    orientationListener = debounce(onMaybeOrientationChange, 150);
+    window.addEventListener('resize', orientationListener);
 }
 
 /**
@@ -1011,8 +1033,7 @@ function normalizeIconSections() {
  *
  * @param {string} url         - The URL of the SVG to be fetched, provided from the PHP backend.
  * @param {string} containerId - The ID of the DOM element to which the SVG will be appended.
- * @return {void} `void` - Modifies the DOM but does not return any value.
- * @throws {Error} - Throws an error if the network response is not OK or if the SVG cannot be fetched or parsed.
+ * @return {Promise<boolean>} Whether the picture is on the page. Errors are logged, not thrown.
  */
 export async function loadSVG(url, containerId) {
     // Two hoisted helper functions — must be available to all branches
@@ -1070,6 +1091,7 @@ export async function loadSVG(url, containerId) {
         }));
     }
 
+	let shown = false;
     try {
         // Step 1: Fetch the SVG content
         const response = await fetch(url);
@@ -1087,10 +1109,14 @@ export async function loadSVG(url, containerId) {
 
         // Assign (don’t redeclare)
         svgElement = svgDoc.documentElement;
+		if (svgElement.nodeName.toLowerCase() !== 'svg') {
+			throw new Error('The file is not an SVG image');
+		}
         svgElement.setAttribute("id", "svg-elem");
 
         const container = document.getElementById(containerId);
         container.appendChild(svgElement);
+		shown = true;
 
         //LOGIC FOR OPTIONS FOR SCENE PREVIEW MODE
         if (window.location.href.includes('post.php') || window.location.href.includes('post-new.php')) {
@@ -1214,12 +1240,7 @@ export async function loadSVG(url, containerId) {
                 }
             } else{ //if it gets here, device is a tablet
                 // removeOuterDiv();
-                window.addEventListener('load', function() {
-                    let mob_icons = document.querySelector("#mobile");
-                    if (mob_icons) {
-                        mob_icons.setAttribute("display", "none");
-                    }
-                });
+				hideMobileIcons();
                 
                 handleIconVisibility(svgElement, graphicDataSceneData.visibleModals);
                 container.appendChild(svgElement);
@@ -1238,12 +1259,7 @@ export async function loadSVG(url, containerId) {
         else{ //device is a PC
 
             //hide mobile icons
-            window.addEventListener('load', function() {
-                let mob_icons = document.querySelector("#mobile");
-                if (mob_icons) {
-                    mob_icons.setAttribute("display", "none");
-                }
-            });
+			hideMobileIcons();
             try {
                 //LOGIC FOR OPTIONS FOR SCENE PREVIEW MODE
                 if (window.location.href.includes('post.php') || window.location.href.includes('post-new.php')) {
@@ -1331,6 +1347,7 @@ export async function loadSVG(url, containerId) {
     } catch (error) {
         console.error('Error fetching or parsing the SVG:', error);
     }
+	return shown;
 }
 
 //highlight items on mouseover, remove highlight when off;

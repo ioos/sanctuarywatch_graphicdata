@@ -234,10 +234,15 @@ flowchart TD
     PU["@graphic-data/plotly-utility"]
     REL["relative imports:<br/>leaflet-map.js, image-carousel.js,<br/>image-comparison.js, evaluation-period-trends.js,<br/>figure-info-bar.js, image-viewer.js"]
 
+    LE["relative import:<br/>includes/figures/js/load-error.js"]
+
     SCRIPT --> SR
     SCRIPT --> SS
     SR --> SS
     SR --> MR
+    SR --> LE
+    MR --> LE
+    FR --> LE
     MR --> FR
     MR --> SS
     FR --> PL
@@ -254,6 +259,8 @@ The same modules are used in three places, which is why changes to them need car
 - **The theme** loads them as script modules on public pages.
 - **The admin** (`Graphic_Data_Admin::enqueue_scripts()`) registers the same names so the Scene, Modal and Figure previews on the edit screens draw exactly what visitors will see.
 - **The editor blocks** bundle them with webpack (`webpack.config.js` aliases the `@graphic-data/...` names to the files). A change to the rendering code only reaches the blocks after you rebuild them.
+
+**If something doesn't load,** `createLoadError()` in `load-error.js` makes the message that takes its place, such as "The chart could not be loaded.", with a **Try again** button if it is given a function that loads it again. Screen readers announce it. Use it for anything new that visitors wait for, and log the error itself to the console. The modules of tables, maps and carousels use it too. Standalone pages load those by URL, so `load-error.js` must not import anything.
 
 ### Showing a Scene
 

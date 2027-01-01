@@ -114,6 +114,10 @@ These are the latest releases. All [release notes](https://github.com/ioos/sanct
 * Percentile lines also work with dates, and in bar charts with names. So do mean lines in bar charts with names.
 * In bar charts, the evaluation period and event markers also show if the years are plain numbers, and markers at a height if no column is chosen for the x axis.
 * Bar charts that stack categories are drawn even if a series has a mean line, percentile lines or error bars. Those are left out.
+* If a scene, a modal or a figure doesn't load, visitors see a message in its place, which screen readers announce. Scenes, modals and blocks have a button to try again.
+* After a lost connection, charts are drawn again without loading the page again.
+* Saving a published figure says so if its chart can't be drawn. The settings are saved, and visitors keep seeing the chart from before.
+* Figures' own pages get the new messages when they are rebuilt in Content Transfer.
 * Existing charts keep the lines they were saved with until they are redrawn. After updating, back up the database, go to Content Transfer, "Standalone figure HTML", tick "Also redraw line and bar charts from their settings", and rebuild every figure.
 
 = 1.13.0 =

@@ -36,6 +36,7 @@ Graphic Data checks your entries before saving, much as a spreadsheet checks a f
 
 - An **error** (for example, a required field left blank, or a tile image of the wrong shape) stops the save. The form reloads with your entries intact and a list of what to fix at the top.
 - A **warning** (for example, a link that couldn't be reached) lets the save go ahead but tells you what to check.
+- **A chart that can't be drawn**, for example because its data file is gone, gives a message when you save a published Figure. Your settings are saved, but visitors keep seeing the chart as it was before, if there was one. Check the data file and the settings, and save again. A draft is saved without this message, so look at its preview before you publish it.
 
 {: .tip }
 Web addresses are checked automatically when you save. Some websites block automated checks, so a warning about a link doesn't always mean it's broken. Open it yourself to be sure.

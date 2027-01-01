@@ -233,7 +233,7 @@ class Graphic_Data_Figure_Page {
 			$image = '<a href="' . $destination . '" target="_blank" rel="noopener noreferrer" style="display:block;max-width:100%">' . $image . '</a>';
 		}
 		return '<div class="figure-image-container">' . $image
-			. '<p id="' . self::escape( $id ) . '-error" class="figure-error" role="alert" hidden>The figure image could not be loaded.</p></div>';
+			. '<p id="' . self::escape( $id ) . '-error" class="figure-error" role="alert" hidden>The image could not be loaded.</p></div>';
 	}
 
 	/**

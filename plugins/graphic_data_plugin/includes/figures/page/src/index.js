@@ -90,6 +90,7 @@ function addStyles(css) {
 function showError(target, message) {
 	const error = document.createElement('p');
 	error.className = 'figure-error';
+	error.setAttribute('role', 'alert');
 	error.textContent = message;
 	target.replaceChildren(error);
 	sendHeight();
@@ -264,7 +265,7 @@ function drawChart(chart, figure) {
 			})
 			.catch((error) => {
 				window.console.error('Unable to render Plotly figure:', error);
-				showError(chart, 'The interactive figure could not be loaded.');
+				showError(chart, 'The chart could not be loaded.');
 			});
 
 	const library = document.createElement('script');
@@ -273,7 +274,7 @@ function drawChart(chart, figure) {
 	library.addEventListener('load', draw, { once: true });
 	library.addEventListener(
 		'error',
-		() => showError(chart, 'The Plotly library could not be loaded.'),
+		() => showError(chart, 'The chart could not be loaded.'),
 		{ once: true }
 	);
 	document.head.append(library);

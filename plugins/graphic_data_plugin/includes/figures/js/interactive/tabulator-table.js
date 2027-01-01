@@ -27,6 +27,8 @@
  * map is available.
  */
 
+import { createLoadError } from '../load-error.js';
+
 export const TABULATOR_GRAPH_TYPE = 'Tabulator table';
 export const TABULATOR_SPEC_TYPE = 'tabulator';
 export const TABULATOR_SPEC_VERSION = 1;
@@ -904,10 +906,12 @@ export async function renderTabulatorFigure({
 			writeRenderedField('');
 		}
 		if (target) {
-			const message = document.createElement('p');
-			message.className = 'figure-error';
-			message.textContent = 'The table could not be loaded.';
-			target.appendChild(message);
+			target.appendChild(
+				createLoadError(
+					target.ownerDocument,
+					'The table could not be loaded.'
+				)
+			);
 		}
 	}
 

@@ -105,6 +105,11 @@ The server writes the HTML. The queue is worked through in the browser because a
    - In that case (`needs_render()`, a bulk import), `renderSavedFigure()` builds the saved JSON from the settings using the edit screen's own code: `producePlotlyBarFigure` / `producePlotlyLineFigure` in an off-screen div, `buildTabulatorSpecForFigure`, `buildLeafletMapSpecForFigure`, or the carousel / comparison specs. The result is saved with AJAX `graphic_data_transfer_render_save` → `save_render()`, which writes `figure_interactive_args_rendered` and clears the pending flag.
    - Then `html_build` is asked again. It writes `figure-<ID>.html` and `figure-<ID>_figure_only.html` in `wp-content/data/figure_<ID>/` and sets `figure_iframe_code`. No request accepts HTML.
 3. The "Standalone figure HTML" panel (`setUpRebuild()`, `graphic_data_transfer_html_list`) lets admins rebuild every figure, or one Instance's figures, for example after a domain change.
+4. **Redraw charts** (administrators only): the panel's checkbox "Also redraw line and bar charts from their settings" adds `redraw=1` to both requests. It is for updates that correct how charts are drawn, as a chart otherwise keeps the JSON it was saved with.
+   - For a figure that `is_chart()` (`CHART_TYPES`: bar and line), `ajax_html_build()` answers with the settings and `redraw: true`. `renderSavedFigure()` draws it, and `save_render( $id, $json, true )` replaces the saved JSON after putting the old one in a revision.
+   - Nothing is marked as pending. A chart that can't be redrawn keeps its saved JSON, its HTML is still written, and it is listed in `notRedrawn`. An interrupted run starts from the beginning.
+   - `is_redraw_request()` ignores the parameter for Editors. "Build now" (the queue) never redraws.
+   - Tests: `tests/e2e/specs/tools/rebuild.spec.ts`.
 
 ## Checklist when changing figure or content fields
 - Add the meta key to `Graphic_Data_Transfer_Schema::get_meta_keys()`. If it holds a post ID, also add it to `get_post_references()` (and `get_required_references()` if it's a required parent).

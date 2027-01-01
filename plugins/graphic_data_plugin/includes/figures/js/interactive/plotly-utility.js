@@ -8,7 +8,9 @@ export function isCartesianPlotlyChart(traces) {
 }
 
 export function fitCartesianPlotlyRightMargin(layout, traces) {
-	if (!isCartesianPlotlyChart(traces)) return layout;
+	if (!isCartesianPlotlyChart(traces)) {
+		return layout;
+	}
 
 	return {
 		...layout,
@@ -46,7 +48,9 @@ export const PINNED_PLOTLY_MODEBAR_CSS = `
 export function pinPlotlyModebar(plot, figurePreview = false) {
 	plot.classList.add(PINNED_PLOTLY_MODEBAR_CLASS);
 	const target = plot.closest('[data-figure-toolbar="compact"]');
-	if (target) target.style.paddingTop = '0.2rem';
+	if (target) {
+		target.style.paddingTop = '0.2rem';
+	}
 	if (figurePreview) {
 		plot.classList.add('gd-plotly-figure-preview');
 	}
@@ -261,6 +265,12 @@ export function loadPlotlyScript() {
 	}
 
 	plotlyScriptPromise = new Promise((resolve, reject) => {
+		// So that the next chart asks for it again.
+		const failed = (event) => {
+			plotlyScriptPromise = null;
+			event.target.remove();
+			reject(new Error('The Plotly library could not be loaded.'));
+		};
 		const existingScript = document.querySelector(
 			'script[src="https://cdn.plot.ly/plotly-3.0.0.min.js"]'
 		);
@@ -272,7 +282,7 @@ export function loadPlotlyScript() {
 					reject(new Error('Plotly failed to initialize.'));
 				}
 			};
-			existingScript.onerror = reject;
+			existingScript.onerror = failed;
 			return;
 		}
 
@@ -285,7 +295,7 @@ export function loadPlotlyScript() {
 				reject(new Error('Plotly failed to initialize.'));
 			}
 		};
-		script.onerror = reject;
+		script.onerror = failed;
 		document.head.appendChild(script);
 	});
 

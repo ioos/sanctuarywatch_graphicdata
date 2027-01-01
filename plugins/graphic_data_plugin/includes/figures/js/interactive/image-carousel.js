@@ -1,5 +1,6 @@
 import { addFigureStyles } from '../figure-styles.js';
 import { sanitizeCarouselCaption } from './carousel-caption.js';
+import { watchImage } from '../load-error.js';
 /** Shared carousel specification and renderer. No import map is required by exports. */
 export const CAROUSEL_TYPE = 'Image Carousel';
 export const CAROUSEL_TEXT_POSITIONS = [
@@ -210,6 +211,7 @@ export async function mountImageCarousel(
 		const img = doc.createElement('img');
 		img.alt = slide.alt || '';
 		img.decoding = 'async';
+		watchImage(img, el);
 		if (slide.text) {
 			const text = doc.createElement('div');
 			text.className = 'gd-text';

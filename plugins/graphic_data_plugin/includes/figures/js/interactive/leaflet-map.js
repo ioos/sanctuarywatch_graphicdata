@@ -34,6 +34,8 @@
  * map is available.
  */
 
+import { createLoadError } from '../load-error.js';
+
 export const LEAFLET_MAP_GRAPH_TYPE = 'Leaflet map';
 export const LEAFLET_MAP_SPEC_TYPE = 'leaflet-map';
 export const LEAFLET_MAP_SPEC_VERSION = 1;
@@ -1515,12 +1517,14 @@ export async function renderLeafletMapFigure({
 			writeRenderedField('');
 		}
 		if (target) {
-			const message = target.ownerDocument.createElement('p');
-			message.className = 'figure-error gd-map-error';
-			message.textContent = rebuildFromSettings
-				? `The map could not be loaded: ${error.message}`
-				: 'The map could not be loaded.';
-			target.appendChild(message);
+			target.appendChild(
+				createLoadError(
+					target.ownerDocument,
+					rebuildFromSettings
+						? `The map could not be loaded: ${error.message}`
+						: 'The map could not be loaded.'
+				)
+			);
 		}
 	}
 

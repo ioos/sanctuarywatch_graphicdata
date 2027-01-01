@@ -2,6 +2,7 @@ import { getModalTabOrder } from '../../../includes/modals/js/tab-order.js';
 import { mountModalTopicPicker } from '../../../includes/modals/js/modal-topic-picker.js';
 import { editorTextToHtml } from '../../../includes/figures/js/editor-text.js';
 import { destroyFigures } from '../../../includes/figures/js/figure-cleanup.js';
+import { createLoadError } from '../../../includes/figures/js/load-error.js';
 import { configureSceneFigureControls } from './figure-controls';
 import apiFetch from '@wordpress/api-fetch';
 import {
@@ -219,12 +220,14 @@ export function openSceneModal(child, config, onClose) {
 		}
 	});
 
-	(async () => {
+	const load = async () => {
 		await installStyles(doc, config);
 		if (controller.signal.aborted) {
 			return;
 		}
-		dialog.showModal();
+		if (!dialog.open) {
+			dialog.showModal();
+		}
 		const modalId = Number(child.modal_id);
 		const [modal, figures] = await Promise.all([
 			apiFetch({
@@ -444,20 +447,35 @@ export function openSceneModal(child, config, onClose) {
 			: 'This modal has no published figures.';
 		status.hidden = Boolean(tabFigures.length);
 		resizeVisiblePlots();
-	})().catch((error) => {
-		if (!controller.signal.aborted) {
+	};
+	const tryToLoad = () =>
+		load().catch((error) => {
+			if (controller.signal.aborted) {
+				return;
+			}
+			console.error('The modal could not be loaded:', error);
 			if (!dialog.open) {
 				dialog.showModal();
 			}
+			/** @type {HTMLElement} */
+			const status = dialog.querySelector('.scene-modal-status');
+			status.hidden = true;
+			// "Try again" starts with an empty window.
 			dialog
-				.querySelector('.scene-modal-status')
-				.classList.remove('graphic-data-loading-circle');
+				.querySelectorAll(
+					'.graphic-data-modal-tagline, .graphic-data-modal-accordion, .graphic-data-modal-tabs, .graphic-data-modal-panes'
+				)
+				.forEach((part) => part.replaceChildren());
 			dialog
-				.querySelector('.scene-modal-status')
-				.removeAttribute('aria-label');
-			dialog.querySelector('.scene-modal-status').textContent =
-				error.message || 'Unable to load this modal.';
-		}
-	});
+				.querySelector('.modal-body')
+				.append(
+					createLoadError(
+						doc,
+						'The content could not be loaded.',
+						tryToLoad
+					)
+				);
+		});
+	void tryToLoad();
 	return close;
 }

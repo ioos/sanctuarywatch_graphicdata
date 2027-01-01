@@ -54,7 +54,7 @@ Seven pieces of work come first. They improve the tests, or add something for us
 | | What | Why before the stages | Size |
 |:--|:--|:--|:--|
 | 1 | [Tests for chart settings](#1-tests-for-chart-settings) | Stages B3, B6, B7 and E6 change this code, and no test ran it. Done | Small |
-| 2 | [Messages when something doesn't load](#2-messages-when-something-doesnt-load) | Stages B3 to B6, B10 and E8 change the code that handles these failures | Small to medium |
+| 2 | [Messages when something doesn't load](#2-messages-when-something-doesnt-load) | Stages B3 to B6, B10 and E8 change the code that handles these failures. Done | Small to medium |
 | 3 | [Graphic Data in a subfolder](#3-graphic-data-in-a-subfolder) | Touches 21 of the same scripts | Medium |
 | 4 | [Real updates, and content of older versions](#4-real-updates-and-content-of-older-versions) | Stages B6, F1 and group G can break sites that update, and no test would notice | Medium |
 | 5 | [Tests with MySQL](#5-tests-with-mysql) | Stages C1, E2 to E4 and F2 change code with database queries | Medium, and not certain yet |
@@ -86,15 +86,17 @@ They are done in this order, each with its own branch, GitHub issue and pull req
 2. A ninth bug turned up, B103: bars with "Stack Categories by Series" weren't drawn if a series had a mean, percentile lines or error bars.
 3. ESLint reports 209 errors fewer, as the copies are gone. Write its baseline again with the next stage that changes it.
 
-**Left for [number 2](#2-messages-when-something-doesnt-load):** if a chart can't be drawn for another reason, Save still doesn't say so, and visitors keep seeing the old one.
+**Left for [number 2](#2-messages-when-something-doesnt-load), and done there:** if a chart can't be drawn for another reason, Save now says so. Visitors keep seeing the old one.
 
 Figures keep the lines they were saved with. So a correction reaches an existing figure only when it is saved again, or when an administrator redraws all charts in Content Transfer. That option is new, and the changelog says to use it.
 
 ### 2. Messages when something doesn't load
 
+**Done on 1 January 2027,** with 19 tests in `tests/e2e/specs/frontend/load-errors.spec.ts` and `tests/e2e/specs/figures/load-errors.spec.ts`. The message is in `includes/figures/js/load-error.js`, which everything below uses, except the blocks for scenes and modals and a figure's own page, which had a message of their own. The text below is the plan as it was.
+
 Tried on 1 January 2027, by blocking one request at a time:
 
-| What doesn't load | What visitors see today |
+| What doesn't load | What visitors saw |
 |:--|:--|
 | The drawing of a scene | The title and the text. No picture, an empty list, **no message** |
 | The data of a modal | An empty window, sometimes without a title, **no message** |
@@ -114,6 +116,8 @@ Tried on 1 January 2027, by blocking one request at a time:
 5. **Tests:** one for each row above, both for an error from the server and for a lost connection, and one for each "Try again" that then works. Also one for a chart's own page, which already has a message in its code, but wasn't tried.
 
 After this, rebuild the blocks and the figure page.
+
+**Done besides:** Save in the figure form says so if a chart can't be drawn, which was left over from number 1. And the blocks for scenes and modals no longer show visitors technical texts.
 
 ### 3. Graphic Data in a subfolder
 
@@ -511,7 +515,7 @@ An exception needs an example that shows why two rules can't both be met.
 
 - [x] Before, 1: tests for chart settings
 - [x] Before, 1: the nine bugs they showed, B95 to B103
-- [ ] Before, 2: messages when something doesn't load
+- [x] Before, 2: messages when something doesn't load, and the four bugs it showed, B104 to B107
 - [ ] Before, 3: subfolders, and the two notices
 - [ ] Before, 4: real updates, and content of older versions
 - [ ] Before, 5: tests with MySQL

@@ -16,6 +16,9 @@ if (typeof window.graphicDataSceneData === 'undefined') {
 }
 const graphicDataSceneData = window.graphicDataSceneData;
 
+const CHART_NOT_DRAWN =
+	'The chart could not be drawn from its settings and data. Your settings are saved, but visitors keep seeing the chart as it was before, if there was one. Please check the data file and the settings, and save again.';
+
 // FIGURES Admin error handling for missing figure data in preview mode. Operates in figure-render.js
 document.addEventListener('graphic-data:figurePreviewError', (e) => {
 	const { tabContentElement: divID, figureType } = e.detail;
@@ -1377,6 +1380,15 @@ async function saveFigureFromPreview(publishButton, figureType) {
 					document.getElementById('graphType')?.value
 				)
 			) {
+				// The preview already says so. Without this, the chart as it was
+				// saved before would be taken for the new one.
+				if (
+					document.querySelector(
+						'#myTabContent .graphic-data-load-error'
+					)
+				) {
+					throw new Error(CHART_NOT_DRAWN);
+				}
 				await waitForPlotlyToFinish();
 			}
 
@@ -1425,7 +1437,9 @@ async function saveFigureFromPreview(publishButton, figureType) {
 
 		if (!window.location.href.includes('post-new.php')) {
 			alert(
-				'The figure could not be prepared for saving. Please be sure valid selections have been made to display your data.'
+				error.message === CHART_NOT_DRAWN
+					? CHART_NOT_DRAWN
+					: 'The figure could not be prepared for saving. Please be sure valid selections have been made to display your data.'
 			);
 			postForm.requestSubmit(publishButton);
 		}

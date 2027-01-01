@@ -4,6 +4,7 @@ import {
 } from './interactive/evaluation-period-trends.js';
 import { createFigureResourceLinks, figureResourcesAreCondensed, ensureFigureInfoBarStyles, FIGURE_INFO_COLOR } from './figure-info-bar.js';
 import { enableFigureImageViewer } from './image-viewer.js';
+import { createLoadError, watchImage } from './load-error.js';
 import { editorTextToHtml } from './editor-text.js';
 import { appendFigureCode } from './figure-code.js';
 import { renderComparisonFigure } from './interactive/image-comparison.js';
@@ -157,6 +158,7 @@ async function renderSavedFigure(
         await loadPlotlyScript();
         const PlotlyLibrary = await waitForPlotly();
 
+		let drawn = false;
         try {
             const trends = createEvaluationPeriodTrends(plotDiv.ownerDocument, interactiveArguments, plotlyDivID);
             if (trends) mountEvaluationPeriodTrends(plotDiv, trends);
@@ -185,6 +187,7 @@ async function renderSavedFigure(
                 layout,
                 savedFigure.config
             );
+			drawn = true;
             if (barPlot || trends) placePlotlyLegend(plotDiv, PlotlyLibrary, trends?.dataset.position === 'above');
 
             /*
@@ -199,7 +202,10 @@ async function renderSavedFigure(
             raisePlotlyModebar(plotlyElement);
 
             return targetElement;
-        } catch {
+		} catch (error) {
+			if (!drawn) {
+				throw error;
+			}
             return;
         }
         
@@ -259,8 +265,20 @@ export async function renderInteractivePlots(tabContentElement, info_obj, target
 	const wasOpen = tabContentElement.isConnected;
 	const hasClosed = () => wasOpen && !tabContentElement.isConnected;
 	const reportPlotError = (error) => {
-		if (!hasClosed()) {
-			console.error('Plotly interactive plot error:', error);
+		if (hasClosed()) {
+			return;
+		}
+		console.error('Plotly interactive plot error:', error);
+		// In the figure's form, a message may already say which settings are missing.
+		if (!document.getElementById('errorMessageSummary')) {
+			const target = (targetDocument || document).getElementById(targetId) || document.getElementById(targetId);
+			target?.replaceChildren(createLoadError(target.ownerDocument, 'The chart could not be loaded.'));
+		}
+	};
+	// The functions that draw charts from their settings log what goes wrong, and return nothing.
+	const checkDrawn = (figure) => {
+		if (!figure && !hasClosed()) {
+			throw new Error('The chart could not be drawn from its settings and data.');
 		}
 	};
 
@@ -416,6 +434,7 @@ export async function renderInteractivePlots(tabContentElement, info_obj, target
 
     if ((!window.location.href.includes("post.php") || window.location.href.includes("post-new.php")) && savedFigure != null) {
 
+		let loaded = false;
         try {
 
             await waitForElementByIdPolling(targetId, 15000);
@@ -436,6 +455,7 @@ export async function renderInteractivePlots(tabContentElement, info_obj, target
             }
 
             refreshPlotWhenTabOpens();
+			loaded = true;
         } catch (err) {
             reportPlotError(err);
         }
@@ -446,9 +466,13 @@ export async function renderInteractivePlots(tabContentElement, info_obj, target
         // });
 
 
-        document.dispatchEvent( new CustomEvent( 'graphic-data:figureInteractiveGraphLoaded', {
-            detail: { title, postID }
-        } ) );
+		if (loaded) {
+			document.dispatchEvent(
+				new CustomEvent('graphic-data:figureInteractiveGraphLoaded', {
+					detail: { title, postID },
+				})
+			);
+		}
 
     }
 
@@ -464,13 +488,13 @@ export async function renderInteractivePlots(tabContentElement, info_obj, target
         		if (graphType === 'Plotly line graph (time series)') {
         			try {
         				await waitForElementByIdPolling(targetId, 15000);
-        				await producePlotlyLineFigure(
+						checkDrawn(await producePlotlyLineFigure(
         					targetId,
         					interactive_arguments,
         					postID,
                             targetDocument,
                             plotlyDivID
-        				);
+						));
         				await waitForPlotlyDiv(plotlyDivID);
                         await adjustPlotlyLayoutForMobile(plotlyDivID);
         				// console.log('RIP - PLOT1', postID);
@@ -480,13 +504,13 @@ export async function renderInteractivePlots(tabContentElement, info_obj, target
         				const activeTab = document.querySelector('.tab-pane.active');
         				if (activeTab && activeTab.id === tabContentElement.id) {
         					if (!document.getElementById(plotlyDivID)) {
-        						await producePlotlyLineFigure(
+								checkDrawn(await producePlotlyLineFigure(
         							targetId,
         							interactive_arguments,
         							postID,
                                     targetDocument,
                                     plotlyDivID
-        						);
+								));
         						await waitForPlotlyDiv(plotlyDivID);
                                 await adjustPlotlyLayoutForMobile(plotlyDivID);
         						// console.log('RIP - PLOT2', postID);
@@ -502,13 +526,13 @@ export async function renderInteractivePlots(tabContentElement, info_obj, target
         		if (graphType === 'Plotly bar graph') {
         			try {
         				await waitForElementByIdPolling(targetId, 15000);
-        				await producePlotlyBarFigure(
+						checkDrawn(await producePlotlyBarFigure(
         					targetId,
         					interactive_arguments,
         					postID,
                             targetDocument,
                             plotlyDivID
-        				);
+						));
         				await waitForPlotlyDiv(plotlyDivID);
                         await adjustPlotlyLayoutForMobile(plotlyDivID);
 
@@ -517,13 +541,13 @@ export async function renderInteractivePlots(tabContentElement, info_obj, target
         					document.querySelector('.tab-pane.active');
         				if (activeTab && activeTab.id === tabContentElement.id) {
         					if (!document.getElementById(plotlyDivID)) {
-        						await producePlotlyBarFigure(
+								checkDrawn(await producePlotlyBarFigure(
         							targetId,
         							interactive_arguments,
         							postID,
                                     targetDocument,
                                     plotlyDivID
-        						);
+								));
         						await waitForPlotlyDiv(plotlyDivID);
                                 await adjustPlotlyLayoutForMobile(plotlyDivID);
         						// console.log('RIP - PLOT2', postID);
@@ -1091,6 +1115,7 @@ export async function renderTabInfo(tabContentElement, tabContentContainer, info
                 }
             }
 
+			watchImage(img, figureDiv);
             if (FigureInternalURLCheckbox !== 'yes') {
                 enableFigureImageViewer(img);
             }
@@ -1132,6 +1157,7 @@ export async function renderTabInfo(tabContentElement, tabContentContainer, info
                 
             } else {}
 
+			watchImage(img, figureDiv);
             enableFigureImageViewer(img);
 
             // Google Tags

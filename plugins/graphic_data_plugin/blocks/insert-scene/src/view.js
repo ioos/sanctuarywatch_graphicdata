@@ -33,7 +33,7 @@ function renderSceneBlock(block) {
 	notice.setAttribute('role', 'status');
 	const retry = document.createElement('button');
 	retry.type = 'button';
-	retry.textContent = __('Retry loading scene', 'graphic-data-plugin');
+	retry.textContent = __('Try again', 'graphic-data-plugin');
 	retry.hidden = true;
 	block.prepend(notice, retry);
 	let cleanup;
@@ -48,6 +48,7 @@ function renderSceneBlock(block) {
 			onLoading(loading) {
 				block.setAttribute('aria-busy', String(loading));
 				if (!failed) {
+					notice.setAttribute('role', 'status');
 					notice.textContent = '';
 					notice.classList.toggle(
 						'graphic-data-loading-circle',
@@ -64,7 +65,16 @@ function renderSceneBlock(block) {
 				failed = Boolean(message);
 				notice.classList.remove('graphic-data-loading-circle');
 				notice.removeAttribute('aria-label');
-				notice.textContent = message;
+				if (message) {
+					console.error(message);
+					notice.setAttribute('role', 'alert');
+				}
+				notice.textContent = message
+					? __(
+							'The scene could not be loaded.',
+							'graphic-data-plugin'
+						)
+					: '';
 				notice.hidden = !message;
 				retry.hidden = !message;
 			},

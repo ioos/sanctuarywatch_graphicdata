@@ -4,6 +4,7 @@ import {
 	renderInteractivePlots,
 	renderTabInfo,
 } from '@graphic-data/figure-render';
+import { createLoadError } from '../../../includes/figures/js/load-error.js';
 import { setPictureHeight } from './picture-height';
 
 function formatFigureMeta(meta = {}, figureId) {
@@ -207,24 +208,32 @@ async function renderFigureBlock(block) {
 	}
 }
 
-function renderGraphicDataInsertFigures() {
-	const figureBlocks = document.querySelectorAll(
-		'.graphic-data-frontend-figure[data-figure-id]'
-	);
+/**
+ * Draws the figure of a block, or a message if it doesn't load.
+ *
+ * @param {HTMLElement} block
+ * @return {Promise<void>}
+ */
+function renderFigure(block) {
+	return renderFigureBlock(block).catch((error) => {
+		console.error('Frontend figure render failed:', error);
 
-	figureBlocks.forEach((block) => {
-		renderFigureBlock(block).catch((error) => {
-			const figureId = block.dataset.figureId || '';
-
-			console.error('Frontend figure render failed:', error);
-
-			block.innerHTML = `
-				<div class="graphic-data-figure-error">
-					Failed to render figure ${figureId}.
-				</div>
-			`;
-		});
+		const target =
+			block.querySelector('.graphic-data-block-plotly-target') || block;
+		target.replaceChildren(
+			createLoadError(
+				document,
+				__('The figure could not be loaded.', 'graphic-data-plugin'),
+				() => renderFigure(block)
+			)
+		);
 	});
+}
+
+function renderGraphicDataInsertFigures() {
+	document
+		.querySelectorAll('.graphic-data-frontend-figure[data-figure-id]')
+		.forEach(renderFigure);
 }
 
 if (document.readyState === 'loading') {

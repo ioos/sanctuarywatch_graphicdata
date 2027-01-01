@@ -21,7 +21,7 @@ function renderModalBlock(block) {
 	notice.setAttribute('role', 'status');
 	const retry = document.createElement('button');
 	retry.type = 'button';
-	retry.textContent = __('Retry loading modal', 'graphic-data-plugin');
+	retry.textContent = __('Try again', 'graphic-data-plugin');
 	retry.hidden = true;
 	block.prepend(notice, retry);
 	let cleanup;
@@ -39,6 +39,7 @@ function renderModalBlock(block) {
 			onLoading(loading) {
 				block.setAttribute('aria-busy', String(loading));
 				if (!failed) {
+					notice.setAttribute('role', 'status');
 					notice.textContent = '';
 					notice.classList.toggle(
 						'graphic-data-loading-circle',
@@ -55,7 +56,16 @@ function renderModalBlock(block) {
 				failed = Boolean(message);
 				notice.classList.remove('graphic-data-loading-circle');
 				notice.removeAttribute('aria-label');
-				notice.textContent = message;
+				if (message) {
+					console.error(message);
+					notice.setAttribute('role', 'alert');
+				}
+				notice.textContent = message
+					? __(
+							'The modal could not be loaded.',
+							'graphic-data-plugin'
+						)
+					: '';
 				notice.hidden = !message;
 				retry.hidden = !message;
 			},
