@@ -115,3 +115,18 @@ test('a modal can be in a scene that is still a draft', async ({ adminPage: page
     await form.set('modal_icons', 'Image');
     expect(await form.save()).toMatchObject({ errors: [], saved: true });
 });
+
+test('the chosen icon is marked in the drawing of the scene, also if that arrives late (B90)', async ({ adminPage: page, tutorial }) => {
+    let arrive = () => {};
+    const late = new Promise<void>((resolve) => (arrive = resolve));
+    await page.clock.install();
+    await page.route(/\/uploads\/.*\.svg/, async (route) => {
+        await late;
+        await route.continue();
+    });
+    await page.goto((await tutorial('modal', 18)).editUrl);
+    await page.clock.runFor(2_000);
+    arrive();
+    await expect(page.locator('#preview_window svg')).toBeVisible();
+    await expect(page.locator('#preview_window [id="icon_highlight"]').first()).toBeAttached({ timeout: 5_000 });
+});

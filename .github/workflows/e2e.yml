@@ -4,6 +4,7 @@ name: Tests
 #   - unit:   Node and PHP tests that need no WordPress
 #   - blocks: the committed block builds match their source
 #   - e2e:    Playwright against WordPress Playground (tests/e2e/README.md)
+#   - pictures: the screens look like their approved pictures (tests/e2e/README.md, "Pictures")
 #   - nightly: at night only, the public pages in the engine of Safari, in Firefox
 #             and with a touchscreen, and figures and modals with the real internet
 #
@@ -215,6 +216,75 @@ jobs:
         with:
           name: playwright-report-php${{ matrix.version.php }}-wp${{ matrix.version.wp }}-part${{ matrix.part.number }}
           path: tests/e2e/playwright-report/
+          retention-days: 14
+
+  # Red if a screen looks different from its picture in tests/e2e/pictures/approved.
+  # Those are made here, as other computers draw text a little differently. To
+  # approve new ones, commit what "new-pictures" has: this job never does that.
+  pictures:
+    name: Pictures
+    # A fixed version, which has the same fonts. With a newer one, all pictures
+    # may have to be approved again.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: tests/e2e
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+          cache: 'npm'
+          cache-dependency-path: tests/e2e/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install the browser
+        run: npx playwright install --with-deps chromium
+
+      # As in the job above.
+      - name: Find the week
+        id: week
+        run: echo "week=$(date +%G-%V)" >> "$GITHUB_OUTPUT"
+
+      - name: Restore or save WordPress
+        uses: actions/cache@v5
+        with:
+          path: ~/.wordpress-playground/*.zip
+          key: e2e-wordpress-6.8-${{ steps.week.outputs.week }}
+
+      - name: Restore CDN files
+        uses: actions/cache/restore@v5
+        with:
+          path: tests/e2e/.cache/cdn
+          key: e2e-cdn-${{ github.run_id }}-${{ github.run_attempt }}-pictures
+          restore-keys: e2e-cdn-
+
+      - name: Compare the screens with their approved pictures
+        run: npx playwright test --config=pictures.config.ts
+
+      - name: Upload the report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v6
+        with:
+          name: playwright-report-pictures
+          path: tests/e2e/playwright-report/
+          retention-days: 14
+
+      # Only those that differ, or are new.
+      - name: Upload the new pictures
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v6
+        with:
+          name: new-pictures
+          path: tests/e2e/new-pictures/
+          if-no-files-found: ignore
           retention-days: 14
 
   # At night only: what the runs above leave out to stay quick and reliable.

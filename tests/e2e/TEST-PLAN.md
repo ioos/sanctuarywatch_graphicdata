@@ -1,6 +1,6 @@
 # Graphic Data end-to-end test strategy
 
-Status: phases 0 to 4 built, 24 Dec 2026; more tests since, mostly with bug fixes, and all 88 bugs that were found are fixed; phase 5 is optional · compared with the code on 31 Dec 2026
+Status: phases 0 to 4 built, 24 Dec 2026; more tests since, mostly with bug fixes, and all 90 bugs that were found are fixed; phase 5 built on 31 Dec 2026, and done once its first pictures are approved · compared with the code on 31 Dec 2026
 
 ## 1. What the suite must answer
 
@@ -17,13 +17,13 @@ The tutorial content is the main fixture. It covers every table-of-contents styl
 
 - WordPress core and third-party libraries (Exopite, Plotly, Leaflet, Tabulator), except where our code uses them.
 - Real Google Analytics reports and real GitHub updates. These are tested against stubbed responses.
-- Pixel-perfect appearance. A small visual check is optional, in Phase 5.
+- How screens look in Safari and Firefox, on a tablet, or to an Editor or Author. Pictures (QA-05) are of Chrome, as a computer and for public pages also as a phone, signed in as an administrator.
 
 ---
 
 ## 2. Where things stand
 
-**On 31 Dec 2026, just after version 1.12.0:** 70 spec files with 615 tests. Those of the public pages also run as a phone and a tablet, which makes 905 (those that don't apply to a device are skipped, and listed with the reason in `fixtures/known-slow-and-skipped.ts`). No bug is open (2.2). The suite runs on GitHub on every push and pull request, and every night; [HANDOFF.md](HANDOFF.md) keeps the results.
+**On 31 Dec 2026, just after version 1.12.0:** 70 spec files with 616 tests. Those of the public pages also run as a phone and a tablet, which makes 906 (those that don't apply to a device are skipped, and listed with the reason in `fixtures/known-slow-and-skipped.ts`). Apart from these, 62 tests in `pictures/` compare how 50 screens look (QA-05). No bug is open (2.2). The suite runs on GitHub on every push and pull request, and every night; [HANDOFF.md](HANDOFF.md) keeps the results.
 
 ### 2.1 Baseline, before phase 0
 
@@ -46,7 +46,7 @@ The four Node unit tests (`bar-order`, `carousel`, `comparison`, `line-order`) c
 
 ### 2.2 Plugin bugs found while preparing this strategy
 
-B1 to B15 are fixed. B9 to B14 were found in phase 1, and B15 while fixing B14. B16 to B34 were found in phase 2, B35 to B47 in phase 3, B48 to B59 in phase 4, B60 to B66 with the check of HTML standards, B67 in the nightly run on PHP 7.4, B68 while looking into a failure of that run, B69 through a security report, B70 and B71 while checking that report, B72 and B73 while planning the figure's own page, B74 while testing what this plan promised but no test did, B75 in a nightly run in Safari's engine, B76 and B77 while fixing the accessibility bugs, B78 while fixing B39, B79 through a report of the owner, B80 while checking that, B81 through another report of the owner, B82 while fixing B51 to B53, B83 while testing B82, B84 while fixing B83, B85 and B86 while fixing B57, B87 while fixing B63, B88 while fixing B54, and B89 in a nightly run. **All of them are fixed.** A bug that is found but not fixed yet gets a test marked as an expected failure, so the suite passes, and reports it as soon as it is fixed.
+B1 to B15 are fixed. B9 to B14 were found in phase 1, and B15 while fixing B14. B16 to B34 were found in phase 2, B35 to B47 in phase 3, B48 to B59 in phase 4, B60 to B66 with the check of HTML standards, B67 in the nightly run on PHP 7.4, B68 while looking into a failure of that run, B69 through a security report, B70 and B71 while checking that report, B72 and B73 while planning the figure's own page, B74 while testing what this plan promised but no test did, B75 in a nightly run in Safari's engine, B76 and B77 while fixing the accessibility bugs, B78 while fixing B39, B79 through a report of the owner, B80 while checking that, B81 through another report of the owner, B82 while fixing B51 to B53, B83 while testing B82, B84 while fixing B83, B85 and B86 while fixing B57, B87 while fixing B63, B88 while fixing B54, B89 in a nightly run, and B90 while building the pictures of phase 5. **All of them are fixed.** A bug that is found but not fixed yet gets a test marked as an expected failure, so the suite passes, and reports it as soon as it is fixed.
 
 Bugs that were fixed as soon as they were reported have an issue on GitHub, but no number here. On 29 Dec 2026: help text that pushed the text editors apart ([684](https://github.com/ioos/sanctuarywatch_graphicdata/issues/684)), their gray background ([685](https://github.com/ioos/sanctuarywatch_graphicdata/issues/685)), line breaks that visitors ([686](https://github.com/ioos/sanctuarywatch_graphicdata/issues/686)) and Figure Reports ([688](https://github.com/ioos/sanctuarywatch_graphicdata/issues/688)) didn't show, and previews without the new tagline ([687](https://github.com/ioos/sanctuarywatch_graphicdata/issues/687)). Their tests are FRM-07, FRM-08, FE-12 and TL-03.
 
@@ -145,6 +145,7 @@ On the same day the CodePen in the tutorial's Code Block figure was replaced by 
 | B87 | **In the editor of an existing page, the legend of a bar chart, or of a line chart with Status and Trends, wasn't put in its place,** so it could lie under the chart's buttons. Only the preview in the editor; visitors saw it right. *Fixed 30 Dec 2026* | `plotly-timeseries-line.js` and `plotly-bar.js` filled in the field `figure_interactive_args_rendered` on every address with `post.php`, but only the form of a figure has it. The script stopped there, before `placePlotlyLegend()`. Test: `specs/blocks/editor.spec.ts` |
 | B88 | **Deleting the plugin and its data left behind what is in the Trash,** new posts that were never saved, and most settings, such as the history and backups of Content Transfer. *Fixed 31 Dec 2026* | `delete_custom_post_type_posts()` in `class-deactivation-cleanup.php` asked for posts with `any` status, which leaves out the Trash; it now asks for every status. All options whose names start with `graphic_data_` are deleted instead of two, and the folder of unfinished imports too. The theme's own settings stay, as they belong to the theme. Test: `specs/lifecycle/deactivate-uninstall.spec.ts` |
 | B89 | **A chart whose modal closed before it was drawn kept looking for its place, and then logged an error:** for 1 second if it was about to be drawn, for 45 if Plotly was still loading. Visitors saw nothing of it, but it turned a nightly run red by chance. *Fixed 31 Dec 2026* | `renderInteractivePlots()` in `figure-render.js` didn't know that the modal had closed. It now stops waiting then, and logs nothing. If the place is missing in a modal that is open, it still logs the error. Tables and maps didn't have this. Tests: `specs/frontend/modals.spec.ts` and `scene-block.spec.ts`, which fail with the old code |
+| B90 | **The edit form of a modal didn't always mark the modal's icon in the drawing of its scene.** It was left out if the drawing arrived more than a second after the form had opened, as on a slow connection. The icon that was chosen stayed chosen. *Fixed 31 Dec 2026* | `modalSceneChange()` in `admin-modal.js` marked the icon only while `isPageLoad` was true, which a timer ends after a second. It now marks it whenever the drawing arrives. Test: `specs/forms/modal.spec.ts` |
 
 ### 2.3 Problems in the rig
 
@@ -242,7 +243,7 @@ Small page objects: `EditForm` (fill, save, read messages) and `ScenePage`, whic
 
 | Job | Runs | Contents | Time |
 |---|---|---|---|
-| Pull request | Every pull request and push to `main` that changes the plugin, theme or tests | The whole suite on PHP 8.3 with WordPress 6.8, on desktop, phone and tablet; Node and PHP unit tests; block-build check | 25 to 36 min, longer if another run goes at the same time |
+| Pull request | Every pull request and push to `main` that changes the plugin, theme or tests | The whole suite on PHP 8.3 with WordPress 6.8, on desktop, phone and tablet; the pictures of the screens; Node and PHP unit tests; block-build check | 25 to 36 min, longer if another run goes at the same time |
 | Nightly | Daily, or by hand | The same, also on PHP 7.4 with WordPress 6.8 and on PHP 8.4 with the latest; every Figure, also in its modal, and every edit screen (`GD_FULL`); the public pages in WebKit, in Firefox, on a touchscreen computer and as a current iPad; figures and modals with files, map tiles and videos loaded live from the internet | 41 to 54 min (29 to 31 Dec) |
 
 The suite runs in six parts at once. The first has Content Transfer and the crawls, which are the slowest; the other five share the rest. A part is stopped after 75 minutes. The report, with traces and screenshots of failures, is kept for 14 days. [github-actions.md](../../docs/developers/github-actions.md) explains the workflow.
@@ -334,6 +335,7 @@ Run for Instance, Scene, Modal, Figure and About, driven by each form's own fiel
 | MOD-06 | Tab count range shows N tab-title fields; **tab reorder** (`tab-order.js`) saves `modal_tab_order` and the frontend tab order follows it | | ✓ | D |
 | MOD-07 | Desktop and mobile **Preview** show the title, tagline, tabs and figures of the selected tab | | | D |
 | MOD-09 | Create a modal for an orphan icon (from SCN-09) | Icon becomes clickable on the frontend | ✓ | D, P |
+| MOD-11 | The drawing of the scene marks the modal's icon, also if it arrives late (**regression for B90**) | | | D |
 | MOD-10 | `modal_published` draft | Icon behaves as an orphan for anonymous visitors | ✓ | D |
 | MOD-11 | List columns and filters (`admin-modal-columns.js`) | Filter by instance → scene narrows rows | | D |
 
@@ -571,7 +573,7 @@ At night, `specs/figures/modals.spec.ts` opens all 95 in their modals, on a comp
 | QA-02 | Keyboard only: Tab reaches the TOC items, Enter opens the modal, Tab moves within the modal, Escape closes and focus returns (D). On phones, sections and tiles of a scene open with Enter and Space (in the Insert Scene block, only Enter is tested), and show an outline for the keyboard but not after a tap (P; **regression for B76 and B77**, in `specs/frontend/accessibility.spec.ts` and `scene-block.spec.ts`) | D, P |
 | QA-03 | Performance budget (smoke level): the scene and front page stay under a number of requests and kilobytes, measured on 24 Dec 2026 plus about 30%, and a generous time limit; Plotly is not loaded until a Plotly figure is shown | D |
 | QA-04 | HTML against [WordPress's coding standards](https://developer.wordpress.org/coding-standards/wordpress-coding-standards/html/): valid according to the W3C's validator, lowercase, quotes, a space before `/>`. Public pages, blocks, standalone figures, a scene and its modals, edit forms, lists and other admin screens, and the HTML that scripts write in scenes, modals, figures and blocks, before the browser repairs it (29 Dec 2026). *Fails on any problem of our own HTML; none is known since 30 Dec 2026 (**regression for B60, B61, B63, B65 and B66**).* Not checked: indentation (the owner decided against it), what scripts write in the admin area, and what is inside a wrongly placed element | D |
-| QA-05 | *Phase 5, not built.* Pictures of about ten screens against approved ones, made on GitHub: colours, fonts and overlaps that no other test sees. See HANDOFF.md, section 4 | D, P |
+| QA-05 | Pictures of 50 screens, 39 of them in the admin area: colours, fonts and overlaps that no other test sees. On GitHub against approved ones that were made there; on any other computer against the version on `main`, drawn on the same computer just before. In `pictures/`, apart from `specs/`, with its own configuration. Built 31 Dec 2026; README.md, "Pictures", says how it works. *Left out:* the Video figure and the Code Block figure on public pages, tablets, other browsers, other roles | D, P |
 
 ---
 
@@ -598,7 +600,7 @@ Each phase is useful on its own and leaves the suite green.
 | **2. Forms** | *Done 23 Dec 2026, except defaults in a new figure (SET-09) and Duplicate (FRM-05), which came with phase 3.* Shared form tests, then Instance, Scene, Modal, About, Page, Settings and Customizer | Every field round-trips and every validation message has a case |
 | **3. Figures** | *Done 23 Dec 2026.* The older Plotly map was left out on purpose, and was removed from the plugin on 31 Dec 2026. Create, preview, publish and view each figure type; duplicate, replace and delete; all 95 tutorial figures; blocks | Every figure type is proven from upload to visitor and standalone page |
 | **4. Everything else** | *Done 24 Dec 2026.* Tools, roles, tutorial lifecycle, uninstall, accessibility, WebKit, live-network nightly. Added the same day: HTML standards (QA-04) and the `touch` device (§3). Since then, with the fixes they belong to: ACC-07 to ACC-10, FRM-07, FRM-08 and FE-12; the HTML that scripts write (QA-04); and the public pages in Firefox (§3) | The coverage map has no unexplained gaps |
-| **5. Optional** | *Not started.* Visual comparison of about ten key screens (QA-05). HANDOFF.md, section 4, has the plan | The pictures match three times in a row on GitHub, and a colour changed on purpose makes it fail. Best after the nightly run is green and the bugs that change these screens are fixed. The first was so on 29 Dec 2026, the second since 31 Dec |
+| **5. How the screens look** | *Built 31 Dec 2026.* Pictures of 50 screens, public and admin (QA-05), on GitHub and on any computer | On a Mac: done. The same screens gave the same pictures three times, also with a test site that was built anew, and changed colours and a footer that moved made it fail. On GitHub: once the first pictures are approved and have matched three times in a row. HANDOFF.md, section 4, has the steps |
 
 Access rules and the crawls come early because they cover the most ground for the least work. Figures come after forms because they reuse the form helpers.
 
@@ -619,3 +621,5 @@ Access rules and the crawls come early because they cover the most ground for th
 | WebKit | Nightly only. It is the engine of Safari, not Safari itself: what depends on macOS or iOS needs a look on a real device |
 | `data-testid` | Not used. Roles, names and ids turned out to be stable enough |
 | Known plugin bugs | Tests are written to the correct behaviour and marked as expected failures, so a fix shows up at once. None is marked since 31 Dec 2026 |
+| Pictures | Never compared between computers, as each kind draws text differently. Approved ones are made on GitHub only. Coworkers compare with `main` on their own computer, so nobody has to keep pictures in step |
+| How strict pictures are | 100 pixels, and hardly any difference in colour. The usual 1% of a picture would be 49,000 pixels of a long form, in which a button could vanish |

@@ -7,11 +7,11 @@ Updated 31 December 2026, for a Claude session, perhaps on another computer, tha
 - [github-actions.md](../../docs/developers/github-actions.md): what GitHub runs, and when
 - [playwright-tests.md](../../docs/developers/playwright-tests.md): every test by name, for readers of the documentation
 
-**In short:** phases 0 to 4 are built, every problem that was found in the tests is corrected, and no bug of the plugin or theme on the list is open. The whole nightly run passed on 29 December, and again on the 31st when it was started by hand. The planned one of the same day had one failure, a small bug of the plugin (B89). It is corrected in the push for issue 709. In that run no test failed, but it is red because a skipped test wasn't on the list, which is corrected too. Nothing has to be done; what is left is optional:
+**In short:** phases 0 to 4 are built, and phase 5, pictures of how the screens look, was built on 31 December but has never run on GitHub. The last push passed completely. To do, in this order:
 
-1. [Look at the run of the latest push](#state), and at [the next nightly run](#2-what-github-has-shown)
-2. [Phase 5](#4-phase-5-comparing-pictures), comparing pictures
-3. [Smaller things](#5-other-work-if-the-owner-wants-it)
+1. [Finish phase 5](#4-phase-5-how-the-screens-look): push it, approve GitHub's first pictures, and see them match three times. **Until they are approved, the job "Pictures" is red. That is expected.**
+2. Look at the next nightly run: the Firefox test that failed in the last one (T21) is corrected in the same push
+3. [Smaller things](#5-other-work-if-the-owner-wants-it), all optional
 
 ## First, on another computer
 
@@ -26,7 +26,7 @@ Updated 31 December 2026, for a Claude session, perhaps on another computer, tha
 
 | What | Result |
 |---|---|
-| Size | 615 tests in 70 files; 905 by day, as those of the public site also run as a phone and a tablet |
+| Size | 616 tests in 70 files; 906 by day, as those of the public site also run as a phone and a tablet. Besides, 62 in `pictures/`, in a job of their own |
 | Nightly run by hand, night of 29 December (`2aa06ca3`, run 52702034488) | Everything passed, in all 24 Playwright jobs: three pairs of PHP and WordPress, Safari's engine, Firefox, the touchscreen computer, the current iPad, and the job that loads Plotly, map tiles and videos live from the internet instead of using saved copies |
 | Nightly run of 30 December (`a346b3a1`, run 52788990733) | All 24 Playwright jobs passed. Red through the unit test of the carousel, corrected since |
 | Push for issue 705 (`f279de9c`, run 52921387768) | One failure: a test still marked as a known bug (B22), though the bug was solved. Corrected in the next push |
@@ -34,13 +34,15 @@ Updated 31 December 2026, for a Claude session, perhaps on another computer, tha
 | Issues 707 and 708 (`bf0671b3`): push (run 52950023815), and a nightly run by hand (run 52950044431) | Everything passed. The first nightly run with the changes of issues 698 to 708, and with T20 corrected |
 | Nightly run of 31 December (`bf0671b3`, run 52999687086) | 23 of the 24 Playwright jobs passed. One failure, with PHP 8.4 and the newest WordPress but by chance: a chart whose modal closed before it was drawn logged an error (B89) |
 | Push for issue [709](https://github.com/ioos/sanctuarywatch_graphicdata/issues/709) (`ed117075`, run 53079704243): B89 corrected, with three tests | No test failed, but the run is red: one of the new tests is skipped on phones and tablets, and wasn't on the list of skipped tests |
-| After that push: the test is on the list, and two slow files may take longer | Not pushed yet when this was written. On the owner's Mac, no device or browser of the nightly run reports an unexpected skip in the changed files. Look at the run of this push first |
+| Next push (`a15f8ba9`, run 53085699070): that test is on the list, and two slow files may take longer | Everything passed |
+| Nightly run by hand of the same version (run 53085712455) | 23 of the 24 Playwright jobs passed, among them all with other versions of PHP and WordPress. One failure, in Firefox: T21, corrected since |
+| Since then: phase 5, T21 and B90 (issue [710](https://github.com/ioos/sanctuarywatch_graphicdata/issues/710)) corrected, and a section in the documentation on running everything on one's own computer | Not pushed yet when this was written. On the owner's Mac, all pictures matched, and the tests of the modal form, of the forms in general, and of the blocks in Firefox passed |
 
 "Passed" includes tests of known bugs, if there are any, which are expected to fail. "Skipped" are tests that don't apply to that device.
 
-## 1. Problems of the tests, all corrected
+## 1. Problems of the tests
 
-If a test fails by chance, look here first: it may be the same cause elsewhere. Those marked *chance* can't be proven by one good run; none of them came back in the nightly runs above, but T19 and T20 were corrected after the first two.
+If a test fails by chance, look here first: it may be the same cause elsewhere. Those marked *chance* can't be proven by one good run; none of them came back in the nightly runs above, but T19 and T20 were corrected after the first two. All are corrected.
 
 | # | What went wrong | What to do about it |
 |---|---|---|
@@ -59,8 +61,9 @@ If a test fails by chance, look here first: it may be the same cause elsewhere. 
 | T18 | WordPress's welcome guide opened over the block editor | Open it with `openEditor()` in `fixtures/page-with.ts` |
 | T19 *(chance)* | A table was read before all its rows had arrived | **After a click that opens a page, `allInnerTexts()` and `count()` don't wait for its last rows:** call `waitForLoadState('domcontentloaded')` first |
 | T20 *(chance)* | A modal was measured before its table had arrived, which takes longer when files are loaded live | **Call `settle()` before measuring a modal** or what is in it |
+| T21 *(chance)* | In Firefox: "Error fetching or parsing the SVG" in `frontend/blocks.spec.ts`, "the Insert Instance block is a tile that leads to the instance". The test opened the instance and left it at once, while the drawing of its scene was still loading. The same cause as T12 and T16 | `settle()` before it goes on. **`toHaveURL()` only tells that the address has changed,** not that the page has loaded |
 
-The next number is **T21**. More about each is in earlier versions of this file.
+The next number is **T22**. More about each is in earlier versions of this file.
 
 - **The admin pages of WordPress 7.2 load slower than those of 6.8:** 0.1 to 0.2 seconds more on the server for each page, and 70 to 90 more files for the browser, also on WordPress's own pages. PHP 8.4 makes little difference, and public pages hardly any. Files that open many admin pages therefore take 15 to 20% longer in those jobs. That made `access/roles` and `tools/figure-reports` slower than the list allowed on 31 December; both may take longer now. It isn't the plugin.
 - **Time limits:** a part on GitHub may take 75 minutes. Content Transfer and the crawls are part 1, the rest is shared by parts 2 to 6. In the night of 29 December the longest took 37, and in that of the 31st 48. If one comes near the limit, look at "Slow and skipped tests" on the page of the run.
@@ -72,12 +75,12 @@ The next number is **T21**. More about each is in earlier versions of this file.
 The suite runs on every push and pull request, and at night with more versions and browsers. The nightly run is planned for 8:17 UTC, but GitHub starts it hours later. To start it by hand: Actions, Tests, Run workflow.
 
 - **Each push stops the run of the push before it.** Wait for a run to finish before pushing again, also for a small change to the plugin.
-- **Not yet run at night:** the change of issue 709.
+- **Not yet run on GitHub:** phase 5.
 - **Code Quality** runs when the plugin or theme changes. ESLint and Stylelint pass; the jobs for TypeScript and PHPStan are red, and were before the tests existed: see section 5.
 
 ## 3. Bugs
 
-Open: **none** (31 December). TEST-PLAN.md, section 2.2, describes all that were found, B1 to B89, with their causes and tests. All are fixed, and since issue 696 the fixes are also in the changelog of the plugin's `README.txt`, under "Next release".
+Open: **none** (31 December). TEST-PLAN.md, section 2.2, describes all that were found, B1 to B90, with their causes and tests. All are fixed, and since issue 696 the fixes are also in the changelog of the plugin's `README.txt`, under "Next release".
 
 Issue [692](https://github.com/ioos/sanctuarywatch_graphicdata/issues/692) (long modal titles are cut off on phones) is open. It is a choice of design that the owner has to make, not a bug on the list.
 
@@ -96,34 +99,27 @@ For a new bug:
 - **Figures with a type that no longer exists,** such as the Plotly map, ask for another type in their edit form. A test in `figures/life` checks that.
 - **The repo is public.** A weakness in security goes to the owner in the conversation first, not in these files or an issue, until its fix is released.
 
-## 4. Phase 5: comparing pictures
+## 4. Phase 5: how the screens look
 
-**Not started, and optional.** The other tests check that things are there and work. They would still pass if a colour changed, a font was missing or two elements overlapped. Phase 5 compares pictures of about ten screens with approved ones.
+**Built on 31 December, and not finished:** it has never run on GitHub. It compares 61 pictures of 50 screens, 39 of them in the admin area, which the owner asked for. README.md, "Pictures", has how it works and how to approve pictures; [playwright-tests.md](../../docs/developers/playwright-tests.md#pictures) has the list of screens.
 
-**When:** the owner was advised to wait until the nightly run was green and the bugs that change these screens were fixed. Both are done. Start when the owner says so. It is worth most if the theme's styling will change, or WordPress, Bootstrap or Plotly will be updated.
+The owner's coworkers run tests on their own computers, which draw text differently. That is why pictures are never compared between computers: GitHub has approved ones of its own, and `npm run test:pictures` draws both `main` and the working tree on the same computer.
 
-**Proposed screens.** The owner hasn't chosen yet, so ask; the public ones alone are a good start.
+**What was shown on the owner's Mac:** the same screens gave the same pictures three times, also with a test site that was built anew. In a copy of the plugin and theme with small mistakes, the right screens failed: a footer a few pixels lower, a button in a slightly different blue, and text editors in light gray instead of white, which once was a real bug (issue 685).
 
-| Screen | Devices |
-|---|---|
-| Front page | desktop, phone |
-| A scene (tutorial scene 7) | desktop, phone |
-| A modal with a chart, open | desktop, phone |
-| A modal with a table, open | desktop, phone |
-| About page | desktop, phone |
-| Edit forms of a scene, a modal and a figure | desktop |
-| List of instances | desktop |
-| The theme's settings in the Customizer | desktop |
+**To finish it:**
 
-**How to build it:**
+1. The owner pushes. The job "Pictures" is red, as nothing is approved yet, and offers `new-pictures`.
+2. Look at all 61 pictures with the owner, then the owner commits them. Downloading them needs the owner's permission.
+3. Start the workflow by hand until the job has passed three times in a row. If a picture isn't steady, find out what moves in it. Don't raise the limits.
+4. Change "Status" and section 7 in TEST-PLAN.md, and this file.
 
-1. A new spec, `specs/visual/screens.spec.ts`, with Playwright's `toHaveScreenshot()`. Its row in the catalogue of TEST-PLAN.md is there already: QA-05.
-2. **Approved pictures come from GitHub, never from a Mac.** Macs and Linux draw text differently. Skip the spec unless `process.platform === 'linux'`, and keep only the Linux pictures in the repo.
-3. **Compare with one pair of versions only:** PHP 8.3 with WordPress 6.8, in Chromium. The admin area looks different in each WordPress version, so skip it in the other parts of the nightly run.
-4. Freeze or hide what moves or changes: `animations: 'disabled'`, wait for `document.fonts.ready` and for Plotly to finish, stop the pulsing icons, and mask dates, post IDs, addresses with the port of the test site, and videos. Map tiles are blank already, and fonts and libraries come from `.cache/cdn`.
-5. Begin with a small tolerance (`maxDiffPixelRatio` of about 0.01), and adjust it to what really varies.
-6. A way to approve new pictures: a choice in "Run workflow" that runs with `--update-snapshots` and offers the pictures as a download. The owner looks at them and commits them. Don't let the workflow commit.
-7. **Done when** the pictures match three times in a row on GitHub, a colour changed on purpose makes it fail with a clear picture of the difference, README.md says how to approve a new picture, and github-actions.md mentions it.
+**Good to know:**
+
+- The pictures take up about 16 MB, and each one that is approved later adds to the history of the repo. So approve only what really changed.
+- Playwright's option `updateSnapshots` is left out of `pictures.config.ts` on purpose. With `'missing'`, a screen without an approved picture would pass, and with `'none'` there would be no new picture to approve.
+- An update of Playwright, or of the fonts on GitHub's computers, can change all pictures at once.
+- To try a change without touching the plugin: put a changed copy of `plugins/` and `themes/` in a folder, and run `GD_PICTURES=after GD_SOURCE=<folder> npx playwright test --config=pictures.config.ts` after `npm run test:pictures`, which leaves its pictures of `main` in `.cache/pictures/before`.
 
 ## 5. Other work, if the owner wants it
 
@@ -141,7 +137,7 @@ For a new bug:
 - **The plugin's folder is mounted from the working tree. Never delete or update the plugin in a test.**
 - PHP runs in several workers that don't always notice files another one deleted: see `fixtures/forget-deleted-files.php`. **To check whether something is deleted, or still there, use `isListed()` of `fixtures/files.ts`, not `file_exists()` or `is_dir()`.** If PHP says "No such file or directory" for a file in a folder that is there, that is the test server, not the plugin.
 - Find content with `tutorial(type, tutorial_id)`, never by title.
-- Write a test for the correct behaviour. If the plugin is wrong, mark it `test.fail(true, 'B90: ...')`, add it to section 2.2, and tell the owner. The next number is **B90**.
+- Write a test for the correct behaviour. If the plugin is wrong, mark it `test.fail(true, 'B91: ...')`, add it to section 2.2, and tell the owner. The next number is **B91**.
 - **Check why an expected failure fails:** `python3 scripts/known-bugs.py <json report>`. In the list reporter, `✘` also marks expected failures.
 - For what depends on the window or a keyboard, ask `/phone|tablet/.test(testInfo.project.name)`; for what needs a mouse, `project.name === 'desktop'`. The device `touch` gets the tablet's version of a scene in a wide window.
 - No fixed waits and no retries. If something goes wrong only after a minute, let the time pass on the page's own clock: `page.clock.install()`, then `page.clock.runFor()`, as in `fixtures/close-early.ts`.
@@ -161,6 +157,7 @@ Tutorial content, by `tutorial_id`:
 ```bash
 sh scripts/run-specs.sh specs/forms/modal.spec.ts specs/forms/scene.spec.ts   # at once, each with its own log, then the failures in short
 npx playwright test specs/forms/modal.spec.ts -g "no icon" --project=desktop  # one test
+npm run test:pictures                                                         # what a change does to the looks of the screens
 npm test -- specs/content-transfer/ specs/crawl/                              # one of the parts GitHub runs; the others are in e2e.yml
 ```
 

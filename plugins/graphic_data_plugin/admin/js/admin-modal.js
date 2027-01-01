@@ -1000,43 +1000,6 @@ export function modalSceneChange(event) {
 								.getElementById('previewSvg')
 								.setAttribute('width', width);
 
-							if (isPageLoad === true) {
-								const iconValue =
-									document.getElementsByName('modal_icons')[0]
-										.value;
-
-								if (
-									iconValue !== null &&
-									iconValue !== undefined &&
-									iconValue !== ''
-								) {
-									const svgIcons =
-										imageColumn.querySelector(
-											'g[id="icons"]'
-										);
-									const svgIconTarget =
-										svgIcons.querySelector(
-											'g[id="' + iconValue + '"]'
-										);
-
-									// Select all child elements
-									const subElements =
-										svgIconTarget.querySelectorAll('*');
-
-									// Loop through each sub-element and update its stroke-width and color
-									subElements.forEach((subElement) => {
-										const svgIconHighlight =
-											subElement.cloneNode(true);
-										svgIconHighlight.id = 'icon_highlight'; //replaced id with name
-										svgIconHighlight.style.strokeWidth =
-											'3';
-										svgIconHighlight.style.stroke =
-											hoverColor;
-										svgIcons.prepend(svgIconHighlight);
-									});
-								}
-							}
-
 							const iconsLayer = document
 								.getElementById('previewSvg')
 								.querySelector('g[id="icons" i]');
@@ -1055,6 +1018,24 @@ export function modalSceneChange(event) {
 							if (isPageLoad === false) {
 								modalIconsDropdown(sublayers);
 							}
+
+							// Mark the chosen icon, however late the drawing arrives.
+							const iconValue =
+								document.getElementsByName('modal_icons')[0]
+									.value;
+							const chosenIcon = Array.from(
+								iconsLayer?.children ?? []
+							).find((icon) => icon.id === iconValue);
+							chosenIcon
+								?.querySelectorAll('*')
+								.forEach((subElement) => {
+									const svgIconHighlight =
+										subElement.cloneNode(true);
+									svgIconHighlight.id = 'icon_highlight'; //replaced id with name
+									svgIconHighlight.style.strokeWidth = '3';
+									svgIconHighlight.style.stroke = hoverColor;
+									iconsLayer.prepend(svgIconHighlight);
+								});
 						});
 				}
 			})

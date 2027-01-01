@@ -8,7 +8,7 @@ permalink: /developers/playwright-tests/
 # Playwright tests
 {: .no_toc }
 
-Every end-to-end test of the plugin and theme, by subject, and when each one runs. For the workflow that runs them, and what to do when one fails, see [GitHub Actions]({{ '/developers/github-actions/' | relative_url }}#tests).
+Every end-to-end test of the plugin and theme, by subject, and when each one runs. For the workflow that runs them, and what to do when one fails, see [GitHub Actions]({{ '/developers/github-actions/' | relative_url }}#tests). You can also [run them on your own computer]({{ '/developers/github-actions/' | relative_url }}#on-your-own-computer).
 {: .fs-5 .fw-300 }
 
 <details open markdown="block">
@@ -20,7 +20,7 @@ Every end-to-end test of the plugin and theme, by subject, and when each one run
 
 [Playwright](https://playwright.dev/) is a tool that uses a browser the way a person does: it opens pages, clicks, types and looks at the result. Here it does that on a real WordPress site with the plugin, the theme and the tutorial content. In every test, a JavaScript error, a failed request or a PHP error on a page counts as a failure too.
 
-At the end of December 2026 there are 615 tests in 70 files, in [`tests/e2e/specs/`](https://github.com/ioos/sanctuarywatch_graphicdata/tree/main/tests/e2e/specs).
+At the end of December 2026 there are 616 tests in 70 files, in [`tests/e2e/specs/`](https://github.com/ioos/sanctuarywatch_graphicdata/tree/main/tests/e2e/specs). Another 51, in [`tests/e2e/pictures/`](https://github.com/ioos/sanctuarywatch_graphicdata/tree/main/tests/e2e/pictures), compare [how the screens look](#pictures).
 
 ## When they run
 
@@ -31,9 +31,10 @@ At the end of December 2026 there are 615 tests in 70 files, in [`tests/e2e/spec
 | **All tests** | PHP 8.3 with WordPress 6.8, in Chrome | PHP 7.4 with WordPress 6.8; PHP 8.4 with the newest WordPress |
 | **[The public site](#public)** | As a computer, a phone and a tablet, in Chrome | Safari's engine, as a Mac, an iPhone and an iPad; Firefox, as a computer; a touchscreen computer; a current iPad |
 | **[Modals](#modals) and [figures](#figures-as-visitors-use-them) of the public site** | With saved copies of Plotly, map tiles and other outside files | Also with the real ones from the internet, as a computer |
+| **[How the screens look](#pictures)** | In a job of their own: PHP 8.3 with WordPress 6.8, in Chrome | The same |
 | **Tests marked "At night"** | One piece of tutorial content of each kind | All of it: every figure, modal and edit screen |
 
-By day that makes 905 tests, as the 145 of the public site run three times. At night it is about 3,100.
+By day that makes 906 tests, as the 145 of the public site run three times, and 62 comparisons of pictures. At night it is about 3,200.
 
 Starting the workflow by hand runs the nightly version.
 
@@ -42,7 +43,7 @@ Starting the workflow by hand runs the nightly version.
 | Subject | Tests, December 2026 | What the night adds |
 |:--|--:|:--|
 | [The public site](#public) | 145 | With more versions of PHP and WordPress; in Safari's engine and Firefox, on a touchscreen computer and as a current iPad; figures and modals with the real internet too |
-| [Edit forms and settings](#forms) | 197 | With more versions of PHP and WordPress |
+| [Edit forms and settings](#forms) | 198 | With more versions of PHP and WordPress |
 | [Making and changing figures](#figures) | 59 | With more versions of PHP and WordPress; every modal and figure |
 | [Blocks in the editor](#blocks) | 19 | With more versions of PHP and WordPress |
 | [Permissions and safety](#access) | 72 | With more versions of PHP and WordPress |
@@ -50,6 +51,7 @@ Starting the workflow by hand runs the nightly version.
 | [Admin tools](#tools) | 48 | With more versions of PHP and WordPress |
 | [Every screen opens](#screens) | 9 | With more versions of PHP and WordPress; every edit screen and standalone page |
 | [HTML, keyboard and speed](#standards) | 18 | With more versions of PHP and WordPress; every standalone page and edit screen |
+| [How the screens look](#pictures) | 51 | The same |
 | [Installing, updating and removing](#lifecycle) | 23 | With more versions of PHP and WordPress; the tutorial is installed to the last figure |
 | [The tests themselves](#inventory) | 9 | With more versions of PHP and WordPress |
 
@@ -349,6 +351,7 @@ The five forms have the same tests. "Refused" means that the form isn't saved an
 - saved with a warning: unreachable links; an unreachable address to open; a long title, with a long word; an icon that another modal has
 - saved: a word of 14 letters in a title of 70, with accents
 - a modal can be in a scene that is still a draft
+- the chosen icon is marked in the drawing of the scene, also if that arrives late (B90)
 
 ### Figure form
 {: .no_toc }
@@ -978,6 +981,54 @@ Opens one screen after another and looks for errors. New menu pages are included
 - a scene loads quickly, and without what only its figures need
 - the front page is light
 
+## How the screens look
+{: #pictures }
+
+Each of these tests, except the one marked below, takes a picture of a screen and compares it with an earlier one. So they find what no other test sees: a color that changed, a font that is missing, or two buttons that overlap. Folder: `tests/e2e/pictures/`. **Always, and the same at night:** PHP 8.3 with WordPress 6.8, in Chrome's engine, as a computer, and for the public pages also as a phone.
+
+On GitHub, the job "Pictures" compares with [approved pictures]({{ '/developers/github-actions/' | relative_url }}#pictures). On your own computer, `npm run test:pictures` compares [with the version on `main`]({{ '/developers/github-actions/' | relative_url }}#pictures-on-your-own-computer). They aren't part of `npm test`.
+
+Left out are the Video figure, which is YouTube's player, and the Code Block figure on public pages, which moves. Both have [other tests](#modals).
+
+### What visitors see
+{: .no_toc }
+
+`pictures/public.spec.ts`. Of a modal, the picture has what the window shows, and of the others the whole page.
+
+- front page
+- About page
+- a scene
+- a figure's own page
+- an open modal: Image; Bar Chart; Line Chart; Table; Map; Slider; Image Gallery
+
+### Lists and empty forms
+{: .no_toc }
+
+`pictures/lists.spec.ts`
+
+- list: instance; scene; modal; figure; about
+- empty form: instance; scene; modal; figure
+
+### Filled forms and their previews
+{: .no_toc }
+
+`pictures/forms.spec.ts`
+
+- filled form: instance; scene; modal; About page; figure with an image; figure with code; figure with a bar chart; figure with a line chart; figure with a table; figure with a map; figure with a comparison slider; figure with an image gallery
+- preview: scene; modal; figure
+- a refused form, with its messages
+
+### The plugin's own pages, the Customizer and the blocks
+{: .no_toc }
+
+`pictures/tools.spec.ts`
+
+- every page of the plugin in the menu has a picture *(takes none itself: it fails if the plugin gets a new page that isn't listed here)*
+- page: Instance Types; Create SVG; Search; Support; Settings; Figure Reports; Site Checker; Content Transfer; Site Analytics
+- tab of Settings: modals; advanced; tutorial
+- the Customizer
+- a page with the four blocks, in the block editor
+
 ## Installing, updating and removing
 {: #lifecycle }
 
@@ -1084,6 +1135,7 @@ Install what the tests need as the [README of the tests](https://github.com/ioos
 | One file | `npx playwright test specs/frontend/modals.spec.ts` |
 | One test, by its name | `npx playwright test -g "Escape closes a modal"` |
 | One kind of device | `npx playwright test specs/frontend --project=phone` |
+| What your change does to the screens | `npm run test:pictures` |
 | As at night, with all tutorial content | `GD_FULL=1 npx playwright test specs/crawl` |
 | As at night, with other versions | `GD_PHP=7.4 npx playwright test specs/forms/scene.spec.ts` |
 | As at night, in Safari's engine or Firefox | `npm run test:webkit` or `npm run test:firefox` |

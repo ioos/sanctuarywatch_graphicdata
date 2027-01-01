@@ -110,6 +110,7 @@ test('the Insert Instance block is a tile that leads to the instance', async ({ 
     expect(Math.round((await tile.boundingBox())!.width)).toBeLessThanOrEqual(300);
     await tile.locator('.graphic-data-instance-tile__button').click();
     await expect(page).toHaveURL(/\/example-instance-1\//);
+    await settle(page);
 
     const status = (value: string) => php(`update_post_meta(${id}, 'instance_status', '${value}'); return null;`);
     try {

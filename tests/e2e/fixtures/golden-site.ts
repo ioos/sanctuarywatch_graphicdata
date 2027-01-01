@@ -28,8 +28,10 @@ import { useSavedNetwork } from './network';
 const E2E_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 /** The repository is laid out as a wp-content folder. */
 const REPO_ROOT = path.resolve(E2E_ROOT, '..', '..');
-const PLUGIN = path.join(REPO_ROOT, 'plugins', 'graphic_data_plugin');
-const THEME = path.join(REPO_ROOT, 'themes', 'graphic_data_theme');
+/** The plugin and theme to test: those of the working tree, or another version for scripts/compare-pictures.ts. */
+const SOURCE = process.env.GD_SOURCE ? path.resolve(process.env.GD_SOURCE) : REPO_ROOT;
+const PLUGIN = path.join(SOURCE, 'plugins', 'graphic_data_plugin');
+const THEME = path.join(SOURCE, 'themes', 'graphic_data_theme');
 const CACHE = path.join(E2E_ROOT, '.cache');
 
 /** Versions to test with; CI sets these for each job. */
@@ -77,11 +79,12 @@ const GOLDEN_SOURCES = [
 function goldenRoot(): string {
     const hash = createHash('sha256').update([BUILD, PHP_VERSION, WP_VERSION].join('|'));
     const add = (file: string) => {
-        if (path.basename(file) === '.DS_Store') return;
+        // An earlier version of the plugin may not have a file yet.
+        if (path.basename(file) === '.DS_Store' || !fs.existsSync(file)) return;
         if (fs.statSync(file).isDirectory()) {
             for (const name of fs.readdirSync(file).sort()) add(path.join(file, name));
         } else {
-            hash.update(path.relative(REPO_ROOT, file)).update(fs.readFileSync(file));
+            hash.update(path.relative(file.startsWith(SOURCE) ? SOURCE : REPO_ROOT, file)).update(fs.readFileSync(file));
         }
     };
     GOLDEN_SOURCES.forEach(add);
@@ -95,12 +98,16 @@ export async function buildGoldenSites(): Promise<void> {
     }
     const root = goldenRoot();
     if (process.env.GD_FRESH) fs.rmSync(root, { recursive: true, force: true });
-    // Golden sites for earlier versions of the sources, and copies left by an interrupted run.
+    // Golden sites for earlier versions of the sources, except the one used last: to compare
+    // pictures with main, or to go back and forth between branches, takes two.
     const golden = path.dirname(root);
     const versions = path.basename(root).slice(0, -16);
-    for (const name of fs.existsSync(golden) ? fs.readdirSync(golden) : []) {
-        if (name.startsWith(versions) && name !== path.basename(root)) fs.rmSync(path.join(golden, name), { recursive: true, force: true });
-    }
+    const others = (fs.existsSync(golden) ? fs.readdirSync(golden) : [])
+        .filter((name) => name.startsWith(versions) && name !== path.basename(root))
+        .map((name) => path.join(golden, name))
+        .sort((a, b) => fs.statSync(b).mtimeMs - fs.statSync(a).mtimeMs);
+    for (const dir of others.slice(1)) fs.rmSync(dir, { recursive: true, force: true });
+    // Copies left by an interrupted run.
     const sites = path.join(CACHE, 'sites');
     for (const name of fs.existsSync(sites) ? fs.readdirSync(sites) : []) {
         if (!isRunning(Number(name.split('-')[0]))) fs.rmSync(path.join(sites, name), { recursive: true, force: true });
@@ -115,6 +122,7 @@ export async function buildGoldenSites(): Promise<void> {
         await buildGoldenSite(kind, path.join(root, kind));
         console.log(`Built the ${kind} test site in ${Math.round((Date.now() - started) / 1000)} s.`);
     }
+    fs.utimesSync(root, new Date(), new Date());
 }
 
 async function buildGoldenSite(kind: SiteKind, dir: string): Promise<void> {

@@ -23,6 +23,8 @@ There are ten groups:
 9. **Tools and lifecycle** (`specs/tools/`, `specs/lifecycle/`): Instance Types, Create SVG, Search, Figure Reports, Site Checker, Site Analytics, rebuilding standalone pages and the profile options; installing and removing the tutorial, updates from GitHub, deactivating and deleting the plugin.
 10. **Quality** (`specs/quality/`, `specs/frontend/accessibility.spec.ts`): use with the keyboard only, what a page costs to load, problems for people who use a screen reader, and whether the HTML meets WordPress's coding standards.
 
+An eleventh, [**Pictures**](#pictures) (`pictures/`), isn't part of `npm test`: it compares how the screens look with how they looked before.
+
 Any test fails if a page it opened has a JavaScript error, or if any request it caused, AJAX and REST included, has a PHP error in the plugin or theme.
 
 ## Setup
@@ -55,6 +57,7 @@ npm run test:ui          # interactive UI mode, best for iterating
 npm run test:debug       # step through a test with the inspector
 npm run test:report      # open the HTML report from the last run
 npx playwright test --project=phone   # one device: desktop, phone or tablet
+npm run test:pictures    # what your change does to the looks of the screens, see "Pictures"
 npm run typecheck        # TypeScript errors in the tests
 ```
 
@@ -62,14 +65,15 @@ npm run typecheck        # TypeScript errors in the tests
 
 Don't edit the plugin, the theme or the tests while tests run.
 
-The first run also builds the test site, which takes about 5 minutes. It is kept in `.cache/` for the next runs, and built again when the tutorial content or anything in `includes/figures/` changes (the whole list is in `fixtures/golden-site.ts`). After such a change, run one short test first, such as `specs/inventory`, before you run several files side by side.
+The first run also builds the test site, which takes about 5 minutes. It is kept in `.cache/` for the next runs, and built again when the tutorial content or anything in `includes/figures/` changes (the whole list is in `fixtures/golden-site.ts`). The one before that is kept too, so going back to another branch doesn't build it again. After such a change, run one short test first, such as `specs/inventory`, before you run several files side by side.
 
 | Variable | Effect |
 |:--|:--|
 | `GD_FRESH=1` | Build the test site again. Use it if other plugin code you changed affects what the tutorial content saves |
 | `GD_PHP=7.4`, `GD_WP=latest` | Test with other versions (default PHP 8.3 and WordPress 6.8). The plugin can't work on WordPress before 6.7, and supports 6.8 or later. Each combination keeps its own test site |
 | `GD_FULL=1` | The crawls, the HTML test and `figures/modals` open all of the tutorial's Figures and edit screens, not one of each kind, and the test of the Tutorial tab waits until all figures are built |
-| `PW_WORKERS=1` | Spec files to run at once (default 3; 2 on GitHub) |
+| `PW_WORKERS=1` | Spec files to run at once (default 3, and 4 for pictures; 2 on GitHub) |
+| `GD_SOURCE=<folder>` | Use the `plugins/` and `themes/` of this folder, not those of your working tree. `npm run test:pictures` does this to draw the version on `main` |
 | `GD_LIVE_NETWORK=1` | Load CDN files, map tiles, analytics and embedded YouTube videos live from the internet, as visitors do, instead of saved copies and blank stand-ins (step 5 below). Slower, but shows if one of those servers changed something |
 | `GD_TOUCH=1` | Test the public pages only on a computer with a touchscreen. Current iPads say they are one too; with `GD_BROWSER=webkit` as well, that is what is imitated |
 | `GD_BROWSER=webkit` | Test the public pages in WebKit, the engine of Safari and of all browsers on iPhones and iPads |
@@ -89,6 +93,47 @@ The Node unit tests in `tests/` run from the repo root: `npm ci`, then `npm run 
 6. **PHP errors** are logged by a test-only mu-plugin in the blueprint. The fixtures in `fixtures/playground.ts` read the log after each test.
 
 On GitHub, `.github/workflows/e2e.yml` runs everything on pushes and pull requests to `main`, in six parts at once, and every night with the oldest and newest PHP and WordPress too. The nightly run also tests the public pages in WebKit, in Firefox, on a computer with a touchscreen and as a current iPad, and figures and modals with everything loaded live from the internet (`GD_LIVE_NETWORK=1`). [GitHub Actions](../../docs/developers/github-actions.md#tests) explains the page of a run.
+
+## Pictures
+
+The other tests check that things are there and work. These compare how the screens look, which finds a color that changed, a missing font, or two buttons that overlap. There are 61 pictures of 50 screens: 39 in the admin area, and 11 public ones, which are also taken as a phone. [Playwright tests](../../docs/developers/playwright-tests.md#pictures) has the list.
+
+Each kind of computer draws text a little differently, so pictures are only ever compared with others **from the same computer**:
+
+| | Compared with | Tells you |
+|:--|:--|:--|
+| **Your own computer:** `npm run test:pictures` | The version on `main` that your work started from, drawn on your computer just before | What your change does to the screens |
+| **GitHub:** the job "Pictures", on every run | The approved pictures in `pictures/approved/`, which were made there | Whether everything still looks as it was approved |
+
+### On your own computer
+
+```bash
+npm run test:pictures                                # all screens, 3 to 4 minutes
+npm run test:pictures -- -g "filled form"            # some, by a part of their name
+npm run test:pictures -- --base=my-other-branch      # with another version than main
+```
+
+If something differs, the report opens with before, after and the difference; Ctrl+C closes it. To open it again: `npx playwright show-report .cache/pictures/report`. If `main` has other figure code or tutorial content than you, a second test site is built first, which takes about 5 minutes.
+
+There is nothing to approve here. Running `pictures.config.ts` by itself is refused, as there would be nothing to compare with.
+
+### Approving pictures
+
+When the job "Pictures" is red and the screens look as they should, [approve the new ones](../../docs/developers/github-actions.md#pictures): download `new-pictures` from the page of the run, look at them, and then, from the repo root:
+
+```bash
+cp -R ~/Downloads/new-pictures/. tests/e2e/pictures/approved/
+```
+
+Commit them with the change they belong to. Don't copy the folders in the Finder of a Mac, where "Replace" deletes what isn't in the new one. Delete the picture of a screen that is gone or has a new name: nothing else does.
+
+### How it works
+
+- `fixtures/picture.ts` has the `test` to import, and `picture(page, name)`. It waits until the page has loaded, and makes what differs from site to site the same: dates, times and the address. With `{ window: true }`, it takes only what the window shows, as for a modal.
+- `pictures/picture.css` hides what changes by itself, such as WordPress's news about updates. Add to it if a picture differs without a reason, and say why there. Hide as little as possible: what is hidden isn't tested.
+- `pictures.config.ts` says how strict it is: 100 pixels may differ, and a color by very little (`threshold: 0.04`). With Playwright's own 0.2, white could turn into a clearly visible gray. Don't raise these for one picture that isn't steady; find out what moves.
+- `scripts/compare-pictures.ts` is `npm run test:pictures`, and `fixtures/new-pictures.ts` collects the new pictures on GitHub.
+- A new screen: add a test that opens it and calls `picture()`, and its name to the documentation page. GitHub is red until its first picture is approved. A new page in the plugin's menu has to be in `PAGES` in `pictures/tools.spec.ts`; a test there says so.
 
 ## Differences from the production `blueprint.json`
 
@@ -207,6 +252,8 @@ There are none at the moment. A test for a bug that isn't fixed yet is written f
 **"The test site has not been built, or its sources changed during the run"**: you edited the tutorial content or figure code while the tests ran. Run them again.
 
 **"Could not copy … File exists"** while the test site is built: two runs are building it at the same time. Run one short test first, then the others.
+
+**A picture differs, but you changed nothing that could do that**: open the report and look at the difference. If it is a date, a number or something that moves, see "Pictures" above. If nearly all pictures differ on GitHub, its fonts or browser have changed: look at a few, and approve them all.
 
 **Tests behave as if an old version of the tutorial content were there**: run once with `GD_FRESH=1`.
 

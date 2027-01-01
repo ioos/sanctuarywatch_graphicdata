@@ -17,6 +17,7 @@
     "test:webkit": "GD_BROWSER=webkit playwright test",
     "test:firefox": "GD_BROWSER=firefox playwright test",
     "test:touch": "GD_TOUCH=1 playwright test",
+    "test:pictures": "node scripts/compare-pictures.ts",
     "test:transfer": "playwright test specs/content-transfer",
     "test:report": "playwright show-report",
     "typecheck": "tsc -p .",

@@ -1,0 +1,14 @@
+/* Added to every page while its picture is taken (fixtures/picture.ts): what changes without the plugin or theme. */
+
+/* WordPress's own news about updates, and its version. */
+.update-nag,
+.update-plugins,
+#wp-admin-bar-updates,
+#footer-upgrade {
+	display: none !important;
+}
+
+/* The stars in the sample code of the front page: drawn at random. */
+#starfield-container canvas {
+	visibility: hidden !important;
+}

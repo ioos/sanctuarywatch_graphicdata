@@ -68,15 +68,17 @@ function compare(page: string, files: Record<string, string[][]>): string[] {
 test('every test is on the page of the documentation, and none that is gone', () => {
     type Suite = { title: string; file: string; specs: { title: string }[]; suites?: Suite[] };
     // The page is about the tests as they run on every push.
-    const env = Object.fromEntries(Object.entries(process.env).filter(([name]) => !/^(GD_|PLAYWRIGHT_|TEST_)/.test(name)));
+    const env = { ...Object.fromEntries(Object.entries(process.env).filter(([name]) => !/^(GD_|PLAYWRIGHT_|TEST_)/.test(name))), GD_PICTURES: 'after' };
     const cli = path.join(root, 'node_modules/@playwright/test/cli.js');
-    const list = execFileSync(process.execPath, [cli, 'test', '--list', '--reporter=json', '--project=desktop'], { cwd: root, env, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+    const list = (config: string): Suite[] =>
+        JSON.parse(execFileSync(process.execPath, [cli, 'test', `--config=${config}`, '--list', '--reporter=json', '--project=desktop'], { cwd: root, env, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })).suites;
     const files: Record<string, string[][]> = {};
     const collect = (suite: Suite, file: string, above: string[]) => {
         for (const { title } of suite.specs) (files[file] ??= []).push([...above, title]);
         for (const inner of suite.suites ?? []) collect(inner, file, [...above, inner.title]);
     };
-    for (const suite of JSON.parse(list).suites as Suite[]) collect(suite, suite.file, []);
+    for (const suite of list('playwright.config.ts')) collect(suite, suite.file, []);
+    for (const suite of list('pictures.config.ts')) collect(suite, `pictures/${suite.file}`, []);
     expect(Object.keys(files).length).toBeGreaterThan(60);
 
     expect(compare(fs.readFileSync(PAGE, 'utf8'), files), 'change docs/developers/playwright-tests.md').toEqual([]);
