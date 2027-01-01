@@ -2,10 +2,11 @@
 
 Written on 1 January 2027, just before the release of version 1.13.0. **Nothing in it has been started.**
 
-It starts when both of these are done:
+It starts when all of these are done:
 
 - the end-to-end tests, with "Pictures", have passed three times in a row on GitHub
-- version 1.13.0 is released, so that this cleanup can't delay it or add risk
+- version 1.13.0 is released (**done on 1 January 2027**), so that this cleanup can't delay it or add risk
+- the seven pieces of work under [Before the quality plan](#before-the-quality-plan) are merged, which themselves wait for the three green runs
 
 How the checks work, and how to run them: [github-actions.md](docs/developers/github-actions.md), "Code Quality".
 
@@ -45,6 +46,212 @@ Besides, 137 comments in the code each allow an exception: 123 for PHPCS, 11 for
 After the last stage of a group, also start the **nightly run by hand**, about an hour: other versions of PHP and WordPress, Safari's engine and Firefox.
 
 **Work on a branch, with a pull request for each group.** Pull requests into `main` run the same tests, and `main` stays free for an urgent release. Merge with a merge commit, not by squashing, so that single stages can still be found and undone.
+
+## Before the quality plan
+
+Seven pieces of work come first. They improve the tests, or add something for users, and correct no code quality errors, so they aren't stages. Most of them touch scripts that the stages change too, and **their tests then protect those stages**.
+
+| | What | Why before the stages | Size |
+|:--|:--|:--|:--|
+| 1 | [Tests for chart settings](#1-tests-for-chart-settings) | Stages B3, B6, B7 and E6 change this code, and no test runs it | Small |
+| 2 | [Messages when something doesn't load](#2-messages-when-something-doesnt-load) | Stages B3 to B6, B10 and E8 change the code that handles these failures | Small to medium |
+| 3 | [Graphic Data in a subfolder](#3-graphic-data-in-a-subfolder) | Touches 21 of the same scripts | Medium |
+| 4 | [Real updates, and content of older versions](#4-real-updates-and-content-of-older-versions) | Stages B6, F1 and group G can break sites that update, and no test would notice | Medium |
+| 5 | [Tests with MySQL](#5-tests-with-mysql) | Stages C1, E2 to E4 and F2 change code with database queries | Medium, and not certain yet |
+| 6 | [Two editors, canceling an import, other browsers and large text](#6-two-editors-canceling-an-import-other-browsers-and-large-text) | One bug that loses people's work. And stages B, E8 to E10 and F2 change the forms and Content Transfer | Small to medium |
+| 7 | [Remove 17 duplicate tests](#7-remove-17-duplicate-tests) | Less to maintain while the stages change the code | Small |
+
+They are done in this order, each with its own branch, GitHub issue and pull request. Group A starts when all seven are merged and everything is green, the nightly run included. The only exception is number 5: if MySQL turns out to be hard, go on with numbers 6 and 7, and finish number 5 beside groups A and B, which hardly touch PHP.
+
+### 1. Tests for chart settings
+
+No test, by day or at night, uses these settings:
+
+- **Bar charts:** the evaluation period, an event marker on a date, the percentile lines, and the mean that is calculated from the data.
+- **Line charts:** "Connect Missing Data Gaps", and the mean or the standard deviation from a column of the file.
+
+**Likely bugs.** When a CSV file is uploaded, every missing value is stored as the text `NA`, and these calculations don't all allow for that. Found by reading the code and repeating the calculations outside the plugin, so each needs a failing test first:
+
+| Setting | With | Result |
+|:--|:--|:--|
+| Standard deviation from a column (line) | a missing value in that column | Too small: 2, 2, `NA`, 2 gives 1.5 and not 2. The missing value is left out of the sum, but counted |
+| Mean from a column (line and bar) | a missing value in that column | Not a number, so there is no line |
+| Percentile lines (line) | a missing value in the data | A wrong height, or no line |
+| Percentile lines and calculated mean (bar) | a missing value in the data | Probably too low: it counts as 0 |
+| Percentile lines (line and bar) | dates such as `2020-01`, or names, on the x axis | No line: the lines start and end at the smallest and largest *number* |
+| Calculated mean (bar), or from a column | names on the x axis | No line, for the same reason |
+
+**The work:**
+
+1. One test for each setting above, which reads the saved figure and compares the lines with values worked out by hand. One of them also looks at the chart as a visitor.
+2. The same with a file that has missing values, with dates and with names. What fails is a bug: it gets a number, a correction and an issue.
+3. The calculations belong in `plotly-utility.js`, once for both kinds of chart, with unit tests for missing values. Today each chart has its own copy.
+
+Figures keep the lines they were saved with. So a correction reaches an existing figure only when it is saved again, which the release notes have to say.
+
+### 2. Messages when something doesn't load
+
+Tried on 1 January 2027, by blocking one request at a time:
+
+| What doesn't load | What visitors see today |
+|:--|:--|
+| The drawing of a scene | The title and the text. No picture, an empty list, **no message** |
+| The data of a modal | An empty window, sometimes without a title, **no message** |
+| The figures of a modal | The text of the modal, **no message** |
+| Plotly, for a chart | The title and caption, with an empty space between them, **no message** |
+| The file of an image | The browser's sign for a broken image |
+| A table or map: its data or its library | "The table could not be loaded.", "The map could not be loaded." |
+| The blocks for scenes and modals | A message, and a button to try again |
+| The block for figures | "Failed to render figure 180." |
+
+**The work:**
+
+1. **Scenes and modals get a message and a "Try again" button,** as their blocks have. In a modal it is inside the window, which can still be closed.
+2. **Charts and images get a message in the place of the figure,** as tables and maps have. The other figures of the modal stay usable.
+3. **The block for figures** gets the same wording, without the number, which means nothing to visitors.
+4. Screen readers announce each message (`role="alert"`).
+5. **Tests:** one for each row above, both for an error from the server and for a lost connection, and one for each "Try again" that then works. Also one for a chart's own page, which already has a message in its code, but wasn't tried.
+
+After this, rebuild the blocks and the figure page.
+
+### 3. Graphic Data in a subfolder
+
+Graphic Data doesn't work on a site in a subfolder, such as `example.org/graphicdata`. This corrects that.
+
+#### What goes wrong today
+
+WordPress knows its own address, but many scripts guess it: the top of the domain, followed by `/wp-json/` or `/wp-content/`. Tried on 1 January 2027, on a test site in a subfolder:
+
+| What | In a subfolder |
+|:--|:--|
+| Scenes | They open, but their modals are empty. There is no message |
+| Edit form of a modal | The drawing of the scene is missing |
+| Links to a figure | Once the modals work, these lead out of the site, to a page that doesn't exist: `handleHashNavigation()` in `scene-shared.js` expects the name of the instance right after the domain |
+| "About" in the menu | Leads to the top of the domain: `template-parts/navbar.php` and `parts/navbar-dropdown.php` in the theme |
+| Previews of scenes and modals | A stylesheet is missing |
+
+With the requests of the scripts corrected, charts, tables, maps, short links to modals and the four blocks worked, and the edit forms could be saved.
+
+#### The change
+
+1. **WordPress tells the scripts its addresses** (`home_url()`, `rest_url()` and `content_url()`), in a small block of data on public pages, admin pages and in the block editor. The previews and blocks that draw in a frame of their own need a copy of it.
+2. **One new script reads them,** and makes the address of a request or a file. Without the block of data, it uses the top of the domain, as now. Import it by its relative path, as the figure modules are.
+3. **About 45 places in 21 scripts use it:**
+   - `includes/`: `scene-shared.js`, `modal-render.js`, `figure-render.js`, `file-upload.js`, `plotly-bar.js`, `plotly-timeseries-line.js`, `plotly-utility.js`, `tabulator-table.js` and `leaflet-map.js`
+   - `admin/js/`: `admin-figure.js`, `admin-modal.js`, `admin-figure-columns.js`, `admin-modal-columns.js`, `admin-export-figures.js` and `admin-preview-buttons.js`
+   - `blocks/`: `edit.js` of all four blocks, `inline-scene.js` and `inline-modal.js`
+4. **PHP:** the two "About" links, and two places that look up the file of a picture by its address: the check of the tile image in `class-validation.php`, and `get_modal_array()` in `class-utility.php`. Those two were found by reading the code, and may only go wrong on some servers.
+5. **Rebuild** the blocks and the figure page.
+
+For a site at the top of its domain, every address stays exactly the same. Tables and maps save the address of their data: check that it has the folder in it, and that Content Transfer still corrects it between a site with a folder and one without.
+
+#### Notices for administrators
+
+- **"Plain" permalinks aren't supported.** Scenes and short links don't open with them. The notice links to Settings → Permalinks.
+- **WordPress networks (multisite) aren't supported.** The files of a figure are stored by its number only (`wp-content/data/figure_<ID>/`), so two sites of a network can overwrite each other's files. Found by reading the code, not tried. Supporting networks would be a change of its own.
+
+#### Tests and documentation
+
+- **A new test file, on every push, of about ten tests** on a site in a subfolder: a scene, a modal with each kind of figure, links to a modal and a figure, the menu, the blocks, the edit forms with their previews, and a figure's own page. WordPress Playground can run such a site (`site-url`), but also answers outside the folder, so **a request outside it has to fail the test**. Then a new script can't bring the problem back.
+- **At night,** the tests of scenes, modals and figures in a subfolder too. Many of them open addresses such as `/about/`, which the test rig then has to put in the folder.
+- A test for each notice, which also checks that normal sites don't get one.
+- The installation guide gets these requirements. `playwright-tests.md` and the documents in `tests/e2e` get the new tests and their numbers.
+
+### 4. Real updates, and content of older versions
+
+**No test ever installs an update.** Today's tests only check that one is offered, with the right files. The plugin and theme of the test site *are* the folders you work in, so an update would overwrite them. **No test opens content that an older version saved** either: all content of the test site is made by the version being tested.
+
+Real sites have both. And the stages change what older content relies on: names in scripts, comparisons of saved values (B6), file names (F1), IDs and classes (group G), and the plugin's main file (G8), where a mistake would switch the plugin off at every update.
+
+**First a trial.** It hasn't been tried whether WordPress can install an update inside Playground. For this, the test site gets **copies** of the plugin and theme in its own temporary folder. The tests check that first, and stop if the folder is the real one.
+
+**Two older versions:** the latest release, and 1.9.0 (November 2026), from before the server made the figures' own pages. Their files come from the tags in the repository, so nothing is downloaded. GitHub's checkout has to fetch those tags too; note that the one of 1.12.0 is called `v.1.12.0`. Each older version makes its own tutorial content, and the result is kept in the cache, because it never changes.
+
+**Tests of the update:**
+
+- In each way WordPress offers: the link on "Plugins", an uploaded zip, and automatically. The zip is made from the working tree, as for a release, and the answer of GitHub is imitated, as in today's tests.
+- Afterwards, the plugin is active and listed once, in the same folder, with the new version. Settings and content are as they were, and a scene opens.
+- The theme in the same way. Also **only the plugin, or only the theme**: they are updated separately, so for a while a site has a new one with an old one.
+- A damaged file leaves the older version working.
+
+**Tests of older content, after the update:**
+
+- Scenes, modals, each kind of figure, and the blocks open and work.
+- A figure, a modal and a scene are opened in their forms and saved without a change: nothing is lost, and the chart is the same.
+- The figures' own pages that the older version made still open, and "Rebuild" in Content Transfer replaces them.
+- A package exported by the older version can be imported.
+
+**When:** everything at night. On every push, only the older content of 1.9.0: a scene with its modal and a chart, and one figure that is saved again.
+
+What fails is a bug. If an older site can't be corrected by an update alone, the release notes have to say what its owner has to do.
+
+### 5. Tests with MySQL
+
+**All tests use SQLite,** because WordPress Playground does, while real sites use MySQL or MariaDB. A plugin in between translates WordPress's queries. So a query of our own that only fails in MySQL, or is slow with a lot of content, isn't noticed.
+
+SQLite stays for every push: it needs no server, and each test file gets a fresh site by copying one file. MySQL is added at night.
+
+1. **First a trial on the Mac,** with the MySQL that comes with Local but a server and data folder of its own, never the databases of your sites. It has to show that Playground can use a MySQL server: it has a setting to leave out SQLite (`skip-sqlite-setup`), but **this hasn't been tried**. If it can't, the nightly job uses an ordinary PHP server instead, which takes more work.
+2. **A switch in the test rig,** such as `GD_DB=mysql`. The test site is exported once. Each test file then gets a database of its own, with the address of the site replaced.
+3. **One more job in the nightly run,** with a MySQL server beside it. It runs the tests that depend on our own queries: installing and removing the plugin, the tutorial content, the lists and their filters, search, the scene pages, figures, and Content Transfer with undo.
+4. **One test for large sites,** in that job: with thousands of posts, it checks how many rows the queries of the scene page, the lists and search read. It doesn't measure time, which differs too much on GitHub.
+
+A test that fails only with MySQL is a bug of the plugin or of the rig, and is never put on the list of skipped tests without a reason. The documents of the tests and [github-actions.md](docs/developers/github-actions.md) get the new job, and how to run it on your own computer.
+
+### 6. Two editors, canceling an import, other browsers and large text
+
+Four small, unrelated parts. Each can be a pull request of its own.
+
+#### Two people editing the same item
+
+WordPress lets one person edit at a time. A second person is told, and can take over. Tried on 1 January 2027, with a modal:
+
+- **The first person's work is lost, although WordPress says it is saved.** They read: "… has taken over and is currently editing. Your latest changes were saved as a revision." That copy had the title they entered, but the tagline of the second person: the browser only sends WordPress's own fields for it, and nearly everything of ours is in other fields. Scenes, figures, instances and "About" are probably the same.
+- **The last save wins.** The warning takes a few seconds. A save of the first person that still arrives replaces what the second one saved, without a word.
+
+**The work:**
+
+1. The copy also gets our fields. If that can't be done reliably, the message has to say what isn't saved.
+2. A save is refused when someone else has taken over, with a message that names them. The form keeps what was entered, as it does for other refused saves (`class-refused-save.php`).
+3. **About four tests:** the second person is told; taking over keeps the first person's fields in the copy; a late save is refused and keeps the form; and a person who takes over can save as usual. With each type of content where the forms differ.
+
+#### Canceling an import
+
+"Cancel" on the Content Transfer page appears after the check, before anything is imported. It deletes the uploaded file and resets the form. The code looks right, but no test uses it. If deleting fails, nobody is told, and the file stays until someone starts another import at least a day later.
+
+**Three tests:** canceling leaves no job and no files behind; a new import works right after it; and an import that is interrupted, by closing the page, can be undone from the list of imports.
+
+#### The admin area in Safari and Firefox
+
+At night, only the public pages are tested in these browsers. The forms, previews and Content Transfer are only tested in Chrome's engine. Nothing is known to be wrong, and nothing was tried. Fields for dates and colors, uploads and the button "Copy settings for bulk import" are the likeliest to differ.
+
+**About ten tests, at night in both browsers:** open and save the form of each type, build a bar and a line chart, upload a file, use a preview, copy the settings, and import a package. Use tests that exist, where possible, rather than copies of them.
+
+#### Text at 200%
+
+The accessibility rules (WCAG) ask that pages stay usable with text at 200%. Tried on the front page, a scene and a modal: **nothing was cut off, and no page scrolled sideways**. With larger text only, and not the zoom of the browser, the list beside a scene and the buttons "More Info" and "Media" hardly grow.
+
+**One test,** so that it stays this way: these three pages with the browser's zoom at 200%, without anything cut off or a page that scrolls sideways.
+
+### 7. Remove 17 duplicate tests
+
+These are among the oldest tests. Newer ones check the same, mostly more strictly. Some of the old ones wait for a fixed time, which the rules of the test rig no longer allow. Removing them saves little time: the gain is less to maintain while the stages change the code.
+
+| File in `tests/e2e/specs` | Tests | Covered by | Keep |
+|:--|--:|:--|:--|
+| `frontend/scene-rendering` | 4, the whole file | `frontend/site` (front page), `frontend/scenes` ("every icon opens its modal"), `frontend/crawl` | Clicking an entry of a list with sections |
+| `frontend/scene-hotspot-modal` | 1, the whole file | `frontend/scenes`, and the charts in `frontend/figures` | |
+| `smoke/activation` | 5, the whole file | `crawl/admin` ("every screen in the admin menu loads"). The test rig itself stops if the setup of the site failed | |
+| `admin-js/scene` | 5, the whole file | `forms/effects` and `forms/shared` | "List" hides the number of sections, and the color for icons without a modal only shows for the choice that needs it |
+| `admin-js/modal` | 1, the whole file | `forms/modal` and `forms/effects` | The drawing changes when another scene is chosen |
+| `quality/keyboard` | 1: "after a modal closes, the focus is back where it was" | "after closing a modal, the focus is back on what opened it" in `frontend/modals`, which also runs in Safari's engine and Firefox | |
+
+1. **First add what is in "Keep"** to tests that exist, as extra steps and without fixed waits: the list with sections in `frontend/scenes`, the rest in `forms/effects`.
+2. **Show that each of these steps works:** break what it checks for a moment, see it fail, and put it back.
+3. **Then remove the 17 tests.** That is 27 fewer runs by day, because tests of public pages run on a computer, a phone and a tablet.
+4. **Update what names them:** `playwright-tests.md` with its counts, the list in `fixtures/known-slow-and-skipped.ts`, and the README, HANDOFF and TEST-PLAN in `tests/e2e`.
+
+This comes last, so that no test goes before the new ones of numbers 1 to 6 are there. If one of the 17 is the only test that notices an error before then, it stays.
 
 ## The stages
 
@@ -275,7 +482,7 @@ New names start with `graphic-data-`, and have to be free: `graphic-data-page` a
 
 **A trap:** `admin.php` also asks for a "Settings" link in the list of plugins, but with the name of the wrong file, so it never appears. The function for it, `add_settings_link()`, doesn't exist. Correcting only the name would therefore break the page "Plugins": write the function too, or remove both lines.
 
-**Tests, written first:**
+**Tests, written first.** They build on [the tests of real updates](#4-real-updates-and-content-of-older-versions):
 
 - Update from the last release with the old name, in each way WordPress offers: the link on "Plugins", an uploaded zip, and automatically. Afterwards the plugin is active, is listed once, and a scene opens.
 - The same with the older theme: the theme's update is still offered.
@@ -301,6 +508,13 @@ An exception needs an example that shows why two rules can't both be met.
 
 ## Progress
 
+- [ ] Before, 1: tests for chart settings, and the bugs they show
+- [ ] Before, 2: messages when something doesn't load
+- [ ] Before, 3: subfolders, and the two notices
+- [ ] Before, 4: real updates, and content of older versions
+- [ ] Before, 5: tests with MySQL
+- [ ] Before, 6: two editors, canceling an import, other browsers and large text
+- [ ] Before, 7: remove 17 duplicate tests
 - [ ] A: Code Quality turns green
 - [ ] B: ESLint
 - [ ] C: PHPCS's relaxed rules

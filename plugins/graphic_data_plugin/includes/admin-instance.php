@@ -463,9 +463,8 @@ class Graphic_Data_Instance {
 		}
 
 		if ( 'status' === $column ) {
-			$last_modified_timestamp = get_post_modified_time( 'U', false, $post_id );
-			$last_modified_time_str = wp_date( get_option( 'time_format' ), $last_modified_timestamp );
-			$last_modified_date_str = wp_date( get_option( 'date_format' ), $last_modified_timestamp );
+			$last_modified_time_str = (string) get_the_modified_time( '', $post_id );
+			$last_modified_date_str = (string) get_the_modified_date( '', $post_id );
 
 			$last_modified_name = ( new Graphic_Data_Utility() )->get_last_editor_name( $post_id );
 

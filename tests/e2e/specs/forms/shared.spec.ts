@@ -383,6 +383,37 @@ test.describe('list screens', () => {
         await php(`foreach (array(${ids}) as $id) delete_post_meta($id, '_edit_last'); return null;`);
     });
 
+    test('Status shows when a post was saved in the time zone of the site (B94)', async ({ editorPage: page, php, tutorial }) => {
+        const posts = { instance: await tutorial('instance', 3), scene: await tutorial('scene', 7), modal: await tutorial('modal', 16), figure: await tutorial('figure', 65) };
+        const ids = Object.values(posts).map(({ id }) => id);
+        const before = await php(`
+            global $wpdb;
+            $before = array('zone' => get_option('timezone_string'), 'dates' => $wpdb->get_results("SELECT ID, post_modified, post_modified_gmt FROM $wpdb->posts WHERE ID IN (${ids})", ARRAY_A));
+            // Ten hours behind UTC, all year.
+            update_option('timezone_string', 'Pacific/Honolulu');
+            foreach (array(${ids}) as $id) {
+                $wpdb->update($wpdb->posts, array('post_modified' => '2026-01-15 09:30:00', 'post_modified_gmt' => '2026-01-15 19:30:00'), array('ID' => $id));
+                clean_post_cache($id);
+            }
+            return $before;`);
+        try {
+            for (const [type, { id }] of Object.entries(posts)) {
+                await page.goto(`/wp-admin/edit.php?post_type=${type}&s=${id}`);
+                await expect(page.locator(`#post-${id} td.column-status`), type).toContainText(/^\s*Last updated at 9:30 am on January 15, 2026 by /i);
+            }
+        } finally {
+            await php(`
+                global $wpdb;
+                $before = json_decode(base64_decode('${Buffer.from(JSON.stringify(before)).toString('base64')}'), true);
+                update_option('timezone_string', $before['zone']);
+                foreach ($before['dates'] as $post) {
+                    $wpdb->update($wpdb->posts, array('post_modified' => $post['post_modified'], 'post_modified_gmt' => $post['post_modified_gmt']), array('ID' => $post['ID']));
+                    clean_post_cache($post['ID']);
+                }
+                return null;`);
+        }
+    });
+
     test('there is no way to change or delete content of several posts at once', async ({ adminPage: page }) => {
         for (const type of Object.keys(TYPES)) {
             await page.goto(`/wp-admin/edit.php?post_type=${type}`);

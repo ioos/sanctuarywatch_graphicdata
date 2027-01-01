@@ -7,9 +7,9 @@ Updated 1 January 2027, for a Claude session, perhaps on another computer, that 
 - [github-actions.md](../../docs/developers/github-actions.md): what GitHub runs, and when
 - [playwright-tests.md](../../docs/developers/playwright-tests.md): every test by name, for readers of the documentation
 
-**In short:** phases 0 to 4 are built, and phase 5, pictures of how the screens look, was built on 31 December. All its 61 pictures are approved, and have matched three times in a row on GitHub: it is done. The owner waits for three runs in a row in which everything passes: the third had one failure, T22. To do, in this order:
+**In short:** phases 0 to 4 are built, and phase 5, pictures of how the screens look, was built on 31 December. All its 61 pictures are approved, and have matched three times in a row on GitHub: it is done. The owner waits for three runs in a row in which everything passes. The last nightly run had one failure, T23 in "Pictures", so the count starts again. To do, in this order:
 
-1. Push B93 (issue [712](https://github.com/ioos/sanctuarywatch_graphicdata/issues/712)) and T22, and see three runs in a row pass.
+1. Push T23 and B94, and see three runs in a row pass.
 2. Then start with `CODE-QUALITY-PLAN.md`, in the repo's main folder
 3. [Smaller things](#5-other-work-if-the-owner-wants-it), all optional
 
@@ -26,7 +26,7 @@ Updated 1 January 2027, for a Claude session, perhaps on another computer, that 
 
 | What | Result |
 |---|---|
-| Size | 620 tests in 70 files; 916 by day, as those of the public site also run as a phone and a tablet. Besides, 62 in `pictures/`, in a job of their own |
+| Size | 621 tests in 70 files; 917 by day, as those of the public site also run as a phone and a tablet. Besides, 62 in `pictures/`, in a job of their own |
 | Nightly run by hand, night of 29 December (`2aa06ca3`, run 52702034488) | Everything passed, in all 24 Playwright jobs: three pairs of PHP and WordPress, Safari's engine, Firefox, the touchscreen computer, the current iPad, and the job that loads Plotly, map tiles and videos live from the internet instead of using saved copies |
 | Nightly run of 30 December (`a346b3a1`, run 52788990733) | All 24 Playwright jobs passed. Red through the unit test of the carousel, corrected since |
 | Push for issue 705 (`f279de9c`, run 52921387768) | One failure: a test still marked as a known bug (B22), though the bug was solved. Corrected in the next push |
@@ -40,6 +40,8 @@ Updated 1 January 2027, for a Claude session, perhaps on another computer, that 
 | Push for issue [711](https://github.com/ioos/sanctuarywatch_graphicdata/issues/711), version 1.13.0 (`a1056f89`, run 53111875785): B91, B92 and some typing errors corrected, the picture of Site Analytics corrected, GitHub's first pictures approved | Everything passed, except "Pictures": 24 pictures were outdated through the corrections and Site Analytics had none, as expected |
 | Push of these 25 approved pictures (`e19b3fee`, run 53115156332), and a nightly run by hand (run 53115162600) | Everything passed, for the first time with "Pictures" |
 | Another nightly run by hand of the same version (run 53121225916) | 26 of the 27 jobs passed, among them "Pictures". One failure, in Firefox: T22, corrected since |
+| Push for issue [712](https://github.com/ioos/sanctuarywatch_graphicdata/issues/712) (`83905660`, run 53128106171): B93 and T22 corrected | Everything passed |
+| Nightly run of 1 January (`90bbd0ea`, run 53168087155), which GitHub started at 16:45 UTC | 26 of the 27 jobs passed, among them Firefox with T21 and T22. One failure, in "Pictures": T23, corrected since |
 
 "Passed" includes tests of known bugs, if there are any, which are expected to fail. "Skipped" are tests that don't apply to that device.
 
@@ -66,8 +68,9 @@ If a test fails by chance, look here first: it may be the same cause elsewhere. 
 | T20 *(chance)* | A modal was measured before its table had arrived, which takes longer when files are loaded live | **Call `settle()` before measuring a modal** or what is in it |
 | T21 *(chance)* | In Firefox: "Error fetching or parsing the SVG" in `frontend/blocks.spec.ts`, "the Insert Instance block is a tile that leads to the instance". The test opened the instance and left it at once, while the drawing of its scene was still loading. The same cause as T12 and T16 | `settle()` before it goes on. **`toHaveURL()` only tells that the address has changed,** not that the page has loaded |
 | T22 *(chance)* | In Firefox: "Plotly came" in `frontend/modals.spec.ts`, "charts that wait for Plotly stop quietly when their modal closes". The test looked once whether Plotly was there, after `settle()`, which gives up after 8 seconds. On a slow computer that was too early | It waits for Plotly itself, up to a minute. **`settle()` doesn't promise that something has arrived:** wait for that with `expect.poll()` or `toBeVisible()` |
+| T23 | "Pictures" failed for the empty forms and the refused form in every run after 12:00 UTC. They show the time they were opened, and `picture()` made it "10:00", but kept "AM" or "PM" | It is always "AM" now, as in the approved pictures. **What a picture shows must not depend on when it is taken,** nor on the day |
 
-The next number is **T23**. More about each is in earlier versions of this file.
+The next number is **T24**. More about each is in earlier versions of this file.
 
 - **The admin pages of WordPress 7.2 load slower than those of 6.8:** 0.1 to 0.2 seconds more on the server for each page, and 70 to 90 more files for the browser, also on WordPress's own pages. PHP 8.4 makes little difference, and public pages hardly any. Files that open many admin pages therefore take 15 to 20% longer in those jobs. That made `access/roles` and `tools/figure-reports` slower than the list allowed on 31 December; both may take longer now. It isn't the plugin.
 - **Time limits:** a part on GitHub may take 75 minutes. Content Transfer and the crawls are part 1, the rest is shared by parts 2 to 6. In the night of 29 December the longest took 37, and in that of the 31st 48. If one comes near the limit, look at "Slow and skipped tests" on the page of the run.
@@ -79,12 +82,11 @@ The next number is **T23**. More about each is in earlier versions of this file.
 The suite runs on every push and pull request, and at night with more versions and browsers. The nightly run is planned for 8:17 UTC, but GitHub starts it hours later. To start it by hand: Actions, Tests, Run workflow.
 
 - **Each push stops the run of the push before it.** Wait for a run to finish before pushing again, also for a small change to the plugin.
-- **Not yet run at night:** the two corrected Firefox tests, as they are now: T21 has passed there twice since, and T22 is new.
 - **Code Quality** runs when the plugin or theme changes. ESLint and Stylelint pass; the jobs for TypeScript and PHPStan are red, and were before the tests existed: see section 5.
 
 ## 3. Bugs
 
-Open: **none** (1 January). TEST-PLAN.md, section 2.2, describes all that were found, B1 to B93, with their causes and tests. All are fixed, and since issue 696 the fixes are also in the changelog of the plugin's `README.txt`. Version 1.13.0 has those up to B92. B93 is under "Next release", where the next fixes go too.
+Open: **none** (1 January). TEST-PLAN.md, section 2.2, describes all that were found, B1 to B94, with their causes and tests. All are fixed, and since issue 696 the fixes are also in the changelog of the plugin's `README.txt`. Version 1.13.0 has those up to B92. B93 and B94 are under "Next release", where the next fixes go too.
 
 Issue [692](https://github.com/ioos/sanctuarywatch_graphicdata/issues/692) (long modal titles are cut off on phones) is open. It is a choice of design that the owner has to make, not a bug on the list.
 
@@ -136,7 +138,7 @@ The owner's coworkers run tests on their own computers, which draw text differen
 - **The plugin's folder is mounted from the working tree. Never delete or update the plugin in a test.**
 - PHP runs in several workers that don't always notice files another one deleted: see `fixtures/forget-deleted-files.php`. **To check whether something is deleted, or still there, use `isListed()` of `fixtures/files.ts`, not `file_exists()` or `is_dir()`.** If PHP says "No such file or directory" for a file in a folder that is there, that is the test server, not the plugin.
 - Find content with `tutorial(type, tutorial_id)`, never by title.
-- Write a test for the correct behaviour. If the plugin is wrong, mark it `test.fail(true, 'B94: ...')`, add it to section 2.2, and tell the owner. The next number is **B94**.
+- Write a test for the correct behaviour. If the plugin is wrong, mark it `test.fail(true, 'B95: ...')`, add it to section 2.2, and tell the owner. The next number is **B95**.
 - **Check why an expected failure fails:** `python3 scripts/known-bugs.py <json report>`. In the list reporter, `✘` also marks expected failures.
 - For what depends on the window or a keyboard, ask `/phone|tablet/.test(testInfo.project.name)`; for what needs a mouse, `project.name === 'desktop'`. The device `touch` gets the tablet's version of a scene in a wide window.
 - No fixed waits and no retries. If something goes wrong only after a minute, let the time pass on the page's own clock: `page.clock.install()`, then `page.clock.runFor()`, as in `fixtures/close-early.ts`.

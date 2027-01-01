@@ -20,7 +20,7 @@ Every end-to-end test of the plugin and theme, by subject, and when each one run
 
 [Playwright](https://playwright.dev/) is a tool that uses a browser the way a person does: it opens pages, clicks, types and looks at the result. Here it does that on a real WordPress site with the plugin, the theme and the tutorial content. In every test, a JavaScript error, a failed request or a PHP error on a page counts as a failure too.
 
-At the beginning of January 2027 there are 620 tests in 70 files, in [`tests/e2e/specs/`](https://github.com/ioos/sanctuarywatch_graphicdata/tree/main/tests/e2e/specs). Another 51, in [`tests/e2e/pictures/`](https://github.com/ioos/sanctuarywatch_graphicdata/tree/main/tests/e2e/pictures), compare [how the screens look](#pictures).
+At the beginning of January 2027 there are 621 tests in 70 files, in [`tests/e2e/specs/`](https://github.com/ioos/sanctuarywatch_graphicdata/tree/main/tests/e2e/specs). Another 51, in [`tests/e2e/pictures/`](https://github.com/ioos/sanctuarywatch_graphicdata/tree/main/tests/e2e/pictures), compare [how the screens look](#pictures).
 
 ## When they run
 
@@ -34,7 +34,7 @@ At the beginning of January 2027 there are 620 tests in 70 files, in [`tests/e2e
 | **[How the screens look](#pictures)** | In a job of their own: PHP 8.3 with WordPress 6.8, in Chrome | The same |
 | **Tests marked "At night"** | One piece of tutorial content of each kind | All of it: every figure, modal and edit screen |
 
-By day that makes 916 tests, as the 148 of the public site run three times, and 62 comparisons of pictures. At night it is about 3,200.
+By day that makes 917 tests, as the 148 of the public site run three times, and 62 comparisons of pictures. At night it is about 3,200.
 
 Starting the workflow by hand runs the nightly version.
 
@@ -521,6 +521,7 @@ The five forms have the same tests. "Refused" means that the form isn't saved an
   - lists in the forms of modals and figures are for what was chosen last (B83)
   - filters are for what was chosen last (B84)
   - Status says who saved a post last, also without a first and last name (B92)
+  - Status shows when a post was saved in the time zone of the site (B94)
   - there is no way to change or delete content of several posts at once
 
 ### From the form to the public site

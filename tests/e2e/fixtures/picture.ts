@@ -46,7 +46,8 @@ export async function picture(page: Page, name: string, { window = false } = {})
                     .replace(/127\.0\.0\.1:\d{5}/g, 'example.org')
                     .replace(/127\.0\.0\.1%3A\d{5}/g, 'example.org')
                     .replace(/\/uploads\/\d{4}\/\d{2}\//g, '/uploads/2026/01/')
-                    .replace(/\b\d{1,2}:\d{2} (am|pm)\b/gi, '10:00 $1')
+                    // Always in the morning: the pictures must not depend on when they are taken.
+                    .replace(/\b\d{1,2}:\d{2} (am|pm)\b/gi, (_, half: string) => (half === half.toUpperCase() ? '10:00 AM' : '10:00 am'))
                     // What a test has just made.
                     .replace(/\b[A-Z][a-z]+ \d{1,2}, \d{4} @/g, 'January 15, 2026 @')
                     .replace(/Last edited .+ ago/g, 'Last edited a while ago');

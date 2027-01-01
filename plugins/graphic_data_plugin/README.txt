@@ -109,6 +109,7 @@ These are the latest releases. All [release notes](https://github.com/ioos/sanct
 
 = Next release =
 * On phones, a link to a modal leaves the section of its icon open, so that visitors see where they are after closing the modal.
+* The list of instances shows when an instance was saved in the time zone of the site.
 
 = 1.13.0 =
 * Update the plugin and the theme together. Then rebuild the figures' own pages once in Content Transfer, under "Standalone figure HTML", so that they get these changes too.
