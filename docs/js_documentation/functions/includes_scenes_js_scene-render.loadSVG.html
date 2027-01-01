@@ -14,7 +14,7 @@
 <section class="tsd-panel">
 <ul class="tsd-signatures">
 <li class="">
-<div class="tsd-signature tsd-anchor-link" id="loadsvg"><span class="tsd-kind-call-signature">loadSVG</span><span class="tsd-signature-symbol">(</span><span class="tsd-kind-parameter">url</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">,</span> <span class="tsd-kind-parameter">containerId</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">void</span><a href="#loadsvg" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></div>
+<div class="tsd-signature tsd-anchor-link" id="loadsvg"><span class="tsd-kind-call-signature">loadSVG</span><span class="tsd-signature-symbol">(</span><span class="tsd-kind-parameter">url</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">,</span> <span class="tsd-kind-parameter">containerId</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">Promise</span><span class="tsd-signature-symbol">&lt;</span><span class="tsd-signature-type">boolean</span><span class="tsd-signature-symbol">&gt;</span><a href="#loadsvg" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></div>
 <div class="tsd-description">
 <div class="tsd-comment tsd-typography"><p>Accesses the SVG image for the scene, checks type of device, renders appropriate scene layout by calling other helper functions.
 all of the top-level helper functions that render different elements of the DOM are called within here.
@@ -29,16 +29,10 @@ based on link_svg from infographiq.js</p>
 <li><span><span class="tsd-kind-parameter">containerId</span>: <span class="tsd-signature-type">string</span></span>
 <div class="tsd-comment tsd-typography"><p>The ID of the DOM element to which the SVG will be appended.</p>
 </div></li></ul></div>
-<h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">void</span></h4><p><code>void</code> - Modifies the DOM but does not return any value.</p>
-
-<div class="tsd-comment tsd-typography">
-<div class="tsd-tag-throws">
-<h4 class="tsd-anchor-link" id="throws">Throws<a href="#throws" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><ul>
-<li>Throws an error if the network response is not OK or if the SVG cannot be fetched or parsed.</li>
-</ul>
-</div></div><aside class="tsd-sources">
+<h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">Promise</span><span class="tsd-signature-symbol">&lt;</span><span class="tsd-signature-type">boolean</span><span class="tsd-signature-symbol">&gt;</span></h4><p>Whether the picture is on the page. Errors are logged, not thrown.</p>
+<aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/includes/scenes/js/scene-render.js#L1017">plugins/graphic_data_plugin/includes/scenes/js/scene-render.js:1017</a></li></ul></aside></div></li></ul></section></div>
+<li>Defined in <a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/includes/scenes/js/scene-render.js#L1038">plugins/graphic_data_plugin/includes/scenes/js/scene-render.js:1038</a></li></ul></aside></div></li></ul></section></div>
 <div class="col-sidebar">
 <div class="page-menu">
 <div class="tsd-navigation settings">

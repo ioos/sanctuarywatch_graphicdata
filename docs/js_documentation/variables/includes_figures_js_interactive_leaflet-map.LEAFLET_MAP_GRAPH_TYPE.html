@@ -11,36 +11,9 @@
 <li><a href="../modules/includes_figures_js_interactive_leaflet-map.html">includes/figures/js/interactive/leaflet-map</a></li>
 <li><a href="" aria-current="page">LEAFLET_MAP_GRAPH_TYPE</a></li></ul>
 <h1>Variable LEAFLET_MAP_GRAPH_TYPE<code class="tsd-tag">Const</code></h1></div>
-<div class="tsd-signature"><span class="tsd-kind-variable">LEAFLET_MAP_GRAPH_TYPE</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">&quot;Leaflet map&quot;</span><span class="tsd-signature-symbol"> = &#39;Leaflet map&#39;</span></div>
-<div class="tsd-comment tsd-typography"><p>Leaflet map figures.</p>
-<p>A map figure is described by a small JSON &quot;spec&quot; that is saved in the
-figure_interactive_args_rendered post meta field:</p>
-<p>{
-type: 'leaflet-map',
-version: 1,
-figureId: 123,
-dataUrl: '/wp-content/data/figure_123/places.geojson',
-basemap: 'usgs-topo',
-map:    { height, legend, scrollZoom, extent, lockExtent },   // extent: { west, south, east, north } or null (fit to layers)
-layers: [ { index, name, geometry, style: {...}, hover: {...} } ]   // top layer first
-}</p>
-<p>The same three steps are used everywhere a map is shown:</p>
-<p>buildLeafletMapSpec()   settings + feature collections -&gt; spec  (pure, no DOM)
-mountLeafletMap()       spec + element                 -&gt; map   (admin, frontend, standalone HTML)
-renderLeafletMapFigure() glue used by figure-render.js</p>
-<p>Features are not copied into the spec. They are read from the figure's
-uploaded GeoJSON file each time the map is shown, so post meta stays small.</p>
-<p>Each feature collection in the GeoJSON file becomes one map layer. A file
-can hold a single FeatureCollection, an array of them, an object whose
-values are FeatureCollections, or a FeatureCollection whose features are
-themselves FeatureCollections. findFeatureCollections() always visits them
-in the same order, and layers refer to collections by that position.</p>
-<p>IMPORTANT: this module has no bare-specifier imports on purpose. The
-standalone figure HTML files import it directly by URL, where no import
-map is available.</p>
-</div><aside class="tsd-sources">
+<div class="tsd-signature"><span class="tsd-kind-variable">LEAFLET_MAP_GRAPH_TYPE</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">&quot;Leaflet map&quot;</span><span class="tsd-signature-symbol"> = &#39;Leaflet map&#39;</span></div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/includes/figures/js/interactive/leaflet-map.js#L37">plugins/graphic_data_plugin/includes/figures/js/interactive/leaflet-map.js:37</a></li></ul></aside></div>
+<li>Defined in <a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/includes/figures/js/interactive/leaflet-map.js#L39">plugins/graphic_data_plugin/includes/figures/js/interactive/leaflet-map.js:39</a></li></ul></aside></div>
 <div class="col-sidebar">
 <div class="page-menu">
 <div class="tsd-navigation settings">

@@ -283,12 +283,12 @@ Search.appendIndex(
         },                {
             "fqsen": "\\Graphic_Data_Content_Transfer\u003A\u003Aajax_html_build\u0028\u0029",
             "name": "ajax_html_build",
-            "summary": "Handle\u0020AJAX\u003A\u0020write\u0020one\u0020Figure\u0027s\u0020two\u0020HTML\u0020files.\u0020For\u0020an\u0020Interactive\u0020figure\nwhose\u0020saved\u0020figure\u0020is\u0020still\u0020to\u0020be\u0020built\u0020from\u0020its\u0020settings,\u0020answer\u0020with\nthose\u0020settings\u0020instead\u003A\u0020the\u0020browser\u0020builds\u0020it,\u0020saves\u0020it\u0020with\najax_render_save\u0028\u0029\u0020and\u0020asks\u0020again.",
+            "summary": "Handle\u0020AJAX\u003A\u0020write\u0020one\u0020Figure\u0027s\u0020two\u0020HTML\u0020files.\u0020For\u0020an\u0020Interactive\u0020figure\nwhose\u0020saved\u0020figure\u0020is\u0020still\u0020to\u0020be\u0020built\u0020from\u0020its\u0020settings,\u0020answer\u0020with\nthose\u0020settings\u0020instead\u003A\u0020the\u0020browser\u0020builds\u0020it,\u0020saves\u0020it\u0020with\najax_render_save\u0028\u0029\u0020and\u0020asks\u0020again.\u0020The\u0020same\u0020goes\u0020for\u0020a\u0020line\u0020or\u0020bar\u0020chart\nif\u0020an\u0020administrator\u0020asks\u0020to\u0020redraw\u0020it.",
             "url": "classes/Graphic-Data-Content-Transfer.html#method_ajax_html_build"
         },                {
             "fqsen": "\\Graphic_Data_Content_Transfer\u003A\u003Aajax_render_save\u0028\u0029",
             "name": "ajax_render_save",
-            "summary": "Handle\u0020AJAX\u003A\u0020save\u0020a\u0020bulk\u002Dimported\u0020Interactive\u0020figure\u0027s\u0020saved\u0020figure,\nbuilt\u0020in\u0020the\u0020browser\u0020from\u0020its\u0020settings.",
+            "summary": "Handle\u0020AJAX\u003A\u0020save\u0020the\u0020saved\u0020figure\u0020of\u0020a\u0020bulk\u002Dimported\u0020Interactive\u0020figure,\nor\u0020of\u0020a\u0020chart\u0020that\u0020is\u0020redrawn,\u0020built\u0020in\u0020the\u0020browser\u0020from\u0020its\u0020settings.",
             "url": "classes/Graphic-Data-Content-Transfer.html#method_ajax_render_save"
         },                {
             "fqsen": "\\Graphic_Data_Content_Transfer\u003A\u003Ahandle_tsv_template\u0028\u0029",
@@ -300,6 +300,11 @@ Search.appendIndex(
             "name": "get_rebuild_figure",
             "summary": "The\u0020Figure\u0020named\u0020in\u0020a\u0020rebuild\u0020request,\u0020if\u0020the\u0020user\u0020may\u0020rebuild\u0020it\u003A\nadministrators\u0020any\u0020Figure\u0020they\u0020can\u0020edit,\u0020Editors\u0020only\u0020queued\u0020Figures.",
             "url": "classes/Graphic-Data-Content-Transfer.html#method_get_rebuild_figure"
+        },                {
+            "fqsen": "\\Graphic_Data_Content_Transfer\u003A\u003Ais_redraw_request\u0028\u0029",
+            "name": "is_redraw_request",
+            "summary": "Whether\u0020an\u0020administrator\u0020asks\u0020to\u0020redraw\u0020a\u0020chart\u0020that\u0020already\u0020has\u0020a\u0020saved\nfigure.\u0020Editors\u0020can\u0020only\u0020build\u0020what\u0020they\u0020imported.",
+            "url": "classes/Graphic-Data-Content-Transfer.html#method_is_redraw_request"
         },                {
             "fqsen": "\\Graphic_Data_Content_Transfer\u003A\u003Acheck_import_request\u0028\u0029",
             "name": "check_import_request",
@@ -501,6 +506,11 @@ Search.appendIndex(
             "summary": "Whether\u0020an\u0020Interactive\u0020figure\u0027s\u0020saved\u0020JSON\u0020is\u0020still\u0020to\u0020be\u0020built\u0020from\nits\u0020settings.\u0020An\u0020updated\u0020Figure\u0020keeps\u0020its\u0020earlier\u0020saved\u0020JSON,\u0020which\u0020the\nsite\u0020goes\u0020on\u0020showing,\u0020until\u0020the\u0020new\u0020one\u0020is\u0020built.",
             "url": "classes/Graphic-Data-Figure-Html-Rebuild.html#method_needs_render"
         },                {
+            "fqsen": "\\Graphic_Data_Figure_Html_Rebuild\u003A\u003Ais_chart\u0028\u0029",
+            "name": "is_chart",
+            "summary": "Whether\u0020a\u0020Figure\u0020is\u0020a\u0020line\u0020or\u0020bar\u0020chart\u0020that\u0020can\u0020be\u0020redrawn\u0020from\u0020its\nsettings.",
+            "url": "classes/Graphic-Data-Figure-Html-Rebuild.html#method_is_chart"
+        },                {
             "fqsen": "\\Graphic_Data_Figure_Html_Rebuild\u003A\u003Asave_render\u0028\u0029",
             "name": "save_render",
             "summary": "Save\u0020an\u0020Interactive\u0020figure\u0027s\u0020saved\u0020JSON,\u0020built\u0020in\u0020the\u0020browser\u0020from\u0020its\nsettings,\u0020cleaned\u0020as\u0020the\u0020edit\u0020screen\u0020cleans\u0020the\u0020field\u0020when\u0020it\u0020saves.",
@@ -550,6 +560,11 @@ Search.appendIndex(
             "name": "RENDER_META_KEY",
             "summary": "Hidden\u0020meta\u0020key\u0020marking\u0020an\u0020Interactive\u0020figure\u0020whose\u0020saved\u0020JSON\n\u0028figure_interactive_args_rendered\u0029\u0020is\u0020still\u0020to\u0020be\u0020built\u0020from\u0020its\nsettings.",
             "url": "classes/Graphic-Data-Figure-Html-Rebuild.html#constant_RENDER_META_KEY"
+        },                {
+            "fqsen": "\\Graphic_Data_Figure_Html_Rebuild\u003A\u003ACHART_TYPES",
+            "name": "CHART_TYPES",
+            "summary": "Graph\u0020types\u0020whose\u0020saved\u0020JSON\u0020holds\u0020the\u0020whole\u0020drawing,\u0020so\u0020that\u0020they\u0020can\u0020be\nredrawn.\u0020The\u0020others\u0020read\u0020their\u0020data\u0020when\u0020they\u0020are\u0020shown.",
+            "url": "classes/Graphic-Data-Figure-Html-Rebuild.html#constant_CHART_TYPES"
         },                {
             "fqsen": "\\Graphic_Data_Figure_Page",
             "name": "Graphic_Data_Figure_Page",

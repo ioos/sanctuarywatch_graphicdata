@@ -11,30 +11,9 @@
 <li><a href="../modules/includes_figures_js_interactive_tabulator-table.html">includes/figures/js/interactive/tabulator-table</a></li>
 <li><a href="" aria-current="page">TABULATOR_GRAPH_TYPE</a></li></ul>
 <h1>Variable TABULATOR_GRAPH_TYPE<code class="tsd-tag">Const</code></h1></div>
-<div class="tsd-signature"><span class="tsd-kind-variable">TABULATOR_GRAPH_TYPE</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">&quot;Tabulator table&quot;</span><span class="tsd-signature-symbol"> = &#39;Tabulator table&#39;</span></div>
-<div class="tsd-comment tsd-typography"><p>Tabulator table figures.</p>
-<p>A table figure is described by a small JSON &quot;spec&quot; that is saved in the
-figure_interactive_args_rendered post meta field:</p>
-<p>{
-type: 'tabulator',
-version: 1,
-figureId: 123,
-dataUrl: '/wp-content/data/figure_123/data.json',
-columns: [ { field, title, format, decimals, headerFilter, frozen } ],
-table:   { pageSize, layout, narrow, download }
-}</p>
-<p>The same three steps are used everywhere a table is shown:</p>
-<p>buildTabulatorSpec()  settings + column names  -&gt; spec   (pure, no DOM)
-mountTabulatorTable() spec + element           -&gt; table  (admin, frontend, standalone HTML)
-renderTabulatorFigure() glue used by figure-render.js</p>
-<p>Rows are not copied into the spec. They are read from the figure's uploaded
-data file each time the table is shown, so post meta stays small.</p>
-<p>IMPORTANT: this module has no bare-specifier imports on purpose. The
-standalone figure HTML files import it directly by URL, where no import
-map is available.</p>
-</div><aside class="tsd-sources">
+<div class="tsd-signature"><span class="tsd-kind-variable">TABULATOR_GRAPH_TYPE</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">&quot;Tabulator table&quot;</span><span class="tsd-signature-symbol"> = &#39;Tabulator table&#39;</span></div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/includes/figures/js/interactive/tabulator-table.js#L30">plugins/graphic_data_plugin/includes/figures/js/interactive/tabulator-table.js:30</a></li></ul></aside></div>
+<li>Defined in <a href="https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/plugins/graphic_data_plugin/includes/figures/js/interactive/tabulator-table.js#L32">plugins/graphic_data_plugin/includes/figures/js/interactive/tabulator-table.js:32</a></li></ul></aside></div>
 <div class="col-sidebar">
 <div class="page-menu">
 <div class="tsd-navigation settings">
