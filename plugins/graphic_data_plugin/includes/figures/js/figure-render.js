@@ -255,6 +255,15 @@ export async function renderInteractivePlots(tabContentElement, info_obj, target
 		}
 	}
 
+	// A modal can close at any moment. Its charts then have nowhere to go, which is no error.
+	const wasOpen = tabContentElement.isConnected;
+	const hasClosed = () => wasOpen && !tabContentElement.isConnected;
+	const reportPlotError = (error) => {
+		if (!hasClosed()) {
+			console.error('Plotly interactive plot error:', error);
+		}
+	};
+
 	const postID = info_obj.postID;
 	const figureType = info_obj.figureType;
 	const title = info_obj.figureTitle;
@@ -318,6 +327,19 @@ export async function renderInteractivePlots(tabContentElement, info_obj, target
 		}
 	}
 
+	// Waits for the chart's box. Doesn't draw the chart again: that fetched its data
+	// twice, and left empty charts in the admin preview.
+	async function waitForPlotlyDiv(id, retries = 150, interval = 300) {
+		for (let i = 0; i < retries && !hasClosed(); i++) {
+			const element = document.getElementById(id);
+			if (element) {
+				return element;
+			}
+			await new Promise((resolve) => setTimeout(resolve, interval));
+		}
+		throw new Error(`Plotly div ${id} not found after ${retries * interval}ms`);
+	}
+
 	async function waitForElementByIdPolling(
 		id,
 		timeout = 15000,
@@ -330,7 +352,7 @@ export async function renderInteractivePlots(tabContentElement, info_obj, target
 				if (element) {
 					return resolve(element);
 				}
-				if (Date.now() - start >= timeout) {
+				if (hasClosed() || Date.now() - start >= timeout) {
 					return reject(
 						new Error(
 							`Element with id ${id} not found after ${timeout}ms`
@@ -394,20 +416,6 @@ export async function renderInteractivePlots(tabContentElement, info_obj, target
 
     if ((!window.location.href.includes("post.php") || window.location.href.includes("post-new.php")) && savedFigure != null) {
 
-        async function waitForPlotlyDiv(plotlyDivID, retries = 150, interval = 300) {
-            for (let i = 0; i < retries; i++) {
-                const el = document.getElementById(plotlyDivID);
-                if (el) {
-                    return el;
-                }
-                await new Promise((resolve) => setTimeout(resolve, interval));
-                // producePlotly* call removed — this function only WAITS for the div,
-                // it does not re-render. Re-rendering here caused duplicate fetch calls
-                // and empty charts in admin preview context.
-            }
-            throw new Error(`Plotly div ${plotlyDivID} not found after ${retries * interval}ms`);
-        }
-
         try {
 
             await waitForElementByIdPolling(targetId, 15000);
@@ -429,7 +437,7 @@ export async function renderInteractivePlots(tabContentElement, info_obj, target
 
             refreshPlotWhenTabOpens();
         } catch (err) {
-            console.error('Plotly interactive plot error:', err);
+            reportPlotError(err);
         }
 
         //Google Tags
@@ -454,23 +462,6 @@ export async function renderInteractivePlots(tabContentElement, info_obj, target
         		const graphType = figure_arguments.graphType;
 
         		if (graphType === 'Plotly line graph (time series)') {
-                    async function waitForPlotlyDiv(plotlyDivID, retries = 150, interval = 300) {
-                        for (let i = 0; i < retries; i++) {
-                            const el = document.getElementById(plotlyDivID);
-                            if (el) {
-                                return el;
-                            }
-                            await new Promise((resolve) => setTimeout(resolve, interval));
-                            // producePlotly* call removed — this function only WAITS for the div,
-                            // it does not re-render. Re-rendering here caused duplicate fetch calls
-                            // and empty charts in admin preview context.
-                        }
-                        throw new Error(`Plotly div ${plotlyDivID} not found after ${retries * interval}ms`);
-                    }
-
-
-                    // console.log('targetId', targetId);
-
         			try {
         				await waitForElementByIdPolling(targetId, 15000);
         				await producePlotlyLineFigure(
@@ -504,25 +495,11 @@ export async function renderInteractivePlots(tabContentElement, info_obj, target
 
         				refreshPlotWhenTabOpens();
         			} catch (err) {
-        				console.error('Plotly interactive plot error:', err);
+        				reportPlotError(err);
         			}
         		}
 
         		if (graphType === 'Plotly bar graph') {
-                    async function waitForPlotlyDiv(plotlyDivID, retries = 150, interval = 300) {
-                        for (let i = 0; i < retries; i++) {
-                            const el = document.getElementById(plotlyDivID);
-                            if (el) {
-                                return el;
-                            }
-                            await new Promise((resolve) => setTimeout(resolve, interval));
-                            // producePlotly* call removed — this function only WAITS for the div,
-                            // it does not re-render. Re-rendering here caused duplicate fetch calls
-                            // and empty charts in admin preview context.
-                        }
-                        throw new Error(`Plotly div ${plotlyDivID} not found after ${retries * interval}ms`);
-                    }
-
         			try {
         				await waitForElementByIdPolling(targetId, 15000);
         				await producePlotlyBarFigure(
@@ -555,7 +532,7 @@ export async function renderInteractivePlots(tabContentElement, info_obj, target
 
         				refreshPlotWhenTabOpens();
         			} catch (err) {
-        				console.error('Plotly interactive plot error:', err);
+        				reportPlotError(err);
         			}
         		}
 

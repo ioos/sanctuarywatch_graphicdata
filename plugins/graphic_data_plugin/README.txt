@@ -114,7 +114,7 @@ These are the latest releases. All [release notes](https://github.com/ioos/sanct
 * Scripts in a figure's code can use the HTML that comes with it.
 * In blocks, "Embed Figure", images that link to a page and the height chosen for a picture work.
 * Titles with an ampersand no longer show HTML codes in the infographic, modals, lists and filters.
-* Pages no longer grow heavier with every modal that is opened, and a modal never shows contents of the one before.
+* Pages no longer grow heavier with every modal that is opened, and a modal never shows contents of the one before. Charts stop loading quietly when their modal closes.
 * Figure Reports list every scene, modal and figure, and include SVG, WebP and GIF images.
 * Lists and filters no longer offer scenes of another instance, or only the first ten.
 * Admin screens say whether something was saved and why a file was refused. Green messages show again, also those of other plugins.

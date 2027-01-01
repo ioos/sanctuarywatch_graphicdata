@@ -92,8 +92,7 @@ export class ScenePage {
         await this.activate(name);
         await this.expectModal(MODAL_ICONS[name]);
         if (name.startsWith('Interactive-')) {
-            // All tabs' charts are drawn at once. Closing the modal before that
-            // is harmless, but logs an error.
+            // All tabs' charts are drawn at once, a moment after the modal opens.
             const charts = this.modal.locator('[id^="javascript_figure_target_"]');
             await expect(charts.first()).toBeAttached();
             await expect(this.modal.locator('.js-plotly-plot')).toHaveCount(await charts.count());

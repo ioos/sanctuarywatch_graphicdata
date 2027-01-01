@@ -7,9 +7,9 @@ Updated 31 December 2026, for a Claude session, perhaps on another computer, tha
 - [github-actions.md](../../docs/developers/github-actions.md): what GitHub runs, and when
 - [playwright-tests.md](../../docs/developers/playwright-tests.md): every test by name, for readers of the documentation
 
-**In short:** phases 0 to 4 are built, every problem that was found in the tests is corrected, and no bug of the plugin or theme on the list is open. The whole nightly run passed on 29 December, and the push for issue 706 on the 31st; the one after it, for issues 707 and 708, was still running when this was written. Nothing has to be done; what is left is optional:
+**In short:** phases 0 to 4 are built, every problem that was found in the tests is corrected, and no bug of the plugin or theme on the list is open. The whole nightly run passed on 29 December, and again on the 31st when it was started by hand. The planned one of the same day had one failure, a small bug of the plugin (B89), corrected since. Nothing has to be done; what is left is optional:
 
-1. [Look at the run of the latest push](#state), and at [the next nightly run](#2-what-github-has-shown), the first with the changes of issues 698 to 708
+1. [Look at the run of the push for issue 709](#state), and at [the next nightly run](#2-what-github-has-shown)
 2. [Phase 5](#4-phase-5-comparing-pictures), comparing pictures
 3. [Smaller things](#5-other-work-if-the-owner-wants-it)
 
@@ -26,19 +26,20 @@ Updated 31 December 2026, for a Claude session, perhaps on another computer, tha
 
 | What | Result |
 |---|---|
-| Size | 612 tests in 70 files; 896 by day, as those of the public site also run as a phone and a tablet |
+| Size | 615 tests in 70 files; 905 by day, as those of the public site also run as a phone and a tablet |
 | Nightly run by hand, night of 29 December (`2aa06ca3`, run 52702034488) | Everything passed, in all 24 Playwright jobs: three pairs of PHP and WordPress, Safari's engine, Firefox, the touchscreen computer, the current iPad, and the job that loads Plotly, map tiles and videos live from the internet instead of using saved copies |
 | Nightly run of 30 December (`a346b3a1`, run 52788990733) | All 24 Playwright jobs passed. Red through the unit test of the carousel, corrected since |
 | Push for issue 705 (`f279de9c`, run 52921387768) | One failure: a test still marked as a known bug (B22), though the bug was solved. Corrected in the next push |
 | Push for issue 706 (`45256104`, run 52932521075) | Everything passed. Two files were slower than expected, `blocks/editor` (5.1 minutes) and `frontend/modals` (5.8): they had grown with new tests. For the modals, a comparison with the version before showed that the site itself didn't get slower. Both are on the list of slow files now |
-| Push for issues [707](https://github.com/ioos/sanctuarywatch_graphicdata/issues/707) and [708](https://github.com/ioos/sanctuarywatch_graphicdata/issues/708) (`b523697d`, run 52945667292): the older Plotly map removed, and the tutorial's CodePen replaced by a planet with code of its own | Still running when this was written: look at it first. On the owner's Mac, the specs of what they change passed, and the code checks found nothing new |
-| After that push: the test rig's special rule for CodePen removed (`fixtures/network.ts`), and T20 corrected | Not pushed yet when this was written |
+| Issues 707 and 708 (`bf0671b3`): push (run 52950023815), and a nightly run by hand (run 52950044431) | Everything passed. The first nightly run with the changes of issues 698 to 708, and with T20 corrected |
+| Nightly run of 31 December (`bf0671b3`, run 52999687086) | 23 of the 24 Playwright jobs passed. One failure, with PHP 8.4 and the newest WordPress but by chance: a chart whose modal closed before it was drawn logged an error (B89) |
+| Issue [709](https://github.com/ioos/sanctuarywatch_graphicdata/issues/709): B89 corrected, with three tests | Not pushed yet when this was written. On the owner's Mac, the specs of modals, figures and blocks passed, the new tests also in Safari's engine and Firefox. If the issue is closed, look at its run on GitHub first |
 
 "Passed" includes tests of known bugs, if there are any, which are expected to fail. "Skipped" are tests that don't apply to that device.
 
 ## 1. Problems of the tests, all corrected
 
-If a test fails by chance, look here first: it may be the same cause elsewhere. Those marked *chance* can't be proven by one good run; none of them came back in the two nightly runs above, but T19 and T20 were corrected after those.
+If a test fails by chance, look here first: it may be the same cause elsewhere. Those marked *chance* can't be proven by one good run; none of them came back in the nightly runs above, but T19 and T20 were corrected after the first two.
 
 | # | What went wrong | What to do about it |
 |---|---|---|
@@ -58,9 +59,9 @@ If a test fails by chance, look here first: it may be the same cause elsewhere. 
 | T19 *(chance)* | A table was read before all its rows had arrived | **After a click that opens a page, `allInnerTexts()` and `count()` don't wait for its last rows:** call `waitForLoadState('domcontentloaded')` first |
 | T20 *(chance)* | A modal was measured before its table had arrived, which takes longer when files are loaded live | **Call `settle()` before measuring a modal** or what is in it |
 
-The next number is **T20**. More about each is in earlier versions of this file.
+The next number is **T21**. More about each is in earlier versions of this file.
 
-- **Time limits:** a part on GitHub may take 75 minutes. Content Transfer and the crawls are part 1, the rest is shared by parts 2 to 6. In the night of 29 December the longest took 37, and on 31 December, by day, 34. If one comes near the limit, look at "Slow and skipped tests" on the page of the run.
+- **Time limits:** a part on GitHub may take 75 minutes. Content Transfer and the crawls are part 1, the rest is shared by parts 2 to 6. In the night of 29 December the longest took 37, and in that of the 31st 48. If one comes near the limit, look at "Slow and skipped tests" on the page of the run.
 - GitHub seems to list no more than ten failures of a job, so there may be others.
 - To run a spec the way GitHub does: `GD_PHP=7.4 npx playwright test specs/forms/scene.spec.ts --project=desktop`, or `GD_PHP=8.4 GD_WP=latest ...`.
 
@@ -69,12 +70,12 @@ The next number is **T20**. More about each is in earlier versions of this file.
 The suite runs on every push and pull request, and at night with more versions and browsers. The nightly run is planned for 8:17 UTC, but GitHub starts it hours later. To start it by hand: Actions, Tests, Run workflow.
 
 - **Each push stops the run of the push before it.** Wait for a run to finish before pushing again, also for a small change to the plugin.
-- **Not yet run at night:** the changes of issues 698 to 708, of 30 and 31 December. By day they are only tested with PHP 8.3, WordPress 6.8 and Chrome. On the owner's Mac, some specs also ran with PHP 7.4.
+- **Not yet run at night:** the change of issue 709.
 - **Code Quality** runs when the plugin or theme changes. ESLint and Stylelint pass; the jobs for TypeScript and PHPStan are red, and were before the tests existed: see section 5.
 
 ## 3. Bugs
 
-Open: **none** (31 December). TEST-PLAN.md, section 2.2, describes all that were found, B1 to B88, with their causes and tests. All are fixed, and since issue 696 the fixes are also in the changelog of the plugin's `README.txt`, under "Next release".
+Open: **none** (31 December). TEST-PLAN.md, section 2.2, describes all that were found, B1 to B89, with their causes and tests. All are fixed, and since issue 696 the fixes are also in the changelog of the plugin's `README.txt`, under "Next release".
 
 Issue [692](https://github.com/ioos/sanctuarywatch_graphicdata/issues/692) (long modal titles are cut off on phones) is open. It is a choice of design that the owner has to make, not a bug on the list.
 
@@ -138,7 +139,7 @@ For a new bug:
 - **The plugin's folder is mounted from the working tree. Never delete or update the plugin in a test.**
 - PHP runs in several workers that don't always notice files another one deleted: see `fixtures/forget-deleted-files.php`. **To check whether something is deleted, or still there, use `isListed()` of `fixtures/files.ts`, not `file_exists()` or `is_dir()`.** If PHP says "No such file or directory" for a file in a folder that is there, that is the test server, not the plugin.
 - Find content with `tutorial(type, tutorial_id)`, never by title.
-- Write a test for the correct behaviour. If the plugin is wrong, mark it `test.fail(true, 'B89: ...')`, add it to section 2.2, and tell the owner. The next number is **B89**.
+- Write a test for the correct behaviour. If the plugin is wrong, mark it `test.fail(true, 'B90: ...')`, add it to section 2.2, and tell the owner. The next number is **B90**.
 - **Check why an expected failure fails:** `python3 scripts/known-bugs.py <json report>`. In the list reporter, `✘` also marks expected failures.
 - For what depends on the window or a keyboard, ask `/phone|tablet/.test(testInfo.project.name)`; for what needs a mouse, `project.name === 'desktop'`. The device `touch` gets the tablet's version of a scene in a wide window.
 - No fixed waits and no retries.

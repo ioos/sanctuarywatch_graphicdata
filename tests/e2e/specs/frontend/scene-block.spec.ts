@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import { pageWith } from '../../fixtures/page-with';
+import { closeWhenChartsStart, expectChartsStopped } from '../../fixtures/close-early';
 import { keepPost, restorePost } from '../../fixtures/edit-form';
 import { test, expect } from '../../fixtures/playground';
 import { settle } from '../../fixtures/scene-page';
@@ -80,6 +81,16 @@ for (const title of ['Image', 'Bar Chart', 'Table', 'Map']) {
 		await expect.poll(async () => (await listeners()) - second).toBeLessThan(25);
 	});
 }
+
+test('charts that are about to be drawn stop quietly when the modal of a block closes (B89)', async ({ visitorPage: page, php, tutorial }, testInfo) => {
+	test.skip(testInfo.project.name !== 'desktop', 'The same for every device.');
+	await page.clock.install();
+	await page.goto(await pageWith(php, sceneBlock((await tutorial('scene', 7)).id)));
+	await closeWhenChartsStart(page, 'dialog.graphic-data-scene-root-modal .scene-modal-close');
+	await page.frameLocator('.graphic-data-frontend-scene iframe').locator('#toc-container').getByRole('link', { name: 'Bar Chart', exact: true }).click();
+	await expect(dialog(page)).toHaveCount(0);
+	await expectChartsStopped(page);
+});
 
 test('a title with reserved characters is shown as it was entered (B81)', async ({ visitorPage: page, php, tutorial }, testInfo) => {
 	const { id } = await tutorial('modal', 16);

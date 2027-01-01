@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test';
+import { closeWhenChartsStart, expectChartsStopped } from '../../fixtures/close-early';
 import { test, expect } from '../../fixtures/playground';
 import { expectNoSidewaysScroll, settle, toggleAccordion } from '../../fixtures/scene-page';
 
@@ -434,6 +435,36 @@ for (const request of ['modal', 'figure'] as const) {
 		await expect(scene.modalTitle).toHaveText('Image');
 	});
 }
+
+// The console errors came after 1 second, or after 45 when Plotly was still loading.
+test('charts that are about to be drawn stop quietly when their modal closes (B89)', async ({ scene, tutorial }) => {
+	const { page } = scene;
+	await page.clock.install();
+	await scene.open((await tutorial('scene', 7)).url);
+	await closeWhenChartsStart(page, '#close');
+	await scene.activate('Interactive-Bar-Chart');
+	await expect(scene.modal).toBeHidden();
+	await expectChartsStopped(page);
+});
+
+test('charts that wait for Plotly stop quietly when their modal closes (B89)', async ({ scene, tutorial }) => {
+	const { page } = scene;
+	await page.clock.install();
+	let answer = () => {};
+	const held = new Promise<void>((resolve) => (answer = resolve));
+	await page.route(/cdn\.plot\.ly/, async (route) => {
+		await held;
+		await route.fallback();
+	});
+	await scene.open((await tutorial('scene', 7)).url);
+	await scene.activate('Interactive-Bar-Chart');
+	await expect(page.locator('[id^="plotlyFigure_"]').first()).toBeAttached();
+	await scene.close();
+	answer();
+	await settle(page);
+	expect(await page.evaluate(() => 'Plotly' in window), 'Plotly came').toBe(true);
+	await expectChartsStopped(page);
+});
 
 // Each kind of figure needs a clean-up of its own (figure-cleanup.js). The code of the Code Block has its own.
 for (const icon of ['Image', 'Code-Block', 'Interactive-Bar-Chart', 'Interactive-Line-Chart', 'Table', 'Map', 'Slider', 'Gallery'] as const) {
