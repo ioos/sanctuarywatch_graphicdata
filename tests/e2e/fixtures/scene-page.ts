@@ -139,6 +139,31 @@ export async function toggleAccordion(button: Locator): Promise<void> {
     await expect(button.page().locator('.collapsing')).toHaveCount(0);
 }
 
+/** Closed accordions beside each other open and close, each without touching the others. */
+export async function expectAccordionsWork(container: Locator, names: string[]): Promise<void> {
+    const parts: { name: string; button: Locator; panel: Locator }[] = [];
+    for (const name of names) {
+        const button = container.getByRole('button', { name, exact: true });
+        parts.push({ name, button, panel: container.locator(`[id="${await button.getAttribute('aria-controls')}"]`) });
+    }
+    const expectOpen = async (open: string[]) => {
+        for (const { name, button, panel } of parts) {
+            await expect(button).toHaveAttribute('aria-expanded', String(open.includes(name)));
+            await expect(panel, name).toBeVisible({ visible: open.includes(name) });
+        }
+    };
+    await expectOpen([]);
+    for (const [i, { button }] of parts.entries()) {
+        await toggleAccordion(button);
+        await expectOpen(names.slice(0, i + 1));
+    }
+    // The first one first, so that the others are still open.
+    for (const [i, { button }] of parts.entries()) {
+        await toggleAccordion(button);
+        await expectOpen(names.slice(i + 1));
+    }
+}
+
 /**
  * Wait until a page has stopped loading things, so that errors in them count.
  * Some screens never quite stop: those get a few seconds.

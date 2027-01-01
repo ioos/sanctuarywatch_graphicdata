@@ -67,6 +67,7 @@ export const SKIPPED: { why: string; on: Device[]; tests: string[] }[] = [
             'frontend/accessibility.spec.ts › tiles on a phone open with the keyboard: sections',
             'frontend/accessibility.spec.ts › sections and tiles on a phone get an outline from the keyboard, not from a tap',
             'frontend/modals.spec.ts › Back closes the full scene on phones',
+            'frontend/modals.spec.ts › on a phone, the address of a modal also opens the section of its tile (B93)',
             'frontend/modals.spec.ts › on phones, a modal fills the window and its X is within reach',
             'frontend/scene-block.spec.ts › Back closes the full scene on phones',
             'frontend/scene-block.spec.ts › a section stays open when a phone is turned',

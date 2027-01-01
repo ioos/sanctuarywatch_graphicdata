@@ -321,6 +321,8 @@ test('the bar above a figure and its captions', async ({ scene, tutorial }) => {
     await more.locator('summary').click();
     await expect(long).toBeVisible();
     await expectNoSidewaysScroll(scene.page);
+    await more.locator('summary').click();
+    await expect(long).toBeHidden();
 });
 
 test('resource links can be small buttons that explain themselves', async ({ scene, tutorial, php }, testInfo) => {

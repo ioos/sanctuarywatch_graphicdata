@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test';
 import { closeWhenChartsStart, expectChartsStopped } from '../../fixtures/close-early';
 import { test, expect } from '../../fixtures/playground';
-import { expectNoSidewaysScroll, settle, toggleAccordion } from '../../fixtures/scene-page';
+import { expectAccordionsWork, expectNoSidewaysScroll, settle, toggleAccordion } from '../../fixtures/scene-page';
 
 /** Modals (TEST-PLAN.md, N3), on a computer, a phone and a tablet. */
 
@@ -19,8 +19,13 @@ test('a modal opens from the list as from its icon, with everything in it', asyn
 	await scene.expectModal('Image');
 
 	const { modal, page } = scene;
-	if (phone) await modal.getByRole('button', { name: 'Tagline' }).tap();
-	await expect(modal.getByText('Scenes contain multiple Modals')).toBeVisible();
+	const tagline = modal.getByText('Scenes contain multiple Modals');
+	if (phone) await toggleAccordion(modal.getByRole('button', { name: 'Tagline' }));
+	await expect(tagline).toBeVisible();
+	if (phone) {
+		await toggleAccordion(modal.getByRole('button', { name: 'Tagline' }));
+		await expect(tagline).toBeHidden();
+	}
 	for (const name of ['More Info', 'Media']) {
 		await toggleAccordion(modal.getByRole('button', { name }));
 		const link = modal.locator('.accordion-collapse.show a[href^="http"]').filter({ visible: true });
@@ -28,6 +33,7 @@ test('a modal opens from the list as from its icon, with everything in it', asyn
 		await toggleAccordion(modal.getByRole('button', { name }));
 		await expect(link).toHaveCount(0);
 	}
+	await expectAccordionsWork(modal.locator('#accordion-container'), [...(phone ? ['Tagline'] : []), 'More Info', 'Media']);
 	await expect(modal.locator('.graphic-data-modal-edit-links')).toHaveCount(0);
 	await expectNoSidewaysScroll(page);
 });
@@ -74,6 +80,18 @@ test('an address with a modal and tab opens them', async ({ scene, tutorial }) =
 	await scene.expectModal('Table');
 	await expect(scene.modal.locator('#table-3-pane')).toBeVisible();
 	await expect(scene.pane.locator('.figureTitle')).toHaveText('Starship Perihelion Mission Telemetry');
+});
+
+test('on a phone, the address of a modal also opens the section of its tile (B93)', async ({ scene, tutorial }, testInfo) => {
+	test.skip(testInfo.project.name !== 'phone', 'Only phones have tiles.');
+	const { page } = scene;
+	await page.goto(`${(await tutorial('scene', 10)).url}#table`);
+	await scene.expectModal('Table');
+	await settle(page);
+	await scene.close();
+	await expect(scene.icon('Table')).toBeVisible();
+	await expect(page.getByRole('button', { name: 'Second Section' })).toHaveAttribute('aria-expanded', 'true');
+	await expect(page.getByRole('button', { name: 'First Section' })).toHaveAttribute('aria-expanded', 'false');
 });
 
 test('Back closes a modal, Forward opens it again, and the next Back leaves the page', async ({ scene, tutorial }, testInfo) => {
@@ -461,8 +479,9 @@ test('charts that wait for Plotly stop quietly when their modal closes (B89)', a
 	await expect(page.locator('[id^="plotlyFigure_"]').first()).toBeAttached();
 	await scene.close();
 	answer();
+	// A slow computer needs a while for a file this large, also after it has arrived.
+	await expect.poll(() => page.evaluate(() => 'Plotly' in window), { message: 'Plotly came', timeout: 60_000 }).toBe(true);
 	await settle(page);
-	expect(await page.evaluate(() => 'Plotly' in window), 'Plotly came').toBe(true);
 	await expectChartsStopped(page);
 });
 

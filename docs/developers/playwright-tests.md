@@ -20,7 +20,7 @@ Every end-to-end test of the plugin and theme, by subject, and when each one run
 
 [Playwright](https://playwright.dev/) is a tool that uses a browser the way a person does: it opens pages, clicks, types and looks at the result. Here it does that on a real WordPress site with the plugin, the theme and the tutorial content. In every test, a JavaScript error, a failed request or a PHP error on a page counts as a failure too.
 
-At the end of December 2026 there are 618 tests in 70 files, in [`tests/e2e/specs/`](https://github.com/ioos/sanctuarywatch_graphicdata/tree/main/tests/e2e/specs). Another 51, in [`tests/e2e/pictures/`](https://github.com/ioos/sanctuarywatch_graphicdata/tree/main/tests/e2e/pictures), compare [how the screens look](#pictures).
+At the beginning of January 2027 there are 620 tests in 70 files, in [`tests/e2e/specs/`](https://github.com/ioos/sanctuarywatch_graphicdata/tree/main/tests/e2e/specs). Another 51, in [`tests/e2e/pictures/`](https://github.com/ioos/sanctuarywatch_graphicdata/tree/main/tests/e2e/pictures), compare [how the screens look](#pictures).
 
 ## When they run
 
@@ -34,7 +34,7 @@ At the end of December 2026 there are 618 tests in 70 files, in [`tests/e2e/spec
 | **[How the screens look](#pictures)** | In a job of their own: PHP 8.3 with WordPress 6.8, in Chrome | The same |
 | **Tests marked "At night"** | One piece of tutorial content of each kind | All of it: every figure, modal and edit screen |
 
-By day that makes 910 tests, as the 146 of the public site run three times, and 62 comparisons of pictures. At night it is about 3,200.
+By day that makes 916 tests, as the 148 of the public site run three times, and 62 comparisons of pictures. At night it is about 3,200.
 
 Starting the workflow by hand runs the nightly version.
 
@@ -42,7 +42,7 @@ Starting the workflow by hand runs the nightly version.
 
 | Subject | Tests, December 2026 | What the night adds |
 |:--|--:|:--|
-| [The public site](#public) | 146 | With more versions of PHP and WordPress; in Safari's engine and Firefox, on a touchscreen computer and as a current iPad; figures and modals with the real internet too |
+| [The public site](#public) | 148 | With more versions of PHP and WordPress; in Safari's engine and Firefox, on a touchscreen computer and as a current iPad; figures and modals with the real internet too |
 | [Edit forms and settings](#forms) | 199 | With more versions of PHP and WordPress |
 | [Making and changing figures](#figures) | 59 | With more versions of PHP and WordPress; every modal and figure |
 | [Blocks in the editor](#blocks) | 19 | With more versions of PHP and WordPress |
@@ -233,6 +233,7 @@ What a visitor who isn't signed in sees and does, on each kind of device. Folder
 - tabs switch between figures, and the address follows
 - phones pick a topic from a list, other devices have tabs
 - an address with a modal and tab opens them
+- on a phone, the address of a modal also opens the section of its tile (B93) *(phones only)*
 - Back closes a modal, Forward opens it again, and the next Back leaves the page
 - closing a modal leaves nothing to go back through
 - Back from a link to a modal returns to where it was; its X stays on the scene
@@ -326,6 +327,7 @@ What a visitor who isn't signed in sees and does, on each kind of device. Folder
 - the address of a section of the page stays as it is
 - two scenes in a page share its history
 - an image that links to a page does so in the modal of a block
+- the tagline, links and media of a modal open and close
 - Back closes the full scene on phones *(phones only)*
 - tiles of a scene open with the keyboard *(phones only)*
 - sections of a scene stay open on a phone held sideways *(phones only)*

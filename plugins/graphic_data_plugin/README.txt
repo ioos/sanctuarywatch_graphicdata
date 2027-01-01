@@ -107,6 +107,9 @@ Figures can load more from other websites, such as external images and whatever 
 
 These are the latest releases. All [release notes](https://github.com/ioos/sanctuarywatch_graphicdata/releases) are on GitHub.
 
+= Next release =
+* On phones, a link to a modal leaves the section of its icon open, so that visitors see where they are after closing the modal.
+
 = 1.13.0 =
 * Update the plugin and the theme together. Then rebuild the figures' own pages once in Content Transfer, under "Standalone figure HTML", so that they get these changes too.
 * Public pages work with a keyboard and a screen reader, also on phones, and faint text is easier to read.

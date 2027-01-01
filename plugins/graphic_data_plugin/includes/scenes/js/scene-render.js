@@ -470,7 +470,8 @@ export function mobileHelper(svgElement, iconsArr, mobile_icons) {
                                 svgClone.setAttribute('viewBox', `${bbox.x} ${bbox.y} ${bbox.width} ${bbox.height}`);
                                 renderedIcons++;
                                 if (renderedIcons === iconIds.length) {
-                                    showSection(body, false); // only hide once ALL icons are done
+                                    // Only once ALL icons are done. A section that was opened meanwhile, as by a link to a modal, stays open.
+                                    showSection(body, header.getAttribute("aria-expanded") === "true");
                                 } 
                             });
 
@@ -488,7 +489,7 @@ export function mobileHelper(svgElement, iconsArr, mobile_icons) {
             outer_cont.style.maxWidth = "95%";
 
             header.addEventListener("click", () => {
-                showSection(body, body.style.display !== "block");
+                showSection(body, header.getAttribute("aria-expanded") !== "true");
             });
         });
     }

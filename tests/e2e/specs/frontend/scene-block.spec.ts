@@ -3,7 +3,7 @@ import { pageWith } from '../../fixtures/page-with';
 import { closeWhenChartsStart, expectChartsStopped } from '../../fixtures/close-early';
 import { keepPost, restorePost } from '../../fixtures/edit-form';
 import { test, expect } from '../../fixtures/playground';
-import { settle } from '../../fixtures/scene-page';
+import { expectAccordionsWork, settle } from '../../fixtures/scene-page';
 
 /** Back, Forward and closing in pages with Insert Scene blocks. */
 
@@ -214,6 +214,23 @@ test('an image that links to a page does so in the modal of a block', async ({ v
 	await page.goto(await pageWith(php, sceneBlock((await tutorial('scene', 7)).id)));
 	await openModal(page, 'Image');
 	await expect(dialog(page).locator(`#figure-${id} a:has(img)`)).toHaveAttribute('href', 'https://example.com/more');
+});
+
+// This modal has accordion code of its own (root-modal.js).
+test('the tagline, links and media of a modal open and close', async ({ visitorPage: page, php, tutorial }) => {
+	await page.goto(await pageWith(php, sceneBlock((await tutorial('scene', 7)).id)));
+	await openModal(page, 'Image');
+	const links = dialog(page).locator('.graphic-data-modal-accordion');
+	// On narrow screens, the tagline is one of them.
+	const narrow = await page.evaluate(() => window.matchMedia('(max-width: 768px)').matches);
+	await expect(dialog(page).getByText('Scenes contain multiple Modals')).toBeVisible({ visible: !narrow });
+	await expectAccordionsWork(links, [...(narrow ? ['Tagline'] : []), 'More Info', 'Media']);
+	for (const name of ['More Info', 'Media']) {
+		await links.getByRole('button', { name, exact: true }).click();
+		const link = links.getByRole('region', { name, exact: true }).getByRole('link').first();
+		await expect(link).toBeVisible();
+		await expect(link).toHaveAttribute('href', /^https?:\/\/./);
+	}
 });
 
 test('Back closes the full scene on phones', async ({ visitorPage: page, php, tutorial }, testInfo) => {

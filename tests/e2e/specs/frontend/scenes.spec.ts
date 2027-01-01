@@ -1,7 +1,7 @@
 import { addMedia, svg } from '../../fixtures/files';
 import { keepPost, restorePost } from '../../fixtures/edit-form';
 import { test, expect } from '../../fixtures/playground';
-import { expectNoSidewaysScroll, MODAL_ICONS, settle, toggleAccordion } from '../../fixtures/scene-page';
+import { expectAccordionsWork, expectNoSidewaysScroll, MODAL_ICONS, settle, toggleAccordion } from '../../fixtures/scene-page';
 
 /**
  * The scene itself (TEST-PLAN.md, N2), for each of the tutorial's scenes, on
@@ -233,6 +233,7 @@ test('the tagline, links and media of a scene', async ({ scene, tutorial }, test
 		await toggleAccordion(container.getByRole('button', { name: button }));
 		await expect(links).toHaveCount(0);
 	}
+	await expectAccordionsWork(container, [...(testInfo.project.name === 'phone' ? ['Tagline'] : []), 'More Info', 'Media']);
 });
 
 test('links open in a new tab if the setting says so', async ({ scene, tutorial, php }, testInfo) => {

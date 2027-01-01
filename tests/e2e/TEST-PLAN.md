@@ -1,6 +1,6 @@
 # Graphic Data end-to-end test strategy
 
-Status: phases 0 to 4 built, 24 Dec 2026; more tests since, mostly with bug fixes, and all 90 bugs that were found are fixed; phase 5 built on 31 Dec 2026, and done once its pictures have matched three times in a row on GitHub · compared with the code on 31 Dec 2026
+Status: phases 0 to 4 built, 24 Dec 2026; more tests since, mostly with bug fixes, and all 93 bugs that were found are fixed; phase 5 built on 31 Dec 2026, and done on 1 Jan 2027 · compared with the code on 31 Dec 2026
 
 ## 1. What the suite must answer
 
@@ -23,7 +23,7 @@ The tutorial content is the main fixture. It covers every table-of-contents styl
 
 ## 2. Where things stand
 
-**On 1 Jan 2027, just before the release of version 1.13.0:** 70 spec files with 618 tests. Those of the public pages also run as a phone and a tablet, which makes 910 (those that don't apply to a device are skipped, and listed with the reason in `fixtures/known-slow-and-skipped.ts`). Apart from these, 62 tests in `pictures/` compare how 50 screens look (QA-05). No bug is open (2.2). The suite runs on GitHub on every push and pull request, and every night; [HANDOFF.md](HANDOFF.md) keeps the results.
+**On 1 Jan 2027, just after the release of version 1.13.0:** 70 spec files with 620 tests. Those of the public pages also run as a phone and a tablet, which makes 916 (those that don't apply to a device are skipped, and listed with the reason in `fixtures/known-slow-and-skipped.ts`). Apart from these, 62 tests in `pictures/` compare how 50 screens look (QA-05). No bug is open (2.2). The suite runs on GitHub on every push and pull request, and every night; [HANDOFF.md](HANDOFF.md) keeps the results.
 
 ### 2.1 Baseline, before phase 0
 
@@ -46,7 +46,7 @@ The four Node unit tests (`bar-order`, `carousel`, `comparison`, `line-order`) c
 
 ### 2.2 Plugin bugs found while preparing this strategy
 
-B1 to B15 are fixed. B9 to B14 were found in phase 1, and B15 while fixing B14. B16 to B34 were found in phase 2, B35 to B47 in phase 3, B48 to B59 in phase 4, B60 to B66 with the check of HTML standards, B67 in the nightly run on PHP 7.4, B68 while looking into a failure of that run, B69 through a security report, B70 and B71 while checking that report, B72 and B73 while planning the figure's own page, B74 while testing what this plan promised but no test did, B75 in a nightly run in Safari's engine, B76 and B77 while fixing the accessibility bugs, B78 while fixing B39, B79 through a report of the owner, B80 while checking that, B81 through another report of the owner, B82 while fixing B51 to B53, B83 while testing B82, B84 while fixing B83, B85 and B86 while fixing B57, B87 while fixing B63, B88 while fixing B54, B89 in a nightly run, B90 while building the pictures of phase 5, and B91 and B92 while looking at GitHub's first pictures. **All of them are fixed.** A bug that is found but not fixed yet gets a test marked as an expected failure, so the suite passes, and reports it as soon as it is fixed.
+B1 to B15 are fixed. B9 to B14 were found in phase 1, and B15 while fixing B14. B16 to B34 were found in phase 2, B35 to B47 in phase 3, B48 to B59 in phase 4, B60 to B66 with the check of HTML standards, B67 in the nightly run on PHP 7.4, B68 while looking into a failure of that run, B69 through a security report, B70 and B71 while checking that report, B72 and B73 while planning the figure's own page, B74 while testing what this plan promised but no test did, B75 in a nightly run in Safari's engine, B76 and B77 while fixing the accessibility bugs, B78 while fixing B39, B79 through a report of the owner, B80 while checking that, B81 through another report of the owner, B82 while fixing B51 to B53, B83 while testing B82, B84 while fixing B83, B85 and B86 while fixing B57, B87 while fixing B63, B88 while fixing B54, B89 in a nightly run, B90 while building the pictures of phase 5, B91 and B92 while looking at GitHub's first pictures, and B93 while adding tests for accordions. **All of them are fixed.** A bug that is found but not fixed yet gets a test marked as an expected failure, so the suite passes, and reports it as soon as it is fixed.
 
 Bugs that were fixed as soon as they were reported have an issue on GitHub, but no number here. On 29 Dec 2026: help text that pushed the text editors apart ([684](https://github.com/ioos/sanctuarywatch_graphicdata/issues/684)), their gray background ([685](https://github.com/ioos/sanctuarywatch_graphicdata/issues/685)), line breaks that visitors ([686](https://github.com/ioos/sanctuarywatch_graphicdata/issues/686)) and Figure Reports ([688](https://github.com/ioos/sanctuarywatch_graphicdata/issues/688)) didn't show, and previews without the new tagline ([687](https://github.com/ioos/sanctuarywatch_graphicdata/issues/687)). Their tests are FRM-07, FRM-08, FE-12 and TL-03.
 
@@ -148,6 +148,7 @@ On the same day the CodePen in the tutorial's Code Block figure was replaced by 
 | B90 | **The edit form of a modal didn't always mark the modal's icon in the drawing of its scene.** It was left out if the drawing arrived more than a second after the form had opened, as on a slow connection. The icon that was chosen stayed chosen. *Fixed 31 Dec 2026* | `modalSceneChange()` in `admin-modal.js` marked the icon only while `isPageLoad` was true, which a timer ends after a second. It now marks it whenever the drawing arrives. Test: `specs/forms/modal.spec.ts` |
 | B91 | **On phones, the title and text of the About page touched the edges of the screen.** The boxes below them had a margin. *Fixed 1 Jan 2027* | The theme's margin for this text only starts at 769 pixels. `about.css` now gives it the margin of the boxes on narrower screens. Test: `specs/frontend/site.spec.ts` |
 | B92 | **In the lists of instances, scenes, modals and figures, Status ended with "by" and no name** for someone without a first and last name. *Fixed 1 Jan 2027* | The four lists put both names together without looking whether there were any. They now share `get_last_editor_name()` in `class-utility.php` with the edit forms: first and last name, otherwise the display name. Instances named the author instead of whoever saved last, and a user who was deleted gave PHP warnings. Test: `specs/forms/shared.spec.ts` |
+| B93 | **On a phone, a link to a modal opened the modal, but its section was closed again behind it.** Whoever closed the modal didn't see the tile it belongs to. Only in scenes with sections. *Fixed 1 Jan 2027* | `handleHashNavigation()` opened the section. About 30 ms later, `scene-render.js` had measured the last icon of each section and closed them all, whether someone had opened them or not. Now a section that was opened meanwhile stays open. Test: `specs/frontend/modals.spec.ts` |
 
 ### 2.3 Problems in the rig
 
@@ -525,7 +526,7 @@ The tutorial scenes cover the scene variants:
 | SC-03 | Hover on an icon or TOC item highlights the pair with the scene/section hover colour; tooltip follows the pointer and shows the title as it was entered, also with characters such as & (**regression for B81**, on all devices for the list, tiles and modals) | D, N |
 | SC-04 | Text toggle: `toggle_off` starts hidden, the button shows text; `toggle_on` starts shown; `none` has no button | D, N, T |
 | SC-05 | Full-screen button present only when set; enter and exit work. The WebKit run does this as a Mac; its iPad has no full screen, and then there must be no button | D, T |
-| SC-06 | Scene info and photo accordions: links present; Internal photo opens a site image; External opens in a new tab | All |
+| SC-06 | Scene info and photo accordions: links present; each opens and closes without touching the others; Internal photo opens a site image; External opens in a new tab | All |
 | SC-07 | Icon actions: **Modal** opens the modal; **External URL** opens a new tab with the right URL; **Page** navigates to the instance page; **Scene** (Overview) navigates to the target scene | All |
 | SC-12 | **Tablet layout:** full scene; opening an icon or list item opens the modal: all 6 scenes, no errors (**regression for B1**). In two scenes, icons pulse in the colour of the scene or section, and a real tap on the screen opens the modal | T |
 | SC-08 | **Mobile layout:** the icon grid (`mobileHelper`) shows one tile per icon, grouped by section for sectioned and accordion scenes; tap opens the modal; nothing depends on hover | P |
@@ -541,12 +542,13 @@ The tutorial scenes cover the scene variants:
 |---|---|---|
 | MD-01 | Opens from an icon **and** from a TOC item; shows title, tagline, info and photo links, tab bar | All |
 | MD-02 | Tabs: the Image modal (2 tabs) and the Table/Map modals (3 tabs) switch content; only the active tab's figures are visible | All |
-| MD-03 | **Deep links:** opening a modal updates the URL to `#<modal-title>/<tab>`; loading that address directly opens that modal and tab (`handleHashNavigation`); browser Back closes or returns | All |
+| MD-03 | **Deep links:** opening a modal updates the URL to `#<modal-title>/<tab>`; loading that address directly opens that modal and tab (`handleHashNavigation`); browser Back closes or returns. On phones, the section of its tile is open afterwards (**regression for B93**) | All |
 | MD-04 | Shortlinks `/m/<id>` and `/f/<id>` redirect to the scene with the right hash and open the modal and tab | All |
 | MD-05 | Close by X, Escape and backdrop; focus returns to the trigger; the page is where it was (All); the page behind an open modal doesn't move (**regression for B74**) | D, N |
 | MD-09 | Phone modal: the topic picker replaces the tabs and switches topics. On wider screens, "View figures" jumps to the first figure if it is out of view | P, D |
 | MD-10 | "Copy Figure Link" copies an address that opens the same figure (Chromium only). There is no link to copy for a modal or tab: `modal-render.js` still makes a "Copy Tab Link" button, but the line that puts it on the page is switched off. The address in the browser does the same (MD-03) | All |
 | MD-11 | A modal with more than 24 figures shows them all, and loads them in one go, however many tabs it has | D, T |
+| MD-12 | "More Info", "Media" and, on narrow screens, "Tagline": each opens and closes without touching the others, on scene pages and in the Insert Scene block, whose modal has code of its own for it | All |
 | MD-06 | Mobile modal: full-screen layout; scroll within the modal; close button reachable | P |
 | MD-07 | Open and close 10 different modals in a row: no errors, no leftover Plotly divs, no growing listener count, for each kind of figure, on scene pages and in the Insert Scene block (**regression for B59**). A modal that is closed while it loads leaves nothing in the next one (All), and its charts stop without an error, both when they are about to be drawn and while Plotly loads (**regression for B89**, All) | D |
 | MD-08 | Logged-in admin sees "Edit Modal" in the modal; anonymous visitors do not (TL-12) | D |
@@ -602,7 +604,7 @@ Each phase is useful on its own and leaves the suite green.
 | **2. Forms** | *Done 23 Dec 2026, except defaults in a new figure (SET-09) and Duplicate (FRM-05), which came with phase 3.* Shared form tests, then Instance, Scene, Modal, About, Page, Settings and Customizer | Every field round-trips and every validation message has a case |
 | **3. Figures** | *Done 23 Dec 2026.* The older Plotly map was left out on purpose, and was removed from the plugin on 31 Dec 2026. Create, preview, publish and view each figure type; duplicate, replace and delete; all 95 tutorial figures; blocks | Every figure type is proven from upload to visitor and standalone page |
 | **4. Everything else** | *Done 24 Dec 2026.* Tools, roles, tutorial lifecycle, uninstall, accessibility, WebKit, live-network nightly. Added the same day: HTML standards (QA-04) and the `touch` device (§3). Since then, with the fixes they belong to: ACC-07 to ACC-10, FRM-07, FRM-08 and FE-12; the HTML that scripts write (QA-04); and the public pages in Firefox (§3) | The coverage map has no unexplained gaps |
-| **5. How the screens look** | *Built 31 Dec 2026.* Pictures of 50 screens, public and admin (QA-05), on GitHub and on any computer | On a Mac: done. The same screens gave the same pictures three times, also with a test site that was built anew, and changed colours and a footer that moved made it fail. On GitHub: all 61 pictures are approved since 1 Jan 2027; done once they have matched three times in a row. HANDOFF.md, section 4, has the steps |
+| **5. How the screens look** | *Built 31 Dec 2026.* Pictures of 50 screens, public and admin (QA-05), on GitHub and on any computer | On a Mac: done. The same screens gave the same pictures three times, also with a test site that was built anew, and changed colours and a footer that moved made it fail. On GitHub: done. All 61 pictures are approved since 1 Jan 2027, and matched in three runs in a row |
 
 Access rules and the crawls come early because they cover the most ground for the least work. Figures come after forms because they reuse the form helpers.
 
