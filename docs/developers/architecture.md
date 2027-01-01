@@ -232,8 +232,7 @@ flowchart TD
     PB["@graphic-data/plotly-bar"]
     TT["@graphic-data/tabulator-table"]
     PU["@graphic-data/plotly-utility"]
-    REL["relative imports:<br/>leaflet-map.js, image-carousel.js,<br/>image-comparison.js, evaluation-period-trends.js,<br/>figure-info-bar.js, image-viewer.js"]
-
+    REL["relative imports:<br/>leaflet-map.js, image-carousel.js,<br/>image-comparison.js, evaluation-period-trends.js,<br/>figure-info-bar.js, image-viewer.js,<br/>editor-text.js, figure-code.js"]
     LE["relative import:<br/>includes/figures/js/load-error.js"]
 
     SCRIPT --> SR
@@ -245,14 +244,24 @@ flowchart TD
     FR --> LE
     MR --> FR
     MR --> SS
+    SR --> REL
+    MR --> REL
     FR --> PL
     FR --> PB
     FR --> TT
     FR --> PU
+    FR --> SS
     FR --> REL
     PL --> PU
     PB --> PU
+    PL --> REL
+    PB --> REL
+    REL --> PU
+    REL --> LE
+    TT --> LE
 ```
+
+An arrow from or to the box of relative imports goes for at least one of its files. `scene-render` and `modal-render` use `editor-text.js`, the chart modules use `evaluation-period-trends.js`, which uses `plotly-utility`, and maps and carousels use `load-error.js`. Small helpers are left out, such as `modal-history.js`, `tab-order.js`, `modal-topic-picker.js` and `figure-cleanup.js`, which scenes and modals import by relative path.
 
 The same modules are used in three places, which is why changes to them need care:
 
