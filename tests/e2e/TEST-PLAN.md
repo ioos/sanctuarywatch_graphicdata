@@ -242,8 +242,8 @@ Small page objects: `EditForm` (fill, save, read messages) and `ScenePage`, whic
 
 | Job | Runs | Contents | Time |
 |---|---|---|---|
-| Pull request | Every pull request and push to `main` that changes the plugin, theme or tests | The whole suite on PHP 8.3 with WordPress 6.8, on desktop, phone and tablet; Node and PHP unit tests; block-build check | 25 to 35 min |
-| Nightly | Daily, or by hand | The same, also on PHP 7.4 with WordPress 6.8 and on PHP 8.4 with the latest; every Figure, also in its modal, and every edit screen (`GD_FULL`); the public pages in WebKit, in Firefox, on a touchscreen computer and as a current iPad; figures and modals with files, map tiles and videos loaded live from the internet | 41 to 54 min (29 and 30 Dec) |
+| Pull request | Every pull request and push to `main` that changes the plugin, theme or tests | The whole suite on PHP 8.3 with WordPress 6.8, on desktop, phone and tablet; Node and PHP unit tests; block-build check | 25 to 36 min, longer if another run goes at the same time |
+| Nightly | Daily, or by hand | The same, also on PHP 7.4 with WordPress 6.8 and on PHP 8.4 with the latest; every Figure, also in its modal, and every edit screen (`GD_FULL`); the public pages in WebKit, in Firefox, on a touchscreen computer and as a current iPad; figures and modals with files, map tiles and videos loaded live from the internet | 41 to 54 min (29 to 31 Dec) |
 
 The suite runs in six parts at once. The first has Content Transfer and the crawls, which are the slowest; the other five share the rest. A part is stopped after 75 minutes. The report, with traces and screenshots of failures, is kept for 14 days. [github-actions.md](../../docs/developers/github-actions.md) explains the workflow.
 
@@ -604,7 +604,7 @@ Access rules and the crawls come early because they cover the most ground for th
 
 ### Keeping it healthy
 
-- Every bug fix comes with a test that failed before the fix.
+- Every bug fix comes with a test that failed before the fix. README.md, "Rules", says how to check that without changing the plugin.
 - A flaky test is fixed or removed from the PR job within a week. It is never left to retry.
 - A renamed label or title should break only the tests that are about that wording.
 

@@ -7,9 +7,9 @@ Updated 31 December 2026, for a Claude session, perhaps on another computer, tha
 - [github-actions.md](../../docs/developers/github-actions.md): what GitHub runs, and when
 - [playwright-tests.md](../../docs/developers/playwright-tests.md): every test by name, for readers of the documentation
 
-**In short:** phases 0 to 4 are built, every problem that was found in the tests is corrected, and no bug of the plugin or theme on the list is open. The whole nightly run passed on 29 December, and again on the 31st when it was started by hand. The planned one of the same day had one failure, a small bug of the plugin (B89), corrected since. Nothing has to be done; what is left is optional:
+**In short:** phases 0 to 4 are built, every problem that was found in the tests is corrected, and no bug of the plugin or theme on the list is open. The whole nightly run passed on 29 December, and again on the 31st when it was started by hand. The planned one of the same day had one failure, a small bug of the plugin (B89). It is corrected in the push for issue 709. In that run no test failed, but it is red because a skipped test wasn't on the list, which is corrected too. Nothing has to be done; what is left is optional:
 
-1. [Look at the run of the push for issue 709](#state), and at [the next nightly run](#2-what-github-has-shown)
+1. [Look at the run of the latest push](#state), and at [the next nightly run](#2-what-github-has-shown)
 2. [Phase 5](#4-phase-5-comparing-pictures), comparing pictures
 3. [Smaller things](#5-other-work-if-the-owner-wants-it)
 
@@ -33,7 +33,8 @@ Updated 31 December 2026, for a Claude session, perhaps on another computer, tha
 | Push for issue 706 (`45256104`, run 52932521075) | Everything passed. Two files were slower than expected, `blocks/editor` (5.1 minutes) and `frontend/modals` (5.8): they had grown with new tests. For the modals, a comparison with the version before showed that the site itself didn't get slower. Both are on the list of slow files now |
 | Issues 707 and 708 (`bf0671b3`): push (run 52950023815), and a nightly run by hand (run 52950044431) | Everything passed. The first nightly run with the changes of issues 698 to 708, and with T20 corrected |
 | Nightly run of 31 December (`bf0671b3`, run 52999687086) | 23 of the 24 Playwright jobs passed. One failure, with PHP 8.4 and the newest WordPress but by chance: a chart whose modal closed before it was drawn logged an error (B89) |
-| Issue [709](https://github.com/ioos/sanctuarywatch_graphicdata/issues/709): B89 corrected, with three tests | Not pushed yet when this was written. On the owner's Mac, the specs of modals, figures and blocks passed, the new tests also in Safari's engine and Firefox. If the issue is closed, look at its run on GitHub first |
+| Push for issue [709](https://github.com/ioos/sanctuarywatch_graphicdata/issues/709) (`ed117075`, run 53079704243): B89 corrected, with three tests | No test failed, but the run is red: one of the new tests is skipped on phones and tablets, and wasn't on the list of skipped tests |
+| After that push: the test is on the list, and two slow files may take longer | Not pushed yet when this was written. On the owner's Mac, no device or browser of the nightly run reports an unexpected skip in the changed files. Look at the run of this push first |
 
 "Passed" includes tests of known bugs, if there are any, which are expected to fail. "Skipped" are tests that don't apply to that device.
 
@@ -61,6 +62,7 @@ If a test fails by chance, look here first: it may be the same cause elsewhere. 
 
 The next number is **T21**. More about each is in earlier versions of this file.
 
+- **The admin pages of WordPress 7.2 load slower than those of 6.8:** 0.1 to 0.2 seconds more on the server for each page, and 70 to 90 more files for the browser, also on WordPress's own pages. PHP 8.4 makes little difference, and public pages hardly any. Files that open many admin pages therefore take 15 to 20% longer in those jobs. That made `access/roles` and `tools/figure-reports` slower than the list allowed on 31 December; both may take longer now. It isn't the plugin.
 - **Time limits:** a part on GitHub may take 75 minutes. Content Transfer and the crawls are part 1, the rest is shared by parts 2 to 6. In the night of 29 December the longest took 37, and in that of the 31st 48. If one comes near the limit, look at "Slow and skipped tests" on the page of the run.
 - GitHub seems to list no more than ten failures of a job, so there may be others.
 - To run a spec the way GitHub does: `GD_PHP=7.4 npx playwright test specs/forms/scene.spec.ts --project=desktop`, or `GD_PHP=8.4 GD_WP=latest ...`.
@@ -81,7 +83,7 @@ Issue [692](https://github.com/ioos/sanctuarywatch_graphicdata/issues/692) (long
 
 For a new bug:
 
-1. Give it a test that is expected to fail, and an entry in section 2.2. Describe it to the owner in plain language: what someone sees, when, and the suggested fix. **Wait for "fix it".** Don't change plugin or theme code unasked.
+1. Give it a test that is expected to fail, see it fail because of the bug, and an entry in section 2.2. Describe it to the owner in plain language: what someone sees, when, and the suggested fix. **Wait for "fix it".** Don't change plugin or theme code unasked.
 2. Fix it, and remove its `test.fail(true, 'B..')` line or its `knownBug`. `form-suite.ts` serves five forms, so its lines count for all of them. The accessibility test has a list of known problems (`KNOWN`), which is empty; the HTML test has none.
 3. **After a change to scripts of scenes, figures or modals,** run `npm run build:insert-figure`, `build:insert-scene`, `build:insert-modal` and `build:figure-page` in `plugins/graphic_data_plugin`. The blocks and the figures' own pages contain copies of them, and the built files belong in the same push.
 4. Run the specs that cover it, and those of anything else the changed code affects. **Run them again after the last change to the code:** a fix can solve another known bug, whose test then fails with "Expected to fail, but passed" (B22, issue 705). Run `npm run test:unit` (it takes seconds), and `npm run lint:js:new`, `lint:css:new` or `lint:php:new` in the repo root.
@@ -126,7 +128,7 @@ For a new bug:
 ## 5. Other work, if the owner wants it
 
 - **Code Quality is red** in two jobs, and was before the tests existed. TypeScript finds 38 errors that aren't in its baseline (most in `plotly-bar.js` and `plotly-timeseries-line.js`), PHPStan about 35 (most in `admin-settings-page.php`, `admin-tutorial-content.php` and `graphic_data_plugin.php`). Nobody has looked into the causes. The owner was offered this twice and hasn't taken it up, so don't press it. New code shouldn't add to them. **PHPStan's messages about `wp_register_script_module` contain the list of modules:** if that list gets longer or shorter, an old message looks new. Correct its entry in `phpstan-baseline.neon`.
-- **Old code style errors:** 5,630 of ESLint, 508 of Stylelint and 21 of PHPCS are still found, all in the baselines. Most of ESLint's are about layout, which `npm run lint:js:fix` can correct, but that touches nearly every script. Only in a change of its own, with the whole suite run after it.
+- **Old code style errors:** 5,587 of ESLint, 508 of Stylelint and 21 of PHPCS are still found, all in the baselines. Most of ESLint's are about layout, which `npm run lint:js:fix` can correct, but that touches nearly every script. Only in a change of its own, with the whole suite run after it.
 - **The next update of Playwright.** It is at 1.66.1, with Chrome 161 and version 27.2 of Safari's engine, and `package.json` names the exact version, so it only changes on purpose: `npm install --save-dev --save-exact @playwright/test@<version>`, `npm run install:browsers`, then the whole suite and the runs of the job `nightly` in `e2e.yml`. `BROWSER_NOISE` and `FIREFOX_NOISE` in `fixtures/playground.ts` allow messages of browsers that aren't errors of the site, with the reasons.
 - **Not tested:** the admin area in Safari's engine and in Firefox, and phones and tablets in Firefox, which Playwright can't imitate.
 - **`main` isn't protected,** so a red run doesn't stop a merge. That is a setting on GitHub, for the owner.
@@ -142,8 +144,8 @@ For a new bug:
 - Write a test for the correct behaviour. If the plugin is wrong, mark it `test.fail(true, 'B90: ...')`, add it to section 2.2, and tell the owner. The next number is **B90**.
 - **Check why an expected failure fails:** `python3 scripts/known-bugs.py <json report>`. In the list reporter, `✘` also marks expected failures.
 - For what depends on the window or a keyboard, ask `/phone|tablet/.test(testInfo.project.name)`; for what needs a mouse, `project.name === 'desktop'`. The device `touch` gets the tablet's version of a scene in a wide window.
-- No fixed waits and no retries.
-- **A test that is skipped on purpose has to be on the list in `fixtures/known-slow-and-skipped.ts`,** or the run on GitHub turns red. Slow files are there too, with the minutes they may take; those of the edit forms, except `forms/effects` and `forms/figure`, are estimates until a nightly run has shown the real ones (README.md, "Slow and skipped tests").
+- No fixed waits and no retries. If something goes wrong only after a minute, let the time pass on the page's own clock: `page.clock.install()`, then `page.clock.runFor()`, as in `fixtures/close-early.ts`.
+- **A test that is skipped on purpose has to be on the list in `fixtures/known-slow-and-skipped.ts`,** or the run on GitHub turns red. Your own run says so at the end, but not with `--reporter=line` or another reporter: that leaves the notes out. Slow files are there too, with the minutes they may take; those of the edit forms, except `forms/effects` and `forms/figure`, are estimates, which no nightly run of 31 December exceeded (README.md, "Slow and skipped tests").
 
 Tutorial content, by `tutorial_id`:
 

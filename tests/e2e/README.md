@@ -143,7 +143,9 @@ For tests that need more than one site, call `startPlayground()` once per extra 
 ### Rules
 
 - **Tests in a file share a site, so put back what you change.** `keepPost()` and `restorePost()` in `fixtures/edit-form.ts` do that for a post. After a failure, the file continues on a new site: don't let a test depend on one before it.
-- **No fixed waits and no retries.** Wait for what should appear. `settle(page)` in `fixtures/scene-page.ts` waits until a page has stopped loading; use it before you leave a page.
+- **No fixed waits and no retries.** Wait for what should appear. `settle(page)` in `fixtures/scene-page.ts` waits until a page has stopped loading; use it before you leave a page, and before you measure something on it.
+- **To see what happens after a while, don't wait for it.** Call `page.clock.install()` before you open the page, and `page.clock.runFor(60_000)` lets a minute pass at once. `fixtures/close-early.ts` has an example.
+- **Check that the test of a fix fails without the fix.** To try a script as it was, give it to the page with `page.route()`, in a copy of the spec that you delete afterwards. That way the test site isn't built again, and the plugin stays as it is.
 - **Save with `form.save()` or `clickSave()`**, not with a click of your own: WordPress ignores the button while it saves a draft by itself.
 - **To check whether a file is deleted, use `isListed()`** in `fixtures/files.ts`, not `file_exists()`: PHP runs in several workers, and one can miss what another deleted.
 - **After a change, run the tests again before you commit,** also if it is a small one.
@@ -166,7 +168,7 @@ The page of each run on GitHub says which tests were slow or skipped, and why th
 - **A skipped test that isn't on the list turns the run red.** If you skip one on purpose, give the reason in `test.skip()`, and add the test to `SKIPPED` with the devices it is skipped on. A test on the list with a new name needs the new name there too.
 - **A slow file gives a warning,** if it takes more than 5 minutes and isn't on the list, or more than the list allows. Find out why. If it has to be, add it to `SLOW` or raise its limit.
 
-On your own computer, both are only mentioned at the end of a run.
+On your own computer, both are only mentioned at the end of a run, and not at all with `--reporter=...`, which replaces these notes. After adding a test that is skipped somewhere, run its file once without that option, on all devices.
 
 ### Known bugs
 
@@ -203,6 +205,8 @@ There are none at the moment. A test for a bug that isn't fixed yet is written f
 **"PHP logged N error(s)"**: the plugin or theme caused a PHP warning, notice or fatal error during the test. The message gives the file, line and request.
 
 **"The test site has not been built, or its sources changed during the run"**: you edited the tutorial content or figure code while the tests ran. Run them again.
+
+**"Could not copy … File exists"** while the test site is built: two runs are building it at the same time. Run one short test first, then the others.
 
 **Tests behave as if an old version of the tutorial content were there**: run once with `GD_FRESH=1`.
 

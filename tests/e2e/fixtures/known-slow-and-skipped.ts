@@ -14,6 +14,7 @@ export const SLOW_FROM = 5;
  * are estimates from a Mac, as Playwright's own warning left them out.
  */
 export const SLOW: Record<string, { minutes: number; why: string }> = {
+    'access/roles.spec.ts': { minutes: 8, why: 'Opens many admin pages as each role; those of the newest WordPress load slower' },
     'blocks/editor.spec.ts': { minutes: 8, why: 'Opens the block editor again for every block, and waits for its preview' },
     'content-transfer/round-trip.spec.ts': { minutes: 25, why: 'Moves whole Instances from one site to another and back' },
     'content-transfer/update-validate.spec.ts': { minutes: 10, why: 'Updates content with imports, and checks what they refuse' },
@@ -31,7 +32,7 @@ export const SLOW: Record<string, { minutes: number; why: string }> = {
     'frontend/scenes.spec.ts': { minutes: 8, why: 'Opens every modal of every kind of scene' },
     'lifecycle/tutorial.spec.ts': { minutes: 12, why: 'Installs and removes the tutorial content' },
     'quality/html.spec.ts': { minutes: 8, why: "Sends every kind of page through the W3C's validator" },
-    'tools/figure-reports.spec.ts': { minutes: 9, why: 'Makes reports of many figures, in every format' },
+    'tools/figure-reports.spec.ts': { minutes: 11, why: 'Makes reports of many figures, in every format' },
 };
 
 /** The devices of playwright.config.ts, by what the nightly run does with them. */
@@ -131,6 +132,7 @@ export const SKIPPED: { why: string; on: Device[]; tests: string[] }[] = [
         on: [...PHONES, ...TABLETS, ...TOUCHSCREENS],
         tests: [
             'frontend/modals.spec.ts › people who may edit a modal get links to it',
+            'frontend/scene-block.spec.ts › charts that are about to be drawn stop quietly when the modal of a block closes (B89)',
             'frontend/scenes.spec.ts › links open in a new tab if the setting says so',
         ],
     },
