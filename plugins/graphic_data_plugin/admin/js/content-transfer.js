@@ -41,7 +41,9 @@
  *      an import, and from the "Standalone figure HTML" panel (which
  *      administrators can also use to rebuild every Figure, or an
  *      Instance's). The server writes them, one Figure per request
- *      (`graphic_data_transfer_html_build`).
+ *      (`graphic_data_transfer_html_build`). Administrators can also have line
+ *      and bar charts redrawn from their settings at the same time, in the
+ *      same way as in 8.
  *
  *   8. Interactive figures from a bulk import (a zip of TSV spreadsheets,
  *      uploaded like a package) arrive with settings but no saved figure.
@@ -1676,7 +1678,7 @@ export function usedBy(uses) {
 /**
  * Notices describing a standalone HTML build.
  *
- * @param {{built: number, failed: Array<{title: string, message: string}>}} result Outcome.
+ * @param {{built: number, redrawn: number, failed: Array<{title: string, message: string}>, notRedrawn: Array<{title: string, message: string}>}} result Outcome.
  * @return {HTMLElement[]} Notices.
  */
 export function describeBuild(result) {
@@ -1689,9 +1691,35 @@ export function describeBuild(result) {
 					result.built +
 					' Figure' +
 					(result.built === 1 ? '' : 's') +
-					'.'
+					'.' +
+					(result.redrawn
+						? ' ' +
+							result.redrawn +
+							(result.redrawn === 1
+								? ' chart was redrawn.'
+								: ' charts were redrawn.')
+						: '')
 			)
 		);
+	}
+	if (result.notRedrawn.length) {
+		const one = result.notRedrawn.length === 1;
+		const warning = notice(
+			'warning',
+			result.notRedrawn.length +
+				(one ? ' chart' : ' charts') +
+				' could not be redrawn and ' +
+				(one
+					? 'stays as it was. Open it'
+					: 'stay as they were. Open them') +
+				' in the editor to see why.'
+		);
+		const charts = document.createElement('ul');
+		result.notRedrawn.forEach((item) =>
+			charts.append(listItem(item.title + ': ' + item.message))
+		);
+		warning.append(charts);
+		parts.push(warning);
 	}
 	if (result.failed.length) {
 		const error = notice(
@@ -1743,6 +1771,9 @@ export function setUpRebuild(section) {
 	const scopeSelect = document.getElementById(
 		'graphic-data-transfer-rebuild-scope'
 	);
+	const redrawBox = /** @type {HTMLInputElement|null} */ (
+		document.getElementById('graphic-data-transfer-rebuild-redraw')
+	);
 
 	section.addEventListener('click', async (event) => {
 		const button = event.target.closest('[data-rebuild]');
@@ -1751,6 +1782,7 @@ export function setUpRebuild(section) {
 		}
 		const scope =
 			button.dataset.rebuild === 'queue' ? 'queue' : scopeSelect.value;
+		const redraw = scope !== 'queue' && !!redrawBox?.checked;
 		const buttons = section.querySelectorAll('[data-rebuild]');
 		buttons.forEach((item) => {
 			item.disabled = true;
@@ -1769,14 +1801,17 @@ export function setUpRebuild(section) {
 				figures,
 				(done, total) => {
 					statusText.textContent =
-						'Building standalone figure HTML (' +
+						(redraw
+							? 'Redrawing charts and building standalone figure HTML ('
+							: 'Building standalone figure HTML (') +
 						done +
 						' of ' +
 						total +
 						')…';
 					progressBar.max = Math.max(total, 1);
 					progressBar.value = done;
-				}
+				},
+				redraw
 			);
 			const parts = describeBuild(result);
 			if (!figures.length) {

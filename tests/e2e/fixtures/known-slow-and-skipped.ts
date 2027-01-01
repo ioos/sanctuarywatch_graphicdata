@@ -11,7 +11,7 @@ export const SLOW_FROM = 5;
 /**
  * Minutes that a file in specs/ may take on GitHub: somewhat more than the longest
  * time seen in December 2026. Those of the edit forms, except effects and figure,
- * are estimates from a Mac, as Playwright's own warning left them out.
+ * and of chart settings are estimates from a Mac.
  */
 export const SLOW: Record<string, { minutes: number; why: string }> = {
     'access/roles.spec.ts': { minutes: 8, why: 'Opens many admin pages as each role; those of the newest WordPress load slower' },
@@ -19,6 +19,7 @@ export const SLOW: Record<string, { minutes: number; why: string }> = {
     'content-transfer/round-trip.spec.ts': { minutes: 25, why: 'Moves whole Instances from one site to another and back' },
     'content-transfer/update-validate.spec.ts': { minutes: 10, why: 'Updates content with imports, and checks what they refuse' },
     'crawl/admin.spec.ts': { minutes: 25, why: 'At night, opens the edit screen of nearly all tutorial content' },
+    'figures/chart-settings.spec.ts': { minutes: 10, why: 'Draws a chart in the edit form for every setting' },
     'figures/create.spec.ts': { minutes: 13, why: 'Makes a figure of every kind, and looks at it as a visitor' },
     'figures/life.spec.ts': { minutes: 17, why: 'Changes, copies, replaces and deletes figures' },
     'figures/restore.spec.ts': { minutes: 7, why: 'Opens and saves figures of every kind again' },

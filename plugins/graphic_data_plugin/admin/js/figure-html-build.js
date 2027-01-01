@@ -6,7 +6,8 @@
  *   (figure_interactive_args_rendered) from its settings with the edit
  *   screen's chart, table, map, slider and gallery builders.
  * - buildFigureHtml() has the server write each Figure's two standalone HTML
- *   files, after building its saved figure if it has none yet.
+ *   files, after building its saved figure if it has none yet. It can also
+ *   redraw line and bar charts that have one.
  *
  * Used by the Content Transfer page (content-transfer.js) and by the
  * Graphic Data Settings page after it creates the tutorial content
@@ -174,39 +175,59 @@ export async function renderSavedFigure(figureId, settings) {
  * @param {string}                             nonce      Content Transfer nonce.
  * @param {Array<{id: number, title: string}>} figures    Figures to build.
  * @param {function(number, number): void}     onProgress Called before each Figure.
- * @return {Promise<{built: number, failed: Array<{title: string, message: string}>}>} Outcome.
+ * @param {boolean}                            redraw     Whether to redraw line and bar charts first (administrators only).
+ * @return {Promise<{built: number, redrawn: number, failed: Array<{title: string, message: string}>, notRedrawn: Array<{title: string, message: string}>}>} Outcome.
  */
-export async function buildFigureHtml(nonce, figures, onProgress) {
-	const result = { built: 0, failed: [] };
+export async function buildFigureHtml(
+	nonce,
+	figures,
+	onProgress,
+	redraw = false
+) {
+	const result = { built: 0, redrawn: 0, failed: [], notRedrawn: [] };
 	for (let i = 0; i < figures.length; i++) {
 		const figure = figures[i];
-		const build = () =>
+		const describe = (error) => ({
+			title: figure.title || '(no title)',
+			message: error.message,
+		});
+		const build = (fields = {}) =>
 			ajaxRequest(nonce, 'graphic_data_transfer_html_build', {
 				figure: figure.id,
+				...fields,
 			});
+		// Build the saved figure from the settings, and save it.
+		const render = async (settings, fields) => {
+			const rendered = await renderSavedFigure(figure.id, settings);
+			await ajaxRequest(nonce, 'graphic_data_transfer_render_save', {
+				figure: figure.id,
+				rendered: new Blob([rendered], {
+					type: 'application/json',
+				}),
+				...fields,
+			});
+		};
 		onProgress(i, figures.length);
 		try {
-			const data = await build();
+			const data = await build(redraw ? { redraw: 1 } : {});
 			if (data?.settings) {
-				// It has no saved figure yet: build that from its settings first.
-				const rendered = await renderSavedFigure(
-					figure.id,
-					data.settings
-				);
-				await ajaxRequest(nonce, 'graphic_data_transfer_render_save', {
-					figure: figure.id,
-					rendered: new Blob([rendered], {
-						type: 'application/json',
-					}),
-				});
+				if (data.redraw) {
+					// A chart that can't be redrawn keeps the one it has.
+					try {
+						await render(data.settings, { redraw: 1 });
+						result.redrawn++;
+					} catch (error) {
+						result.notRedrawn.push(describe(error));
+					}
+				} else {
+					// It has no saved figure yet.
+					await render(data.settings, {});
+				}
 				await build();
 			}
 			result.built++;
 		} catch (error) {
-			result.failed.push({
-				title: figure.title || '(no title)',
-				message: error.message,
-			});
+			result.failed.push(describe(error));
 		}
 	}
 	onProgress(figures.length, figures.length);

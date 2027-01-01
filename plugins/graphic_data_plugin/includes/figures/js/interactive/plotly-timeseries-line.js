@@ -4,8 +4,11 @@ import {
     loadPlotlyScript,
     placePlotlyLegend,
     waitForElementById,
+    computeMean,
     computeStandardDeviation,
     computePercentile,
+    levelLine,
+    referenceLineX,
     logFormFieldValues,
     fillFormFieldValues,
 	createFullscreenButton,
@@ -503,227 +506,50 @@ export async function producePlotlyLineFigure(targetFigureElement, interactive_a
 			allLinesPlotly.push(singleLinePlotly);
 
 
-			//Show Standard Deviation Lines
-			const showSD = figureArguments[targetLineColumn + 'StdDev'];
-			const showSD_InputValuesOpt = figureArguments[targetLineColumn + 'StdDevInputValues'];
-			//Standard Deviation of dataset based on dataset Y-axis values (AutoCalculated)
-			if (showSD == 'on' && showSD_InputValuesOpt === 'auto') {
-				const plotlyYSanitized = plotlyY.map(val => {
-					if (
-						val === null ||
-						val === undefined ||
-						val === "" ||
-						(typeof val === "string" && val.trim().toUpperCase() === "NA") ||
-						isNaN(val)
-					) {
-						return 0;
-					}
-					return parseFloat(val);
-				});
-				let plotlyYSafeArrayLength = plotlyY.filter(value => value !== null && value !== "NA").length;
-				const mean = plotlyYSanitized.reduce((a, b) => a + b, 0) / plotlyYSafeArrayLength;
-				//console.log('mean', mean);
-				//console.log('stdDev', stdDev);
-				const upperY = plotlyY.map(y => mean + stdDev);
-				const lowerY = plotlyY.map(y => mean - stdDev);
-				const filteredX = plotlyX.filter(item => item !== "");
-				// Shared legend group name
-				const legendGroupName = `${figureArguments[targetLineColumn + 'Title']} ±1 SD`;
+			// Level lines over the whole chart. Missing values are left out of what they show.
+			const lineTitle = figureArguments[targetLineColumn + 'Title'];
+			const paleColor = figureArguments[targetLineColumn + 'Color'] + '60';
+			const acrossX = referenceLineX(plotlyX, 'date');
 
-				// Upper SD line
-				const stdUpperLine = {
-					x: filteredX,
-					y: upperY,
-					type: 'scatter',
-					mode: 'lines',
-					name: legendGroupName,
-					legendgroup: legendGroupName,
-					line: {
-						dash: 'dash',
-						color: figureArguments[targetLineColumn + 'StdDevColor']
-					},
-					hoverinfo: 'skip',
-					showlegend: showLegendBool, // only the first one shows in legend
-					visible: true
-				};
-
-				// Lower SD line
-				const stdLowerLine = {
-					x: filteredX,
-					y: lowerY,
-					type: 'scatter',
-					mode: 'lines',
-					name: legendGroupName,      // same name, but hidden in legend
-					legendgroup: legendGroupName,
-					line: {
-						dash: 'dash',
-						color: figureArguments[targetLineColumn + 'StdDevColor']
-					},
-					hoverinfo: 'skip',
-					showlegend: false,          // hides duplicate legend entry
-					visible: true
-				};
-
-				// Push both to plot
-				allLinesPlotly.push(stdUpperLine, stdLowerLine);
+			// One standard deviation above and below the mean: of the data, or the mean of a column with deviations.
+			if (figureArguments[targetLineColumn + 'StdDev'] === 'on') {
+				const deviationColumn = figureArguments[targetLineColumn + 'StdDevInputValues'];
+				const deviation = deviationColumn === 'auto' ? stdDev : computeMean(dataToBePlotted[deviationColumn]);
+				const center = computeMean(plotlyY);
+				if (center !== undefined && deviation !== undefined) {
+					const deviationName = `${lineTitle} ±1 SD`;
+					const deviationLine = {
+						name: deviationName,
+						legendgroup: deviationName,
+						line: { dash: 'dash', color: figureArguments[targetLineColumn + 'StdDevColor'] },
+						hoverinfo: 'skip',
+					};
+					allLinesPlotly.push(
+						...levelLine(acrossX, center + deviation, { ...deviationLine, showlegend: showLegendBool }),
+						// The same name, so only one of them is in the legend.
+						...levelLine(acrossX, center - deviation, { ...deviationLine, showlegend: false })
+					);
+				}
 			}
-			//Standard Deviation (values imported from spreadsheet per point in dataset)
-			//Do we want high and low bounds here?
-			if (showSD == 'on' && showSD_InputValuesOpt != 'auto') {
-				const stdSingleValue = dataToBePlotted[showSD_InputValuesOpt].filter(item => item !== "NA").reduce((a, b) => a + b, 0) / dataToBePlotted[showSD_InputValuesOpt].length;
-				//console.log('stdSingleValue', stdSingleValue);
-				const plotlyYSanitized = plotlyY.map(val => {
-					if (
-						val === null ||
-						val === undefined ||
-						val === "" ||
-						(typeof val === "string" && val.trim().toUpperCase() === "NA") ||
-						isNaN(val)
-					) {
-						return 0;
-					}
-					return parseFloat(val);
-				});
-				let plotlyYSafeArrayLength = plotlyY.filter(value => value !== null && value !== "NA").length;
-				const mean = plotlyYSanitized.reduce((a, b) => a + b, 0) / plotlyYSafeArrayLength;
-				const upperY = plotlyY.map(y => mean + stdSingleValue);
-				const lowerY = plotlyY.map(y => mean - stdSingleValue);
-				const filteredX = plotlyX.filter(item => item !== "");
-				// Shared legend group name
-				const legendGroupName = `${figureArguments[targetLineColumn + 'Title']} ±1 SD`;
 
-				// Upper SD line
-				const stdUpperLine = {
-					x: filteredX,
-					y: upperY,
-					type: 'scatter',
-					mode: 'lines',
-					name: legendGroupName,
-					legendgroup: legendGroupName,
-					line: {
-						dash: 'dash',
-						color: figureArguments[targetLineColumn + 'StdDevColor']
-					},
-					hoverinfo: 'skip',
-					showlegend: showLegendBool, // only the first one shows in legend
-					visible: true
-				};
-
-				// Lower SD line
-				const stdLowerLine = {
-					x: filteredX,
-					y: lowerY,
-					type: 'scatter',
-					mode: 'lines',
-					name: legendGroupName,      // same name, but hidden in legend
-					legendgroup: legendGroupName,
-					line: {
-						dash: 'dash',
-						color: figureArguments[targetLineColumn + 'StdDevColor']
-					},
-					hoverinfo: 'skip',
-					showlegend: false,          // hides duplicate legend entry
-					visible: true
-				};
-
-				// Push both to plot
-				allLinesPlotly.push(stdUpperLine, stdLowerLine);
+			if (figureArguments[targetLineColumn + 'Percentiles'] === 'on') {
+				const line = { dash: 'dot', color: paleColor };
+				allLinesPlotly.push(
+					...levelLine(acrossX, computePercentile(plotlyY, 10), { line, name: `${lineTitle} 10th Percentile (Bottom)`, showlegend: false }),
+					...levelLine(acrossX, computePercentile(plotlyY, 90), { line, name: `${lineTitle} 10th & 90th Percentile`, showlegend: showLegendBool })
+				);
 			}
-			
-			//Percentiles and Mean lines
-			const showPercentiles = figureArguments[targetLineColumn + 'Percentiles'];
-			const showMean = figureArguments[targetLineColumn + 'Mean'];
-			const showMean_ValuesOpt = figureArguments[targetLineColumn + 'MeanField'];
-			if (showPercentiles === 'on' || showMean === 'on') {
 
-				//Calculate Percentiles (Auto Calculated) based on dataset Y-axis values
-				//Do we want to be able to set high and low bounds per point here? (That wouldn't make sense to me)
-				const p10 = computePercentile(plotlyY, 10);
-				const p90 = computePercentile(plotlyY, 90);
-				const filteredX = plotlyX.filter(item => item !== "");
-				const xMinPercentile = Math.min(...filteredX);
-				const xMaxPercentile = Math.max(...filteredX);
-				if (showPercentiles === 'on') {
-					allLinesPlotly.push({
-						x: [xMinPercentile, xMaxPercentile],
-						y: [p10, p10],
-						mode: 'lines',
-						line: { dash: 'dot', color: figureArguments[targetLineColumn + 'Color'] + '60'},
-						name: `${figureArguments[targetLineColumn + 'Title']} 10th Percentile (Bottom)`,
-						type: 'scatter',
-						visible: true,
-						showlegend: false
-					});
-					allLinesPlotly.push({
-						x: [xMinPercentile, xMaxPercentile],
-						y: [p90, p90],
-						mode: 'lines',
-						line: { dash: 'dot', color: figureArguments[targetLineColumn + 'Color'] + '60'},
-						name: `${figureArguments[targetLineColumn + 'Title']} 10th & 90th Percentile`,
-						type: 'scatter',
-						visible: true,
-						showlegend: showLegendBool
-					});
-				}
-
-				// Calculate mean
-
-				//Calculate mean (Auto Calculated) based on dataset Y-axis values
-				if (showMean_ValuesOpt === 'auto' && showMean === 'on') {
-					let plotlyYSafeArray = plotlyY.map(value => value === "NA" ? 0 : value);
-					let plotlyYSafeArrayLength = plotlyY.filter(value => value !== null && value !== "NA").length;
-					const mean = plotlyYSafeArray.reduce((a, b) => a + b, 0) / plotlyYSafeArrayLength;
-					//console.log('mean', mean);
-					//console.log('plotlyY', plotlyY);
-					const filteredX = plotlyX.filter(item => item !== "");
-					//console.log('filteredX', filteredX);
-
-					let xMin;
-					let xMax;
-					xMin = Math.min(...filteredX);
-					xMax = Math.max(...filteredX);
-					if (isNaN(xMin) || isNaN(xMax)) {
-						xMin = new Date(filteredX[0]);
-						xMax = new Date(filteredX[filteredX.length - 1]);
-					}
-
-					allLinesPlotly.push({
-						x: [xMin, xMax],
-						y: [mean, mean],
-						mode: 'lines',
-						line: { dash: 'solid', color: figureArguments[targetLineColumn + 'Color'] + '60'},
-						name: `${figureArguments[targetLineColumn + 'Title']} Mean`,
-						type: 'scatter',
-						visible: true,
-						showlegend: showLegendBool
-					});
-				}
-				//Get mean from the spreadsheet (values imported from spreadsheet per point in dataset)
-				if (showMean_ValuesOpt != 'auto' && showMean === 'on') {
-					const ExistingMeanValue = dataToBePlotted[showMean_ValuesOpt].filter(item => item !== "");
-					const mean = ExistingMeanValue.reduce((a, b) => a + b, 0) / ExistingMeanValue.length;
-					const filteredX = plotlyX.filter(item => item !== "");
-					
-					let xMin;
-					let xMax;
-					xMin = Math.min(...filteredX);
-					xMax = Math.max(...filteredX);
-					if (isNaN(xMin) || isNaN(xMax)) {
-						xMin = new Date(filteredX[0]);
-						xMax = new Date(filteredX[filteredX.length - 1]);
-					}
-					
-					allLinesPlotly.push({
-						x: [xMin, xMax],
-						y: [mean, mean],
-						mode: 'lines',
-						line: { dash: 'solid', color: figureArguments[targetLineColumn + 'Color'] + '60'},
-						name: `${figureArguments[targetLineColumn + 'Title']} Mean`,
-						type: 'scatter',
-						visible: true,
-						showlegend: showLegendBool
-					});
-				}
+			// The mean of the data, or of a column.
+			if (figureArguments[targetLineColumn + 'Mean'] === 'on') {
+				const meanColumn = figureArguments[targetLineColumn + 'MeanField'];
+				allLinesPlotly.push(
+					...levelLine(acrossX, computeMean(meanColumn === 'auto' ? plotlyY : dataToBePlotted[meanColumn]), {
+						line: { dash: 'solid', color: paleColor },
+						name: `${lineTitle} Mean`,
+						showlegend: showLegendBool,
+					})
+				);
 			}
 
 		}

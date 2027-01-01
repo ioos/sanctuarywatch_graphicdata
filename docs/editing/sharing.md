@@ -52,6 +52,7 @@ The embed codes point to two standalone HTML pages that Graphic Data generates f
 Because they're generated, they need regenerating when something they depend on changes:
 
 - **Saving a figure** regenerates its pages.
+- **After an update that corrects how charts are drawn**, [redraw the charts]({{ '/content-transfer/#redraw-charts-after-an-update' | relative_url }}).
 - **After a Content Transfer import, a domain change, or a change to the [Figure resource links setting]({{ '/settings/#modals--figures' | relative_url }})**, rebuild them from [Content Transfer → Standalone figure HTML]({{ '/content-transfer/#rebuild-standalone-figure-html' | relative_url }}).
 
 {: .note }

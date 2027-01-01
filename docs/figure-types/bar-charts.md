@@ -80,7 +80,7 @@ See [Preparing data files]({{ '/figure-types/data-files/' | relative_url }}) for
 - **Number** treats the values as numbers.
 - **Automatic** chooses for you.
 
-The evaluation period and event markers only line up correctly on a date or number axis.
+The evaluation period and event markers on a date only line up correctly on a date axis, or on a number axis with years.
 
 ### Y axis and arrangement
 
@@ -112,7 +112,7 @@ The evaluation period and event markers only line up correctly on a date or numb
 | **Color** | The bar color. |
 | **Fill Type** | **Solid**, or a pattern: **Slanted Line**, **Crosshatch**, **Dots**, **Horizontal Line** or **Vertical Line**. Patterns help readers who can't distinguish the colors. |
 | **Add Bar to Legend** | Lists the series in the legend. |
-| **Mean Line** | Draws the series' mean. |
+| **Mean Line** | Draws the series' mean. Not available with **Stack Categories by Series**, like the error bars and percentile lines: there, each series is a single bar. |
 | **Error Bars** | Adds error bars. Choose **Symmetric** and the column holding the error values, or **Asymmetric** and separate upper and lower columns. **Example Error Bars** draws placeholder bars for trying out the layout. |
 | **90th & 10th Percentile Lines** | Draws the series' 90th and 10th percentiles. |
 

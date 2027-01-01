@@ -386,7 +386,14 @@ class Graphic_Data_Content_Transfer {
 					</select>
 					<button type="button" class="button" data-rebuild="scope">Rebuild</button>
 				</p>
-				<p class="description">Useful after the site has moved to a new address, or after an update that changes these files. Only Figures whose Status is Published have standalone HTML.</p>
+				<p>
+					<label>
+						<input type="checkbox" id="graphic-data-transfer-rebuild-redraw" aria-describedby="graphic-data-transfer-rebuild-redraw-help">
+						Also redraw line and bar charts from their settings
+					</label>
+				</p>
+				<p class="description" id="graphic-data-transfer-rebuild-redraw-help">For use after an update that corrects how charts are drawn. This does the same as opening and saving each chart, and takes a few seconds for each. Keep this page open until it finishes. The earlier chart is kept in the Figure's revisions.</p>
+				<p class="description">Rebuilding is useful after the site has moved to a new address, or after an update that changes these files. Only Figures whose Status is Published have standalone HTML.</p>
 				<?php $other_pages = Graphic_Data_Figure_Html_Rebuild::get_other_pages(); ?>
 				<?php if ( $other_pages ) : ?>
 					<details id="graphic-data-transfer-other-pages">
@@ -1002,15 +1009,23 @@ class Graphic_Data_Content_Transfer {
 	 * Handle AJAX: write one Figure's two HTML files. For an Interactive figure
 	 * whose saved figure is still to be built from its settings, answer with
 	 * those settings instead: the browser builds it, saves it with
-	 * ajax_render_save() and asks again.
+	 * ajax_render_save() and asks again. The same goes for a line or bar chart
+	 * if an administrator asks to redraw it.
 	 *
 	 * @return void
 	 */
 	public function ajax_html_build() {
 		$this->check_import_request();
 		$figure_id = $this->get_rebuild_figure();
-		if ( Graphic_Data_Figure_Html_Rebuild::needs_render( $figure_id ) ) {
-			wp_send_json_success( array( 'settings' => get_post_meta( $figure_id, 'figure_interactive_arguments', true ) ) );
+		$waiting   = Graphic_Data_Figure_Html_Rebuild::needs_render( $figure_id );
+		$redraw    = ! $waiting && $this->is_redraw_request() && Graphic_Data_Figure_Html_Rebuild::is_chart( $figure_id );
+		if ( $waiting || $redraw ) {
+			wp_send_json_success(
+				array(
+					'settings' => get_post_meta( $figure_id, 'figure_interactive_arguments', true ),
+					'redraw'   => $redraw,
+				)
+			);
 		}
 		$result = Graphic_Data_Figure_Html_Rebuild::build( $figure_id );
 		if ( is_wp_error( $result ) ) {
@@ -1020,8 +1035,8 @@ class Graphic_Data_Content_Transfer {
 	}
 
 	/**
-	 * Handle AJAX: save a bulk-imported Interactive figure's saved figure,
-	 * built in the browser from its settings.
+	 * Handle AJAX: save the saved figure of a bulk-imported Interactive figure,
+	 * or of a chart that is redrawn, built in the browser from its settings.
 	 */
 	public function ajax_render_save() {
 		$this->check_import_request();
@@ -1033,7 +1048,7 @@ class Graphic_Data_Content_Transfer {
 		// Cleaned by save_render() as the edit screen cleans the field.
 		$rendered = $tmp && is_uploaded_file( $tmp ) ? (string) file_get_contents( $tmp ) : ''; // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
 
-		$result = Graphic_Data_Figure_Html_Rebuild::save_render( $figure_id, $rendered );
+		$result = Graphic_Data_Figure_Html_Rebuild::save_render( $figure_id, $rendered, $this->is_redraw_request() );
 		if ( is_wp_error( $result ) ) {
 			wp_send_json_error( array( 'message' => $result->get_error_message() ) );
 		}
@@ -1084,6 +1099,16 @@ class Graphic_Data_Content_Transfer {
 			wp_send_json_error( array( 'message' => 'You do not have permission to rebuild this Figure.' ), 403 );
 		}
 		return $figure_id;
+	}
+
+	/**
+	 * Whether an administrator asks to redraw a chart that already has a saved
+	 * figure. Editors can only build what they imported.
+	 *
+	 * @return bool
+	 */
+	private function is_redraw_request() {
+		return ! empty( $_POST['redraw'] ) && current_user_can( self::FULL_CAPABILITY ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Verified by check_import_request().
 	}
 
 	/**

@@ -1,7 +1,10 @@
 export const CARTESIAN_PLOTLY_RIGHT_MARGIN = 25;
 
 export function isCartesianPlotlyChart(traces) {
-	return traces?.some(({ type }) => type === 'bar' || type === 'scatter' || type === 'scattergl');
+	return traces?.some(
+		({ type }) =>
+			type === 'bar' || type === 'scatter' || type === 'scattergl'
+	);
 }
 
 export function fitCartesianPlotlyRightMargin(layout, traces) {
@@ -11,7 +14,10 @@ export function fitCartesianPlotlyRightMargin(layout, traces) {
 		...layout,
 		margin: {
 			...layout.margin,
-			r: Math.min(layout.margin?.r ?? CARTESIAN_PLOTLY_RIGHT_MARGIN, CARTESIAN_PLOTLY_RIGHT_MARGIN),
+			r: Math.min(
+				layout.margin?.r ?? CARTESIAN_PLOTLY_RIGHT_MARGIN,
+				CARTESIAN_PLOTLY_RIGHT_MARGIN
+			),
 		},
 	};
 }
@@ -105,9 +111,14 @@ export function placePlotlyLegend(plot, plotly, legendBelow = false) {
 		const legendBox = plot.querySelector('.legend .bg');
 		const legendHeight = Math.ceil(legendBox?.getBBox().height ?? 0);
 		const modebarHeight = plot.querySelector('.modebar')?.offsetHeight ?? 0;
-		const toolbarGap = plot.closest('[data-figure-toolbar="compact"]') && modebarHeight
-			? parseFloat(view.getComputedStyle(plot.ownerDocument.documentElement).fontSize) * 0.1
-			: 0;
+		const toolbarGap =
+			plot.closest('[data-figure-toolbar="compact"]') && modebarHeight
+				? parseFloat(
+						view.getComputedStyle(
+							plot.ownerDocument.documentElement
+						).fontSize
+					) * 0.1
+				: 0;
 		const modebarSpace = Math.max(36, modebarHeight + 12) + toolbarGap;
 		const topMargin =
 			!legendBelow && legendHeight
@@ -115,7 +126,8 @@ export function placePlotlyLegend(plot, plotly, legendBelow = false) {
 						originalTopMargin,
 						modebarSpace + legendHeight + legendGap
 					)
-				: Math.max(originalTopMargin, modebarHeight + legendGap) + toolbarGap;
+				: Math.max(originalTopMargin, modebarHeight + legendGap) +
+					toolbarGap;
 		const bottomMargin =
 			originalBottomMargin +
 			(legendBelow && legendHeight ? legendHeight + 2 * legendGap : 0);
@@ -324,6 +336,114 @@ export function waitForElementById(id, timeout = 1000) {
 }
 
 /**
+ * The numbers in a column of a data file. Missing values are left out: an
+ * uploaded CSV file has them as "NA", a JSON file also as null or "".
+ *
+ * @param {Array<number|string|null>} [values] - The column.
+ * @return {number[]} Its numbers.
+ */
+export function numbersIn(values) {
+	return (values || [])
+		.filter(
+			(value) =>
+				value !== null &&
+				value !== undefined &&
+				String(value).trim() !== '' &&
+				Number.isFinite(Number(value))
+		)
+		.map(Number);
+}
+
+/**
+ * Computes the mean of a column, without its missing values.
+ *
+ * @param {Array<number|string|null>} [values] - The column.
+ * @return {number|undefined} The mean, or `undefined` if there are no numbers.
+ */
+export function computeMean(values) {
+	const numbers = numbersIn(values);
+	if (numbers.length === 0) {
+		return undefined;
+	}
+	return numbers.reduce((a, b) => a + b, 0) / numbers.length;
+}
+
+/**
+ * Where a level line over the whole chart has its points on the x axis.
+ *
+ * @param {Array<number|string|null>} [values]   - The x values of the data.
+ * @param {string}                    [axisType] - Plotly's type of the axis: "date", "linear" or "category".
+ * @return {Array<number|string>} The first and the last value. On an axis with names all of them in
+ *                                their order, as Plotly takes that from the trace it draws first.
+ */
+export function referenceLineX(values, axisType = 'date') {
+	const present = (values || []).filter(
+		(value) =>
+			value !== null &&
+			value !== undefined &&
+			!['', 'NA'].includes(String(value).trim().toUpperCase())
+	);
+	if (axisType === 'category') {
+		return [...new Set(present)];
+	}
+	const numbers = numbersIn(present);
+	if (numbers.length > 0 && numbers.length === present.length) {
+		numbers.sort((a, b) => a - b);
+		return [numbers[0], numbers[numbers.length - 1]];
+	}
+	const dates = present
+		.filter((value) => !Number.isNaN(Date.parse(String(value))))
+		.sort((a, b) => Date.parse(String(a)) - Date.parse(String(b)));
+	return dates.length > 0 ? [dates[0], dates[dates.length - 1]] : [];
+}
+
+/**
+ * A level line over the whole chart, such as a mean, as a list of traces.
+ *
+ * @param {Array<number|string>} x      - Its points on the x axis, from referenceLineX().
+ * @param {number|undefined}     height - Its height.
+ * @param {Object}               trace  - Its name, looks and place in the legend.
+ * @return {Object[]} The trace, or nothing if there is no height or no x axis to draw it on.
+ */
+export function levelLine(x, height, trace) {
+	if (height === undefined || x.length === 0) {
+		return [];
+	}
+	return [
+		{
+			x,
+			y: x.map(() => height),
+			mode: 'lines',
+			type: 'scatter',
+			visible: true,
+			...trace,
+		},
+	];
+}
+
+/**
+ * Where a date is on an axis whose years are plain numbers: 2003-07-02 is at 2003.5.
+ *
+ * @param {string}                    date   - A date, as YYYY-MM-DD.
+ * @param {Array<number|string|null>} values - The x values of the data.
+ * @return {number|string} Its place, or the date itself if the numbers aren't years.
+ */
+export function dateAmongYears(date, values) {
+	const time = Date.parse(date);
+	const years = numbersIn(values);
+	if (
+		Number.isNaN(time) ||
+		years.length === 0 ||
+		years.some((year) => year < 1000 || year > 9999)
+	) {
+		return date;
+	}
+	const year = new Date(time).getUTCFullYear();
+	const start = Date.UTC(year, 0, 1);
+	return year + (time - start) / (Date.UTC(year + 1, 0, 1) - start);
+}
+
+/**
  * Computes the standard deviation of an array of numbers.
  *
  * The standard deviation is a measure of the amount of variation or dispersion
@@ -341,19 +461,7 @@ export function computeStandardDeviation(arr) {
 		return 0;
 	}
 
-	// Filter out invalid or "NA" values
-	const numericValues = arr
-		.filter(
-			(val) =>
-				val !== null &&
-				val !== undefined &&
-				val !== '' &&
-				!(
-					typeof val === 'string' && val.trim().toUpperCase() === 'NA'
-				) &&
-				!isNaN(Number(val))
-		)
-		.map((val) => parseFloat(String(val)));
+	const numericValues = numbersIn(arr);
 
 	if (numericValues.length === 0) {
 		return 0;
@@ -376,9 +484,9 @@ export function computeStandardDeviation(arr) {
  * that element is returned. For arrays with more than one element, the function uses linear interpolation
  * between the two nearest ranks if the desired percentile falls between them.
  *
- * @param {number[]} arr        - The array of numbers from which to compute the percentile. Should be non-empty.
- * @param {number}   percentile - The percentile to compute (between 0 and 100).
- * @return {number|undefined} The value at the specified percentile, or `undefined` if the array is empty.
+ * @param {Array<number|string|null>} arr        - The values. Missing ones, such as "NA", are left out.
+ * @param {number}                    percentile - The percentile to compute (between 0 and 100).
+ * @return {number|undefined} The value at the specified percentile, or `undefined` if there are no numbers.
  *
  * @example
  * // For arr = [1, 2, 3, 4, 5], percentile = 50
@@ -396,13 +504,10 @@ export function computeStandardDeviation(arr) {
  * computePercentile([], 90);
  */
 export function computePercentile(arr, percentile) {
-	if (arr.length === 0) {
+	const sorted = numbersIn(arr).sort((a, b) => a - b);
+	if (sorted.length === 0) {
 		return undefined;
 	}
-	if (arr.length === 1) {
-		return arr[0];
-	}
-	const sorted = [...arr].sort((a, b) => a - b);
 	const index = (percentile / 100) * (sorted.length - 1);
 	const lower = Math.floor(index);
 	const upper = Math.ceil(index);

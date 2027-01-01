@@ -110,6 +110,11 @@ These are the latest releases. All [release notes](https://github.com/ioos/sanct
 = Next release =
 * On phones, a link to a modal leaves the section of its icon open, so that visitors see where they are after closing the modal.
 * The list of instances shows when an instance was saved in the time zone of the site.
+* Means, standard deviations and percentiles in charts leave missing values out. They were wrong before, or their lines weren't drawn.
+* Percentile lines also work with dates, and in bar charts with names. So do mean lines in bar charts with names.
+* In bar charts, the evaluation period and event markers also show if the years are plain numbers, and markers at a height if no column is chosen for the x axis.
+* Bar charts that stack categories are drawn even if a series has a mean line, percentile lines or error bars. Those are left out.
+* Existing charts keep the lines they were saved with until they are redrawn. After updating, back up the database, go to Content Transfer, "Standalone figure HTML", tick "Also redraw line and bar charts from their settings", and rebuild every figure.
 
 = 1.13.0 =
 * Update the plugin and the theme together. Then rebuild the figures' own pages once in Content Transfer, under "Standalone figure HTML", so that they get these changes too.

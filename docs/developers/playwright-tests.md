@@ -20,7 +20,7 @@ Every end-to-end test of the plugin and theme, by subject, and when each one run
 
 [Playwright](https://playwright.dev/) is a tool that uses a browser the way a person does: it opens pages, clicks, types and looks at the result. Here it does that on a real WordPress site with the plugin, the theme and the tutorial content. In every test, a JavaScript error, a failed request or a PHP error on a page counts as a failure too.
 
-At the beginning of January 2027 there are 621 tests in 70 files, in [`tests/e2e/specs/`](https://github.com/ioos/sanctuarywatch_graphicdata/tree/main/tests/e2e/specs). Another 51, in [`tests/e2e/pictures/`](https://github.com/ioos/sanctuarywatch_graphicdata/tree/main/tests/e2e/pictures), compare [how the screens look](#pictures).
+At the beginning of January 2027 there are 647 tests in 71 files, in [`tests/e2e/specs/`](https://github.com/ioos/sanctuarywatch_graphicdata/tree/main/tests/e2e/specs). Another 51, in [`tests/e2e/pictures/`](https://github.com/ioos/sanctuarywatch_graphicdata/tree/main/tests/e2e/pictures), compare [how the screens look](#pictures).
 
 ## When they run
 
@@ -34,7 +34,7 @@ At the beginning of January 2027 there are 621 tests in 70 files, in [`tests/e2e
 | **[How the screens look](#pictures)** | In a job of their own: PHP 8.3 with WordPress 6.8, in Chrome | The same |
 | **Tests marked "At night"** | One piece of tutorial content of each kind | All of it: every figure, modal and edit screen |
 
-By day that makes 917 tests, as the 148 of the public site run three times, and 62 comparisons of pictures. At night it is about 3,200.
+By day that makes 943 tests, as the 148 of the public site run three times, and 62 comparisons of pictures. At night it is about 3,200.
 
 Starting the workflow by hand runs the nightly version.
 
@@ -681,6 +681,37 @@ Interactive figures, images and code in the admin area, and what visitors then s
 - an image carousel, published with one click
 - a script in code can use the elements of that code
 
+### Settings of charts
+{: .no_toc }
+
+`figures/chart-settings.spec.ts`. What the settings of line and bar charts add to the data: mean, standard deviation, percentiles, gaps, an evaluation period and event markers. The results are compared with values worked out by hand.
+
+- **chart settings**
+  - line chart: mean, standard deviation and percentiles
+  - line chart with months: mean and standard deviation
+  - line chart with months: percentiles (B99)
+  - line chart with missing values: mean and standard deviation
+  - line chart with missing values: mean from a column (B96)
+  - line chart with missing values: standard deviation from a column (B95)
+  - line chart with missing values: percentiles (B97)
+  - bar chart: mean and percentiles
+  - bar chart with months: mean
+  - bar chart with months: percentiles (B99)
+  - bar chart with missing values: mean (B98)
+  - bar chart with missing values: percentiles (B98)
+  - bar chart with missing values: mean from a column (B96)
+  - bar chart with names: mean (B100)
+  - bar chart with names: percentiles (B100)
+  - bar chart with categories that are stacked: mean, error bars and an event marker leave the bars as they are (B103)
+  - bar chart with months: a mean adds no names to the x axis (B100)
+  - line chart: missing values leave gaps, or are connected
+  - line chart: event markers on a date and at a height
+  - bar chart: event markers on a date and at a height
+  - bar chart without an x axis column: an event marker at a height (B101)
+  - bar chart: an evaluation period
+  - bar chart with years as numbers: an evaluation period and an event marker (B102)
+  - visitors see reference lines and event markers
+
 ### Opening a figure again
 {: .no_toc }
 
@@ -914,6 +945,8 @@ Moving content between sites, with packages and spreadsheets. These tests use up
 `tools/rebuild.spec.ts`. The section "Standalone figure HTML" of the screen.
 
 - makes the pages of one instance again
+- redraws the charts too if asked, as the form would, and keeps the old ones in the revisions
+- an Editor cannot redraw a chart, also not one they imported
 - an Editor can only build what they imported
 - lists the web pages that are not made again, for administrators
 

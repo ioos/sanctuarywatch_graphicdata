@@ -53,7 +53,7 @@ Seven pieces of work come first. They improve the tests, or add something for us
 
 | | What | Why before the stages | Size |
 |:--|:--|:--|:--|
-| 1 | [Tests for chart settings](#1-tests-for-chart-settings) | Stages B3, B6, B7 and E6 change this code, and no test runs it | Small |
+| 1 | [Tests for chart settings](#1-tests-for-chart-settings) | Stages B3, B6, B7 and E6 change this code, and no test ran it. Done | Small |
 | 2 | [Messages when something doesn't load](#2-messages-when-something-doesnt-load) | Stages B3 to B6, B10 and E8 change the code that handles these failures | Small to medium |
 | 3 | [Graphic Data in a subfolder](#3-graphic-data-in-a-subfolder) | Touches 21 of the same scripts | Medium |
 | 4 | [Real updates, and content of older versions](#4-real-updates-and-content-of-older-versions) | Stages B6, F1 and group G can break sites that update, and no test would notice | Medium |
@@ -65,29 +65,30 @@ They are done in this order, each with its own branch, GitHub issue and pull req
 
 ### 1. Tests for chart settings
 
-No test, by day or at night, uses these settings:
+**The tests are written (1 January 2027):** 24, in `tests/e2e/specs/figures/chart-settings.spec.ts`. They compare the saved figure with values worked out by hand, and one looks at the chart as a visitor. They cover what no test did: for bar charts the evaluation period, event markers, percentile lines and the calculated mean; for line charts "Connect Missing Data Gaps", and the mean and standard deviation from a column.
 
-- **Bar charts:** the evaluation period, an event marker on a date, the percentile lines, and the mean that is calculated from the data.
-- **Line charts:** "Connect Missing Data Gaps", and the mean or the standard deviation from a column of the file.
+**They showed eight bugs, all corrected on 1 January 2027:**
 
-**Likely bugs.** When a CSV file is uploaded, every missing value is stored as the text `NA`, and these calculations don't all allow for that. Found by reading the code and repeating the calculations outside the plugin, so each needs a failing test first:
+| | Setting | With | Result |
+|:--|:--|:--|:--|
+| B95 | Standard deviation from a column (line) | a missing value in that column | Too small: 2, 2, `NA`, 2 gives 1.5 and not 2 |
+| B96 | Mean from a column (line and bar) | a missing value in that column | No line |
+| B97 | Percentile lines (line) | a missing value in the data | A wrong height, or no line |
+| B98 | Percentile lines and calculated mean (bar) | a missing value in the data | Too low: it counts as 0 |
+| B99 | Percentile lines (line and bar) | dates on the x axis | No line |
+| B100 | Mean and percentile lines (bar) | names on the x axis | No line. The preview shows extra bars, "NaN" and "Invalid Date". With months and "Automatic", visitors see extra names too |
+| B101 | Event marker at a height (bar) | no x axis column | The chart can't be drawn. Save doesn't say so, and visitors keep seeing the old one |
+| B102 | Evaluation period, and event marker on a date (bar) | years as numbers, as with "Automatic" | Only in the legend, not in the chart |
 
-| Setting | With | Result |
-|:--|:--|:--|
-| Standard deviation from a column (line) | a missing value in that column | Too small: 2, 2, `NA`, 2 gives 1.5 and not 2. The missing value is left out of the sum, but counted |
-| Mean from a column (line and bar) | a missing value in that column | Not a number, so there is no line |
-| Percentile lines (line) | a missing value in the data | A wrong height, or no line |
-| Percentile lines and calculated mean (bar) | a missing value in the data | Probably too low: it counts as 0 |
-| Percentile lines (line and bar) | dates such as `2020-01`, or names, on the x axis | No line: the lines start and end at the smallest and largest *number* |
-| Calculated mean (bar), or from a column | names on the x axis | No line, for the same reason |
+**What was done:**
 
-**The work:**
+1. The calculations are in `plotly-utility.js`, once for both kinds of chart, with unit tests for missing values, dates and names (`tests/chart-lines`).
+2. A ninth bug turned up, B103: bars with "Stack Categories by Series" weren't drawn if a series had a mean, percentile lines or error bars.
+3. ESLint reports 209 errors fewer, as the copies are gone. Write its baseline again with the next stage that changes it.
 
-1. One test for each setting above, which reads the saved figure and compares the lines with values worked out by hand. One of them also looks at the chart as a visitor.
-2. The same with a file that has missing values, with dates and with names. What fails is a bug: it gets a number, a correction and an issue.
-3. The calculations belong in `plotly-utility.js`, once for both kinds of chart, with unit tests for missing values. Today each chart has its own copy.
+**Left for [number 2](#2-messages-when-something-doesnt-load):** if a chart can't be drawn for another reason, Save still doesn't say so, and visitors keep seeing the old one.
 
-Figures keep the lines they were saved with. So a correction reaches an existing figure only when it is saved again, which the release notes have to say.
+Figures keep the lines they were saved with. So a correction reaches an existing figure only when it is saved again, or when an administrator redraws all charts in Content Transfer. That option is new, and the changelog says to use it.
 
 ### 2. Messages when something doesn't load
 
@@ -508,7 +509,8 @@ An exception needs an example that shows why two rules can't both be met.
 
 ## Progress
 
-- [ ] Before, 1: tests for chart settings, and the bugs they show
+- [x] Before, 1: tests for chart settings
+- [x] Before, 1: the nine bugs they showed, B95 to B103
 - [ ] Before, 2: messages when something doesn't load
 - [ ] Before, 3: subfolders, and the two notices
 - [ ] Before, 4: real updates, and content of older versions

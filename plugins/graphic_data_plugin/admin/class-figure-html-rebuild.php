@@ -14,7 +14,9 @@
  *   Content Transfer page (or, for the tutorial, the Graphic Data Settings
  *   page) works through the queue;
  * - when an administrator rebuilds every Figure, or every Figure in an
- *   Instance, for example after the site moves to a new domain.
+ *   Instance, for example after the site moves to a new domain. Line and bar
+ *   charts can be redrawn from their settings at the same time, for example
+ *   after an update that corrects how charts are drawn.
  *
  * Only Figures that visitors can see get pages, and Interactive figures only
  * once they have saved JSON.
@@ -59,6 +61,12 @@ class Graphic_Data_Figure_Html_Rebuild {
 	 * settings.
 	 */
 	const RENDER_META_KEY = '_graphic_data_render_pending';
+
+	/**
+	 * Graph types whose saved JSON holds the whole drawing, so that they can be
+	 * redrawn. The others read their data when they are shown.
+	 */
+	const CHART_TYPES = array( 'Plotly bar graph', 'Plotly line graph (time series)' );
 
 	/**
 	 * Register the browser modules that build Figures with the Figure edit
@@ -166,15 +174,37 @@ class Graphic_Data_Figure_Html_Rebuild {
 	}
 
 	/**
+	 * Whether a Figure is a line or bar chart that can be redrawn from its
+	 * settings.
+	 *
+	 * @param int $figure_id Figure ID.
+	 * @return bool
+	 */
+	public static function is_chart( $figure_id ) {
+		if ( 'Interactive' !== get_post_meta( $figure_id, 'figure_path', true ) ) {
+			return false;
+		}
+		$settings = json_decode( (string) get_post_meta( $figure_id, 'figure_interactive_arguments', true ), true );
+		foreach ( is_array( $settings ) ? $settings : array() as $setting ) {
+			if ( is_array( $setting ) && 'graphType' === ( $setting[0] ?? '' ) ) {
+				return in_array( $setting[1] ?? '', self::CHART_TYPES, true );
+			}
+		}
+		return false;
+	}
+
+	/**
 	 * Save an Interactive figure's saved JSON, built in the browser from its
 	 * settings, cleaned as the edit screen cleans the field when it saves.
 	 *
 	 * @param int    $figure_id Figure ID.
 	 * @param string $rendered  JSON.
+	 * @param bool   $redraw    Whether to replace the saved JSON of a chart that
+	 *                          has one. The old one is kept in a revision.
 	 * @return true|WP_Error
 	 */
-	public static function save_render( $figure_id, $rendered ) {
-		if ( ! self::needs_render( $figure_id ) ) {
+	public static function save_render( $figure_id, $rendered, $redraw = false ) {
+		if ( ! self::needs_render( $figure_id ) && ! ( $redraw && self::is_chart( $figure_id ) ) ) {
 			return new WP_Error( 'graphic_data_figure_html', 'This Figure already has its saved interactive figure.' );
 		}
 		if ( ! is_array( json_decode( $rendered, true ) ) ) {
@@ -183,9 +213,13 @@ class Graphic_Data_Figure_Html_Rebuild {
 		if ( ! class_exists( 'Graphic_Data_Figure' ) ) {
 			require_once plugin_dir_path( __DIR__ ) . 'includes/admin-figure.php';
 		}
+		if ( $redraw ) {
+			// Saves nothing if the last revision already has the old chart.
+			wp_save_post_revision( $figure_id );
+		}
 		update_post_meta( $figure_id, 'figure_interactive_args_rendered', wp_slash( Graphic_Data_Figure::sanitize_json( $rendered ) ) );
 		delete_post_meta( $figure_id, self::RENDER_META_KEY );
-		// The import's revision was saved before the chart was built.
+		// An import's revision was saved before the chart was built.
 		wp_save_post_revision( $figure_id );
 		return true;
 	}

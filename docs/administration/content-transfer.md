@@ -116,4 +116,19 @@ Right after the import, the page builds the imported figures' charts and standal
 
 Choose **every Figure** or one Instance's figures, then select **Rebuild**. Only figures whose Status is **Published** have standalone pages.
 
+### Redraw charts after an update
+
+A line or bar chart keeps the drawing it was saved with. An update that corrects how charts are drawn therefore only changes existing charts when they are redrawn. You don't have to open and save each one:
+
+1. Back up the site's database.
+2. Choose **every Figure**, and tick **Also redraw line and bar charts from their settings**.
+3. Select **Rebuild**, and keep the page open until it finishes. Hundreds of charts can take half an hour or more. If it's interrupted, start it again.
+4. Look at a few charts on the site. If the site uses a page cache, clear it.
+
+Each chart is redrawn from its current settings and data file, as if you opened and saved it. The earlier chart is kept in the figure's **Post Revisions**, so you can restore a single one. A chart that can't be redrawn, for example because its data file is missing, stays as it was and is listed.
+
+Charts that aren't published are left out. They are redrawn when someone saves them. Only administrators can rebuild existing figures.
+
+### Web pages that aren't rebuilt
+
 If the figures' folders hold web pages that **Rebuild** leaves as they are, the panel lists them: pages of figures that are deleted, in the Trash or not published, and files with another name. They are never deleted for you. If you don't recognize one, look at what it holds, and delete it from the server if nobody needs it.

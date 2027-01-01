@@ -5,8 +5,12 @@ import {
     waitForElementById,
     pinPlotlyModebar,
     placePlotlyLegend,
+    computeMean,
     computeStandardDeviation,
     computePercentile,
+    dateAmongYears,
+    levelLine,
+    referenceLineX,
     logFormFieldValues,
     fillFormFieldValues,
 	createFullscreenButton,
@@ -107,6 +111,19 @@ function getBarAxisOptions(args, data) {
     return result;
 }
 
+/**
+ * The heights of the bars that have at least one number.
+ *
+ * @param {Object}   sums       - The height of each bar, by its x value.
+ * @param {Array}    categories - The x value of each row.
+ * @param {number[]} values     - The number in each row, NaN if it is missing.
+ * @return {number[]} The heights, without those of bars whose values are all missing.
+ */
+function heightsWithData(sums, categories, values) {
+    const withData = new Set(categories.filter((_, row) => !Number.isNaN(values[row])).map(String));
+    return Object.keys(sums).filter((category) => withData.has(category)).map((category) => sums[category]);
+}
+
 function buildBarHover({ categoryLabel, categoryValue, seriesLabel, valueLabel }) {
     const lines = [];
     if (categoryLabel && categoryValue != null) {
@@ -167,8 +184,8 @@ function injectOverlays(plotDiv, layout, mainDataTraces, figureArguments, dataTo
         return;
     }
 
-    const columnXHeader = figureArguments['XAxis'];
-    const plotlyX = dataToBePlotted[columnXHeader];
+    // Where the bars are. Without an x axis column, or if categories are stacked, those are the names of the series.
+    const barsX = [...new Set(mainDataTraces.filter(({ type }) => type === 'bar').flatMap(({ x }) => x))];
 
     layout.xaxis = layout.xaxis || {};
     Object.assign(layout.xaxis, getBarAxisOptions(figureArguments, dataToBePlotted));
@@ -192,6 +209,9 @@ function injectOverlays(plotDiv, layout, mainDataTraces, figureArguments, dataTo
     const xHoverValue = layout.xaxis.type === 'date' && xHoverFormat ? `%{x|${xHoverFormat}}` : `%{x}`;
 
 
+    // Years can be plain numbers, which dates have to fit in with.
+    const placeOnX = (date) => (layout.xaxis.type === 'linear' ? dateAmongYears(date, barsX) : date);
+
     layout.yaxis = layout.yaxis || {};
     layout.yaxis.type = 'linear';
 
@@ -200,10 +220,8 @@ function injectOverlays(plotDiv, layout, mainDataTraces, figureArguments, dataTo
 
     // === Evaluation Period ===
     if (figureArguments['EvaluationPeriod'] === 'on') {
-        let start = figureArguments['EvaluationPeriodStartDate'];
-        let end = figureArguments['EvaluationPeriodEndDate'];
-        const startDate = new Date(start).toLocaleDateString();
-        const endDate = new Date(end).toLocaleDateString();     
+        const start = placeOnX(figureArguments['EvaluationPeriodStartDate']);
+        const end = placeOnX(figureArguments['EvaluationPeriodEndDate']);
         const { tint: fillColor } = evaluationPeriodColors(figureArguments);
         const EvalDisplayText = figureArguments['EvaluationPeriodText'];
 
@@ -236,7 +254,7 @@ function injectOverlays(plotDiv, layout, mainDataTraces, figureArguments, dataTo
 			const lineType = figureArguments[`EventMarkersLineType${i}`] || 'solid';
 
             if (axisType === 'x') {
-                let date = figureArguments[`EventMarkersEventDate${i}`];
+                const date = placeOnX(figureArguments[`EventMarkersEventDate${i}`]);
                 overlays.push({
                     x: [date, date],
                     y: [yMin, yMax],
@@ -247,16 +265,16 @@ function injectOverlays(plotDiv, layout, mainDataTraces, figureArguments, dataTo
                     showlegend: true,
                     yaxis: 'y',
                     xaxis: 'x',
-                    hovertemplate: `${label}: ${xHoverValue}<extra></extra>`,
+                    hovertemplate: `${label}: ${typeof date === 'number' ? figureArguments[`EventMarkersEventDate${i}`] : xHoverValue}<extra></extra>`,
                     //hoverinfo: `x`,
                 });
             }
             if (axisType === 'y') {
                 let yValue = parseFloat(figureArguments[`EventMarkersEventYValue${i}`], 10);
-                const yArray = Array(plotlyX.length).fill(yValue);
+                const yArray = Array(barsX.length).fill(yValue);
 
                 overlays.push({
-                    x: plotlyX,
+                    x: barsX,
                     y: yArray,
                     type: 'scatter',
                     mode: 'lines',
@@ -271,7 +289,7 @@ function injectOverlays(plotDiv, layout, mainDataTraces, figureArguments, dataTo
             }
 
             if (axisType === 'x') {
-                let date = figureArguments[`EventMarkersEventDate${i}`];
+                const date = placeOnX(figureArguments[`EventMarkersEventDate${i}`]);
                 layout.shapes = layout.shapes || [];
                 layout.shapes.push({
                     type: 'line',
@@ -494,6 +512,10 @@ export async function producePlotlyBarFigure(targetFigureElement, interactive_ar
 			try {
 				const targetBarColumn = 'Bar' + i;
 				const columnXHeader = figureArguments['XAxis'];
+				// The heights of the bars that have data: a missing value is drawn as 0, but isn't one.
+				let knownY = [];
+				plotlyX = undefined;
+				plotlyY = undefined;
 				const columnYHeader = figureArguments[targetBarColumn];
 
 				const isStacked = figureArguments[targetBarColumn + 'Stacked'];
@@ -583,6 +605,7 @@ export async function producePlotlyBarFigure(targetFigureElement, interactive_ar
 					plotlyX = [figureArguments[targetBarColumn + 'Title'] || `Bar ${i}`];
 					let sumY = dataToBePlotted[columnYHeader].map(val => parseFloat(val)).filter(val => !isNaN(val)).reduce((a, b) => a + b, 0);
 					plotlyY = [sumY];
+					knownY = plotlyY;
 					
 					console.log('plotlyX:', plotlyX);
 					console.log('plotlyY:', plotlyY);
@@ -615,6 +638,7 @@ export async function producePlotlyBarFigure(targetFigureElement, interactive_ar
 
 					plotlyX = Object.keys(groupMap);
 					plotlyY = Object.values(groupMap);
+					knownY = heightsWithData(groupMap, categories, values);
 
 					// allBarsPlotly.push({
 					//     x: plotlyX,
@@ -644,6 +668,7 @@ export async function producePlotlyBarFigure(targetFigureElement, interactive_ar
 					plotlyX = Object.keys(groupMap);
 					////console.log(plotlyX);
 					plotlyY = Object.values(groupMap);
+					knownY = heightsWithData(groupMap, categories, values);
 					////console.log(plotlyY);
 
 
@@ -661,108 +686,42 @@ export async function producePlotlyBarFigure(targetFigureElement, interactive_ar
 					// });
 				}
 				
-				//Percentiles and Mean lines
-				const showPercentiles = figureArguments[targetBarColumn + 'Percentiles'];
-				const showMean = figureArguments[targetBarColumn + 'Mean'];
-				const showMean_ValuesOpt = figureArguments[targetBarColumn + 'MeanField'];
-				if (showPercentiles === 'on' || showMean === 'on') {
+				// Level lines over the whole chart. If categories are stacked, each column is a single bar, which has none.
+				if (plotlyX) {
+					const barTitle = figureArguments[targetBarColumn + 'Title'];
+					const paleColor = figureArguments[targetBarColumn + 'Color'] + '60';
+					const acrossX = referenceLineX(plotlyX, categoryType);
 
-					//Calculate Percentiles (Auto Calculated) based on dataset Y-axis values
-					//Do we want to be able to set high and low bounds per point here? (That wouldn't make sense to me)
-					const p10 = computePercentile(plotlyY, 10);
-					const p90 = computePercentile(plotlyY, 90);
-					const filteredX = plotlyX.filter(item => item !== "");
-					const xMinPercentile = Math.min(...filteredX);
-					const xMaxPercentile = Math.max(...filteredX);
-					if (showPercentiles === 'on') {
-						allBarsPlotly.push({
-							x: [xMinPercentile, xMaxPercentile],
-							y: [p10, p10],
-							mode: 'lines',
-							line: { dash: 'dot', color: figureArguments[targetBarColumn + 'Color'] + '60'},
-							name: `${figureArguments[targetBarColumn + 'Title']} 10th Percentile (Bottom)`,
-							type: 'scatter',
-							visible: true,
-							showlegend: false
-						});
-						allBarsPlotly.push({
-							x: [xMinPercentile, xMaxPercentile],
-							y: [p90, p90],
-							mode: 'lines',
-							line: { dash: 'dot', color: figureArguments[targetBarColumn + 'Color'] + '60'},
-							name: `${figureArguments[targetBarColumn + 'Title']} 10th & 90th Percentile`,
-							type: 'scatter',
-							visible: true,
-							showlegend: showLegendBool
-						});
+					if (figureArguments[targetBarColumn + 'Percentiles'] === 'on') {
+						const line = { dash: 'dot', color: paleColor };
+						allBarsPlotly.push(
+							...levelLine(acrossX, computePercentile(knownY, 10), { line, name: `${barTitle} 10th Percentile (Bottom)`, showlegend: false }),
+							...levelLine(acrossX, computePercentile(knownY, 90), { line, name: `${barTitle} 10th & 90th Percentile`, showlegend: showLegendBool })
+						);
 					}
 
-					// Calculate mean
-
-					//Calculate mean (Auto Calculated) based on dataset Y-axis values
-					if (showMean_ValuesOpt === 'auto' && showMean === 'on') {
-						// const mean = plotlyY.reduce((a, b) => a + b, 0) / plotlyY.length;
-						let plotlyYSafeArray = plotlyY.map(value => value === "NA" ? 0 : value);
-						let plotlyYSafeArrayLength = plotlyY.filter(value => value !== null && value !== "NA").length;
-						const mean = plotlyYSafeArray.reduce((a, b) => a + b, 0) / plotlyYSafeArrayLength;
-						const filteredX = plotlyX.filter(item => item !== "");
-						
-						let xMin;
-						let xMax;
-						xMin = Math.min(...filteredX);
-						xMax = Math.max(...filteredX);
-						if (isNaN(xMin) || isNaN(xMax)) {
-							xMin = new Date(filteredX[0]);
-							xMax = new Date(filteredX[filteredX.length - 1]);
-						}
-
-						allBarsPlotly.push({
-							x: [xMin, xMax],
-							y: [mean, mean],
-							mode: 'lines',
-							line: { dash: 'solid', color: figureArguments[targetBarColumn + 'Color'] + '60'},
-							name: `${figureArguments[targetBarColumn + 'Title']} Mean`,
-							type: 'scatter',
-							visible: true,
-							showlegend: showLegendBool
-						});
-					}
-					//Get mean from the spreadsheet (values imported from spreadsheet per point in dataset)
-					if (showMean_ValuesOpt != 'auto' && showMean === 'on') {
-						const ExistingMeanValue = dataToBePlotted[showMean_ValuesOpt].filter(item => item !== "");
-						const mean = ExistingMeanValue.reduce((a, b) => a + b, 0) / ExistingMeanValue.length;
-						const filteredX = plotlyX.filter(item => item !== "");
-						
-						let xMin;
-						let xMax;
-						xMin = Math.min(...filteredX);
-						xMax = Math.max(...filteredX);
-						if (isNaN(xMin) || isNaN(xMax)) {
-							xMin = new Date(filteredX[0]);
-							xMax = new Date(filteredX[filteredX.length - 1]);
-						}
-						
-						allBarsPlotly.push({
-							x: [xMin, xMax],
-							y: [mean, mean],
-							mode: 'lines',
-							line: { dash: 'solid', color: figureArguments[targetBarColumn + 'Color'] + '60'},
-							name: `${figureArguments[targetBarColumn + 'Title']} Mean`,
-							type: 'scatter',
-							visible: true,
-							showlegend: showLegendBool
-						});
+					// The mean of the data, or of a column.
+					if (figureArguments[targetBarColumn + 'Mean'] === 'on') {
+						const meanColumn = figureArguments[targetBarColumn + 'MeanField'];
+						allBarsPlotly.push(
+							...levelLine(acrossX, computeMean(meanColumn === 'auto' ? knownY : dataToBePlotted[meanColumn]), {
+								line: { dash: 'solid', color: paleColor },
+								name: `${barTitle} Mean`,
+								showlegend: showLegendBool,
+							})
+						);
 					}
 				}
+
 				// Error values are distances above and below each data point.
 				const showError = figureArguments[targetBarColumn + 'ErrorBars'];
 				const asymmetricError = figureArguments[targetBarColumn + 'ErrorBarsType'] === 'asymmetric';
 				let error_y;
-				if (showError === 'on') {
+				if (showError === 'on' && plotlyY) {
 					const readErrorValues = (field) => {
 						const column = figureArguments[targetBarColumn + field] || 'auto';
 						if (column === 'auto') {
-							return new Array(plotlyY.length).fill(computeStandardDeviation(plotlyY));
+							return new Array(plotlyY.length).fill(computeStandardDeviation(knownY));
 						}
 						return (dataToBePlotted[column] || []).map(val => parseFloat(val));
 					};
