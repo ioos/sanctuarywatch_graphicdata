@@ -3201,6 +3201,11 @@ Search.appendIndex(
             "summary": "Utility\u0020functions\u0020used\u0020across\u0020the\u0020plugin",
             "url": "classes/Graphic-Data-Utility.html"
         },                {
+            "fqsen": "\\Graphic_Data_Utility\u003A\u003Aget_last_editor_name\u0028\u0029",
+            "name": "get_last_editor_name",
+            "summary": "The\u0020name\u0020of\u0020whoever\u0020last\u0020saved\u0020a\u0020post,\u0020or\u0020of\u0020its\u0020author\u0020if\u0020nobody\u0020has\u0020saved\u0020it\u0020in\u0020the\u0020edit\u0020screen.",
+            "url": "classes/Graphic-Data-Utility.html#method_get_last_editor_name"
+        },                {
             "fqsen": "\\Graphic_Data_Utility\u003A\u003Astring_truncate\u0028\u0029",
             "name": "string_truncate",
             "summary": "Shorten\u0020string\u0020without\u0020cutting\u0020words\u0020midword.",
