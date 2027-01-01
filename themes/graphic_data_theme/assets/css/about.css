@@ -54,6 +54,11 @@
 
 @media (max-width: 768px) {
 
+	/* The title and text above the boxes, in line with them. */
+	.main-container:not(.about-container) {
+		padding: 1rem 1rem 0;
+	}
+
 	.about-container {
 		grid-template-columns: 1fr;
 		padding: 1rem;

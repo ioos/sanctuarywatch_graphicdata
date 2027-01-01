@@ -4,7 +4,7 @@ Tags: data visualization, charts, maps, infographic, svg
 Requires at least: 6.8
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.12.0
+Stable tag: 1.13.0
 License: MIT
 License URI: https://opensource.org/license/mit
 
@@ -107,7 +107,7 @@ Figures can load more from other websites, such as external images and whatever 
 
 These are the latest releases. All [release notes](https://github.com/ioos/sanctuarywatch_graphicdata/releases) are on GitHub.
 
-= Next release =
+= 1.13.0 =
 * Update the plugin and the theme together. Then rebuild the figures' own pages once in Content Transfer, under "Standalone figure HTML", so that they get these changes too.
 * Public pages work with a keyboard and a screen reader, also on phones, and faint text is easier to read.
 * Restored content is visible to visitors again, if it was before it went to the Trash. What was restored earlier has to be published once more.
@@ -124,6 +124,7 @@ These are the latest releases. All [release notes](https://github.com/ioos/sanct
 * Deleting the plugin with its data also deletes the Instance Types, the Trash and all settings of the plugin.
 * The older Plotly map is gone. A figure that still has this type asks for another one in its edit form; use "Map" for maps.
 * Tutorial: the Code Block figure draws a planet with code of its own, instead of showing one from CodePen. To get it, remove the tutorial content and install it again.
+* Lists of content always say who saved it last, and on phones the text of the About page has a margin (theme).
 * Many smaller corrections in the edit forms and in the HTML of pages.
 
 = 1.12.0 =
@@ -151,6 +152,9 @@ These are the latest releases. All [release notes](https://github.com/ioos/sanct
 * New look for figures and modals, on computers and phones.
 
 == Upgrade Notice ==
+
+= 1.13.0 =
+Fixes many bugs, and makes public pages easier to use with a keyboard or a screen reader. Update the plugin and the theme together, then rebuild all figures once in Content Transfer.
 
 = 1.12.0 =
 Fixes a security problem in the figures' own pages. After updating, rebuild all figures once in Content Transfer.

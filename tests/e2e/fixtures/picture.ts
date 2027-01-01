@@ -61,5 +61,12 @@ export async function picture(page: Page, name: string, { window = false } = {})
             }
         });
     }
+    // Filling in a field scrolls to it. WordPress's menu stays in the window, and would lie across the middle of the picture.
+    if (!window) {
+        await page.evaluate(() => {
+            (document.activeElement as HTMLElement | null)?.blur();
+            scrollTo({ top: 0, behavior: 'instant' });
+        });
+    }
     await expect(page).toHaveScreenshot(`${name}.png`, { fullPage: !window });
 }

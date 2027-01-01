@@ -20,7 +20,7 @@ Every end-to-end test of the plugin and theme, by subject, and when each one run
 
 [Playwright](https://playwright.dev/) is a tool that uses a browser the way a person does: it opens pages, clicks, types and looks at the result. Here it does that on a real WordPress site with the plugin, the theme and the tutorial content. In every test, a JavaScript error, a failed request or a PHP error on a page counts as a failure too.
 
-At the end of December 2026 there are 616 tests in 70 files, in [`tests/e2e/specs/`](https://github.com/ioos/sanctuarywatch_graphicdata/tree/main/tests/e2e/specs). Another 51, in [`tests/e2e/pictures/`](https://github.com/ioos/sanctuarywatch_graphicdata/tree/main/tests/e2e/pictures), compare [how the screens look](#pictures).
+At the end of December 2026 there are 618 tests in 70 files, in [`tests/e2e/specs/`](https://github.com/ioos/sanctuarywatch_graphicdata/tree/main/tests/e2e/specs). Another 51, in [`tests/e2e/pictures/`](https://github.com/ioos/sanctuarywatch_graphicdata/tree/main/tests/e2e/pictures), compare [how the screens look](#pictures).
 
 ## When they run
 
@@ -34,7 +34,7 @@ At the end of December 2026 there are 616 tests in 70 files, in [`tests/e2e/spec
 | **[How the screens look](#pictures)** | In a job of their own: PHP 8.3 with WordPress 6.8, in Chrome | The same |
 | **Tests marked "At night"** | One piece of tutorial content of each kind | All of it: every figure, modal and edit screen |
 
-By day that makes 906 tests, as the 145 of the public site run three times, and 62 comparisons of pictures. At night it is about 3,200.
+By day that makes 910 tests, as the 146 of the public site run three times, and 62 comparisons of pictures. At night it is about 3,200.
 
 Starting the workflow by hand runs the nightly version.
 
@@ -42,8 +42,8 @@ Starting the workflow by hand runs the nightly version.
 
 | Subject | Tests, December 2026 | What the night adds |
 |:--|--:|:--|
-| [The public site](#public) | 145 | With more versions of PHP and WordPress; in Safari's engine and Firefox, on a touchscreen computer and as a current iPad; figures and modals with the real internet too |
-| [Edit forms and settings](#forms) | 198 | With more versions of PHP and WordPress |
+| [The public site](#public) | 146 | With more versions of PHP and WordPress; in Safari's engine and Firefox, on a touchscreen computer and as a current iPad; figures and modals with the real internet too |
+| [Edit forms and settings](#forms) | 199 | With more versions of PHP and WordPress |
 | [Making and changing figures](#figures) | 59 | With more versions of PHP and WordPress; every modal and figure |
 | [Blocks in the editor](#blocks) | 19 | With more versions of PHP and WordPress |
 | [Permissions and safety](#access) | 72 | With more versions of PHP and WordPress |
@@ -59,6 +59,98 @@ The names below are those in the code, so you can search this page for a test th
 
 {: .note }
 Some tests are for bugs that are known, but not fixed yet. They describe how it should work, and are *expected* to fail. In the code they have a line `test.fail(true, 'B12: …')`, and the numbers are explained in the [test plan](https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/tests/e2e/TEST-PLAN.md), section 2.2. So a test on this page doesn't prove that something works today.
+
+## When you change Graphic Data on purpose
+{: #changing }
+
+The tests describe how Graphic Data works and looks today. So a change that you make on purpose can turn them red, although nothing is broken. Then the tests have to change with it, in the same pull request.
+
+| You change | What can fail | What to update |
+|:--|:--|:--|
+| [How something works](#changing-the-functionality) | The tests of that part, and `specs/inventory` if something is new or gone | The tests, and their list on this page |
+| [How something looks](#changing-the-look) | The job **Pictures** | The approved pictures |
+| [The tutorial content](#changing-the-tutorial) | Tests that count or use what you changed, and **Pictures** | The totals, those tests, and the approved pictures |
+
+Often it is more than one: a new field in a form also changes how the form looks.
+
+**For all three:**
+
+- Work on a branch with a pull request. Everything runs there too, so `main` stays green until the change and its tests are merged together. You can also push to `main`, with the same steps, but then `main` is red in the meantime.
+- **Before you change a test, make sure that it fails because of your change.** If it is about something you didn't mean to touch, it may have found a mistake: then correct the code, not the test.
+- Run commands that start with `npx playwright` or `npm run test:pictures` in `tests/e2e/`, after you [set it up]({{ '/developers/github-actions/' | relative_url }}#on-your-own-computer). Don't edit the plugin, the theme or the tests while they run.
+
+### A change in functionality
+{: #changing-the-functionality }
+
+1. Find the tests of the part you are going to change: search this page for a word such as "slider", or look under its subject. The name of the file is above each list.
+2. Run them before you change anything, so that you know they pass. For example:
+
+   ```bash
+   npx playwright test specs/forms/scene.spec.ts --project=desktop
+   ```
+
+   For the public site, leave out `--project=desktop`, to test it as a phone and a tablet too.
+3. Make the change. If it is in code that the blocks or the figures' own pages use, build those again with the `build:…` scripts in `plugins/graphic_data_plugin/`.
+4. Change the tests to match:
+   - **It works differently:** correct what the test expects. Change its name too, if that no longer fits.
+   - **It is new:** write a test for it. `specs/inventory` fails until each new form field, setting, block, figure type, admin page or server action is listed with its test. The message says what is missing.
+   - **It is gone:** delete its tests, and its line in `specs/inventory/coverage-map.json` or `fixtures/action-list.ts`.
+   - **It is a corrected bug:** write a test that fails without the correction.
+5. If you added, renamed or removed a test, change the lists on this page too. Otherwise this fails:
+
+   ```bash
+   npx playwright test specs/inventory --project=desktop
+   ```
+
+6. Run the tests from step 2 again, then push. GitHub runs all the others.
+
+The [README of the tests](https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/tests/e2e/README.md#writing-new-tests) explains how to write a test.
+
+### A change in the look and feel
+{: #changing-the-look }
+
+The tests of the pictures stay as they are. Only the approved pictures have to be replaced:
+
+1. Before you commit, compare the screens on your own computer:
+
+   ```bash
+   npm run test:pictures
+   ```
+
+   Check that only the screens you meant to change are in [the report]({{ '/developers/github-actions/' | relative_url }}#pictures-on-your-own-computer). A color or font that is used in many places changes many of them.
+2. Push your branch and open a pull request. **Pictures** turns red there, as GitHub still compares with the old look.
+3. [Approve the new pictures]({{ '/developers/github-actions/' | relative_url }}#approve-pictures): download them from that run, look at them, and copy them into the repository. Only those that GitHub made will do.
+4. Commit and push them to the same branch. The next run should be green.
+
+Other tests seldom notice a new look. Some do, for example if text gets too faint to read, or a page no longer fits a phone. Those are mistakes to correct.
+
+If you add, rename or remove a screen, the tests do change: see [Pictures](https://github.com/ioos/sanctuarywatch_graphicdata/blob/main/tests/e2e/README.md#pictures) in the README of the tests.
+
+### A change in the tutorial content
+{: #changing-the-tutorial }
+
+The tests run on a site with the tutorial content. Your computer keeps a copy of it, **which updates itself:** after a change to `example_files/`, `includes/admin-tutorial-content.php` or the code of figures, the next run first builds a new one, which takes about 5 minutes. GitHub builds its own each time.
+
+1. Make the change. Tests find content by its number, the `tutorial_id` in `admin-tutorial-content.php`, and not by its title. So you can change titles and texts, but keep the numbers, and give new content a number of its own.
+2. **If you added or removed something,** correct the totals in `specs/lifecycle/tutorial.spec.ts`, and for scenes and pages also in `specs/frontend/crawl.spec.ts`.
+3. **If you removed something, or changed its type,** tests that use it will fail. Let them use other content of the same kind. If there is none left, the test has to make its own.
+4. Run a short test first, which also builds the new site, and then the two files with the totals:
+
+   ```bash
+   npx playwright test specs/smoke --project=desktop
+   npx playwright test specs/lifecycle/tutorial.spec.ts specs/frontend/crawl.spec.ts --project=desktop
+   ```
+
+5. Push your branch and open a pull request. Any test can use the tutorial content, so wait for the whole run there before you merge.
+6. If **Pictures** is red, [approve the new pictures](#changing-the-look).
+
+Other code of the plugin can also affect what the tutorial saves, such as a new default of a field. Your computer doesn't notice that, so build the site anew once:
+
+```bash
+GD_FRESH=1 npx playwright test specs/smoke --project=desktop
+```
+
+Sites that already have the tutorial content, such as your own, keep the old one. To get the new one, remove it under **Graphic Data → Settings → Tutorial** and install it again.
 
 ## The public site
 {: #public }
@@ -79,6 +171,7 @@ What a visitor who isn't signed in sees and does, on each kind of device. Folder
 - search finds text in captions, and can be limited to an instance
 - the footer has the columns of the instance and of the site
 - the About page shows its boxes
+- the text of the About page has a margin on both sides (B91)
 - WordPress pages belong to their instance
 - an address that does not exist gives a 404
 
@@ -425,6 +518,7 @@ The five forms have the same tests. "Refused" means that the form isn't saved an
   - lists of scenes and icons leave out those of others with a similar ID (B82)
   - lists in the forms of modals and figures are for what was chosen last (B83)
   - filters are for what was chosen last (B84)
+  - Status says who saved a post last, also without a first and last name (B92)
   - there is no way to change or delete content of several posts at once
 
 ### From the form to the public site

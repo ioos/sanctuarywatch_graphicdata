@@ -119,7 +119,7 @@ There is nothing to approve here. Running `pictures.config.ts` by itself is refu
 
 ### Approving pictures
 
-When the job "Pictures" is red and the screens look as they should, [approve the new ones](../../docs/developers/github-actions.md#pictures): download `new-pictures` from the page of the run, look at them, and then, from the repo root:
+When the job "Pictures" is red and the screens look as they should, [approve the new ones](../../docs/developers/github-actions.md#pictures): delete any older `new-pictures` from your Downloads folder, download `new-pictures` from the page of the run, look at them, and then, from the repo root:
 
 ```bash
 cp -R ~/Downloads/new-pictures/. tests/e2e/pictures/approved/
@@ -242,6 +242,8 @@ There are none at the moment. A test for a bug that isn't fixed yet is written f
 2. Make the change. If it is in a script that the blocks or the figures' own pages use, rebuild those (`npm run build:insert-figure` and so on, in the plugin's folder).
 3. Run the tests again. If one fails, either the change broke something, or the test describes the old behavior: then correct the test in the same commit.
 4. GitHub runs everything after your push.
+
+[When you change Graphic Data on purpose](../../docs/developers/playwright-tests.md#changing) in the documentation has the whole procedure, also for a new look and for changes to the tutorial content.
 
 ## Troubleshooting
 

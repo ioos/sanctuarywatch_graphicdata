@@ -69,7 +69,7 @@ class Graphic_Data_Tutorial_Content {
 		$term_slug = [ 'tutorial-instance-example-1', 'tutorial-instance-example-2' ];
 		$term_description = [
 			'Welcome, Space Captain! The highest level of organization in Graphic Data is the "Instance Type". Right here is an example (First Instance Type). ' .
-			'Instance Types contain Instances. With Graphic Data, you must have at least one Instance Type and each Type must contains one or more Instances. This particular Instance Type contains two Instances. You can check out your Instances and Instance Types in the WordPress admin dashboard (they are options in the left panel).',
+			'Instance Types contain Instances. With Graphic Data, you must have at least one Instance Type and each Type must contain one or more Instances. This particular Instance Type contains two Instances. You can check out your Instances and Instance Types in the WordPress admin dashboard (they are options in the left panel).',
 			'This is a second example Instance Type and it contains one Instance.',
 		];
 		$instance_navbar_name = [ 'Example 1', 'Example 2' ];
@@ -204,7 +204,7 @@ class Graphic_Data_Tutorial_Content {
 		$graphic_data_settings = array(
 			'intro_text' => 'Welcome to Graphic Data, a WordPress plugin and theme that connects graphic design with data display. Here, you will find examples of what Graphic Data can do as well as instructions on how to use Graphic Data.',
 			'sitewide_footer_title' => 'Sitewide Footer Title',
-			'site_footer' => 'This is a column that exists across all pages on the site, called the sitewide footer. It is an optional and you can edit it on the Graphic Data Settings page.',
+			'site_footer' => 'This is a column that exists across all pages on the site, called the sitewide footer. It is optional and you can edit it on the Graphic Data Settings page.',
 			'front_page_code_block' => '
 			<style>
 				@import url("https://fonts.googleapis.com/css?family=Lato:300,400,700");
@@ -463,7 +463,7 @@ class Graphic_Data_Tutorial_Content {
 	public function create_graphic_data_settings_content( $options ) {
 		$options['intro_text'] = 'Welcome to Graphic Data, a WordPress plugin and theme that connects graphic design with data display. Here, you will find examples of what Graphic Data can do as well as instructions on how to use Graphic Data.';
 		$options['sitewide_footer_title'] = 'Sitewide Footer Title';
-		$options['site_footer'] = 'This is a column that exists across all pages on the site, called the sitewide footer. It is an optional and you can edit it on the Graphic Data Settings page.';
+		$options['site_footer'] = 'This is a column that exists across all pages on the site, called the sitewide footer. It is optional and you can edit it on the Graphic Data Settings page.';
 		$options['front_page_code_block'] = '
 			<style>
 				@import url("https://fonts.googleapis.com/css?family=Lato:300,400,700");
@@ -1398,7 +1398,7 @@ class Graphic_Data_Tutorial_Content {
 			$repeat_array['modal_icon_order'] = [ 1, 1, 1, 1, 1, 1, 1 ];
 			$repeat_array['icon_function'] = [ 'Modal', 'Modal', 'Modal', 'Modal', 'Modal', 'External URL', 'Page' ];
 			$repeat_array['modal_tagline'] = [
-				'Within the iron fist of the Graphic Data organizational structure, Scenes contain multiple Modals. A modal defines what happens when you click on an icon in the scene. One option is for a modal window, which is this pop out box that has opened on the screen. This particular box is the Image Modal, which is here to show you - with humbleness and grace - various ways you can display images. You\'ll also notice that this particular window contains mutiple tabs. To see how this modal is put together, click the Edit Modal link that is above and to the right.',
+				'Within the iron fist of the Graphic Data organizational structure, Scenes contain multiple Modals. A modal defines what happens when you click on an icon in the scene. One option is for a modal window, which is this pop out box that has opened on the screen. This particular box is the Image Modal, which is here to show you - with humbleness and grace - various ways you can display images. You\'ll also notice that this particular window contains multiple tabs. To see how this modal is put together, click the Edit Modal link that is above and to the right.',
 				'If you remember one thing about the mind-bending vastness of Graphic Data (and also space), remember this: Scenes contain multiple Modals. Modals define what happens with clickable icons. In this case, we\'re highlighting Graphic Data\'s ability to show videos. This particular implementation of the video is just a special case of the Code Block, another modal option in this scene.  To see how this modal is put together, click the Edit Modal link that is above and to the right.',
 				'Despite all of our technological progress, there are no bars in space (that we know of, anyway). It is for this reason (and solely for this reason) that we have included the ability to show interactive bar charts within Graphic Data. There are only a billion different options we have available for the bar charts, so the three tabs below are just examples - though they are mighty examples, showing off stacked bars, stacked categories, error bars and more. To see how this modal is put together, click the Edit Modal link that is above and to the right.',
 				'If I have said it once, I have said it a thousand times - Scenes contain Modals. Modals can do all kind of things: open a new web page, open a new scene, open a new line of credit, etc. (we\'re still working on the last one). This particular modal opens a window that shows a handy-dandy interactive line chart. Graphic Data has a lot of options available for line charts, and the three tabs below show off a few of them: lines by the dozen, markers and spread, and an evaluation period with its own status and trends. See below for more information, but only if you dare! To see how this modal is put together, click the Edit Modal link that is above and to the right.',

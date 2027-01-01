@@ -362,6 +362,27 @@ test.describe('list screens', () => {
         }
     });
 
+    // As an editor: the lists remember the filters that other tests chose as the administrator.
+    test('Status says who saved a post last, also without a first and last name (B92)', async ({ editorPage: page, php, tutorial }) => {
+        const posts = [await tutorial('instance', 4), await tutorial('scene', 9), await tutorial('modal', 18), await tutorial('figure', 65)];
+        const ids = posts.map((post) => post.id).join(',');
+        const user: number = await php(`return wp_insert_user(array('user_login' => 'gd-saver', 'user_pass' => 'password', 'role' => 'editor', 'display_name' => 'The Saver'));`);
+        const author: string = await php(`foreach (array(${ids}) as $id) update_post_meta($id, '_edit_last', ${user}); return get_userdata(get_post_field('post_author', ${posts[0].id}))->display_name;`);
+        const expectName = async (name: string) => {
+            for (const [i, type] of ['instance', 'scene', 'modal', 'figure'].entries()) {
+                await page.goto(`/wp-admin/edit.php?post_type=${type}&s=${posts[i].id}`);
+                await expect.soft(page.locator(`#post-${posts[i].id} td.column-status`), type).toHaveText(new RegExp(` by ${name}$`));
+            }
+        };
+        await expectName('The Saver');
+        await php(`wp_update_user(array('ID' => ${user}, 'first_name' => 'Ada', 'last_name' => 'Lovelace')); return null;`);
+        await expectName('Ada Lovelace');
+        // Someone who is gone: the author instead.
+        await php(`require_once ABSPATH . 'wp-admin/includes/user.php'; wp_delete_user(${user}); return null;`);
+        await expectName(author);
+        await php(`foreach (array(${ids}) as $id) delete_post_meta($id, '_edit_last'); return null;`);
+    });
+
     test('there is no way to change or delete content of several posts at once', async ({ adminPage: page }) => {
         for (const type of Object.keys(TYPES)) {
             await page.goto(`/wp-admin/edit.php?post_type=${type}`);

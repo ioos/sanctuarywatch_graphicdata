@@ -873,23 +873,7 @@ class Graphic_Data_Admin {
 				// Get the most recent revision.
 
 				$last_modified_time = get_post_modified_time( 'F j, Y @ g:i A', false, $post->ID );
-				$last_modified_user = get_userdata( $last_modified_user_id );
-				$last_modified_first_name = $last_modified_user->first_name;
-				$last_modified_last_name = $last_modified_user->last_name;
-
-				// Use first name + last name if both are available.
-				if ( ! empty( $last_modified_first_name ) && ! empty( $last_modified_last_name ) ) {
-					$last_modified_by = $last_modified_first_name . ' ' . $last_modified_last_name;
-				} elseif ( ! empty( $last_modified_first_name ) ) {
-					// Use just first name if only first name is available.
-					$last_modified_by = $last_modified_first_name;
-				} elseif ( ! empty( $last_modified_last_name ) ) {
-					// Use just last name if only last name is available.
-					$last_modified_by = $last_modified_last_name;
-				} else {
-					// Fall back to display name if no first/last name.
-					$last_modified_by = $last_modified_user->display_name;
-				}
+				$last_modified_by = ( new Graphic_Data_Utility() )->get_last_editor_name( $post->ID );
 			}
 
 			?>

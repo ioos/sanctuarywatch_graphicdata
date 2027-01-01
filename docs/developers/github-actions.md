@@ -81,8 +81,9 @@ It is strict: about 100 pixels may differ, which is less than the smallest butto
 - **The screen looks as it should now:** approve the new picture, as follows.
 
 **To approve new pictures:**
+{: #approve-pictures }
 
-1. At the bottom of the run's page, under "Artifacts", download `new-pictures`. It only has the pictures that differ, or that are of a new screen.
+1. Delete any older `new-pictures` from your Downloads folder, so that you don't copy outdated pictures. Then download `new-pictures` at the bottom of the run's page, under "Artifacts". It only has the pictures that differ, or that are of a new screen.
 2. Look at every one of them: from now on, this is how the screen has to look.
 3. Copy them over the old ones, from the root of the repository. Don't drag the folders there in the Finder of a Mac: "Replace" would delete all other pictures.
 
@@ -103,6 +104,8 @@ It is strict: about 100 pixels may differ, which is less than the smallest butto
 
 If nearly every picture differs at once and you didn't change much, the fonts or the browser on GitHub's computers have probably changed, for example with an update of Playwright. Check a few, then approve them all.
 
+To keep `main` from turning red when you change a screen on purpose, see [A change in the look and feel]({{ '/developers/playwright-tests/' | relative_url }}#changing-the-look).
+
 ### Slow and skipped tests
 
 At the bottom of a run's page, each Playwright job has a summary, "Slow and skipped tests". It names the slow files and the skipped tests, with the reason why that is fine. Many tests are skipped on purpose, because they are about something that a device doesn't have, such as a keyboard on a phone.
@@ -117,7 +120,7 @@ The list is `tests/e2e/fixtures/known-slow-and-skipped.ts`. The README of the te
 
 ### If it fails
 
-1. Open the run and the job with the red cross. The summary names each test that failed, with the error.
+1. Open the run and the job with the red cross. The summary names each test that failed, with the error. If it failed because you changed something on purpose, see [When you change Graphic Data on purpose]({{ '/developers/playwright-tests/' | relative_url }}#changing).
 2. For the Playwright jobs, download the report at the bottom of the run's page. Its name starts with `playwright-report-` and ends with the job it belongs to, such as `playwright-report-php8.3-wp6.8-part1`. It has screenshots, videos and a step-by-step recording of each failure, and is kept for 14 days.
 3. If **Pictures** failed, see [Pictures of the screens](#pictures). If **Block builds are up to date** failed, run the `build:insert-…` scripts in `plugins/graphic_data_plugin/` and commit the result.
 4. Run the test that failed [on your own computer](#on-your-own-computer), correct the cause, and run it again.

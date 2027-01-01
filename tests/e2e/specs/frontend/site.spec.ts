@@ -151,6 +151,17 @@ test('the About page shows its boxes', async ({ visitorPage: page }) => {
 	}
 });
 
+test('the text of the About page has a margin on both sides (B91)', async ({ visitorPage: page }) => {
+	await page.goto('/about/');
+	const width = await page.evaluate(() => document.documentElement.clientWidth);
+	const content = page.locator('#entire_thing');
+	for (const text of [content.getByRole('heading', { name: 'About Graphic Data' }), content.locator('.tagline-content > p').first(), content.locator('.tagline-content > details')]) {
+		const box = (await text.boundingBox())!;
+		expect.soft(box.x, 'left').toBeGreaterThanOrEqual(12);
+		expect.soft(width - box.x - box.width, 'right').toBeGreaterThanOrEqual(12);
+	}
+});
+
 test('WordPress pages belong to their instance', async ({ visitorPage: page }) => {
 	for (const number of [1, 2, 3]) {
 		await page.goto(`/example-instance-${number}/example-page-${number}/`);

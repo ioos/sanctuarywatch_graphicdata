@@ -10,6 +10,25 @@
 class Graphic_Data_Utility {
 
 	/**
+	 * The name of whoever last saved a post, or of its author if nobody has saved it in the edit screen.
+	 *
+	 * @param int $post_id The ID of the post.
+	 * @return string First and last name, or the display name of a user without them. "Unknown" if the user is gone.
+	 */
+	public function get_last_editor_name( $post_id ): string {
+		$editor_id = get_post_meta( $post_id, '_edit_last', true );
+		$user = is_numeric( $editor_id ) ? get_userdata( (int) $editor_id ) : false;
+		if ( ! $user ) {
+			$user = get_userdata( (int) get_post_field( 'post_author', $post_id ) );
+		}
+		if ( ! $user ) {
+			return 'Unknown';
+		}
+		$name = trim( $user->first_name . ' ' . $user->last_name );
+		return '' === $name ? $user->display_name : $name;
+	}
+
+	/**
 	 * Shorten string without cutting words midword.
 	 *
 	 * @param string $string The string to be shortened.

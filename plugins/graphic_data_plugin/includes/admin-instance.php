@@ -181,7 +181,7 @@ class Graphic_Data_Instance {
 				'id'          => 'instance_tile',
 				'type'        => 'image',
 				'title'       => 'Tile image',
-				'description' => 'What is the instance image for the front page tile? The image must be 25% wider than it is tall. Our recommendation for the image is that it is 500 pixels wide and 400 pixels tall. The minumum width is 250 pixels and the maximum is 1000 pixels.',
+				'description' => 'What is the instance image for the front page tile? The image must be 25% wider than it is tall. Our recommendation for the image is that it is 500 pixels wide and 400 pixels tall. The minimum width is 250 pixels and the maximum is 1000 pixels.',
 				'sanitize'    => 'sanitize_url',
 			),
 			array(
@@ -467,9 +467,7 @@ class Graphic_Data_Instance {
 			$last_modified_time_str = wp_date( get_option( 'time_format' ), $last_modified_timestamp );
 			$last_modified_date_str = wp_date( get_option( 'date_format' ), $last_modified_timestamp );
 
-			$last_modified_user_id = get_post_field( 'post_author', $post_id );
-			$last_modified_user = get_userdata( $last_modified_user_id );
-			$last_modified_name = $last_modified_user->first_name . ' ' . $last_modified_user->last_name;
+			$last_modified_name = ( new Graphic_Data_Utility() )->get_last_editor_name( $post_id );
 
 			echo 'Last updated at ' . esc_html( $last_modified_time_str ) . ' on ' . esc_html( $last_modified_date_str ) . ' by ' . esc_html( $last_modified_name );
 		}
