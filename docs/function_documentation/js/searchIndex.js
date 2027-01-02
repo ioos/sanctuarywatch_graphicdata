@@ -4796,6 +4796,16 @@ Search.appendIndex(
             "summary": "Target\u0020only\u0020the\u0020main\u0020Page\u0020title,\u0020never\u0020navigation,\u0020scenes,\u0020or\u0020modal\u0020titles.",
             "url": "namespaces/default.html#function_graphic_data_enqueue_page_title_style"
         },                {
+            "fqsen": "\\graphic_data_print_site_paths\u0028\u0029",
+            "name": "graphic_data_print_site_paths",
+            "summary": "Tell\u0020scripts\u0020where\u0020the\u0020site\u0020is,\u0020as\u0020WordPress\u0020can\u0020be\u0020in\u0020a\u0020subfolder.",
+            "url": "namespaces/default.html#function_graphic_data_print_site_paths"
+        },                {
+            "fqsen": "\\graphic_data_unsupported_site_notices\u0028\u0029",
+            "name": "graphic_data_unsupported_site_notices",
+            "summary": "Tell\u0020administrators\u0020about\u0020settings\u0020of\u0020WordPress\u0020with\u0020which\u0020Graphic\u0020Data\u0020doesn\u0027t\u0020work.",
+            "url": "namespaces/default.html#function_graphic_data_unsupported_site_notices"
+        },                {
             "fqsen": "\\graphic_data_sitemap_post_types\u0028\u0029",
             "name": "graphic_data_sitemap_post_types",
             "summary": "Leave\u0020out\u0020content\u0020that\u0020has\u0020no\u0020page\u0020of\u0020its\u0020own.",
