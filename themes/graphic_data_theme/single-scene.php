@@ -143,7 +143,7 @@ $graphic_data_instance = get_post_meta( $graphic_data_post_id, 'scene_location',
 		  $graphic_data_scene_same_hover_color_sections  = get_post_meta( $graphic_data_post_id, 'scene_same_hover_color_sections', true );
 
 		  $graphic_data_utility = new Graphic_Data_Utility();
-		  $graphic_data_child_ids = $graphic_data_utility->get_modal_array( $graphic_data_svg_url );
+		  $graphic_data_child_ids = $graphic_data_utility->get_modal_array( $graphic_data_svg_url, (int) $graphic_data_post_id );
 
 		?>
 	  </div>
@@ -161,35 +161,20 @@ $graphic_data_instance = get_post_meta( $graphic_data_post_id, 'scene_location',
 // This is where all of the stuff related to make_title will be.
 global $wpdb;
 
-$graphic_data_results = $wpdb->get_results(
-	$wpdb->prepare(
-		"SELECT * FROM {$wpdb->postmeta} 
-		WHERE (meta_id = %d OR post_id = %d OR meta_key = %s OR meta_value = %s)
-		LIMIT 100",
-		$graphic_data_post_id,
-		$graphic_data_post_id,
-		strval( $graphic_data_post_id ),
-		strval( $graphic_data_post_id )
-	)
-);
-
-
+// The scene's own fields, as in the Insert Scene block.
+$graphic_data_scene_id  = (int) $graphic_data_post_id;
 $graphic_data_title_arr = [];
-foreach ( $graphic_data_results as $graphic_data_row ) {
-	// Check if the meta_value looks like a serialized string.
-	if ( is_serialized( $graphic_data_row->meta_value ) ) {
-		$graphic_data_nested_array = @unserialize( $graphic_data_row->meta_value ); // Use @ to suppress the notice.
-
-		if ( false !== $graphic_data_nested_array ) {
-			$graphic_data_title_arr[ $graphic_data_row->meta_key ] = $graphic_data_nested_array;
-		} else {
-			// Handle unserialization failure if needed.
-			$graphic_data_title_arr[ $graphic_data_row->meta_key ] = $graphic_data_row->meta_value; // Or some default value.
-		}
-	} else {
-		// Not serialized, use the raw value.
-		$graphic_data_title_arr[ $graphic_data_row->meta_key ] = $graphic_data_row->meta_value;
+foreach ( array_keys( (array) get_post_meta( $graphic_data_scene_id ) ) as $graphic_data_field ) {
+	$graphic_data_field = (string) $graphic_data_field;
+	if ( str_starts_with( $graphic_data_field, 'scene_' ) ) {
+		$graphic_data_title_arr[ $graphic_data_field ] = get_post_meta( $graphic_data_scene_id, $graphic_data_field, true );
 	}
+}
+
+// For Google Analytics: whether this is the overview scene of its instance.
+$graphic_data_overview = is_numeric( $graphic_data_instance ) ? get_post_meta( (int) $graphic_data_instance, 'instance_overview_scene', true ) : '';
+if ( is_numeric( $graphic_data_overview ) && (int) $graphic_data_overview === $graphic_data_scene_id ) {
+	$graphic_data_title_arr['instance_overview_scene'] = (string) $graphic_data_scene_id;
 }
 
 // This ties to scripts.js for the function handleIconVisibility(svgElement, visible_modals)?

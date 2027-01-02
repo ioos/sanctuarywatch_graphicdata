@@ -126,6 +126,9 @@ These are the latest releases. All [release notes](https://github.com/ioos/sanct
 * Administrators get a notice if the plugin or the theme is older than the other. Scenes can stay empty until both have the same version, so update them together.
 * Bar charts with unevenly spaced years or other numbers have round labels, such as 2900 and 2920, also in modals.
 * Figures' own pages get the new messages, and the same version of Plotly as the site, when they are rebuilt in Content Transfer.
+* A scene opens with far fewer database queries on a site with a lot of content. Update the theme too.
+* A scene with more than 100 modals and figures no longer shows a field of another scene, such as its tagline (theme).
+* Icons whose names end with a number open their modals, and are in the scene's list of contents (theme).
 * Existing charts keep the lines and labels they were saved with until they are redrawn. After updating, back up the database, go to Content Transfer, "Standalone figure HTML", tick "Also redraw line and bar charts from their settings", and rebuild every figure.
 
 = 1.13.0 =

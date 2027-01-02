@@ -6,7 +6,8 @@ name: Tests
 #   - e2e:    Playwright against WordPress Playground (tests/e2e/README.md)
 #   - pictures: the screens look like their approved pictures (tests/e2e/README.md, "Pictures")
 #   - nightly: at night only, the public pages in the engine of Safari, in Firefox
-#             and with a touchscreen, and figures and modals with the real internet
+#             and with a touchscreen, figures and modals with the real internet,
+#             a site in a subfolder, and a site with MySQL
 #
 # Pushes and pull requests test one PHP and WordPress version. The nightly run
 # also tests the oldest ones that docs/getting-started/installation.md promises,
@@ -315,6 +316,19 @@ jobs:
           - { name: real internet, id: internet, browser: '', live: '1', args: 'specs/frontend/modals.spec.ts specs/frontend/figures.spec.ts --project=desktop' }
           # WordPress in a folder of the domain, such as example.org/graphicdata.
           - { name: subfolder, id: subfolder, browser: '', live: '', folder: graphicdata, args: 'specs/frontend/scenes.spec.ts specs/frontend/modals.spec.ts specs/frontend/figures.spec.ts --project=desktop' }
+          # A MySQL server, as real sites have, rather than Playground's SQLite: what depends on our own
+          # queries, and what those cost on a site with thousands of posts.
+          - { name: MySQL, id: mysql, browser: '', live: '', mysql: 'mysql:8.4', args: 'specs/database specs/smoke specs/lifecycle specs/tools specs/content-transfer specs/crawl/admin specs/access/drafts specs/rest specs/forms/effects specs/figures/create specs/figures/life specs/frontend/scenes specs/frontend/modals specs/frontend/figures --project=desktop' }
+
+    # GitHub starts none if there is no image, so only for MySQL.
+    services:
+      mysql:
+        image: ${{ matrix.run.mysql }}
+        env:
+          MYSQL_ROOT_PASSWORD: password
+        ports:
+          - 3306:3306
+        options: --health-cmd="mysqladmin ping --host=127.0.0.1 --password=password" --health-interval=5s --health-timeout=5s --health-retries=20
 
     defaults:
       run:
@@ -324,6 +338,8 @@ jobs:
       GD_LIVE_NETWORK: ${{ matrix.run.live }}
       GD_TOUCH: ${{ matrix.run.touch }}
       GD_FOLDER: ${{ matrix.run.folder }}
+      GD_DB: ${{ matrix.run.mysql && 'mysql' || '' }}
+      GD_MYSQL: root:password@127.0.0.1:3306
 
     steps:
       - name: Checkout code

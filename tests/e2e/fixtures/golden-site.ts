@@ -7,6 +7,7 @@ import net from 'node:net';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { fileURLToPath } from 'node:url';
+import { dropDatabase, dropLeftovers, fillDatabase, MYSQL, newDatabase, saveDatabase, startMysql, useOwnDatabase } from './mysql';
 import { useSavedNetwork } from './network';
 import { extractVersion, extractWorkingTree, versionNumber } from './older-versions';
 import { folderPairs, replaceInValue } from './subfolder';
@@ -24,7 +25,8 @@ import { folderPairs, replaceInValue } from './subfolder';
  * Playground runs WordPress from a folder of ours (mount-before-install), so
  * a site is its folder: files, database (SQLite) and uploads. The plugin and
  * theme are not part of it. They are mounted from the working tree each time,
- * so changes to them always take effect.
+ * so changes to them always take effect. With GD_DB=mysql, the database is on a
+ * MySQL server instead (mysql.ts).
  *
  * Besides, there is a tutorial site for each older version that the tests in
  * specs/updates/ need. It has its own copies of that version's plugin and theme,
@@ -101,11 +103,15 @@ function goldenRoot(): string {
         }
     };
     GOLDEN_SOURCES.forEach(add);
-    return path.join(CACHE, 'golden', `php${PHP_VERSION}-wp${WP_VERSION}-${hash.digest('hex').slice(0, 16)}`);
+    return path.join(CACHE, 'golden', `${MYSQL ? 'mysql-' : ''}php${PHP_VERSION}-wp${WP_VERSION}-${hash.digest('hex').slice(0, 16)}`);
 }
 
-/** Build whichever golden sites are missing. Called once, by global setup. */
-export async function buildGoldenSites(): Promise<void> {
+/**
+ * Build whichever golden sites are missing. Called once, by global setup.
+ *
+ * @returns What to do after the run, if anything.
+ */
+export async function buildGoldenSites(): Promise<(() => Promise<void>) | undefined> {
     for (const dir of [PLUGIN, THEME]) {
         if (!fs.existsSync(dir)) throw new Error(`Not found: ${dir}`);
     }
@@ -120,11 +126,17 @@ export async function buildGoldenSites(): Promise<void> {
         .map((name) => path.join(golden, name))
         .sort((a, b) => fs.statSync(b).mtimeMs - fs.statSync(a).mtimeMs);
     for (const dir of others.slice(1)) fs.rmSync(dir, { recursive: true, force: true });
-    // Copies left by an interrupted run.
-    const sites = path.join(CACHE, 'sites');
-    for (const name of fs.existsSync(sites) ? fs.readdirSync(sites) : []) {
-        if (!isRunning(Number(name.split('-')[0]))) fs.rmSync(path.join(sites, name), { recursive: true, force: true });
+    // Copies left by an interrupted run, and the data of its MySQL server.
+    for (const folder of ['sites', 'mysql']) {
+        const copies = path.join(CACHE, folder);
+        for (const name of fs.existsSync(copies) ? fs.readdirSync(copies) : []) {
+            if (!isRunning(Number(name.split('-')[0]))) fs.rmSync(path.join(copies, name), { recursive: true, force: true });
+        }
     }
+
+    let stop: (() => Promise<void>) | undefined;
+    if (MYSQL && process.env.GD_MYSQL) await dropLeftovers(await getFreePort(), isRunning);
+    else if (MYSQL) stop = await startMysql(path.join(CACHE, 'mysql', String(process.pid)), await getFreePort());
 
     // One at a time: the first downloads WordPress if this computer doesn't have
     // it yet, and Playground crashes when two sites download it at once.
@@ -136,6 +148,7 @@ export async function buildGoldenSites(): Promise<void> {
         console.log(`Built the ${kind} test site in ${Math.round((Date.now() - started) / 1000)} s.`);
     }
     fs.utimesSync(root, new Date(), new Date());
+    return stop;
 }
 
 async function buildGoldenSite(kind: SiteKind, dir: string, source = WORKING_TREE): Promise<void> {
@@ -154,6 +167,7 @@ async function buildGoldenSite(kind: SiteKind, dir: string, source = WORKING_TRE
     }
 
     const port = await getFreePort();
+    if (MYSQL) await newDatabase(wordpress, port);
     const site = await serve(wordpress, port, { wp: WP_VERSION, blueprint }, source);
     try {
         const response = await fetch(`${site.serverUrl}/?graphic_data_test_status=1`, { redirect: 'manual' });
@@ -166,6 +180,7 @@ async function buildGoldenSite(kind: SiteKind, dir: string, source = WORKING_TRE
         if (kind === 'tutorial' && inBrowser) await buildTutorialFigures(site.serverUrl);
         const errors = site.takePhpErrors();
         if (errors.length && source === WORKING_TREE) throw new Error(`PHP errors while building the ${kind} test site:\n${errors.join('\n')}`);
+        if (MYSQL) await saveDatabase(site.playground, wordpress, port, path.join(dir, 'database.json'));
     } finally {
         await site.close();
     }
@@ -254,7 +269,7 @@ export async function startSiteOfVersion(version: string): Promise<PlaygroundSit
 async function olderGoldenSite(version: string): Promise<string> {
     const hash = createHash('sha256').update(String(BUILD));
     for (const file of ['blueprints/blueprint.test.json', 'node_modules/@wp-playground/cli/package.json']) hash.update(fs.readFileSync(path.join(E2E_ROOT, file)));
-    const dir = path.join(CACHE, 'older', `${version}-php${PHP_VERSION}-wp${WP_VERSION}-${hash.digest('hex').slice(0, 16)}`);
+    const dir = path.join(CACHE, 'older', `${MYSQL ? 'mysql-' : ''}${version}-php${PHP_VERSION}-wp${WP_VERSION}-${hash.digest('hex').slice(0, 16)}`);
     const lock = `${dir}.lock`;
     fs.mkdirSync(path.dirname(dir), { recursive: true });
     while (!fs.existsSync(path.join(dir, 'site.json'))) {
@@ -300,14 +315,20 @@ async function startCopy(golden: string, folder: string, source: Source | null, 
         mode: fs.constants.COPYFILE_FICLONE,
     });
     const address = `127.0.0.1:${port}${folder && `/${folder}`}`;
-    replaceAddress(dir, host, address, folder ? folderPairs(folder) : []);
+    const pairs = [[host, address], [encodeURIComponent(host), encodeURIComponent(address)], ...(folder ? folderPairs(folder) : [])];
+    const replace = (text: string) => pairs.reduce((value, [a, b]) => value.replaceAll(a, b), text);
+    replaceInFiles(dir, replace);
+    if (MYSQL) useOwnDatabase(dir, port);
+    else replaceInSqlite(dir, pairs.map(([from]) => from), replace);
     prepare?.(dir);
     if (!source) noticeTheEndOfUpdates(dir);
     fs.copyFileSync(path.join(import.meta.dirname, 'forget-deleted-files.php'), path.join(dir, 'wp-content/mu-plugins/forget-deleted-files.php'));
     const site = await serve(dir, port, { wordpressInstallMode: 'do-not-attempt-installing', ...(folder && { 'site-url': `http://${address}` }) }, source);
+    if (MYSQL) await fillDatabase(site.playground, dir, port, path.join(golden, 'database.json'), (value) => replaceInValue(value, replace));
     const { close } = site;
     site.close = async () => {
         openSites.delete(site);
+        if (MYSQL) await dropDatabase(site.playground, port);
         await close();
         fs.rmSync(dir, { recursive: true, force: true });
     };
@@ -330,10 +351,8 @@ function noticeTheEndOfUpdates(dir: string): void {
     fs.writeFileSync(file, code.replace(check, "! in_array( '.maintenance', scandir( ABSPATH ), true )"));
 }
 
-function replaceAddress(dir: string, from: string, to: string, others: [string, string][]): void {
-    const pairs = [[from, to], [encodeURIComponent(from), encodeURIComponent(to)], ...others];
-    const replace = (text: string) => pairs.reduce((value, [a, b]) => value.replaceAll(a, b), text);
-
+/** Change the values in the database that have one of these texts. */
+function replaceInSqlite(dir: string, texts: string[], replace: (text: string) => string): void {
     const database = path.join(dir, 'wp-content', 'database');
     const file = fs
         .readdirSync(database, { recursive: true, encoding: 'utf8' })
@@ -344,16 +363,19 @@ function replaceAddress(dir: string, from: string, to: string, others: [string, 
     for (const { name } of db.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name LIKE 'wp\\_%' ESCAPE '\\'").all()) {
         for (const column of db.prepare(`PRAGMA table_info("${name}")`).all()) {
             if (!/TEXT|CHAR/i.test(String(column.type))) continue;
-            const has = pairs.map(() => `instr("${column.name}", ?)`).join(' OR ');
+            const has = texts.map(() => `instr("${column.name}", ?)`).join(' OR ');
             const update = db.prepare(`UPDATE "${name}" SET "${column.name}" = ? WHERE rowid = ?`);
-            for (const row of db.prepare(`SELECT rowid AS id, "${column.name}" AS value FROM "${name}" WHERE ${has}`).all(...pairs.map(([a]) => a))) {
+            for (const row of db.prepare(`SELECT rowid AS id, "${column.name}" AS value FROM "${name}" WHERE ${has}`).all(...texts)) {
                 update.run(replaceInValue(String(row.value), replace), row.id);
             }
         }
     }
     db.exec('COMMIT');
     db.close();
+}
 
+/** The same for the figures' own pages and data. */
+function replaceInFiles(dir: string, replace: (text: string) => string): void {
     const data = path.join(dir, 'wp-content', 'data');
     for (const name of fs.existsSync(data) ? fs.readdirSync(data, { recursive: true, encoding: 'utf8' }) : []) {
         if (!/\.(html|json|geojson)$/.test(name)) continue;
@@ -380,6 +402,7 @@ async function serve(dir: string, port: number, options: Record<string, unknown>
             { hostPath: source.plugin, vfsPath: '/wordpress/wp-content/plugins/graphic_data_plugin' },
             { hostPath: source.theme, vfsPath: '/wordpress/wp-content/themes/graphic_data_theme' },
         ] : [],
+        ...(MYSQL && { skipSqliteSetup: true }),
         ...options,
     });
     // By default, connections close after a few unused seconds. A test that uses one just then fails with ECONNRESET.

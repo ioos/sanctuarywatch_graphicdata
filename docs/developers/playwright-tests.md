@@ -20,11 +20,11 @@ Every end-to-end test of the plugin and theme, by subject, and when each one run
 
 [Playwright](https://playwright.dev/) is a tool that uses a browser the way a person does: it opens pages, clicks, types and looks at the result. Here it does that on a real WordPress site with the plugin, the theme and the tutorial content. In every test, a JavaScript error, a failed request or a PHP error on a page counts as a failure too.
 
-At the beginning of January 2027 there are 709 tests in 78 files, in [`tests/e2e/specs/`](https://github.com/ioos/sanctuarywatch_graphicdata/tree/main/tests/e2e/specs). Another 51, in [`tests/e2e/pictures/`](https://github.com/ioos/sanctuarywatch_graphicdata/tree/main/tests/e2e/pictures), compare [how the screens look](#pictures).
+At the beginning of January 2027 there are 721 tests in 79 files, in [`tests/e2e/specs/`](https://github.com/ioos/sanctuarywatch_graphicdata/tree/main/tests/e2e/specs). Another 51, in [`tests/e2e/pictures/`](https://github.com/ioos/sanctuarywatch_graphicdata/tree/main/tests/e2e/pictures), compare [how the screens look](#pictures).
 
 ## When they run
 
-**Nearly every test on this page runs all the time:** on each pull request and push to `main` that changes the plugin, the theme or the tests. Only 21 tests of [updates](#updates-night) wait for the night, as they take long. The nightly run also repeats all the others in more situations, and some of them then look at more content.
+**Nearly every test on this page runs all the time:** on each pull request and push to `main` that changes the plugin, the theme or the tests. Two groups wait for the night: 21 tests of [updates](#updates-night), as they take long, and 10 of [a site with thousands of posts](#large-site), as they need a MySQL server. The nightly run also repeats all the others in more situations, and some of them then look at more content.
 
 | | Every pull request and push | Added at night |
 |:--|:--|:--|
@@ -34,9 +34,10 @@ At the beginning of January 2027 there are 709 tests in 78 files, in [`tests/e2e
 | **[How the screens look](#pictures)** | In a job of their own: PHP 8.3 with WordPress 6.8, in Chrome | The same |
 | **[Scenes](#scenes), [modals](#modals) and [figures](#figures-as-visitors-use-them) of the public site** | On a site at the top of its domain | Also on one in a [subfolder](#setup), as a computer |
 | **[Updates from older versions](#updates-night)** | Two tests, with content of version 1.9.0 | 21 more |
+| **Database** | SQLite, which the test server brings | Also MySQL, as real sites have: 251 of the tests, as a computer, and 10 more about [a site with thousands of posts](#large-site) |
 | **Tests marked "At night"** | One piece of tutorial content of each kind | All of it: every figure, modal and edit screen |
 
-By day that makes 1,004 tests, as the 158 of the public site run three times, and 62 comparisons of pictures. At night it is almost 3,500.
+By day that makes 1,006 tests, as the 158 of the public site run three times, and 62 comparisons of pictures. At night it is about 4,500.
 
 Starting the workflow by hand runs the nightly version.
 
@@ -45,14 +46,14 @@ Starting the workflow by hand runs the nightly version.
 | Subject | Tests, January 2027 | What the night adds |
 |:--|--:|:--|
 | [The public site](#public) | 158 | With more versions of PHP and WordPress; in Safari's engine and Firefox, on a touchscreen computer and as a current iPad; figures and modals with the real internet too |
-| [Edit forms and settings](#forms) | 202 | With more versions of PHP and WordPress |
+| [Edit forms and settings](#forms) | 204 | With more versions of PHP and WordPress |
 | [Making and changing figures](#figures) | 94 | With more versions of PHP and WordPress; every modal and figure |
 | [Blocks in the editor](#blocks) | 19 | With more versions of PHP and WordPress |
 | [Permissions and safety](#access) | 72 | With more versions of PHP and WordPress |
 | [Content Transfer](#transfer) | 18 | With more versions of PHP and WordPress |
 | [Admin tools](#tools) | 48 | With more versions of PHP and WordPress |
 | [Every screen opens](#screens) | 9 | With more versions of PHP and WordPress; every edit screen and standalone page |
-| [HTML, keyboard and speed](#standards) | 18 | With more versions of PHP and WordPress; every standalone page and edit screen |
+| [HTML, keyboard and speed](#standards) | 28 | 10 of these tests, about a site with thousands of posts; the others with more versions of PHP and WordPress; every standalone page and edit screen |
 | [How the screens look](#pictures) | 51 | The same |
 | [Installing, updating and removing](#lifecycle) | 47 | 21 of these tests, which install updates and open older content; the others with more versions of PHP and WordPress; the tutorial is installed to the last figure |
 | [Address and set-up of the site](#setup) | 15 | With more versions of PHP and WordPress |
@@ -560,6 +561,8 @@ The five forms have the same tests. "Refused" means that the form isn't saved an
 - the preview of a scene shows lines typed in its editor, saved or not
 - the preview of a modal shows lines typed in its editor, saved or not
 - the preview of a figure shows lines typed in its editor, saved or not
+- a scene with over a hundred figures has its own tagline, also if that was first saved after them (B115)
+- an icon whose name ends with a number opens its modal, and a scene only gets its own modals (B116, B117)
 
 ### Layout of the text editors
 {: .no_toc }
@@ -1100,7 +1103,7 @@ Opens one screen after another and looks for errors. New menu pages are included
 ## HTML, keyboard and speed
 {: #standards }
 
-**Always**; most as a computer. **At night:** also with the oldest and newest PHP and WordPress. Folder: `quality/`.
+**Always**; most as a computer. **At night:** also with the oldest and newest PHP and WordPress. Folders: `quality/` and `database/`.
 
 ### HTML standards
 {: .no_toc }
@@ -1139,6 +1142,14 @@ Opens one screen after another and looks for errors. New menu pages are included
 
 - a scene loads quickly, and without what only its figures need
 - the front page is light
+
+### A site with thousands of posts
+{: .no_toc #large-site }
+
+`database/large-site.spec.ts`. **Only at night, with MySQL.** The tutorial content is there 41 times, which makes 6,900 posts with 183,000 saved fields. MySQL tells how many rows it read for each query. Every page has a limit for its queries and for these rows, about twice what it needed in January 2027.
+
+- few queries, and no more rows than needed, for each of these: the front page; a search by a visitor; the figures of a modal; the list of Scenes; the list of Modals; the list of Figures, with filters; the search of the admin area; the edit form of a Figure; the search for content in a block
+- a scene: few queries, and no more rows than needed (B116)
 
 ## How the screens look
 {: #pictures }
@@ -1383,6 +1394,7 @@ Install what the tests need as the [README of the tests](https://github.com/ioos
 | What your change does to the screens | `npm run test:pictures` |
 | As at night, with all tutorial content | `GD_FULL=1 npx playwright test specs/crawl` |
 | Updates from older versions, also those of the night | `npm run test:updates` |
+| With a MySQL server, also the tests of a site with thousands of posts | `npm run test:mysql` |
 | As at night, with other versions | `GD_PHP=7.4 npx playwright test specs/forms/scene.spec.ts` |
 | As at night, in Safari's engine or Firefox | `npm run test:webkit` or `npm run test:firefox` |
 

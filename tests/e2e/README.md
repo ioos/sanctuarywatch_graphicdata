@@ -21,7 +21,7 @@ There are eleven groups:
 7. **Forms** (`specs/forms/`): every field of the edit screens, Settings and the Customizer keeps what is entered, every message appears when it should, and the public site shows the result.
 8. **Figures** (`specs/figures/`, `specs/frontend/figures.spec.ts`, `specs/frontend/blocks.spec.ts`): each kind of figure from its form to the visitor and its standalone pages; settings and Preview; the lines and markers that settings add to a chart; replacing data, duplicating and deleting; the four blocks, whose editor side is in `specs/blocks/`.
 9. **Tools and lifecycle** (`specs/tools/`, `specs/lifecycle/`): Instance Types, Create SVG, Search, Figure Reports, Site Checker, Site Analytics, rebuilding standalone pages, redrawing charts and the profile options; installing and removing the tutorial, updates from GitHub, deactivating and deleting the plugin. In `specs/updates/`: updates from older versions that are really installed, and the content of those versions afterwards. Most of these run only at night.
-10. **Quality** (`specs/quality/`, `specs/frontend/accessibility.spec.ts`): use with the keyboard only, what a page costs to load, problems for people who use a screen reader, and whether the HTML meets WordPress's coding standards.
+10. **Quality** (`specs/quality/`, `specs/database/`, `specs/frontend/accessibility.spec.ts`): use with the keyboard only, what a page costs to load, problems for people who use a screen reader, and whether the HTML meets WordPress's coding standards. With MySQL only: how much of the database each page reads on a site with thousands of posts.
 11. **Set-up of the site** (`specs/setup/`): a site in a subfolder, and the notices for administrators: about settings that Graphic Data doesn't work with, and about a plugin or theme that is older than the other.
 
 A twelfth, [**Pictures**](#pictures) (`pictures/`), isn't part of `npm test`: it compares how the screens look with how they looked before.
@@ -49,6 +49,7 @@ npm run test:frontend
 npm run test:transfer
 npm run test:tools
 npm run test:updates     # updates from older versions, also the tests of the night
+npm run test:mysql       # all, on a MySQL server, as a computer
 npm run test:html        # the HTML against WordPress's coding standards
 npm run test:webkit      # the public pages in the engine of Safari
 npm run test:firefox     # the public pages in Firefox, on a computer
@@ -74,6 +75,8 @@ The first run also builds the test site, which takes about 5 minutes. It is kept
 | `GD_FRESH=1` | Build the test site again. Use it if other plugin code you changed affects what the tutorial content saves |
 | `GD_PHP=7.4`, `GD_WP=latest` | Test with other versions (default PHP 8.3 and WordPress 6.8). The plugin can't work on WordPress before 6.7, and supports 6.8 or later. Each combination keeps its own test site |
 | `GD_FULL=1` | The crawls, the HTML test and `figures/modals` open all of the tutorial's Figures and edit screens, not one of each kind, and the test of the Tutorial tab waits until all figures are built. The tests in `specs/updates/night/` only run with it |
+| `GD_DB=mysql` | The test sites use a MySQL server, as real sites do, and not SQLite. The tests in `specs/database/` only run with it. The run starts a server of its own, with the MySQL that comes with [Local](https://localwp.com/) or that is installed, and stops it at the end. The databases of your own sites aren't touched |
+| `GD_MYSQL=root:password@127.0.0.1:3306` | With `GD_DB=mysql`: use this server instead. Only databases whose name starts with `gd_e2e_` are made and deleted there |
 | `PW_WORKERS=1` | Spec files to run at once (default 3, and 4 for pictures; 2 on GitHub) |
 | `GD_SOURCE=<folder>` | Use the `plugins/` and `themes/` of this folder, not those of your working tree. `npm run test:pictures` does this to draw the version on `main` |
 | `GD_LIVE_NETWORK=1` | Load CDN files, map tiles, analytics and embedded YouTube videos live from the internet, as visitors do, instead of saved copies and blank stand-ins (step 5 below). Slower, but shows if one of those servers changed something |
@@ -93,9 +96,10 @@ The Node unit tests in `tests/` run from the repo root: `npm ci`, then `npm run 
 3. **The plugin and theme come from your working tree.** They are mounted, not copied, so edits take effect on the next run.
 4. **WordPress and SVG Support** are downloaded for the first build. If a download fails, it is tried again three times (`fixtures/downloads.ts`).
 5. **Files from CDNs** (Plotly, Leaflet, Bootstrap and others) are downloaded once and then served from `.cache/cdn`. Map tiles are blank images, and embedded YouTube videos blank pages (`fixtures/network.ts`). Don't let a test depend on what another site shows: it may change, or refuse GitHub's computers.
-6. **PHP errors** are logged by a test-only mu-plugin in the blueprint. The fixtures in `fixtures/playground.ts` read the log after each test.
+6. **The database** is a file, as Playground uses SQLite. With `GD_DB=mysql`, each copy gets a database of its own on a MySQL server, and the golden site is kept with a file of its content (`fixtures/mysql.ts`). It has its own golden site, so the first run builds one.
+7. **PHP errors** are logged by a test-only mu-plugin in the blueprint. The fixtures in `fixtures/playground.ts` read the log after each test.
 
-On GitHub, `.github/workflows/e2e.yml` runs everything on pushes and pull requests to `main`, in six parts at once, and every night with the oldest and newest PHP and WordPress too. The nightly run also tests the public pages in WebKit, in Firefox, on a computer with a touchscreen and as a current iPad, and figures and modals with everything loaded live from the internet (`GD_LIVE_NETWORK=1`), and scenes, modals and figures on a site in a subfolder (`GD_FOLDER`). [GitHub Actions](../../docs/developers/github-actions.md#tests) explains the page of a run.
+On GitHub, `.github/workflows/e2e.yml` runs everything on pushes and pull requests to `main`, in six parts at once, and every night with the oldest and newest PHP and WordPress too. The nightly run also tests the public pages in WebKit, in Firefox, on a computer with a touchscreen and as a current iPad, and figures and modals with everything loaded live from the internet (`GD_LIVE_NETWORK=1`), and scenes, modals and figures on a site in a subfolder (`GD_FOLDER`), and what depends on our own queries with MySQL (`GD_DB`). [GitHub Actions](../../docs/developers/github-actions.md#tests) explains the page of a run.
 
 ## Pictures
 
@@ -266,6 +270,10 @@ There are none at the moment. A test for a bug that isn't fixed yet is written f
 **A picture differs, but you changed nothing that could do that**: open the report and look at the difference. If it is a date, a number or something that moves, see "Pictures" above. If nearly all pictures differ on GitHub, its fonts or browser have changed: look at a few, and approve them all.
 
 **"The repository on this computer has no tag for version …"**: the tests in `specs/updates/` need the tags of the repository. Run `git fetch --tags`.
+
+**"No MySQL found"** with `GD_DB=mysql`: install [Local](https://localwp.com/) or MySQL 8, or give a server with `GD_MYSQL`. The tests in `specs/database/` need MySQL itself: MariaDB doesn't tell how many rows a query read in the same way.
+
+**A test in `specs/database/` fails**: the message names the five places in the code that read the most rows. If a page really needs more than before, raise its limit in `PAGES`. If the number of queries grows with the content of the site, correct the code instead: it asks again for every post.
 
 **Tests behave as if an old version of the tutorial content were there**: run once with `GD_FRESH=1`.
 

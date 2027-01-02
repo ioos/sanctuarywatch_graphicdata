@@ -211,6 +211,20 @@ What fails is a bug. If an older site can't be corrected by an update alone, the
 
 ### 5. Tests with MySQL
 
+**Built on 1 January 2027.** Playground can use a MySQL server, so the ordinary PHP server wasn't needed. `GD_DB=mysql` switches the test sites to MySQL, `npm run test:mysql` runs everything with it on your own computer, and the nightly run has a new job, "Playwright, MySQL".
+
+**All tests passed on MySQL the first time,** so none of our queries fails there. The test for a large site, `tests/e2e/specs/database/large-site.spec.ts`, found that nine of ten pages read no more than they need. **The tenth, a scene, showed two bugs. Both are corrected:**
+
+| | What | When |
+|:--|:--|:--|
+| B115 | A scene can show a field of another scene, such as its tagline | More than 100 modals and figures, and a field that was first saved after them |
+| B116 | Opening a scene gets slower with everything else on the site: 4,872 queries instead of 158 | A lot of content, and the same icons in many scenes |
+| B117, found while correcting B116 | An icon whose name ends with a number doesn't open its modal, and is missing from the list of contents | Always |
+
+They were in the theme's `single-scene.php` and `script.js`, and the plugin's `get_modal_array()`. On the large site, a scene now takes 27 queries and reads 11,425 rows, instead of 4,872 and 267,523.
+
+What follows is the plan as it was.
+
 **All tests use SQLite,** because WordPress Playground does, while real sites use MySQL or MariaDB. A plugin in between translates WordPress's queries. So a query of our own that only fails in MySQL, or is slow with a lot of content, isn't noticed.
 
 SQLite stays for every push: it needs no server, and each test file gets a fresh site by copying one file. MySQL is added at night.

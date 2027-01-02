@@ -243,3 +243,49 @@ test("an instance's new URL component works at once, also with the address rules
         await php(`flush_rewrite_rules(); return null;`);
     }
 });
+
+test('a scene with over a hundred figures has its own tagline, also if that was first saved after them (B115)', async ({ visitorPage: page, php, tutorial }) => {
+    const scene = await tutorial('scene', 7);
+    await php(`
+        delete_post_meta(${scene.id}, 'scene_tagline');
+        for ($i = 0; $i < 110; $i++) {
+            wp_insert_post(array('post_type' => 'figure', 'post_status' => 'publish', 'post_title' => "Figure $i", 'meta_input' => array('figure_scene' => ${scene.id}, 'figure_published' => 'draft')));
+        }
+        update_post_meta(${scene.id}, 'scene_tagline', 'The tagline of this scene');
+        return null;`);
+    await page.goto(scene.url);
+    await expect(page.locator('#title-container')).toContainText('The tagline of this scene', { timeout: 5_000 });
+});
+
+test('an icon whose name ends with a number opens its modal, and a scene only gets its own modals (B116, B117)', async ({ visitorPage: page, php, tutorial }) => {
+    const scene = await tutorial('scene', 9);
+    const other = await tutorial('scene', 8);
+    const infographic = await addMedia(php, 'buoys.svg', svg(['buoy1', 'pier']));
+    await keepPost(php, scene.id);
+    // The other scene has icons with the same names.
+    const added = await php(`
+        update_post_meta(${scene.id}, 'scene_infographic', '${infographic}');
+        $ids = array();
+        foreach (array(${scene.id} => '', ${other.id} => ' elsewhere') as $scene => $where) {
+            foreach (array('buoy1' => 'The first buoy', 'pier' => 'The pier') as $icon => $title) {
+                $ids[] = wp_insert_post(array('post_type' => 'modal', 'post_status' => 'publish', 'post_title' => $title . $where, 'meta_input' => array('modal_published' => 'published', 'modal_scene' => $scene, 'modal_location' => get_post_meta($scene, 'scene_location', true), 'modal_icons' => $icon, 'icon_function' => 'Modal', 'modal_tab_number' => 1, 'modal_tab_title1' => 'Tab')));
+            }
+        }
+        return $ids;`);
+
+    await page.goto(scene.url);
+    const view = new ScenePage(page, 'desktop');
+    await view.ready();
+    for (const [icon, title] of [['buoy1', 'The first buoy'], ['pier', 'The pier']]) {
+        await view.activate(icon);
+        await expect(view.modalTitle).toHaveText(title);
+        await view.close();
+    }
+    await expect(page.locator('#toc-container')).toContainText('The first buoy');
+    const titles = await page.evaluate(() => Object.values<{ title: string }>(JSON.parse(document.querySelector('#graphic-data-scene-data')!.textContent!).childIds).map(({ title }) => title));
+    expect(titles.sort()).toEqual(['The first buoy', 'The pier']);
+
+    await settle(page);
+    await php(`foreach (array(${added.join(', ')}) as $id) wp_delete_post($id, true); return null;`);
+    await restorePost(php, scene.id);
+});

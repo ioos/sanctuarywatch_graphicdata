@@ -51,12 +51,13 @@ File: `e2e.yml`. This is the workflow that tells you whether something is broken
 | **Playwright, current iPad** | The public pages on an iPad that identifies itself as a Mac, as current ones do | At night |
 | **Playwright, real internet** | Figures and modals with the real Plotly, maps and other outside files, instead of saved copies | At night |
 | **Playwright, subfolder** | Scenes, modals and figures on a site in a folder of its domain, such as `example.org/graphicdata` | At night |
+| **Playwright, MySQL** | The tests that depend on the plugin's and theme's own database queries, on a site with a MySQL server: installing and removing, the tutorial content, lists, search, scenes, modals, figures and Content Transfer. Also how much of the database a page reads on a [site with thousands of posts]({{ '/developers/playwright-tests/' | relative_url }}#large-site) | At night |
 
 The end-to-end tests are split into six parts that run at the same time, because one after the other would take too long. The name of each of these jobs says which versions of PHP and WordPress its test site has, and which part it is. A push or pull request has six of them, with PHP 8.3 and WordPress 6.8. The night has eighteen: the same six parts with three pairs of versions.
 
 ### By day and by night
 
-Nearly every test runs all the time. The night repeats them in more situations, and adds 21 tests of updates:
+Nearly every test runs all the time. The night repeats them in more situations, and adds 21 tests of updates and 10 of a large site:
 
 | | Pull request or push | Night |
 |:--|:--|:--|
@@ -65,6 +66,7 @@ Nearly every test runs all the time. The night repeats them in more situations, 
 | **Public pages** | Chrome's engine, as a computer, a phone and a tablet | Also Safari's engine, as a Mac, an iPhone and an iPad; Firefox, as a computer; and a touchscreen computer and a current iPad |
 | **Updates from older versions** | Whether content of version 1.9.0 still opens and can be saved | Also installs updates in each way that WordPress offers, and tests all content of version 1.9.0 and of the latest release. [The tests]({{ '/developers/playwright-tests/' | relative_url }}#updates-night) |
 | **Plotly, maps and other outside files** | Saved copies | Saved copies, and one run with the real ones |
+| **Database** | SQLite, which the test server brings | Also MySQL, which most real sites have |
 | **Address of the site** | At the top of its domain, and a dozen tests in a subfolder | Also the tests of scenes, modals and figures in a subfolder |
 
 The nightly run is scheduled for 08:17 UTC. GitHub often starts scheduled runs hours late. It runs even if nothing has changed, because a new version of WordPress or a change at an outside service can break something too. Starting the workflow by hand also runs the nightly version.
@@ -541,8 +543,12 @@ Also in `tests/e2e/`. Each line is what one or more jobs of the nightly run do:
 | Current iPad | `GD_BROWSER=webkit npm run test:touch` | 15 minutes |
 | Real internet | `GD_LIVE_NETWORK=1 npx playwright test specs/frontend/modals.spec.ts specs/frontend/figures.spec.ts --project=desktop` | 10 minutes |
 | Subfolder | `GD_FOLDER=graphicdata npx playwright test specs/frontend/scenes.spec.ts specs/frontend/modals.spec.ts specs/frontend/figures.spec.ts --project=desktop` | 15 minutes |
+| MySQL | `npm run test:mysql`, which runs all tests as a computer. See [the note about MySQL](#mysql) | Not known yet; an hour on a Mac |
 
 The times are those of all parts added together, in December 2026. A recent computer is faster. You don't need PHP 7.4 or another WordPress on your computer for this: the tests download the versions they need, and build a test site for each pair once.
+
+{: #mysql }
+**MySQL:** if you have [Local](https://localwp.com/) or MySQL 8 on your computer, the tests start a server of their own and stop it afterwards. They never use the databases of your sites. Another server works too, such as one in Docker: put `GD_MYSQL=root:password@127.0.0.1:3306` before the command, with its own user, password and address. GitHub does that. The tests only make and delete databases whose name starts with `gd_e2e_`. To run the same tests as the job, copy the list from `args` in `e2e.yml`.
 
 To run only some tests in one of these situations, name them at the end, after `--` if the command starts with `npm`:
 

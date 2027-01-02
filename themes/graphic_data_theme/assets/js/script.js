@@ -154,15 +154,11 @@ export function processChildObj() {
 		if (childObj[key].scene !== parseInt(graphicDataSceneData.postId)) {
 			delete childObj[key];
 		} else {
-			const oldkey = String(key);
-			const lastChar = oldkey.charAt(oldkey.length - 1);
-
-			const isNumeric = /\d/.test(lastChar);
-
+			// The second modal of an icon has a number after the name of the icon.
 			//prevent duplicates:  For example, if there is a separate mobile icon for the icon named "whales", then in the mobile layer, that icon should be named "whales-mobile".
-			if (isNumeric) {
-				const newkey = childObj[key].original_name;
-				childObj[newkey] = childObj[key];
+			const iconName = childObj[key].original_name;
+			if (iconName !== key) {
+				childObj[iconName] = childObj[key];
 				delete childObj[key];
 			}
 		}

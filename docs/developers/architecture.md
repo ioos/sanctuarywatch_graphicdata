@@ -211,7 +211,7 @@ Content Transfer reuses the same rules on imported posts through `Graphic_Data_T
 | Template | Shows |
 |:--|:--|
 | `index.php` | The front page: Instance tiles grouped by Instance Type. With only one Instance, `functions.php` redirects straight to its overview Scene. |
-| `single-scene.php` | A Scene. It reads the Scene's meta in PHP, then writes everything the browser needs into a `<script type="application/json" id="graphic-data-scene-data">` block. |
+| `single-scene.php` | A Scene. It reads the Scene's meta and its published Modals in PHP, then writes everything the browser needs into a `<script type="application/json" id="graphic-data-scene-data">` block. |
 | `page.php` | Ordinary pages (including Instance pages and blocks). |
 | `single-about.php` | The About page (the plugin forces this template with `Graphic_Data_About::handle_about_template()`). |
 | `header.php`, `footer.php`, `template-parts/navbar.php` | The header, navigation (Instance Scenes and pages) and footer, styled by the Customizer settings in `customizer.php`. |

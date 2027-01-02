@@ -302,11 +302,16 @@ test('Analytics is told of a scene, a modal, its tabs and its figures', async ({
     await change(php, { google_analytics_measurement_id: 'G-TEST123', google_tags_container_id: 'GTM-TEST45' });
     await scene.open((await tutorial('scene', 7)).url);
     const events = (name: string) => scene.page.evaluate((event) => (window as any).dataLayer.filter((entry: any) => entry.event === event), name);
-    await expect.poll(() => events('sceneLoaded')).toHaveLength(1);
+    await expect.poll(() => events('sceneLoaded')).toEqual([expect.objectContaining({ instance_overview_scene: 'None' })]);
     await scene.openModal('Image');
     await expect.poll(() => events('modalWindowLoaded')).toEqual([expect.objectContaining({ GA4_MeasurementID: 'G-TEST123', title: expect.stringMatching(/./) })]);
     await expect.poll(async () => (await events('modalTabLoaded')).length).toBeGreaterThan(0);
     await expect.poll(async () => (await events('figureInternalImageLoaded')).length + (await events('figureExternalImageLoaded')).length).toBeGreaterThan(0);
+
+    // Reports can tell the overview of an instance from its other scenes.
+    const overview = await tutorial('scene', 6);
+    await scene.open(overview.url);
+    await expect.poll(() => events('sceneLoaded')).toEqual([expect.objectContaining({ instance_overview_scene: String(overview.id) })]);
 });
 
 test('Analytics is set up once (B34)', async ({ visitorPage: page, php }) => {

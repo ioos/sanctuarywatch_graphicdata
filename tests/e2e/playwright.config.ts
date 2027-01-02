@@ -32,8 +32,12 @@ const touch = !!process.env.GD_TOUCH;
  */
 export default defineConfig({
   testDir: './specs',
-  // Updates from older versions take long, and what they test seldom changes.
-  testIgnore: process.env.GD_FULL ? [] : ['**/updates/night/**'],
+  testIgnore: [
+    // Updates from older versions take long, and what they test seldom changes.
+    ...(process.env.GD_FULL ? [] : ['**/updates/night/**']),
+    // These count what MySQL reads (fixtures/mysql.ts).
+    ...(process.env.GD_DB === 'mysql' ? [] : ['**/database/**']),
+  ],
   globalSetup: './fixtures/global-setup.ts',
   fullyParallel: false,
   forbidOnly: !!process.env.CI,

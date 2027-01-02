@@ -67,8 +67,8 @@ function compare(page: string, files: Record<string, string[][]>): string[] {
 
 test('every test is on the page of the documentation, and none that is gone', () => {
     type Suite = { title: string; file: string; specs: { title: string }[]; suites?: Suite[] };
-    // The page has every test, also those that only run at night.
-    const env = { ...Object.fromEntries(Object.entries(process.env).filter(([name]) => !/^(GD_|PLAYWRIGHT_|TEST_)/.test(name))), GD_PICTURES: 'after', GD_FULL: '1' };
+    // The page has every test, also those that only run at night, or with MySQL.
+    const env = { ...Object.fromEntries(Object.entries(process.env).filter(([name]) => !/^(GD_|PLAYWRIGHT_|TEST_)/.test(name))), GD_PICTURES: 'after', GD_FULL: '1', GD_DB: 'mysql' };
     const cli = path.join(root, 'node_modules/@playwright/test/cli.js');
     const list = (config: string): Suite[] =>
         JSON.parse(execFileSync(process.execPath, [cli, 'test', `--config=${config}`, '--list', '--reporter=json', '--project=desktop'], { cwd: root, env, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })).suites;

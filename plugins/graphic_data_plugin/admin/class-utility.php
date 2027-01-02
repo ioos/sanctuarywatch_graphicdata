@@ -1258,6 +1258,46 @@ class Graphic_Data_Utility {
 	}
 
 	/**
+	 * The published modals of a scene, grouped by the name of their icon.
+	 *
+	 * @param int $scene_id The ID of the scene.
+	 * @return array<string, int[]> Icon names, and the IDs of their modals.
+	 */
+	private function get_scene_modals_by_icon( $scene_id ) {
+		// Whole posts rather than IDs: WordPress then loads their fields at once, not one modal at a time.
+		$query = new WP_Query(
+			array(
+				'post_type'      => 'modal',
+				'posts_per_page' => -1,
+				'no_found_rows'  => true,
+				// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- The scene and the status of a modal are only saved as meta.
+				'meta_query'     => array(
+					array(
+						'key'   => 'modal_scene',
+						'value' => $scene_id,
+					),
+					array(
+						'key'   => 'modal_published',
+						'value' => 'published',
+					),
+				),
+			)
+		);
+
+		$modals = array();
+		foreach ( $query->posts as $modal ) {
+			if ( ! $modal instanceof WP_Post ) {
+				continue;
+			}
+			$icon = get_post_meta( $modal->ID, 'modal_icons', true );
+			if ( is_string( $icon ) && '' !== $icon ) {
+				$modals[ $icon ][] = $modal->ID;
+			}
+		}
+		return $modals;
+	}
+
+	/**
 	 * Processes a modal post and adds its data to the child IDs array.
 	 *
 	 * Helper function that retrieves metadata for a modal post (icon type, title,
@@ -1331,12 +1371,14 @@ class Graphic_Data_Utility {
 	 * WordPress for associated modal posts. Returns an associative array mapping
 	 * each icon ID to its modal metadata (title, URLs, scene links, etc.).
 	 *
-	 * @param string $svg_url The URL of the SVG file to be processed.
+	 * @param string $svg_url  The URL of the SVG file to be processed.
+	 * @param int    $scene_id Only the modals of this scene. Without it, as earlier versions of the
+	 *                         theme call this, those of every scene that has icons with the same names.
 	 * @return array|null Associative array of modal data keyed by icon ID,
 	 *                    or null if the SVG URL is empty or file cannot be processed.
 	 * @since 1.0.0
 	 */
-	public function get_modal_array( $svg_url ) {
+	public function get_modal_array( $svg_url, $scene_id = 0 ) {
 		// From original function - just preprocessing of the svg url, etc.
 		if ( $svg_url ) {
 
@@ -1382,16 +1424,20 @@ class Graphic_Data_Utility {
 			// phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase
 			$child_elements = $icons_element->childNodes;
 			$child_ids = array();
+			$scene_modals = $scene_id ? $this->get_scene_modals_by_icon( $scene_id ) : null;
 
 			foreach ( $child_elements as $child ) {
 				if ( $child instanceof DOMElement && $child->hasAttribute( 'id' ) ) {
 					// Add the "id" attribute to the array. The phpcs ignore command on the next line is needed to suppress a php code sniffer error.
 					// phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase
 					$child_id = $child->getAttribute( 'id' );
-					// This is a WP_query object for the current child ID.
-					$query = new WP_Query( $this->post_query( $child_id ) ); // Here, the query produces all the modals with that ID.
-
-					$child_post_id_list = $query->posts;
+					if ( null === $scene_modals ) {
+						// All the modals with that ID, of every scene.
+						$query = new WP_Query( $this->post_query( $child_id ) );
+						$child_post_id_list = $query->posts;
+					} else {
+						$child_post_id_list = $scene_modals[ $child_id ] ?? array();
+					}
 					if ( count( $child_post_id_list ) > 1 ) {
 						$idx = 1;
 						foreach ( $child_post_id_list as $cid ) {
@@ -1400,8 +1446,8 @@ class Graphic_Data_Utility {
 						}
 						continue;
 					}
-					if ( ! empty( $query->posts ) ) {
-						$child_post_id = $query->posts[0]; // Should not always be 0th index; want to loop through all the posts and select the one that is found on this scene.
+					if ( ! empty( $child_post_id_list ) ) {
+						$child_post_id = $child_post_id_list[0]; // Should not always be 0th index; want to loop through all the posts and select the one that is found on this scene.
 						$child_ids = $this->modal_helper( $child_post_id, $child_ids, $child_id );
 					}
 				}
