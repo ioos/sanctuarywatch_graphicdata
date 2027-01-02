@@ -3376,6 +3376,11 @@ Search.appendIndex(
             "summary": "Constructs\u0020a\u0020query\u0020argument\u0020array\u0020for\u0020retrieving\u0020posts\u0020with\u0020a\u0020specific\u0020meta\u0020key\u0020value.",
             "url": "classes/Graphic-Data-Utility.html#method_post_query"
         },                {
+            "fqsen": "\\Graphic_Data_Utility\u003A\u003Aget_scene_modals_by_icon\u0028\u0029",
+            "name": "get_scene_modals_by_icon",
+            "summary": "The\u0020published\u0020modals\u0020of\u0020a\u0020scene,\u0020grouped\u0020by\u0020the\u0020name\u0020of\u0020their\u0020icon.",
+            "url": "classes/Graphic-Data-Utility.html#method_get_scene_modals_by_icon"
+        },                {
             "fqsen": "\\Graphic_Data_Utility\u003A\u003Amodal_helper\u0028\u0029",
             "name": "modal_helper",
             "summary": "Processes\u0020a\u0020modal\u0020post\u0020and\u0020adds\u0020its\u0020data\u0020to\u0020the\u0020child\u0020IDs\u0020array.",
