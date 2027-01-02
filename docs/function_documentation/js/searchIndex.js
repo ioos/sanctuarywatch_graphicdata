@@ -831,6 +831,11 @@ Search.appendIndex(
             "summary": "Recursively\u0020walk\u0020a\u0020meta\u0020value\u0020\u0028scalar,\u0020array,\u0020or\u0020Exopite\u0020fieldset\u0020payload\u0029\nand\u0020pull\u0020out\u0020every\u0020URL\u0020it\u0020references.",
             "url": "classes/Graphic-Data-Site-Checker.html#method_extract_urls"
         },                {
+            "fqsen": "\\Graphic_Data_Site_Checker\u003A\u003Atrim_punctuation\u0028\u0029",
+            "name": "trim_punctuation",
+            "summary": "Remove\u0020the\u0020punctuation\u0020that\u0020follows\u0020an\u0020address\u0020in\u0020a\u0020text.",
+            "url": "classes/Graphic-Data-Site-Checker.html#method_trim_punctuation"
+        },                {
             "fqsen": "\\Graphic_Data_Site_Checker\u003A\u003Anormalize_url\u0028\u0029",
             "name": "normalize_url",
             "summary": "Normalize\u0020a\u0020raw\u0020URL\u0020string\u0020into\u0020an\u0020absolute,\u0020checkable\u0020form.",
@@ -878,8 +883,13 @@ Search.appendIndex(
         },                {
             "fqsen": "\\Graphic_Data_Site_Checker\u003A\u003Acheck_modal_tab_figures\u0028\u0029",
             "name": "check_modal_tab_figures",
-            "summary": "For\u0020every\u0020Modal\u0020post,\u0020verify\u0020every\u0020tab\u0020from\u00201\u0020through\u0020its\u0020configured\ntab\u0020count\u0020has\u0020at\u0020least\u0020one\u0020associated\u0020Figure\u0020post,\u0020and\u0020that\u0020a\u0020tab\u0020with\nexactly\u0020one\u0020Figure\u0020has\u0020that\u0020figure\u0020published.",
+            "summary": "For\u0020every\u0020Modal\u0020post\u0020that\u0020opens\u0020a\u0020window,\u0020verify\u0020every\u0020tab\u0020from\u00201\u0020through\nits\u0020configured\u0020tab\u0020count\u0020has\u0020at\u0020least\u0020one\u0020associated\u0020Figure\u0020post,\u0020and\u0020that\na\u0020tab\u0020with\u0020exactly\u0020one\u0020Figure\u0020has\u0020that\u0020figure\u0020published.",
             "url": "classes/Graphic-Data-Site-Checker.html#method_check_modal_tab_figures"
+        },                {
+            "fqsen": "\\Graphic_Data_Site_Checker\u003A\u003Aplain_title\u0028\u0029",
+            "name": "plain_title",
+            "summary": "The\u0020title\u0020of\u0020a\u0020post\u0020as\u0020text,\u0020with\u0020\u0022\u0026\u0022\u0020rather\u0020than\u0020an\u0020HTML\u0020code\u003A\u0020the\u0020browser\u0020escapes\u0020it.",
+            "url": "classes/Graphic-Data-Site-Checker.html#method_plain_title"
         },                {
             "fqsen": "\\Graphic_Data_Site_Checker\u003A\u003Abuild_issue\u0028\u0029",
             "name": "build_issue",
@@ -4555,6 +4565,11 @@ Search.appendIndex(
             "name": "write_modals_to_database",
             "summary": "Creates\u0020tutorial\u0020modal\u0020posts\u0020and\u0020writes\u0020their\u0020metadata\u0020to\u0020the\u0020database.",
             "url": "classes/Graphic-Data-Tutorial-Content.html#method_write_modals_to_database"
+        },                {
+            "fqsen": "\\Graphic_Data_Tutorial_Content\u003A\u003Aget_image_alt\u0028\u0029",
+            "name": "get_image_alt",
+            "summary": "The\u0020alternative\u0020text\u0020of\u0020a\u0020tutorial\u0020image,\u0020for\u0020people\u0020who\u0020can\u0027t\u0020see\u0020it.",
+            "url": "classes/Graphic-Data-Tutorial-Content.html#method_get_image_alt"
         },                {
             "fqsen": "\\Graphic_Data_Tutorial_Content\u003A\u003Acopy_image_to_media_library\u0028\u0029",
             "name": "copy_image_to_media_library",

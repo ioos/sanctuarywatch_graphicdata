@@ -537,9 +537,9 @@ the selected scene is published.</dd>
     <span>
                                 &nbsp;: array&lt;int, array&lt;string, mixed&gt;&gt;    </span>
 </dt>
-<dd>For every Modal post, verify every tab from 1 through its configured
-tab count has at least one associated Figure post, and that a tab with
-exactly one Figure has that figure published.</dd>
+<dd>For every Modal post that opens a window, verify every tab from 1 through
+its configured tab count has at least one associated Figure post, and that
+a tab with exactly one Figure has that figure published.</dd>
 
             <dt class="phpdocumentor-table-of-contents__entry -method -private">
     <a class="" href="classes/Graphic-Data-Site-Checker.html#method_check_scene_icon_associations">check_scene_icon_associations()</a>
@@ -644,6 +644,13 @@ the same set of posts for a given `target_instance` selection.</dd>
 <dd>Normalize a raw URL string into an absolute, checkable form.</dd>
 
             <dt class="phpdocumentor-table-of-contents__entry -method -private">
+    <a class="" href="classes/Graphic-Data-Site-Checker.html#method_plain_title">plain_title()</a>
+    <span>
+                                &nbsp;: string    </span>
+</dt>
+<dd>The title of a post as text, with &quot;&amp;&quot; rather than an HTML code: the browser escapes it.</dd>
+
+            <dt class="phpdocumentor-table-of-contents__entry -method -private">
     <a class="" href="classes/Graphic-Data-Site-Checker.html#method_resolve_attachment_id">resolve_attachment_id()</a>
     <span>
                                 &nbsp;: int    </span>
@@ -656,6 +663,13 @@ the same set of posts for a given `target_instance` selection.</dd>
                                 &nbsp;: array&lt;string|int, string&gt;    </span>
 </dt>
 <dd>Meta keys to scan on scene posts.</dd>
+
+            <dt class="phpdocumentor-table-of-contents__entry -method -private">
+    <a class="" href="classes/Graphic-Data-Site-Checker.html#method_trim_punctuation">trim_punctuation()</a>
+    <span>
+                                &nbsp;: string    </span>
+</dt>
+<dd>Remove the punctuation that follows an address in a text.</dd>
 
     </dl>
 
@@ -1031,7 +1045,7 @@ Defaults to one directory above this file.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-graphic-data-site-checker.php"><a href="files/plugins-graphic-data-plugin-admin-class-graphic-data-site-checker.html"><abbr title="plugins/graphic_data_plugin/admin/class-graphic-data-site-checker.php">class-graphic-data-site-checker.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">701</span>
+    <span class="phpdocumentor-element-found-in__line">746</span>
 
     </aside>
 
@@ -1072,7 +1086,7 @@ rather than a batched scan.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-graphic-data-site-checker.php"><a href="files/plugins-graphic-data-plugin-admin-class-graphic-data-site-checker.html"><abbr title="plugins/graphic_data_plugin/admin/class-graphic-data-site-checker.php">class-graphic-data-site-checker.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">864</span>
+    <span class="phpdocumentor-element-found-in__line">909</span>
 
     </aside>
 
@@ -1108,7 +1122,7 @@ return their issues grouped by post type.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-graphic-data-site-checker.php"><a href="files/plugins-graphic-data-plugin-admin-class-graphic-data-site-checker.html"><abbr title="plugins/graphic_data_plugin/admin/class-graphic-data-site-checker.php">class-graphic-data-site-checker.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">587</span>
+    <span class="phpdocumentor-element-found-in__line">632</span>
 
     </aside>
 
@@ -1143,7 +1157,7 @@ return their issues grouped by post type.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-graphic-data-site-checker.php"><a href="files/plugins-graphic-data-plugin-admin-class-graphic-data-site-checker.html"><abbr title="plugins/graphic_data_plugin/admin/class-graphic-data-site-checker.php">class-graphic-data-site-checker.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">256</span>
+    <span class="phpdocumentor-element-found-in__line">269</span>
 
     </aside>
 
@@ -1226,7 +1240,7 @@ with the post it belongs to and the meta key it came from.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-graphic-data-site-checker.php"><a href="files/plugins-graphic-data-plugin-admin-class-graphic-data-site-checker.html"><abbr title="plugins/graphic_data_plugin/admin/class-graphic-data-site-checker.php">class-graphic-data-site-checker.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">149</span>
+    <span class="phpdocumentor-element-found-in__line">155</span>
 
     </aside>
 
@@ -1299,7 +1313,7 @@ head) always runs before the module and can safely set globals.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-graphic-data-site-checker.php"><a href="files/plugins-graphic-data-plugin-admin-class-graphic-data-site-checker.html"><abbr title="plugins/graphic_data_plugin/admin/class-graphic-data-site-checker.php">class-graphic-data-site-checker.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">184</span>
+    <span class="phpdocumentor-element-found-in__line">192</span>
 
     </aside>
 
@@ -1334,7 +1348,7 @@ head) always runs before the module and can safely set globals.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-graphic-data-site-checker.php"><a href="files/plugins-graphic-data-plugin-admin-class-graphic-data-site-checker.html"><abbr title="plugins/graphic_data_plugin/admin/class-graphic-data-site-checker.php">class-graphic-data-site-checker.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">1079</span>
+    <span class="phpdocumentor-element-found-in__line">1140</span>
 
     </aside>
 
@@ -1403,7 +1417,7 @@ head) always runs before the module and can safely set globals.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-graphic-data-site-checker.php"><a href="files/plugins-graphic-data-plugin-admin-class-graphic-data-site-checker.html"><abbr title="plugins/graphic_data_plugin/admin/class-graphic-data-site-checker.php">class-graphic-data-site-checker.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">892</span>
+    <span class="phpdocumentor-element-found-in__line">937</span>
 
     </aside>
 
@@ -1459,13 +1473,13 @@ the selected scene is published.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-graphic-data-site-checker.php"><a href="files/plugins-graphic-data-plugin-admin-class-graphic-data-site-checker.html"><abbr title="plugins/graphic_data_plugin/admin/class-graphic-data-site-checker.php">class-graphic-data-site-checker.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">1012</span>
+    <span class="phpdocumentor-element-found-in__line">1060</span>
 
     </aside>
 
-        <p class="phpdocumentor-summary">For every Modal post, verify every tab from 1 through its configured
-tab count has at least one associated Figure post, and that a tab with
-exactly one Figure has that figure published.</p>
+        <p class="phpdocumentor-summary">For every Modal post that opens a window, verify every tab from 1 through
+its configured tab count has at least one associated Figure post, and that
+a tab with exactly one Figure has that figure published.</p>
 
     <code class="phpdocumentor-code phpdocumentor-signature ">
     <span class="phpdocumentor-signature__visibility">private</span>
@@ -1474,7 +1488,10 @@ exactly one Figure has that figure published.</p>
     <div class="phpdocumentor-label-line">
         </div>
     
-    
+        <section class="phpdocumentor-description"><p>An icon that leads to a page, a scene or another site has no tabs, although
+a number of tabs can be saved with it.</p>
+</section>
+
         <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
     <dl class="phpdocumentor-argument-list">
                     <dt class="phpdocumentor-argument-list__entry">
@@ -1516,7 +1533,7 @@ exactly one Figure has that figure published.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-graphic-data-site-checker.php"><a href="files/plugins-graphic-data-plugin-admin-class-graphic-data-site-checker.html"><abbr title="plugins/graphic_data_plugin/admin/class-graphic-data-site-checker.php">class-graphic-data-site-checker.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">931</span>
+    <span class="phpdocumentor-element-found-in__line">976</span>
 
     </aside>
 
@@ -1573,7 +1590,7 @@ parsed, and that every clickable icon in it has exactly one associated
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-graphic-data-site-checker.php"><a href="files/plugins-graphic-data-plugin-admin-class-graphic-data-site-checker.html"><abbr title="plugins/graphic_data_plugin/admin/class-graphic-data-site-checker.php">class-graphic-data-site-checker.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">630</span>
+    <span class="phpdocumentor-element-found-in__line">675</span>
 
     </aside>
 
@@ -1628,7 +1645,7 @@ Internal addresses, which only the server itself can reach, are not contacted.</
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-graphic-data-site-checker.php"><a href="files/plugins-graphic-data-plugin-admin-class-graphic-data-site-checker.html"><abbr title="plugins/graphic_data_plugin/admin/class-graphic-data-site-checker.php">class-graphic-data-site-checker.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">478</span>
+    <span class="phpdocumentor-element-found-in__line">491</span>
 
     </aside>
 
@@ -1687,7 +1704,7 @@ appearing in strings, and plain-URL scalar fields.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-graphic-data-site-checker.php"><a href="files/plugins-graphic-data-plugin-admin-class-graphic-data-site-checker.html"><abbr title="plugins/graphic_data_plugin/admin/class-graphic-data-site-checker.php">class-graphic-data-site-checker.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">315</span>
+    <span class="phpdocumentor-element-found-in__line">328</span>
 
     </aside>
 
@@ -1726,7 +1743,7 @@ appearing in strings, and plain-URL scalar fields.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-graphic-data-site-checker.php"><a href="files/plugins-graphic-data-plugin-admin-class-graphic-data-site-checker.html"><abbr title="plugins/graphic_data_plugin/admin/class-graphic-data-site-checker.php">class-graphic-data-site-checker.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">426</span>
+    <span class="phpdocumentor-element-found-in__line">439</span>
 
     </aside>
 
@@ -1800,7 +1817,7 @@ appearing in strings, and plain-URL scalar fields.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-graphic-data-site-checker.php"><a href="files/plugins-graphic-data-plugin-admin-class-graphic-data-site-checker.html"><abbr title="plugins/graphic_data_plugin/admin/class-graphic-data-site-checker.php">class-graphic-data-site-checker.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">811</span>
+    <span class="phpdocumentor-element-found-in__line">856</span>
 
     </aside>
 
@@ -1866,7 +1883,7 @@ URL out of each configured image field.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-graphic-data-site-checker.php"><a href="files/plugins-graphic-data-plugin-admin-class-graphic-data-site-checker.html"><abbr title="plugins/graphic_data_plugin/admin/class-graphic-data-site-checker.php">class-graphic-data-site-checker.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">333</span>
+    <span class="phpdocumentor-element-found-in__line">346</span>
 
     </aside>
 
@@ -1924,7 +1941,7 @@ appear in the editor UI rather than raw meta keys.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-graphic-data-site-checker.php"><a href="files/plugins-graphic-data-plugin-admin-class-graphic-data-site-checker.html"><abbr title="plugins/graphic_data_plugin/admin/class-graphic-data-site-checker.php">class-graphic-data-site-checker.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">765</span>
+    <span class="phpdocumentor-element-found-in__line">810</span>
 
     </aside>
 
@@ -1982,7 +1999,7 @@ value holds the Media Library URL.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-graphic-data-site-checker.php"><a href="files/plugins-graphic-data-plugin-admin-class-graphic-data-site-checker.html"><abbr title="plugins/graphic_data_plugin/admin/class-graphic-data-site-checker.php">class-graphic-data-site-checker.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">369</span>
+    <span class="phpdocumentor-element-found-in__line">382</span>
 
     </aside>
 
@@ -2039,7 +2056,7 @@ plugin (see class-utility.php and includes/admin-{modal,figure}.php).</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-graphic-data-site-checker.php"><a href="files/plugins-graphic-data-plugin-admin-class-graphic-data-site-checker.html"><abbr title="plugins/graphic_data_plugin/admin/class-graphic-data-site-checker.php">class-graphic-data-site-checker.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">389</span>
+    <span class="phpdocumentor-element-found-in__line">402</span>
 
     </aside>
 
@@ -2107,7 +2124,7 @@ the same set of posts for a given `target_instance` selection.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-graphic-data-site-checker.php"><a href="files/plugins-graphic-data-plugin-admin-class-graphic-data-site-checker.html"><abbr title="plugins/graphic_data_plugin/admin/class-graphic-data-site-checker.php">class-graphic-data-site-checker.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">173</span>
+    <span class="phpdocumentor-element-found-in__line">181</span>
 
     </aside>
 
@@ -2158,7 +2175,7 @@ the same set of posts for a given `target_instance` selection.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-graphic-data-site-checker.php"><a href="files/plugins-graphic-data-plugin-admin-class-graphic-data-site-checker.html"><abbr title="plugins/graphic_data_plugin/admin/class-graphic-data-site-checker.php">class-graphic-data-site-checker.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">301</span>
+    <span class="phpdocumentor-element-found-in__line">314</span>
 
     </aside>
 
@@ -2197,7 +2214,7 @@ the same set of posts for a given `target_instance` selection.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-graphic-data-site-checker.php"><a href="files/plugins-graphic-data-plugin-admin-class-graphic-data-site-checker.html"><abbr title="plugins/graphic_data_plugin/admin/class-graphic-data-site-checker.php">class-graphic-data-site-checker.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">551</span>
+    <span class="phpdocumentor-element-found-in__line">596</span>
 
     </aside>
 
@@ -2247,6 +2264,57 @@ Turns protocol-relative and site-root-relative URLs into absolute ones.</p>
             -private
                                                         "
 >
+    <h4 class="phpdocumentor-element__name" id="method_plain_title">
+        plain_title()
+        <a href="classes/Graphic-Data-Site-Checker.html#method_plain_title" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-graphic-data-site-checker.php"><a href="files/plugins-graphic-data-plugin-admin-class-graphic-data-site-checker.html"><abbr title="plugins/graphic_data_plugin/admin/class-graphic-data-site-checker.php">class-graphic-data-site-checker.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">1128</span>
+
+    </aside>
+
+        <p class="phpdocumentor-summary">The title of a post as text, with &quot;&amp;&quot; rather than an HTML code: the browser escapes it.</p>
+
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility">private</span>
+                    <span class="phpdocumentor-signature__name">plain_title</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">int&nbsp;</span><span class="phpdocumentor-signature__argument__name">$post_id</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">string</span></code>
+
+    <div class="phpdocumentor-label-line">
+        </div>
+    
+    
+        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
+    <dl class="phpdocumentor-argument-list">
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$post_id</span>
+                : <span class="phpdocumentor-argument-list__argument__type">int</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>Post ID.</p>
+</section>
+
+            </dd>
+            </dl>
+
+    
+
+        
+    
+            <section>
+        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
+        <span class="phpdocumentor-signature__response_type">string</span>
+            </section>
+
+</article>
+                    <article
+        class="phpdocumentor-element
+            -method
+            -private
+                                                        "
+>
     <h4 class="phpdocumentor-element__name" id="method_resolve_attachment_id">
         resolve_attachment_id()
         <a href="classes/Graphic-Data-Site-Checker.html#method_resolve_attachment_id" class="headerlink"><i class="fas fa-link"></i></a>
@@ -2255,7 +2323,7 @@ Turns protocol-relative and site-root-relative URLs into absolute ones.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-graphic-data-site-checker.php"><a href="files/plugins-graphic-data-plugin-admin-class-graphic-data-site-checker.html"><abbr title="plugins/graphic_data_plugin/admin/class-graphic-data-site-checker.php">class-graphic-data-site-checker.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">1102</span>
+    <span class="phpdocumentor-element-found-in__line">1163</span>
 
     </aside>
 
@@ -2316,7 +2384,7 @@ Mirrors the same fallback in class-validation.php's media linking.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-graphic-data-site-checker.php"><a href="files/plugins-graphic-data-plugin-admin-class-graphic-data-site-checker.html"><abbr title="plugins/graphic_data_plugin/admin/class-graphic-data-site-checker.php">class-graphic-data-site-checker.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">287</span>
+    <span class="phpdocumentor-element-found-in__line">300</span>
 
     </aside>
 
@@ -2338,6 +2406,64 @@ Mirrors the same fallback in class-validation.php's media linking.</p>
             <section>
         <h5 class="phpdocumentor-return-value__heading">Return values</h5>
         <span class="phpdocumentor-signature__response_type">array&lt;string|int, string&gt;</span>
+            </section>
+
+</article>
+                    <article
+        class="phpdocumentor-element
+            -method
+            -private
+                                                        "
+>
+    <h4 class="phpdocumentor-element__name" id="method_trim_punctuation">
+        trim_punctuation()
+        <a href="classes/Graphic-Data-Site-Checker.html#method_trim_punctuation" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/admin/class-graphic-data-site-checker.php"><a href="files/plugins-graphic-data-plugin-admin-class-graphic-data-site-checker.html"><abbr title="plugins/graphic_data_plugin/admin/class-graphic-data-site-checker.php">class-graphic-data-site-checker.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">570</span>
+
+    </aside>
+
+        <p class="phpdocumentor-summary">Remove the punctuation that follows an address in a text.</p>
+
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility">private</span>
+                    <span class="phpdocumentor-signature__name">trim_punctuation</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">string&nbsp;</span><span class="phpdocumentor-signature__argument__name">$url</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">string</span></code>
+
+    <div class="phpdocumentor-label-line">
+        </div>
+    
+        <section class="phpdocumentor-description"><p>A closing bracket belongs to the address if it has an opening one too, as in
+https://en.wikipedia.org/wiki/First_contact_(science_fiction).</p>
+</section>
+
+        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
+    <dl class="phpdocumentor-argument-list">
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$url</span>
+                : <span class="phpdocumentor-argument-list__argument__type">string</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>Address, as found in a text.</p>
+</section>
+
+            </dd>
+            </dl>
+
+    
+
+        
+    
+            <section>
+        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
+        <span class="phpdocumentor-signature__response_type">string</span>
+                    &mdash;
+                <section class="phpdocumentor-description"><p>The address without what follows it.</p>
+</section>
+
             </section>
 
 </article>
@@ -2408,8 +2534,10 @@ Mirrors the same fallback in class-validation.php's media linking.</p>
                                             <li class=""><a href="classes/Graphic-Data-Site-Checker.html#method_is_site_checker_screen">is_site_checker_screen()</a></li>
                                             <li class=""><a href="classes/Graphic-Data-Site-Checker.html#method_modal_meta_keys">modal_meta_keys()</a></li>
                                             <li class=""><a href="classes/Graphic-Data-Site-Checker.html#method_normalize_url">normalize_url()</a></li>
+                                            <li class=""><a href="classes/Graphic-Data-Site-Checker.html#method_plain_title">plain_title()</a></li>
                                             <li class=""><a href="classes/Graphic-Data-Site-Checker.html#method_resolve_attachment_id">resolve_attachment_id()</a></li>
                                             <li class=""><a href="classes/Graphic-Data-Site-Checker.html#method_scene_meta_keys">scene_meta_keys()</a></li>
+                                            <li class=""><a href="classes/Graphic-Data-Site-Checker.html#method_trim_punctuation">trim_punctuation()</a></li>
                                     </ul>
             </li>
                     </ul>
