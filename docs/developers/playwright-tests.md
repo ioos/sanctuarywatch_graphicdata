@@ -20,7 +20,7 @@ Every end-to-end test of the plugin and theme, by subject, and when each one run
 
 [Playwright](https://playwright.dev/) is a tool that uses a browser the way a person does: it opens pages, clicks, types and looks at the result. Here it does that on a real WordPress site with the plugin, the theme and the tutorial content. In every test, a JavaScript error, a failed request or a PHP error on a page counts as a failure too.
 
-At the beginning of January 2027 there are 721 tests in 79 files, in [`tests/e2e/specs/`](https://github.com/ioos/sanctuarywatch_graphicdata/tree/main/tests/e2e/specs). Another 51, in [`tests/e2e/pictures/`](https://github.com/ioos/sanctuarywatch_graphicdata/tree/main/tests/e2e/pictures), compare [how the screens look](#pictures).
+At the beginning of January 2027 there are 725 tests in 79 files, in [`tests/e2e/specs/`](https://github.com/ioos/sanctuarywatch_graphicdata/tree/main/tests/e2e/specs). Another 51, in [`tests/e2e/pictures/`](https://github.com/ioos/sanctuarywatch_graphicdata/tree/main/tests/e2e/pictures), compare [how the screens look](#pictures).
 
 ## When they run
 
@@ -37,7 +37,7 @@ At the beginning of January 2027 there are 721 tests in 79 files, in [`tests/e2e
 | **Database** | SQLite, which the test server brings | Also MySQL, as real sites have: 251 of the tests, as a computer, and 10 more about [a site with thousands of posts](#large-site) |
 | **Tests marked "At night"** | One piece of tutorial content of each kind | All of it: every figure, modal and edit screen |
 
-By day that makes 1,006 tests, as the 158 of the public site run three times, and 62 comparisons of pictures. At night it is about 4,500.
+By day that makes 1,010 tests, as the 158 of the public site run three times, and 62 comparisons of pictures. At night it is about 4,500.
 
 Starting the workflow by hand runs the nightly version.
 
@@ -51,7 +51,7 @@ Starting the workflow by hand runs the nightly version.
 | [Blocks in the editor](#blocks) | 19 | With more versions of PHP and WordPress |
 | [Permissions and safety](#access) | 72 | With more versions of PHP and WordPress |
 | [Content Transfer](#transfer) | 18 | With more versions of PHP and WordPress |
-| [Admin tools](#tools) | 48 | With more versions of PHP and WordPress |
+| [Admin tools](#tools) | 52 | With more versions of PHP and WordPress |
 | [Every screen opens](#screens) | 9 | With more versions of PHP and WordPress; every edit screen and standalone page |
 | [HTML, keyboard and speed](#standards) | 28 | 10 of these tests, about a site with thousands of posts; the others with more versions of PHP and WordPress; every standalone page and edit screen |
 | [How the screens look](#pictures) | 51 | The same |
@@ -135,7 +135,7 @@ If you add, rename or remove a screen, the tests do change: see [Pictures](https
 
 The tests run on a site with the tutorial content. Your computer keeps a copy of it, **which updates itself:** after a change to `example_files/`, `includes/admin-tutorial-content.php` or the code of figures, the next run first builds a new one, which takes about 5 minutes. GitHub builds its own each time.
 
-1. Make the change. Tests find content by its number, the `tutorial_id` in `admin-tutorial-content.php`, and not by its title. So you can change titles and texts, but keep the numbers, and give new content a number of its own.
+1. Make the change. Tests find content by its number, the `tutorial_id` in `admin-tutorial-content.php`, and not by its title. So you can change titles and texts, but keep the numbers, and give new content a number of its own. A new image also needs alternative text, in `get_image_alt()` there.
 2. **If you added or removed something,** correct the totals in `specs/lifecycle/tutorial.spec.ts`, and for scenes and pages also in `specs/frontend/crawl.spec.ts`.
 3. **If you removed something, or changed its type,** tests that use it will fail. Let them use other content of the same kind. If there is none left, the test has to make its own.
 4. Run a short test first, which also builds the new site, and then the two files with the totals:
@@ -1017,8 +1017,12 @@ The other screens of the Graphic Data menu. **Always**, as a computer. **At nigh
 `tools/site-checker.spec.ts`
 
 - checks every address once, in groups of ten, and reports none if all work
+- an address ends where it ends, also with a bracket (B118)
+- an icon that leads to a page, a scene or another site needs no figures (B119)
 - reports links that fail, with where they are
 - reports images without alt text and gaps in the content
+- the reports can be downloaded, as CSV and as PDF
+- a CSV keeps quotes, and a long PDF goes on over several pages
 
 ### Figure Reports
 {: .no_toc }

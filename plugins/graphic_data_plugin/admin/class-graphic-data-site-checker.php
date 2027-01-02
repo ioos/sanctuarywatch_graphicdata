@@ -132,9 +132,15 @@ class Graphic_Data_Site_Checker {
 		);
 
 		wp_register_script_module(
+			'@graphic-data/site-checker-downloads',
+			dirname( plugin_dir_url( __FILE__ ) ) . '/admin/js/site-checker-downloads.js',
+			array(),
+			GRAPHIC_DATA_PLUGIN_VERSION
+		);
+		wp_register_script_module(
 			'@graphic-data/site-checker',
 			dirname( plugin_dir_url( __FILE__ ) ) . '/admin/js/site-checker.js',
-			array(),
+			array( array( 'id' => '@graphic-data/site-checker-downloads' ) ),
 			GRAPHIC_DATA_PLUGIN_VERSION
 		);
 		wp_enqueue_script_module( '@graphic-data/site-checker' );
@@ -156,11 +162,13 @@ class Graphic_Data_Site_Checker {
 			'ajaxUrl'   => admin_url( 'admin-ajax.php' ),
 			'nonce'     => wp_create_nonce( self::NONCE_ACTION ),
 			'batchSize' => self::BATCH_SIZE,
+			'siteName'  => wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ),
+			'siteUrl'   => home_url( '/' ),
 		);
 
 		printf(
 			'<script id="graphic-data-site-checker-data">window.graphicDataSiteChecker = %s;</script>' . "\n",
-			wp_json_encode( $data ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON is safe inside <script>.
+			wp_json_encode( $data, JSON_HEX_TAG ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON is safe inside <script>.
 		);
 	}
 
@@ -215,6 +223,11 @@ class Graphic_Data_Site_Checker {
 					<progress max="100" value="0"></progress>
 					<span class="graphic-data-site-checker__progress-text" role="status" aria-live="polite"></span>
 				</div>
+
+				<p id="graphic-data-site-checker-downloads" hidden>
+					<button type="button" class="button" data-format="csv">Download as CSV</button>
+					<button type="button" class="button" data-format="pdf">Download as PDF</button>
+				</p>
 
 				<div class="graphic-data-site-checker__report-block" id="graphic-data-broken-links-block" hidden>
 					<h3>Broken Links</h3>
@@ -434,7 +447,7 @@ class Graphic_Data_Site_Checker {
 
 		foreach ( $post_ids as $post_id ) {
 			$post_id    = (int) $post_id;
-			$post_title = get_the_title( $post_id );
+			$post_title = $this->plain_title( $post_id );
 			$edit_link  = get_edit_post_link( $post_id, 'raw' );
 
 			foreach ( $meta_keys as $meta_key ) {
@@ -494,6 +507,12 @@ class Graphic_Data_Site_Checker {
 			return $urls;
 		}
 
+		// A field that holds an address and nothing else: the address ends where the field does.
+		if ( preg_match( '#^(?:https?:)?//[^\s<>"\']+$#i', $value ) ) {
+			$url = $this->normalize_url( $value );
+			return '' === $url ? $urls : array( $url );
+		}
+
 		// href="..." attributes.
 		if ( preg_match_all( '/\bhref\s*=\s*(["\'])(.*?)\1/i', $value, $matches ) ) {
 			foreach ( $matches[2] as $match ) {
@@ -516,11 +535,11 @@ class Graphic_Data_Site_Checker {
 
 		// Bare http(s) URLs in strings (e.g. rich text that inlines URLs, or
 		// fieldset values that store a URL as text).
-		if ( preg_match_all( '#\bhttps?://[^\s<>"\'\\\\]+#i', $value, $matches ) ) {
+		// Those in href and src are left out, as they were found above.
+		$text = (string) preg_replace( '/\b(?:href|src)\s*=\s*(["\']).*?\1/i', '', $value );
+		if ( preg_match_all( '#\bhttps?://[^\s<>"\'\\\\]+#i', $text, $matches ) ) {
 			foreach ( $matches[0] as $match ) {
-				// Strip common trailing punctuation.
-				$match = rtrim( $match, '.,;:!?)]}' );
-				$url   = $this->normalize_url( $match );
+				$url = $this->normalize_url( $this->trim_punctuation( $match ) );
 				if ( '' !== $url ) {
 					$urls[] = $url;
 				}
@@ -537,6 +556,32 @@ class Graphic_Data_Site_Checker {
 		}
 
 		return array_values( array_unique( $urls ) );
+	}
+
+	/**
+	 * Remove the punctuation that follows an address in a text.
+	 *
+	 * A closing bracket belongs to the address if it has an opening one too, as in
+	 * https://en.wikipedia.org/wiki/First_contact_(science_fiction).
+	 *
+	 * @param string $url Address, as found in a text.
+	 * @return string The address without what follows it.
+	 */
+	private function trim_punctuation( $url ) {
+		$opening = array(
+			')' => '(',
+			']' => '[',
+			'}' => '{',
+		);
+		while ( '' !== $url ) {
+			$last       = substr( $url, -1 );
+			$unbalanced = isset( $opening[ $last ] ) && substr_count( $url, $last ) > substr_count( $url, $opening[ $last ] );
+			if ( ! $unbalanced && false === strpos( '.,;:!?', $last ) ) {
+				break;
+			}
+			$url = substr( $url, 0, -1 );
+		}
+		return $url;
 	}
 
 	/**
@@ -820,7 +865,7 @@ class Graphic_Data_Site_Checker {
 
 		foreach ( $post_ids as $post_id ) {
 			$post_id    = (int) $post_id;
-			$post_title = get_the_title( $post_id );
+			$post_title = $this->plain_title( $post_id );
 			$edit_link  = get_edit_post_link( $post_id, 'raw' );
 
 			foreach ( $specs as $spec ) {
@@ -912,7 +957,7 @@ class Graphic_Data_Site_Checker {
 				$issues[] = $this->build_issue(
 					$instance_id,
 					'instance',
-					'Overview scene "' . get_the_title( (int) $overview_scene ) . '" is not published.'
+					'Overview scene "' . $this->plain_title( (int) $overview_scene ) . '" is not published.'
 				);
 			}
 		}
@@ -992,7 +1037,7 @@ class Graphic_Data_Site_Checker {
 					$issues[] = $this->build_issue(
 						$scene_id,
 						'scene',
-						'Modal "' . get_the_title( $modal_id ) . '" (icon "' . $icon_id . '") is set to draft.'
+						'Modal "' . $this->plain_title( $modal_id ) . '" (icon "' . $icon_id . '") is set to draft.'
 					);
 				}
 			}
@@ -1002,9 +1047,12 @@ class Graphic_Data_Site_Checker {
 	}
 
 	/**
-	 * For every Modal post, verify every tab from 1 through its configured
-	 * tab count has at least one associated Figure post, and that a tab with
-	 * exactly one Figure has that figure published.
+	 * For every Modal post that opens a window, verify every tab from 1 through
+	 * its configured tab count has at least one associated Figure post, and that
+	 * a tab with exactly one Figure has that figure published.
+	 *
+	 * An icon that leads to a page, a scene or another site has no tabs, although
+	 * a number of tabs can be saved with it.
 	 *
 	 * @param int $target_instance Optional instance post ID to restrict results to. 0 means "all instances".
 	 * @return array<int,array<string,mixed>> List of {post_id, post_title, post_type, edit_link, message}.
@@ -1020,7 +1068,10 @@ class Graphic_Data_Site_Checker {
 
 		foreach ( $post_ids as $modal_id ) {
 			$modal_id = (int) $modal_id;
-			$max_tab  = (int) get_post_meta( $modal_id, 'modal_tab_number', true );
+			if ( in_array( get_post_meta( $modal_id, 'icon_function', true ), array( 'External URL', 'Page', 'Scene' ), true ) ) {
+				continue;
+			}
+			$max_tab = (int) get_post_meta( $modal_id, 'modal_tab_number', true );
 
 			for ( $tab = 1; $tab <= $max_tab; $tab++ ) {
 				$figure_ids = get_posts(
@@ -1058,7 +1109,7 @@ class Graphic_Data_Site_Checker {
 						$issues[] = $this->build_issue(
 							$modal_id,
 							'modal',
-							'Figure "' . get_the_title( $figure_id ) . '" in tab ' . $tab . ' is set to draft.'
+							'Figure "' . $this->plain_title( $figure_id ) . '" in tab ' . $tab . ' is set to draft.'
 						);
 					}
 				}
@@ -1066,6 +1117,16 @@ class Graphic_Data_Site_Checker {
 		}
 
 		return $issues;
+	}
+
+	/**
+	 * The title of a post as text, with "&" rather than an HTML code: the browser escapes it.
+	 *
+	 * @param int $post_id Post ID.
+	 * @return string
+	 */
+	private function plain_title( $post_id ) {
+		return html_entity_decode( wp_strip_all_tags( get_the_title( $post_id ) ), ENT_QUOTES, 'UTF-8' );
 	}
 
 	/**
@@ -1080,7 +1141,7 @@ class Graphic_Data_Site_Checker {
 		$edit_link = get_edit_post_link( $post_id, 'raw' );
 		return array(
 			'post_id'    => $post_id,
-			'post_title' => get_the_title( $post_id ),
+			'post_title' => $this->plain_title( $post_id ),
 			'post_type'  => $post_type,
 			'edit_link'  => $edit_link ? $edit_link : '',
 			'message'    => $message,

@@ -19,6 +19,8 @@
  * @package
  */
 
+import { downloadReport } from '@graphic-data/site-checker-downloads';
+
 /**
  * Configuration injected by the PHP side (see `print_inline_data()` in
  * `class-graphic-data-site-checker.php`) before this module loads.
@@ -27,6 +29,8 @@
  * @property {string} ajaxUrl   Absolute URL of admin-ajax.php.
  * @property {string} nonce     Nonce for the `graphic_data_site_checker` action.
  * @property {number} batchSize URLs to check per AJAX batch request.
+ * @property {string} siteName  Name of the site, for the downloads.
+ * @property {string} siteUrl   Address of the site, for the downloads.
  */
 
 /**
@@ -107,14 +111,15 @@
 const config = window.graphicDataSiteChecker || {};
 
 /**
- * Module-scoped mutable state. Currently just a re-entrancy guard so the
- * "Check for Broken Links" button cannot start a second scan while one is
- * already in flight.
+ * Module-scoped mutable state: a re-entrancy guard so the "Run Content Checks"
+ * button cannot start a second scan while one is already in flight, and the
+ * reports on the page, for the downloads.
  *
- * @type {{ running: boolean }}
+ * @type {{ running: boolean, report: import('./site-checker-downloads.js').Report|null }}
  */
 const state = {
 	running: false,
+	report: null,
 };
 
 /**
@@ -138,6 +143,7 @@ const IDS = {
 	modalIssuesReport: 'graphic-data-modal-issues-report',
 	modalIssuesBlock: 'graphic-data-modal-issues-block',
 	targetInstance: 'target_instance',
+	downloads: 'graphic-data-site-checker-downloads',
 };
 
 /**
@@ -685,6 +691,109 @@ function renderIssuesReport(reportId, issues, nounSingular, blockId) {
 }
 
 /**
+ * Put the results of all checks together, for the downloads.
+ *
+ * @param {string}          scope  Name of the instance, or "All Instances".
+ * @param {BrokenLinkRow[]} broken Broken links.
+ * @param {AltTextItem[]}   images Images without alt text.
+ * @param {ContentIssue[]}  issues Issues of instances, scenes and modals.
+ * @return {import('./site-checker-downloads.js').Report} The report.
+ */
+function collectReport(scope, broken, images, issues) {
+	const common = (
+		/** @type {{ post_title: string, post_type: string, edit_link: string }} */ item
+	) => ({
+		post: item.post_title || '(untitled)',
+		type: item.post_type,
+		edit: item.edit_link,
+		fix: item.edit_link,
+		field: '',
+		address: '',
+		target: '',
+	});
+	const post = /** @type {const} */ ({ label: 'Post', key: 'post' });
+	const type = /** @type {const} */ ({
+		label: 'Type',
+		key: 'type',
+		width: 55,
+	});
+	const field = /** @type {const} */ ({
+		label: 'Field',
+		key: 'field',
+		width: 90,
+	});
+	const issuesOf = (/** @type {string} */ postType) =>
+		issues
+			.filter((issue) => issue.post_type === postType)
+			.map((issue) => ({ ...common(issue), problem: issue.message }));
+	/** @type {import('./site-checker-downloads.js').ReportSection['columns']} */
+	const issueColumns = [
+		{ ...post, width: 200 },
+		{ label: 'Issue', key: 'problem', width: 512 },
+	];
+
+	return {
+		siteName: config.siteName,
+		siteUrl: config.siteUrl,
+		scope,
+		date: new Date(),
+		sections: [
+			{
+				title: 'Broken Links',
+				columns: [
+					{ ...post, width: 150 },
+					type,
+					field,
+					{ label: 'Address', key: 'address', width: 290 },
+					{ label: 'Status', key: 'problem', width: 127 },
+				],
+				rows: broken.map((item) => ({
+					...common(item),
+					field: item.field_label || item.meta_key,
+					problem: item.status
+						? String(item.status)
+						: item.error || 'Unreachable',
+					address: item.url,
+					target: item.url,
+				})),
+			},
+			{
+				title: 'Missing Alt Text',
+				columns: [
+					{ ...post, width: 150 },
+					type,
+					field,
+					{ label: 'Image', key: 'address', width: 417 },
+				],
+				rows: images.map((item) => ({
+					...common(item),
+					field: item.field_label,
+					problem: 'Missing alt text',
+					address: item.url,
+					target: item.media_edit_link,
+					fix: item.media_edit_link || item.edit_link,
+				})),
+			},
+			{
+				title: 'Instance Issues',
+				columns: issueColumns,
+				rows: issuesOf('instance'),
+			},
+			{
+				title: 'Scene Issues',
+				columns: issueColumns,
+				rows: issuesOf('scene'),
+			},
+			{
+				title: 'Modal Issues',
+				columns: issueColumns,
+				rows: issuesOf('modal'),
+			},
+		],
+	};
+}
+
+/**
  * Kick off the whole broken-link scan and drive the UI through its phases.
  *
  * Sequence:
@@ -701,6 +810,7 @@ function renderIssuesReport(reportId, issues, nounSingular, blockId) {
  *   6. Run the content-structure checks (instance overview scenes, scene
  *      icon/modal associations, modal tab/figure associations) and hand
  *      each post type's issues to {@link renderIssuesReport}.
+ *   7. Offer all reports as a CSV or PDF file.
  *
  * Re-entrant guard: no-ops immediately if a scan is already in flight.
  *
@@ -724,6 +834,8 @@ async function runBrokenLinkCheck() {
 	clearIssuesReport(IDS.sceneIssuesReport, IDS.sceneIssuesBlock);
 	clearIssuesReport(IDS.modalIssuesReport, IDS.modalIssuesBlock);
 	hideProgress();
+	state.report = null;
+	setBlockHidden(IDS.downloads, true);
 
 	try {
 		const targetInstanceEl = byId(IDS.targetInstance);
@@ -734,6 +846,8 @@ async function runBrokenLinkCheck() {
 
 		setStatus('Gathering URLs from Graphic Data posts…', true);
 
+		/** @type {BrokenLinkRow[]} */
+		const broken = [];
 		const gathered = await ajax('graphic_data_gather_urls', instanceParams);
 		const items = Array.isArray(gathered.items) ? gathered.items : [];
 
@@ -772,7 +886,6 @@ async function runBrokenLinkCheck() {
 
 			// Fan the URL-level results back out over every occurrence so the
 			// report can name every post that references a broken URL.
-			const broken = [];
 			for (const item of items) {
 				const status = statuses.get(item.url);
 				if (status && !status.ok) {
@@ -802,30 +915,40 @@ async function runBrokenLinkCheck() {
 			instanceParams
 		);
 		hideStatus();
+		const [instanceIssues, sceneIssues, modalIssues] = [
+			structureResult.instance_issues,
+			structureResult.scene_issues,
+			structureResult.modal_issues,
+		].map((issues) => (Array.isArray(issues) ? issues : []));
 		renderIssuesReport(
 			IDS.instanceIssuesReport,
-			Array.isArray(structureResult.instance_issues)
-				? structureResult.instance_issues
-				: [],
+			instanceIssues,
 			'instance',
 			IDS.instanceIssuesBlock
 		);
 		renderIssuesReport(
 			IDS.sceneIssuesReport,
-			Array.isArray(structureResult.scene_issues)
-				? structureResult.scene_issues
-				: [],
+			sceneIssues,
 			'scene',
 			IDS.sceneIssuesBlock
 		);
 		renderIssuesReport(
 			IDS.modalIssuesReport,
-			Array.isArray(structureResult.modal_issues)
-				? structureResult.modal_issues
-				: [],
+			modalIssues,
 			'modal',
 			IDS.modalIssuesBlock
 		);
+
+		const scope =
+			targetInstanceEl instanceof HTMLSelectElement && targetInstance
+				? targetInstanceEl.selectedOptions[0].text.trim()
+				: 'All Instances';
+		state.report = collectReport(scope, broken, altItems, [
+			...instanceIssues,
+			...sceneIssues,
+			...modalIssues,
+		]);
+		setBlockHidden(IDS.downloads, false);
 	} catch (err) {
 		hideProgress();
 		setStatus(`Error: ${err.message}`, false);
@@ -840,7 +963,7 @@ async function runBrokenLinkCheck() {
 }
 
 /**
- * Attach the broken-link scan handler to its trigger button.
+ * Attach the handlers of the button that starts the checks, and of the downloads.
  *
  * No-op if the button is not on the page (e.g. if this module was
  * accidentally loaded on the wrong screen).
@@ -852,6 +975,18 @@ function init() {
 	if (button) {
 		button.addEventListener('click', runBrokenLinkCheck);
 	}
+	byId(IDS.downloads)
+		?.querySelectorAll('button')
+		.forEach((download) => {
+			download.addEventListener('click', () => {
+				if (state.report) {
+					downloadReport(
+						state.report,
+						download.dataset.format === 'pdf' ? 'pdf' : 'csv'
+					);
+				}
+			});
+		});
 }
 
 /*

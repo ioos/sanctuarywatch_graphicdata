@@ -19,7 +19,7 @@ Settings and tools for administrators: how the site looks and behaves, who can e
 | [Users and permissions]({{ '/users-and-permissions/' | relative_url }}) | Users | Decide who can edit which Instances. |
 | [Content Transfer]({{ '/content-transfer/' | relative_url }}) | Graphic Data → Content Transfer | Export and import content, bulk-create content from spreadsheets, rebuild standalone figure pages. |
 | [Figure Reports]({{ '/figure-reports/' | relative_url }}) | Graphic Data → Figure Reports | Export an Instance's figures to a document or slide deck. |
-| [Site Checker]({{ '/site-checker/' | relative_url }}) | Graphic Data → Site Checker | Find broken links, missing alternative text and incomplete content. |
+| [Site Checker]({{ '/site-checker/' | relative_url }}) | Graphic Data → Site Checker | Find broken links, missing alternative text and incomplete content, and download the results. |
 | [Site Analytics]({{ '/site-analytics/' | relative_url }}) | Graphic Data → Site Analytics | See which Scenes, Modals and Figures visitors use, from Google Analytics. |
 | [Search]({{ '/editing/#search' | relative_url }}) | Graphic Data → Search | Search the text of all content. |
 | Support | Graphic Data → Support | Find help and report problems. |

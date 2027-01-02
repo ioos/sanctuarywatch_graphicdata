@@ -41,7 +41,7 @@ Charts and tables are made from CSV or JSON files, and maps from GeoJSON files.
 
 * **Content Transfer** moves content between sites, and creates or updates many items from spreadsheets. An import can be undone.
 * **Revisions** compare and restore earlier versions, including the data file that a figure used.
-* **Site Checker** finds broken links, images without alternative text and missing content.
+* **Site Checker** finds broken links, images without alternative text and missing content. Its reports can be downloaded as CSV or PDF.
 * **Site Analytics** shows which scenes, modals and figures visitors use, from your Google Analytics data.
 * **Search** looks through the text of all scenes, modals and figures.
 * **Permissions** use the standard WordPress roles. Authors only work on the instances assigned to them.
@@ -129,6 +129,9 @@ These are the latest releases. All [release notes](https://github.com/ioos/sanct
 * A scene opens with far fewer database queries on a site with a lot of content. Update the theme too.
 * A scene with more than 100 modals and figures no longer shows a field of another scene, such as its tagline (theme).
 * Icons whose names end with a number open their modals, and are in the scene's list of contents (theme).
+* The reports of the Site Checker can be downloaded as CSV or PDF.
+* The Site Checker no longer calls links broken that end with a parenthesis, or misses figures of icons that lead to a page. Titles with an ampersand show as they were entered.
+* Tutorial: the images have alternative text. To get it, remove the tutorial content and install it again.
 * Existing charts keep the lines and labels they were saved with until they are redrawn. After updating, back up the database, go to Content Transfer, "Standalone figure HTML", tick "Also redraw line and bar charts from their settings", and rebuild every figure.
 
 = 1.13.0 =

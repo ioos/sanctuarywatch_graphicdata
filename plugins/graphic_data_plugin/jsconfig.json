@@ -14,6 +14,7 @@
 			"@graphic-data/admin-tinymce-new-tab":["./admin/js/admin-tinymce-new-tab.js"],
 			"@graphic-data/content-transfer":     ["./admin/js/content-transfer.js"],
 			"@graphic-data/site-checker":         ["./admin/js/site-checker.js"],
+			"@graphic-data/site-checker-downloads":["./admin/js/site-checker-downloads.js"],
 			"@graphic-data/scene-shared":         ["./includes/scenes/js/scene-shared.js"],
 			"@graphic-data/scene-render":         ["./includes/scenes/js/scene-render.js"],
 			"@graphic-data/modal-render":         ["./includes/modals/js/modal-render.js"],

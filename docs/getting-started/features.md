@@ -79,7 +79,7 @@ Content is organized in five levels: Instance Type → Instance → Scene → Mo
 ## Tools for site administrators
 
 - **[Content Transfer]({{ '/content-transfer/' | relative_url }})** moves content between sites, for example from a test site to the live one, or between partner organizations. It also creates or updates many items at once from spreadsheets, and an import can be undone.
-- **[Site Checker]({{ '/site-checker/' | relative_url }})** finds broken links, images without alternative text, and windows or scenes with missing content.
+- **[Site Checker]({{ '/site-checker/' | relative_url }})** finds broken links, images without alternative text, and windows or scenes with missing content. Its reports can be downloaded as CSV or PDF.
 - **[Site Analytics]({{ '/site-analytics/' | relative_url }})** shows which scenes, windows and figures visitors use, from your Google Analytics data, labeled with your own titles.
 - **[Users and permissions]({{ '/users-and-permissions/' | relative_url }})** use the standard WordPress roles. Authors can be limited to the Instances they look after.
 - **[Settings and theme options]({{ '/settings/' | relative_url }})** control site colors, the header, window tab styles, chart defaults and Google Analytics.

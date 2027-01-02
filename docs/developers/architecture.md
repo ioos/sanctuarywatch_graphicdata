@@ -371,7 +371,7 @@ Each tool is a self-contained class with its own admin page, AJAX handlers and J
 | Settings | `Graphic_Data_Settings_Page` (option `graphic_data_settings`) | `tutorial-figures.js` |
 | Content Transfer | `Graphic_Data_Content_Transfer` and the `Graphic_Data_Transfer_*` classes | `content-transfer.js`, `figure-html-build.js` |
 | Figure Reports | `Graphic_Data_Export_Figures` | `admin-export-figures.js` |
-| Site Checker | `Graphic_Data_Site_Checker` | `site-checker.js` |
+| Site Checker | `Graphic_Data_Site_Checker` | `site-checker.js`, and `site-checker-downloads.js` for the CSV and PDF files |
 | Site Analytics | `Graphic_Data_Site_Analytics`, `Graphic_Data_Analytics_Client` | `site-analytics.js` |
 | Create SVG | `Graphic_Data_Create_SVG`, `Graphic_Data_SVG_Validator` | `admin-create-svg.js` |
 | Tutorial content | `Graphic_Data_Tutorial_Content` (called from Settings and the Playground blueprint) | `tutorial-figures.js` |

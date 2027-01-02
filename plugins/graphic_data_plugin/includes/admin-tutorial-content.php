@@ -710,7 +710,10 @@ class Graphic_Data_Tutorial_Content {
 		];
 
 		$attachment_id = media_handle_sideload( $file_array );
-		update_post_meta( $attachment_id, 'image_tutorial_id', $tutorial_id );
+		if ( ! is_wp_error( $attachment_id ) ) {
+			update_post_meta( $attachment_id, 'image_tutorial_id', $tutorial_id );
+			update_post_meta( $attachment_id, '_wp_attachment_image_alt', $this->get_image_alt( $image_path ) );
+		}
 
 		// The image at the top of the pages (see fill_tutorial_pages()).
 		$this->tutorial_page_image_id = is_wp_error( $attachment_id ) ? 0 : (int) $attachment_id;
@@ -1620,6 +1623,38 @@ class Graphic_Data_Tutorial_Content {
 	}
 
 	/**
+	 * The alternative text of a tutorial image, for people who can't see it.
+	 *
+	 * Those of sliders and image galleries have their own in figure_details.json.
+	 *
+	 * @param string $path Path of the image.
+	 * @return string Alternative text, or an empty string if the image isn't listed here.
+	 */
+	private function get_image_alt( $path ) {
+		$torus = 'A painting of the inside of a toroidal space colony, with homes, trees and a lake under a curved, windowed ceiling.';
+		$texts = array(
+			'instance_tile1.jpg'          => 'Two people stand arm in arm and look out at the red landscape of Mars.',
+			'instance_tile2.jpg'          => 'An astronaut with a jetpack flies up through a deep red canyon on Mars, towards people and a rover on the rim.',
+			'instance_tile3.jpg'          => 'Two people ride in a round, glass-walled cable car past the red cliffs of Mars.',
+			'overview-scene.svg'          => 'Three robots float in a space station, in front of a window with a view of a planet.',
+			'default-scene.svg'           => 'Twelve labeled circles in three rows, on a blue background.',
+			'table-scene2.svg'            => 'A dark control panel, with a screen that lists twelve types of content in a table.',
+			'space-colony-dome-scene.svg' => 'A domed colony on a red planet, with rovers on the ground and aircraft in the sky.',
+			'spaceship-scene.svg'         => 'A spaceship in front of an orange planet, with portraits of aliens and astronauts above and below it.',
+			'space-colony-scene.svg'      => 'A futuristic city in the desert of another planet, with round pictures of vehicles and buildings around it.',
+			'tutorial_image1.jpg'         => 'A painting of a cylindrical space station with large ring-shaped mirrors, set against a starry sky.',
+			'tutorial_image2.jpg'         => 'A painting of green farmland and a winding river inside a cylindrical space colony, with two moons beyond its windows.',
+			'tutorial_image3.png'         => 'Three charts of how often coronal mass ejections of each mass were counted by the catalogs ARTEMIS, CDAW and CORIMP: in total, in solar cycle 23 and in cycle 24. Most had a mass of about 10 to the power of 14 to 15 grams.',
+			'torus_space_station.jpg'     => $torus,
+			'slider_torus_day.jpg'        => $torus,
+			'slider_torus_blueprint.jpg'  => 'A white-on-blue blueprint drawing of the inside of a toroidal space colony.',
+			'slider_station_restored.jpg' => 'A painting of a cylindrical space station with large ring-shaped mirrors, set against a starry sky.',
+			'slider_valley_day.jpg'       => 'A painting of rolling green farmland and a winding river inside a cylindrical space colony.',
+		);
+		return $texts[ basename( $path ) ] ?? '';
+	}
+
+	/**
 	 * Copies an image file from the plugin directory to the WordPress media library.
 	 *
 	 * This method takes an image file from within the plugin's directory structure,
@@ -1663,6 +1698,8 @@ class Graphic_Data_Tutorial_Content {
 		$attachment_id = wp_insert_attachment( $attachment_data, $upload_file['file'] );
 		$attachment_metadata = wp_generate_attachment_metadata( $attachment_id, $upload_file['file'] );
 		wp_update_attachment_metadata( $attachment_id, $attachment_metadata );
+
+		update_post_meta( $attachment_id, '_wp_attachment_image_alt', $this->get_image_alt( $plugin_relative_path ) );
 
 		// Add a flag to the post meta table so that we can find this media library item if we need to delete it later.
 		update_post_meta( $attachment_id, 'image_tutorial_id', $tutorial_id );
