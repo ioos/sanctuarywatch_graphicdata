@@ -12,6 +12,7 @@
     "test:smoke": "playwright test specs/smoke",
     "test:admin-js": "playwright test specs/admin-js",
     "test:frontend": "playwright test specs/frontend",
+    "test:updates": "GD_FULL=1 playwright test specs/updates",
     "test:tools": "playwright test specs/tools specs/lifecycle",
     "test:html": "playwright test specs/quality/html.spec.ts",
     "test:webkit": "GD_BROWSER=webkit playwright test",

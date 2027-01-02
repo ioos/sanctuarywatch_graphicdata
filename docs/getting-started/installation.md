@@ -66,6 +66,10 @@ The tutorial examples are described in [Tour the tutorial content]({{ '/tutorial
 
 Graphic Data checks GitHub for new releases. When one is available, the plugin and theme appear under **Dashboard → Updates** and on the **Plugins** and **Themes** screens like any other update. Release notes are on the [Releases page](https://github.com/ioos/sanctuarywatch_graphicdata/releases).
 
+**Update the plugin and the theme together.** They use each other's scripts, so scenes can stay empty while one of them is older. If the versions differ, administrators see a notice that says which one to update. Back up the database first, as before any update.
+
+WordPress can also install updates by itself: select **Enable auto-updates** for the plugin on the **Plugins** screen, and for the theme in its details on the **Themes** screen. This works from the first version after 1.13.0. In earlier versions nothing is installed, even if it is switched on, so start that update yourself.
+
 {: .note }
 After an update that changes how interactive figures are drawn, you can rebuild every figure's standalone HTML in one step. See [Content Transfer → Rebuild standalone figure HTML]({{ '/content-transfer/#rebuild-standalone-figure-html' | relative_url }}).
 

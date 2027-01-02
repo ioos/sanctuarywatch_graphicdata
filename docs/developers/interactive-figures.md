@@ -71,7 +71,7 @@ The default settings for new charts, on the Graphic Data settings page, have fil
    | Bar chart | `producePlotlyBarFigure()` in `plotly-bar.js` |
    | Line, time series or scatter chart | `producePlotlyLineFigure()` in `plotly-timeseries-line.js` |
 
-3. The two chart functions, called *producers* here, load Plotly and the data file, which they find with `fetchFigureUploadMetadata()`. They build the series, the layout and the configuration, draw the chart, and add the Evaluation Period and Event Markers with `injectOverlays()`.
+3. The two chart functions, called *producers* here, load Plotly and the data file, which they find with `fetchFigureUploadMetadata()`. They build the series, the layout and the configuration, draw the chart, and add the Evaluation Period and Event Markers with `injectOverlays()`. In bar charts, `getBarAxisOptions()` sets the x axis. If its numbers, such as years, are unevenly spaced, `roundNumberSteps()` gives the labels round steps, as Plotly 3 would count on from the first bar.
 4. The result goes into the hidden field `figure_interactive_args_rendered`. The producers also return it, for the [Content Transfer]({{ '/developers/content-transfer/' | relative_url }}#after-an-import) page.
 
 ## 3. Saving
@@ -126,7 +126,7 @@ Every published figure has two pages in `wp-content/data/figure_<ID>/`, for shar
 
 - **What's inside:** escaped text, captions cleaned with `wp_kses_post()`, and two blocks of JSON. `#graphic-data-figure-page` holds the settings, links and module addresses. `#graphic-data-figure` holds the saved figure exactly as it was saved, because decoding it in PHP would turn `{}` into `[]`.
 - **Styles and script:** `includes/figures/page/page.css` and the build of `includes/figures/page/src/index.js` are copied into each page, so that it also works in an iframe that another site has sandboxed.
-- **What it loads:** charts load Plotly from its CDN. Tables, maps, carousels and image comparisons import their module from the plugin, by address. The list is in `MODULES`, in both `class-figure-page.php` and `index.js`.
+- **What it loads:** charts load Plotly from its CDN, in the same version as the site (`PLOTLY_URL` in `plotly-utility.js`), as versions choose the labels of an axis differently. Tables, maps, carousels and image comparisons import their module from the plugin, by address. The list is in `MODULES`, in both `class-figure-page.php` and `index.js`.
 
 {: .warning }
 A browser never sends HTML for these pages, and no upload accepts it. Whoever could send a page could put any script on the site's own address. `tests/e2e/specs/access/figure-pages.spec.ts` guards this.

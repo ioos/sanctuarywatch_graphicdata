@@ -56,13 +56,14 @@ The end-to-end tests are split into six parts that run at the same time, because
 
 ### By day and by night
 
-Every test runs all the time. The night repeats them in more situations:
+Nearly every test runs all the time. The night repeats them in more situations, and adds 21 tests of updates:
 
 | | Pull request or push | Night |
 |:--|:--|:--|
 | **PHP and WordPress** | PHP 8.3 with WordPress 6.8 | Also PHP 7.4 with WordPress 6.8, and PHP 8.4 with the newest WordPress |
 | **Tutorial content** | One of each kind of figure and edit form | Every figure and edit form |
 | **Public pages** | Chrome's engine, as a computer, a phone and a tablet | Also Safari's engine, as a Mac, an iPhone and an iPad; Firefox, as a computer; and a touchscreen computer and a current iPad |
+| **Updates from older versions** | Whether content of version 1.9.0 still opens and can be saved | Also installs updates in each way that WordPress offers, and tests all content of version 1.9.0 and of the latest release. [The tests]({{ '/developers/playwright-tests/' | relative_url }}#updates-night) |
 | **Plotly, maps and other outside files** | Saved copies | Saved copies, and one run with the real ones |
 | **Address of the site** | At the top of its domain, and a dozen tests in a subfolder | Also the tests of scenes, modals and figures in a subfolder |
 
@@ -498,6 +499,7 @@ Run these in `tests/e2e/`:
 Three things to know:
 
 - **The first run builds a test site,** which takes about 5 minutes. Later runs use it again, until the tutorial content or the code of figures changes. Let one short test build it, such as `npx playwright test specs/smoke`, before you start several runs at once.
+- **The tests of updates need the tags of the repository,** as they start from older versions: run `git fetch --tags` once. The first time, they also build a site of each of those versions, which takes about 3 minutes more.
 - **Don't change the plugin, the theme or the tests while tests run.** They use the files in your folder, not a copy.
 - **Look at the end of the output for "Skipped, but not on the list".** Your own run only mentions it, but on GitHub it turns the run red. See [Slow and skipped tests](#slow-and-skipped-tests).
 
@@ -532,6 +534,7 @@ Also in `tests/e2e/`. Each line is what one or more jobs of the nightly run do:
 | PHP 8.3, WordPress 6.8, all six parts | `GD_FULL=1 npm test` | 2 hours |
 | PHP 7.4, WordPress 6.8, all six parts | `GD_PHP=7.4 GD_FULL=1 npm test` | 2½ hours |
 | PHP 8.4, newest WordPress, all six parts | `GD_PHP=8.4 GD_WP=latest GD_FULL=1 npm test` | 2¾ hours |
+| Only the updates, which are also in the three above | `npm run test:updates` | Not known yet; 25 minutes on a Mac, with building its sites |
 | Safari, both parts | `npm run test:webkit` | 40 minutes |
 | Firefox | `npm run test:firefox` | 15 minutes |
 | Touchscreen computer | `npm run test:touch` | 15 minutes |

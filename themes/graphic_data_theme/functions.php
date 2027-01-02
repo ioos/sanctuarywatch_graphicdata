@@ -761,6 +761,33 @@ function graphic_data_theme_check_required_plugin() {
 }
 add_action( 'admin_notices', 'graphic_data_theme_check_required_plugin' );
 
+/**
+ * Ask administrators to update the plugin too, if it is older than the theme.
+ *
+ * They load each other's scripts, so scenes can stay empty until both have the same version. If the
+ * theme is the older one, the plugin says so: graphic_data_older_theme_notice().
+ *
+ * @return void
+ */
+function graphic_data_theme_older_plugin_notice() {
+	if ( ! defined( 'GRAPHIC_DATA_PLUGIN_VERSION' ) || ! current_user_can( 'manage_options' ) ) {
+		return;
+	}
+	$version = (string) wp_get_theme( get_template() )->get( 'Version' );
+	if ( version_compare( GRAPHIC_DATA_PLUGIN_VERSION, $version, '<' ) ) {
+		wp_admin_notice(
+			sprintf(
+				'<strong>Update the Graphic Data plugin too.</strong> It has version %1$s, and the theme %2$s. Scenes may not work until both have the same version. Update the plugin in <a href="%3$s">Dashboard → Updates</a>.',
+				esc_html( GRAPHIC_DATA_PLUGIN_VERSION ),
+				esc_html( $version ),
+				esc_url( admin_url( 'update-core.php?force-check=1' ) )
+			),
+			array( 'type' => 'warning' )
+		);
+	}
+}
+add_action( 'admin_notices', 'graphic_data_theme_older_plugin_notice' );
+
 
 /**
  * Enqueue JavaScript files for the theme.

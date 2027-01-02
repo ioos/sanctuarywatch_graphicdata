@@ -1,7 +1,7 @@
 <?php
 /**
  * The address of the site: what scripts need to know of it, and notices about set-ups in which
- * Graphic Data doesn't work.
+ * Graphic Data doesn't work, or not completely.
  *
  * @package GraphicData_Plugin
  */
@@ -67,6 +67,34 @@ function graphic_data_unsupported_site_notices(): void {
 		wp_admin_notice(
 			'<strong>Graphic Data doesn\'t support WordPress networks (multisite).</strong> If more than one site of this network uses it, they can overwrite each other\'s figure files.',
 			$notice + array( 'dismissible' => true )
+		);
+	}
+}
+
+add_action( 'admin_notices', 'graphic_data_older_theme_notice' );
+
+/**
+ * Ask administrators to update the theme too, if it is older than the plugin.
+ *
+ * They load each other's scripts, so scenes can stay empty until both have the same version. If the
+ * plugin is the older one, the theme says so: graphic_data_theme_older_plugin_notice().
+ *
+ * @return void
+ */
+function graphic_data_older_theme_notice(): void {
+	if ( 'graphic_data_theme' !== get_template() || ! current_user_can( 'manage_options' ) ) {
+		return;
+	}
+	$version = (string) wp_get_theme( 'graphic_data_theme' )->get( 'Version' );
+	if ( version_compare( $version, GRAPHIC_DATA_PLUGIN_VERSION, '<' ) ) {
+		wp_admin_notice(
+			sprintf(
+				'<strong>Update the Graphic Data theme too.</strong> It has version %1$s, and the plugin %2$s. Scenes may not work until both have the same version. Update the theme in <a href="%3$s">Dashboard → Updates</a>.',
+				esc_html( $version ),
+				esc_html( GRAPHIC_DATA_PLUGIN_VERSION ),
+				esc_url( admin_url( 'update-core.php?force-check=1' ) )
+			),
+			array( 'type' => 'warning' )
 		);
 	}
 }

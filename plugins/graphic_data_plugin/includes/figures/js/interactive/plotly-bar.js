@@ -81,8 +81,52 @@ function normalizeBarDate(value) {
     return text;
 }
 
+/**
+ * Round steps between the labels of bars whose numbers, such as years, are unevenly spaced.
+ *
+ * By itself, Plotly 3 counts on from the first bar by the smallest distance between two bars. If the
+ * bars are evenly spaced, each gets its label. Otherwise it makes years such as 2870, 2888 and 2906,
+ * most of which have no bar.
+ *
+ * @param {Object}                    args   - The settings of the figure.
+ * @param {Array<number|string|null>} values - The x values of the data.
+ * @return {Object} The settings of the axis, or none if Plotly's own labels fit.
+ */
+function roundNumberSteps(args, values) {
+	const numbers = (values || [])
+		.filter((value) => value !== null && String(value).trim() !== '')
+		.map(Number)
+		.filter(Number.isFinite)
+		.sort((a, b) => a - b);
+	const gaps = numbers
+		.slice(1)
+		.map((number, index) => number - numbers[index])
+		.filter(Boolean);
+	const smallest = Math.min(...gaps);
+	const fits = (gap) =>
+		Math.abs(gap / smallest - Math.round(gap / smallest)) < 1e-6;
+	if (gaps.every(fits)) {
+		return {};
+	}
+
+	let low = parseFloat(args.XAxisLowBound);
+	let high = parseFloat(args.XAxisHighBound);
+	if (!Number.isFinite(high - low) || high === low) {
+		low = numbers[0];
+		high = numbers[numbers.length - 1];
+	}
+	// At most eight steps, as for dates: of 1, 2 or 5, or ten times as much, and so on.
+	const least = Math.abs(high - low) / 8;
+	const power = Math.pow(10, Math.floor(Math.log10(least)));
+	const step = [1, 2, 5, 10].find((size) => size * power >= least);
+	return { tickmode: 'linear', tick0: 0, dtick: step * power };
+}
+
 function getBarAxisOptions(args, data) {
     const type = getBarDisplayAxisType(args, data);
+	if (type === 'linear') {
+		return { type, ...roundNumberSteps(args, data[args.XAxis]) };
+	}
     if (args.XAxisDataType === 'category') return { type, categoryorder: 'trace' };
     if (!['date', 'year'].includes(args.XAxisDataType) || type !== 'date') return { type };
     const formats = { YYYY: '%Y', 'YYYY-MM': '%Y-%m', 'YYYY-MM-DD': '%Y-%m-%d' };

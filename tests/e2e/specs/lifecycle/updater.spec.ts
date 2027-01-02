@@ -4,7 +4,8 @@ import { answerRequests, takeRequests, type Answer } from '../../fixtures/server
 
 /**
  * Updates of the plugin and theme from GitHub (TL-16), with GitHub's answers
- * stubbed. Nothing is ever installed: the plugin's folder is the real one.
+ * stubbed. Nothing is installed here: the plugin's folder is the real one.
+ * specs/updates/ does that, on sites with their own copies.
  */
 
 const PLUGIN = 'graphic_data_plugin/graphic_data_plugin.php';
@@ -52,6 +53,36 @@ test('nothing is offered if the site has the latest release', async ({ adminPage
     for (const tag of [`v${version}`, version, 'v0.9.0']) {
         await checkForUpdates(page, php, [{ url: RELEASES, body: [release(tag)] }]);
         expect(await offered(php), tag).toEqual({ plugin: null, theme: null });
+    }
+});
+
+test('automatic updates can be switched on and off also if no update is offered (B114)', async ({ adminPage: page, php }) => {
+    const version: string = await php(`return GRAPHIC_DATA_PLUGIN_VERSION;`);
+    // The test site has automatic updates switched off altogether, and then there are no switches.
+    const allow = (code: string) => php(`file_put_contents(WPMU_PLUGIN_DIR . '/gd-automatic-updates.php', "<?php ${code}"); return null;`);
+    await allow(`add_filter('automatic_updater_disabled', '__return_false');`);
+    const plugin = page.locator(`tr[data-plugin="${PLUGIN}"] .toggle-auto-update`);
+    const theme = page.locator('.theme-overlay .toggle-auto-update');
+    try {
+        for (const [what, answer] of Object.entries({
+            'the latest release': { body: [release(`v${version}`)] },
+            'GitHub refuses': { status: 403, headers: { 'x-ratelimit-remaining': '0' } },
+        })) {
+            await checkForUpdates(page, php, [{ url: RELEASES, ...answer }]);
+            for (const [url, toggle] of [['/wp-admin/plugins.php', plugin], ['/wp-admin/themes.php?theme=graphic_data_theme', theme]] as const) {
+                await page.goto(url);
+                for (const [now, next] of [['Enable', 'Disable'], ['Disable', 'Enable']]) {
+                    await expect(toggle, what).toHaveText(`${now} auto-updates`);
+                    await toggle.click();
+                    await expect(toggle, what).toHaveText(`${next} auto-updates`);
+                    await page.reload();
+                }
+                await expect(toggle, what).toHaveText('Enable auto-updates');
+            }
+            expect(await offered(php), what).toEqual({ plugin: null, theme: null });
+        }
+    } finally {
+        await allow('');
     }
 });
 

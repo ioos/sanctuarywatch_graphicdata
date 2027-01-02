@@ -7,11 +7,11 @@ Updated 1 January 2027, for a Claude session, perhaps on another computer, that 
 - [github-actions.md](../../docs/developers/github-actions.md): what GitHub runs, and when
 - [playwright-tests.md](../../docs/developers/playwright-tests.md): every test by name, for readers of the documentation
 
-**In short:** phases 0 to 4 are built, and phase 5, pictures of how the screens look, was built on 31 December. All its 61 pictures are approved, and have matched three times in a row on GitHub: it is done. The owner waits for three runs in a row in which everything passes. The nightly run of 1 January had one failure, T23 in "Pictures", so the count started again. One has passed since. To do, in this order:
+**In short:** phases 0 to 4 are built, and phase 5, pictures of how the screens look, was built on 31 December. All its 61 pictures are approved, and have matched three times in a row on GitHub: it is done. The owner waits for three runs in a row in which everything passes. The nightly run of 1 January had one failure, T23 in "Pictures", so the count started again. One passed after that, but those since are red: "Pictures" waits for approval, and the nightly run of `5cf0831b` also had T24. So the count starts anew with the first run after both. To do, in this order:
 
-1. See three runs in a row pass. The first was the push for issue [713](https://github.com/ioos/sanctuarywatch_graphicdata/issues/713).
-2. Approve the new picture of the screen Content Transfer, which got the option to redraw all charts (issue [715](https://github.com/ioos/sanctuarywatch_graphicdata/issues/715)). Until then "Pictures" is red. B95 to B107 (issues [714](https://github.com/ioos/sanctuarywatch_graphicdata/issues/714) and [716](https://github.com/ioos/sanctuarywatch_graphicdata/issues/716)) are pushed. Push B108, Graphic Data in a subfolder (issue [717](https://github.com/ioos/sanctuarywatch_graphicdata/issues/717)), and B109 and B110, the container file for Google Tag Manager (issues [718](https://github.com/ioos/sanctuarywatch_graphicdata/issues/718) and [719](https://github.com/ioos/sanctuarywatch_graphicdata/issues/719)). B108 adds a job to the nightly run, "Playwright, subfolder", which hasn't run on GitHub yet.
-3. Then go on with `CODE-QUALITY-PLAN.md`, in the repo's main folder. Numbers 1 to 3 "Before the quality plan" are done: tests for chart settings, messages when something doesn't load, and Graphic Data in a subfolder
+1. See three runs in a row pass. None counts yet: first the pictures of number 2 have to be approved, and the correction of T24 pushed.
+2. Approve the new picture of the screen Content Transfer, which got the option to redraw all charts (issue [715](https://github.com/ioos/sanctuarywatch_graphicdata/issues/715)). After the push for issue [722](https://github.com/ioos/sanctuarywatch_graphicdata/issues/722), two more pictures need it: a figure's own page on a phone, and the four blocks in the block editor, which have a bar chart with other years below it. Until then "Pictures" is red. B95 to B107 (issues [714](https://github.com/ioos/sanctuarywatch_graphicdata/issues/714) and [716](https://github.com/ioos/sanctuarywatch_graphicdata/issues/716)) are pushed. B108, Graphic Data in a subfolder (issue [717](https://github.com/ioos/sanctuarywatch_graphicdata/issues/717)), and B109 and B110, the container file for Google Tag Manager (issues [718](https://github.com/ioos/sanctuarywatch_graphicdata/issues/718) and [719](https://github.com/ioos/sanctuarywatch_graphicdata/issues/719)), are pushed too. The new job of the nightly run, "Playwright, subfolder", passed the first time.
+3. Then go on with `CODE-QUALITY-PLAN.md`, in the repo's main folder. Numbers 1 to 4 "Before the quality plan" are done: tests for chart settings, messages when something doesn't load, Graphic Data in a subfolder, and tests of real updates and older content (`specs/updates/`, not pushed yet). Those found B111 to B113, corrected since and not pushed yet (issues [720](https://github.com/ioos/sanctuarywatch_graphicdata/issues/720), [721](https://github.com/ioos/sanctuarywatch_graphicdata/issues/721) and [722](https://github.com/ioos/sanctuarywatch_graphicdata/issues/722)), and B114 while fixing them (issue [723](https://github.com/ioos/sanctuarywatch_graphicdata/issues/723))
 4. [Smaller things](#5-other-work-if-the-owner-wants-it), all optional
 
 ## First, on another computer
@@ -27,7 +27,7 @@ How figures and Content Transfer work, step by step: [docs/developers/interactiv
 
 | What | Result |
 |---|---|
-| Size | 682 tests in 75 files; 998 by day, as those of the public site also run as a phone and a tablet. Besides, 62 in `pictures/`, in a job of their own |
+| Size | 709 tests in 78 files, 21 of them (`specs/updates/night/`) only at night; 1,004 by day, as those of the public site also run as a phone and a tablet. Besides, 62 in `pictures/`, in a job of their own |
 | Nightly run by hand, night of 29 December (`2aa06ca3`, run 52702034488) | Everything passed, in all 24 Playwright jobs: three pairs of PHP and WordPress, Safari's engine, Firefox, the touchscreen computer, the current iPad, and the job that loads Plotly, map tiles and videos live from the internet instead of using saved copies |
 | Nightly run of 30 December (`a346b3a1`, run 52788990733) | All 24 Playwright jobs passed. Red through the unit test of the carousel, corrected since |
 | Push for issue 705 (`f279de9c`, run 52921387768) | One failure: a test still marked as a known bug (B22), though the bug was solved. Corrected in the next push |
@@ -45,6 +45,8 @@ How figures and Content Transfer work, step by step: [docs/developers/interactiv
 | Nightly run of 1 January (`90bbd0ea`, run 53168087155), which GitHub started at 16:45 UTC | 26 of the 27 jobs passed, among them Firefox with T21 and T22. One failure, in "Pictures": T23, corrected since |
 | Push for issue [713](https://github.com/ioos/sanctuarywatch_graphicdata/issues/713) (`a6dc5f0b`, run 53189612850): B94 and T23 corrected | Everything passed |
 | Push of the documentation (`2d98c9e9`, run 53215761327), with issues 714 to 716: B95 to B107 corrected | Everything passed, except "Pictures": the screen Content Transfer has a new option, as expected |
+| Push for issues [717](https://github.com/ioos/sanctuarywatch_graphicdata/issues/717) to [719](https://github.com/ioos/sanctuarywatch_graphicdata/issues/719) (`5cf0831b`, run 53240186440): B108 to B110 corrected | Everything passed, except "Pictures", as expected |
+| Nightly run by hand of 1 January (`5cf0831b`, run 53240296279) | "Pictures" as expected, and T24: one test, with the newest WordPress, as a computer, a phone and a tablet. All others passed, among them the new "Playwright, subfolder" |
 
 "Passed" includes tests of known bugs, if there are any, which are expected to fail. "Skipped" are tests that don't apply to that device.
 
@@ -72,8 +74,10 @@ If a test fails by chance, look here first: it may be the same cause elsewhere. 
 | T21 *(chance)* | In Firefox: "Error fetching or parsing the SVG" in `frontend/blocks.spec.ts`, "the Insert Instance block is a tile that leads to the instance". The test opened the instance and left it at once, while the drawing of its scene was still loading. The same cause as T12 and T16 | `settle()` before it goes on. **`toHaveURL()` only tells that the address has changed,** not that the page has loaded |
 | T22 *(chance)* | In Firefox: "Plotly came" in `frontend/modals.spec.ts`, "charts that wait for Plotly stop quietly when their modal closes". The test looked once whether Plotly was there, after `settle()`, which gives up after 8 seconds. On a slow computer that was too early | It waits for Plotly itself, up to a minute. **`settle()` doesn't promise that something has arrived:** wait for that with `expect.poll()` or `toBeVisible()` |
 | T23 | "Pictures" failed for the empty forms and the refused form in every run after 12:00 UTC. They show the time they were opened, and `picture()` made it "10:00", but kept "AM" or "PM" | It is always "AM" now, as in the approved pictures. **What a picture shows must not depend on when it is taken,** nor on the day |
+| T24 | With the newest WordPress: "the Insert Modal block gives a message … a lost connection" in `frontend/load-errors.spec.ts` stops at the message "Could not get a valid response from the server". The site does what it should: WordPress 7.2 words the error of a lost connection differently, and the test only accepts the older wording | The new wording is in `allowConsoleErrors()` at the top of that file. **Messages of WordPress change with its versions** |
+| T25 *(chance)* | After an update that was really installed, a page got "Failed opening required '/wordpress/.maintenance'". The cause of T5: one PHP worker didn't notice that WordPress had deleted the file with which it closes the site | `noticeTheEndOfUpdates()` in `fixtures/golden-site.ts` has WordPress look in the list of the folder, in the copies for `specs/updates/` only |
 
-The next number is **T24**. More about each is in earlier versions of this file.
+The next number is **T26**. More about each is in earlier versions of this file.
 
 - **The admin pages of WordPress 7.2 load slower than those of 6.8:** 0.1 to 0.2 seconds more on the server for each page, and 70 to 90 more files for the browser, also on WordPress's own pages. PHP 8.4 makes little difference, and public pages hardly any. Files that open many admin pages therefore take 15 to 20% longer in those jobs. That made `access/roles` and `tools/figure-reports` slower than the list allowed on 31 December; both may take longer now. It isn't the plugin.
 - **Time limits:** a part on GitHub may take 75 minutes. Content Transfer and the crawls are part 1, the rest is shared by parts 2 to 6. In the night of 29 December the longest took 37, and in that of the 31st 48. If one comes near the limit, look at "Slow and skipped tests" on the page of the run.
@@ -89,7 +93,7 @@ The suite runs on every push and pull request, and at night with more versions a
 
 ## 3. Bugs
 
-None is open. TEST-PLAN.md, section 2.2, describes all that were found, B1 to B110, with their causes and tests. Since issue 696 the fixes are also in the changelog of the plugin's `README.txt`. Version 1.13.0 has those up to B92. B93 to B110 are under "Next release", where the next fixes go too.
+None is open. TEST-PLAN.md, section 2.2, describes all that were found, B1 to B114, with their causes and tests. Since issue 696 the fixes are also in the changelog of the plugin's `README.txt`. Version 1.13.0 has those up to B92. B93 to B114 are under "Next release", where the next fixes go too.
 
 Issue [692](https://github.com/ioos/sanctuarywatch_graphicdata/issues/692) (long modal titles are cut off on phones) is open. It is a choice of design that the owner has to make, not a bug on the list.
 
@@ -138,10 +142,10 @@ The owner's coworkers run tests on their own computers, which draw text differen
 - Import `test` and `expect` from `fixtures/playground`. Any JavaScript or PHP error fails a test, unless it is allowed by name.
 - Each spec file has its own copy of the site, shared by its tests. Restore what you change; a test that can't, such as the deletion of the plugin's data, comes after those that need the site.
 - **After a failed test, and sometimes after an expected failure, Playwright starts a new worker: the file continues on a new site, and variables of the module start again.** Don't let a test depend on one before it, nor on a fresh site.
-- **The plugin's folder is mounted from the working tree. Never delete or update the plugin in a test.**
+- **The plugin's folder is mounted from the working tree. Never delete or update the plugin in a test,** except in `specs/updates/`, whose sites have their own copies (README.md, "Writing new tests").
 - PHP runs in several workers that don't always notice files another one deleted: see `fixtures/forget-deleted-files.php`. **To check whether something is deleted, or still there, use `isListed()` of `fixtures/files.ts`, not `file_exists()` or `is_dir()`.** If PHP says "No such file or directory" for a file in a folder that is there, that is the test server, not the plugin.
 - Find content with `tutorial(type, tutorial_id)`, never by title.
-- Write a test for the correct behaviour. If the plugin is wrong, mark it `test.fail(true, 'B111: ...')`, add it to section 2.2, and tell the owner. The next number is **B111**.
+- Write a test for the correct behaviour. If the plugin is wrong, mark it `test.fail(true, 'B115: ...')`, add it to section 2.2, and tell the owner. The next number is **B115**.
 - **Check why an expected failure fails:** `python3 scripts/known-bugs.py <json report>`. In the list reporter, `✘` also marks expected failures.
 - For what depends on the window or a keyboard, ask `/phone|tablet/.test(testInfo.project.name)`; for what needs a mouse, `project.name === 'desktop'`. The device `touch` gets the tablet's version of a scene in a wide window.
 - No fixed waits and no retries. If something goes wrong only after a minute, let the time pass on the page's own clock: `page.clock.install()`, then `page.clock.runFor()`, as in `fixtures/close-early.ts`.

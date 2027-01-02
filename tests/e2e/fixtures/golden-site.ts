@@ -8,6 +8,7 @@ import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { fileURLToPath } from 'node:url';
 import { useSavedNetwork } from './network';
+import { extractVersion, extractWorkingTree, versionNumber } from './older-versions';
 import { folderPairs, replaceInValue } from './subfolder';
 
 /**
@@ -24,6 +25,10 @@ import { folderPairs, replaceInValue } from './subfolder';
  * a site is its folder: files, database (SQLite) and uploads. The plugin and
  * theme are not part of it. They are mounted from the working tree each time,
  * so changes to them always take effect.
+ *
+ * Besides, there is a tutorial site for each older version that the tests in
+ * specs/updates/ need. It has its own copies of that version's plugin and theme,
+ * which an update may replace.
  */
 
 const E2E_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -35,6 +40,10 @@ const PLUGIN = path.join(SOURCE, 'plugins', 'graphic_data_plugin');
 const THEME = path.join(SOURCE, 'themes', 'graphic_data_theme');
 const CACHE = path.join(E2E_ROOT, '.cache');
 
+/** Folders that the plugin and theme of a site are mounted from. Without them, it has its own. */
+type Source = { plugin: string; theme: string };
+const WORKING_TREE: Source = { plugin: PLUGIN, theme: THEME };
+
 /** Versions to test with; CI sets these for each job. */
 export const PHP_VERSION = process.env.GD_PHP ?? '8.3';
 export const WP_VERSION = process.env.GD_WP ?? '6.8';
@@ -45,6 +54,8 @@ const PHP_ERROR_LOG = 'gd-e2e-php-errors.log';
 export type SiteKind = 'tutorial' | 'empty';
 
 export type PlaygroundSite = {
+    /** The site's own folder on this computer, which is WordPress's. */
+    dir: string;
     /** Without a slash at the end. Has a folder if the site is in one. */
     serverUrl: string;
     /** Playground's PHP API, for running PHP against the site (`run({ code })`). */
@@ -127,7 +138,7 @@ export async function buildGoldenSites(): Promise<void> {
     fs.utimesSync(root, new Date(), new Date());
 }
 
-async function buildGoldenSite(kind: SiteKind, dir: string): Promise<void> {
+async function buildGoldenSite(kind: SiteKind, dir: string, source = WORKING_TREE): Promise<void> {
     fs.rmSync(dir, { recursive: true, force: true });
     const wordpress = path.join(dir, 'wordpress');
     fs.mkdirSync(wordpress, { recursive: true });
@@ -143,25 +154,28 @@ async function buildGoldenSite(kind: SiteKind, dir: string): Promise<void> {
     }
 
     const port = await getFreePort();
-    const site = await serve(wordpress, port, { wp: WP_VERSION, blueprint });
+    const site = await serve(wordpress, port, { wp: WP_VERSION, blueprint }, source);
     try {
         const response = await fetch(`${site.serverUrl}/?graphic_data_test_status=1`, { redirect: 'manual' });
         const status = response.status === 200 ? await response.json() : { setup: `HTTP ${response.status}` };
         if (status.setup !== 'success') {
             throw new Error(`The blueprint did not complete: ${JSON.stringify(status)}`);
         }
-        if (kind === 'tutorial') await buildTutorialFigures(site.serverUrl);
+        // Before version 1.11, the server made the figures by itself.
+        const inBrowser = fs.existsSync(path.join(source.plugin, 'admin', 'js', 'tutorial-figures.js'));
+        if (kind === 'tutorial' && inBrowser) await buildTutorialFigures(site.serverUrl);
         const errors = site.takePhpErrors();
-        if (errors.length) throw new Error(`PHP errors while building the ${kind} test site:\n${errors.join('\n')}`);
+        if (errors.length && source === WORKING_TREE) throw new Error(`PHP errors while building the ${kind} test site:\n${errors.join('\n')}`);
     } finally {
         await site.close();
     }
 
-    // Playground may have put its own, older copy of these here. They are always mounted.
-    for (const mount of ['plugins/graphic_data_plugin', 'themes/graphic_data_theme']) {
+    // Playground may have put its own, older copy of these here. Those of the working tree are always mounted.
+    for (const [mount, from] of [['plugins/graphic_data_plugin', source.plugin], ['themes/graphic_data_theme', source.theme]]) {
         const target = path.join(wordpress, 'wp-content', mount);
         fs.rmSync(target, { recursive: true, force: true });
-        fs.mkdirSync(target, { recursive: true });
+        if (source === WORKING_TREE) fs.mkdirSync(target, { recursive: true });
+        else fs.cpSync(from, target, { recursive: true });
     }
     // Written last: a folder without it is an unfinished build.
     fs.writeFileSync(path.join(dir, 'site.json'), JSON.stringify({ host: `127.0.0.1:${port}` }));
@@ -203,9 +217,6 @@ async function buildTutorialFigures(serverUrl: string): Promise<void> {
 /**
  * Start a server on a fresh copy of a golden site.
  *
- * Saved content holds the site's address, which has a different port in each
- * copy, so the address is replaced throughout.
- *
  * @param folder Folder that the site is in, such as "graphicdata" (subfolder.ts), or '' for the top of the domain.
  */
 export async function startSite(kind: SiteKind, folder = ''): Promise<PlaygroundSite> {
@@ -213,6 +224,73 @@ export async function startSite(kind: SiteKind, folder = ''): Promise<Playground
     if (!fs.existsSync(path.join(golden, 'site.json'))) {
         throw new Error('The test site has not been built, or its sources changed during the run. Run the tests again.');
     }
+    return startCopy(golden, folder, WORKING_TREE);
+}
+
+/**
+ * Start a copy of the tutorial site of a version, with its own plugin and theme,
+ * which the test may replace. Builds that site first if there is none yet.
+ *
+ * @param version Such as "1.9.0", "latest" for the latest release, or "this" for the working tree.
+ */
+export async function startSiteOfVersion(version: string): Promise<PlaygroundSite> {
+    const site = await (version === 'this'
+        ? startCopy(path.join(goldenRoot(), 'tutorial'), '', null, (dir) => {
+              const files = `${dir}.source`;
+              const source = extractWorkingTree(files);
+              fs.cpSync(source.plugin, path.join(dir, 'wp-content/plugins/graphic_data_plugin'), { recursive: true });
+              fs.cpSync(source.theme, path.join(dir, 'wp-content/themes/graphic_data_theme'), { recursive: true });
+              fs.rmSync(files, { recursive: true, force: true });
+          })
+        : startCopy(await olderGoldenSite(versionNumber(version)), '', null));
+    for (const own of ['plugins/graphic_data_plugin', 'themes/graphic_data_theme']) {
+        const real = fs.realpathSync(path.join(site.dir, 'wp-content', own));
+        if (!real.startsWith(fs.realpathSync(CACHE) + path.sep)) throw new Error(`An update would overwrite ${real}`);
+    }
+    return site;
+}
+
+/** The saved site of an older version. It never changes, so it is kept until the tests or Playground do. */
+async function olderGoldenSite(version: string): Promise<string> {
+    const hash = createHash('sha256').update(String(BUILD));
+    for (const file of ['blueprints/blueprint.test.json', 'node_modules/@wp-playground/cli/package.json']) hash.update(fs.readFileSync(path.join(E2E_ROOT, file)));
+    const dir = path.join(CACHE, 'older', `${version}-php${PHP_VERSION}-wp${WP_VERSION}-${hash.digest('hex').slice(0, 16)}`);
+    const lock = `${dir}.lock`;
+    fs.mkdirSync(path.dirname(dir), { recursive: true });
+    while (!fs.existsSync(path.join(dir, 'site.json'))) {
+        try {
+            fs.writeFileSync(lock, String(process.pid), { flag: 'wx' });
+        } catch {
+            // Another worker is building it, or was stopped while it did.
+            const owner = fs.existsSync(lock) ? Number(fs.readFileSync(lock, 'utf8')) : 0;
+            if (owner && !isRunning(owner)) fs.rmSync(lock, { force: true });
+            await new Promise((resolve) => setTimeout(resolve, 1000));
+            continue;
+        }
+        const source = `${dir}.source`;
+        try {
+            const started = Date.now();
+            fs.rmSync(source, { recursive: true, force: true });
+            await buildGoldenSite('tutorial', dir, extractVersion(version, source));
+            console.log(`Built the test site of version ${version} in ${Math.round((Date.now() - started) / 1000)} s.`);
+        } finally {
+            fs.rmSync(source, { recursive: true, force: true });
+            fs.rmSync(lock, { force: true });
+        }
+    }
+    return dir;
+}
+
+/**
+ * Start a server on a fresh copy of a saved site.
+ *
+ * Saved content holds the site's address, which has a different port in each
+ * copy, so the address is replaced throughout.
+ *
+ * @param source  Where the plugin and theme are mounted from, or null if the site has its own.
+ * @param prepare Changes the copy before it starts.
+ */
+async function startCopy(golden: string, folder: string, source: Source | null, prepare?: (dir: string) => void): Promise<PlaygroundSite> {
     const { host } = JSON.parse(fs.readFileSync(path.join(golden, 'site.json'), 'utf8'));
     const port = await getFreePort();
     const dir = path.join(CACHE, 'sites', `${process.pid}-${port}`);
@@ -223,8 +301,10 @@ export async function startSite(kind: SiteKind, folder = ''): Promise<Playground
     });
     const address = `127.0.0.1:${port}${folder && `/${folder}`}`;
     replaceAddress(dir, host, address, folder ? folderPairs(folder) : []);
+    prepare?.(dir);
+    if (!source) noticeTheEndOfUpdates(dir);
     fs.copyFileSync(path.join(import.meta.dirname, 'forget-deleted-files.php'), path.join(dir, 'wp-content/mu-plugins/forget-deleted-files.php'));
-    const site = await serve(dir, port, { wordpressInstallMode: 'do-not-attempt-installing', ...(folder && { 'site-url': `http://${address}` }) });
+    const site = await serve(dir, port, { wordpressInstallMode: 'do-not-attempt-installing', ...(folder && { 'site-url': `http://${address}` }) }, source);
     const { close } = site;
     site.close = async () => {
         openSites.delete(site);
@@ -233,6 +313,21 @@ export async function startSite(kind: SiteKind, folder = ''): Promise<Playground
     };
     openSites.add(site);
     return site;
+}
+
+/**
+ * While WordPress installs an update, it closes the site with a file. A PHP worker
+ * that saw the file goes on saying that it exists after another deleted it, and
+ * then fails to open it: see forget-deleted-files.php. In this copy, WordPress
+ * looks for it in the list of the folder, which is right.
+ * It can't be written again after that, so a second update doesn't close the site.
+ */
+function noticeTheEndOfUpdates(dir: string): void {
+    const file = path.join(dir, 'wp-includes/load.php');
+    const code = fs.readFileSync(file, 'utf8');
+    const check = "! file_exists( ABSPATH . '.maintenance' )";
+    if (!code.includes(check)) throw new Error(`WordPress no longer looks for .maintenance as it did: change noticeTheEndOfUpdates() in ${import.meta.filename}`);
+    fs.writeFileSync(file, code.replace(check, "! in_array( '.maintenance', scandir( ABSPATH ), true )"));
 }
 
 function replaceAddress(dir: string, from: string, to: string, others: [string, string][]): void {
@@ -274,17 +369,17 @@ function replaceAddress(dir: string, from: string, to: string, others: [string, 
  * `blueprint` is a parsed object, not a path, and Playground ignores its
  * preferredVersions: `php` and `wp` have to be passed.
  */
-async function serve(dir: string, port: number, options: Record<string, unknown>): Promise<PlaygroundSite> {
+async function serve(dir: string, port: number, options: Record<string, unknown>, source: Source | null): Promise<PlaygroundSite> {
     const cli: any = await runCLI({
         command: 'server',
         php: PHP_VERSION as any,
         port,
         verbosity: 'quiet',
         'mount-before-install': [{ hostPath: dir, vfsPath: '/wordpress' }],
-        mount: [
-            { hostPath: PLUGIN, vfsPath: '/wordpress/wp-content/plugins/graphic_data_plugin' },
-            { hostPath: THEME, vfsPath: '/wordpress/wp-content/themes/graphic_data_theme' },
-        ],
+        mount: source ? [
+            { hostPath: source.plugin, vfsPath: '/wordpress/wp-content/plugins/graphic_data_plugin' },
+            { hostPath: source.theme, vfsPath: '/wordpress/wp-content/themes/graphic_data_theme' },
+        ] : [],
         ...options,
     });
     // By default, connections close after a few unused seconds. A test that uses one just then fails with ECONNRESET.
@@ -292,6 +387,7 @@ async function serve(dir: string, port: number, options: Record<string, unknown>
     const log = path.join(dir, 'wp-content', PHP_ERROR_LOG);
     let read = 0;
     return {
+        dir,
         serverUrl: options['site-url'] ? String(options['site-url']) : cli.serverUrl,
         playground: cli.playground,
         takePhpErrors: () => {

@@ -34,6 +34,8 @@ export const SLOW: Record<string, { minutes: number; why: string }> = {
     'lifecycle/tutorial.spec.ts': { minutes: 12, why: 'Installs and removes the tutorial content' },
     'quality/html.spec.ts': { minutes: 8, why: "Sends every kind of page through the W3C's validator" },
     'setup/subfolder.spec.ts': { minutes: 10, why: 'Goes through the whole site again, in a subfolder' },
+    'updates/night/content.spec.ts': { minutes: 25, why: 'Opens, saves and imports the content of older versions after an update' },
+    'updates/night/installing.spec.ts': { minutes: 15, why: 'Installs updates, each on a new site of an older version' },
     'tools/figure-reports.spec.ts': { minutes: 11, why: 'Makes reports of many figures, in every format' },
 };
 

@@ -20,9 +20,9 @@ There are eleven groups:
 6. **Crawls and inventory** (`specs/crawl/`, `specs/frontend/crawl.spec.ts`, `specs/inventory/`): every public page, admin screen and standalone figure page opens without errors, and everything the plugin offers is listed with the test that covers it.
 7. **Forms** (`specs/forms/`): every field of the edit screens, Settings and the Customizer keeps what is entered, every message appears when it should, and the public site shows the result.
 8. **Figures** (`specs/figures/`, `specs/frontend/figures.spec.ts`, `specs/frontend/blocks.spec.ts`): each kind of figure from its form to the visitor and its standalone pages; settings and Preview; the lines and markers that settings add to a chart; replacing data, duplicating and deleting; the four blocks, whose editor side is in `specs/blocks/`.
-9. **Tools and lifecycle** (`specs/tools/`, `specs/lifecycle/`): Instance Types, Create SVG, Search, Figure Reports, Site Checker, Site Analytics, rebuilding standalone pages, redrawing charts and the profile options; installing and removing the tutorial, updates from GitHub, deactivating and deleting the plugin.
+9. **Tools and lifecycle** (`specs/tools/`, `specs/lifecycle/`): Instance Types, Create SVG, Search, Figure Reports, Site Checker, Site Analytics, rebuilding standalone pages, redrawing charts and the profile options; installing and removing the tutorial, updates from GitHub, deactivating and deleting the plugin. In `specs/updates/`: updates from older versions that are really installed, and the content of those versions afterwards. Most of these run only at night.
 10. **Quality** (`specs/quality/`, `specs/frontend/accessibility.spec.ts`): use with the keyboard only, what a page costs to load, problems for people who use a screen reader, and whether the HTML meets WordPress's coding standards.
-11. **Set-up of the site** (`specs/setup/`): a site in a subfolder, and the notices about settings that Graphic Data doesn't work with.
+11. **Set-up of the site** (`specs/setup/`): a site in a subfolder, and the notices for administrators: about settings that Graphic Data doesn't work with, and about a plugin or theme that is older than the other.
 
 A twelfth, [**Pictures**](#pictures) (`pictures/`), isn't part of `npm test`: it compares how the screens look with how they looked before.
 
@@ -48,6 +48,7 @@ npm run test:admin-js
 npm run test:frontend
 npm run test:transfer
 npm run test:tools
+npm run test:updates     # updates from older versions, also the tests of the night
 npm run test:html        # the HTML against WordPress's coding standards
 npm run test:webkit      # the public pages in the engine of Safari
 npm run test:firefox     # the public pages in Firefox, on a computer
@@ -72,7 +73,7 @@ The first run also builds the test site, which takes about 5 minutes. It is kept
 |:--|:--|
 | `GD_FRESH=1` | Build the test site again. Use it if other plugin code you changed affects what the tutorial content saves |
 | `GD_PHP=7.4`, `GD_WP=latest` | Test with other versions (default PHP 8.3 and WordPress 6.8). The plugin can't work on WordPress before 6.7, and supports 6.8 or later. Each combination keeps its own test site |
-| `GD_FULL=1` | The crawls, the HTML test and `figures/modals` open all of the tutorial's Figures and edit screens, not one of each kind, and the test of the Tutorial tab waits until all figures are built |
+| `GD_FULL=1` | The crawls, the HTML test and `figures/modals` open all of the tutorial's Figures and edit screens, not one of each kind, and the test of the Tutorial tab waits until all figures are built. The tests in `specs/updates/night/` only run with it |
 | `PW_WORKERS=1` | Spec files to run at once (default 3, and 4 for pictures; 2 on GitHub) |
 | `GD_SOURCE=<folder>` | Use the `plugins/` and `themes/` of this folder, not those of your working tree. `npm run test:pictures` does this to draw the version on `main` |
 | `GD_LIVE_NETWORK=1` | Load CDN files, map tiles, analytics and embedded YouTube videos live from the internet, as visitors do, instead of saved copies and blank stand-ins (step 5 below). Slower, but shows if one of those servers changed something |
@@ -185,6 +186,8 @@ When the site itself asks another server something, such as GitHub for updates o
 
 The plugin's folder is mounted from your working tree, so **a test must never delete or update the plugin** through WordPress: that would change your files. `specs/lifecycle/` shows how to do without.
 
+Only the tests in `specs/updates/` install updates, on sites that have **their own copies** of the plugin and theme. `startSiteOfVersion('1.9.0')` in `fixtures/golden-site.ts` starts one, with the tutorial content that this version made; `'latest'` is the latest release, and `'this'` the working tree. It stops if an update would overwrite a folder outside `.cache/`. `fixtures/updates.ts` has the rest: `newSiteOf()` and `sharedSiteOf()` give a site to each test, or one to several, `offer()` offers an update as GitHub would, and `updateBoth()` installs it at once. The older versions come from the tags of the repository (`git fetch --tags`), and the sites they make are kept in `.cache/older/`.
+
 For tests that need more than one site, call `startPlayground()` once per extra site (pass `{ tutorialContent: false }` for one without content), and close it when done. See `specs/content-transfer/round-trip.spec.ts`.
 
 For tests on a site in a subfolder, write `test.use({ folder: 'graphicdata' })` at the top of the file. Addresses such as `/about/` in `page.goto()` then get the folder, and any request outside it fails the test (`fixtures/subfolder.ts`). See `specs/setup/subfolder.spec.ts`.
@@ -262,6 +265,8 @@ There are none at the moment. A test for a bug that isn't fixed yet is written f
 
 **A picture differs, but you changed nothing that could do that**: open the report and look at the difference. If it is a date, a number or something that moves, see "Pictures" above. If nearly all pictures differ on GitHub, its fonts or browser have changed: look at a few, and approve them all.
 
+**"The repository on this computer has no tag for version …"**: the tests in `specs/updates/` need the tags of the repository. Run `git fetch --tags`.
+
 **Tests behave as if an old version of the tutorial content were there**: run once with `GD_FRESH=1`.
 
-**"No such file or directory" for a file in a folder that is there**: Playground runs PHP in several workers, and one can miss that another deleted a file. `fixtures/forget-deleted-files.php` works around it for uploads to a figure. It is a flaw of the test server, not of the plugin.
+**"No such file or directory" for a file in a folder that is there**: Playground runs PHP in several workers, and one can miss that another deleted a file. `fixtures/forget-deleted-files.php` works around it for uploads to a figure, and `noticeTheEndOfUpdates()` in `fixtures/golden-site.ts` for the file `.maintenance`, with which WordPress closes a site during an update. It is a flaw of the test server, not of the plugin.

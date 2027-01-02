@@ -10,7 +10,7 @@ name: Tests
 #
 # Pushes and pull requests test one PHP and WordPress version. The nightly run
 # also tests the oldest ones that docs/getting-started/installation.md promises,
-# and the newest.
+# and the newest, and has the long tests of updates (tests/e2e/specs/updates/night).
 on:
   push:
     branches:
@@ -189,6 +189,10 @@ jobs:
         with:
           path: ~/.wordpress-playground/*.zip
           key: e2e-wordpress-${{ matrix.version.wp }}-${{ steps.week.outputs.week }}
+
+      # The tests of updates start from version 1.9.0 and from the latest release.
+      - name: Fetch the older versions
+        run: node scripts/fetch-older-versions.ts
 
       # Plotly, Leaflet and other files the pages load from CDNs. The test
       # site itself is always built anew.

@@ -8,6 +8,8 @@ export type Answer = {
     status?: number;
     headers?: Record<string, string>;
     body?: unknown;
+    /** A download: the file, in wp-content of the site. */
+    file?: string;
     /** The server can't be reached. */
     error?: string;
 };
@@ -23,6 +25,10 @@ add_filter('pre_http_request', function ($answered, $args, $url) {
         if (!preg_match($answer['url'], $url) || (isset($answer['method']) && $answer['method'] !== $args['method'])) continue;
         file_put_contents(${FOLDER}requests.log', wp_json_encode(array('url' => $url, 'method' => $args['method'], 'headers' => (object) $args['headers'], 'body' => $args['body'])) . "\\n", FILE_APPEND);
         if (isset($answer['error'])) return new WP_Error('http_request_failed', $answer['error']);
+        if (isset($answer['file'])) {
+            copy(WP_CONTENT_DIR . '/' . $answer['file'], $args['filename']);
+            return array('headers' => array(), 'body' => '', 'response' => array('code' => 200, 'message' => ''), 'cookies' => array(), 'filename' => $args['filename']);
+        }
         $body = $answer['body'] ?? '';
         return array('headers' => $answer['headers'] ?? array(), 'body' => is_string($body) ? $body : wp_json_encode($body), 'response' => array('code' => $answer['status'] ?? 200, 'message' => ''), 'cookies' => array(), 'filename' => null);
     }

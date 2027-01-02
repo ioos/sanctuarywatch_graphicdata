@@ -25,11 +25,10 @@ import {
 import {
 	PINNED_PLOTLY_MODEBAR_CLASS,
 	PINNED_PLOTLY_MODEBAR_CSS,
+	PLOTLY_URL,
 	fitCartesianPlotlyRightMargin,
 	placePlotlyLegend,
 } from '../../js/interactive/plotly-utility.js';
-
-const PLOTLY_URL = 'https://cdn.plot.ly/plotly-2.35.2.min.js';
 
 /** Interactive figures whose drawing code the page loads from the plugin, by the type in their saved figure. */
 const MODULES = {

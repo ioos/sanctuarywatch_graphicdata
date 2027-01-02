@@ -56,7 +56,7 @@ Seven pieces of work come first. They improve the tests, or add something for us
 | 1 | [Tests for chart settings](#1-tests-for-chart-settings) | Stages B3, B6, B7 and E6 change this code, and no test ran it. Done | Small |
 | 2 | [Messages when something doesn't load](#2-messages-when-something-doesnt-load) | Stages B3 to B6, B10 and E8 change the code that handles these failures. Done | Small to medium |
 | 3 | [Graphic Data in a subfolder](#3-graphic-data-in-a-subfolder) | Touches 21 of the same scripts. Done | Medium |
-| 4 | [Real updates, and content of older versions](#4-real-updates-and-content-of-older-versions) | Stages B6, F1 and group G can break sites that update, and no test would notice | Medium |
+| 4 | [Real updates, and content of older versions](#4-real-updates-and-content-of-older-versions) | Stages B6, F1 and group G can break sites that update, and no test would notice. Done | Medium |
 | 5 | [Tests with MySQL](#5-tests-with-mysql) | Stages C1, E2 to E4 and F2 change code with database queries | Medium, and not certain yet |
 | 6 | [Two editors, canceling an import, other browsers and large text](#6-two-editors-canceling-an-import-other-browsers-and-large-text) | One bug that loses people's work. And stages B, E8 to E10 and F2 change the forms and Content Transfer | Small to medium |
 | 7 | [Remove 17 duplicate tests](#7-remove-17-duplicate-tests) | Less to maintain while the stages change the code | Small |
@@ -167,6 +167,21 @@ For a site at the top of its domain, every address stays exactly the same. Table
 - The installation guide gets these requirements. `playwright-tests.md` and the documents in `tests/e2e` get the new tests and their numbers.
 
 ### 4. Real updates, and content of older versions
+
+**The tests are written (1 January 2027):** 23, in `tests/e2e/specs/updates/`; two run on every push, the others at night. The trial showed that WordPress does install updates inside Playground.
+
+**They showed that the links and uploaded zip files work, that a damaged file does no harm, and that older content survives an update.** They also found three bugs, and correcting the first showed a fourth. All were corrected on 1 January 2027:
+
+| | What | When |
+|:--|:--|:--|
+| B111 | Automatic updates never ran, although WordPress offers them | Always |
+| B112 | Scenes stay empty until the other one is updated too. A notice says so now | Only the plugin or only the theme is updated, from a version before 1.13.0 |
+| B113 | Odd year labels below bar charts in modals, such as 2888 and 2906 | Years are plain numbers. Found on the way; not about updates |
+| B114 | The switch for automatic updates didn't show | The site has the latest release |
+
+**For the release notes:** update the plugin and the theme together, under Dashboard → Updates. And the first update to a version with B111 corrected has to be started by hand, as each site uses the updater it has.
+
+What follows is the plan as it was.
 
 **No test ever installs an update.** Today's tests only check that one is offered, with the right files. The plugin and theme of the test site *are* the folders you work in, so an update would overwrite them. **No test opens content that an older version saved** either: all content of the test site is made by the version being tested.
 

@@ -20,11 +20,11 @@ Every end-to-end test of the plugin and theme, by subject, and when each one run
 
 [Playwright](https://playwright.dev/) is a tool that uses a browser the way a person does: it opens pages, clicks, types and looks at the result. Here it does that on a real WordPress site with the plugin, the theme and the tutorial content. In every test, a JavaScript error, a failed request or a PHP error on a page counts as a failure too.
 
-At the beginning of January 2027 there are 682 tests in 75 files, in [`tests/e2e/specs/`](https://github.com/ioos/sanctuarywatch_graphicdata/tree/main/tests/e2e/specs). Another 51, in [`tests/e2e/pictures/`](https://github.com/ioos/sanctuarywatch_graphicdata/tree/main/tests/e2e/pictures), compare [how the screens look](#pictures).
+At the beginning of January 2027 there are 709 tests in 78 files, in [`tests/e2e/specs/`](https://github.com/ioos/sanctuarywatch_graphicdata/tree/main/tests/e2e/specs). Another 51, in [`tests/e2e/pictures/`](https://github.com/ioos/sanctuarywatch_graphicdata/tree/main/tests/e2e/pictures), compare [how the screens look](#pictures).
 
 ## When they run
 
-**Every test on this page runs all the time:** on each pull request and push to `main` that changes the plugin, the theme or the tests. No test runs only at night. The nightly run repeats them in more situations, and some of them then look at more content.
+**Nearly every test on this page runs all the time:** on each pull request and push to `main` that changes the plugin, the theme or the tests. Only 21 tests of [updates](#updates-night) wait for the night, as they take long. The nightly run also repeats all the others in more situations, and some of them then look at more content.
 
 | | Every pull request and push | Added at night |
 |:--|:--|:--|
@@ -33,9 +33,10 @@ At the beginning of January 2027 there are 682 tests in 75 files, in [`tests/e2e
 | **[Modals](#modals) and [figures](#figures-as-visitors-use-them) of the public site** | With saved copies of Plotly, map tiles and other outside files | Also with the real ones from the internet, as a computer |
 | **[How the screens look](#pictures)** | In a job of their own: PHP 8.3 with WordPress 6.8, in Chrome | The same |
 | **[Scenes](#scenes), [modals](#modals) and [figures](#figures-as-visitors-use-them) of the public site** | On a site at the top of its domain | Also on one in a [subfolder](#setup), as a computer |
+| **[Updates from older versions](#updates-night)** | Two tests, with content of version 1.9.0 | 21 more |
 | **Tests marked "At night"** | One piece of tutorial content of each kind | All of it: every figure, modal and edit screen |
 
-By day that makes 998 tests, as the 158 of the public site run three times, and 62 comparisons of pictures. At night it is about 3,400.
+By day that makes 1,004 tests, as the 158 of the public site run three times, and 62 comparisons of pictures. At night it is almost 3,500.
 
 Starting the workflow by hand runs the nightly version.
 
@@ -45,7 +46,7 @@ Starting the workflow by hand runs the nightly version.
 |:--|--:|:--|
 | [The public site](#public) | 158 | With more versions of PHP and WordPress; in Safari's engine and Firefox, on a touchscreen computer and as a current iPad; figures and modals with the real internet too |
 | [Edit forms and settings](#forms) | 202 | With more versions of PHP and WordPress |
-| [Making and changing figures](#figures) | 92 | With more versions of PHP and WordPress; every modal and figure |
+| [Making and changing figures](#figures) | 94 | With more versions of PHP and WordPress; every modal and figure |
 | [Blocks in the editor](#blocks) | 19 | With more versions of PHP and WordPress |
 | [Permissions and safety](#access) | 72 | With more versions of PHP and WordPress |
 | [Content Transfer](#transfer) | 18 | With more versions of PHP and WordPress |
@@ -53,8 +54,8 @@ Starting the workflow by hand runs the nightly version.
 | [Every screen opens](#screens) | 9 | With more versions of PHP and WordPress; every edit screen and standalone page |
 | [HTML, keyboard and speed](#standards) | 18 | With more versions of PHP and WordPress; every standalone page and edit screen |
 | [How the screens look](#pictures) | 51 | The same |
-| [Installing, updating and removing](#lifecycle) | 23 | With more versions of PHP and WordPress; the tutorial is installed to the last figure |
-| [Address and set-up of the site](#setup) | 14 | With more versions of PHP and WordPress |
+| [Installing, updating and removing](#lifecycle) | 47 | 21 of these tests, which install updates and open older content; the others with more versions of PHP and WordPress; the tutorial is installed to the last figure |
+| [Address and set-up of the site](#setup) | 15 | With more versions of PHP and WordPress |
 | [The tests themselves](#inventory) | 9 | With more versions of PHP and WordPress |
 
 The names below are those in the code, so you can search this page for a test that failed. Tests that only differ in one detail share a line. A note such as *(phones only)* means that the test is skipped on other devices, because it is about something they don't have. A run's page lists [all skipped tests]({{ '/developers/github-actions/' | relative_url }}#slow-and-skipped-tests) with the reason.
@@ -724,6 +725,7 @@ Interactive figures, images and code in the admin area, and what visitors then s
   - bar chart: event markers on a date and at a height
   - bar chart without an x axis column: an event marker at a height (B101)
   - bar chart: an evaluation period
+  - bar chart with years as numbers: each evenly spaced bar has its label, others get round years (B113)
   - bar chart with years as numbers: an evaluation period and an event marker (B102)
   - visitors see reference lines and event markers
 
@@ -788,6 +790,7 @@ Interactive figures, images and code in the admin area, and what visitors then s
 `figures/modals.spec.ts`. **Always:** the modals of one scene, which has a figure of every kind. **At night:** all modals, with all 95 figures of the tutorial.
 
 - modals show all their figures
+- a bar chart by year has round years below it, in a modal as on its own page (B113)
 
 ## Blocks in the editor
 {: #blocks }
@@ -1188,7 +1191,7 @@ Left out are the Video figure, which is YouTube's player, and the Code Block fig
 ## Installing, updating and removing
 {: #lifecycle }
 
-**Always**, as a computer. **At night:** also with the oldest and newest PHP and WordPress. Folders: `smoke/` and `lifecycle/`.
+**Always**, as a computer, except for the tests in `updates/night/`. **At night:** all of them, also with the oldest and newest PHP and WordPress. Folders: `smoke/`, `lifecycle/` and `updates/`.
 
 ### After installing
 {: .no_toc }
@@ -1233,12 +1236,66 @@ Left out are the Video figure, which is YouTube's player, and the Code Block fig
 ### Updates
 {: .no_toc }
 
-`lifecycle/updater.spec.ts`. With made-up answers instead of GitHub's. Nothing is installed.
+`lifecycle/updater.spec.ts`. With made-up answers instead of GitHub's. These tests install nothing; those below do.
 
 - a newer release is offered for the plugin and theme, with the right files
 - nothing is offered if the site has the latest release
+- automatic updates can be switched on and off also if no update is offered (B114)
 - when GitHub refuses, a notice says that checks are paused, and it is left alone
 - without an answer from GitHub, the admin area works as always
+
+### Updates that are really installed
+{: .no_toc }
+{: #updates-night }
+
+These tests start with a site that has an older version of the plugin and theme, with the tutorial content that this version made: **1.9.0**, from before the server made the figures' own pages, and the **latest release**. Then they update it to the code being tested. The older versions come from the tags of the repository, so you need those: `git fetch --tags`.
+
+### Content of version 1.9.0, in short
+{: .no_toc }
+
+`updates/old-content.spec.ts`. **Always.** The two that matter most.
+
+- a scene of version 1.9.0 opens, and its modal with a chart
+- a chart of version 1.9.0 is the same after it is saved again
+
+### Each way to update
+{: .no_toc }
+
+`updates/night/installing.spec.ts`. **Only at night.** WordPress downloads and installs the update, each time on a new site. "This version" is the code being tested: its updater has to find the next release.
+
+- **from version 1.9.0**
+  - the links on "Plugins" and "Themes" install the update, and nothing else changes
+  - uploaded zip files replace what is installed
+  - with only the plugin updated, a notice asks for the other one, which then has an update (B112)
+  - with only the theme updated, a notice asks for the other one, which then has an update (B112)
+- **from the latest release**
+  - the links on "Plugins" and "Themes" install the update, and nothing else changes
+  - uploaded zip files replace what is installed
+  - with only the plugin updated, the site works, and a notice asks for the other one, which then has an update (B112)
+  - with only the theme updated, the site works, and a notice asks for the other one, which then has an update (B112)
+  - a damaged file leaves the installed version working
+- **from this version**
+  - the links on "Plugins" and "Themes" install the update, and nothing else changes
+  - a damaged file leaves the installed version working
+- **automatic updates**
+  - WordPress installs the update by itself if that is switched on (B111)
+
+### All content of older versions
+{: .no_toc }
+
+`updates/night/content.spec.ts`. **Only at night.** What the older version saved, after the update.
+
+- **content of version 1.9.0**
+  - all scenes open, and every modal and tab of one of them
+  - blocks in a page show their content, and can still be edited
+  - the own pages of figures still open, and Rebuild replaces them
+  - the forms save an instance, a scene, a modal and every kind of figure as they were
+- **content of the latest release**
+  - all scenes open, and every modal and tab of one of them
+  - blocks in a page show their content, and can still be edited
+  - the own pages of figures still open, and Rebuild replaces them
+  - the forms save an instance, a scene, a modal and every kind of figure as they were
+  - a package exported by it can be imported
 
 ### Deactivating and deleting the plugin
 {: .no_toc }
@@ -1280,6 +1337,7 @@ Left out are the Video figure, which is YouTube's player, and the Code Block fig
 
 - "Plain" permalinks give administrators a notice that leads to the setting
 - a WordPress network gives administrators a notice, and other sites do not
+- administrators are asked to update the plugin or the theme if it is older than the other (B112)
 
 ## The tests themselves
 {: #inventory }
@@ -1324,6 +1382,7 @@ Install what the tests need as the [README of the tests](https://github.com/ioos
 | One kind of device | `npx playwright test specs/frontend --project=phone` |
 | What your change does to the screens | `npm run test:pictures` |
 | As at night, with all tutorial content | `GD_FULL=1 npx playwright test specs/crawl` |
+| Updates from older versions, also those of the night | `npm run test:updates` |
 | As at night, with other versions | `GD_PHP=7.4 npx playwright test specs/forms/scene.spec.ts` |
 | As at night, in Safari's engine or Firefox | `npm run test:webkit` or `npm run test:firefox` |
 

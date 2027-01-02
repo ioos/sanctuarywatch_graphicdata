@@ -305,6 +305,19 @@ class Graphic_Data_GitHub_Updater {
 			return $transient;
 		}
 
+		// Up to date, unless a newer release is found below. WordPress only shows the switch for automatic
+		// updates for what is in one of its two lists.
+		$checked = (array) $transient->checked;
+		if ( isset( $checked[ $this->slug ] ) ) {
+			$item = array(
+				$this->is_theme ? 'theme' : 'plugin' => $this->slug,
+				'new_version' => $checked[ $this->slug ],
+				'package' => '',
+				'url' => '',
+			);
+			$transient->no_update[ $this->slug ] = $this->is_theme ? $item : (object) $item;
+		}
+
 		// Check if we're rate limited.
 		$rate_limit_key = 'github_updater_repo_info_' . md5( $this->username . '/' . $this->repository . '/' . $this->slug ) . '_rate_limited';
 		if ( get_transient( $rate_limit_key ) ) {
@@ -363,8 +376,11 @@ class Graphic_Data_GitHub_Updater {
 			$package = $this->get_download_url();
 
 			if ( ! empty( $package ) ) {
+				unset( $transient->no_update[ $this->slug ] );
 				if ( $this->is_theme ) {
+					// WordPress's automatic updates need 'theme', and 'plugin' below, to know what to update.
 					$transient->response[ $this->slug ] = array(
+						'theme' => $this->slug,
 						'new_version' => $remote_tag_name,
 						'package' => $package,
 						'url' => $this->github_response['html_url'],
@@ -372,6 +388,7 @@ class Graphic_Data_GitHub_Updater {
 				} else {
 					$obj = new stdClass();
 					$obj->slug = $this->slug;
+					$obj->plugin = $this->slug;
 					$obj->new_version = $remote_tag_name;
 					$obj->url = isset( $this->plugin_data['PluginURI'] ) ? $this->plugin_data['PluginURI'] :
 						sprintf(

@@ -1,5 +1,8 @@
 import { restUrl } from '../site-urls.js';
 
+/** The same for the site and the figures' own pages: versions differ in the labels they choose for an axis. */
+export const PLOTLY_URL = 'https://cdn.plot.ly/plotly-3.0.0.min.js';
+
 export const CARTESIAN_PLOTLY_RIGHT_MARGIN = 25;
 
 export function isCartesianPlotlyChart(traces) {
@@ -274,7 +277,7 @@ export function loadPlotlyScript() {
 			reject(new Error('The Plotly library could not be loaded.'));
 		};
 		const existingScript = document.querySelector(
-			'script[src="https://cdn.plot.ly/plotly-3.0.0.min.js"]'
+			`script[src="${PLOTLY_URL}"]`
 		);
 		if (existingScript) {
 			existingScript.onload = () => {
@@ -289,7 +292,7 @@ export function loadPlotlyScript() {
 		}
 
 		const script = document.createElement('script');
-		script.src = 'https://cdn.plot.ly/plotly-3.0.0.min.js';
+		script.src = PLOTLY_URL;
 		script.onload = () => {
 			if (window.Plotly) {
 				resolve();

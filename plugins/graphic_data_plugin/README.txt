@@ -121,8 +121,12 @@ These are the latest releases. All [release notes](https://github.com/ioos/sanct
 * Administrators get a notice if the site uses "Plain" permalinks or is a WordPress network (multisite), which Graphic Data doesn't support.
 * The container file for Google Tag Manager, under Settings, Advanced, has both IDs in the right place. They were swapped. If you imported it before, check that the Tag ID of the four "GTag" tags is your measurement ID, which begins with `G-`.
 * That file also has IDs that were entered but not saved yet.
-* Figures' own pages get the new messages when they are rebuilt in Content Transfer.
-* Existing charts keep the lines they were saved with until they are redrawn. After updating, back up the database, go to Content Transfer, "Standalone figure HTML", tick "Also redraw line and bar charts from their settings", and rebuild every figure.
+* WordPress's automatic updates work for the plugin and the theme. Until now they could be switched on, but nothing was installed. Start the update to this version yourself: it takes effect with the next one.
+* The switch for automatic updates always shows on the Plugins and Themes screens, not only while an update is waiting.
+* Administrators get a notice if the plugin or the theme is older than the other. Scenes can stay empty until both have the same version, so update them together.
+* Bar charts with unevenly spaced years or other numbers have round labels, such as 2900 and 2920, also in modals.
+* Figures' own pages get the new messages, and the same version of Plotly as the site, when they are rebuilt in Content Transfer.
+* Existing charts keep the lines and labels they were saved with until they are redrawn. After updating, back up the database, go to Content Transfer, "Standalone figure HTML", tick "Also redraw line and bar charts from their settings", and rebuild every figure.
 
 = 1.13.0 =
 * Update the plugin and the theme together. Then rebuild the figures' own pages once in Content Transfer, under "Standalone figure HTML", so that they get these changes too.

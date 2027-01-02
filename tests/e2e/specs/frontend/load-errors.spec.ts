@@ -6,7 +6,7 @@ import { settle } from '../../fixtures/scene-page';
 
 /** What visitors see when a scene or the contents of a modal don't load, in their own pages and in blocks (FE-13). Figures: figures/load-errors.spec.ts. */
 
-test.beforeEach(({ allowConsoleErrors }) => allowConsoleErrors([/Failed to load resource/, /Error fetching/, /could not be loaded/, /Unable to|offline|not a valid JSON|HTTP 500|HTTP error|\[object/i, /NetworkError|Failed to fetch|Load failed/]));
+test.beforeEach(({ allowConsoleErrors }) => allowConsoleErrors([/Failed to load resource/, /Error fetching/, /could not be loaded/, /Unable to|offline|not a valid JSON|valid response from the server|HTTP 500|HTTP error|\[object/i, /NetworkError|Failed to fetch|Load failed/]));
 
 const tryAgain = (page: Page) => page.getByRole('button', { name: 'Try again' });
 

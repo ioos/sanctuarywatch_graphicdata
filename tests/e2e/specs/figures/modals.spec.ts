@@ -1,3 +1,4 @@
+import { standalonePages } from '../../fixtures/figure-form';
 import { test, expect } from '../../fixtures/playground';
 import { ScenePage, settle } from '../../fixtures/scene-page';
 
@@ -52,4 +53,16 @@ test('modals show all their figures', async ({ visitorPage, php }) => {
         await page.close();
     };
     await Promise.all([visit(), visit(), visit()]);
+});
+
+test('a bar chart by year has round years below it, in a modal as on its own page (B113)', async ({ scene, tutorial }) => {
+    const { page } = scene;
+    const labels = () => page.locator('.js-plotly-plot').first().locator('.xtick text').allTextContents();
+    // Its bars are at 2870, 2913, 2931, 2956, 2980, 3000 and 3024.
+    const years = ['2880', '2900', '2920', '2940', '2960', '2980', '3000', '3020'];
+    await page.goto(standalonePages((await tutorial('figure', 65)).id).full);
+    await expect.poll(labels).toEqual(years);
+    await scene.open((await tutorial('scene', 7)).url);
+    await scene.openModal('Interactive-Bar-Chart');
+    await expect.poll(labels).toEqual(years);
 });

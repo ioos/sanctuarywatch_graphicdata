@@ -11,20 +11,20 @@ import { settle } from '../../fixtures/scene-page';
 
 // Seen: mean 5, standard deviation 2, 10th percentile 3.4 and 90th 7.6. Usual: mean 6. Spread: mean 1.5.
 // The last three have the same means and deviation without the missing values. The percentiles of Seen_gaps are 3 and 7.
-const CSV = `Year,Month,Place,Seen,Usual,Spread,Seen_gaps,Usual_gaps,Spread_gaps
-2001,2020-01,Place A,5,4,1,3,4,1
-2002,2020-02,Place B,2,8,2,NA,8,2
-2003,2020-03,Place C,4,4,1,7,NA,NA
-2004,2020-04,Place D,9,8,2,3,4,1
-2005,2020-05,Place E,4,4,1,7,8,2
-2006,2020-06,Place F,7,8,2,,,
-2007,2020-07,Place G,4,4,1,3,4,1
-2008,2020-08,Place H,5,8,2,7,8,2
+const CSV = `Year,Found,Month,Place,Seen,Usual,Spread,Seen_gaps,Usual_gaps,Spread_gaps
+2001,2870,2020-01,Place A,5,4,1,3,4,1
+2002,2913,2020-02,Place B,2,8,2,NA,8,2
+2003,2931,2020-03,Place C,4,4,1,7,NA,NA
+2004,2956,2020-04,Place D,9,8,2,3,4,1
+2005,2980,2020-05,Place E,4,4,1,7,8,2
+2006,3000,2020-06,Place F,7,8,2,,,
+2007,3024,2020-07,Place G,4,4,1,3,4,1
+2008,3030,2020-08,Place H,5,8,2,7,8,2
 `;
 type Kind = 'line' | 'bar';
-type X = 'Year' | 'Month' | 'Place';
+type X = 'Year' | 'Found' | 'Month' | 'Place';
 const GRAPHS: Record<Kind, string> = { line: 'Plotly line graph (time series)', bar: 'Plotly bar graph' };
-const ENDS: Record<X, [RegExp, RegExp]> = { Year: [/^2001/, /^2008/], Month: [/^2020-01/, /^2020-08/], Place: [/^Place A$/, /^Place H$/] };
+const ENDS: Record<X, [RegExp, RegExp]> = { Year: [/^2001/, /^2008/], Found: [/^2870/, /^3030/], Month: [/^2020-01/, /^2020-08/], Place: [/^Place A$/, /^Place H$/] };
 
 /** Reference lines: the settings that draw them, the end of their names, and their heights. */
 type Line = { settings: Values; name: RegExp; heights: number[] };
@@ -68,7 +68,7 @@ test.describe('chart settings', () => {
             return `/wp-admin/post.php?post=${await form.id()}&action=edit`;
         })());
         await form.open(address);
-        const type = { Year: 'number', Month: 'date', Place: 'category', None: 'auto' }[x];
+        const type = { Year: 'number', Found: 'number', Month: 'date', Place: 'category', None: 'auto' }[x];
         await form.settings({ [kind === 'line' ? 'NumberOfLines' : 'NumberOfBars']: String(columns.length) });
         await form.settings({ XAxis: x, ...(kind === 'bar' && x !== 'None' ? { XAxisDataType: type } : {}) });
         // Bars only ask for the format of dates.
@@ -196,6 +196,18 @@ test.describe('chart settings', () => {
         const at = await places(page);
         expect(at.period).toEqual([at.data[1], at.data[3], at.data[3], at.data[1]]);
         await settle(page);
+    });
+
+    test('bar chart with years as numbers: each evenly spaced bar has its label, others get round years (B113)', async ({ adminPage: page, tutorial }) => {
+        for (const [x, years] of [
+            ['Year', ['2001', '2002', '2003', '2004', '2005', '2006', '2007', '2008']],
+            ['Found', ['2880', '2900', '2920', '2940', '2960', '2980', '3000', '3020']],
+        ] as const) {
+            const form = await openChart(page, tutorial, 'bar', x, ['Seen'], {});
+            await form.preview();
+            await expect(page.locator('#myModal .xtick text')).toHaveText([...years]);
+            await settle(page);
+        }
     });
 
     test('bar chart with years as numbers: an evaluation period and an event marker (B102)', async ({ adminPage: page, tutorial }) => {
