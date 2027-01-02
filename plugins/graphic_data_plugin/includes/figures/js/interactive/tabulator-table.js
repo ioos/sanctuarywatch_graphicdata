@@ -28,6 +28,7 @@
  */
 
 import { createLoadError } from '../load-error.js';
+import { restUrl, siteOrigin, uploadedPathToUrl } from '../site-urls.js';
 
 export const TABULATOR_GRAPH_TYPE = 'Tabulator table';
 export const TABULATOR_SPEC_TYPE = 'tabulator';
@@ -77,14 +78,6 @@ export const TABLE_DEFAULTS = {
 /* ------------------------------------------------------------------------ */
 /* Small helpers                                                             */
 /* ------------------------------------------------------------------------ */
-
-/**
- * The site's address. Blocks draw figures in iframes that have no address of
- * their own, but do have the page's base URL.
- */
-function siteOrigin() {
-	return new URL(document.baseURI).origin;
-}
 
 function isEditorScreen() {
 	const href = window.location.href;
@@ -163,21 +156,6 @@ export function isTabulatorSpec(spec) {
 		spec.type === TABULATOR_SPEC_TYPE &&
 		Array.isArray(spec.columns)
 	);
-}
-
-/**
- * Converts an uploaded file path (a server path or URL containing
- * "wp-content") into a site-relative URL.
- *
- * @param {string} uploadedPath
- * @return {string} The site-relative URL.
- */
-export function uploadedPathToUrl(uploadedPath) {
-	const path = String(uploadedPath || '');
-	if (!path.includes('wp-content')) {
-		return path;
-	}
-	return '/wp-content' + path.split('wp-content')[1];
 }
 
 /**
@@ -273,7 +251,7 @@ function getRestNonce() {
 export async function fetchFigureDataUrl(figureId) {
 	const nonce = getRestNonce();
 	const response = await fetch(
-		`${siteOrigin()}/wp-json/wp/v2/figure/${figureId}?_fields=uploaded_path_json`,
+		restUrl(`wp/v2/figure/${figureId}?_fields=uploaded_path_json`),
 		{ headers: nonce ? { 'X-WP-Nonce': nonce } : {} }
 	);
 	const body = await response.json();

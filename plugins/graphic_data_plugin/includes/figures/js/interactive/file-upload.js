@@ -6,6 +6,7 @@ import { CAROUSEL_TYPE, carouselSettings } from './image-carousel.js';
 import { carouselParameterFields } from './image-carousel-settings.js';
 import { LEAFLET_MAP_GRAPH_TYPE } from './leaflet-map.js';
 import { leafletMapParameterFields } from './leaflet-map-settings.js';
+import { restUrl, uploadedPathToUrl } from '../site-urls.js';
 
 const DEFAULT_UPLOAD_ACCEPT = '.json, .csv, .geojson';
 
@@ -150,7 +151,7 @@ export async function checkIfFileExistsAndLoadJson() {
 		}
 		try {
 			const response = await fetch(
-				`${location.origin}/wp-json/wp/v2/figure/${id}?_fields=uploaded_path_json`,
+				restUrl(`wp/v2/figure/${id}?_fields=uploaded_path_json`),
 				{ headers: { 'X-WP-Nonce': moduleData.nonce || '' } }
 			);
 			if (!response.ok) {
@@ -160,8 +161,7 @@ export async function checkIfFileExistsAndLoadJson() {
 			if (!meta.uploaded_path_json) {
 				return;
 			}
-			const path =
-				'/wp-content' + meta.uploaded_path_json.split('wp-content')[1];
+			const path = uploadedPathToUrl(meta.uploaded_path_json);
 			// A replaced file keeps its URL when the new file has the same name, so always
 			// check with the server rather than reuse a cached copy of the old file.
 			const dataResponse = await fetch(path, { cache: 'no-cache' });

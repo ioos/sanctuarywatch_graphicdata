@@ -726,11 +726,12 @@ class Graphic_Data_Utility {
 	 * in, where is the actual file on disk?" It is intentionally strict:
 	 *   - URLs pointing to a different host return null (never silently
 	 *     resolve them to some unrelated local file).
-	 *   - The site's URL path prefix (if any) is stripped before the path
-	 *     is appended to ABSPATH. This is what handles WordPress Playground,
-	 *     where the public URL contains a /scope:xxx/ segment that is NOT
-	 *     part of the filesystem layout, as well as subdirectory installs
-	 *     where home and siteurl differ.
+	 *   - The path of WordPress's own URL (if any) is stripped before the
+	 *     path is appended to ABSPATH. This is what handles WordPress
+	 *     Playground, where the public URL contains a /scope:xxx/ segment
+	 *     that is NOT part of the filesystem layout, as well as subdirectory
+	 *     installs. It is the path of site_url(), not home_url(): ABSPATH is
+	 *     the folder of WordPress, also if its pages have a shorter address.
 	 *
 	 * The helper uses ABSPATH rather than get_home_path() because
 	 * get_home_path() is only defined after wp-admin/includes/file.php is
@@ -766,7 +767,7 @@ class Graphic_Data_Utility {
 		}
 
 		$url_path  = $parsed_target['path'];
-		$site_path = wp_parse_url( home_url(), PHP_URL_PATH );
+		$site_path = wp_parse_url( site_url(), PHP_URL_PATH );
 
 		// Strip the site's URL path prefix if present. In Playground the
 		// site URL is https://playground.wordpress.net/scope:x, so
@@ -1349,11 +1350,10 @@ class Graphic_Data_Utility {
 				$full_path = $upload_path . substr( $svg_url, strlen( $upload_url ) );
 			} else {
 				// Fall back to the ABSPATH method for plugin/theme assets.
-				$relative_path = ltrim( parse_url( $svg_url )['path'], '/' );
-				$full_path = ABSPATH . $relative_path;
+				$full_path = $this->site_url_to_filesystem_path( wp_make_link_relative( $svg_url ) );
 			}
 
-	        $svg_content = file_get_contents( $full_path ); // phpcs:ignore
+	        $svg_content = $full_path ? file_get_contents( $full_path ) : ''; // phpcs:ignore
 
 			// If the SVG content could not be loaded, log it and let the caller render without icons.
 			if ( ! $svg_content ) {

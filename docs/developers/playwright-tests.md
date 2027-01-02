@@ -20,7 +20,7 @@ Every end-to-end test of the plugin and theme, by subject, and when each one run
 
 [Playwright](https://playwright.dev/) is a tool that uses a browser the way a person does: it opens pages, clicks, types and looks at the result. Here it does that on a real WordPress site with the plugin, the theme and the tutorial content. In every test, a JavaScript error, a failed request or a PHP error on a page counts as a failure too.
 
-At the beginning of January 2027 there are 666 tests in 73 files, in [`tests/e2e/specs/`](https://github.com/ioos/sanctuarywatch_graphicdata/tree/main/tests/e2e/specs). Another 51, in [`tests/e2e/pictures/`](https://github.com/ioos/sanctuarywatch_graphicdata/tree/main/tests/e2e/pictures), compare [how the screens look](#pictures).
+At the beginning of January 2027 there are 682 tests in 75 files, in [`tests/e2e/specs/`](https://github.com/ioos/sanctuarywatch_graphicdata/tree/main/tests/e2e/specs). Another 51, in [`tests/e2e/pictures/`](https://github.com/ioos/sanctuarywatch_graphicdata/tree/main/tests/e2e/pictures), compare [how the screens look](#pictures).
 
 ## When they run
 
@@ -32,27 +32,29 @@ At the beginning of January 2027 there are 666 tests in 73 files, in [`tests/e2e
 | **[The public site](#public)** | As a computer, a phone and a tablet, in Chrome | Safari's engine, as a Mac, an iPhone and an iPad; Firefox, as a computer; a touchscreen computer; a current iPad |
 | **[Modals](#modals) and [figures](#figures-as-visitors-use-them) of the public site** | With saved copies of Plotly, map tiles and other outside files | Also with the real ones from the internet, as a computer |
 | **[How the screens look](#pictures)** | In a job of their own: PHP 8.3 with WordPress 6.8, in Chrome | The same |
+| **[Scenes](#scenes), [modals](#modals) and [figures](#figures-as-visitors-use-them) of the public site** | On a site at the top of its domain | Also on one in a [subfolder](#setup), as a computer |
 | **Tests marked "At night"** | One piece of tutorial content of each kind | All of it: every figure, modal and edit screen |
 
-By day that makes 982 tests, as the 158 of the public site run three times, and 62 comparisons of pictures. At night it is about 3,400.
+By day that makes 998 tests, as the 158 of the public site run three times, and 62 comparisons of pictures. At night it is about 3,400.
 
 Starting the workflow by hand runs the nightly version.
 
 ## The tests at a glance
 
-| Subject | Tests, December 2026 | What the night adds |
+| Subject | Tests, January 2027 | What the night adds |
 |:--|--:|:--|
 | [The public site](#public) | 158 | With more versions of PHP and WordPress; in Safari's engine and Firefox, on a touchscreen computer and as a current iPad; figures and modals with the real internet too |
-| [Edit forms and settings](#forms) | 199 | With more versions of PHP and WordPress |
-| [Making and changing figures](#figures) | 68 | With more versions of PHP and WordPress; every modal and figure |
+| [Edit forms and settings](#forms) | 202 | With more versions of PHP and WordPress |
+| [Making and changing figures](#figures) | 92 | With more versions of PHP and WordPress; every modal and figure |
 | [Blocks in the editor](#blocks) | 19 | With more versions of PHP and WordPress |
 | [Permissions and safety](#access) | 72 | With more versions of PHP and WordPress |
-| [Content Transfer](#transfer) | 16 | With more versions of PHP and WordPress |
+| [Content Transfer](#transfer) | 18 | With more versions of PHP and WordPress |
 | [Admin tools](#tools) | 48 | With more versions of PHP and WordPress |
 | [Every screen opens](#screens) | 9 | With more versions of PHP and WordPress; every edit screen and standalone page |
 | [HTML, keyboard and speed](#standards) | 18 | With more versions of PHP and WordPress; every standalone page and edit screen |
 | [How the screens look](#pictures) | 51 | The same |
 | [Installing, updating and removing](#lifecycle) | 23 | With more versions of PHP and WordPress; the tutorial is installed to the last figure |
+| [Address and set-up of the site](#setup) | 14 | With more versions of PHP and WordPress |
 | [The tests themselves](#inventory) | 9 | With more versions of PHP and WordPress |
 
 The names below are those in the code, so you can search this page for a test that failed. Tests that only differ in one detail share a line. A note such as *(phones only)* means that the test is skipped on other devices, because it is about something they don't have. A run's page lists [all skipped tests]({{ '/developers/github-actions/' | relative_url }}#slow-and-skipped-tests) with the reason.
@@ -593,6 +595,8 @@ The five forms have the same tests. "Refused" means that the form isn't saved an
 - Analytics is told of a scene, a modal, its tabs and its figures
 - Analytics is set up once (B34)
 - without an ID, nothing is asked of Google (B27)
+- the container file for Google Tag Manager has each ID in its place (B109)
+- the container file for Google Tag Manager has the IDs that are in the fields (B110)
 - input that is not valid falls back
 - **modal tabs**
   - colours, prompt, shape and size
@@ -1245,6 +1249,37 @@ Left out are the Video figure, which is YouTube's player, and the Code Block fig
 - deleting the plugin keeps the data if that was the answer
 - deleting the plugin deletes its data if that was the answer, and nothing else
 - a new site can install, use and delete the plugin again
+
+## Address and set-up of the site
+{: #setup }
+
+**Always**, as a computer. **At night:** also with the oldest and newest PHP and WordPress. Folder: `setup/`.
+
+### A site in a subfolder
+{: .no_toc }
+
+`setup/subfolder.spec.ts`. On a site such as `example.org/graphicdata`. Every request outside the folder is a failure, so a script that guesses the address of the site is noticed (B108).
+
+- the front page and the menu lead to pages in the folder
+- every kind of modal opens in a scene, with its figures
+- links to a modal and a figure open them, also with the wrong scene or tab
+- a copied figure link has the folder
+- the blocks draw scenes, modals, figures and instances
+- the block editor shows previews, and its links lead to new content
+- the forms of instances and scenes save, and a scene has its previews
+- the form of a modal has its lists, the drawing of its scene and its previews
+- the form of a figure draws its data, and its own page shows it
+- the filters of lists and Figure Reports find content
+- the container file for Google Tag Manager can be downloaded from Settings
+- Content Transfer moves a map between a site with a folder and one without
+
+### Settings that Graphic Data doesn't work with
+{: .no_toc }
+
+`setup/notices.spec.ts`. Also that other sites don't get these notices.
+
+- "Plain" permalinks give administrators a notice that leads to the setting
+- a WordPress network gives administrators a notice, and other sites do not
 
 ## The tests themselves
 {: #inventory }

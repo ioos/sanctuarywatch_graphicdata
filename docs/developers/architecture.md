@@ -271,6 +271,8 @@ The same modules are used in three places, which is why changes to them need car
 
 **If something doesn't load,** `createLoadError()` in `load-error.js` makes the message that takes its place, such as "The chart could not be loaded.", with a **Try again** button if it is given a function that loads it again. Screen readers announce it. Use it for anything new that visitors wait for, and log the error itself to the console. The modules of tables, maps and carousels use it too. Standalone pages load those by URL, so `load-error.js` must not import anything.
 
+**Addresses of this site** come from `site-urls.js`, which most of these scripts import by relative path; the diagram leaves it out. WordPress can be in a subfolder, so a script must never write `/wp-json/` or `/wp-content/` itself. See [Addresses of requests and files]({{ '/developers/interactive-figures/' | relative_url }}#addresses).
+
 ### Showing a Scene
 
 ```mermaid

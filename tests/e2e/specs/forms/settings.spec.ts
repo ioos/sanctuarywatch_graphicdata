@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 import type { Page } from '@playwright/test';
 import { trickyText } from '../../fixtures/edit-form';
 import { test, expect } from '../../fixtures/playground';
@@ -320,6 +321,30 @@ test('without an ID, nothing is asked of Google (B27)', async ({ visitorPage: pa
     await change(php, { google_analytics_measurement_id: '', google_tags_container_id: '' });
     await page.goto('/', { waitUntil: 'load' });
     expect(asked).toEqual([]);
+});
+
+test('the container file for Google Tag Manager has each ID in its place (B109)', async ({ adminPage: page, php }) => {
+    await change(php, { google_analytics_measurement_id: 'G-TEST123', google_tags_container_id: 'GTM-TEST45' });
+    await open(page, 'advanced');
+    const [file] = await Promise.all([page.waitForEvent('download'), page.locator('#downloadLink').click()]);
+    const text = fs.readFileSync(await file.path(), 'utf8');
+    const { containerVersion } = JSON.parse(text);
+    const tagIds = containerVersion.tag.flatMap(({ parameter }: any) => parameter.filter(({ key }: any) => key === 'tagId').map(({ value }: any) => value));
+    expect([...new Set(tagIds)]).toEqual(['G-TEST123']);
+    expect(containerVersion.container.tagIds).toEqual(['GTM-TEST45']);
+    expect(containerVersion.container.publicId).toBe('GTM-TEST45');
+    expect(text, 'an ID of the example is left').not.toContain('EXAMPLE');
+});
+
+test('the container file for Google Tag Manager has the IDs that are in the fields (B110)', async ({ adminPage: page, php }) => {
+    await change(php, { google_analytics_measurement_id: 'G-SAVED', google_tags_container_id: '' });
+    await open(page, 'advanced');
+    await page.locator('[name="graphic_data_settings[google_analytics_measurement_id]"]').fill(' G-TEST123 ');
+    await page.locator('[name="graphic_data_settings[google_tags_container_id]"]').fill('GTM-TEST45');
+    const [file] = await Promise.all([page.waitForEvent('download'), page.locator('#downloadLink').click()]);
+    const { containerVersion } = JSON.parse(fs.readFileSync(await file.path(), 'utf8'));
+    expect(containerVersion.tag.find(({ type }: any) => type === 'googtag').parameter[0].value).toBe('G-TEST123');
+    expect(containerVersion.container.tagIds).toEqual(['GTM-TEST45']);
 });
 
 test('input that is not valid falls back', async ({ adminPage: page, php, visitorPage }) => {

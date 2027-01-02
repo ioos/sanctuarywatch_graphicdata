@@ -1,4 +1,5 @@
 import { getModalTabOrder } from '../../includes/modals/js/tab-order.js';
+import { restUrl } from '../../includes/figures/js/site-urls.js';
 import { checkIfFileExistsAndLoadJson } from '@graphic-data/file-upload';
 
 import {
@@ -41,14 +42,11 @@ export function runAdminFigures() {
 	 * Fetches data from the REST API and populates the dropdowns accordingly.
 	 */
 	function figureInstanceChange() {
-		const protocol = window.location.protocol; // Get the current protocol (e.g., http or https)
-		const host = window.location.host; // Get the current host (e.g., domain name)
 		const figureInstance = document.getElementsByName('location')[0].value;
 		const restScene =
-			protocol +
-			'//' +
-			host +
-			'/wp-json/wp/v2/scene?_fields=id,title&orderby=title&order=asc&per_page=100&scene_location=' +
+			restUrl(
+				'wp/v2/scene?_fields=id,title&orderby=title&order=asc&per_page=100&scene_location='
+			) +
 			figureInstance +
 			ANY_STATUS;
 
@@ -108,17 +106,14 @@ export function runAdminFigures() {
 
 	// reset icons on scene change
 	function figureSceneChange() {
-		const protocol = window.location.protocol;
-		const host = window.location.host;
 		const figureScene = document.getElementsByName('figure_scene')[0].value;
 
 		//FIX: the REST API for modal is retrieving all records even when icon_function and modal_scene are set for some reason
 		// CHECK - THIS IS FIXED I THINK?
 		const restModal =
-			protocol +
-			'//' +
-			host +
-			'/wp-json/wp/v2/modal?_fields=id,title,modal_scene,icon_function&orderby=title&order=asc&per_page=100&modal_scene=' +
+			restUrl(
+				'wp/v2/modal?_fields=id,title,modal_scene,icon_function&orderby=title&order=asc&per_page=100&modal_scene='
+			) +
 			figureScene +
 			ANY_STATUS;
 		const isStillChosen = rememberChoice('location', 'figure_scene');
@@ -173,15 +168,8 @@ export function runAdminFigures() {
 	 */
 	function figureIconChange() {
 		const figureModal = document.getElementsByName('figure_modal')[0].value;
-		const protocol = window.location.protocol;
-		const host = window.location.host;
 		const restModal =
-			protocol +
-			'//' +
-			host +
-			'/wp-json/wp/v2/modal/' +
-			figureModal +
-			'?per_page=100';
+			restUrl('wp/v2/modal/') + figureModal + '?per_page=100';
 
 		const isStillChosen = rememberChoice(
 			'location',

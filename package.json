@@ -25,7 +25,7 @@
     "typecheck:js": "node typecheck-js.js",
     "typecheck:js:all": "node typecheck-js.js --all",
     "typecheck:js:baseline": "node typecheck-js.js --generate-baseline",
-    "test:unit": "node --experimental-vm-modules --no-warnings --test tests/bar-order/bar-order.test.cjs tests/carousel/carousel.test.cjs tests/chart-lines/chart-lines.test.cjs tests/comparison/comparison.test.cjs tests/editor-text/editor-text.test.cjs tests/line-order/line-order.test.cjs",
+    "test:unit": "node --experimental-vm-modules --no-warnings --test tests/bar-order/bar-order.test.cjs tests/carousel/carousel.test.cjs tests/chart-lines/chart-lines.test.cjs tests/comparison/comparison.test.cjs tests/editor-text/editor-text.test.cjs tests/line-order/line-order.test.cjs tests/site-urls/site-urls.test.cjs",
     "lint:all": "npm run lint:js && npm run lint:php-js && npm run lint:css && npm run typecheck:js",
     "docs:js": "typedoc --options typedoc.config.mjs"
   },

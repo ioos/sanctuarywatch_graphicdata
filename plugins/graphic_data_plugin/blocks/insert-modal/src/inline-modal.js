@@ -1,4 +1,10 @@
 import apiFetch from '@wordpress/api-fetch';
+import {
+	contentUrl,
+	homeUrl,
+	restRoute,
+	SITE_PATHS_ID,
+} from '../../../includes/figures/js/site-urls.js';
 
 /**
  * Keep asynchronously rendered charts transparent, including subsequent redraws.
@@ -169,11 +175,11 @@ async function populatePreview(
 		});
 	}
 	const pluginRoot = new URL(
-		pluginUrl || '/wp-content/plugins/graphic_data_plugin/',
+		pluginUrl || contentUrl('plugins/graphic_data_plugin/'),
 		window.location.origin
 	);
 	const base = previewDocument.createElement('base');
-	base.href = window.location.origin + '/';
+	base.href = homeUrl();
 	base.target = '_blank';
 	previewDocument.head.appendChild(base);
 	const modulePaths = {
@@ -204,10 +210,10 @@ async function populatePreview(
 	});
 	previewDocument.head.appendChild(importMap);
 
-	// Preserve server-provided chart defaults in the isolated document.
+	// Preserve server-provided chart defaults and the site's address in the isolated document.
 	document
 		.querySelectorAll(
-			'script[id^="wp-script-module-data-"], #graphic-data-scene-data'
+			`script[id^="wp-script-module-data-"], #graphic-data-scene-data, #${SITE_PATHS_ID}`
 		)
 		.forEach((element) =>
 			previewDocument.head.appendChild(element.cloneNode(true))
@@ -220,8 +226,8 @@ async function populatePreview(
 		// Request objects. URL objects expose href rather than Request's url.
 		const url =
 			typeof input === 'string' ? input : (input.url ?? String(input));
-		const restIndex = url.indexOf('/wp-json/');
-		if (restIndex === -1) {
+		const path = restRoute(url);
+		if (path === null) {
 			return nativeFetch(new URL(url, window.location.origin).href, {
 				...options,
 				signal,
@@ -230,7 +236,6 @@ async function populatePreview(
 
 		// about:blank has no host. Route the renderer's REST calls through WP's
 		// authenticated client, and fetch every page instead of its 24-item cap.
-		const path = url.slice(restIndex + '/wp-json'.length);
 		try {
 			if (!requests.has(path)) {
 				requests.set(

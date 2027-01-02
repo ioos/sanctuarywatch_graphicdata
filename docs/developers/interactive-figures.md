@@ -190,14 +190,31 @@ The first two use `mountEvaluationPeriodTrends()`, which puts the chart and the 
 Each has one module that is used in the editor, on the site and by the figure's own page. Its functions follow the same pattern: one makes the specification from the settings, and one shows it in an element. For maps, those are `buildLeafletMapSpec()` and `mountLeafletMap()`.
 
 - **Maps:** each `FeatureCollection` in the GeoJSON file is a layer. `findFeatureCollections()` always finds them in the same order, and the settings refer to a layer by its position.
-- **Imports:** these modules, and everything they import, must use relative paths and no names such as `@graphic-data/...`. The figure's own page loads them by address, where such names mean nothing. `load-error.js` is one of them, and imports nothing at all.
+- **Imports:** these modules, and everything they import, must use relative paths and no names such as `@graphic-data/...`. The figure's own page loads them by address, where such names mean nothing. `load-error.js` and `site-urls.js` are two of them, and import nothing at all.
+- **Addresses:** never write `/wp-json/` or `/wp-content/` in a script, as WordPress can be in a [subfolder](#addresses).
+
+## Addresses of requests and files
+{: #addresses }
+
+WordPress can be in a subfolder, such as `example.org/graphicdata`. So scripts take every address of the site from `includes/figures/js/site-urls.js`:
+
+| Function | For |
+|:--|:--|
+| `restUrl()` | Requests to the REST API |
+| `homeUrl()` | Pages and short links |
+| `contentUrl()`, `adminUrl()` | Files in `wp-content`, and admin pages |
+| `uploadedPathToUrl()` | The address of a data file, from its path on the server. Tables and maps save this as `dataUrl`. It has the folder, but not the domain. |
+
+`graphic_data_print_site_paths()` in `includes/site-address.php` puts the paths in the head of every page, in the element `#graphic-data-site-paths`. Without that element, they are those of a site at the top of its domain. The domain is always that of the page. Blocks that draw in a frame of their own copy the element into it.
+
+Tests: `tests/e2e/specs/setup/subfolder.spec.ts`, where a request outside the folder is a failure, and `tests/site-urls/site-urls.test.cjs`.
 
 ## After changing this code
 {: #after-changing }
 
 | If you change | Then |
 |:--|:--|
-| Anything that `figure-render.js` uses, including the producers and `load-error.js` | Build the blocks that bundle it: `npm run build:insert-figure` and `npm run build:insert-scene`. |
+| Anything that `figure-render.js` uses, including the producers, `load-error.js` and `site-urls.js` | Build the blocks that bundle it: `npm run build:insert-figure` and `npm run build:insert-scene`. |
 | `includes/figures/page/`, or what its script imports: `figure-info-bar.js`, `figure-code.js`, `image-viewer.js`, `evaluation-period-trends.js`, `plotly-utility.js` | Run `npm run build:figure-page`. GitHub checks that the build is current. Existing pages change when they are written again. |
 | How the producers draw a chart | Existing charts keep the JSON they were saved with. Update them one by one, or use **Also redraw line and bar charts from their settings** on the [Content Transfer]({{ '/developers/content-transfer/' | relative_url }}#redrawing-charts) page. |
 | A setting | Nothing, as settings travel together in one field. For a new field of the Figure itself, see the [checklist]({{ '/developers/content-transfer/' | relative_url }}#checklist). |

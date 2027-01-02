@@ -20,6 +20,7 @@ import {
     evaluationPeriodColors,
     EVALUATION_PERIOD_FILL_TRANSPARENCY,
 } from './evaluation-period-trends.js';
+import { siteOrigin, uploadedPathToUrl } from '../site-urls.js';
 
 const _barDataEl = document.getElementById(
     'wp-script-module-data-@graphic-data/plotly-bar'
@@ -416,7 +417,6 @@ export async function producePlotlyBarFigure(targetFigureElement, interactive_ar
 
         const rawField = interactive_arguments;
         const figureArguments = Object.fromEntries(JSON.parse(rawField));
-        const rootURL = window.location.origin;
 		let figureID = '';
 
         //Rest call to get uploaded_path_json
@@ -436,10 +436,7 @@ export async function producePlotlyBarFigure(targetFigureElement, interactive_ar
         const data = await fetchFigureUploadMetadata(figureID);
         const uploaded_path_json = data.uploaded_path_json;
 
-        const restOfURL = "/wp-content" + uploaded_path_json.split("wp-content")[1];
-        const finalURL = rootURL + restOfURL;
-        
-        const rawResponse = await fetch(finalURL);
+        const rawResponse = await fetch(new URL(uploadedPathToUrl(uploaded_path_json), siteOrigin()).href);
         if (!rawResponse.ok) {
             throw new Error('Network response was not ok');
         }

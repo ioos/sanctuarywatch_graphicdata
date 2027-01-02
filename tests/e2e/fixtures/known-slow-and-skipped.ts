@@ -11,7 +11,7 @@ export const SLOW_FROM = 5;
 /**
  * Minutes that a file in specs/ may take on GitHub: somewhat more than the longest
  * time seen in December 2026. Those of the edit forms, except effects and figure,
- * and of chart settings are estimates from a Mac.
+ * and of chart settings and the subfolder are estimates from a Mac.
  */
 export const SLOW: Record<string, { minutes: number; why: string }> = {
     'access/roles.spec.ts': { minutes: 8, why: 'Opens many admin pages as each role; those of the newest WordPress load slower' },
@@ -33,6 +33,7 @@ export const SLOW: Record<string, { minutes: number; why: string }> = {
     'frontend/scenes.spec.ts': { minutes: 8, why: 'Opens every modal of every kind of scene' },
     'lifecycle/tutorial.spec.ts': { minutes: 12, why: 'Installs and removes the tutorial content' },
     'quality/html.spec.ts': { minutes: 8, why: "Sends every kind of page through the W3C's validator" },
+    'setup/subfolder.spec.ts': { minutes: 10, why: 'Goes through the whole site again, in a subfolder' },
     'tools/figure-reports.spec.ts': { minutes: 11, why: 'Makes reports of many figures, in every format' },
 };
 

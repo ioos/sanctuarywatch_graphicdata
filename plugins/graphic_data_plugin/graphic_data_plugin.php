@@ -48,6 +48,7 @@ require plugin_dir_path( __FILE__ ) . 'includes/admin.php';
 require_once plugin_dir_path( __FILE__ ) . 'includes/figure-shortlinks.php';
 require_once plugin_dir_path( __FILE__ ) . 'includes/modal-shortlinks.php';
 require_once plugin_dir_path( __FILE__ ) . 'includes/sitemap.php';
+require_once plugin_dir_path( __FILE__ ) . 'includes/site-address.php';
 require_once plugin_dir_path( __FILE__ ) . 'includes/admin-frontend-edit-link.php';
 require_once plugin_dir_path( __FILE__ ) . 'includes/page-title-appearance.php';
 

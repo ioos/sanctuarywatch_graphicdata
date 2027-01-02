@@ -35,7 +35,7 @@ if ( $is_published ) {
 		$overview_post = $overview_id ? get_post( $overview_id ) : null;
 		if ( $overview_post ) {
 			$instance_slug = (string) get_post_meta( $instance_post_id, 'instance_slug', true );
-			$instance_link = get_site_url() . '/' . $instance_slug . '/' . $overview_post->post_name;
+			$instance_link = home_url( '/' ) . $instance_slug . '/' . $overview_post->post_name;
 		}
 	}
 }

@@ -1218,8 +1218,6 @@ class Graphic_Data_Settings_Page {
 		$options = get_option( 'graphic_data_settings' );
 		// Get the Google Tags Container ID from the settings, or set a default empty value.
 		$value = isset( $options['google_tags_container_id'] ) ? $options['google_tags_container_id'] : '';
-		// Get the Google Analytics Measurement ID from the settings, or set a default empty value.
-		$value_gtm_container = isset( $options['google_analytics_measurement_id'] ) ? $options['google_analytics_measurement_id'] : '';
 		// Define the example JSON file name and its folder path.
 		$example_container_json = 'example_google_container_tags.json';
 		$example_folder = get_site_url() . '/wp-content/plugins/graphic_data_plugin/example_files/';
@@ -1258,17 +1256,13 @@ class Graphic_Data_Settings_Page {
 			document.getElementById('downloadLink').addEventListener('click', function (event) {
 				event.preventDefault();  // Prevent the default link behavior.
 
-				// GA4 Measurement ID passed from PHP.
-				var gaMeasurementId = "<?php echo esc_js( $value ); ?>"; 
-
-				// GA4 Measurement ID passed from PHP.
-				var gtmContainerId = "<?php echo esc_js( $value_gtm_container ); ?>";
-
+				// The IDs as they are in the fields now, also if they aren't saved yet.
+				const fieldValue = ( name ) => document.querySelector( `[name="graphic_data_settings[${ name }]"]` ).value.trim();
+				const gaMeasurementId = fieldValue( 'google_analytics_measurement_id' );
+				const gtmContainerId = fieldValue( 'google_tags_container_id' );
 
 				// Fetch the GTM container JSON from the local server.
-				const rootURL = window.location.origin;
-				const figureRestCall = `${rootURL}/wp-content/plugins/graphic_data_plugin/example_files/example_google_container_tags.json`;
-				fetch( figureRestCall )  // Update with the correct path.
+				fetch( <?php echo wp_json_encode( wp_make_link_relative( $filedownload ) ); ?> )
 					.then( response => response.json() )  // Parse JSON.
 					.then( jsonData => {
 						// Loop through the tags and replace "G-EXAMPLE" with the dynamic GA Measurement ID.
@@ -1277,11 +1271,13 @@ class Graphic_Data_Settings_Page {
 								if ( param.key === "tagId" && param.value === "G-EXAMPLE" ) {
 									param.value = gaMeasurementId;  // Replace with the actual GA Measurement ID.
 								}
-								if ( param.key === "publicId" && param.value === "GTM-EXAMPLE" ) {
-									param.value = gtmContainerId;  // Replace with the actual GA Measurement ID.
-								}
 							});
 						});
+
+						// Replace "GTM-EXAMPLE" in the container itself with the GTM Container ID.
+						if ( jsonData.containerVersion.container.publicId === "GTM-EXAMPLE" ) {
+							jsonData.containerVersion.container.publicId = gtmContainerId;
+						}
 
 						// Loop through the tagIds array and replace "GTM-EXAMPLE" with gtmContainerId.
 						jsonData.containerVersion.container.tagIds.forEach((tagId, index) => {

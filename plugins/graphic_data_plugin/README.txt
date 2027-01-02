@@ -117,6 +117,10 @@ These are the latest releases. All [release notes](https://github.com/ioos/sanct
 * If a scene, a modal or a figure doesn't load, visitors see a message in its place, which screen readers announce. Scenes, modals and blocks have a button to try again.
 * After a lost connection, charts are drawn again without loading the page again.
 * Saving a published figure says so if its chart can't be drawn. The settings are saved, and visitors keep seeing the chart from before.
+* Graphic Data works on a site in a subfolder, such as `example.org/graphicdata`.
+* Administrators get a notice if the site uses "Plain" permalinks or is a WordPress network (multisite), which Graphic Data doesn't support.
+* The container file for Google Tag Manager, under Settings, Advanced, has both IDs in the right place. They were swapped. If you imported it before, check that the Tag ID of the four "GTag" tags is your measurement ID, which begins with `G-`.
+* That file also has IDs that were entered but not saved yet.
 * Figures' own pages get the new messages when they are rebuilt in Content Transfer.
 * Existing charts keep the lines they were saved with until they are redrawn. After updating, back up the database, go to Content Transfer, "Standalone figure HTML", tick "Also redraw line and bar charts from their settings", and rebuild every figure.
 

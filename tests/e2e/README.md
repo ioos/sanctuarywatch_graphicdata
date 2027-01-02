@@ -10,7 +10,7 @@ They show whether a change to the plugin or theme broke something: whether every
 - [TEST-PLAN.md](TEST-PLAN.md): the plan behind the tests, what isn't covered, and every bug they found.
 - [HANDOFF.md](HANDOFF.md): how things stand, problems of the tests that were solved, and what is left to do.
 
-There are ten groups:
+There are eleven groups:
 
 1. **Smoke** (`specs/smoke/`): the plugin activates, admin screens load and the tutorial content is there.
 2. **Admin** (`specs/admin-js/`, `specs/blocks/`): the edit screens' JavaScript, revisions, and the blocks in the editor: their previews, settings and post picker.
@@ -22,8 +22,9 @@ There are ten groups:
 8. **Figures** (`specs/figures/`, `specs/frontend/figures.spec.ts`, `specs/frontend/blocks.spec.ts`): each kind of figure from its form to the visitor and its standalone pages; settings and Preview; the lines and markers that settings add to a chart; replacing data, duplicating and deleting; the four blocks, whose editor side is in `specs/blocks/`.
 9. **Tools and lifecycle** (`specs/tools/`, `specs/lifecycle/`): Instance Types, Create SVG, Search, Figure Reports, Site Checker, Site Analytics, rebuilding standalone pages, redrawing charts and the profile options; installing and removing the tutorial, updates from GitHub, deactivating and deleting the plugin.
 10. **Quality** (`specs/quality/`, `specs/frontend/accessibility.spec.ts`): use with the keyboard only, what a page costs to load, problems for people who use a screen reader, and whether the HTML meets WordPress's coding standards.
+11. **Set-up of the site** (`specs/setup/`): a site in a subfolder, and the notices about settings that Graphic Data doesn't work with.
 
-An eleventh, [**Pictures**](#pictures) (`pictures/`), isn't part of `npm test`: it compares how the screens look with how they looked before.
+A twelfth, [**Pictures**](#pictures) (`pictures/`), isn't part of `npm test`: it compares how the screens look with how they looked before.
 
 Any test fails if a page it opened has a JavaScript error, or if any request it caused, AJAX and REST included, has a PHP error in the plugin or theme.
 
@@ -76,6 +77,7 @@ The first run also builds the test site, which takes about 5 minutes. It is kept
 | `GD_SOURCE=<folder>` | Use the `plugins/` and `themes/` of this folder, not those of your working tree. `npm run test:pictures` does this to draw the version on `main` |
 | `GD_LIVE_NETWORK=1` | Load CDN files, map tiles, analytics and embedded YouTube videos live from the internet, as visitors do, instead of saved copies and blank stand-ins (step 5 below). Slower, but shows if one of those servers changed something |
 | `GD_TOUCH=1` | Test the public pages only on a computer with a touchscreen. Current iPads say they are one too; with `GD_BROWSER=webkit` as well, that is what is imitated |
+| `GD_FOLDER=graphicdata` | Test a site in this folder of its domain, such as `example.org/graphicdata`, and not at the top. At night, the specs of scenes, modals and figures run like that. Others may compare addresses without the folder |
 | `GD_BROWSER=webkit` | Test the public pages in WebKit, the engine of Safari and of all browsers on iPhones and iPads |
 | `GD_BROWSER=firefox` | Test the public pages in Firefox, on a computer only: Playwright can't imitate a phone in it |
 | `GD_SHOW_AXE=1` | `frontend/accessibility` prints every problem it finds for people who use a screen reader, known or not |
@@ -92,7 +94,7 @@ The Node unit tests in `tests/` run from the repo root: `npm ci`, then `npm run 
 5. **Files from CDNs** (Plotly, Leaflet, Bootstrap and others) are downloaded once and then served from `.cache/cdn`. Map tiles are blank images, and embedded YouTube videos blank pages (`fixtures/network.ts`). Don't let a test depend on what another site shows: it may change, or refuse GitHub's computers.
 6. **PHP errors** are logged by a test-only mu-plugin in the blueprint. The fixtures in `fixtures/playground.ts` read the log after each test.
 
-On GitHub, `.github/workflows/e2e.yml` runs everything on pushes and pull requests to `main`, in six parts at once, and every night with the oldest and newest PHP and WordPress too. The nightly run also tests the public pages in WebKit, in Firefox, on a computer with a touchscreen and as a current iPad, and figures and modals with everything loaded live from the internet (`GD_LIVE_NETWORK=1`). [GitHub Actions](../../docs/developers/github-actions.md#tests) explains the page of a run.
+On GitHub, `.github/workflows/e2e.yml` runs everything on pushes and pull requests to `main`, in six parts at once, and every night with the oldest and newest PHP and WordPress too. The nightly run also tests the public pages in WebKit, in Firefox, on a computer with a touchscreen and as a current iPad, and figures and modals with everything loaded live from the internet (`GD_LIVE_NETWORK=1`), and scenes, modals and figures on a site in a subfolder (`GD_FOLDER`). [GitHub Actions](../../docs/developers/github-actions.md#tests) explains the page of a run.
 
 ## Pictures
 
@@ -185,9 +187,12 @@ The plugin's folder is mounted from your working tree, so **a test must never de
 
 For tests that need more than one site, call `startPlayground()` once per extra site (pass `{ tutorialContent: false }` for one without content), and close it when done. See `specs/content-transfer/round-trip.spec.ts`.
 
+For tests on a site in a subfolder, write `test.use({ folder: 'graphicdata' })` at the top of the file. Addresses such as `/about/` in `page.goto()` then get the folder, and any request outside it fails the test (`fixtures/subfolder.ts`). See `specs/setup/subfolder.spec.ts`.
+
 ### Rules
 
 - **Tests in a file share a site, so put back what you change.** `keepPost()` and `restorePost()` in `fixtures/edit-form.ts` do that for a post. After a failure, the file continues on a new site: don't let a test depend on one before it.
+- **Run one `php()` or `tutorial()` after the other,** not several with `Promise.all`: they use the same file, and overwrite it for each other.
 - **No fixed waits and no retries.** Wait for what should appear. `settle(page)` in `fixtures/scene-page.ts` waits until a page has stopped loading; use it before you leave a page, and before you measure something on it.
 - **To see what happens after a while, don't wait for it.** Call `page.clock.install()` before you open the page, and `page.clock.runFor(60_000)` lets a minute pass at once. `fixtures/close-early.ts` has an example.
 - **Check that the test of a fix fails without the fix.** To try a script as it was, give it to the page with `page.route()`, in a copy of the spec that you delete afterwards. That way the test site isn't built again, and the plugin stays as it is.

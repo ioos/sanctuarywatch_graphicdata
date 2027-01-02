@@ -41,7 +41,7 @@ File: `e2e.yml`. This is the workflow that tells you whether something is broken
 
 | Job | What it checks | When |
 |:--|:--|:--|
-| **Unit tests** | Small parts of the code on their own: how charts, carousels and sliders order and draw their data, and whether files exported with an older version of Content Transfer can still be imported | Always |
+| **Unit tests** | Small parts of the code on their own: how charts, carousels and sliders order and draw their data, whether scripts find the address of a site in a subfolder, and whether files exported with an older version of Content Transfer can still be imported | Always |
 | **Block builds are up to date** | Builds the four editor blocks again and compares them with the built files in the repository. They have to be the same | Always |
 | **Playwright**, in six parts, such as "Playwright (PHP 8.3, WordPress 6.8, part 1 of 6)" | The end-to-end tests: a browser uses a WordPress site that has the tutorial content. They cover the public pages, edit forms, figures, admin tools, permissions, accessibility and HTML standards. [All tests, by subject]({{ '/developers/playwright-tests/' | relative_url }}) | Always |
 | **Pictures** | Whether the public pages and the plugin's admin screens still look like their approved pictures. See [Pictures of the screens](#pictures) | Always |
@@ -50,6 +50,7 @@ File: `e2e.yml`. This is the workflow that tells you whether something is broken
 | **Playwright, touchscreen computer** | The public pages on a computer with a touchscreen | At night |
 | **Playwright, current iPad** | The public pages on an iPad that identifies itself as a Mac, as current ones do | At night |
 | **Playwright, real internet** | Figures and modals with the real Plotly, maps and other outside files, instead of saved copies | At night |
+| **Playwright, subfolder** | Scenes, modals and figures on a site in a folder of its domain, such as `example.org/graphicdata` | At night |
 
 The end-to-end tests are split into six parts that run at the same time, because one after the other would take too long. The name of each of these jobs says which versions of PHP and WordPress its test site has, and which part it is. A push or pull request has six of them, with PHP 8.3 and WordPress 6.8. The night has eighteen: the same six parts with three pairs of versions.
 
@@ -63,6 +64,7 @@ Every test runs all the time. The night repeats them in more situations:
 | **Tutorial content** | One of each kind of figure and edit form | Every figure and edit form |
 | **Public pages** | Chrome's engine, as a computer, a phone and a tablet | Also Safari's engine, as a Mac, an iPhone and an iPad; Firefox, as a computer; and a touchscreen computer and a current iPad |
 | **Plotly, maps and other outside files** | Saved copies | Saved copies, and one run with the real ones |
+| **Address of the site** | At the top of its domain, and a dozen tests in a subfolder | Also the tests of scenes, modals and figures in a subfolder |
 
 The nightly run is scheduled for 08:17 UTC. GitHub often starts scheduled runs hours late. It runs even if nothing has changed, because a new version of WordPress or a change at an outside service can break something too. Starting the workflow by hand also runs the nightly version.
 
@@ -535,6 +537,7 @@ Also in `tests/e2e/`. Each line is what one or more jobs of the nightly run do:
 | Touchscreen computer | `npm run test:touch` | 15 minutes |
 | Current iPad | `GD_BROWSER=webkit npm run test:touch` | 15 minutes |
 | Real internet | `GD_LIVE_NETWORK=1 npx playwright test specs/frontend/modals.spec.ts specs/frontend/figures.spec.ts --project=desktop` | 10 minutes |
+| Subfolder | `GD_FOLDER=graphicdata npx playwright test specs/frontend/scenes.spec.ts specs/frontend/modals.spec.ts specs/frontend/figures.spec.ts --project=desktop` | 15 minutes |
 
 The times are those of all parts added together, in December 2026. A recent computer is faster. You don't need PHP 7.4 or another WordPress on your computer for this: the tests download the versions they need, and build a test site for each pair once.
 

@@ -1,5 +1,6 @@
 import { InspectorControls, useBlockProps } from '@wordpress/block-editor';
 import ServerSideRender from '@wordpress/server-side-render';
+import { adminUrl } from '../../../includes/figures/js/site-urls.js';
 import PostPicker, { usePosts, getPostTitle } from '../../shared/post-picker';
 
 import {
@@ -158,7 +159,7 @@ export default function Edit({ attributes, setAttributes, name }) {
 						'graphic-data-plugin'
 					)}{' '}
 					<a
-						href="/wp-admin/post-new.php?post_type=instance"
+						href={adminUrl('post-new.php?post_type=instance')}
 						target="_blank"
 						rel="noreferrer"
 					>

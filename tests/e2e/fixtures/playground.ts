@@ -3,6 +3,7 @@ import { openSites, startSite, type PlaygroundSite } from './golden-site';
 import { trackLoading } from './loading';
 import { useSavedNetwork } from './network';
 import { ScenePage, type Layout } from './scene-page';
+import { folderOf, stayInFolder } from './subfolder';
 
 export { expect };
 export type { PlaygroundSite };
@@ -20,6 +21,10 @@ export type { PlaygroundSite };
 type Role = 'admin' | 'editor' | 'author' | 'subscriber';
 
 type TestFixtures = {
+    /** Folder that the site is in, such as "graphicdata", or '' for the top of the domain. The same for a whole file. */
+    folder: string;
+    /** Requests of this test's pages outside the folder. Any of them fails the test. */
+    outsideFolder: string[];
     /** This file's copy of the tutorial site. */
     site: PlaygroundSite;
     serverUrl: string;
@@ -47,12 +52,25 @@ type TestFixtures = {
 
 export type TutorialPost = { id: number; title: string; slug: string; url: string; editUrl: string };
 
+/** Requests outside the folder of a site, by any page of this worker. */
+const outside: string[] = [];
+
 type WorkerFixtures = {
     /** The site of the spec file that is running. */
-    siteForFile: (file: string) => Promise<PlaygroundSite>;
+    siteForFile: (file: string, folder: string) => Promise<PlaygroundSite>;
 };
 
 export const test = base.extend<TestFixtures, WorkerFixtures>({
+    folder: [process.env.GD_FOLDER ?? '', { option: true }],
+    outsideFolder: [
+        async ({}, use) => {
+            outside.length = 0;
+            await use(outside);
+            if (outside.length) throw new Error(`${outside.length} request(s) outside the folder of the site:\n${[...new Set(outside)].join('\n')}`);
+        },
+        { auto: true },
+    ],
+
     /** Every context the tests open uses the saved copies of CDN files. */
     browser: [
         async ({ browser }, use) => {
@@ -61,6 +79,7 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
                 const context = await newContext(options);
                 trackLoading(context);
                 await useSavedNetwork(context);
+                if (folderOf(options?.baseURL)) await stayInFolder(context, options!.baseURL!, outside);
                 return context;
             };
             await use(browser);
@@ -72,11 +91,11 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
     siteForFile: [
         async ({}, use) => {
             let current: { file: string; site: PlaygroundSite } | undefined;
-            await use(async (file) => {
+            await use(async (file, folder) => {
                 if (current?.file !== file) {
                     await current?.site.close();
                     current = undefined;
-                    current = { file, site: await startSite('tutorial') };
+                    current = { file, site: await startSite('tutorial', folder) };
                 }
                 return current.site;
             });
@@ -86,8 +105,8 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
     ],
 
     site: [
-        async ({ siteForFile }, use, testInfo) => {
-            await use(await siteForFile(testInfo.file));
+        async ({ siteForFile, folder }, use, testInfo) => {
+            await use(await siteForFile(testInfo.file, folder));
         },
         { timeout: 120_000 },
     ],

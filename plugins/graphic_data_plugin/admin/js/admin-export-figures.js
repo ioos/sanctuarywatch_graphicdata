@@ -9,6 +9,11 @@
  */
 
 import { editorTextToHtml } from '../../includes/figures/js/editor-text.js';
+import {
+	adminUrl,
+	contentUrl,
+	restUrl,
+} from '../../includes/figures/js/site-urls.js';
 
 const instanceButton = document.getElementById('chooseInstance');
 instanceButton.addEventListener('click', generateFigureOptions);
@@ -156,7 +161,7 @@ async function savePngToServer(pngBlob, fileName, postId, nonce) {
 	formData.append('figure_nonce', nonce);
 	formData.append('uploaded_file', pngFile);
 
-	const ajaxUrl = window.location.origin + '/wp-admin/admin-ajax.php';
+	const ajaxUrl = adminUrl('admin-ajax.php');
 
 	try {
 		const response = await fetch(ajaxUrl, {
@@ -176,7 +181,7 @@ async function savePngToServer(pngBlob, fileName, postId, nonce) {
 		// the real public URL ourselves from the known upload location instead
 		// (wp-content/data/figure_{postId}/{fileName}, same pattern the figure's
 		// own figure_iframe_code URL uses).
-		return `${window.location.origin}/wp-content/data/figure_${postId}/${fileName}`;
+		return contentUrl(`data/figure_${postId}/${fileName}`);
 	} catch (error) {
 		console.error('AJAX error uploading PNG:', error);
 		return null;
@@ -213,7 +218,7 @@ async function fetchFigureImage(imageUrl, isExternal) {
 		};
 	}
 
-	const ajaxUrl = window.location.origin + '/wp-admin/admin-ajax.php';
+	const ajaxUrl = adminUrl('admin-ajax.php');
 	const params = new URLSearchParams({
 		action: 'proxy_external_image',
 		image_url: imageUrl,
@@ -553,9 +558,9 @@ async function downloadPPTX(introText, selectedCheckBoxes) {
 		const newSlide = pptx.addSlide();
 		const targetFields = JSON.parse(targetCheckbox);
 
-		const protocol = window.location.protocol;
-		const host = window.location.host;
-		const restFigureURL = `${protocol}//${host}/wp-json/wp/v2/figure?_fields=id,title,figure_path,figure_image,figure_external_url,figure_iframe_code,figure_caption_short,figure_caption_long&include=${targetFields[0]}`;
+		const restFigureURL = restUrl(
+			`wp/v2/figure?_fields=id,title,figure_path,figure_image,figure_external_url,figure_iframe_code,figure_caption_short,figure_caption_long&include=${targetFields[0]}`
+		);
 		const figureResponse = await fetch(restFigureURL);
 		const figureData = await figureResponse.json();
 
@@ -887,8 +892,6 @@ async function downloadRTF(introText, selectedCheckBoxes) {
 
 	let targetFields;
 	let titleRow;
-	const protocol = window.location.protocol;
-	const host = window.location.host;
 	let figureCaptionShort;
 	let figureCaptionLong;
 	let figureLocation;
@@ -910,7 +913,9 @@ async function downloadRTF(introText, selectedCheckBoxes) {
 			titleRow +
 			'\\b0\\cf0\\par' +
 			RTF_DIVIDER;
-		const restFigureURL = `${protocol}//${host}/wp-json/wp/v2/figure?_fields=id,title,figure_path,figure_image,figure_external_url,figure_iframe_code,figure_caption_short,figure_caption_long&include=${targetFields[0]}`;
+		const restFigureURL = restUrl(
+			`wp/v2/figure?_fields=id,title,figure_path,figure_image,figure_external_url,figure_iframe_code,figure_caption_short,figure_caption_long&include=${targetFields[0]}`
+		);
 		const figureResponse = await fetch(restFigureURL);
 		const figureData = await figureResponse.json();
 		figureCaptionShort = captionToRtf(figureData[0].figure_caption_short);
@@ -1037,7 +1042,9 @@ async function getAllPosts(type, filter) {
 		// By ID, as posts with the same title have no fixed order: one could
 		// then be on two pages, and another on none.
 		const response = await fetch(
-			`${window.location.origin}/wp-json/wp/v2/${type}?_fields=id,title&orderby=id&order=asc&per_page=100&page=${page}${filter}`
+			restUrl(
+				`wp/v2/${type}?_fields=id,title&orderby=id&order=asc&per_page=100&page=${page}${filter}`
+			)
 		);
 		if (!response.ok) {
 			throw new Error(`Unable to list posts: ${response.status}`);

@@ -247,16 +247,11 @@ class Graphic_Data_Validation {
 			array_push( $instance_warnings, 'No overview scene is set. This will cause several issues with the display of the instance until it is corrected.' );
 		}
 
-		if ( ! isset( $_SERVER['DOCUMENT_ROOT'] ) ) {
-			array_push( $instance_errors, "Server error: the array key SERVER['DOCUMENT_ROOT'] does not exist." );
-			$save_instance_fields = false;
-		}
-
 		if ( isset( $_POST['instance_tile'] ) && '' == $_POST['instance_tile'] ) {
 			array_push( $instance_warnings, 'No tile image is set. This will cause an issue with the display of the front page of the site until it is corrected.' );
-		} elseif ( isset( $_SERVER['DOCUMENT_ROOT'] ) ) {
-			$image_path = sanitize_text_field( wp_unslash( $_SERVER['DOCUMENT_ROOT'] ) ) . wp_make_link_relative( esc_url_raw( wp_unslash( $_POST['instance_tile'] ) ) );
-			if ( ! file_exists( $image_path ) ) {
+		} elseif ( isset( $_POST['instance_tile'] ) ) {
+			$image_path = (string) $function_utilities->site_url_to_filesystem_path( wp_make_link_relative( esc_url_raw( wp_unslash( $_POST['instance_tile'] ) ) ) );
+			if ( ! is_file( $image_path ) ) {
 				array_push( $instance_errors, "The image specified by the 'Tile image' field does not exist." );
 				$save_instance_fields = false;
 			} else {

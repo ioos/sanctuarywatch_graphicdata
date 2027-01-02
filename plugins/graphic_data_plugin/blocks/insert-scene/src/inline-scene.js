@@ -1,5 +1,10 @@
 import { configureSceneFigureControls } from './figure-controls';
 import apiFetch from '@wordpress/api-fetch';
+import {
+	homeUrl,
+	restRoute,
+	SITE_PATHS_ID,
+} from '../../../includes/figures/js/site-urls.js';
 
 export function stripHTML(value = '') {
 	return String(value).replace(/(<([^>]+)>)/gi, '');
@@ -143,7 +148,7 @@ async function renderScene(
 	}
 	const pluginRoot = new URL(config.pluginUrl, window.location.origin);
 	const base = doc.createElement('base');
-	base.href = window.location.origin + '/';
+	base.href = homeUrl();
 	base.target = '_blank';
 	doc.head.appendChild(base);
 	if (mode !== 'responsive') {
@@ -162,8 +167,8 @@ async function renderScene(
 	const nativeFetch = win.fetch.bind(win);
 	win.fetch = async (input, options = {}) => {
 		const url = typeof input === 'string' ? input : input.url;
-		const restIndex = url.indexOf('/wp-json/');
-		if (restIndex < 0) {
+		const path = restRoute(url);
+		if (path === null) {
 			const response = await nativeFetch(new URL(url, base.href).href, {
 				...options,
 				signal,
@@ -176,7 +181,6 @@ async function renderScene(
 			return response;
 		}
 		try {
-			const path = url.slice(restIndex + '/wp-json'.length);
 			const rest = new URL(path, base.href);
 			let data;
 			if (rest.pathname === '/wp/v2/figure') {
@@ -297,7 +301,9 @@ async function renderScene(
 	data.textContent = JSON.stringify(config);
 	doc.head.appendChild(data);
 	document
-		.querySelectorAll('script[id^="wp-script-module-data-"]')
+		.querySelectorAll(
+			`script[id^="wp-script-module-data-"], #${SITE_PATHS_ID}`
+		)
 		.forEach((node) => doc.head.appendChild(node.cloneNode(true)));
 
 	const loadAsset = (tag, url, media) =>

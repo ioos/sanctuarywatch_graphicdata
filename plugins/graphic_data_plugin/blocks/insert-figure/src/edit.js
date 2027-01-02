@@ -7,6 +7,7 @@ import { renderTabInfo } from '@graphic-data/figure-render';
 import { renderInteractivePlots } from '@graphic-data/figure-render';
 import { ensureFigureInfoBarStyles } from '../../../includes/figures/js/figure-info-bar.js';
 import { copyFigureStyles } from '../../../includes/figures/js/figure-styles.js';
+import { adminUrl, contentUrl } from '../../../includes/figures/js/site-urls.js';
 import { ensureTabulatorStyles } from '@graphic-data/tabulator-table';
 import { ensureLeafletStyles } from '../../../includes/figures/js/interactive/leaflet-map.js';
 import { setPictureHeight } from './picture-height';
@@ -87,8 +88,7 @@ function ensureFigureEditorStyles(rootDocument) {
 		return figurePreviewStylePromises.get(rootDocument);
 	}
 
-	const pluginCssRoot =
-		`${window.location.origin}/wp-content/plugins/graphic_data_plugin/admin/css`;
+	const pluginCssRoot = contentUrl('plugins/graphic_data_plugin/admin/css');
 	const sources = [
 		{
 			url: `${pluginCssRoot}/modal_desktop_modal-dialog.css`,
@@ -991,7 +991,7 @@ export default function Edit({ attributes, setAttributes, clientId }) {
 					filter by figure type and do not see any figures listed in the drop
 					down menu above, you will need to{' '}
 					<a
-						href="/wp-admin/post-new.php?post_type=figure"
+						href={adminUrl('post-new.php?post_type=figure')}
 						target="_blank"
 						rel="noreferrer"
 					>

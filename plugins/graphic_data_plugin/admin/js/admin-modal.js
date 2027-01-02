@@ -1,4 +1,5 @@
 import { getModalTabOrder } from '../../includes/modals/js/tab-order.js';
+import { restUrl } from '../../includes/figures/js/site-urls.js';
 import {
 	ANY_STATUS,
 	fetchAsUser,
@@ -225,13 +226,10 @@ export function iconSceneOutDropdown() {
 	const modalScene = document.getElementsByName('modal_scene')[0].value;
 	if (modalScene !== '') {
 		//     const modal_location_no_space = urlifyRecursiveFunc(modal_location);
-		const protocol = window.location.protocol;
-		const host = window.location.host;
 		const restURL =
-			protocol +
-			'//' +
-			host +
-			'/wp-json/wp/v2/scene?_fields=title,id&orderby=title&order=asc&per_page=100&scene_location=' +
+			restUrl(
+				'wp/v2/scene?_fields=title,id&orderby=title&order=asc&per_page=100&scene_location='
+			) +
 			modalLocation +
 			ANY_STATUS;
 		const isStillChosen = rememberChoice('modal_location', 'modal_scene');
@@ -733,13 +731,10 @@ export function modalLocationChange() {
 		).value;
 		if (modalLocation !== ' ' && modalLocation !== '') {
 			const modalLocationNoSpace = urlifyRecursiveFunc(modalLocation);
-			const protocol = window.location.protocol;
-			const host = window.location.host;
 			const restURL =
-				protocol +
-				'//' +
-				host +
-				'/wp-json/wp/v2/scene?_fields=title,id,scene_location&orderby=title&order=asc&per_page=100&scene_location=' +
+				restUrl(
+					'wp/v2/scene?_fields=title,id,scene_location&orderby=title&order=asc&per_page=100&scene_location='
+				) +
 				modalLocationNoSpace +
 				ANY_STATUS;
 			const isStillChosen = rememberChoice('modal_location');
@@ -822,13 +817,8 @@ export function modalSectionOptions() {
 	}
 	sceneSection = sceneSection.slice(0, -1);
 
-	const protocol = window.location.protocol;
-	const host = window.location.host;
 	const restURL =
-		protocol +
-		'//' +
-		host +
-		'/wp-json/wp/v2/scene/' +
+		restUrl('wp/v2/scene/') +
 		sceneID +
 		'?_fields=title,id,scene_toc_style,scene_section_number,' +
 		sceneSection;
@@ -941,23 +931,13 @@ export function modalSceneChange(event) {
 		imageColumn.classList.add('col-9');
 		imageColumn.id = 'previewSvgContainer';
 
-		const protocol = window.location.protocol;
-		const host = window.location.host;
 		const restURL =
-			protocol +
-			'//' +
-			host +
-			'/wp-json/wp/v2/scene/' +
+			restUrl('wp/v2/scene/') +
 			sceneID +
 			'?_fields=scene_infographic&per_page=100';
 
 		const restHoverColor =
-			protocol +
-			'//' +
-			host +
-			'/wp-json/wp/v2/scene/' +
-			sceneID +
-			'?_fields=scene_hover_color';
+			restUrl('wp/v2/scene/') + sceneID + '?_fields=scene_hover_color';
 
 		fetchAsUser(restHoverColor)
 			.then((response) => response.json())
@@ -1094,17 +1074,10 @@ export function modalIconsChange() {
 			}
 		});
 
-		const protocol = window.location.protocol;
-		const host = window.location.host;
 		const modalInstance =
 			document.getElementsByName('modal_location')[0].value;
 		const restHoverColor =
-			protocol +
-			'//' +
-			host +
-			'/wp-json/wp/v2/instance/' +
-			modalInstance +
-			'?per_page=100';
+			restUrl('wp/v2/instance/') + modalInstance + '?per_page=100';
 
 		fetchAsUser(restHoverColor)
 			.then((response) => response.json())

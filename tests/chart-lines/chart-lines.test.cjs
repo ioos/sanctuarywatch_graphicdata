@@ -4,8 +4,11 @@ const path = require('path');
 const test = require('node:test');
 const assert = require('node:assert/strict');
 
-const file = path.resolve(__dirname, '../../plugins/graphic_data_plugin/includes/figures/js/interactive/plotly-utility.js');
-const load = () => import('data:text/javascript;base64,' + fs.readFileSync(file).toString('base64'));
+const figures = path.resolve(__dirname, '../../plugins/graphic_data_plugin/includes/figures/js');
+const asUrl = (code) => 'data:text/javascript;base64,' + Buffer.from(code).toString('base64');
+// A module from a data: URL can't import another by its relative path.
+const siteUrls = asUrl(fs.readFileSync(path.join(figures, 'site-urls.js')));
+const load = () => import(asUrl(fs.readFileSync(path.join(figures, 'interactive/plotly-utility.js'), 'utf8').replace('../site-urls.js', siteUrls)));
 
 // Missing values as an uploaded CSV file (NA) or a JSON file can have them.
 const GAPS = ['NA', null, '', undefined, 'na', ' '];

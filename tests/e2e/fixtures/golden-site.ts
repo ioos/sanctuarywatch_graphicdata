@@ -8,6 +8,7 @@ import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { fileURLToPath } from 'node:url';
 import { useSavedNetwork } from './network';
+import { folderPairs, replaceInValue } from './subfolder';
 
 /**
  * The golden site: a WordPress site that is built once, saved on disk, and
@@ -44,6 +45,7 @@ const PHP_ERROR_LOG = 'gd-e2e-php-errors.log';
 export type SiteKind = 'tutorial' | 'empty';
 
 export type PlaygroundSite = {
+    /** Without a slash at the end. Has a folder if the site is in one. */
     serverUrl: string;
     /** Playground's PHP API, for running PHP against the site (`run({ code })`). */
     playground: any;
@@ -202,10 +204,11 @@ async function buildTutorialFigures(serverUrl: string): Promise<void> {
  * Start a server on a fresh copy of a golden site.
  *
  * Saved content holds the site's address, which has a different port in each
- * copy, so the address is replaced throughout. Ports are kept to five digits:
- * the text keeps its length, which serialized PHP values need.
+ * copy, so the address is replaced throughout.
+ *
+ * @param folder Folder that the site is in, such as "graphicdata" (subfolder.ts), or '' for the top of the domain.
  */
-export async function startSite(kind: SiteKind): Promise<PlaygroundSite> {
+export async function startSite(kind: SiteKind, folder = ''): Promise<PlaygroundSite> {
     const golden = path.join(goldenRoot(), kind);
     if (!fs.existsSync(path.join(golden, 'site.json'))) {
         throw new Error('The test site has not been built, or its sources changed during the run. Run the tests again.');
@@ -218,9 +221,10 @@ export async function startSite(kind: SiteKind): Promise<PlaygroundSite> {
         // Copy-on-write where the disk supports it.
         mode: fs.constants.COPYFILE_FICLONE,
     });
-    replaceHost(dir, host, `127.0.0.1:${port}`);
+    const address = `127.0.0.1:${port}${folder && `/${folder}`}`;
+    replaceAddress(dir, host, address, folder ? folderPairs(folder) : []);
     fs.copyFileSync(path.join(import.meta.dirname, 'forget-deleted-files.php'), path.join(dir, 'wp-content/mu-plugins/forget-deleted-files.php'));
-    const site = await serve(dir, port, { wordpressInstallMode: 'do-not-attempt-installing' });
+    const site = await serve(dir, port, { wordpressInstallMode: 'do-not-attempt-installing', ...(folder && { 'site-url': `http://${address}` }) });
     const { close } = site;
     site.close = async () => {
         openSites.delete(site);
@@ -231,12 +235,9 @@ export async function startSite(kind: SiteKind): Promise<PlaygroundSite> {
     return site;
 }
 
-function replaceHost(dir: string, from: string, to: string): void {
-    if (from.length !== to.length) throw new Error(`Cannot replace ${from} with ${to}: the lengths differ.`);
-    const pairs = [
-        [from, to],
-        [encodeURIComponent(from), encodeURIComponent(to)],
-    ];
+function replaceAddress(dir: string, from: string, to: string, others: [string, string][]): void {
+    const pairs = [[from, to], [encodeURIComponent(from), encodeURIComponent(to)], ...others];
+    const replace = (text: string) => pairs.reduce((value, [a, b]) => value.replaceAll(a, b), text);
 
     const database = path.join(dir, 'wp-content', 'database');
     const file = fs
@@ -248,8 +249,10 @@ function replaceHost(dir: string, from: string, to: string): void {
     for (const { name } of db.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name LIKE 'wp\\_%' ESCAPE '\\'").all()) {
         for (const column of db.prepare(`PRAGMA table_info("${name}")`).all()) {
             if (!/TEXT|CHAR/i.test(String(column.type))) continue;
-            for (const [a, b] of pairs) {
-                db.prepare(`UPDATE "${name}" SET "${column.name}" = replace("${column.name}", ?, ?) WHERE instr("${column.name}", ?)`).run(a, b, a);
+            const has = pairs.map(() => `instr("${column.name}", ?)`).join(' OR ');
+            const update = db.prepare(`UPDATE "${name}" SET "${column.name}" = ? WHERE rowid = ?`);
+            for (const row of db.prepare(`SELECT rowid AS id, "${column.name}" AS value FROM "${name}" WHERE ${has}`).all(...pairs.map(([a]) => a))) {
+                update.run(replaceInValue(String(row.value), replace), row.id);
             }
         }
     }
@@ -260,7 +263,7 @@ function replaceHost(dir: string, from: string, to: string): void {
     for (const name of fs.existsSync(data) ? fs.readdirSync(data, { recursive: true, encoding: 'utf8' }) : []) {
         if (!/\.(html|json|geojson)$/.test(name)) continue;
         const text = fs.readFileSync(path.join(data, name), 'utf8');
-        const replaced = pairs.reduce((value, [a, b]) => value.replaceAll(a, b), text);
+        const replaced = replace(text);
         if (replaced !== text) fs.writeFileSync(path.join(data, name), replaced);
     }
 }
@@ -289,7 +292,7 @@ async function serve(dir: string, port: number, options: Record<string, unknown>
     const log = path.join(dir, 'wp-content', PHP_ERROR_LOG);
     let read = 0;
     return {
-        serverUrl: cli.serverUrl,
+        serverUrl: options['site-url'] ? String(options['site-url']) : cli.serverUrl,
         playground: cli.playground,
         takePhpErrors: () => {
             const lines = fs.existsSync(log) ? fs.readFileSync(log, 'utf8').split('\n').filter(Boolean) : [];

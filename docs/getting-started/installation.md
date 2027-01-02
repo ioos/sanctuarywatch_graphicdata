@@ -27,8 +27,13 @@ Graphic Data is a WordPress **plugin** and a **theme** that are designed to work
 | Requirement | Details |
 |:--|:--|
 | WordPress | A recent version of WordPress (6.8 or later). A fresh installation is recommended. |
+| Address | WordPress can be at the top of its domain, such as `example.org`, or in a subfolder, such as `example.org/graphicdata`. |
+| Permalinks | Any structure except **Plain**, in **Settings → Permalinks**. With Plain, scenes and links to modals and figures don't open. |
+| One site | WordPress networks (multisite) aren't supported: sites of a network can overwrite each other's figure files. |
 | PHP | PHP 7.4 or later; PHP 8.2 or later is recommended. The demo site runs PHP 8.3. |
 | SVG Support plugin | Graphic Data depends on the free [SVG Support](https://wordpress.org/plugins/svg-support/) plugin, which lets WordPress accept the SVG illustrations that scenes are built on. WordPress asks you to install it when you install Graphic Data. |
+
+If the permalinks or a network don't fit, administrators see a notice in the admin area.
 
 Graphic Data is not yet in the wordpress.org plugin and theme directories. Both are distributed from GitHub.
 

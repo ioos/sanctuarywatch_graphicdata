@@ -1,5 +1,6 @@
 // These functions only fire on the Figure admin columns screen
 import { rememberChoice, titleToText } from '@graphic-data/admin-utility';
+import { restUrl } from '../../includes/figures/js/site-urls.js';
 
 // change contents of Scenes dropdown filter based on instance
 function figureInstanceChange() {
@@ -14,14 +15,10 @@ function figureInstanceChange() {
 	figureScene.appendChild(figureSceneFirstOption);
 
 	if (figureInstanceValue !== '') {
-		const protocol = window.location.protocol;
-		const host = window.location.host;
 		const restURL =
-			protocol +
-			'//' +
-			host +
-			'/wp-json/wp/v2/scene?_fields=id,title&per_page=100&scene_location=' +
-			figureInstanceValue;
+			restUrl(
+				'wp/v2/scene?_fields=id,title&per_page=100&scene_location='
+			) + figureInstanceValue;
 		const isStillChosen = rememberChoice('figure_instance');
 		fetch(restURL)
 			.then((response) => response.json())
@@ -60,14 +57,10 @@ function figureSceneChange() {
 	figureIcon.appendChild(figureIconFirstOption);
 
 	if (figureSceneValue !== '') {
-		const protocol = window.location.protocol;
-		const host = window.location.host;
 		const restURL =
-			protocol +
-			'//' +
-			host +
-			'/wp-json/wp/v2/modal?_fields=id,title&per_page=100&icon_function=Modal&modal_scene=' +
-			figureSceneValue;
+			restUrl(
+				'wp/v2/modal?_fields=id,title&per_page=100&icon_function=Modal&modal_scene='
+			) + figureSceneValue;
 		const isStillChosen = rememberChoice('figure_instance', 'figure_scene');
 		fetch(restURL)
 			.then((response) => response.json())

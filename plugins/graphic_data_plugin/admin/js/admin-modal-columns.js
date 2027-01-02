@@ -1,5 +1,6 @@
 // These functions only fire on the Modal admin columns screen
 import { rememberChoice } from '@graphic-data/admin-utility';
+import { restUrl } from '../../includes/figures/js/site-urls.js';
 
 // change contents of Scenes dropdown filter based on instance
 function modalInstanceChange() {
@@ -12,14 +13,10 @@ function modalInstanceChange() {
 	modalScene.appendChild(modalSceneFirstOption);
 
 	if (modalInstanceValue !== '') {
-		const protocol = window.location.protocol;
-		const host = window.location.host;
 		const restURL =
-			protocol +
-			'//' +
-			host +
-			'/wp-json/wp/v2/scene?_fields=id,title&per_page=100&scene_location=' +
-			modalInstanceValue;
+			restUrl(
+				'wp/v2/scene?_fields=id,title&per_page=100&scene_location='
+			) + modalInstanceValue;
 		const isStillChosen = rememberChoice('modal_instance');
 		fetch(restURL)
 			.then((response) => response.json())

@@ -243,7 +243,7 @@ foreach ( $graphic_data_terms_array as $graphic_data_term ) {
 					$graphic_data_instance_overview_scene = get_post_meta( $graphic_data_instance['id'], 'instance_overview_scene', true );
 					$graphic_data_instance_overview_post = $graphic_data_instance_overview_scene ? get_post( $graphic_data_instance_overview_scene ) : null;
 					$graphic_data_instance_post_name = $graphic_data_instance_overview_post ? $graphic_data_instance_overview_post->post_name : '';
-					$graphic_data_instance_link = get_site_url() . '/' . $graphic_data_instance_slug . '/' . $graphic_data_instance_post_name;
+					$graphic_data_instance_link = home_url( '/' ) . $graphic_data_instance_slug . '/' . $graphic_data_instance_post_name;
 				} else {
 					$graphic_data_instance_link = $graphic_data_instance['instance_legacy_content_url'];
 				}

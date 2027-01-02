@@ -33,7 +33,7 @@ if ( ! class_exists( 'Exopite_Simple_Options_Framework_Field_image' ) ) {
 			// To handle relative urls
 			if ( substr( $url, 0, strlen( '/' ) ) === '/' ) {
 
-				$url = get_site_url() . $url;
+				$url = WP_Http::make_absolute_url( $url, get_site_url() );
 			}
 			if ( false !== strpos( $url, $dir['baseurl'] . '/' ) ) { // Is URL in uploads directory?
 
@@ -88,7 +88,7 @@ if ( ! class_exists( 'Exopite_Simple_Options_Framework_Field_image' ) ) {
 				$attachment = wp_get_attachment_image_src( $this->get_attachment_id( $value ), 'thumbnail' );
 				if ( $attachment ) {
 					$preview = $attachment[0];
-				} elseif ( attachment_url_to_postid( '/' === $value[0] ? get_site_url() . $value : $value ) ) {
+				} elseif ( attachment_url_to_postid( WP_Http::make_absolute_url( $value, get_site_url() ) ) ) {
 					// No thumbnail, such as of an SVG: show the picture itself, if it is in the Media Library.
 					$preview = $value;
 				}

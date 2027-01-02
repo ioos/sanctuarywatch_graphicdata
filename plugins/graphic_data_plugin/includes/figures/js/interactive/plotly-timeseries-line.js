@@ -22,6 +22,7 @@ import {
     EVALUATION_PERIOD_TREND_POSITION,
     mountEvaluationPeriodTrends,
 } from './evaluation-period-trends.js';
+import { siteOrigin, uploadedPathToUrl } from '../site-urls.js';
 
 const _lineDataEl = document.getElementById(
     'wp-script-module-data-@graphic-data/plotly-timeseries-line'
@@ -290,7 +291,6 @@ export async function producePlotlyLineFigure(targetFigureElement, interactive_a
 
         const rawField = interactive_arguments;
         const figureArguments = Object.fromEntries(JSON.parse(rawField));
-        const rootURL = window.location.origin;
 		let figureID = '';
 		
         //Rest call to get uploaded_path_json
@@ -310,10 +310,7 @@ export async function producePlotlyLineFigure(targetFigureElement, interactive_a
         const data = await fetchFigureUploadMetadata(figureID);
         const uploaded_path_json = data.uploaded_path_json;
 
-        const restOfURL = "/wp-content" + uploaded_path_json.split("wp-content")[1];
-        const finalURL = rootURL + restOfURL;
-        
-        const rawResponse = await fetch(finalURL);
+        const rawResponse = await fetch(new URL(uploadedPathToUrl(uploaded_path_json), siteOrigin()).href);
         if (!rawResponse.ok) {
             throw new Error('Network response was not ok');
         }

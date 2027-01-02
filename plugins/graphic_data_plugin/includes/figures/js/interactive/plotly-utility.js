@@ -1,3 +1,5 @@
+import { restUrl } from '../site-urls.js';
+
 export const CARTESIAN_PLOTLY_RIGHT_MARGIN = 25;
 
 export function isCartesianPlotlyChart(traces) {
@@ -210,7 +212,7 @@ export async function fetchFigureUploadMetadata(figureID) {
 		)?.textContent ?? '{}'
 	);
 	const response = await fetch(
-		`${window.location.origin}/wp-json/wp/v2/figure/${figureID}?_fields=uploaded_path_json`,
+		restUrl(`wp/v2/figure/${figureID}?_fields=uploaded_path_json`),
 		{ headers: moduleData.nonce ? { 'X-WP-Nonce': moduleData.nonce } : {} }
 	);
 	const data = await response.json();

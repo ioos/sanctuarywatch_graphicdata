@@ -4,6 +4,7 @@ import { modalOpened, modalTabShown } from './modal-history.js';
 import { editorTextToHtml } from '../../figures/js/editor-text.js';
 import { destroyFigures } from '../../figures/js/figure-cleanup.js';
 import { createLoadError } from '../../figures/js/load-error.js';
+import { restUrl } from '../../figures/js/site-urls.js';
 import { appendModalGoToTop, renderInteractivePlots, renderTabInfo } from '@graphic-data/figure-render';
 import {  isMobile, modalTitleSlug, createAccordionItem, getSceneData, childObj as sharedChildObj } from '@graphic-data/scene-shared';
 
@@ -47,7 +48,7 @@ async function fetchModalFigures(modal_id) {
     const figures = [];
     let pages = 1;
     for (let page = 1; page <= pages; page++) {
-        const response = await fetch(`${window.location.origin}/wp-json/wp/v2/figure?per_page=100&order=asc&figure_modal=${modal_id}&page=${page}`);
+        const response = await fetch(restUrl(`wp/v2/figure?per_page=100&order=asc&figure_modal=${modal_id}&page=${page}`));
         if (!response.ok) {
             throw new Error(`Unable to load the figures of modal ${modal_id}: HTTP ${response.status}`);
         }
@@ -512,9 +513,7 @@ export function renderModal(key, obj, modal_obj){
 
     // Fetch modal data and populate content FRONTEND MODE
     if (!window.location.href.includes("post.php") && !window.location.href.includes("post-new.php")) {
-        const protocol = window.location.protocol;
-        const host = window.location.host;
-        const fetchURL  =  protocol + "//" + host  + `/wp-json/wp/v2/modal/${id}`;
+        const fetchURL  =  restUrl(`wp/v2/modal/${id}`);
 		const loadModal = async () => {
 			let modalData;
 			try {

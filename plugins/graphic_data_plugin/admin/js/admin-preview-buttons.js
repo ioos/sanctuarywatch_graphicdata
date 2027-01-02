@@ -8,6 +8,7 @@ import {
 import { makeTitle, loadSVG } from '@graphic-data/scene-render';
 import { TABULATOR_GRAPH_TYPE } from '@graphic-data/tabulator-table';
 import { LEAFLET_MAP_GRAPH_TYPE } from '../../includes/figures/js/interactive/leaflet-map.js';
+import { contentUrl } from '../../includes/figures/js/site-urls.js';
 
 // graphicDataSceneData is used by the preview handlers to pass form data to
 // make_title() / scene-render.js. Keep on window so scene-render can read it.
@@ -929,7 +930,9 @@ if (previewFigureOrModalElements.length > 0) {
 					css2.id = 'theme-css2';
 					css2.rel = 'stylesheet';
 					//css2.href = `${window.location.origin}/wp-content/themes/graphic_data_theme/style.css`;
-					css2.href = `${window.location.origin}/wp-content/plugins/graphic_data_plugin/admin/css/modal_mobile_modal-dialog.css`;
+					css2.href = contentUrl(
+						'plugins/graphic_data_plugin/admin/css/modal_mobile_modal-dialog.css'
+					);
 					document.head.appendChild(css2);
 				}
 			}
@@ -1198,7 +1201,9 @@ if (previewSceneElements.length > 0) {
 					css1.id = 'theme-css1';
 					css1.rel = 'stylesheet';
 					//css1.href = `${window.location.origin}/wp-content/themes/graphic_data_theme/assets/css/bootstrap.css`;
-					css1.href = `${window.location.origin}/wp-content/plugins/graphic_data_plugin/admin/css/scene_desktop_entire_thing.css`;
+					css1.href = contentUrl(
+						'plugins/graphic_data_plugin/admin/css/scene_desktop_entire_thing.css'
+					);
 					document.head.appendChild(css1);
 				}
 
@@ -1209,7 +1214,9 @@ if (previewSceneElements.length > 0) {
 					css2.id = 'theme-css2';
 					css2.rel = 'stylesheet';
 					//css2.href = `${window.location.origin}/wp-content/themes/graphic_data_theme/style.css`;
-					css2.href = `${window.location.origin}/wp-content/plugins/graphic_data_plugin/admin/css/scene_mobile_title_container.css`;
+					css2.href = contentUrl(
+						'plugins/graphic_data_plugin/admin/css/scene_mobile_title_container.css'
+					);
 					document.head.appendChild(css2);
 				}
 			}

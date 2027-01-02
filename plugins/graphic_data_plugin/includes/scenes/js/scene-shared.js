@@ -1,3 +1,5 @@
+import { homeUrl, pagePathParts, restUrl } from '../../figures/js/site-urls.js';
+
 export let childObj = {};
 export let sortedChildObjs = null;
 export let sectionObj = {};
@@ -953,10 +955,8 @@ export async function handleHashNavigation() {
 		let tabId = getTabFromHash(raw);
 
 		const submittedURL = window.location.href;
-        const submittedURLParts = submittedURL.split('/');
-        const submittedInstance = submittedURLParts[3];
-        const submittedScene = submittedURLParts[4];
-        const submittedModal = submittedURLParts[5].replace('#', '');
+		const [submittedInstance, submittedScene] = pagePathParts();
+		const submittedModal = raw.split('/')[0];
 		let constructedRestFigureURL;
 		let linkedModalId;
 
@@ -980,10 +980,7 @@ export async function handleHashNavigation() {
 
 		if (figureId) {
 			// Build the REST API URL to fetch the figure data based on the figureId from the URL hash.
-			const protocol = window.location.protocol;
-			const host = window.location.host;
-
-			const figureFetchURL  =  protocol + "//" + host  + "/wp-json/wp/v2/figure/" + figureId;
+			const figureFetchURL = restUrl('wp/v2/figure/' + figureId);
 			const figureResponse = await fetch(figureFetchURL);
 			if (!figureResponse.ok) {
 				alert(
@@ -997,25 +994,25 @@ export async function handleHashNavigation() {
 			let figureTab = figureData.figure_tab;
 			figureTab = Number(figureTab);
 
-			const modalFetchURL  =  protocol + "//" + host  + "/wp-json/wp/v2/modal/" + figureModalNumber;
+			const modalFetchURL = restUrl('wp/v2/modal/' + figureModalNumber);
 			const modalResponse = await fetch(modalFetchURL);
 			const modalData = await modalResponse.json();
 			const modalSlug = modalTitleSlug(modalData.title.rendered);
 			// console.log('modalSlug', modalSlug);
 			const modalSceneNumber = modalData.modal_scene;
 
-			const sceneFetchURL  =  protocol + "//" + host  + "/wp-json/wp/v2/scene/" + modalSceneNumber;
+			const sceneFetchURL = restUrl('wp/v2/scene/' + modalSceneNumber);
 			const sceneResponse = await fetch(sceneFetchURL);
 			const sceneData = await sceneResponse.json();
 			const sceneSlug = sceneData.slug;
 			const sceneInstanceNumber = sceneData.scene_location;
 
-			const instanceFetchURL  =  protocol + "//" + host  + "/wp-json/wp/v2/instance/" + sceneInstanceNumber;
+			const instanceFetchURL = restUrl('wp/v2/instance/' + sceneInstanceNumber);
 			const instanceResponse = await fetch(instanceFetchURL);
 			const instanceData = await instanceResponse.json();
 			const instanceSlug = instanceData.instance_slug;
 
-			constructedRestFigureURL =  protocol + "//" + host  + "/" + instanceSlug + "/" + sceneSlug + "/#" + modalSlug + "/" + figureTab + "?figure=" + figureId;
+			constructedRestFigureURL = homeUrl(instanceSlug + '/' + sceneSlug + '/#' + modalSlug + '/' + figureTab + '?figure=' + figureId);
 			
 			// console.log('constructedRestFigureURL', constructedRestFigureURL);
 			// console.log('submittedURL', submittedURL);

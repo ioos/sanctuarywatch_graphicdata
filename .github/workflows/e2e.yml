@@ -309,6 +309,8 @@ jobs:
           # Figures and modals with Plotly, Leaflet, map tiles and others from the
           # internet, not from saved copies: tells when one of those servers changes.
           - { name: real internet, id: internet, browser: '', live: '1', args: 'specs/frontend/modals.spec.ts specs/frontend/figures.spec.ts --project=desktop' }
+          # WordPress in a folder of the domain, such as example.org/graphicdata.
+          - { name: subfolder, id: subfolder, browser: '', live: '', folder: graphicdata, args: 'specs/frontend/scenes.spec.ts specs/frontend/modals.spec.ts specs/frontend/figures.spec.ts --project=desktop' }
 
     defaults:
       run:
@@ -317,6 +319,7 @@ jobs:
       GD_BROWSER: ${{ matrix.run.browser }}
       GD_LIVE_NETWORK: ${{ matrix.run.live }}
       GD_TOUCH: ${{ matrix.run.touch }}
+      GD_FOLDER: ${{ matrix.run.folder }}
 
     steps:
       - name: Checkout code

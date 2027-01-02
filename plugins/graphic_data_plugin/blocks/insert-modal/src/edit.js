@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from '@wordpress/element';
 import { InspectorControls, useBlockProps } from '@wordpress/block-editor';
 import { mountInlineModal } from './inline-modal';
+import { adminUrl } from '../../../includes/figures/js/site-urls.js';
 import PostPicker, { usePosts } from '../../shared/post-picker';
 
 import {
@@ -377,7 +378,7 @@ export default function Edit({ attributes, setAttributes, clientId }) {
 						'graphic-data-plugin'
 					)}{' '}
 					<a
-						href="/wp-admin/post-new.php?post_type=modal"
+						href={adminUrl('post-new.php?post_type=modal')}
 						target="_blank"
 						rel="noreferrer"
 					>

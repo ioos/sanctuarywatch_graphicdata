@@ -55,7 +55,7 @@ Seven pieces of work come first. They improve the tests, or add something for us
 |:--|:--|:--|:--|
 | 1 | [Tests for chart settings](#1-tests-for-chart-settings) | Stages B3, B6, B7 and E6 change this code, and no test ran it. Done | Small |
 | 2 | [Messages when something doesn't load](#2-messages-when-something-doesnt-load) | Stages B3 to B6, B10 and E8 change the code that handles these failures. Done | Small to medium |
-| 3 | [Graphic Data in a subfolder](#3-graphic-data-in-a-subfolder) | Touches 21 of the same scripts | Medium |
+| 3 | [Graphic Data in a subfolder](#3-graphic-data-in-a-subfolder) | Touches 21 of the same scripts. Done | Medium |
 | 4 | [Real updates, and content of older versions](#4-real-updates-and-content-of-older-versions) | Stages B6, F1 and group G can break sites that update, and no test would notice | Medium |
 | 5 | [Tests with MySQL](#5-tests-with-mysql) | Stages C1, E2 to E4 and F2 change code with database queries | Medium, and not certain yet |
 | 6 | [Two editors, canceling an import, other browsers and large text](#6-two-editors-canceling-an-import-other-browsers-and-large-text) | One bug that loses people's work. And stages B, E8 to E10 and F2 change the forms and Content Transfer | Small to medium |
@@ -121,9 +121,13 @@ After this, rebuild the blocks and the figure page.
 
 ### 3. Graphic Data in a subfolder
 
-Graphic Data doesn't work on a site in a subfolder, such as `example.org/graphicdata`. This corrects that.
+**Done on 1 January 2027,** as B108, with 14 tests in `tests/e2e/specs/setup/` and four unit tests in `tests/site-urls`. The addresses come from `includes/figures/js/site-urls.js`, and `includes/site-address.php` puts them in the page and shows the notices. New scripts must use them: see [Addresses of requests and files](docs/developers/interactive-figures.md#addresses).
 
-#### What goes wrong today
+**Found besides, and corrected too:** "Copy Figure Link" gave an address without the folder. And on a site where WordPress is in a folder but its pages aren't, the tiles of instances led to the folder of WordPress. The file for Google Tag Manager on the Settings page couldn't be downloaded; its two IDs were also swapped (B109), and IDs that weren't saved yet were left out (B110). Both are corrected. The issues are [717](https://github.com/ioos/sanctuarywatch_graphicdata/issues/717), [718](https://github.com/ioos/sanctuarywatch_graphicdata/issues/718) and [719](https://github.com/ioos/sanctuarywatch_graphicdata/issues/719).
+
+What follows is the plan as it was. Graphic Data didn't work on a site in a subfolder, such as `example.org/graphicdata`.
+
+#### What went wrong
 
 WordPress knows its own address, but many scripts guess it: the top of the domain, followed by `/wp-json/` or `/wp-content/`. Tried on 1 January 2027, on a test site in a subfolder:
 
@@ -516,7 +520,7 @@ An exception needs an example that shows why two rules can't both be met.
 - [x] Before, 1: tests for chart settings
 - [x] Before, 1: the nine bugs they showed, B95 to B103
 - [x] Before, 2: messages when something doesn't load, and the four bugs it showed, B104 to B107
-- [ ] Before, 3: subfolders, and the two notices
+- [x] Before, 3: subfolders (B108), and the two notices
 - [ ] Before, 4: real updates, and content of older versions
 - [ ] Before, 5: tests with MySQL
 - [ ] Before, 6: two editors, canceling an import, other browsers and large text

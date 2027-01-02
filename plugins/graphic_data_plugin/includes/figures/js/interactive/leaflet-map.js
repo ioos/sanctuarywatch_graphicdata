@@ -35,6 +35,7 @@
  */
 
 import { createLoadError } from '../load-error.js';
+import { restUrl, siteOrigin, uploadedPathToUrl } from '../site-urls.js';
 
 export const LEAFLET_MAP_GRAPH_TYPE = 'Leaflet map';
 export const LEAFLET_MAP_SPEC_TYPE = 'leaflet-map';
@@ -274,14 +275,6 @@ export function defaultLayerStyle(index) {
 /* Small helpers                                                             */
 /* ------------------------------------------------------------------------ */
 
-/**
- * The site's address. Blocks draw figures in iframes that have no address of
- * their own, but do have the page's base URL.
- */
-function siteOrigin() {
-	return new URL(document.baseURI).origin;
-}
-
 function isEditorScreen() {
 	const href = window.location.href;
 	return href.includes('post.php') || href.includes('post-new.php');
@@ -367,21 +360,6 @@ export function isLeafletMapSpec(spec) {
 		spec.type === LEAFLET_MAP_SPEC_TYPE &&
 		Array.isArray(spec.layers)
 	);
-}
-
-/**
- * Converts an uploaded file path (a server path or URL containing
- * "wp-content") into a site-relative URL.
- *
- * @param {string} uploadedPath Server path or URL of the uploaded file.
- * @return {string} Site-relative URL, e.g. "/wp-content/data/figure_1/a.geojson".
- */
-export function uploadedPathToUrl(uploadedPath) {
-	const path = String(uploadedPath || '');
-	if (!path.includes('wp-content')) {
-		return path;
-	}
-	return '/wp-content' + path.split('wp-content')[1];
 }
 
 /**
@@ -1406,7 +1384,7 @@ function getRestNonce() {
 export async function fetchFigureGeoJsonUrl(figureId) {
 	const nonce = getRestNonce();
 	const response = await fetch(
-		`${siteOrigin()}/wp-json/wp/v2/figure/${figureId}?_fields=uploaded_path_json`,
+		restUrl(`wp/v2/figure/${figureId}?_fields=uploaded_path_json`),
 		{ headers: nonce ? { 'X-WP-Nonce': nonce } : {} }
 	);
 	const body = await response.json();

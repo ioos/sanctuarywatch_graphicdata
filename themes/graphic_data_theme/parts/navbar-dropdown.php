@@ -178,7 +178,7 @@ $graphic_data_about_query = new WP_Query( $graphic_data_args );
 if ( $graphic_data_about_query->have_posts() ) {
 	 // At least one "about" post exists.
 	 echo '<li class="nav-item ">';
-	 echo '<a class="nav-link "  href="/about" role="button" aria-haspopup="true" aria-expanded="false">About</a>';
+	 echo '<a class="nav-link "  href="' . esc_url( home_url( '/about' ) ) . '" role="button" aria-haspopup="true" aria-expanded="false">About</a>';
 	 echo '</li>';
 }
 wp_reset_postdata();

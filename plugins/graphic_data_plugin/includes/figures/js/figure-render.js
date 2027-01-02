@@ -5,6 +5,7 @@ import {
 import { createFigureResourceLinks, figureResourcesAreCondensed, ensureFigureInfoBarStyles, FIGURE_INFO_COLOR } from './figure-info-bar.js';
 import { enableFigureImageViewer } from './image-viewer.js';
 import { createLoadError, watchImage } from './load-error.js';
+import { homeUrl, restUrl } from './site-urls.js';
 import { editorTextToHtml } from './editor-text.js';
 import { appendFigureCode } from './figure-code.js';
 import { renderComparisonFigure } from './interactive/image-comparison.js';
@@ -841,7 +842,7 @@ export async function renderTabInfo(tabContentElement, tabContentContainer, info
                         `${encodeURIComponent(tab_title)}/` +
                         `${encodeURIComponent(tab_id)}?figure=${figureId}`;
                     window.history.replaceState(window.history.state, "", pageUrl.href);
-                    clipboardUrl = new URL(`/f/${figureId}/`, pageUrl);
+                    clipboardUrl = new URL(homeUrl(`f/${figureId}/`));
                 }
 
                 await navigator.clipboard.writeText(clipboardUrl.href);
@@ -1073,9 +1074,7 @@ export async function renderTabInfo(tabContentElement, tabContentContainer, info
             if (info_obj['externalAlt']){
                 img.alt = info_obj['externalAlt'];
             } else {
-                const protocol = window.location.protocol; // Get the current protocol (e.g., http or https)
-                const host = window.location.host;// Get the current host (e.g., domain name)
-                const restURL = protocol + "//" + host  + "/wp-json/graphic_data/v1/media/alt-text-by-url?image_url=" + encodeURI(img.src); 
+                const restURL = restUrl("graphic_data/v1/media/alt-text-by-url?image_url=" + encodeURI(img.src)); 
                 fetch(restURL)                
                 .then(response => response.json())
                 .then(data => {
