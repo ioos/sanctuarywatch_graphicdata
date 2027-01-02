@@ -327,7 +327,7 @@
         <h2 class="phpdocumentor-content__title">site-address.php</h2>
 
             <p class="phpdocumentor-summary">The address of the site: what scripts need to know of it, and notices about set-ups in which
-Graphic Data doesn&#039;t work.</p>
+Graphic Data doesn&#039;t work, or not completely.</p>
 
         
         
@@ -370,6 +370,13 @@ Graphic Data doesn&#039;t work.</p>
                                 &nbsp;: void    </span>
 </dt>
 <dd>Tell administrators about settings of WordPress with which Graphic Data doesn&#039;t work.</dd>
+
+            <dt class="phpdocumentor-table-of-contents__entry -function -">
+    <a class="" href="namespaces/default.html#function_graphic_data_older_theme_notice">graphic_data_older_theme_notice()</a>
+    <span>
+                                &nbsp;: void    </span>
+</dt>
+<dd>Ask administrators to update the theme too, if it is older than the plugin.</dd>
 
     </dl>
 
@@ -437,6 +444,35 @@ requests go to the domain that the visitor uses, also if that isn't the one in t
 
     
 </article>
+                    <article class="phpdocumentor-element -function - ">
+    <h4 class="phpdocumentor-element__name" id="function_graphic_data_older_theme_notice">
+        graphic_data_older_theme_notice()
+        <a href="namespaces/default.html#function_graphic_data_older_theme_notice" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="plugins/graphic_data_plugin/includes/site-address.php"><a href="files/plugins-graphic-data-plugin-includes-site-address.html"><abbr title="plugins/graphic_data_plugin/includes/site-address.php">site-address.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">84</span>
+
+    </aside>
+
+        <p class="phpdocumentor-summary">Ask administrators to update the theme too, if it is older than the plugin.</p>
+
+    
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility"></span>
+                    <span class="phpdocumentor-signature__name">graphic_data_older_theme_notice</span><span>(</span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">void</span></code>
+
+        <section class="phpdocumentor-description"><p>They load each other's scripts, so scenes can stay empty until both have the same version. If the
+plugin is the older one, the theme says so: graphic_data_theme_older_plugin_notice().</p>
+</section>
+
+    
+    
+
+    
+</article>
             </section>
 
         
@@ -459,6 +495,7 @@ requests go to the domain that the visitor uses, also if that isn't the one in t
                             <li class="phpdocumentor-on-this-page-section__title">Functions</li>
                 <li>
                     <ul class="phpdocumentor-list -clean">
+                                                    <li class=""><a href="namespaces/default.html#function_graphic_data_older_theme_notice">graphic_data_older_theme_notice()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_graphic_data_print_site_paths">graphic_data_print_site_paths()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_graphic_data_unsupported_site_notices">graphic_data_unsupported_site_notices()</a></li>
                                             </ul>

@@ -4806,6 +4806,11 @@ Search.appendIndex(
             "summary": "Tell\u0020administrators\u0020about\u0020settings\u0020of\u0020WordPress\u0020with\u0020which\u0020Graphic\u0020Data\u0020doesn\u0027t\u0020work.",
             "url": "namespaces/default.html#function_graphic_data_unsupported_site_notices"
         },                {
+            "fqsen": "\\graphic_data_older_theme_notice\u0028\u0029",
+            "name": "graphic_data_older_theme_notice",
+            "summary": "Ask\u0020administrators\u0020to\u0020update\u0020the\u0020theme\u0020too,\u0020if\u0020it\u0020is\u0020older\u0020than\u0020the\u0020plugin.",
+            "url": "namespaces/default.html#function_graphic_data_older_theme_notice"
+        },                {
             "fqsen": "\\graphic_data_sitemap_post_types\u0028\u0029",
             "name": "graphic_data_sitemap_post_types",
             "summary": "Leave\u0020out\u0020content\u0020that\u0020has\u0020no\u0020page\u0020of\u0020its\u0020own.",
@@ -5055,6 +5060,11 @@ Search.appendIndex(
             "name": "graphic_data_theme_check_required_plugin",
             "summary": "Check\u0020if\u0020the\u0020Graphic\u0020Data\u0020plugin\u0020is\u0020active\u0020and\u0020display\u0020an\u0020admin\u0020notice\u0020if\u0020not.",
             "url": "namespaces/default.html#function_graphic_data_theme_check_required_plugin"
+        },                {
+            "fqsen": "\\graphic_data_theme_older_plugin_notice\u0028\u0029",
+            "name": "graphic_data_theme_older_plugin_notice",
+            "summary": "Ask\u0020administrators\u0020to\u0020update\u0020the\u0020plugin\u0020too,\u0020if\u0020it\u0020is\u0020older\u0020than\u0020the\u0020theme.",
+            "url": "namespaces/default.html#function_graphic_data_theme_older_plugin_notice"
         },                {
             "fqsen": "\\graphic_data_enqueue_scripts\u0028\u0029",
             "name": "graphic_data_enqueue_scripts",
